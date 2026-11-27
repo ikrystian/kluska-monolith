@@ -1,39 +1,156 @@
-import { cert, getApps, initializeApp, type App } from 'firebase-admin/app';
+import { cert, getApps, initializeApp, type App, type ServiceAccount } from 'firebase-admin/app';
 import { getMessaging } from 'firebase-admin/messaging';
 
 let app: App | null = null;
+let lastInitError: string | null = null;
+let initSource: FirebaseConfigSource = 'none';
+let configuredProjectId: string | undefined;
+
+export type FirebaseConfigSource =
+  | 'service-account-json'
+  | 'env-vars'
+  | 'adc'
+  | 'none';
+
+export interface FirebaseAdminStatus {
+  configured: boolean;
+  source: FirebaseConfigSource;
+  projectId?: string;
+  error?: string;
+}
+
+function stripWrappingQuotes(value: string): string {
+  const trimmed = value.trim();
+  if (
+    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+    (trimmed.startsWith("'") && trimmed.endsWith("'"))
+  ) {
+    return trimmed.slice(1, -1);
+  }
+  return trimmed;
+}
+
+function normalizePrivateKey(raw: string): string {
+  return stripWrappingQuotes(raw).replace(/\\n/g, '\n');
+}
+
+function looksLikePemPrivateKey(value: string): boolean {
+  const normalized = stripWrappingQuotes(value);
+  return normalized.includes('-----BEGIN ') && normalized.includes('PRIVATE KEY-----');
+}
+
+function parseServiceAccountJson(raw: string): ServiceAccount | null {
+  const trimmed = stripWrappingQuotes(raw);
+  if (!trimmed) return null;
+
+  const candidates = [trimmed];
+  if (!trimmed.startsWith('{') && !looksLikePemPrivateKey(trimmed)) {
+    try {
+      candidates.push(Buffer.from(trimmed, 'base64').toString('utf8').trim());
+    } catch {
+      // Not base64 — fall through and let JSON parsing fail if invalid.
+    }
+  }
+
+  for (const candidate of candidates) {
+    if (!candidate.startsWith('{')) continue;
+    const parsed = JSON.parse(candidate) as Record<string, unknown>;
+    const projectId = typeof parsed.project_id === 'string' ? parsed.project_id : typeof parsed.projectId === 'string' ? parsed.projectId : undefined;
+    const clientEmail = typeof parsed.client_email === 'string' ? parsed.client_email : typeof parsed.clientEmail === 'string' ? parsed.clientEmail : undefined;
+    const privateKeyRaw = typeof parsed.private_key === 'string' ? parsed.private_key : typeof parsed.privateKey === 'string' ? parsed.privateKey : undefined;
+
+    if (!projectId || !clientEmail || !privateKeyRaw) {
+      throw new Error('Service account JSON must contain project_id, client_email, and private_key');
+    }
+
+    return {
+      projectId,
+      clientEmail,
+      privateKey: normalizePrivateKey(privateKeyRaw),
+    };
+  }
+
+  return null;
+}
 
 /**
- * Lazily initializes the Firebase Admin app used to send native push
- * (FCM) messages. Picks up credentials from, in order:
- *  - FIREBASE_SERVICE_ACCOUNT_KEY — the full service account JSON, as one
- *    string (minify it — e.g. `jq -c . service-account.json` — before
- *    pasting into .env so it survives being a single line).
- *  - Ambient application-default credentials (e.g. GOOGLE_APPLICATION_CREDENTIALS
- *    pointing at a key file), for environments that prefer that route.
+ * Lazily initializes the Firebase Admin app used to send native push (FCM)
+ * messages. Picks up credentials from, in order:
+ *  1. `FIREBASE_SERVICE_ACCOUNT_KEY` — full service account JSON (raw or base64).
+ *  2. Separate env variables: `FIREBASE_PROJECT_ID` + `FIREBASE_CLIENT_EMAIL`
+ *     + `FIREBASE_PRIVATE_KEY` (or a raw PEM private key placed directly in
+ *     `FIREBASE_SERVICE_ACCOUNT_KEY`).
+ *  3. Ambient application-default credentials (`GOOGLE_APPLICATION_CREDENTIALS`).
  *
- * Returns null if neither is configured, so callers can report "not
- * configured" instead of throwing.
+ * Returns null if none is configured so callers can report "not configured"
+ * cleanly instead of throwing.
  */
 function getFirebaseApp(): App | null {
   if (app) return app;
   if (getApps().length > 0) {
     app = getApps()[0];
+    if (initSource === 'none') initSource = 'adc';
     return app;
   }
 
-  const serviceAccountKey = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
+  const serviceAccountKey = process.env.FIREBASE_SERVICE_ACCOUNT_KEY?.trim();
+  const projectId = process.env.FIREBASE_PROJECT_ID?.trim() || process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID?.trim();
+  const clientEmail = process.env.FIREBASE_CLIENT_EMAIL?.trim();
+  const privateKeyEnv = process.env.FIREBASE_PRIVATE_KEY?.trim();
+
   try {
     if (serviceAccountKey) {
-      const serviceAccount = JSON.parse(serviceAccountKey);
-      app = initializeApp({ credential: cert(serviceAccount) });
+      const parsed = parseServiceAccountJson(serviceAccountKey);
+      if (parsed) {
+        app = initializeApp({ credential: cert(parsed), projectId: parsed.projectId });
+        initSource = 'service-account-json';
+        configuredProjectId = parsed.projectId;
+        lastInitError = null;
+        return app;
+      }
+    }
+
+    const rawPrivateKey = privateKeyEnv || (serviceAccountKey && looksLikePemPrivateKey(serviceAccountKey) ? serviceAccountKey : '');
+    if (rawPrivateKey || projectId || clientEmail) {
+      const missing: string[] = [];
+      if (!projectId) missing.push('FIREBASE_PROJECT_ID');
+      if (!clientEmail) missing.push('FIREBASE_CLIENT_EMAIL');
+      if (!rawPrivateKey) missing.push('FIREBASE_PRIVATE_KEY');
+
+      if (missing.length > 0) {
+        lastInitError = `Brakujące zmienne Firebase Admin: ${missing.join(', ')}`;
+        return null;
+      }
+
+      app = initializeApp({
+        credential: cert({
+          projectId,
+          clientEmail,
+          privateKey: normalizePrivateKey(rawPrivateKey),
+        }),
+        projectId,
+      });
+      initSource = 'env-vars';
+      configuredProjectId = projectId;
+      lastInitError = null;
       return app;
     }
-    if (process.env.GOOGLE_APPLICATION_CREDENTIALS) {
+
+    if (serviceAccountKey) {
+      lastInitError = 'FIREBASE_SERVICE_ACCOUNT_KEY nie zawiera poprawnego JSON-a konta serwisowego';
+      return null;
+    }
+
+    if (process.env.GOOGLE_APPLICATION_CREDENTIALS?.trim()) {
       app = initializeApp();
+      initSource = 'adc';
+      lastInitError = null;
       return app;
     }
-  } catch (error) {
+
+    lastInitError = 'Brak konfiguracji Firebase Admin w zmiennych środowiskowych';
+  } catch (error: any) {
+    lastInitError = error?.message || 'Nie udało się zainicjalizować Firebase Admin';
     console.error('Failed to initialize Firebase Admin:', error);
   }
   return null;
@@ -41,6 +158,16 @@ function getFirebaseApp(): App | null {
 
 export function isFirebaseAdminConfigured(): boolean {
   return getFirebaseApp() !== null;
+}
+
+export function getFirebaseAdminStatus(): FirebaseAdminStatus {
+  const firebaseApp = getFirebaseApp();
+  return {
+    configured: firebaseApp !== null,
+    source: firebaseApp ? initSource : 'none',
+    projectId: configuredProjectId || (firebaseApp?.options?.projectId as string | undefined) || process.env.FIREBASE_PROJECT_ID?.trim() || undefined,
+    error: firebaseApp ? undefined : lastInitError ?? undefined,
+  };
 }
 
 export interface NativePushPayload {
@@ -60,7 +187,12 @@ export interface NativePushSendResult {
 export async function sendNativePush(token: string, payload: NativePushPayload): Promise<NativePushSendResult> {
   const firebaseApp = getFirebaseApp();
   if (!firebaseApp) {
-    return { token, success: false, shouldDelete: false, error: 'Firebase Admin not configured' };
+    return {
+      token,
+      success: false,
+      shouldDelete: false,
+      error: lastInitError || 'Firebase Admin not configured',
+    };
   }
 
   try {
@@ -69,7 +201,13 @@ export async function sendNativePush(token: string, payload: NativePushPayload):
       notification: { title: payload.title, body: payload.body },
       data: payload.url ? { url: payload.url } : undefined,
       // High priority + the channel the app creates at startup => heads-up banner.
-      android: { priority: 'high', notification: { channelId: 'default' } },
+      android: {
+        priority: 'high',
+        notification: { channelId: 'default', sound: 'default' },
+      },
+      apns: {
+        payload: { aps: { sound: 'default' } },
+      },
     });
     return { token, success: true, shouldDelete: false };
   } catch (error: any) {

@@ -27,7 +27,7 @@ import {
 import { resyncLocalReminders } from '@/lib/local-reminders';
 import {
   isNativePushSupported,
-  subscribeToNativePush,
+  subscribeToNativePushWithStatus,
   subscribeToPush,
   unsubscribeFromNativePush,
   unsubscribeFromPush,
@@ -217,10 +217,10 @@ export function AppSettingsSections() {
   // shows the user anything).
   useEffect(() => {
     if (!pushOn) return;
-    // A transient web failure (offline at launch) keeps the preference — the
+    // A transient failure (offline at launch) keeps the preference — the
     // next launch retries — instead of silently switching notifications off.
     const resubscribe = isNativePushSupported()
-      ? subscribeToNativePush()
+      ? subscribeToNativePushWithStatus().then((result) => result === 'ok' || result === 'failed')
       : subscribeToPush().then((result) => result === 'ok' || result === 'failed');
     resubscribe.then((subscribed) => {
       if (!subscribed) {
@@ -347,13 +347,20 @@ export function AppSettingsSections() {
     // there and can't deliver anything once the WebView isn't running.
     if (isNativePushSupported()) {
       try {
-        const subscribed = await subscribeToNativePush();
+        const result = await subscribeToNativePushWithStatus();
+        const subscribed = result === 'ok';
         setPushOn(subscribed);
         setPushNotificationsEnabled(subscribed);
-        if (!subscribed) {
+        if (result === 'denied' || result === 'unsupported') {
           toast({
             title: t('Brak zgody na powiadomienia'),
             description: t('Włącz powiadomienia dla aplikacji w ustawieniach systemowych telefonu.'),
+            variant: 'destructive',
+          });
+        } else if (result === 'failed') {
+          toast({
+            title: t('Nie udało się aktywować powiadomień'),
+            description: t('Nie udało się połączyć z usługą powiadomień. Spróbuj ponownie za chwilę.'),
             variant: 'destructive',
           });
         }

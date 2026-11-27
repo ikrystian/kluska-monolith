@@ -16,12 +16,13 @@ export async function POST(request: NextRequest) {
     await connectToDatabase();
 
     if (platform === 'android' || platform === 'ios') {
-      if (!token) {
+      const normalizedToken = typeof token === 'string' ? token.trim() : '';
+      if (!normalizedToken) {
         return NextResponse.json({ error: 'Invalid native push token' }, { status: 400 });
       }
       await PushSubscription.findOneAndUpdate(
-        { token },
-        { userId: user.id, platform, token, userAgent },
+        { token: normalizedToken },
+        { userId: user.id, platform, token: normalizedToken, userAgent },
         { upsert: true, new: true }
       );
       return NextResponse.json({ success: true });

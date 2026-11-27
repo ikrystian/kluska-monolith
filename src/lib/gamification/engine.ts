@@ -5,9 +5,7 @@ import { AchievementBadge } from '@/models/AchievementBadge';
 import { WorkoutLog } from '@/models/WorkoutLog';
 import { RunningSession } from '@/models/RunningSession';
 import { Notification } from '@/models/Notification';
-import { PushSubscription } from '@/models/PushSubscription';
-import { sendWebPush } from '@/lib/web-push';
-import { sendNativePush } from '@/lib/firebase-admin';
+import { pushToUsers } from '@/lib/push';
 import { getOrCreateGamificationProfile, grantPoints } from './gamification-service';
 import {
   calculateLevelFromXP,
@@ -192,20 +190,6 @@ export async function syncProgress(userId: string): Promise<SyncResult> {
   return { profile: await getOrCreateGamificationProfile(userId), stats, unlocked, goalsCompleted, quests };
 }
 
-async function pushToUser(userId: string, title: string, body: string, url: string) {
-  const subscriptions = await PushSubscription.find({ userId });
-  const results = await Promise.all(
-    subscriptions.map(sub =>
-      (sub.platform === 'web'
-        ? sendWebPush({ endpoint: sub.endpoint!, keys: sub.keys! }, { title, body, url })
-        : sendNativePush(sub.token!, { title, body, url })
-      ).then(result => ({ stale: result.shouldDelete, id: sub._id }))
-    )
-  );
-  const staleIds = results.filter(r => r.stale).map(r => r.id);
-  if (staleIds.length > 0) await PushSubscription.deleteMany({ _id: { $in: staleIds } });
-}
-
 /** Powiadomienie o zdobyczach. Nigdy nie rzuca — nie może wywrócić zapisu, który je wywołał. */
 async function notifyRewards(
   userId: string,
@@ -238,7 +222,7 @@ async function notifyRewards(
     await Notification.insertMany(
       lines.map(line => ({ userId, type: 'success', ...line, link, isRead: false, metadata: { kind: 'reward' } }))
     );
-    if (options.push) await pushToUser(userId, lines[0].title, lines[0].message, link);
+    if (options.push) await pushToUsers([userId], { title: lines[0].title, body: lines[0].message, url: link });
   } catch (error) {
     console.error('Failed to notify about rewards:', error);
   }

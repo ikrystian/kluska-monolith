@@ -174,29 +174,38 @@ export async function unsubscribeFromPush(): Promise<void> {
 }
 
 /**
+ * Outcome of a native FCM/APNs push subscription attempt:
+ * - `ok`: permission granted, token obtained, and backend accepted it
+ * - `unsupported`: not a native Capacitor platform or plugin unavailable
+ * - `denied`: OS notification permission was not granted
+ * - `failed`: transient registration or network error — worth keeping the preference and retrying later
+ */
+export type NativePushSubscribeResult = 'ok' | 'unsupported' | 'denied' | 'failed';
+
+/**
  * Asks the OS for native notification permission (the system dialog, not
  * the web `Notification` prompt) and, once granted, registers this device
- * for FCM/APNs and hands the resulting token to the backend. Resolves false
- * if the user declines or registration never comes back within a few seconds.
+ * for FCM/APNs and hands the resulting token to the backend.
  */
-export async function subscribeToNativePush(): Promise<boolean> {
-  if (!isNativePushSupported()) return false;
+export async function subscribeToNativePushWithStatus(): Promise<NativePushSubscribeResult> {
+  if (!isNativePushSupported()) return 'unsupported';
 
   try {
     let permission = await PushNotifications.checkPermissions();
     if (permission.receive === 'prompt' || permission.receive === 'prompt-with-rationale') {
       permission = await PushNotifications.requestPermissions();
     }
-    if (permission.receive !== 'granted') return false;
+    if (permission.receive !== 'granted') return 'denied';
 
     await ensureNativePushChannel();
 
-    return await new Promise<boolean>((resolve) => {
+    return await new Promise<NativePushSubscribeResult>((resolve) => {
       let settled = false;
 
-      const finish = (result: boolean) => {
+      const finish = (result: NativePushSubscribeResult) => {
         if (settled) return;
         settled = true;
+        clearTimeout(timeoutId);
         void registrationHandle.then((l) => l.remove());
         void errorHandle.then((l) => l.remove());
         resolve(result);
@@ -204,23 +213,28 @@ export async function subscribeToNativePush(): Promise<boolean> {
 
       const registrationHandle = PushNotifications.addListener('registration', async (token) => {
         try {
-          finish(await sendNativeTokenToBackend(token.value));
+          finish((await sendNativeTokenToBackend(token.value)) ? 'ok' : 'failed');
         } catch {
-          finish(false);
+          finish('failed');
         }
       });
 
-      const errorHandle = PushNotifications.addListener('registrationError', () => {
-        finish(false);
+      const errorHandle = PushNotifications.addListener('registrationError', (error) => {
+        console.error('Native push registration error:', error);
+        finish('failed');
       });
 
+      const timeoutId = setTimeout(() => finish('failed'), 10_000);
       void PushNotifications.register();
-      setTimeout(() => finish(false), 10_000);
     });
   } catch (error) {
     console.error('Native push subscribe failed:', error);
-    return false;
+    return 'failed';
   }
+}
+
+export async function subscribeToNativePush(): Promise<boolean> {
+  return (await subscribeToNativePushWithStatus()) === 'ok';
 }
 
 /**
@@ -239,8 +253,10 @@ export async function unsubscribeFromNativePush(): Promise<void> {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ token }),
     });
-    if (isNativePushSupported()) await PushNotifications.unregister();
-    await request;
+    await Promise.allSettled([
+      request,
+      isNativePushSupported() ? PushNotifications.unregister() : Promise.resolve(),
+    ]);
   } catch (error) {
     console.error('Native push unsubscribe failed:', error);
   }

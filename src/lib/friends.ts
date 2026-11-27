@@ -1,7 +1,8 @@
 import mongoose from 'mongoose';
-import { Friendship, Notification, PushSubscription, SocialProfile, User } from '@/models';
-import { sendWebPush } from '@/lib/web-push';
-import { sendNativePush } from '@/lib/firebase-admin';
+import { Friendship, Notification, SocialProfile, User } from '@/models';
+import { pushToUsers } from '@/lib/push';
+
+export { pushToUsers };
 
 /** Public-facing identity of a user in the social features (no email or other private data). */
 export interface SocialUserSummary {
@@ -56,24 +57,6 @@ export async function getUserSummaries(userIds: string[]): Promise<Map<string, S
   }
 
   return result;
-}
-
-/** Push to every registered device of `userIds`, dropping subscriptions the push service rejects. */
-export async function pushToUsers(userIds: string[], payload: { title: string; body: string; url: string }) {
-  if (userIds.length === 0) return;
-  const subscriptions = await PushSubscription.find({ userId: { $in: userIds } });
-  const results = await Promise.all(
-    subscriptions.map(sub =>
-      sub.platform === 'web'
-        ? sendWebPush({ endpoint: sub.endpoint!, keys: sub.keys! }, payload).then(r => ({
-            stale: r.shouldDelete,
-            id: sub._id,
-          }))
-        : sendNativePush(sub.token!, payload).then(r => ({ stale: r.shouldDelete, id: sub._id }))
-    )
-  );
-  const staleIds = results.filter(r => r.stale).map(r => r.id);
-  if (staleIds.length > 0) await PushSubscription.deleteMany({ _id: { $in: staleIds } });
 }
 
 /**

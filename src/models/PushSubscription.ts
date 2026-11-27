@@ -10,10 +10,7 @@ export type PushPlatform = 'web' | 'android' | 'ios';
  *  - 'web': a Web Push subscription (`endpoint` + `keys`), delivered via the
  *    `web-push` library.
  *  - 'android' / 'ios': a native FCM/APNs token from the Capacitor Push
- *    Notifications plugin (`token`). Capturing these is wired up, but
- *    actually sending to them needs the Firebase Admin SDK with a service
- *    account for this app's Firebase project — not configured yet, so
- *    send-test currently only delivers to 'web' subscriptions.
+ *    Notifications plugin (`token`), delivered via Firebase Admin (FCM).
  */
 export interface IPushSubscription extends Document {
   _id: string;
