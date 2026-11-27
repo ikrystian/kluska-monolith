@@ -2,17 +2,19 @@
  * Importuje bazę z pliku wyeksportowanego przez `scripts/db-export.ts`.
  *
  *   npm run db:import -- backups/kluska-2026-11-18T10-00-00.ndjson.gz
- *   npm run db:import -- plik.ndjson --drop        # najpierw czyści kolekcje z pliku
  *   npm run db:import -- plik.ndjson --yes         # bez pytania o potwierdzenie
  *   npm run db:import -- plik.ndjson --uri "mongodb://..."  # inna baza niż MONGO_DB_URI
+ *   npm run db:import -- plik.ndjson --merge       # zachowaj istniejące dane (upsert po _id)
  *
- * Domyślnie (bez --drop) dokumenty są wstawiane przez upsert po `_id`:
- * istniejące dokumenty o tym samym `_id` są nadpisywane, reszta zostaje.
- * Ponowny import tego samego pliku jest bezpieczny.
+ * Domyślnie import NADPISUJE całą bazę docelową: wszystkie istniejące kolekcje
+ * (także te, których nie ma w pliku) są usuwane, a następnie odtwarzane z pliku.
+ * Po imporcie baza jest identyczna z plikiem eksportu.
  *
- * --drop usuwa kolekcje obecne w pliku przed importem (pełne odtworzenie stanu).
+ * --merge zachowuje dane, których nie ma w pliku: dokumenty o tym samym `_id`
+ * są nadpisywane, reszta zostaje. Ponowny import tego samego pliku jest wtedy bezpieczny.
  *
- * Skrypt przed zapisem wypisuje cel i wymaga wpisania TAK (chyba że podasz --yes).
+ * Skrypt przed zapisem wypisuje cel i listę kolekcji, które zostaną usunięte,
+ * i wymaga wpisania TAK (chyba że podasz --yes).
  */
 import 'dotenv/config';
 import { BSON, MongoClient, type AnyBulkWriteOperation, type Document } from 'mongodb';
@@ -33,7 +35,7 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     uri: { type: 'string' },
-    drop: { type: 'boolean', default: false },
+    merge: { type: 'boolean', default: false },
     yes: { type: 'boolean', default: false },
   },
 });
@@ -51,16 +53,25 @@ interface Header {
   collections: string[];
 }
 
-async function confirm(uri: string, header: Header, file: string): Promise<void> {
+async function confirm(
+  uri: string,
+  targetDb: string,
+  header: Header,
+  file: string,
+  existing: string[],
+): Promise<void> {
   console.log(`📦 Plik:            ${path.resolve(file)}`);
   console.log(`   Eksport z:       ${header.exportedAt} (baza "${header.database}")`);
   console.log(`   Kolekcje w pliku: ${header.collections.length}`);
-  console.log(`🎯 Cel:             ${maskUri(uri)}`);
-  console.log(
-    values.drop
-      ? '⚠️  --drop: kolekcje z pliku zostaną USUNIĘTE i odtworzone z pliku.'
-      : 'ℹ️  Tryb upsert: dokumenty o istniejącym _id zostaną nadpisane.',
-  );
+  console.log(`🎯 Cel:             ${maskUri(uri)} → baza "${targetDb}"`);
+  if (values.merge) {
+    console.log('ℹ️  Tryb --merge: dokumenty o istniejącym _id zostaną nadpisane, reszta danych zostaje.');
+  } else {
+    console.log(
+      `⚠️  Cała baza "${targetDb}" zostanie NADPISANA: ${existing.length} kolekcji zostanie USUNIĘTYCH i odtworzonych z pliku:`,
+    );
+    for (const name of existing) console.log(`     - ${name}`);
+  }
 
   if (values.yes) return;
 
@@ -124,12 +135,18 @@ async function main() {
           throw new Error(`Wersja formatu ${rec.version} jest nowsza niż obsługiwana (${SUPPORTED_VERSION}).`);
         }
         header = rec as Header;
-        await confirm(uri, header, file);
         await client.connect();
 
-        if (values.drop) {
-          const db = client.db();
-          for (const name of header.collections) {
+        const db = client.db();
+        const existing = (await db.listCollections({}, { nameOnly: true }).toArray())
+          .map((c) => c.name)
+          .filter((name) => !name.startsWith('system.'))
+          .sort();
+        await confirm(uri, db.databaseName, header, file, existing);
+
+        if (!values.merge) {
+          // Usuwa WSZYSTKIE kolekcje bazy, także te, których nie ma w pliku.
+          for (const name of existing) {
             await db
               .collection(name)
               .drop()
@@ -137,16 +154,13 @@ async function main() {
                 if (err.codeName !== 'NamespaceNotFound') throw err;
               });
           }
-          console.log(`🗑  Usunięto ${header.collections.length} kolekcji (--drop).`);
+          console.log(`🗑  Usunięto ${existing.length} kolekcji.`);
         }
         // Tworzy też puste kolekcje z pliku, których nie ma żadnych dokumentów.
         for (const name of header.collections) {
-          await client
-            .db()
-            .createCollection(name)
-            .catch((err: { codeName?: string }) => {
-              if (err.codeName !== 'NamespaceExists') throw err;
-            });
+          await db.createCollection(name).catch((err: { codeName?: string }) => {
+            if (err.codeName !== 'NamespaceExists') throw err;
+          });
         }
         console.log('\n🚀 Import…');
         continue;
