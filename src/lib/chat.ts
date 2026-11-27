@@ -112,10 +112,10 @@ function toView(conversation: any, userId: string, contacts: Map<string, Contact
     },
     lastMessage: conversation.lastMessage?.text
       ? {
-        text: conversation.lastMessage.text,
-        senderId: conversation.lastMessage.senderId,
-        createdAt: conversation.lastMessage.createdAt,
-      }
+          text: conversation.lastMessage.text,
+          senderId: conversation.lastMessage.senderId,
+          createdAt: conversation.lastMessage.createdAt,
+        }
       : null,
     updatedAt: conversation.updatedAt,
     unread: unreadOf(conversation.unreadCount, userId),
@@ -282,19 +282,19 @@ export async function sendMessage(conversation: any, sender: RequestUser, rawTex
     const deliveries = await Promise.all([
       appRecipients.length > 0
         ? pushToUsers(appRecipients, {
-          title,
-          body,
-          url: `/athlete/chat?conversationId=${conversationId}`,
-          data,
-        })
+            title,
+            body,
+            url: `/athlete/chat?conversationId=${conversationId}`,
+            data,
+          })
         : null,
       adminRecipients.length > 0
         ? pushToUsers(adminRecipients, {
-          title,
-          body,
-          url: `/admin/chat?conversationId=${conversationId}`,
-          data,
-        })
+            title,
+            body,
+            url: `/admin/chat?conversationId=${conversationId}`,
+            data,
+          })
         : null,
     ]);
 
