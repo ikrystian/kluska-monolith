@@ -122,6 +122,15 @@ function getFirebaseApp(): App | null {
         return null;
       }
 
+      // The usual mix-up: the 39-char API key ("AIza…") from google-services.json
+      // pasted here. Only the service account's `private_key` can sign FCM requests.
+      if (!looksLikePemPrivateKey(rawPrivateKey)) {
+        lastInitError =
+          'FIREBASE_PRIVATE_KEY nie jest kluczem prywatnym konta serwisowego — wklej pole "private_key" ' +
+          '(blok "-----BEGIN PRIVATE KEY-----") z pliku JSON konta usługi, a nie klucz API z google-services.json';
+        return null;
+      }
+
       app = initializeApp({
         credential: cert({
           projectId,
