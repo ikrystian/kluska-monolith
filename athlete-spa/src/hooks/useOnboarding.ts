@@ -37,6 +37,8 @@ export const ONBOARDING_STEPS = [
   'height',
   'weight',
   'trainingLevel',
+  // Saved on the device as soon as it's picked (lib/color-scheme.ts), not sent with the profile.
+  'colorScheme',
   'summary',
 ] as const;
 
@@ -120,6 +122,8 @@ export function useOnboarding(initialName: string = ''): UseOnboardingReturn {
         return data.weight !== null && data.weight >= 30 && data.weight <= 300;
       case 'trainingLevel':
         return data.trainingLevel !== null;
+      case 'colorScheme':
+        return true;
       case 'summary':
         return true;
       default:

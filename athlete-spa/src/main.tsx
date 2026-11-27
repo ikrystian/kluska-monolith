@@ -6,6 +6,8 @@ import '@fontsource/barlow-condensed/600.css';
 import '@fontsource/barlow-condensed/700.css';
 import '@fontsource/barlow-condensed/800.css';
 import './globals.css';
+// Puts the athlete's colour scheme on <html> before the first render.
+import '@/lib/color-scheme';
 import App from './App';
 import { AnimateReveal } from '@/components/animate-reveal';
 // Installs the local reader for the downloaded exercise library before the first fetch.

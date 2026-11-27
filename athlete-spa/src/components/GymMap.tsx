@@ -18,6 +18,7 @@ import { gymId, type Coords } from '@/lib/gym-geo';
 import { haversine } from '@/lib/geo';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { useAccentHex } from '@/lib/color-scheme';
 import type { UserProfile } from '@/lib/types';
 
 const TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
@@ -25,13 +26,6 @@ const TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
 const STYLE = {
   dark: 'mapbox://styles/mapbox/dark-v11',
   light: 'mapbox://styles/mapbox/light-v11',
-};
-
-// Mapbox paint properties can't read CSS variables, so the brand colours are
-// mirrored here: --primary (ember) and --volt (lime) for each theme.
-const COLORS = {
-  dark: { primary: '#ff6929', favorite: '#c5f23a' },
-  light: { primary: '#e64c0a', favorite: '#65a30d' },
 };
 
 const POLAND = { longitude: 19.4, latitude: 52.1, zoom: 5.2 };
@@ -187,7 +181,9 @@ export default function GymMap() {
   const [logoMarkers, setLogoMarkers] = useState<GymPoint[]>([]);
 
   const theme = resolvedTheme === 'light' ? 'light' : 'dark';
-  const colors = COLORS[theme];
+  // Mapbox paint properties can't read CSS variables, so the accents come as
+  // hex: --primary for gyms, --volt for the favourite ones.
+  const colors = useAccentHex(theme);
   const favoriteIds = useMemo(() => new Set(me?.favoriteGymIds ?? []), [me?.favoriteGymIds]);
   const selected = useMemo(() => points.find(p => gymId(p) === selectedId) ?? null, [points, selectedId]);
   const pointsById = useMemo(() => new Map(points.map(p => [gymId(p), p])), [points]);
@@ -342,7 +338,7 @@ export default function GymMap() {
       source: SOURCE_ID,
       filter: ['!', ['has', 'point_count']],
       paint: {
-        'circle-color': ['case', ['==', ['get', 'fav'], 1], colors.favorite, colors.primary],
+        'circle-color': ['case', ['==', ['get', 'fav'], 1], colors.result, colors.primary],
         'circle-radius': 8,
         'circle-stroke-width': 2.5,
         'circle-stroke-color': '#ffffff',

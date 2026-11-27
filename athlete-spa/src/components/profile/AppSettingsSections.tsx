@@ -3,9 +3,10 @@ import { Capacitor } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
 import { Camera as CameraPlugin } from '@capacitor/camera';
 import { useTheme } from 'next-themes';
-import { Bell, CalendarClock, Camera, Lightbulb, MapPin, Monitor, Moon, Palette, RotateCcw, Sun, TimerOff, TrendingUp, Vibrate, Volume2, VolumeX, type LucideIcon } from 'lucide-react';
+import { Bell, CalendarClock, Camera, Lightbulb, MapPin, Monitor, Moon, Palette, RotateCcw, Sun, SwatchBook, TimerOff, TrendingUp, Vibrate, Volume2, VolumeX, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
+import { ColorSchemePicker } from '@/components/color-scheme-picker';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { haptic, isHapticsEnabled, isHapticsSupported, setHapticsEnabled } from '@/lib/haptics';
@@ -45,6 +46,7 @@ const THEME_OPTIONS = [
 
 const C = {
   theme: 'hsl(var(--chart-4))',
+  scheme: 'hsl(var(--primary))',
   haptics: 'hsl(var(--primary))',
   sound: 'hsl(var(--chart-2))',
   location: '#0EA5E9',
@@ -53,9 +55,37 @@ const C = {
   tours: 'hsl(var(--volt))',
 };
 
+/** Icon, title and description of a settings row whose control sits underneath. */
+function PickerHeader({
+  icon: RowIcon,
+  color,
+  title,
+  description,
+}: {
+  icon: LucideIcon;
+  color: string;
+  title: string;
+  description?: string;
+}) {
+  return (
+    <div className="mb-3 flex items-center gap-3">
+      <span
+        className="grid h-9 w-9 shrink-0 place-items-center rounded-xl"
+        style={{ backgroundColor: tint(color, 15), color }}
+      >
+        <RowIcon className="h-[18px] w-[18px]" />
+      </span>
+      <div className="min-w-0">
+        <p className="text-sm font-semibold">{title}</p>
+        {description && <p className="text-xs text-muted-foreground">{description}</p>}
+      </div>
+    </div>
+  );
+}
+
 /** A settings row whose control is a segmented choice between a few options. */
 function ChoicePicker<T extends string>({
-  icon: RowIcon,
+  icon,
   color,
   title,
   description,
@@ -75,18 +105,7 @@ function ChoicePicker<T extends string>({
 }) {
   return (
     <div className="px-4 py-3.5">
-      <div className="mb-3 flex items-center gap-3">
-        <span
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-xl"
-          style={{ backgroundColor: tint(color, 15), color }}
-        >
-          <RowIcon className="h-[18px] w-[18px]" />
-        </span>
-        <div className="min-w-0">
-          <p className="text-sm font-semibold">{title}</p>
-          {description && <p className="text-xs text-muted-foreground">{description}</p>}
-        </div>
-      </div>
+      <PickerHeader icon={icon} color={color} title={title} description={description} />
       <div
         role="radiogroup"
         aria-label={ariaLabel}
@@ -129,6 +148,16 @@ function ThemePicker() {
       value={(theme ?? 'system') as (typeof THEME_OPTIONS)[number]['id']}
       onChange={setTheme}
     />
+  );
+}
+
+/** The two accent colours of the app; applies at once and stays on this device. */
+function ColorSchemeRow() {
+  return (
+    <div className="px-4 py-3.5">
+      <PickerHeader icon={SwatchBook} color={C.scheme} title="Barwy" description="Kolor przycisków i postępów." />
+      <ColorSchemePicker />
+    </div>
   );
 }
 
@@ -350,6 +379,7 @@ export function AppSettingsSections() {
     <>
       <SettingsGroup title="Aplikacja">
         <ThemePicker />
+        <ColorSchemeRow />
         <ChoicePicker
           icon={TimerOff}
           color={C.sound}

@@ -9,7 +9,8 @@ import { RotateCcw } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { MapUnavailable } from '@/components/running/MapUnavailable';
-import { MAPBOX_TOKEN, MAP_STYLE, ROUTE_COLOR, prefersReducedMotion } from '@/lib/mapbox';
+import { MAPBOX_TOKEN, MAP_STYLE, prefersReducedMotion } from '@/lib/mapbox';
+import { useAccentHex } from '@/lib/color-scheme';
 import { cumulativeDistances, formatPaceSec, paceColor, type KmSegment, type LatLngTuple } from '@/lib/run-pace';
 import { cn } from '@/lib/utils';
 
@@ -75,6 +76,8 @@ function paceGradient(segments: KmSegment[], ends: number[]): ExpressionSpecific
 export function RouteMap({ polyline: encodedPolyline, segments, className = '' }: RouteMapProps) {
     const { resolvedTheme } = useTheme();
     const theme = resolvedTheme === 'light' ? 'light' : 'dark';
+    // Mapbox paint can't read CSS variables, so the route takes --primary as hex.
+    const routeColor = useAccentHex(theme).primary;
 
     const [loads, setLoads] = useState(0);
     const [plays, setPlays] = useState(0);
@@ -143,7 +146,7 @@ export function RouteMap({ polyline: encodedPolyline, segments, className = '' }
     const layers = useMemo(() => {
         // Trims the not-yet-drawn tail; an empty range at the end shows the whole line.
         const trim: [number, number] = progress >= 1 ? [0, 0] : [progress, 1];
-        const color = ROUTE_COLOR[theme];
+        const color = routeColor;
         const casing: LayerProps = {
             id: 'route-casing',
             type: 'line',
@@ -166,7 +169,7 @@ export function RouteMap({ polyline: encodedPolyline, segments, className = '' }
             },
         };
         return { casing, line };
-    }, [progress, pace, theme]);
+    }, [progress, pace, theme, routeColor]);
 
     const geojson = useMemo<FeatureCollection<LineString>>(
         () => ({

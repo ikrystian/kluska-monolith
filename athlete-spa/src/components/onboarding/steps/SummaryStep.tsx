@@ -1,6 +1,8 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { Activity, ChevronRight, HeartPulse } from 'lucide-react';
+import { SchemeDots } from '@/components/color-scheme-picker';
 import type { OnboardingState } from '@/hooks/useOnboarding';
+import { colorSchemeDef, useColorScheme } from '@/lib/color-scheme';
 import { pluralForm } from '@/lib/plural';
 import { cn } from '@/lib/utils';
 import { CountUp, EASE, RevealText, Rise } from '../motion';
@@ -124,6 +126,7 @@ export function SummaryStep({ data, onEdit }: SummaryStepProps) {
   const age = ageFromIso(data.dateOfBirth);
   const firstName = data.name.trim().split(/\s+/)[0];
   const bmi = data.height && data.weight ? data.weight / (data.height / 100) ** 2 : null;
+  const [scheme] = useColorScheme();
 
   return (
     <div>
@@ -152,6 +155,9 @@ export function SummaryStep({ data, onEdit }: SummaryStepProps) {
         <Row label="Płeć" value={data.gender ? genderLabels[data.gender] : '–'} onEdit={() => onEdit(2)} />
         <Row label="Poziom" value={data.trainingLevel ? levelLabels[data.trainingLevel] : '–'} onEdit={() => onEdit(6)}>
           {data.trainingLevel && <LevelBars count={levelBars[data.trainingLevel]} active className="h-5 shrink-0 @max-xs:hidden" />}
+        </Row>
+        <Row label="Barwy" value={colorSchemeDef(scheme).label} onEdit={() => onEdit(7)}>
+          <SchemeDots className="text-xl" />
         </Row>
       </Rise>
 

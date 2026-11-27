@@ -18,6 +18,7 @@ import { BirthDateStep } from './steps/BirthDateStep';
 import { HeightStep } from './steps/HeightStep';
 import { WeightStep } from './steps/WeightStep';
 import { TrainingLevelStep } from './steps/TrainingLevelStep';
+import { ColorSchemeStep } from './steps/ColorSchemeStep';
 import { SummaryStep } from './steps/SummaryStep';
 
 interface OnboardingWizardProps {
@@ -54,6 +55,11 @@ const STEP_COPY: Record<Exclude<OnboardingStep, 'welcome'>, { title: string; sub
     title: 'Twoje doświadczenie',
     subtitle: 'Bez spiny — poziom zmienisz w każdej chwili.',
     why: 'Dobierzemy objętość treningu i tempo progresji obciążeń.',
+  },
+  colorScheme: {
+    title: 'Twoje barwy',
+    subtitle: 'Kolor przycisków i postępów w całej aplikacji.',
+    why: 'Barwy zmienisz w każdej chwili w ustawieniach.',
   },
   summary: {
     title: 'Wszystko się zgadza?',
@@ -119,6 +125,8 @@ export function OnboardingWizard({ initialName = '' }: OnboardingWizardProps) {
         return <WeightStep value={data.weight} height={data.height} onChange={(v) => setStepData('weight', v)} />;
       case 'trainingLevel':
         return <TrainingLevelStep value={data.trainingLevel} onChange={(v) => setStepData('trainingLevel', v)} />;
+      case 'colorScheme':
+        return <ColorSchemeStep />;
       case 'summary':
         return <SummaryStep data={data} onEdit={editStep} />;
     }

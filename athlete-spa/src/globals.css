@@ -14,7 +14,9 @@
  * --volt to limonka jako tekst/kreska — w jasnym motywie przyciemniona do oliwki,
  * bo jasna limonka na kremowym tle jest nieczytelna.
  * Kolory dziedzin (bieg niebieski, jedzenie żółty, ekipa fiolet) zostają do
- * małych ikon i serii na wykresach, nie do dużych powierzchni. Wszystkie wartości w HSL (bez funkcji),
+ * małych ikon i serii na wykresach, nie do dużych powierzchni. Oba akcenty użytkownik
+ * może podmienić schematem kolorów (bloki data-accent niżej) — role zostają te same,
+ * zmienia się tylko barwa. Wszystkie wartości w HSL (bez funkcji),
  * konsumowane przez tailwind.config.ts. Tokeny --chart-1..5 zwalidowane pod CVD
  * (skill dataviz) — nie podmieniać "na oko".
  */
@@ -27,8 +29,6 @@
     --card-foreground: 220 13% 9%;
     --popover: 0 0% 100%;
     --popover-foreground: 220 13% 9%;
-    --primary: 15 87% 45%;
-    --primary-foreground: 0 0% 100%;
     --secondary: 44 19% 89%;
     --secondary-foreground: 218 10% 15%;
     --muted: 42 22% 91%;
@@ -39,12 +39,7 @@
     --destructive-foreground: 0 0% 100%;
     --border: 43 17% 84%;
     --input: 43 13% 78%;
-    --ring: 15 87% 45%;
     --radius: 0.875rem;
-    --volt: 79 100% 27%;
-    --volt-foreground: 0 0% 100%;
-    --lime: 74.6 85.9% 57.8%;
-    --lime-foreground: 77 68% 6%;
     --run: 215 76% 50%;
     --food: 41 100% 35%;
     --social: 254 64% 57%;
@@ -70,8 +65,6 @@
     --card-foreground: 44 33% 94%;
     --popover: 220 10% 12%;
     --popover-foreground: 44 33% 94%;
-    --primary: 15 100% 57%;
-    --primary-foreground: 18 63% 5%;
     --secondary: 217 10% 16%;
     --secondary-foreground: 44 23% 91%;
     --muted: 214 10% 14%;
@@ -82,11 +75,6 @@
     --destructive-foreground: 18 63% 5%;
     --border: 216 10% 19%;
     --input: 215 11% 22%;
-    --ring: 15 100% 57%;
-    --volt: 74.6 85.9% 57.8%;
-    --volt-foreground: 77 68% 6%;
-    --lime: 74.6 85.9% 57.8%;
-    --lime-foreground: 77 68% 6%;
     --run: 216 100% 65%;
     --food: 43 91% 62%;
     --social: 257 100% 80%;
@@ -95,6 +83,155 @@
     --chart-3: 77 71% 38%;
     --chart-4: 255 81% 70%;
     --chart-5: 42 100% 37%;
+  }
+
+  /*
+   * Schematy kolorów — wybór użytkownika (onboarding i ustawienia), zapisany
+   * przez lib/color-scheme.ts jako data-accent na <html>. Schemat podmienia
+   * tylko dwa akcenty: akcję (--primary, --ring) i wynik (--lime, --volt).
+   * Neutralne tła, kolory dziedzin i --chart-* zostają bez zmian.
+   *
+   * Selektor działa też na dowolnym elemencie w środku strony: kafelek
+   * w wyborze kolorów ma swój data-accent i pokazuje schemat jego własnymi
+   * tokenami (bg-primary, bg-lime). Kolejność bloków ma znaczenie — jasny
+   * wariant schematu musi stać przed ciemnym.
+   *
+   * Każda para ma kontrast nie gorszy niż "Żar": tekst na wypełnieniu ≥ 4.5:1
+   * w obu motywach, --volt jako tekst na jasnym tle ≥ 4.5:1. Nowy schemat
+   * dopisz też w COLOR_SCHEMES (lib/color-scheme.ts).
+   */
+
+  /* Żar — ember i limonka (domyślny). */
+  :root,
+  [data-accent='zar'] {
+    --primary: 15 87% 45%;
+    --primary-foreground: 0 0% 100%;
+    --ring: 15 87% 45%;
+    --volt: 79 100% 27%;
+    --volt-foreground: 0 0% 100%;
+    --lime: 74.6 85.9% 57.8%;
+    --lime-foreground: 77 68% 6%;
+  }
+
+  .dark,
+  .dark [data-accent='zar'] {
+    --primary: 15 100% 57%;
+    --primary-foreground: 18 63% 5%;
+    --ring: 15 100% 57%;
+    --volt: 74.6 85.9% 57.8%;
+    --volt-foreground: 77 68% 6%;
+    --lime: 74.6 85.9% 57.8%;
+    --lime-foreground: 77 68% 6%;
+  }
+
+  /* Zmierzch — kobalt i morela. */
+  [data-accent='zmierzch'] {
+    --primary: 221 83% 50%;
+    --primary-foreground: 0 0% 100%;
+    --ring: 221 83% 50%;
+    --volt: 20 92% 34%;
+    --volt-foreground: 0 0% 100%;
+    --lime: 24 100% 71%;
+    --lime-foreground: 20 70% 7%;
+  }
+
+  .dark[data-accent='zmierzch'],
+  .dark [data-accent='zmierzch'] {
+    --primary: 217 100% 68%;
+    --primary-foreground: 222 60% 6%;
+    --ring: 217 100% 68%;
+    --volt: 24 100% 71%;
+    --volt-foreground: 20 70% 7%;
+    --lime: 24 100% 71%;
+    --lime-foreground: 20 70% 7%;
+  }
+
+  /* Zorza — fiolet i turkus. */
+  [data-accent='zorza'] {
+    --primary: 266 72% 53%;
+    --primary-foreground: 0 0% 100%;
+    --ring: 266 72% 53%;
+    --volt: 176 100% 23%;
+    --volt-foreground: 0 0% 100%;
+    --lime: 172 76% 52%;
+    --lime-foreground: 176 70% 6%;
+  }
+
+  .dark[data-accent='zorza'],
+  .dark [data-accent='zorza'] {
+    --primary: 266 100% 75%;
+    --primary-foreground: 268 60% 7%;
+    --ring: 266 100% 75%;
+    --volt: 172 76% 52%;
+    --volt-foreground: 176 70% 6%;
+    --lime: 172 76% 52%;
+    --lime-foreground: 176 70% 6%;
+  }
+
+  /* Malina — malinowy róż i mięta. */
+  [data-accent='malina'] {
+    --primary: 334 80% 44%;
+    --primary-foreground: 0 0% 100%;
+    --ring: 334 80% 44%;
+    --volt: 156 100% 23%;
+    --volt-foreground: 0 0% 100%;
+    --lime: 152 74% 56%;
+    --lime-foreground: 156 70% 6%;
+  }
+
+  .dark[data-accent='malina'],
+  .dark [data-accent='malina'] {
+    --primary: 334 100% 67%;
+    --primary-foreground: 336 60% 6%;
+    --ring: 334 100% 67%;
+    --volt: 152 74% 56%;
+    --volt-foreground: 156 70% 6%;
+    --lime: 152 74% 56%;
+    --lime-foreground: 156 70% 6%;
+  }
+
+  /* Cytrus — szmaragd i cytryna. */
+  [data-accent='cytrus'] {
+    --primary: 160 86% 26%;
+    --primary-foreground: 0 0% 100%;
+    --ring: 160 86% 26%;
+    --volt: 48 100% 26%;
+    --volt-foreground: 0 0% 100%;
+    --lime: 55 100% 59%;
+    --lime-foreground: 52 70% 6%;
+  }
+
+  .dark[data-accent='cytrus'],
+  .dark [data-accent='cytrus'] {
+    --primary: 156 72% 46%;
+    --primary-foreground: 158 60% 5%;
+    --ring: 156 72% 46%;
+    --volt: 55 100% 59%;
+    --volt-foreground: 52 70% 6%;
+    --lime: 55 100% 59%;
+    --lime-foreground: 52 70% 6%;
+  }
+
+  /* Kreda — grafit albo kreda zamiast koloru akcji, limonka zostaje. */
+  [data-accent='kreda'] {
+    --primary: 220 13% 14%;
+    --primary-foreground: 0 0% 100%;
+    --ring: 220 13% 14%;
+    --volt: 79 100% 27%;
+    --volt-foreground: 0 0% 100%;
+    --lime: 74.6 85.9% 57.8%;
+    --lime-foreground: 77 68% 6%;
+  }
+
+  .dark[data-accent='kreda'],
+  .dark [data-accent='kreda'] {
+    --primary: 44 33% 94%;
+    --primary-foreground: 220 13% 9%;
+    --ring: 44 33% 94%;
+    --volt: 74.6 85.9% 57.8%;
+    --volt-foreground: 77 68% 6%;
+    --lime: 74.6 85.9% 57.8%;
+    --lime-foreground: 77 68% 6%;
   }
 }
 

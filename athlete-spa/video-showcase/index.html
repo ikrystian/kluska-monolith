@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<title>Leniwa Kluska Showcase</title>
+<style>
+@font-face{font-family:'Barlow Condensed';font-weight:800;font-display:block;src:url(materials/fonts/barlow-condensed-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:'Barlow Condensed';font-weight:800;font-display:block;src:url(materials/fonts/barlow-condensed-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:'Barlow Condensed';font-weight:900;font-display:block;src:url(materials/fonts/barlow-condensed-latin-900-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:'Barlow Condensed';font-weight:900;font-display:block;src:url(materials/fonts/barlow-condensed-latin-ext-900-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:'Figtree';font-weight:300 900;font-display:block;src:url(materials/fonts/figtree-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:'Figtree';font-weight:300 900;font-display:block;src:url(materials/fonts/figtree-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF}
+
+:root{--bg:#0e0f11;--card:#17191c;--ink:#f5f2ea;--orange:#ff6124;--lime:#c5f03a;--muted:#a9a59c}
+html,body{margin:0;background:#000;overflow:hidden}
+body.preview{display:grid;place-items:center;height:100vh}
+#film{position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--bg);font-family:'Figtree',sans-serif;color:var(--ink);transform-origin:0 0}
+#cam{position:absolute;inset:0;transform-origin:50% 50%}
+.abs{position:absolute;inset:0}
+
+/* backgrounds */
+#bgs{isolation:isolate;z-index:0}
+#bgs .bg{position:absolute;left:-6%;top:-6%;width:112%;height:112%;object-fit:cover;display:none;filter:brightness(.58) contrast(1.08) saturate(1.05)}
+#shadeL{background:linear-gradient(90deg,rgba(14,15,17,.92) 0%,rgba(14,15,17,.62) 38%,rgba(14,15,17,0) 70%)}
+#shadeR{background:linear-gradient(270deg,rgba(14,15,17,.92) 0%,rgba(14,15,17,.62) 38%,rgba(14,15,17,0) 70%)}
+#vignette{background:radial-gradient(ellipse 75% 70% at 50% 50%,rgba(0,0,0,0) 55%,rgba(0,0,0,.55) 100%)}
+#dim{background:#0e0f11}
+
+/* giant kinetic words */
+#giant{position:absolute;left:110px;top:0;height:1080px;width:1060px;display:flex;flex-direction:column;justify-content:center}
+#giantKicker{font:800 30px/1 'Figtree';letter-spacing:.26em;color:var(--lime);margin:0 0 26px 8px}
+#giantWord{font:900 300px/.86 'Barlow Condensed';text-transform:uppercase;white-space:nowrap;transform-origin:0% 60%;padding-top:.08em;letter-spacing:-.005em}
+
+/* phones */
+#phones{position:absolute;inset:0;perspective:2400px;perspective-origin:50% 45%}
+.phone{position:absolute;left:0;top:0;width:416px;height:914px;border-radius:68px;padding:13px;box-sizing:border-box;
+  background:linear-gradient(150deg,#4a4d53 0%,#1c1d20 18%,#121315 50%,#26282c 82%,#4a4d53 100%);
+  box-shadow:0 0 0 1.5px #5c5f66 inset,0 0 0 4px #0b0b0c inset,0 60px 120px rgba(0,0,0,.65),0 20px 40px rgba(0,0,0,.45);transform-origin:50% 50%}
+.phone .key{position:absolute;background:linear-gradient(90deg,#2a2c30,#55585e,#2a2c30);border-radius:3px}
+.screen{position:relative;width:390px;height:888px;border-radius:55px;overflow:hidden;background:var(--bg)}
+.content{position:absolute;left:0;top:44px;width:390px;height:844px;overflow:hidden}
+.scr{position:absolute;inset:0;display:none;background:var(--bg)}
+.scr img{display:block;width:390px;height:844px}
+.scr .dimmer{position:absolute;inset:0;background:#000;opacity:0}
+.status{position:absolute;left:0;top:0;width:390px;height:44px;display:flex;align-items:center;justify-content:space-between;padding:4px 30px 0 40px;box-sizing:border-box;font:700 16px/1 'Figtree';color:#fff;z-index:3}
+.status .icons{display:flex;gap:6px;align-items:center}
+.island{position:absolute;left:50%;top:11px;width:118px;height:34px;margin-left:-59px;border-radius:20px;background:#000;z-index:4}
+.home{position:absolute;left:50%;bottom:7px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:rgba(255,255,255,.85);z-index:4}
+.glare{position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(118deg,rgba(255,255,255,.13) 0%,rgba(255,255,255,.04) 28%,rgba(255,255,255,0) 42%)}
+
+/* set-done check (live workout close-up) */
+.check{position:absolute;left:322px;top:486px;width:44px;height:48px;border-radius:11px;background:#25282d;display:grid;place-items:center;z-index:2}
+.check svg{width:20px;height:20px}
+.ripple{position:absolute;left:322px;top:486px;width:44px;height:48px;border-radius:14px;border:3px solid var(--orange);box-sizing:border-box;opacity:0;z-index:1}
+.spark{position:absolute;left:344px;top:510px;width:3px;height:14px;margin:-7px 0 0 -1.5px;border-radius:2px;opacity:0;z-index:2}
+
+/* captions */
+.cap{position:absolute;top:0;height:1080px;display:none;flex-direction:column;justify-content:center;width:860px}
+.cap .kicker{font:800 26px/1 'Figtree';letter-spacing:.24em;color:var(--lime);margin:0 0 22px 6px;text-transform:uppercase}
+.cap .line{overflow:hidden;padding-top:.06em;margin-top:-.04em}
+.cap .line span{display:block;font:900 168px/.86 'Barlow Condensed';text-transform:uppercase;white-space:nowrap}
+.cap .line span.o{color:var(--orange)} .cap .line span.l{color:var(--lime)}
+.cap .sub{font:500 34px/1.25 'Figtree';color:var(--ink);opacity:.86;margin:26px 0 0 6px;max-width:760px}
+.cap .count{font:900 300px/.82 'Barlow Condensed';color:var(--lime);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+
+/* end card */
+#endcard{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+#endcard img{width:250px;height:auto;margin-bottom:8px}
+#endTitle{font:900 210px/.86 'Barlow Condensed';letter-spacing:-.005em;padding-top:.06em}
+#endTitle b{color:var(--lime);font-weight:900}
+#endSlogan{font:800 60px/1 'Barlow Condensed';letter-spacing:.14em;color:var(--orange);margin-top:20px}
+#endLine{font:500 30px/1 'Figtree';color:var(--muted);margin-top:46px}
+#endUrl{font:700 26px/1 'Figtree';letter-spacing:.12em;color:var(--ink);margin-top:16px;opacity:.9}
+
+#flash{background:#fff;opacity:0;mix-blend-mode:normal}
+#grain{opacity:.07;mix-blend-mode:overlay;background-repeat:repeat}
+
+/* preview scrubber */
+#ui{position:fixed;left:0;right:0;bottom:0;padding:8px 16px;background:#111;color:#ddd;font:13px Figtree,sans-serif;display:none;gap:12px;align-items:center}
+body.preview #ui{display:flex}
+#ui input{flex:1}
+</style>
+</head>
+<body>
+<div id="film">
+  <div id="cam">
+    <div id="bgs" class="abs"></div>
+    <div id="shadeL" class="abs"></div>
+    <div id="shadeR" class="abs"></div>
+    <div id="vignette" class="abs"></div>
+    <div id="dim" class="abs" style="opacity:0"></div>
+    <div id="giant"><div id="giantKicker">#LENIWAKLUSKA</div><div id="giantWord">ĆWICZ</div></div>
+    <div id="caps"></div>
+    <div id="phones"></div>
+    <div id="endcard">
+      <img src="materials/logo-mark.png" alt="">
+      <div id="endTitle"><b>#</b>LENIWAKLUSKA</div>
+      <div id="endSlogan">ĆWICZ MĄDRZEJ.</div>
+      <div id="endLine">Lightweight, baby!</div>
+      <div id="endUrl">APP.LENIWAKLUSKA.PL</div>
+    </div>
+  </div>
+  <div id="flash" class="abs"></div>
+  <div id="grain" class="abs"></div>
+</div>
+<div id="ui"><button id="play">⏯</button><input id="scrub" type="range" min="0" max="1000" value="0"><span id="time">0.00</span></div>
+
+<script>
+/* ───────────── timing ───────────── */
+const BPM = 128, B = 60 / BPM, FPS = 30;
+const bt = b => b * B;                  // beats → seconds
+const TOTAL_BEATS = 54;
+const DURATION = bt(TOTAL_BEATS);
+
+const E = {
+  lin: x => x,
+  outExpo: x => x >= 1 ? 1 : 1 - Math.pow(2, -10 * x),
+  inExpo: x => x <= 0 ? 0 : Math.pow(2, 10 * x - 10),
+  outCubic: x => 1 - Math.pow(1 - x, 3),
+  inCubic: x => x * x * x,
+  inOutCubic: x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2,
+  outBack: x => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); },
+  outQuint: x => 1 - Math.pow(1 - x, 5),
+};
+const cl = x => Math.max(0, Math.min(1, x));
+const P = (t, a, d) => cl((t - a) / d);
+const lerp = (a, b, p) => a + (b - a) * p;
+
+/* seeded random */
+function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+
+/* keyframe tracks built from moves: each move holds the previous value until b, then eases to v over d beats */
+function build(start, moves) {
+  const keys = [[0, { ...start }, 'lin']]; let cur = { ...start };
+  for (const m of moves) {
+    keys.push([m.b, { ...cur }, 'lin']);
+    cur = { ...cur, ...m.v };
+    keys.push([m.b + m.d, { ...cur }, m.e || 'outExpo']);
+  }
+  return keys;
+}
+function sample(keys, t) {
+  const tb = t / B;
+  if (tb <= keys[0][0]) return { ...keys[0][1] };
+  for (let i = 1; i < keys.length; i++) {
+    const [b1, v1, e] = keys[i], [b0, v0] = keys[i - 1];
+    if (tb < b1) {
+      const p = b1 === b0 ? 1 : E[e](cl((tb - b0) / (b1 - b0)));
+      const o = {};
+      for (const k in v1) o[k] = lerp(v0[k] ?? v1[k], v1[k], p);
+      return o;
+    }
+  }
+  return { ...keys[keys.length - 1][1] };
+}
+
+/* ───────────── material ───────────── */
+const SCR = n => `materials/screens/${n}.png`;
+const BG = n => `materials/bg/${n}.jpg`;
+
+/* background cuts: b = beat, tr = cut | whip | flash; v = crop variant */
+const BG_CUTS = [
+  { b: 0, img: 'hero-press' },
+  { b: 2, img: 'deadlift-dark', tr: 'whip' },
+  { b: 4, img: 'plates-floor', tr: 'cut' },
+  { b: 5, img: 'meal-plate', tr: 'cut' },
+  { b: 6, img: 'runners-dusk', tr: 'cut' },
+  { b: 7, img: 'stairs-steps', tr: 'cut' },
+  { b: 8, img: 'auth-gym', tr: 'whip' },
+  { b: 10, img: 'gym-hall', tr: 'cut' },
+  { b: 12, img: 'coach-floor', tr: 'cut' },
+  { b: 14, img: 'auth-gym', tr: 'cut', v: 1 },
+  { b: 16, img: 'hero-press', tr: 'whip', v: 1 },
+  { b: 17, img: 'plates-floor', tr: 'cut', v: 1 },
+  { b: 18, img: 'grip-chalk', tr: 'cut' },
+  { b: 19, img: 'deadlift-dark', tr: 'cut', v: 1 },
+  { b: 20, img: 'hero-press', tr: 'cut', v: 2 },
+  { b: 21, img: 'gym-hall', tr: 'cut', v: 1 },
+  { b: 22, img: 'grip-chalk', tr: 'cut', v: 1 },
+  { b: 23, img: 'plates-floor', tr: 'cut', v: 2 },
+  { b: 24, img: 'deadlift-dark', tr: 'whip', v: 2 },
+  { b: 28, img: 'gym-hall', tr: 'whip', v: 2 },
+  { b: 29, img: 'plates-floor', tr: 'cut' },
+  { b: 30, img: 'grip-chalk', tr: 'cut', v: 2 },
+  { b: 30.5, img: 'hero-press', tr: 'cut' },
+  { b: 31, img: 'deadlift-dark', tr: 'cut' },
+  { b: 31.5, img: 'auth-gym', tr: 'cut', v: 2 },
+  { b: 32, img: 'runners-dusk', tr: 'flash', v: 1 },
+  { b: 33, img: 'stairs-steps', tr: 'cut', v: 1 },
+  { b: 34, img: 'meal-plate', tr: 'whip', v: 1 },
+  { b: 35, img: 'meal-plate', tr: 'cut', v: 2 },
+  { b: 36, img: 'coach-floor', tr: 'whip', v: 1 },
+  { b: 37, img: 'coach-floor', tr: 'cut', v: 2 },
+  { b: 38, img: 'gym-hall', tr: 'whip' },
+  { b: 39, img: 'hero-press', tr: 'cut', v: 1 },
+  { b: 40, img: 'auth-gym', tr: 'cut' },
+  { b: 41, img: 'stairs-steps', tr: 'cut' },
+  { b: 42, img: 'meal-plate', tr: 'cut' },
+  { b: 43, img: 'runners-dusk', tr: 'cut', v: 2 },
+  { b: 44, img: 'runners-dusk', tr: 'flash' },
+  { b: 48, img: 'deadlift-dark', tr: 'cut' },
+];
+
+/* main phone screens: tr = push | up | scroll | cut */
+const SCREENS = [
+  { b: 0, n: 'login' },
+  { b: 8, n: 'onboarding', tr: 'up' },
+  { b: 10, n: 'ob-height', tr: 'push' },
+  { b: 12, n: 'ob-weight', tr: 'push' },
+  { b: 14, n: 'ob-done', tr: 'push' },
+  { b: 16, n: 'log', tr: 'up' },
+  { b: 18, n: 'log-scrolled', tr: 'scroll' },
+  { b: 20, n: 'workout-detail', tr: 'up' },
+  { b: 22, n: 'live-workout', tr: 'push' },
+  { b: 28, n: 'exercises', tr: 'push' },
+  { b: 30, n: 'exercise-detail', tr: 'up' },
+  { b: 32, n: 'running', tr: 'push' },
+  { b: 34, n: 'recipe', tr: 'push' },
+  { b: 36, n: 'article', tr: 'push' },
+  { b: 38, n: 'workout-plans', tr: 'push' },
+  { b: 40, n: 'shop-item', tr: 'push', d: .26 },
+  { b: 41, n: 'pet', tr: 'push', d: .26 },
+  { b: 42, n: 'nutrition', tr: 'push', d: .26 },
+  { b: 43, n: 'you', tr: 'push', d: .26 },
+  { b: 44, n: 'dashboard', tr: 'up' },
+];
+
+/* giant kinetic words (hook + acceleration) */
+const WORDS = [
+  { b: 0, w: 'ĆWICZ', c: 'var(--lime)' },
+  { b: 2, w: 'MĄDRZEJ.', c: 'var(--ink)' },
+  { b: 4, w: 'TRENUJ', c: 'var(--orange)' },
+  { b: 5, w: 'JEDZ', c: 'var(--lime)' },
+  { b: 6, w: 'BIEGAJ', c: 'var(--ink)' },
+  { b: 7, w: 'ROŚNIJ', c: 'var(--orange)' },
+  { b: 8, w: null },
+  { b: 40, w: 'SKLEP', c: 'var(--ink)', k: '07 · MERCH' },
+  { b: 41, w: 'ZWIERZAK', c: 'var(--lime)', k: '08 · TOWARZYSZ' },
+  { b: 42, w: 'KALORIE', c: 'var(--orange)', k: '09 · DIETA' },
+  { b: 43, w: 'POZIOMY', c: 'var(--ink)', k: '10 · GRYWALIZACJA' },
+  { b: 44, w: null },
+];
+
+/* captions: side = where the text sits */
+const CAPS = [
+  { b: 8, e: 16, side: 'R', delay: .4, k: '01 · Start', lines: [['6 PYTAŃ.'], ['1 MINUTA.', 'l']], sub: 'Plan, kalorie i makro dobrane pod Ciebie.' },
+  { b: 16, e: 24, side: 'L', delay: .4, k: '02 · Trening', lines: [['TRENUJ'], ['Z PLANEM.', 'o']], sub: 'Szablony, plany i trening na żywo.' },
+  { b: 24, e: 28, side: 'L', k: 'Seria zaliczona', lines: [['KAŻDA'], ['SERIA'], ['SIĘ LICZY.', 'o']], sub: '70 kg × 10. Zapisane.', x: 110, size: 150 },
+  { b: 28, e: 32, side: 'R', delay: .3, k: '03 · Baza ćwiczeń', count: 5626, lines: [['ĆWICZEŃ']], sub: 'Każde z opisem techniki krok po kroku.' },
+  { b: 32, e: 34, side: 'L', k: '04 · Bieganie', lines: [['BIEGAJ'], ['Z GPS.', 'l']], sub: 'Trasa, tempo i treningi od trenera.' },
+  { b: 34, e: 36, side: 'R', k: '05 · Dieta', lines: [['JEDZ'], ['MĄDRZE.', 'o']], sub: 'Przepisy z makro na porcję.' },
+  { b: 36, e: 38, side: 'L', k: '06 · Strefa wiedzy', lines: [['WIEDZA'], ['OD TRENERÓW.', 'l']], sub: 'Artykuły o treningu, diecie i regeneracji.' },
+  { b: 38, e: 40, side: 'R', k: '07 · Trenerzy', lines: [['PLAN SZYTY'], ['NA MIARĘ.', 'o']], sub: 'Znajdź trenera, a plan pojawi się tutaj.' },
+];
+
+/* main phone path. x,y = centre in frame px, s = scale, ry/rz/rx = degrees */
+const L = { x: 600, ry: 17, rz: -2 }, R = { x: 1320, ry: -17, rz: 2 };
+const ZOOM_S = 1.95;
+const ZOOM = { x: 1470 - 149 * ZOOM_S, y: 560 - 110 * ZOOM_S, s: ZOOM_S, ry: 0, rz: 0, rx: 0 };
+const PHONE_MAIN = build({ x: 1390, y: 556, s: 1.04, ry: -22, rz: 3, rx: 4 }, [
+  { b: 0, d: 1.6, v: { s: .88, ry: -12, rz: 1, rx: 0 } },
+  { b: 8, d: 1.1, v: { ...L, s: .88 } },
+  { b: 16, d: 1.1, v: { ...R } },
+  { b: 24, d: 1.6, v: ZOOM, e: 'inOutCubic' },
+  { b: 28, d: 1.0, v: { ...L, y: 556, s: .88 } },
+  { b: 32, d: .7, v: { ...R } },
+  { b: 34, d: .7, v: { ...L } },
+  { b: 36, d: .7, v: { ...R } },
+  { b: 38, d: .7, v: { ...L } },
+  { b: 40, d: .55, v: { x: 1390, ry: -12, rz: 1 } },
+  { b: 44, d: 1.2, v: { x: 960, y: 548, s: .84, ry: 0, rz: 0 } },
+  { b: 48, d: .9, v: { y: 1720, rz: 4 }, e: 'inCubic' },
+]);
+const PHONE_LEFT = build({ x: 300, y: 1700, s: .7, ry: 28, rz: -6, rx: 0 }, [
+  { b: 44.25, d: 1.4, v: { x: 520, y: 590, rz: -3 } },
+  { b: 48, d: .8, v: { y: 1750, rz: -9 }, e: 'inCubic' },
+]);
+const PHONE_RIGHT = build({ x: 1620, y: 1700, s: .7, ry: -28, rz: 6, rx: 0 }, [
+  { b: 44.5, d: 1.4, v: { x: 1400, y: 590, rz: 3 } },
+  { b: 48.1, d: .8, v: { y: 1750, rz: 9 }, e: 'inCubic' },
+]);
+
+/* sound cues (seconds) collected while building; read by tools/music.mjs */
+const CUES = [];
+const cue = (type, b, extra = {}) => CUES.push({ type, t: +bt(b).toFixed(4), ...extra });
+[0, 8, 16, 28].forEach(b => cue('hit', b, { gain: .8 }));
+cue('hit', 32, { gain: 1, big: true }); cue('hit', 44, { gain: 1, big: true }); cue('slam', 48, { gain: 1 });
+cue('check', 26); cue('swell', 22.2, { dur: bt(1.8) }); cue('riser', 29, { dur: bt(3) }); cue('riser', 46.2, { dur: bt(1.8), gain: .5 });
+for (const m of [8, 16, 24, 28, 32, 34, 36, 38, 40, 44]) cue('whoosh', m - .12, { gain: m === 24 ? .55 : .75 });
+cue('whoosh', 47.9, { gain: .9, long: true });
+for (const s of SCREENS.slice(1)) cue('tap', s.b + .02, { gain: .35 });
+for (let i = 0; i < 22; i++) cue('tick', 28 + i * (2 / 22) * Math.pow(i / 22, .2), { gain: .22 });
+
+/* ───────────── DOM ───────────── */
+const $ = s => document.querySelector(s);
+const imgs = [];
+function mk(tag, cls, parent, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; parent && parent.appendChild(e); return e; }
+function mkImg(src, cls, parent) { const i = mk('img', cls, parent); i.src = src; i.alt = ''; imgs.push(i); return i; }
+
+/* backgrounds with deterministic Ken Burns per cut */
+const bgWrap = $('#bgs');
+BG_CUTS.forEach((c, i) => {
+  c.el = mkImg(BG(c.img), 'bg', bgWrap);
+  const r = rng(1000 + i * 77 + (c.v || 0) * 13);
+  const variant = c.v || 0;
+  c.s0 = [1.0, 1.25, 1.45][variant] + r() * .05;
+  c.s1 = c.s0 + (r() > .5 ? .09 : -.07);
+  c.ox = 20 + r() * 60; c.oy = 25 + r() * 50;
+  c.dx = (r() - .5) * 60; c.dy = (r() - .5) * 30;
+  c.start = bt(c.b);
+  c.end = i < BG_CUTS.length - 1 ? bt(BG_CUTS[i + 1].b) : DURATION;
+  c.el.style.transformOrigin = `${c.ox}% ${c.oy}%`;
+  c.el.style.zIndex = i;
+});
+
+const STATUS = `<span>9:41</span><span class="icons">
+<svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#fff"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/></svg>
+<svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 2.2c2.4 0 4.6.9 6.2 2.5l1.2-1.2A10.4 10.4 0 0 0 8 .5 10.4 10.4 0 0 0 .6 3.5l1.2 1.2A8.7 8.7 0 0 1 8 2.2Zm0 3.4c1.5 0 2.9.6 3.9 1.6l1.2-1.2A7.2 7.2 0 0 0 8 3.9a7.2 7.2 0 0 0-5.1 2.1l1.2 1.2c1-1 2.4-1.6 3.9-1.6Zm0 3.4c.6 0 1.1.2 1.5.6L8 11.1 6.5 9.6c.4-.4.9-.6 1.5-.6Z" fill="#fff"/></svg>
+<svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="#fff" stroke-opacity=".4"/><rect x="2" y="2" width="17" height="9" rx="2" fill="#fff"/><rect x="24.6" y="4.3" width="1.6" height="4.4" rx=".8" fill="#fff" fill-opacity=".45"/></svg></span>`;
+
+function makePhone(parent, screens) {
+  const ph = mk('div', 'phone', parent);
+  for (const [side, top, h] of [['l', 170, 34], ['l', 232, 66], ['l', 312, 66], ['r', 262, 104]]) {
+    const k = mk('div', 'key', ph); k.style.top = top + 'px'; k.style.height = h + 'px'; k.style.width = '4px';
+    k.style[side === 'l' ? 'left' : 'right'] = '-3px';
+  }
+  const scr = mk('div', 'screen', ph);
+  const content = mk('div', 'content', scr);
+  mk('div', 'status', scr, STATUS); mk('div', 'island', scr); mk('div', 'home', scr);
+  const glare = mk('div', 'glare', scr);
+  for (const s of screens) {
+    s.el = mk('div', 'scr', content);
+    mkImg(SCR(s.n), '', s.el);
+    s.dim = mk('div', 'dimmer', s.el);
+  }
+  return { el: ph, glare, screens };
+}
+const phonesWrap = $('#phones');
+const leftPhone = makePhone(phonesWrap, [{ b: 0, n: 'workouts' }]);
+const rightPhone = makePhone(phonesWrap, [{ b: 0, n: 'live-workout' }]);
+const mainPhone = makePhone(phonesWrap, SCREENS);
+
+/* the "set done" moment lives on the live-workout screen */
+const live = SCREENS.find(s => s.n === 'live-workout').el;
+const ripple = mk('div', 'ripple', live);
+const ripple2 = mk('div', 'ripple', live);
+const check = mk('div', 'check', live, '<svg viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+const sparks = [];
+for (let i = 0; i < 12; i++) { const sp = mk('div', 'spark', live); sp.style.background = i % 2 ? 'var(--lime)' : 'var(--orange)'; sparks.push(sp); }
+
+/* captions */
+const capWrap = $('#caps');
+CAPS.forEach(c => {
+  c.el = mk('div', 'cap', capWrap);
+  c.el.style.left = (c.x ?? (c.side === 'R' ? 905 : 130)) + 'px';
+  c.kEl = mk('div', 'kicker', c.el, c.k);
+  if (c.count) { const ln = mk('div', 'line', c.el); c.countEl = mk('span', 'count', ln, '0'); c.countLine = ln; }
+  c.lineEls = c.lines.map(([txt, cls]) => { const ln = mk('div', 'line', c.el); const sp = mk('span', cls || '', ln, txt); if (c.size) sp.style.fontSize = c.size + 'px'; return sp; });
+  c.subEl = mk('div', 'sub', c.el, c.sub);
+});
+
+/* grain tile (seeded) */
+(() => {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+  const g = cv.getContext('2d'), id = g.createImageData(256, 256), r = rng(42);
+  for (let i = 0; i < id.data.length; i += 4) { const v = r() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
+  g.putImageData(id, 0, 0); $('#grain').style.backgroundImage = `url(${cv.toDataURL()})`;
+})();
+
+/* ───────────── render ───────────── */
+function kick(t, from, to) { // decaying pulse on every beat inside [from,to) beats
+  const tb = t / B; if (tb < from || tb >= to) return 0;
+  return Math.exp(-(tb - Math.floor(tb)) * 7);
+}
+function hitEnv(t, beats, k = 9) { let v = 0; for (const b of beats) { const d = t - bt(b); if (d >= 0) v = Math.max(v, Math.exp(-d * k)); } return v; }
+
+function placePhone(p, st, t) {
+  const sway = Math.sin(t * 1.1) * 1.6, bob = Math.sin(t * 1.7 + 1) * 5;
+  const pulse = 1 + .016 * kick(t, 0, 24) + .016 * kick(t, 28, 44);
+  const ry = st.ry + sway;
+  p.el.style.transform = `translate(${st.x - 208}px, ${st.y - 457 + bob}px) rotateY(${ry}deg) rotateX(${st.rx || 0}deg) rotateZ(${st.rz}deg) scale(${st.s * pulse})`;
+  p.glare.style.backgroundPosition = '0 0';
+  p.glare.style.opacity = .7 + ry / 60;
+}
+
+function renderScreens(list, t) {
+  let i = 0; for (let k = 0; k < list.length; k++) if (t >= bt(list[k].b)) i = k;
+  const cur = list[i], prev = list[i - 1];
+  const p = i === 0 ? 1 : E.outExpo(P(t, bt(cur.b), cur.d ?? .36));
+  list.forEach((s, k) => { s.el.style.display = (k === i || (k === i - 1 && p < 1)) ? 'block' : 'none'; s.el.style.zIndex = k; });
+  cur.el.style.transform = ''; cur.el.style.opacity = 1; cur.dim.style.opacity = 0;
+  if (!prev || p >= 1) return;
+  prev.el.style.opacity = 1;
+  switch (cur.tr) {
+    case 'up': cur.el.style.transform = `translateY(${(1 - p) * 100}%)`; prev.el.style.transform = `scale(${1 - .06 * p})`; prev.dim.style.opacity = .55 * p; break;
+    case 'scroll': cur.el.style.transform = `translateY(${(1 - p) * 70}%)`; cur.el.style.opacity = p; prev.el.style.transform = `translateY(${-70 * p}%)`; prev.el.style.opacity = 1 - p; break;
+    case 'push': cur.el.style.transform = `translateX(${(1 - p) * 100}%)`; prev.el.style.transform = `translateX(${-30 * p}%)`; prev.dim.style.opacity = .5 * p; break;
+    default: break;
+  }
+}
+
+function renderBg(t) {
+  let i = 0; for (let k = 0; k < BG_CUTS.length; k++) if (t >= BG_CUTS[k].start) i = k;
+  const cur = BG_CUTS[i], prev = BG_CUTS[i - 1];
+  const whipD = .2, inWhip = cur.tr === 'whip' && t - cur.start < whipD;
+  BG_CUTS.forEach((c, k) => { c.el.style.display = (k === i || (k === i - 1 && inWhip)) ? 'block' : 'none'; });
+  const kb = c => {
+    const lp = cl((t - c.start) / Math.max(.5, c.end - c.start + .4));
+    const punch = .06 * (1 - E.outCubic(P(t, c.start, .35)));
+    return `translate(${c.dx * lp}px, ${c.dy * lp}px) scale(${lerp(c.s0, c.s1, lp) + punch})`;
+  };
+  cur.el.style.transform = kb(cur);
+  cur.el.style.filter = '';
+  if (inWhip && prev) {
+    const p = E.outCubic(P(t, cur.start, whipD));
+    cur.el.style.transform = `translateX(${(1 - p) * 38}%) ` + kb(cur);
+    cur.el.style.filter = `brightness(.58) contrast(1.08) blur(${(1 - p) * 26}px)`;
+    prev.el.style.transform = `translateX(${-p * 20}%) ` + kb(prev);
+  }
+}
+
+let lastWord = null;
+function renderGiant(t) {
+  let w = null; for (const x of WORDS) if (t >= bt(x.b)) w = x;
+  const g = $('#giant'), word = $('#giantWord'), kick_ = $('#giantKicker');
+  if (!w || !w.w) { g.style.display = 'none'; return; }
+  g.style.display = 'flex';
+  if (lastWord !== w) {
+    word.textContent = w.w; word.style.color = w.c; kick_.textContent = w.k || '#LENIWAKLUSKA';
+    word.style.fontSize = '300px';
+    const fit = Math.min(1, 1000 / word.scrollWidth);
+    word.style.fontSize = Math.round(300 * fit * (w.w.length <= 5 ? 1.08 : 1)) + 'px';
+    if (word.scrollWidth > 1040) word.style.fontSize = Math.round(parseFloat(word.style.fontSize) * 1040 / word.scrollWidth) + 'px';
+    lastWord = w;
+  }
+  const p = E.outExpo(P(t, bt(w.b), .32));
+  word.style.transform = `scale(${lerp(1.22, 1, p)}) translateY(${(1 - p) * 30}px)`;
+  word.style.opacity = t < .001 ? 1 : lerp(.2, 1, Math.min(1, p * 2.2));
+  kick_.style.opacity = 1;
+}
+
+function renderCaps(t) {
+  for (const c of CAPS) {
+    const a = bt(c.b) + (c.delay ?? .22), z = bt(c.e);   // enter once the phone has mostly cleared the side
+    const on = t >= a && t < z;
+    c.el.style.display = on ? 'flex' : 'none';
+    if (!on) continue;
+    const kp = E.outExpo(P(t, a + .05, .4));
+    c.kEl.style.transform = `translateX(${(1 - kp) * -30}px)`; c.kEl.style.opacity = kp;
+    const lines = c.countEl ? [c.countEl, ...c.lineEls] : c.lineEls;
+    lines.forEach((el, j) => {
+      const p = E.outExpo(P(t, a + .04 + j * .07, .5));
+      el.style.transform = `translateY(${(1 - p) * 150}%)`;
+    });
+    const sp = E.outCubic(P(t, a + .2, .45));
+    c.subEl.style.opacity = sp * .86; c.subEl.style.transform = `translateY(${(1 - sp) * 18}px)`;
+    if (c.countEl) {
+      const cp = E.outCubic(P(t, a + .05, bt(2.2)));
+      c.countEl.textContent = Math.round(c.count * cp).toString();
+    }
+    // exit: last 0.12s slides up (except into big transitions)
+    const xp = P(t, z - .12, .12);
+    if (xp > 0) c.el.style.transform = `translateY(${-40 * xp}px)`, c.el.style.opacity = 1 - xp; else c.el.style.transform = '', c.el.style.opacity = 1;
+  }
+}
+
+function renderCheck(t) {
+  const hb = bt(26);
+  const p = P(t, hb, .001) >= 1;
+  check.style.background = p ? 'var(--orange)' : '#25282d';
+  check.style.color = p ? '#15161a' : '#8f959d';
+  const pop = P(t, hb, .42);
+  check.style.transform = t < hb ? `scale(${1 - .08 * E.inCubic(P(t, hb - .25, .25))})` : `scale(${1 + .28 * Math.sin(Math.PI * Math.min(1, pop * 1.4)) * (1 - pop)})`;
+  [[ripple, 0, 3.2], [ripple2, .1, 2.2]].forEach(([r, delay, sc]) => {
+    const rp = P(t, hb + delay, .6);
+    r.style.opacity = t >= hb + delay && rp < 1 ? (1 - rp) : 0;
+    r.style.transform = `scale(${1 + (sc - 1) * E.outCubic(rp)})`;
+  });
+  sparks.forEach((sp, i) => {
+    const a = (i / sparks.length) * Math.PI * 2 + .2, sp_ = P(t, hb + .02, .5);
+    const d = 30 + 46 * E.outCubic(sp_);
+    sp.style.opacity = t >= hb && sp_ < 1 ? 1 - sp_ : 0;
+    sp.style.transform = `translate(${Math.cos(a) * d}px, ${Math.sin(a) * d}px) rotate(${a * 180 / Math.PI + 90}deg)`;
+  });
+}
+
+function renderEnd(t) {
+  const a = bt(48), on = t >= a;
+  const ec = $('#endcard'); ec.style.display = on ? 'flex' : 'none';
+  if (!on) return;
+  const lg = ec.querySelector('img');
+  const p1 = P(t, a + .05, .5), p2 = P(t, a + .12, .55), p3 = P(t, a + .3, .5), p4 = P(t, bt(50), .6), p5 = P(t, bt(50.6), .6);
+  lg.style.transform = `scale(${t < a + .05 ? 0 : E.outBack(p1)})`;
+  $('#endTitle').style.transform = `scale(${lerp(1.35, 1, E.outExpo(p2))})`; $('#endTitle').style.opacity = Math.min(1, p2 * 3);
+  $('#endSlogan').style.transform = `translateY(${(1 - E.outExpo(p3)) * 40}px)`; $('#endSlogan').style.opacity = E.outCubic(p3);
+  $('#endLine').style.opacity = E.outCubic(p4) * .9; $('#endLine').style.transform = `translateY(${(1 - E.outCubic(p4)) * 14}px)`;
+  $('#endUrl').style.opacity = E.outCubic(p5) * .9;
+  ec.style.transform = `scale(${1 + .03 * P(t, a, DURATION - a)})`;
+}
+
+function renderAt(t) {
+  t = Math.max(0, Math.min(DURATION - 1e-4, t));
+  renderBg(t);
+
+  // shades follow the caption side
+  const tb = t / B;
+  const capSide = tb < 8 || (tb >= 40 && tb < 44) ? 'L' : (CAPS.find(c => tb >= c.b && tb < c.e)?.side ?? null);
+  const shL = capSide === 'L' ? 1 : 0, shR = capSide === 'R' ? 1 : 0;
+  $('#shadeL').style.opacity = shL; $('#shadeR').style.opacity = shR;
+  // stop: darken the world, end card: darker still
+  const stop = E.inOutCubic(P(t, bt(24), bt(1.2))) * (1 - E.outCubic(P(t, bt(28), bt(.6))));
+  const endDim = E.outCubic(P(t, bt(48), .5)) * .55 + E.outCubic(P(t, bt(44), .6)) * .15 * (t < bt(48) ? 1 : 0);
+  $('#dim').style.opacity = Math.max(stop * .45, endDim);
+
+  renderGiant(t);
+
+  const ms = sample(PHONE_MAIN, t);
+  placePhone(mainPhone, ms, t);
+  renderScreens(SCREENS, t);
+  renderCheck(t);
+  const sideOn = t >= bt(44);
+  leftPhone.el.style.display = rightPhone.el.style.display = sideOn ? 'block' : 'none';
+  if (sideOn) {
+    placePhone(leftPhone, sample(PHONE_LEFT, t), t + 1.3); placePhone(rightPhone, sample(PHONE_RIGHT, t), t + 2.1);
+    leftPhone.screens[0].el.style.display = rightPhone.screens[0].el.style.display = 'block';
+  }
+  mainPhone.el.style.zIndex = 3;
+
+  renderCaps(t);
+  renderEnd(t);
+
+  // camera: punch-in on hits + shake on the big ones
+  const hits = hitEnv(t, [0, 8, 16, 28, 32, 44, 48], 7);
+  const big = hitEnv(t, [32, 44, 48], 5);
+  const shake = big * 9 * Math.sin(t * 61), shake2 = big * 6 * Math.cos(t * 47);
+  $('#cam').style.transform = `translate(${shake}px, ${shake2}px) scale(${1 + .035 * hits})`;
+
+  // flashes on 'flash' cuts and the check
+  let fl = 0;
+  for (const c of BG_CUTS) if (c.tr === 'flash' || (c.tr === 'cut' && c.b >= 40 && c.b < 44)) { const d = t - c.start; if (d >= 0 && d < .2) fl = Math.max(fl, (c.tr === 'flash' ? .55 : .22) * Math.pow(1 - d / .2, 2)); }
+  { const d = t - bt(48); if (d >= 0 && d < .14) fl = Math.max(fl, .28 * Math.pow(1 - d / .14, 2)); }
+  $('#flash').style.opacity = fl;
+  $('#flash').style.background = t >= bt(32) && t < bt(32.5) ? '#c5f03a' : '#fff';
+
+  // grain moves every frame (deterministic)
+  const f = Math.round(t * FPS), gr = rng(f * 7919 + 3);
+  $('#grain').style.backgroundPosition = `${Math.floor(gr() * 256)}px ${Math.floor(gr() * 256)}px`;
+}
+
+async function ready() {
+  await document.fonts.ready;
+  await Promise.all([...document.fonts].map(f => f.load().catch(() => {})));
+  await Promise.all(imgs.map(i => i.decode().catch(() => {})));
+  await Promise.all([...document.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
+  return true;
+}
+
+window.__film = { duration: DURATION, fps: FPS, bpm: BPM, cues: CUES, renderAt, ready };
+
+/* preview mode: open index.html directly (?t=12.3 to freeze a frame) */
+(async () => {
+  const q = new URLSearchParams(location.search);
+  if (q.has('render')) return;
+  await ready();
+  if (q.has('t')) { renderAt(parseFloat(q.get('t'))); return; }
+  document.body.classList.add('preview');
+  const film = $('#film');
+  const fit = () => { const s = Math.min(innerWidth / 1920, (innerHeight - 40) / 1080); film.style.transform = `scale(${s})`; film.style.marginBottom = `${-1080 * (1 - s)}px`; film.style.marginRight = `${-1920 * (1 - s)}px`; };
+  fit(); addEventListener('resize', fit);
+  const audio = new Audio('out/soundtrack.wav');
+  let playing = true, t0 = performance.now(), base = 0;
+  audio.play().catch(() => {});
+  const scrub = $('#scrub');
+  $('#play').onclick = () => { if (playing) base += (performance.now() - t0) / 1000; playing = !playing; if (playing) { t0 = performance.now(); audio.currentTime = base; audio.play().catch(() => {}); } else { audio.pause(); } };
+  scrub.oninput = () => { base = scrub.value / 1000 * DURATION; t0 = performance.now(); audio.currentTime = base; };
+  const loop = () => {
+    let t = base + (playing ? (performance.now() - t0) / 1000 : 0);
+    if (t >= DURATION) { base = 0; t0 = performance.now(); t = 0; audio.currentTime = 0; }
+    if (!playing) base = t;
+    renderAt(t); scrub.value = t / DURATION * 1000; $('#time').textContent = t.toFixed(2) + 's';
+    requestAnimationFrame(loop);
+  };
+  loop();
+})();
+</script>
+</body>
+</html>

@@ -4,7 +4,8 @@ import type { FeatureCollection, LineString } from 'geojson';
 import { useTheme } from 'next-themes';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { MapUnavailable } from '@/components/running/MapUnavailable';
-import { MAPBOX_TOKEN, MAP_STYLE, ROUTE_COLOR, prefersReducedMotion } from '@/lib/mapbox';
+import { MAPBOX_TOKEN, MAP_STYLE, prefersReducedMotion } from '@/lib/mapbox';
+import { useAccentHex } from '@/lib/color-scheme';
 import type { TrackPoint } from '@/hooks/useRunTracker';
 import { cn } from '@/lib/utils';
 
@@ -34,6 +35,8 @@ const BELOW_TOP_BAR = '[&_.mapboxgl-ctrl-top-left]:mt-[calc(3.75rem+env(safe-are
 export function LiveRouteMap({ points, className = '' }: LiveRouteMapProps) {
   const { resolvedTheme } = useTheme();
   const theme = resolvedTheme === 'light' ? 'light' : 'dark';
+  // Mapbox paint can't read CSS variables, so the route takes --primary as hex.
+  const routeColor = useAccentHex(theme).primary;
 
   const mapRef = useRef<MapRef>(null);
   const [mapReady, setMapReady] = useState(false);
@@ -92,10 +95,10 @@ export function LiveRouteMap({ points, className = '' }: LiveRouteMapProps) {
       id: 'live-route-line',
       type: 'line',
       layout: { 'line-cap': 'round', 'line-join': 'round' },
-      paint: { 'line-color': ROUTE_COLOR[theme], 'line-width': 5 },
+      paint: { 'line-color': routeColor, 'line-width': 5 },
     };
     return { casing, line };
-  }, [theme]);
+  }, [theme, routeColor]);
 
   if (!MAPBOX_TOKEN) return <MapUnavailable className={cn('h-full w-full', className)} />;
 

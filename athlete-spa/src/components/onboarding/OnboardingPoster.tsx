@@ -3,6 +3,7 @@ import { Check } from 'lucide-react';
 import gymPhoto from '@/assets/auth-gym.jpg';
 import logoMark from '@/assets/logo-mark.png';
 import type { OnboardingState } from '@/hooks/useOnboarding';
+import { colorSchemeDef, useColorScheme } from '@/lib/color-scheme';
 import { pluralForm } from '@/lib/plural';
 import { cn } from '@/lib/utils';
 import { EASE, RevealText } from './motion';
@@ -18,6 +19,7 @@ const levelLabels = { beginner: 'Początkujący', intermediate: 'Średniozaaw.',
  */
 export function OnboardingPoster({ data, step }: { data: OnboardingState; step: number }) {
   const age = ageFromIso(data.dateOfBirth);
+  const [scheme] = useColorScheme();
   const rows = [
     { label: 'Imię', value: data.name.trim() },
     { label: 'Płeć', value: data.gender ? genderLabels[data.gender] : '' },
@@ -25,6 +27,7 @@ export function OnboardingPoster({ data, step }: { data: OnboardingState; step: 
     { label: 'Wzrost', value: data.height ? `${data.height} cm` : '' },
     { label: 'Waga', value: data.weight ? `${data.weight.toLocaleString('pl-PL')} kg` : '' },
     { label: 'Poziom', value: data.trainingLevel ? levelLabels[data.trainingLevel] : '' },
+    { label: 'Barwy', value: colorSchemeDef(scheme).label },
   ];
 
   return (
