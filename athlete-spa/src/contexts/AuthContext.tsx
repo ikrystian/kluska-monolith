@@ -1,8 +1,11 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { Browser } from '@capacitor/browser';
 import {
   apiFetch,
   apiFetchRemote,
   clearStoredToken,
+  getApiBaseUrl,
   getRememberMePreference,
   getStoredToken,
   setRememberMePreference,
@@ -11,7 +14,7 @@ import {
 } from '@/lib/api-client';
 import { getDeviceId } from '@/lib/device-id';
 import { clearPersistedCache } from '@/lib/swr-cache';
-import { clearMemoryCache, invalidateAfterMutation } from '@/lib/cache-invalidation';
+import { clearMemoryCache, invalidateAfterMutation, invalidateMatching } from '@/lib/cache-invalidation';
 import { clearOfflineQueue } from '@/lib/offline-queue';
 import { clearOfflineExerciseData } from '@/lib/offline-exercises';
 import { clearPetWidget } from '@/lib/pet-widget';
@@ -90,12 +93,20 @@ export class AuthError extends Error {
   }
 }
 
+export interface GoogleAuthResult {
+  user: AuthUser;
+  isNewAccount: boolean;
+  upgradedGuest: boolean;
+}
+
 interface AuthContextValue {
   user: AuthUser | null;
   isUserLoading: boolean;
   userError: null;
   login: (email: string, password: string, rememberMe?: boolean) => Promise<AuthUser>;
   loginAsGuest: () => Promise<AuthUser>;
+  startGoogleAuth: (from?: 'login' | 'register') => Promise<void>;
+  completeGoogleAuth: (code: string) => Promise<GoogleAuthResult>;
   /** Switches the signed-in athlete's account to a trainer account. One way. */
   becomeTrainer: () => Promise<AuthUser>;
   logout: () => void;
@@ -221,6 +232,73 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return guestUser;
   };
 
+  const startGoogleAuth = async (from: 'login' | 'register' = 'login'): Promise<void> => {
+    const params = new URLSearchParams({ from });
+    if (user?.isGuest) {
+      const token = getStoredToken();
+      if (token) params.set('token', token);
+    }
+
+    if (Capacitor.isNativePlatform()) {
+      params.set('platform', 'capacitor');
+      await Browser.open({ url: `${getApiBaseUrl()}/api/auth/google/connect?${params}` });
+    } else {
+      params.set('returnTo', `${window.location.origin}${window.location.pathname}`);
+      window.location.assign(`${getApiBaseUrl()}/api/auth/google/connect?${params}`);
+    }
+  };
+
+  const completeGoogleAuth = async (code: string): Promise<GoogleAuthResult> => {
+    const response = await apiFetchRemote('/api/auth/google/exchange', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code }),
+    });
+
+    const body = await response.json().catch(() => ({}) as {
+      token?: string;
+      isNewAccount?: boolean;
+      upgradedGuest?: boolean;
+      error?: string;
+    });
+
+    if (!response.ok || !body.token) {
+      throw new AuthError(body.error || t('Nie udało się zalogować przez Google.'));
+    }
+
+    const decoded = userFromToken(body.token);
+    if (!decoded) {
+      throw new AuthError(t('Otrzymano nieprawidłowy token logowania.'));
+    }
+
+    const isNewAccount = Boolean(body.isNewAccount);
+    const upgradedGuest = Boolean(body.upgradedGuest);
+    const wasGuest = Boolean(localStorage.getItem(GUEST_MODE_KEY));
+
+    if (wasGuest && !upgradedGuest) {
+      clearPersistedCache();
+      clearMemoryCache();
+      clearOfflineQueue();
+      clearOfflineExerciseData();
+      localStorage.removeItem(ONBOARDING_PENDING_KEY);
+      localStorage.removeItem(ONBOARDING_SKIPPED_KEY);
+    }
+
+    storeToken(body.token, true);
+    setRememberMePreference(true);
+    localStorage.removeItem(GUEST_MODE_KEY);
+    if (isNewAccount) {
+      localStorage.setItem(ONBOARDING_PENDING_KEY, '1');
+    }
+
+    setUser(decoded);
+    if (upgradedGuest) {
+      invalidateMatching((key) => key.startsWith('/api/'));
+    }
+
+    return { user: decoded, isNewAccount, upgradedGuest };
+  };
+
   const becomeTrainer = async (): Promise<AuthUser> => {
     const path = '/api/account/become-trainer';
     // Not `apiFetch`: it would start re-reading the cache while the athlete
@@ -290,7 +368,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, isUserLoading, userError: null, login, loginAsGuest, becomeTrainer, logout }),
+    () => ({
+      user,
+      isUserLoading,
+      userError: null,
+      login,
+      loginAsGuest,
+      startGoogleAuth,
+      completeGoogleAuth,
+      becomeTrainer,
+      logout,
+    }),
     [user, isUserLoading]
   );
 

@@ -8,6 +8,7 @@ import { AuthError, useAuth } from '@/contexts/AuthContext';
 import { getRememberMePreference } from '@/lib/api-client';
 import { ResendVerification } from '@/components/auth/ResendVerification';
 import { AuthField, AuthShell, PasswordToggle } from '@/components/auth/AuthShell';
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 import { t, tx } from '@/i18n';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -95,6 +96,7 @@ export default function LoginPage() {
               {t('lub')}
               <span className="h-px flex-1 bg-border" />
             </div>
+            <GoogleSignInButton from="login" disabled={isBusy} />
             <button
               type="button"
               onClick={handleGuestLogin}

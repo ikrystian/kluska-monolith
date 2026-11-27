@@ -31,19 +31,19 @@ const UP_NEXT_LIMIT = 5;
 /** The launch intent is replayed to every listener; act on it once per process. */
 let launchUrlHandled = false;
 
-/** "leniwakluska.com://app/athlete/log?logId=1" → "/athlete/log?logId=1"; anything else → null. */
-function widgetPathFromUrl(url: string): string | null {
+/** "leniwakluska.com://app/athlete/log?logId=1" → "/athlete/log?logId=1"; also accepts Google OAuth deep links. */
+function appPathFromUrl(url: string): string | null {
   if (!url.startsWith(WIDGET_URL_PREFIX)) return null;
   const path = url.slice(WIDGET_URL_PREFIX.length);
-  return path.startsWith('/athlete') ? path : null;
+  return path.startsWith('/athlete') || path.startsWith('/auth/google') ? path : null;
 }
 
 /**
  * Opens the screen a `leniwakluska.com://app/...` link points at: the widget's
- * buttons (the workout, its finish step, the run recorder) and the exercise
- * links from QR codes on the gym machines. Mounted at the app root rather than
- * in the athlete layout so it also works while the athlete sits on a
- * full-screen page such as the run recorder, which renders without the layout.
+ * buttons (the workout, its finish step, the run recorder), the exercise links
+ * from QR codes on the gym machines, and OAuth callbacks. Mounted at the app
+ * root rather than in the athlete layout so it also works while the athlete sits
+ * on a full-screen page such as the run recorder or login screen.
  */
 export function NativeDeepLinks() {
   const navigate = useNavigate();
@@ -53,7 +53,7 @@ export function NativeDeepLinks() {
 
     let cancelled = false;
     const open = (url: string) => {
-      const path = widgetPathFromUrl(url);
+      const path = appPathFromUrl(url);
       if (path) navigate(path);
     };
 

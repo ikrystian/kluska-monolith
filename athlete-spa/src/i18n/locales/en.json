@@ -3399,5 +3399,20 @@
   "Zzz… obudź mnie, jak pójdziemy poćwiczyć.": "Zzz… wake me when it's time to train.",
   "Źródło biegów": "Run source",
   "Żadnych wyzwań… jeszcze": "No challenges… yet",
-  "Żar": "Ember"
+  "Żar": "Ember",
+  "Anulowano logowanie przez Google.": "Google sign-in was cancelled.",
+  "Błąd logowania Google": "Google sign-in error",
+  "Konto połączone z Google": "Account linked with Google",
+  "Kontynuuj z Google": "Continue with Google",
+  "Kontynuując przez Google, akceptujesz <terms>regulamin</terms> i <privacy>politykę prywatności</privacy>.": "By continuing with Google, you accept the <terms>terms of service</terms> and <privacy>privacy policy</privacy>.",
+  "Logowanie przez Google nie jest jeszcze skonfigurowane.": "Google sign-in is not configured yet.",
+  "Logowanie przez Google...": "Signing in with Google...",
+  "lub przez e-mail": "or by email",
+  "Nie udało się uruchomić logowania przez Google.": "Could not start Google sign-in.",
+  "Nie udało się zalogować przez Google.": "Could not sign in with Google.",
+  "Połącz konto z Google": "Connect account with Google",
+  "Sesja logowania przez Google wygasła. Spróbuj ponownie.": "Google sign-in session expired. Please try again.",
+  "To konto Google jest już powiązane z innym profilem. Wyloguj się z trybu gościa w Menu i zaloguj przez Google.": "This Google account is already linked to another profile. Sign out of guest mode in Menu and sign in with Google.",
+  "Twój adres e-mail w Google nie jest zweryfikowany.": "Your Google email address is not verified.",
+  "Twoje dane z tego urządzenia zostały bezpiecznie zapisane na koncie.": "Your data from this device has been safely saved to your account."
 }

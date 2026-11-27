@@ -7,6 +7,7 @@ import { useAuth, ONBOARDING_PENDING_KEY } from '@/contexts/AuthContext';
 import { apiFetch, getApiBaseUrl } from '@/lib/api-client';
 import { getDeviceId } from '@/lib/device-id';
 import { AuthField, AuthShell, PasswordToggle } from '@/components/auth/AuthShell';
+import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 import { ResendVerification } from '@/components/auth/ResendVerification';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
@@ -193,6 +194,43 @@ export default function RegisterPage() {
           <span>{t('Nic nie stracisz — przeniesiemy wszystkie dane z tego urządzenia na Twoje konto.')}</span>
         </div>
       )}
+
+      <div>
+        <GoogleSignInButton
+          from="register"
+          disabled={isLoading}
+          label={isGuestUpgrade ? t('Połącz konto z Google') : t('Kontynuuj z Google')}
+        />
+        <p className="mt-2 text-center text-xs leading-relaxed text-muted-foreground">
+          {tx('Kontynuując przez Google, akceptujesz <terms>regulamin</terms> i <privacy>politykę prywatności</privacy>.', {
+            terms: (children) => (
+              <a
+                href={`${getApiBaseUrl()}/regulamin`}
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-primary underline-offset-4 hover:underline"
+              >
+                {children}
+              </a>
+            ),
+            privacy: (children) => (
+              <a
+                href={`${getApiBaseUrl()}/polityka-prywatnosci`}
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-primary underline-offset-4 hover:underline"
+              >
+                {children}
+              </a>
+            ),
+          })}
+        </p>
+        <div className="my-4 flex items-center gap-3 text-xs font-semibold text-muted-foreground">
+          <span className="h-px flex-1 bg-border" />
+          {t('lub przez e-mail')}
+          <span className="h-px flex-1 bg-border" />
+        </div>
+      </div>
 
       <form onSubmit={handleRegister} noValidate className="space-y-4">
         <AuthField

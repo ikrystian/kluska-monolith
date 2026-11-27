@@ -34,7 +34,7 @@ export async function POST(request: NextRequest) {
     if (!user) {
       try {
         user = new User({
-          name: 'Gość',
+          name: 'GymBro',
           email: `guest-${deviceId.toLowerCase()}@guest.local`,
           // Guests never log in with a password; random value only satisfies
           // the schema and keeps credential login impossible for this account.
