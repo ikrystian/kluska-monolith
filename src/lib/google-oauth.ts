@@ -1,4 +1,7 @@
 import 'server-only';
+import crypto from 'crypto';
+import { mkdir, writeFile } from 'fs/promises';
+import path from 'path';
 import jwt from 'jsonwebtoken';
 import { NextResponse } from 'next/server';
 import { env } from '@/lib/env';
@@ -27,6 +30,64 @@ const EXCHANGE_MAX_AGE = 120; // 2 minutes for the app to redeem the code over H
 
 const APP_DEEP_LINK = 'leniwakluska.com://app';
 const CALLBACK_SPA_ROUTE = '/auth/google';
+const UPLOAD_DIR = path.join(/* turbopackIgnore: true */ process.cwd(), 'upload-data');
+const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
+const AVATAR_EXT_BY_TYPE: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/jpg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/gif': 'gif',
+  'image/avif': 'avif',
+};
+
+/**
+ * Downloads the user's Google profile picture into `upload-data/` so it is
+ * served from our own origin with CORS headers and doesn't rely on external
+ * Google CDN links. Falls back to the remote URL if downloading fails.
+ */
+export async function importGoogleAvatar(pictureUrl: string | undefined): Promise<string | undefined> {
+  const raw = pictureUrl?.trim();
+  if (!raw) return undefined;
+
+  let parsed: URL;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    return undefined;
+  }
+  if (parsed.protocol !== 'https:') return undefined;
+
+  // Google userinfo URLs default to `=s96-c`; request a sharper 400px image first.
+  const hiRes = raw.replace(/=s\d+-c$/, '=s400-c');
+  const candidates = hiRes !== raw ? [hiRes, raw] : [raw];
+
+  for (const candidate of candidates) {
+    try {
+      const response = await fetch(candidate, { signal: AbortSignal.timeout(5000) });
+      if (!response.ok) continue;
+
+      const contentType = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+      const ext = AVATAR_EXT_BY_TYPE[contentType];
+      if (!ext) continue;
+
+      const contentLength = Number(response.headers.get('content-length') || 0);
+      if (contentLength > MAX_AVATAR_BYTES) continue;
+
+      const buffer = Buffer.from(await response.arrayBuffer());
+      if (buffer.length === 0 || buffer.length > MAX_AVATAR_BYTES) continue;
+
+      await mkdir(UPLOAD_DIR, { recursive: true });
+      const filename = `${crypto.randomUUID()}.${ext}`;
+      await writeFile(path.join(/* turbopackIgnore: true */ UPLOAD_DIR, filename), buffer);
+      return `/upload-data/${filename}`;
+    } catch {
+      // Try next candidate or fall back to remote URL below.
+    }
+  }
+
+  return raw;
+}
 
 export function getGoogleOAuthConfig(): { clientId: string; clientSecret: string } | null {
   const clientId = process.env.GOOGLE_CLIENT_ID?.trim();

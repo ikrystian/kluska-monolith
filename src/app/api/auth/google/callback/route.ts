@@ -9,6 +9,7 @@ import {
   getGoogleOAuthConfig,
   getGoogleRedirectUri,
   googleAuthResultRedirect,
+  importGoogleAvatar,
   readGoogleAuthState,
 } from '@/lib/google-oauth';
 
@@ -126,7 +127,7 @@ export async function GET(request: NextRequest) {
         guestUser.termsAcceptedAt = new Date();
         guestUser.termsVersion = TERMS_VERSION;
         if (!guestUser.avatarUrl && profile.picture) {
-          guestUser.avatarUrl = profile.picture;
+          guestUser.avatarUrl = await importGoogleAvatar(profile.picture);
         }
         markEmailVerified(guestUser);
         if (!guestUser.welcomeMessageSentAt && !guestUser.welcomeMessageDueAt) {
@@ -147,7 +148,8 @@ export async function GET(request: NextRequest) {
         }
 
         let dirty = false;
-        if (!existing.googleId) {
+        const isFirstGoogleLogin = !existing.googleId;
+        if (isFirstGoogleLogin) {
           existing.googleId = profile.sub;
           dirty = true;
         }
@@ -155,8 +157,8 @@ export async function GET(request: NextRequest) {
           markEmailVerified(existing);
           dirty = true;
         }
-        if (!existing.avatarUrl && profile.picture) {
-          existing.avatarUrl = profile.picture;
+        if (isFirstGoogleLogin && !existing.avatarUrl && profile.picture) {
+          existing.avatarUrl = await importGoogleAvatar(profile.picture);
           dirty = true;
         }
         if (dirty) {
@@ -165,6 +167,7 @@ export async function GET(request: NextRequest) {
         user = existing;
       } else {
         try {
+          const avatarUrl = await importGoogleAvatar(profile.picture);
           const created = new User({
             name: resolveDisplayName(undefined, profile.name, normalizedEmail),
             email: normalizedEmail,
@@ -178,7 +181,7 @@ export async function GET(request: NextRequest) {
             termsAcceptedAt: new Date(),
             termsVersion: TERMS_VERSION,
             welcomeMessageDueAt: new Date(Date.now() + WELCOME_MESSAGE_DELAY_MS),
-            ...(profile.picture ? { avatarUrl: profile.picture } : {}),
+            ...(avatarUrl ? { avatarUrl } : {}),
           });
           await created.save();
           void sendWelcomeEmail(created).catch((err) => console.error('Google welcome email failed:', err));
