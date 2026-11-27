@@ -2,16 +2,18 @@ import { useCallback, useEffect, useState } from 'react';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { resolveStoredImageUrl } from '@/lib/upload';
 import type { Article } from '@/lib/types';
+import { msg } from '@/i18n';
 
 const WORDS_PER_MINUTE = 200;
 const READ_STORAGE_KEY = 'athlete-spa:knowledge-read';
 const CATEGORY_COLORS = ['--chart-1', '--chart-2', '--chart-4', '--chart-5', '--chart-3'];
 
-export const UNCATEGORIZED = 'Bez kategorii';
+// Category names are data (compared, stored in URLs) — the literals stay Polish and are shown through `tv()`.
+export const UNCATEGORIZED = msg('Bez kategorii');
 
 /** Knowledge-zone categories the diet screen pulls from. */
-export const RECIPE_CATEGORY = 'Przepisy';
-export const DIET_CATEGORY = 'Dieta i Suplementacja';
+export const RECIPE_CATEGORY = msg('Przepisy');
+export const DIET_CATEGORY = msg('Dieta i Suplementacja');
 
 /** Has per-serving macros, so the dish can be logged to the food diary in one tap. */
 export function hasRecipeNutrition(article: Pick<Article, 'recipe'>): boolean {

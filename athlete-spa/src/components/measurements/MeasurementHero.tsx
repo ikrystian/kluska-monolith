@@ -2,6 +2,7 @@ import { ArrowDownRight, ArrowUpRight, Minus, Plus, Scale } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { formatDecimal, plural, t } from '@/i18n';
 import { formatDelta, relativeDays, type SeriesPoint } from './measurement-utils';
 
 /** Tiny dependency-free trend line: the last few weigh-ins as a filled path. */
@@ -64,20 +65,20 @@ export function MeasurementHero({ weights, isLoading, onAdd }: MeasurementHeroPr
     <section className="rounded-2xl bg-primary p-4 text-primary-foreground">
       <div>
         <p className="flex items-center gap-2 text-xs font-semibold text-primary-foreground/80">
-          <Scale className="h-3.5 w-3.5" /> Aktualna waga
+          <Scale className="h-3.5 w-3.5" /> {t('Aktualna waga')}
         </p>
 
         {latest ? (
           <>
             <p className="mt-1 font-display text-[4rem] font-bold leading-none tabular-nums">
-              {latest.value.toLocaleString('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}
+              {formatDecimal(latest.value, 1)}
               <span className="ml-1.5 font-body text-xl font-semibold text-primary-foreground/75">kg</span>
             </p>
 
             <div className="mt-4 flex flex-wrap gap-2">
-              {previous && <DeltaPill delta={latest.value - previous.value} label="od poprzedniego" />}
+              {previous && <DeltaPill delta={latest.value - previous.value} label={t('od poprzedniego')} />}
               {first && first.id !== latest.id && previous?.id !== first.id && (
-                <DeltaPill delta={latest.value - first.value} label="od startu" />
+                <DeltaPill delta={latest.value - first.value} label={t('od startu')} />
               )}
             </div>
 
@@ -87,9 +88,9 @@ export function MeasurementHero({ weights, isLoading, onAdd }: MeasurementHeroPr
           </>
         ) : (
           <div className="mt-3 max-w-md">
-            <p className="font-display text-4xl font-bold uppercase leading-tight">Zacznij mierzyć postępy</p>
+            <p className="font-display text-4xl font-bold uppercase leading-tight">{t('Zacznij mierzyć postępy')}</p>
             <p className="mt-2 text-sm text-primary-foreground/85">
-              Zapisz wagę, obwody i zdjęcia sylwetki. Po kilku pomiarach zobaczysz wykresy i porównanie przed/po.
+              {t('Zapisz wagę, obwody i zdjęcia sylwetki. Po kilku pomiarach zobaczysz wykresy i porównanie przed/po.')}
             </p>
           </div>
         )}
@@ -98,12 +99,12 @@ export function MeasurementHero({ weights, isLoading, onAdd }: MeasurementHeroPr
           <p className={cn('text-sm', overdue ? 'font-semibold text-primary-foreground' : 'text-primary-foreground/80')}>
             {latest
               ? overdue
-                ? `Minęło ${days} dni — czas na nowy pomiar`
-                : `Ostatni pomiar: ${relativeDays(days)}`
-              : 'Pierwszy pomiar zajmie minutę'}
+                ? t('Minęło {days} — czas na nowy pomiar', { days: plural(days, 'dzień', 'dni', 'dni') })
+                : t('Ostatni pomiar: {when}', { when: relativeDays(days) })
+              : t('Pierwszy pomiar zajmie minutę')}
           </p>
           <Button onClick={onAdd} className="w-full bg-primary-foreground text-primary active:bg-primary-foreground/85">
-            <Plus /> Dodaj pomiar
+            <Plus /> {t('Dodaj pomiar')}
           </Button>
         </div>
       </div>

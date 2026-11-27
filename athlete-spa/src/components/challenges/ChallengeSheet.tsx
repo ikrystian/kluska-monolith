@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { addDays, differenceInCalendarDays, format, isValid, parseISO, startOfToday } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { Footprints, Loader2, Send, UserPlus } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -13,6 +12,7 @@ import { haptic } from '@/lib/haptics';
 import { useUser } from '@/lib/db-hooks';
 import { useFriends } from '@/lib/friends';
 import { SocialAvatar, socialName } from '@/components/social/SocialAvatar';
+import { formatDate, plural, t, tx } from '@/i18n';
 import {
   CHALLENGE_LIMITS,
   formatChallengeKm,
@@ -23,9 +23,9 @@ import {
 
 const KM_PRESETS = [5, 10, 21.1, 42.2, 50, 100];
 const DURATION_PRESETS = [
-  { days: 7, label: 'Tydzień' },
-  { days: 14, label: '2 tyg.' },
-  { days: 30, label: 'Miesiąc' },
+  { days: 7, label: t('Tydzień') },
+  { days: 14, label: t('2 tyg.') },
+  { days: 30, label: t('Miesiąc') },
 ] as const;
 
 type Duration = (typeof DURATION_PRESETS)[number]['days'] | 'custom';
@@ -92,16 +92,16 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
   const kmValue = Number(km.replace(',', '.'));
 
   const errors = {
-    friend: !selected ? 'Wybierz znajomego.' : busyWith.has(selected.userId) ? 'Macie już otwarte wyzwanie.' : null,
+    friend: !selected ? t('Wybierz znajomego.') : busyWith.has(selected.userId) ? t('Macie już otwarte wyzwanie.') : null,
     km:
       !Number.isFinite(kmValue) || kmValue < CHALLENGE_LIMITS.minKm || kmValue > CHALLENGE_LIMITS.maxKm
-        ? `Od ${CHALLENGE_LIMITS.minKm} do ${CHALLENGE_LIMITS.maxKm} km.`
+        ? t('Od {min} do {max} km.', { min: CHALLENGE_LIMITS.minKm, max: CHALLENGE_LIMITS.maxKm })
         : null,
     day:
       !isValid(lastDay) || lastDay < today
-        ? 'Wybierz dzień od dziś.'
+        ? t('Wybierz dzień od dziś.')
         : lastDay > maxDay
-          ? `Najwyżej ${CHALLENGE_LIMITS.maxDays} dni.`
+          ? t('Najwyżej {days}.', { days: plural(CHALLENGE_LIMITS.maxDays, 'dzień', 'dni', 'dni') })
           : null,
   };
   const canSubmit = !errors.friend && !errors.km && !errors.day && message.length <= CHALLENGE_LIMITS.messageMaxLength;
@@ -135,17 +135,17 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
         <SheetHeader className="mb-5 text-left">
           <SheetTitle className="flex items-center gap-2 font-headline text-xl">
             <Footprints className="h-5 w-5 text-volt" />
-            Rzuć wyzwanie
+            {t('Rzuć wyzwanie')}
           </SheetTitle>
           <SheetDescription>
-            Wyścig do celu: wygrywa ten, kto pierwszy przebiegnie zadany dystans. Liczą się biegi z aplikacji i ze Stravy.
+            {t('Wyścig do celu: wygrywa ten, kto pierwszy przebiegnie zadany dystans. Liczą się biegi z aplikacji i ze Stravy.')}
           </SheetDescription>
         </SheetHeader>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Friend */}
           <fieldset>
-            <legend className="mb-2.5 text-sm font-semibold">Z kim?</legend>
+            <legend className="mb-2.5 text-sm font-semibold">{t('Z kim?')}</legend>
             {friendsLoading && !friendsData ? (
               <div className="flex gap-4">
                 {Array.from({ length: 4 }).map((_, i) => (
@@ -154,16 +154,18 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
               </div>
             ) : friends.length === 0 ? (
               <div className="rounded-2xl bg-secondary/60 p-4 text-center">
-                <p className="text-sm text-muted-foreground">Wyzwania wysyła się znajomym. Dodaj kogoś, z kim chcesz się ścigać.</p>
+                <p className="text-sm text-muted-foreground">
+                  {t('Wyzwania wysyła się znajomym. Dodaj kogoś, z kim chcesz się ścigać.')}
+                </p>
                 <Button asChild size="sm" variant="outline" className="mt-3">
                   <Link to="/athlete/social?tab=people" onClick={() => onOpenChange(false)}>
                     <UserPlus />
-                    Znajdź znajomych
+                    {t('Znajdź znajomych')}
                   </Link>
                 </Button>
               </div>
             ) : (
-              <ul className="no-scrollbar -mx-5 flex gap-3 overflow-x-auto px-5 pb-1" role="radiogroup" aria-label="Znajomy">
+              <ul className="no-scrollbar -mx-5 flex gap-3 overflow-x-auto px-5 pb-1" role="radiogroup" aria-label={t('Znajomy')}>
                 {orderedFriends.map(friend => {
                   const isSelected = friend.userId === selectedId;
                   const isBusy = busyWith.has(friend.userId);
@@ -191,7 +193,7 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
                         <span className={cn('w-full truncate text-center text-xs', isSelected ? 'font-bold' : 'font-medium')}>
                           {friend.displayName}
                         </span>
-                        {isBusy && <span className="-mt-1 text-[10px] font-semibold text-muted-foreground">w trakcie</span>}
+                        {isBusy && <span className="-mt-1 text-[10px] font-semibold text-muted-foreground">{t('w trakcie')}</span>}
                       </button>
                     </li>
                   );
@@ -203,7 +205,7 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
           {/* Distance */}
           <div>
             <label htmlFor="challenge-km" className="mb-2.5 block text-sm font-semibold">
-              Dystans do przebiegnięcia
+              {t('Dystans do przebiegnięcia')}
             </label>
             <div className="relative">
               <Input
@@ -233,8 +235,11 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
                     kmValue === preset ? 'bg-foreground text-background' : 'bg-secondary text-muted-foreground'
                   )}
                 >
-                  {formatChallengeKm(preset)}
-                  {preset === 21.1 ? ' · pół' : preset === 42.2 ? ' · maraton' : ''}
+                  {preset === 21.1
+                    ? t('{km} · pół', { km: formatChallengeKm(preset) })
+                    : preset === 42.2
+                      ? t('{km} · maraton', { km: formatChallengeKm(preset) })
+                      : formatChallengeKm(preset)}
                 </button>
               ))}
             </div>
@@ -243,9 +248,9 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
 
           {/* Deadline */}
           <div>
-            <p className="mb-2.5 text-sm font-semibold">Ile czasu?</p>
-            <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Czas trwania">
-              {[...DURATION_PRESETS, { days: 'custom' as const, label: 'Data' }].map(option => (
+            <p className="mb-2.5 text-sm font-semibold">{t('Ile czasu?')}</p>
+            <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label={t('Czas trwania')}>
+              {[...DURATION_PRESETS, { days: 'custom' as const, label: t('Data') }].map(option => (
                 <button
                   key={option.days}
                   type="button"
@@ -269,15 +274,15 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
                 max={isoDay(maxDay)}
                 onChange={e => setCustomDay(e.target.value)}
                 className="mt-2.5 h-12 rounded-xl"
-                aria-label="Ostatni dzień wyzwania"
+                aria-label={t('Ostatni dzień wyzwania')}
               />
             )}
             {errors.day ? (
               <p className="mt-1.5 text-sm font-medium text-destructive">{errors.day}</p>
             ) : (
               <p className="mt-2 text-xs text-muted-foreground">
-                Koniec: {format(lastDay, 'EEEE, d MMMM', { locale: pl })}, o północy
-                {perDay !== null && ` · ok. ${formatChallengeKm(perDay)} km dziennie`}
+                {t('Koniec: {date}, o północy', { date: formatDate(lastDay, 'EEEE, d MMMM') })}
+                {perDay !== null && ` · ${t('ok. {km} km dziennie', { km: formatChallengeKm(perDay) })}`}
               </p>
             )}
           </div>
@@ -285,7 +290,7 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
           {/* Message */}
           <div>
             <label htmlFor="challenge-message" className="mb-2.5 flex items-baseline justify-between text-sm font-semibold">
-              Wiadomość <span className="text-xs font-normal text-muted-foreground">opcjonalnie</span>
+              {t('Wiadomość')} <span className="text-xs font-normal text-muted-foreground">{t('opcjonalnie')}</span>
             </label>
             <Textarea
               id="challenge-message"
@@ -293,7 +298,7 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
               onChange={e => setMessage(e.target.value)}
               maxLength={CHALLENGE_LIMITS.messageMaxLength}
               rows={2}
-              placeholder="Np. przegrany stawia kawę ☕"
+              placeholder={t('Np. przegrany stawia kawę ☕')}
               className="resize-none rounded-xl"
             />
             {message.length > CHALLENGE_LIMITS.messageMaxLength - 30 && (
@@ -306,14 +311,17 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
           <div className="space-y-2">
             {selected && !errors.km && !errors.day && (
               <p className="text-center text-sm text-muted-foreground">
-                Ty vs <span className="font-semibold text-foreground">{socialName(selected)}</span> — kto pierwszy{' '}
-                <span className="font-semibold text-foreground">{formatChallengeKm(kmValue)} km</span>?
+                {tx('Ty vs <b>{name}</b> — kto pierwszy <b>{km} km</b>?', {
+                  name: socialName(selected),
+                  km: formatChallengeKm(kmValue),
+                  b: c => <span className="font-semibold text-foreground">{c}</span>,
+                })}
               </p>
             )}
             {errors.friend && selected && <p className="text-center text-sm font-medium text-destructive">{errors.friend}</p>}
             <Button type="submit" size="lg" variant="volt" className="w-full" disabled={!canSubmit || isSubmitting}>
               {isSubmitting ? <Loader2 className="animate-spin" /> : <Send />}
-              Wyślij wyzwanie
+              {t('Wyślij wyzwanie')}
             </Button>
           </div>
         </form>

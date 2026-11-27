@@ -11,6 +11,7 @@ import {
     CommandList,
 } from "@/components/ui/command";
 import { Command as CommandPrimitive } from "cmdk";
+import { t } from "@/i18n";
 
 type Option = {
     label: string;
@@ -29,7 +30,7 @@ export function MultiSelect({
     options,
     selected,
     onChange,
-    placeholder = "Select items...",
+    placeholder = t("Wybierz elementy..."),
     className,
 }: MultiSelectProps) {
     const inputRef = React.useRef<HTMLInputElement>(null);

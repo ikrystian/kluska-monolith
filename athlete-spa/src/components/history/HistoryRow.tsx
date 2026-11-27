@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils';
 import { formatClock, formatKm, formatPace, runTitle } from '@/components/running/running-format';
 import { STRAVA_COLOR } from '@/components/running/RunHistoryList';
 import { pluralForm, setsLabel } from '@/lib/plural';
+import { localeTag, t } from '@/i18n';
 import type { HistoryItem } from './history-model';
 
 function formatMinutes(minutes?: number): string | null {
@@ -16,7 +17,7 @@ function formatMinutes(minutes?: number): string | null {
 }
 
 /** Three letters at most, so the column keeps one width ("niedz." would not). */
-const WEEKDAY_SHORT = ['ndz', 'pon', 'wt', 'śr', 'czw', 'pt', 'sob'];
+const WEEKDAY_SHORT = [t('ndz'), t('pon'), t('wt'), t('śr'), t('czw'), t('pt'), t('sob')];
 
 function DateBlock({ date }: { date: Date }) {
   return (
@@ -116,7 +117,7 @@ export function HistoryRow({ item, editing, deleting, onDelete }: HistoryRowProp
         )}
       </div>
       {hasVolume ? (
-        <Metric value={Math.round(stats.volume).toLocaleString('pl-PL')} unit="kg" />
+        <Metric value={Math.round(stats.volume).toLocaleString(localeTag())} unit="kg" />
       ) : (
         <Metric value={String(stats.sets)} unit={pluralForm(stats.sets, 'seria', 'serie', 'serii')} />
       )}
@@ -131,7 +132,7 @@ export function HistoryRow({ item, editing, deleting, onDelete }: HistoryRowProp
           type="button"
           onClick={() => onDelete(item)}
           disabled={deleting}
-          aria-label={`Usuń trening ${log.workoutName}`}
+          aria-label={t('Usuń trening {name}', { name: log.workoutName })}
           className="-mr-1 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-destructive/12 text-destructive transition-colors active:bg-destructive/25 disabled:opacity-50"
         >
           <Trash2 className="h-[18px] w-[18px]" />

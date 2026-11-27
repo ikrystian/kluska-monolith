@@ -1,6 +1,7 @@
 import { Check, Clock, Loader2, UserCheck, UserPlus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useFriendActions, type AthleteListItem } from '@/lib/friends';
+import { t } from '@/i18n';
 
 /** Relation-aware action for an athlete row: invite, cancel, accept or (already) friends. */
 export function FriendButton({ athlete }: { athlete: AthleteListItem }) {
@@ -20,7 +21,7 @@ export function FriendButton({ athlete }: { athlete: AthleteListItem }) {
       return (
         <Button size="sm" variant="secondary" disabled className="h-9 shrink-0 gap-1.5 disabled:opacity-100">
           <UserCheck className="h-4 w-4 text-volt" />
-          Znajomi
+          {t('Znajomi')}
         </Button>
       );
     case 'outgoing':
@@ -28,14 +29,14 @@ export function FriendButton({ athlete }: { athlete: AthleteListItem }) {
         <div className="flex shrink-0 items-center gap-1">
           <span className="flex h-9 items-center gap-1.5 rounded-full px-2 text-xs font-semibold text-muted-foreground">
             <Clock className="h-3.5 w-3.5" />
-            Wysłano
+            {t('Wysłano')}
           </span>
           <Button
             size="icon"
             variant="ghost"
             className="h-9 w-9 rounded-full"
-            aria-label={`Anuluj zaproszenie dla ${athlete.displayName}`}
-            onClick={() => athlete.friendshipId && remove(athlete.friendshipId, 'Zaproszenie anulowane')}
+            aria-label={t('Anuluj zaproszenie dla {name}', { name: athlete.displayName })}
+            onClick={() => athlete.friendshipId && remove(athlete.friendshipId, t('Zaproszenie anulowane'))}
           >
             <X className="h-4 w-4" />
           </Button>
@@ -49,7 +50,7 @@ export function FriendButton({ athlete }: { athlete: AthleteListItem }) {
           onClick={() => athlete.friendshipId && accept(athlete.friendshipId)}
         >
           <Check className="h-4 w-4" />
-          Akceptuj
+          {t('Akceptuj')}
         </Button>
       );
     default:
@@ -58,11 +59,11 @@ export function FriendButton({ athlete }: { athlete: AthleteListItem }) {
           size="sm"
           variant="outline"
           className="h-9 shrink-0 gap-1.5 rounded-full"
-          aria-label={`Dodaj ${athlete.displayName} do znajomych`}
+          aria-label={t('Dodaj {name} do znajomych', { name: athlete.displayName })}
           onClick={() => invite(athlete.userId)}
         >
           <UserPlus className="h-4 w-4" />
-          Dodaj
+          {t('Dodaj')}
         </Button>
       );
   }

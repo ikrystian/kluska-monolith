@@ -15,7 +15,6 @@ import {
   Zap,
 } from 'lucide-react';
 import { format, isToday, isYesterday } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { TrainerAvatar } from '@/components/trainers/TrainerAvatar';
@@ -23,11 +22,12 @@ import { cn } from '@/lib/utils';
 import type { Conversation, UserProfile } from '@/lib/chat/types';
 import { LEAD_TRAINER_ID } from '@/lib/chat/constants';
 import { haptic } from '@/lib/haptics';
+import { formatDate, plural, t } from '@/i18n';
 
 const ICEBREAKERS = [
-  '👋 Cześć Krystian! Chcę skonsultować mój aktualny plan treningowy.',
-  '🎯 Od czego najlepiej zacząć powrót do regularnej formy?',
-  '🥗 Szukam wskazówek jak dobrać kalorie i makroskładniki pod redukcję.',
+  t('👋 Cześć Krystian! Chcę skonsultować mój aktualny plan treningowy.'),
+  t('🎯 Od czego najlepiej zacząć powrót do regularnej formy?'),
+  t('🥗 Szukam wskazówek jak dobrać kalorie i makroskładniki pod redukcję.'),
 ];
 
 function formatChatTime(dateInput: Date | string | number | undefined | null): string {
@@ -38,15 +38,15 @@ function formatChatTime(dateInput: Date | string | number | undefined | null): s
     return format(date, 'HH:mm');
   }
   if (isYesterday(date)) {
-    return 'Wczoraj';
+    return t('Wczoraj');
   }
-  return format(date, 'd MMM', { locale: pl });
+  return formatDate(date, 'd MMM');
 }
 
 function roleLabel(role: string): string {
-  if (role === 'trainer') return 'Trener personalny';
-  if (role === 'admin') return 'Zespół Leniwej Kluski';
-  return 'Sportowiec';
+  if (role === 'trainer') return t('Trener personalny');
+  if (role === 'admin') return t('Zespół Leniwej Kluski');
+  return t('Sportowiec');
 }
 
 interface ConversationListProps {
@@ -114,7 +114,7 @@ export function ConversationList({
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <h1 className="font-display text-2xl font-bold uppercase tracking-tight text-foreground">
-              Wiadomości
+              {t('Wiadomości')}
             </h1>
             {totalUnread > 0 && (
               <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground">
@@ -133,14 +133,14 @@ export function ConversationList({
               <Input
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                placeholder="Szukaj w rozmowach…"
+                placeholder={t('Szukaj w rozmowach…')}
                 className="h-9 rounded-xl pl-8 pr-7 text-xs bg-card/70 border-border/60"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => setSearch('')}
-                  aria-label="Wyczyść"
+                  aria-label={t('Wyczyść')}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -160,7 +160,7 @@ export function ConversationList({
                       : 'bg-secondary text-muted-foreground hover:text-foreground'
                   )}
                 >
-                  Wszystkie ({conversations.length})
+                  {t('Wszystkie ({count})', { count: conversations.length })}
                 </button>
                 <button
                   type="button"
@@ -172,7 +172,7 @@ export function ConversationList({
                       : 'bg-secondary text-muted-foreground hover:text-foreground'
                   )}
                 >
-                  Nieprzeczytane ({totalUnread})
+                  {t('Nieprzeczytane ({count})', { count: totalUnread })}
                 </button>
               </div>
             )}
@@ -244,13 +244,13 @@ export function ConversationList({
                     <p className={cn('flex min-w-0 items-center gap-1 truncate text-xs', hasUnread ? 'font-semibold text-foreground' : 'text-muted-foreground')}>
                       {isMeLast &&
                         (readByContact ? (
-                          <CheckCheck className="h-3.5 w-3.5 shrink-0 text-primary" aria-label="Przeczytane" />
+                          <CheckCheck className="h-3.5 w-3.5 shrink-0 text-primary" aria-label={t('Przeczytane')} />
                         ) : (
-                          <Check className="h-3.5 w-3.5 shrink-0" aria-label="Wysłane" />
+                          <Check className="h-3.5 w-3.5 shrink-0" aria-label={t('Wysłane')} />
                         ))}
                       <span className="truncate">
-                        {isMeLast && <span className="font-normal">Ty: </span>}
-                        {convo.lastMessage?.text || <span className="italic">{roleLabel(contact.role)} · brak wiadomości</span>}
+                        {isMeLast && <span className="font-normal">{t('Ty:')} </span>}
+                        {convo.lastMessage?.text || <span className="italic">{t('{role} · brak wiadomości', { role: roleLabel(contact.role) })}</span>}
                       </span>
                     </p>
 
@@ -269,8 +269,8 @@ export function ConversationList({
           {!isLoading && conversations.length === 0 && !showLeadTrainerOffer && (
             <div className="space-y-2 py-16 text-center text-xs text-muted-foreground">
               <Inbox className="mx-auto h-9 w-9 text-muted-foreground/60" />
-              <p className="font-semibold text-foreground">Brak rozmów</p>
-              <p className="mx-auto max-w-[16rem]">Gdy ktoś do Ciebie napisze albo zaczniesz nową rozmowę, pojawi się tutaj.</p>
+              <p className="font-semibold text-foreground">{t('Brak rozmów')}</p>
+              <p className="mx-auto max-w-[16rem]">{t('Gdy ktoś do Ciebie napisze albo zaczniesz nową rozmowę, pojawi się tutaj.')}</p>
             </div>
           )}
 
@@ -282,10 +282,10 @@ export function ConversationList({
                 {/* Header badge */}
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary-foreground shadow-sm">
-                    <Sparkles className="h-3.5 w-3.5" /> Polecany Trener Główny
+                    <Sparkles className="h-3.5 w-3.5" /> {t('Polecany Trener Główny')}
                   </span>
                   <span className="inline-flex items-center gap-1.5 text-xs font-bold text-volt">
-                    <span className="h-2 w-2 rounded-full bg-volt animate-ping" /> Wolne miejsca
+                    <span className="h-2 w-2 rounded-full bg-volt animate-ping" /> {t('Wolne miejsca')}
                   </span>
                 </div>
 
@@ -294,6 +294,7 @@ export function ConversationList({
                   <div className="relative">
                     <TrainerAvatar
                       trainer={{
+                        // i18n-ignore
                         name: leadTrainer?.name || 'Krystian',
                         avatarUrl: leadTrainer?.avatarUrl || '/upload-data/757dc5e5-731e-4b89-b4b7-f546f9bdd290.jpg',
                       }}
@@ -306,47 +307,48 @@ export function ConversationList({
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
                       <h2 className="font-display text-2xl font-bold uppercase leading-tight text-foreground">
+                        {/* i18n-ignore */}
                         {leadTrainer?.name || 'Krystian'}
                       </h2>
                       <ShieldCheck className="h-4 w-4 text-volt shrink-0" />
                     </div>
                     <p className="line-clamp-1 text-xs font-medium text-muted-foreground">
-                      {leadTrainer?.trainerCard?.headline || 'To od którego poniedziałku zaczynasz ?'}
+                      {leadTrainer?.trainerCard?.headline || t('To od którego poniedziałku zaczynasz ?')}
                     </p>
                     <p className="mt-0.5 text-[11px] font-semibold text-primary">
-                      {leadTrainer?.location ? `${leadTrainer.location} • ` : ''}8 lat doświadczenia
+                      {leadTrainer?.location ? `${leadTrainer.location} • ` : ''}{plural(8, 'rok doświadczenia', 'lata doświadczenia', 'lat doświadczenia')}
                     </p>
                   </div>
                 </div>
 
                 {/* Pitch description */}
                 <p className="text-xs text-muted-foreground leading-relaxed">
-                  Nie masz jeszcze żadnych rozmów. Skorzystaj z bezpośredniego kontaktu z naszym certyfikowanym trenerem, aby skonsultować swój plan, technikę ćwiczeń lub zadać dowolne pytania.
+                  {t('Nie masz jeszcze żadnych rozmów. Skorzystaj z bezpośredniego kontaktu z naszym certyfikowanym trenerem, aby skonsultować swój plan, technikę ćwiczeń lub zadać dowolne pytania.')}
                 </p>
 
                 {/* Value perks strip */}
                 <div className="grid grid-cols-3 gap-2 rounded-2xl bg-secondary/60 p-2.5 text-center text-[11px]">
                   <div className="flex flex-col items-center">
                     <Zap className="h-3.5 w-3.5 text-primary mb-0.5" />
-                    <span className="font-bold text-foreground">Szybka odp.</span>
-                    <span className="text-[10px] text-muted-foreground">do 24h</span>
+                    <span className="font-bold text-foreground">{t('Szybka odp.')}</span>
+                    <span className="text-[10px] text-muted-foreground">{t('do 24h')}</span>
                   </div>
                   <div className="flex flex-col items-center border-x border-border/60 px-1">
                     <Sparkles className="h-3.5 w-3.5 text-volt mb-0.5" />
-                    <span className="font-bold text-foreground">Plan 1-na-1</span>
-                    <span className="text-[10px] text-muted-foreground">indywidualny</span>
+                    <span className="font-bold text-foreground">{t('Plan 1-na-1')}</span>
+                    <span className="text-[10px] text-muted-foreground">{t('indywidualny')}</span>
                   </div>
                   <div className="flex flex-col items-center">
                     <ShieldCheck className="h-3.5 w-3.5 text-primary mb-0.5" />
-                    <span className="font-bold text-foreground">Certyfikat</span>
-                    <span className="text-[10px] text-muted-foreground">zweryfikowany</span>
+                    <span className="font-bold text-foreground">{t('Certyfikat')}</span>
+                    <span className="text-[10px] text-muted-foreground">{t('zweryfikowany')}</span>
                   </div>
                 </div>
 
                 {/* Icebreakers / quick questions */}
                 <div className="space-y-1.5 pt-1">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                    Zadaj pierwsze pytanie:
+                    {t('Zadaj pierwsze pytanie:')}
                   </p>
                   <div className="space-y-1.5">
                     {ICEBREAKERS.map((text, idx) => (
@@ -373,18 +375,18 @@ export function ConversationList({
                     className="w-full rounded-2xl h-11 font-bold text-sm shadow-md"
                   >
                     <MessageSquare className="mr-2 h-4 w-4" />
-                    Rozpocznij czat z Krystianem
+                    {t('Rozpocznij czat z Krystianem')}
                   </Button>
 
                   <div className="flex items-center justify-between gap-2 pt-1 text-xs">
                     <Button asChild variant="ghost" size="sm" className="h-8 text-xs text-muted-foreground hover:text-foreground">
                       <Link to={`/athlete/trainers/${LEAD_TRAINER_ID}`} onClick={() => haptic('tap')}>
-                        Profil trenera
+                        {t('Profil trenera')}
                       </Link>
                     </Button>
                     <Button asChild variant="ghost" size="sm" className="h-8 text-xs text-primary font-semibold">
                       <Link to="/athlete/trainers" onClick={() => haptic('tap')}>
-                        <Compass className="mr-1 h-3.5 w-3.5" /> Wszyscy trenerzy
+                        <Compass className="mr-1 h-3.5 w-3.5" /> {t('Wszyscy trenerzy')}
                       </Link>
                     </Button>
                   </div>
@@ -397,8 +399,8 @@ export function ConversationList({
           {!isLoading && conversations.length > 0 && filteredConversations.length === 0 && (
             <div className="py-12 text-center text-xs text-muted-foreground space-y-2">
               <Users className="mx-auto h-8 w-8 text-muted-foreground/60" />
-              <p className="font-semibold text-foreground">Nie znaleziono rozmów</p>
-              <p>Zmień zapytanie w wyszukiwarce lub filtrach.</p>
+              <p className="font-semibold text-foreground">{t('Nie znaleziono rozmów')}</p>
+              <p>{t('Zmień zapytanie w wyszukiwarce lub filtrach.')}</p>
               <Button
                 variant="outline"
                 size="sm"
@@ -408,7 +410,7 @@ export function ConversationList({
                 }}
                 className="rounded-xl mt-1 text-xs"
               >
-                Wyczyść wyszukiwanie
+                {t('Wyczyść wyszukiwanie')}
               </Button>
             </div>
           )}

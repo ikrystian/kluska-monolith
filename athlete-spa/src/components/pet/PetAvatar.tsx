@@ -1,5 +1,6 @@
 import { useId, type CSSProperties, type ReactNode } from 'react';
 import type { PetBuild, PetMood, PetSlot, PetSpecies, PetStage } from '@/models/types/pet';
+import { t } from '@/i18n';
 import { ItemGlyph } from './ItemArt';
 import './pet.css';
 
@@ -569,7 +570,7 @@ export function PetAvatar({
       data-mood={mood}
       data-still={still || undefined}
       role="img"
-      aria-label="Zwierzak"
+      aria-label={t('Zwierzak')}
     >
       <defs>
         <linearGradient id={`${id}-fur`} x1="0.25" y1="0" x2="0.75" y2="1">

@@ -11,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ExerciseCardHorizontal } from './ExerciseCardHorizontal';
 import { ExerciseCardGrid } from './ExerciseCardGrid';
 import { ExerciseCardProps } from './types';
+import { t } from '@/i18n';
 
 export type ExerciseViewMode = 'list' | 'grid';
 
@@ -50,8 +51,8 @@ function getGridColumns(width: number): number {
 
 export function ViewModeToggle({ value, onChange }: { value: ExerciseViewMode; onChange: (mode: ExerciseViewMode) => void }) {
   const options: { mode: ExerciseViewMode; icon: typeof List; label: string }[] = [
-    { mode: 'list', icon: List, label: 'Widok listy' },
-    { mode: 'grid', icon: LayoutGrid, label: 'Widok siatki' },
+    { mode: 'list', icon: List, label: t('Widok listy') },
+    { mode: 'grid', icon: LayoutGrid, label: t('Widok siatki') },
   ];
   return (
     <div className="flex h-10 items-center rounded-full border bg-card p-1">
@@ -207,11 +208,11 @@ export const ExerciseResults = forwardRef<ExerciseResultsHandle, ExerciseResults
       <Card className="flex flex-col items-center justify-center rounded-2xl border-dashed py-20">
         <CardContent className="text-center">
           <Dumbbell className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-          <h3 className="mb-2 font-headline text-xl font-semibold">Błąd ładowania</h3>
-          <p className="mb-4 text-muted-foreground">{error.message || 'Nie udało się pobrać ćwiczeń.'}</p>
+          <h3 className="mb-2 font-headline text-xl font-semibold">{t('Błąd ładowania')}</h3>
+          <p className="mb-4 text-muted-foreground">{error.message || t('Nie udało się pobrać ćwiczeń.')}</p>
           {onRetry && (
             <Button type="button" variant="outline"  onClick={onRetry}>
-              Spróbuj ponownie
+              {t('Spróbuj ponownie')}
             </Button>
           )}
         </CardContent>
@@ -266,7 +267,7 @@ export const ExerciseResults = forwardRef<ExerciseResultsHandle, ExerciseResults
       {isLoadingMore && (
         <div className="flex items-center justify-center py-4 text-sm text-muted-foreground">
           <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
-          Ładowanie kolejnych ćwiczeń…
+          {t('Ładowanie kolejnych ćwiczeń…')}
         </div>
       )}
     </div>

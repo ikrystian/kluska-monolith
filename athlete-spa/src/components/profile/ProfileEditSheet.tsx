@@ -10,13 +10,14 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { useUser, useUpdateDoc } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import type { UserProfile } from '@/lib/types';
+import { t } from '@/i18n';
 
-const optionalUrl = z.string().trim().url('Podaj pełny adres, np. https://…').or(z.literal(''));
+const optionalUrl = z.string().trim().url(t('Podaj pełny adres, np. https://…')).or(z.literal(''));
 
 const profileSchema = z.object({
-  name: z.string().trim().min(1, 'Imię jest wymagane.'),
-  email: z.string().trim().email('Nieprawidłowy adres email.'),
-  location: z.string().trim().max(80, 'Maksymalnie 80 znaków.'),
+  name: z.string().trim().min(1, t('Imię jest wymagane.')),
+  email: z.string().trim().email(t('Nieprawidłowy adres email.')),
+  location: z.string().trim().max(80, t('Maksymalnie 80 znaków.')),
   socialLinks: z.object({
     instagram: optionalUrl,
     facebook: optionalUrl,
@@ -27,9 +28,9 @@ const profileSchema = z.object({
 type ProfileFormValues = z.infer<typeof profileSchema>;
 
 const SOCIAL_FIELDS = [
-  { name: 'socialLinks.instagram', label: 'Instagram', icon: Instagram, placeholder: 'https://instagram.com/twojprofil' },
-  { name: 'socialLinks.facebook', label: 'Facebook', icon: Facebook, placeholder: 'https://facebook.com/twojprofil' },
-  { name: 'socialLinks.twitter', label: 'Twitter / X', icon: Twitter, placeholder: 'https://x.com/twojprofil' },
+  { name: 'socialLinks.instagram', label: 'Instagram', icon: Instagram, placeholder: t('https://instagram.com/twojprofil') },
+  { name: 'socialLinks.facebook', label: 'Facebook', icon: Facebook, placeholder: t('https://facebook.com/twojprofil') },
+  { name: 'socialLinks.twitter', label: 'Twitter / X', icon: Twitter, placeholder: t('https://x.com/twojprofil') },
 ] as const;
 
 interface ProfileEditSheetProps {
@@ -62,11 +63,11 @@ export function ProfileEditSheet({ open, onOpenChange, userProfile, onSaved }: P
     if (!user) return;
     try {
       await updateDoc('users', user.uid, { ...userProfile, ...data });
-      toast({ title: 'Zapisano', description: 'Twój profil został zaktualizowany.' });
+      toast({ title: t('Zapisano'), description: t('Twój profil został zaktualizowany.') });
       onSaved();
       onOpenChange(false);
     } catch {
-      toast({ title: 'Błąd!', description: 'Nie udało się zaktualizować profilu.', variant: 'destructive' });
+      toast({ title: t('Błąd!'), description: t('Nie udało się zaktualizować profilu.'), variant: 'destructive' });
     }
   };
 
@@ -77,8 +78,8 @@ export function ProfileEditSheet({ open, onOpenChange, userProfile, onSaved }: P
         className="mx-auto max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5"
       >
         <SheetHeader className="mb-4 text-left">
-          <SheetTitle className="font-headline text-xl">Edytuj profil</SheetTitle>
-          <SheetDescription>Te dane widzą Twoi znajomi i trener.</SheetDescription>
+          <SheetTitle className="font-headline text-xl">{t('Edytuj profil')}</SheetTitle>
+          <SheetDescription>{t('Te dane widzą Twoi znajomi i trener.')}</SheetDescription>
         </SheetHeader>
 
         <Form {...form}>
@@ -88,7 +89,7 @@ export function ProfileEditSheet({ open, onOpenChange, userProfile, onSaved }: P
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Imię i nazwisko</FormLabel>
+                  <FormLabel>{t('Imię i nazwisko')}</FormLabel>
                   <FormControl>
                     <Input autoComplete="name" {...field} />
                   </FormControl>
@@ -101,7 +102,7 @@ export function ProfileEditSheet({ open, onOpenChange, userProfile, onSaved }: P
               name="email"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Adres email</FormLabel>
+                  <FormLabel>{t('Adres email')}</FormLabel>
                   <FormControl>
                     <Input type="email" autoComplete="email" {...field} />
                   </FormControl>
@@ -115,19 +116,19 @@ export function ProfileEditSheet({ open, onOpenChange, userProfile, onSaved }: P
               render={({ field }) => (
                 <FormItem>
                   <FormLabel className="flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5" /> Miasto
+                    <MapPin className="h-3.5 w-3.5" /> {t('Miasto')}
                   </FormLabel>
                   <FormControl>
-                    <Input placeholder="np. Kraków" autoComplete="address-level2" {...field} />
+                    <Input placeholder={t('np. Kraków')} autoComplete="address-level2" {...field} />
                   </FormControl>
-                  <p className="text-xs text-muted-foreground">Pomaga znaleźć Cię sportowcom z okolicy.</p>
+                  <p className="text-xs text-muted-foreground">{t('Pomaga znaleźć Cię sportowcom z okolicy.')}</p>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
             <div className="space-y-3 border-t border-border/60 pt-4">
-              <p className="text-sm font-semibold">Media społecznościowe</p>
+              <p className="text-sm font-semibold">{t('Media społecznościowe')}</p>
               {SOCIAL_FIELDS.map(({ name, label, icon: Icon, placeholder }) => (
                 <FormField
                   key={name}
@@ -154,7 +155,7 @@ export function ProfileEditSheet({ open, onOpenChange, userProfile, onSaved }: P
               disabled={form.formState.isSubmitting || !form.formState.isDirty}
             >
               {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Zapisz zmiany
+              {t('Zapisz zmiany')}
             </Button>
           </form>
         </Form>

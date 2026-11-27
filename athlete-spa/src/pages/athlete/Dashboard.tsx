@@ -4,7 +4,6 @@ import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import useSWR from 'swr';
 import { format, startOfWeek, endOfWeek, endOfDay, isSameDay, isWithinInterval, startOfDay, subDays } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { Reorder, useDragControls } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
@@ -33,22 +32,23 @@ import { PetCard } from '@/components/pet/PetCard';
 import { KnowledgeSlider } from '@/components/dashboard/KnowledgeSlider';
 import { todayISO, type DiaryResponse } from '@/lib/nutrition';
 import { exercisesLabel } from '@/lib/plural';
+import { dateLocale, formatDate, localeTag, plural, t } from '@/i18n';
 
 /* ---------- Editable dashboard sections ---------- */
 
 const SECTION_META: Record<DashboardSectionId, { title: string; icon: AnimatedIcon }> = {
-  'daily-goals': { title: 'Cele dnia', icon: CheckSquare },
-  pet: { title: 'Zwierzak', icon: PawPrint },
-  habits: { title: 'Nawyki', icon: CheckSquare },
-  nutrition: { title: 'Jedzenie', icon: UtensilsCrossed },
-  upcoming: { title: 'Nadchodzące', icon: CalendarIcon },
-  knowledge: { title: 'Baza wiedzy', icon: BookOpen },
-  'week-stats': { title: 'Ten tydzień', icon: Activity },
-  plans: { title: 'Program od trenera', icon: Award },
-  challenges: { title: 'Wyzwania biegowe', icon: Trophy },
-  recent: { title: 'Ostatnie treningi', icon: LayoutGrid },
-  goals: { title: 'Cele', icon: Target },
-  'friends-activity': { title: 'Ekipa', icon: Users },
+  'daily-goals': { title: t('Cele dnia'), icon: CheckSquare },
+  pet: { title: t('Zwierzak'), icon: PawPrint },
+  habits: { title: t('Nawyki'), icon: CheckSquare },
+  nutrition: { title: t('Jedzenie'), icon: UtensilsCrossed },
+  upcoming: { title: t('Nadchodzące'), icon: CalendarIcon },
+  knowledge: { title: t('Baza wiedzy'), icon: BookOpen },
+  'week-stats': { title: t('Ten tydzień'), icon: Activity },
+  plans: { title: t('Program od trenera'), icon: Award },
+  challenges: { title: t('Wyzwania biegowe'), icon: Trophy },
+  recent: { title: t('Ostatnie treningi'), icon: LayoutGrid },
+  goals: { title: t('Cele'), icon: Target },
+  'friends-activity': { title: t('Ekipa'), icon: Users },
 };
 
 /** Compact, draggable representation of a section shown in layout edit mode. */
@@ -74,7 +74,7 @@ function DashboardSectionEditRow({
     >
       <button
         type="button"
-        aria-label={`Przeciągnij sekcję „${meta.title}”`}
+        aria-label={t('Przeciągnij sekcję „{title}”', { title: meta.title })}
         onPointerDown={e => controls.start(e)}
         className="grid h-11 w-9 shrink-0 cursor-grab touch-none place-items-center text-muted-foreground active:cursor-grabbing"
       >
@@ -88,7 +88,7 @@ function DashboardSectionEditRow({
         type="button"
         variant="ghost"
         size="icon"
-        aria-label={section.visible ? `Ukryj sekcję „${meta.title}”` : `Pokaż sekcję „${meta.title}”`}
+        aria-label={section.visible ? t('Ukryj sekcję „{title}”', { title: meta.title }) : t('Pokaż sekcję „{title}”', { title: meta.title })}
         onClick={() => onToggle(section.id)}
         className="shrink-0"
       >
@@ -103,7 +103,7 @@ function AgendaRow({ date, title, meta, href }: { date: Date; title: string; met
   return (
     <Link to={href} className="row-tap flex items-center gap-3 px-3.5 py-2.5">
       <span className="w-9 shrink-0 text-center">
-        <span className="block text-xs font-medium capitalize text-muted-foreground">{format(date, 'EEEEEE', { locale: pl })}</span>
+        <span className="block text-xs font-medium capitalize text-muted-foreground">{formatDate(date, 'EEEEEE')}</span>
         <span className="block font-display text-[1.625rem] font-bold leading-none tabular-nums">{format(date, 'd')}</span>
       </span>
       <span className="min-w-0 flex-1">
@@ -144,8 +144,8 @@ export default function AthleteDashboardPage() {
   // Date ranges
   const { weekStart, weekEnd, thirtyDaysAgo } = useMemo(() => {
     const now = new Date();
-    const weekStart = startOfWeek(now, { locale: pl });
-    const weekEnd = endOfWeek(now, { locale: pl });
+    const weekStart = startOfWeek(now, { locale: dateLocale() });
+    const weekEnd = endOfWeek(now, { locale: dateLocale() });
 
     // Whole days: these dates end up in request keys, and a key that changes
     // every millisecond can never be served from the cache.
@@ -315,7 +315,7 @@ export default function AthleteDashboardPage() {
       const d = new Date(weekStart);
       d.setDate(d.getDate() + i);
       return {
-        label: format(d, 'EEEEEE', { locale: pl }),
+        label: formatDate(d, 'EEEEEE'),
         day: d.getDate(),
         isToday: isSameDay(d, today),
         done: recentWorkouts?.some(w => isSameDay(new Date(w.endTime), d)) || false,
@@ -331,7 +331,7 @@ export default function AthleteDashboardPage() {
     const goal = diary?.goal ?? null;
     const mealsLogged = diary?.entries.length ?? 0;
     const proteinTarget = goal?.dailyProtein ?? Math.round((currentWeight ?? userProfile?.weight ?? 75) * 1.6);
-    const kcal = (value: number) => Math.round(value).toLocaleString('pl-PL');
+    const kcal = (value: number) => Math.round(value).toLocaleString(localeTag());
 
     // A week with a plan makes today's empty slot a deliberate rest day, and rest counts.
     const trained = Boolean(doneToday) || ranToday;
@@ -340,14 +340,14 @@ export default function AthleteDashboardPage() {
     const goals: DailyGoal[] = [
       {
         id: 'training',
-        label: restDay ? 'Odpoczynek' : 'Trening',
+        label: restDay ? t('Odpoczynek') : t('Trening'),
         hint: trained
-          ? 'zrobiony'
+          ? t('zrobiony')
           : restDay
-            ? 'dzień wolny, liczy się'
+            ? t('dzień wolny, liczy się')
             : plannedToday
-              ? format(new Date(plannedToday.date), "'zaplanowany na' HH:mm")
-              : 'jeszcze przed Tobą',
+              ? t('zaplanowany na {time}', { time: format(new Date(plannedToday.date), 'HH:mm') })
+              : t('jeszcze przed Tobą'),
         progress: trained || restDay ? 1 : 0,
         tone: 'primary',
         href: doneToday ? `/athlete/history/${doneToday.id}` : '/athlete/log',
@@ -356,7 +356,7 @@ export default function AthleteDashboardPage() {
       goal
         ? {
           id: 'calories',
-          label: 'Kalorie',
+          label: t('Kalorie'),
           hint: `${kcal(totals.calories)} / ${kcal(goal.dailyCalories)} kcal`,
           progress: goal.dailyCalories > 0 ? totals.calories / goal.dailyCalories : 0,
           tone: 'food',
@@ -365,15 +365,15 @@ export default function AthleteDashboardPage() {
         : {
           // No calorie target yet, so "ate properly" means three logged meals.
           id: 'meals',
-          label: 'Posiłki',
-          hint: `${Math.min(mealsLogged, 3)} / 3 zapisane`,
+          label: t('Posiłki'),
+          hint: t('{count} / 3 zapisane', { count: Math.min(mealsLogged, 3) }),
           progress: mealsLogged / 3,
           tone: 'food',
           href: '/athlete/nutrition',
         },
       {
         id: 'protein',
-        label: 'Białko',
+        label: t('Białko'),
         hint: `${Math.round(totals.protein)} / ${proteinTarget} g`,
         progress: proteinTarget > 0 ? totals.protein / proteinTarget : 0,
         tone: 'run',
@@ -385,8 +385,8 @@ export default function AthleteDashboardPage() {
     if (todayHabits.length > 0) {
       goals.push({
         id: 'habits',
-        label: 'Nawyki',
-        hint: `${habitsDone} / ${todayHabits.length} odhaczone`,
+        label: t('Nawyki'),
+        hint: t('{done} / {total} odhaczone', { done: habitsDone, total: todayHabits.length }),
         progress: habitsDone / todayHabits.length,
         tone: 'volt',
         href: '/athlete/habits',
@@ -411,7 +411,7 @@ export default function AthleteDashboardPage() {
 
     upcoming: upcoming.length > 0 ? (
       <section>
-        <SectionHeader title="Nadchodzące" href="/athlete/calendar" linkLabel="Kalendarz" />
+        <SectionHeader title={t('Nadchodzące')} href="/athlete/calendar" linkLabel={t('Kalendarz')} />
         <div className="divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
           {upcoming.slice(0, 4).map(item => (
             <AgendaRow key={item.id} date={item.date} title={item.title} meta={item.meta} href={item.href} />
@@ -424,28 +424,28 @@ export default function AthleteDashboardPage() {
 
     'week-stats': (
       <section>
-        <SectionHeader title="Ten tydzień" href="/athlete/progress" linkLabel="Wykresy" />
+        <SectionHeader title={t('Ten tydzień')} href="/athlete/progress" linkLabel={t('Wykresy')} />
         <div className="grid grid-cols-3 divide-x divide-border/50 overflow-hidden rounded-2xl bg-card">
           <WeekStat
             to="/athlete/history"
-            label="Objętość"
-            value={weekVolume >= 10000 ? (weekVolume / 1000).toLocaleString('pl-PL', { maximumFractionDigits: 1 }) : Math.round(weekVolume).toLocaleString('pl-PL')}
+            label={t('Objętość')}
+            value={weekVolume >= 10000 ? (weekVolume / 1000).toLocaleString(localeTag(), { maximumFractionDigits: 1 }) : Math.round(weekVolume).toLocaleString(localeTag())}
             unit={weekVolume >= 10000 ? 't' : 'kg'}
             isLoading={isLoading && !recentWorkouts}
           />
           <WeekStat
             to="/athlete/running"
-            label="Bieganie"
-            value={weekRunningKm.toLocaleString('pl-PL', { maximumFractionDigits: 1 })}
+            label={t('Bieganie')}
+            value={weekRunningKm.toLocaleString(localeTag(), { maximumFractionDigits: 1 })}
             unit="km"
             isLoading={isLoading && !runningSessions}
           />
           <WeekStat
             to="/athlete/measurements"
-            label="Waga"
-            value={currentWeight ? currentWeight.toLocaleString('pl-PL', { minimumFractionDigits: 1 }) : '–'}
+            label={t('Waga')}
+            value={currentWeight ? currentWeight.toLocaleString(localeTag(), { minimumFractionDigits: 1 }) : '–'}
             unit={currentWeight ? 'kg' : undefined}
-            sub={weightDelta !== null ? `${weightDelta > 0 ? '+' : ''}${weightDelta.toLocaleString('pl-PL', { maximumFractionDigits: 1 })} kg` : undefined}
+            sub={weightDelta !== null ? `${weightDelta > 0 ? '+' : ''}${weightDelta.toLocaleString(localeTag(), { maximumFractionDigits: 1 })} kg` : undefined}
             isLoading={isLoading && !latestMeasurements}
           />
         </div>
@@ -454,7 +454,7 @@ export default function AthleteDashboardPage() {
 
     plans: assignedPlans && assignedPlans.length > 0 ? (
       <section>
-        <SectionHeader title="Program od trenera" />
+        <SectionHeader title={t('Program od trenera')} />
         <div className="divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
           {assignedPlans.slice(0, 2).map(plan => {
             const totalWeeks = plan.stages.reduce((acc, stage) => acc + stage.weeks.length, 0);
@@ -466,7 +466,7 @@ export default function AthleteDashboardPage() {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[15px] font-semibold leading-tight">{plan.name}</span>
                   <span className="block truncate text-xs text-muted-foreground">
-                    {plan.stages.length} etapy · {totalWeeks} tygodni
+                    {plural(plan.stages.length, 'etap', 'etapy', 'etapów')} · {plural(totalWeeks, 'tydzień', 'tygodnie', 'tygodni')}
                   </span>
                 </span>
                 <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
@@ -481,7 +481,7 @@ export default function AthleteDashboardPage() {
 
     recent: recentWorkouts && recentWorkouts.length > 0 ? (
       <section>
-        <SectionHeader title="Ostatnie treningi" href="/athlete/history" linkLabel="Historia" />
+        <SectionHeader title={t('Ostatnie treningi')} href="/athlete/history" linkLabel={t('Historia')} />
         <div className="divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
           {recentWorkouts.slice(0, 3).map(workout => (
             <Link
@@ -493,11 +493,11 @@ export default function AthleteDashboardPage() {
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px] font-semibold leading-tight">{workout.workoutName}</span>
                 <span className="block truncate text-xs text-muted-foreground first-letter:uppercase">
-                  {format(new Date(workout.endTime), 'EEEE, d MMM', { locale: pl })}
+                  {formatDate(new Date(workout.endTime), 'EEEE, d MMM')}
                   {workout.duration ? ` · ${workout.duration} min` : ''}
                 </span>
               </span>
-              <BigNumber value={Math.round(logVolume(workout)).toLocaleString('pl-PL')} unit="kg" className="shrink-0 text-[1.375rem]" />
+              <BigNumber value={Math.round(logVolume(workout)).toLocaleString(localeTag())} unit="kg" className="shrink-0 text-[1.375rem]" />
             </Link>
           ))}
         </div>
@@ -506,7 +506,7 @@ export default function AthleteDashboardPage() {
 
     goals: goals && goals.some(goal => goal.current < goal.target) ? (
       <section>
-        <SectionHeader title="Cele" href="/athlete/goals" />
+        <SectionHeader title={t('Cele')} href="/athlete/goals" />
         <div className="space-y-3.5 rounded-2xl bg-card p-4">
           {goals
             .filter(goal => goal.current < goal.target)
@@ -518,7 +518,7 @@ export default function AthleteDashboardPage() {
                   <div className="mb-1.5 flex items-baseline justify-between gap-2">
                     <p className="truncate text-sm font-semibold">{goal.title}</p>
                     <p className="shrink-0 text-xs tabular-nums text-muted-foreground">
-                      {goal.current.toLocaleString('pl-PL')} / {goal.target.toLocaleString('pl-PL')} {goal.unit}
+                      {goal.current.toLocaleString(localeTag())} / {goal.target.toLocaleString(localeTag())} {goal.unit}
                     </p>
                   </div>
                   <Progress value={progress} />
@@ -532,7 +532,7 @@ export default function AthleteDashboardPage() {
     // Friends need a full account (social is gated for guests).
     'friends-activity': user && !user.isGuest ? (
       <section>
-        <SectionHeader title="Ekipa" href="/athlete/social" />
+        <SectionHeader title={t('Ekipa')} href="/athlete/social" />
         <FriendsActivityFeed limit={3} />
       </section>
     ) : null,
@@ -543,12 +543,12 @@ export default function AthleteDashboardPage() {
       <div className="page">
         <div className="mb-4 flex items-center justify-between gap-3 px-1">
           <div className="min-w-0">
-            <h2 className="text-lg font-bold leading-tight">Układ ekranu</h2>
-            <p className="text-sm text-muted-foreground">Przeciągnij lub ukryj sekcje.</p>
+            <h2 className="text-lg font-bold leading-tight">{t('Układ ekranu')}</h2>
+            <p className="text-sm text-muted-foreground">{t('Przeciągnij lub ukryj sekcje.')}</p>
           </div>
           <Button size="sm" onClick={() => setIsEditing(false)} className="shrink-0">
             <Check className="h-4 w-4" />
-            Gotowe
+            {t('Gotowe')}
           </Button>
         </div>
 
@@ -566,7 +566,7 @@ export default function AthleteDashboardPage() {
 
         <Button variant="ghost" size="sm" onClick={resetLayout} className="mt-3 w-full text-muted-foreground">
           <RotateCcw className="h-3.5 w-3.5" />
-          Przywróć domyślny układ
+          {t('Przywróć domyślny układ')}
         </Button>
       </div>
     );
@@ -597,7 +597,7 @@ export default function AthleteDashboardPage() {
             <ClipboardCheck className="h-5 w-5" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[15px] font-semibold leading-tight">Ankieta od trenera</span>
+            <span className="block truncate text-[15px] font-semibold leading-tight">{t('Ankieta od trenera')}</span>
             <span className="block truncate text-xs text-muted-foreground">{survey.title} · {survey.trainerName}</span>
           </span>
           <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
@@ -610,8 +610,8 @@ export default function AthleteDashboardPage() {
             <ClipboardCheck className="h-5 w-5" />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[15px] font-semibold leading-tight">Check-in czeka na Ciebie</span>
-            <span className="block truncate text-xs text-muted-foreground">Dwie minuty, a trener wie, jak idzie</span>
+            <span className="block truncate text-[15px] font-semibold leading-tight">{t('Check-in czeka na Ciebie')}</span>
+            <span className="block truncate text-xs text-muted-foreground">{t('Dwie minuty, a trener wie, jak idzie')}</span>
           </span>
           <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
         </Link>
@@ -631,7 +631,7 @@ export default function AthleteDashboardPage() {
         className="mx-auto flex h-11 items-center gap-2 px-4 text-sm font-medium text-muted-foreground active:text-foreground"
       >
         <SlidersHorizontal className="h-4 w-4" />
-        Dostosuj ekran
+        {t('Dostosuj ekran')}
       </button>
     </div>
   );

@@ -2,6 +2,7 @@ import { useCallback, useEffect } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { resolveMediaUrl } from '@/lib/api-client';
+import { t } from '@/i18n';
 
 interface ImageLightboxProps {
   images: string[];
@@ -35,7 +36,7 @@ export function ImageLightbox({ images, index, onIndexChange, title }: ImageLigh
       <DialogContent className="max-w-3xl border-0 bg-black/95 p-0">
         <DialogTitle className="sr-only">{title}</DialogTitle>
         <DialogDescription className="sr-only">
-          Zdjęcie {(index ?? 0) + 1} z {images.length}
+          {t('Zdjęcie {index} z {total}', { index: (index ?? 0) + 1, total: images.length })}
         </DialogDescription>
         {index !== null && (
           <div className="relative grid place-items-center">
@@ -44,7 +45,7 @@ export function ImageLightbox({ images, index, onIndexChange, title }: ImageLigh
               <>
                 <button
                   type="button"
-                  aria-label="Poprzednie zdjęcie"
+                  aria-label={t('Poprzednie zdjęcie')}
                   onClick={() => step(-1)}
                   className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/20 text-white backdrop-blur-md transition-transform active:scale-90"
                 >
@@ -52,7 +53,7 @@ export function ImageLightbox({ images, index, onIndexChange, title }: ImageLigh
                 </button>
                 <button
                   type="button"
-                  aria-label="Następne zdjęcie"
+                  aria-label={t('Następne zdjęcie')}
                   onClick={() => step(1)}
                   className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/20 text-white backdrop-blur-md transition-transform active:scale-90"
                 >

@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import { Button } from '@/components/ui/button';
 import { haptic } from '@/lib/haptics';
+import { t } from '@/i18n';
 
 function formatElapsed(startTime: Date): string {
   const diffMs = Math.max(0, Date.now() - startTime.getTime());
@@ -76,15 +77,15 @@ export function ActiveWorkoutWidget() {
             type="button"
             onClick={returnToWorkout}
             className="flex min-w-0 flex-1 items-center gap-3 text-left"
-            aria-label={`Wróć do treningu ${activeWorkout?.workoutName ?? ''}`}
+            aria-label={t('Wróć do treningu {name}', { name: activeWorkout?.workoutName ?? '' })}
           >
             <span className="font-display text-[1.75rem] font-bold leading-none tabular-nums">{elapsedTime}</span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold leading-tight">
-                {activeWorkout?.workoutName || 'Trening'}
+                {activeWorkout?.workoutName || t('Trening')}
               </span>
               <span className="block text-xs leading-tight opacity-75">
-                {progress.total > 0 ? `${progress.done}/${progress.total} serii` : 'W trakcie'}
+                {progress.total > 0 ? t('{done}/{total} serii', { done: progress.done, total: progress.total }) : t('W trakcie')}
               </span>
             </span>
           </button>
@@ -97,7 +98,7 @@ export function ActiveWorkoutWidget() {
             size="sm"
             className="h-9 shrink-0 bg-primary-foreground text-primary active:bg-primary-foreground/85"
           >
-            Zakończ
+            {t('Zakończ')}
           </Button>
         </div>
 

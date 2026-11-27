@@ -1,6 +1,7 @@
 import { differenceInCalendarDays } from 'date-fns';
 import type { ExerciseSeries, Workout, WorkoutLog } from '@/lib/types';
 import { areaOfMuscle, areaReadiness, MUSCLE_AREAS, type MuscleAreaId } from '@/lib/muscle-areas';
+import { inSentence, t } from '@/i18n';
 import chestCover from '@/assets/workout-covers/chest.svg';
 import backCover from '@/assets/workout-covers/back.svg';
 import shouldersCover from '@/assets/workout-covers/shoulders.svg';
@@ -13,13 +14,13 @@ export type TemplateFocus = MuscleAreaId | 'fullbody';
 
 /** Cover art and label per training focus. Accent matches the art's dominant colour. */
 export const FOCUS_META: Record<TemplateFocus, { label: string; cover: string; accent: string }> = {
-  fullbody: { label: 'Całe ciało', cover: fullbodyCover, accent: '#ff6a2b' },
-  chest: { label: 'Klatka', cover: chestCover, accent: '#ff6a2b' },
-  back: { label: 'Plecy', cover: backCover, accent: '#4d8dff' },
-  legs: { label: 'Nogi', cover: legsCover, accent: '#b5e83a' },
-  shoulders: { label: 'Barki', cover: shouldersCover, accent: '#f5c04a' },
-  arms: { label: 'Ramiona', cover: armsCover, accent: '#a88bff' },
-  core: { label: 'Brzuch', cover: coreCover, accent: '#2dd4bf' },
+  fullbody: { label: t('Całe ciało'), cover: fullbodyCover, accent: '#ff6a2b' },
+  chest: { label: t('Klatka'), cover: chestCover, accent: '#ff6a2b' },
+  back: { label: t('Plecy'), cover: backCover, accent: '#4d8dff' },
+  legs: { label: t('Nogi'), cover: legsCover, accent: '#b5e83a' },
+  shoulders: { label: t('Barki'), cover: shouldersCover, accent: '#f5c04a' },
+  arms: { label: t('Ramiona'), cover: armsCover, accent: '#a88bff' },
+  core: { label: t('Brzuch'), cover: coreCover, accent: '#2dd4bf' },
 };
 
 export const FOCUS_ORDER: TemplateFocus[] = ['fullbody', 'chest', 'back', 'legs', 'shoulders', 'arms', 'core'];
@@ -89,12 +90,13 @@ export const lastSessionOf = (template: Workout, logs: WorkoutLog[] | null | und
 /** "dziś", "wczoraj", "3 dni temu". */
 export function relativeDay(date: Date, now = new Date()) {
   const days = differenceInCalendarDays(now, date);
-  if (days <= 0) return 'dziś';
-  if (days === 1) return 'wczoraj';
-  if (days < 7) return `${days} dni temu`;
+  if (days <= 0) return t('dziś');
+  if (days === 1) return t('wczoraj');
+  if (days < 7) return t('{days} dni temu', { days });
   const weeks = Math.floor(days / 7);
-  if (weeks < 5) return weeks === 1 ? 'tydzień temu' : `${weeks} tyg. temu`;
-  return `${Math.floor(days / 30)} mies. temu`;
+  if (weeks < 5) return weeks === 1 ? t('tydzień temu') : t('{weeks} tyg. temu', { weeks });
+  const months = Math.floor(days / 30);
+  return months === 1 ? t('miesiąc temu') : t('{months} mies. temu', { months });
 }
 
 export interface Recommendation {
@@ -108,7 +110,7 @@ export interface Recommendation {
  * least-recently-used templates.
  */
 export function recommendTemplate(templates: Workout[], logs: WorkoutLog[] | null | undefined, now = new Date()): Recommendation | null {
-  const candidates = templates.filter(t => (t.exerciseSeries?.length ?? 0) > 0);
+  const candidates = templates.filter(item => (item.exerciseSeries?.length ?? 0) > 0);
   if (candidates.length === 0) return null;
 
   const history = logs ?? [];
@@ -142,12 +144,12 @@ export function recommendTemplate(templates: Workout[], logs: WorkoutLog[] | nul
   }
   if (!best) return null;
 
-  if (history.length === 0) return { template: best.template, reason: 'Dobry początek tygodnia' };
+  if (history.length === 0) return { template: best.template, reason: t('Dobry początek tygodnia') };
   const ready = templateAreaLabels(best.template.exerciseSeries)
     .filter(label => (readiness.get(MUSCLE_AREAS.find(a => a.label === label)?.id as MuscleAreaId) ?? 1) >= 1)
-    .map(label => label.toLowerCase());
+    .map(label => inSentence(label));
   return {
     template: best.template,
-    reason: ready.length > 0 ? `Wypoczęte: ${ready.join(', ')}` : 'Najlepiej wypoczęte partie',
+    reason: ready.length > 0 ? t('Wypoczęte: {areas}', { areas: ready.join(', ') }) : t('Najlepiej wypoczęte partie'),
   };
 }

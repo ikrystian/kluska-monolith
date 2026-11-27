@@ -1,4 +1,5 @@
 import type { ProductCategory, ProductColor } from '@/lib/shop';
+import { t } from '@/i18n';
 
 const TEE_BODY =
   'M70 30 C82 44 118 44 130 30 L172 48 L190 88 L162 98 L152 80 L152 176 L48 176 L48 80 L38 98 L10 88 L28 48 Z';
@@ -20,9 +21,11 @@ export function GarmentArt({ category, color, print, className }: GarmentArtProp
   // Keeps a black garment readable on the dark theme's tile.
   const edge = { stroke: 'hsl(var(--foreground) / 0.2)', strokeWidth: 1.5, strokeLinejoin: 'round' as const };
   const printTop = hoodie ? 100 : 92;
+  const colorName = color.name.toLowerCase();
+  const label = hoodie ? t('Bluza, {color}', { color: colorName }) : t('Koszulka, {color}', { color: colorName });
 
   return (
-    <svg viewBox="0 0 200 200" className={className} role="img" aria-label={`${hoodie ? 'Bluza' : 'Koszulka'}, ${color.name.toLowerCase()}`}>
+    <svg viewBox="0 0 200 200" className={className} role="img" aria-label={label}>
       <ellipse cx="100" cy="188" rx="62" ry="5" fill="rgb(0 0 0 / 0.18)" />
       {hoodie ? (
         <>

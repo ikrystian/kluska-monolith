@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { MessageCircle } from 'lucide-react';
 import { useUser } from '@/lib/db-hooks';
 import { useUnreadChatCount } from './hooks/useConversations';
+import { plural, t } from '@/i18n';
 
 /** Header shortcut to the chat, with the number of unread messages. */
 export function QuickChatWidget() {
@@ -13,7 +14,13 @@ export function QuickChatWidget() {
     return (
         <Link
             to="/athlete/chat"
-            aria-label={unreadCount > 0 ? `Czat: ${unreadCount} nowych wiadomości` : 'Czat'}
+            aria-label={
+                unreadCount > 0
+                    ? t('Czat: {messages}', {
+                          messages: plural(unreadCount, 'nowa wiadomość', 'nowe wiadomości', 'nowych wiadomości'),
+                      })
+                    : t('Czat')
+            }
             className="relative grid h-11 w-11 place-items-center rounded-full transition-transform active:scale-90 active:bg-secondary"
         >
             <MessageCircle className="h-[22px] w-[22px]" />

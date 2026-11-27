@@ -12,9 +12,9 @@ import {
     isToday,
     parseISO,
 } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { formatDate, t } from '@/i18n';
 import type { CalendarEvent } from './FullCalendarWrapper';
 
 interface DayStripProps {
@@ -111,10 +111,10 @@ export function DayStrip({
         <div className={className}>
             <div className="mb-3 flex items-center justify-between px-1">
                 <p className="text-[15px] font-semibold capitalize">
-                    {format(visibleMonth, 'LLLL yyyy', { locale: pl })}
+                    {formatDate(visibleMonth, 'LLLL yyyy')}
                 </p>
                 <Button variant="secondary" size="sm" className="h-9 px-3" onClick={handleTodayClick}>
-                    Dziś
+                    {t('Dziś')}
                 </Button>
             </div>
             <div
@@ -133,7 +133,7 @@ export function DayStrip({
                             {isFirstOfMonth && (
                                 <div className="flex items-center">
                                     <span className="[writing-mode:vertical-rl] rotate-180 text-xs font-semibold text-muted-foreground">
-                                        {format(day, 'LLL', { locale: pl })}
+                                        {formatDate(day, 'LLL')}
                                     </span>
                                 </div>
                             )}
@@ -148,7 +148,7 @@ export function DayStrip({
                                 )}
                             >
                                 <span className={cn('text-xs font-medium', isSelected ? 'opacity-70' : 'text-muted-foreground')}>
-                                    {format(day, 'EEEEEE', { locale: pl })}
+                                    {formatDate(day, 'EEEEEE')}
                                 </span>
                                 <span className="font-display text-[1.625rem] font-bold leading-none tabular-nums">
                                     {format(day, 'd')}

@@ -4,6 +4,7 @@ import { swrFetcher } from '@/lib/db-hooks';
 import { messagesKey } from '@/lib/chat/constants';
 import { postMessage } from '@/lib/chat/api';
 import type { Message } from '@/lib/chat/types';
+import { t } from '@/i18n';
 
 /** Messages of one conversation (by document id), polled while it is open. */
 export function useMessages(conversationId: string | null) {
@@ -16,7 +17,7 @@ export function useMessages(conversationId: string | null) {
     /** Sends `text`, showing it at once; resolves to the saved message, or throws (and drops it). */
     const send = useCallback(
         async (text: string, senderId: string): Promise<Message> => {
-            if (!conversationId) throw new Error('Brak rozmowy');
+            if (!conversationId) throw new Error(t('Brak rozmowy'));
             const temp: Message = {
                 id: `pending-${Date.now()}`,
                 conversationId,

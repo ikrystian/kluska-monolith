@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
 import { SetType, type Exercise } from '@/lib/types';
 import { getSetTypeConfig } from '@/lib/set-type-config';
+import { t } from '@/i18n';
 
 export interface WorkoutOverviewExercise {
   exerciseId: string;
@@ -72,13 +73,13 @@ export function WorkoutOverviewSheet({
         <div className="p-4 border-b border-border/60">
           <SheetHeader className="text-left space-y-1">
             <div className="flex items-center justify-between">
-              <SheetTitle className="text-lg font-bold">Przegląd treningu</SheetTitle>
+              <SheetTitle className="text-lg font-bold">{t('Przegląd treningu')}</SheetTitle>
               <span className="text-xs font-bold text-primary tabular-nums">
-                {completedSets}/{totalSets} serii
+                {t('{done}/{total} serii', { done: completedSets, total: totalSets })}
               </span>
             </div>
             <SheetDescription className="text-xs">
-              Wybierz serię, aby natychmiast do niej przejść.
+              {t('Wybierz serię, aby natychmiast do niej przejść.')}
             </SheetDescription>
           </SheetHeader>
           <Progress value={progressPercent} className="h-1.5 mt-3" />
@@ -133,7 +134,7 @@ export function WorkoutOverviewSheet({
                           onRemoveExercise(exIndex);
                         }}
                         className="ml-1 p-1 text-muted-foreground hover:text-destructive rounded-lg transition-colors"
-                        aria-label={`Usuń ${ex.name}`}
+                        aria-label={t('Usuń {name}', { name: ex.name })}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -189,7 +190,7 @@ export function WorkoutOverviewSheet({
               trigger={
                 <Button type="button" variant="outline" className="flex-1 h-11 gap-1.5 font-semibold text-xs">
                   <Plus className="h-4 w-4" />
-                  Dodaj ćwiczenie
+                  {t('Dodaj ćwiczenie')}
                 </Button>
               }
             />
@@ -205,7 +206,7 @@ export function WorkoutOverviewSheet({
               }}
               className="flex-1 h-11 font-bold text-xs"
             >
-              Zakończ trening
+              {t('Zakończ trening')}
             </Button>
           )}
         </div>

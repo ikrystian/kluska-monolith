@@ -33,6 +33,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
+import { plural, t } from '@/i18n';
 
 export interface WorkoutCardProps {
   workout: Workout;
@@ -77,7 +78,7 @@ export function WorkoutActionMenu({
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            aria-label="Więcej opcji"
+            aria-label={t('Więcej opcji')}
             className="grid h-8 w-8 place-items-center rounded-full bg-black/45 text-white/90 backdrop-blur-md transition-colors hover:bg-black/70 hover:text-white active:scale-95"
           >
             <MoreVertical className="h-4 w-4" />
@@ -94,7 +95,7 @@ export function WorkoutActionMenu({
               className="gap-2 font-medium"
             >
               <Play className="h-4 w-4 fill-primary text-primary" />
-              Rozpocznij trening
+              {t('Rozpocznij trening')}
             </DropdownMenuItem>
           )}
           {onSchedule && (
@@ -107,20 +108,20 @@ export function WorkoutActionMenu({
               className="gap-2"
             >
               <Calendar className="h-4 w-4 text-muted-foreground" />
-              Zaplanuj w kalendarzu
+              {t('Zaplanuj w kalendarzu')}
             </DropdownMenuItem>
           )}
           <DropdownMenuItem asChild>
             <Link to={`/athlete/workouts/${workout.id}`} className="flex items-center gap-2">
               <ChevronRight className="h-4 w-4 text-muted-foreground" />
-              Pełne szczegóły
+              {t('Pełne szczegóły')}
             </Link>
           </DropdownMenuItem>
           {isOwner && (
             <DropdownMenuItem asChild>
               <Link to={`/athlete/workouts/${workout.id}/edit`} className="flex items-center gap-2">
                 <Edit className="h-4 w-4 text-muted-foreground" />
-                Edytuj szablon
+                {t('Edytuj szablon')}
               </Link>
             </DropdownMenuItem>
           )}
@@ -134,7 +135,7 @@ export function WorkoutActionMenu({
               className="gap-2"
             >
               <Copy className="h-4 w-4 text-muted-foreground" />
-              Duplikuj szablon
+              {t('Duplikuj szablon')}
             </DropdownMenuItem>
           )}
           {isOwner && onDelete && (
@@ -149,7 +150,7 @@ export function WorkoutActionMenu({
                 className="gap-2 text-destructive focus:text-destructive"
               >
                 <Trash2 className="h-4 w-4" />
-                Usuń szablon
+                {t('Usuń szablon')}
               </DropdownMenuItem>
             </>
           )}
@@ -213,7 +214,7 @@ export function WorkoutGridCard({
           </span>
           {isOwner && (
             <span className="rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-black backdrop-blur-sm">
-              Mój
+              {t('Mój')}
             </span>
           )}
         </div>
@@ -237,7 +238,7 @@ export function WorkoutGridCard({
           </span>
           <span className="inline-flex items-center gap-1 rounded-md bg-black/55 px-2 py-0.5 tabular-nums backdrop-blur-sm">
             <Layers className="h-3 w-3 text-white/70" />
-            {sets} {sets === 1 ? 'seria' : sets > 1 && sets < 5 ? 'serie' : 'serii'}
+            {plural(sets, 'seria', 'serie', 'serii')}
           </span>
         </div>
       </div>
@@ -278,7 +279,7 @@ export function WorkoutGridCard({
         {/* Footer with last session and quick start */}
         <div className="mt-3.5 flex items-center justify-between border-t border-border/40 pt-2.5">
           <span className="truncate text-[11px] font-medium text-muted-foreground/80">
-            {last ? `Ostatnio ${relativeDay(new Date(last.endTime))}` : 'Jeszcze nie robiony'}
+            {last ? t('Ostatnio {day}', { day: relativeDay(new Date(last.endTime)) }) : t('Jeszcze nie robiony')}
           </span>
 
           <div
@@ -294,7 +295,7 @@ export function WorkoutGridCard({
               disabled={exCount === 0}
               className="h-8 gap-1.5 rounded-full px-3 text-xs font-bold"
             >
-              <Play className="h-3.5 w-3.5 fill-current" /> Trenuj
+              <Play className="h-3.5 w-3.5 fill-current" /> {t('Trenuj')}
             </Button>
           </div>
         </div>
@@ -377,7 +378,7 @@ export function WorkoutListRow({
           <span>{workout.durationMinutes} min</span>
           {isOwner && (
             <span className="rounded bg-primary/15 px-1 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
-              Mój
+              {t('Mój')}
             </span>
           )}
         </div>
@@ -387,11 +388,11 @@ export function WorkoutListRow({
         </h3>
 
         <p className="mt-0.5 truncate text-xs text-muted-foreground">
-          {preview.length > 0 ? preview.join(' · ') : `${exerciseCount(exCount)} · ${sets} serii`}
+          {preview.length > 0 ? preview.join(' · ') : `${exerciseCount(exCount)} · ${plural(sets, 'seria', 'serie', 'serii')}`}
         </p>
 
         <p className="mt-0.5 text-[11px] text-muted-foreground/80">
-          {last ? `Ostatnio ${relativeDay(new Date(last.endTime))}` : 'Jeszcze nie robiony'}
+          {last ? t('Ostatnio {day}', { day: relativeDay(new Date(last.endTime)) }) : t('Jeszcze nie robiony')}
         </p>
       </div>
 
@@ -407,7 +408,7 @@ export function WorkoutListRow({
           type="button"
           onClick={startAction}
           disabled={exCount === 0}
-          aria-label="Rozpocznij trening"
+          aria-label={t('Rozpocznij trening')}
           className="grid h-10 w-10 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm transition-transform hover:scale-105 active:scale-90 disabled:opacity-50"
         >
           <Play className="h-4 w-4 fill-current pl-0.5" />

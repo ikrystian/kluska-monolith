@@ -7,7 +7,13 @@ import timeGridPlugin from '@fullcalendar/timegrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import listPlugin from '@fullcalendar/list';
 import type { EventInput } from '@fullcalendar/core';
+import plLocale from '@fullcalendar/react/locales/pl';
+import deLocale from '@fullcalendar/react/locales/de';
+import enGbLocale from '@fullcalendar/react/locales/en-gb';
+import { getLanguage, t } from '@/i18n';
 import './fullcalendar.css';
+
+const CALENDAR_LOCALES = [plLocale, deLocale, enGbLocale];
 
 export interface CalendarEvent {
     id: string;
@@ -75,7 +81,8 @@ export function FullCalendarWrapper({
                 ref={calendarRef}
                 plugins={[dayGridPlugin, timeGridPlugin, interactionPlugin, listPlugin]}
                 initialView={initialView}
-                locale="pl"
+                locales={CALENDAR_LOCALES}
+                locale={getLanguage() === 'en' ? 'en-gb' : getLanguage()}
                 firstDay={1}
                 events={fullCalendarEvents}
                 eventClick={handleEventClick}
@@ -86,18 +93,18 @@ export function FullCalendarWrapper({
                     right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'
                 } : false}
                 buttonText={{
-                    today: 'Dziś',
-                    month: 'Miesiąc',
-                    week: 'Tydzień',
-                    day: 'Dzień',
-                    list: 'Lista'
+                    today: t('Dziś'),
+                    month: t('Miesiąc'),
+                    week: t('Tydzień'),
+                    day: t('Dzień'),
+                    list: t('Lista')
                 }}
                 height={height}
                 eventDisplay="block"
                 dayMaxEvents={3}
-                moreLinkText={(n) => `+${n} więcej`}
-                allDayText="Cały dzień"
-                noEventsText="Brak wydarzeń do wyświetlenia"
+                moreLinkText={(n) => t('+{count} więcej', { count: n })}
+                allDayText={t('Cały dzień')}
+                noEventsText={t('Brak wydarzeń do wyświetlenia')}
             />
         </div>
     );

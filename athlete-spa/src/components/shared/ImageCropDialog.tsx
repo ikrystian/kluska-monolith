@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
+import { t } from '@/i18n';
 
 /** Instagram Stories / Reels frame. */
 export const STORY_ASPECT = 9 / 16;
@@ -47,8 +48,8 @@ function initialCrop(width: number, height: number, aspect: number): Crop {
 export function ImageCropDialog({
   file,
   aspect = STORY_ASPECT,
-  title = 'Przytnij zdjęcie',
-  description = 'Przesuń i zmień ramkę, aby wybrać kadr.',
+  title = t('Przytnij zdjęcie'),
+  description = t('Przesuń i zmień ramkę, aby wybrać kadr.'),
   onCancel,
   onConfirm,
 }: ImageCropDialogProps) {
@@ -125,8 +126,8 @@ export function ImageCropDialog({
     } catch (error) {
       console.error('Error cropping image:', error);
       toast({
-        title: 'Błąd',
-        description: 'Nie udało się przetworzyć obrazu.',
+        title: t('Błąd'),
+        description: t('Nie udało się przetworzyć obrazu.'),
         variant: 'destructive',
       });
     } finally {
@@ -156,7 +157,7 @@ export function ImageCropDialog({
             >
               <img
                 ref={imgRef}
-                alt="Zdjęcie do przycięcia"
+                alt={t('Zdjęcie do przycięcia')}
                 src={src}
                 onLoad={handleImageLoad}
                 style={{ maxHeight: '55vh' }}
@@ -168,11 +169,11 @@ export function ImageCropDialog({
 
         <DialogFooter className="gap-2">
           <Button type="button" variant="secondary" onClick={onCancel} disabled={isProcessing}>
-            Anuluj
+            {t('Anuluj')}
           </Button>
           <Button type="button" onClick={handleConfirm} disabled={!completedCrop || isProcessing}>
             {isProcessing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}
-            Zatwierdź kadr
+            {t('Zatwierdź kadr')}
           </Button>
         </DialogFooter>
       </DialogContent>

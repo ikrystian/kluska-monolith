@@ -26,6 +26,7 @@ import {
   Copy,
   type LucideIcon,
 } from 'lucide-react';
+import { t } from '@/i18n';
 
 export function isVideoUrl(url: string | undefined) {
   if (!url) return false;
@@ -34,9 +35,9 @@ export function isVideoUrl(url: string | undefined) {
 }
 
 export const exerciseTypeMeta: Record<NonNullable<Exercise['type']>, { icon: LucideIcon; short: string; label: string }> = {
-  weight: { icon: Dumbbell, short: 'Ciężar', label: 'Ciężar' },
-  reps: { icon: Repeat, short: 'Powt.', label: 'Powtórzenia' },
-  duration: { icon: Timer, short: 'Czas', label: 'Czas trwania' },
+  weight: { icon: Dumbbell, short: t('Ciężar'), label: t('Ciężar') },
+  reps: { icon: Repeat, short: t('Powt.'), label: t('Powtórzenia') },
+  duration: { icon: Timer, short: t('Czas'), label: t('Czas trwania') },
 };
 
 /** Nazwy głównych partii (z fallbackiem na legacy `muscleGroup`). */
@@ -81,7 +82,7 @@ export function useCopyExerciseId() {
   const { toast } = useToast();
   return async (exercise: Exercise) => {
     const ok = await copyToClipboard(exercise.id);
-    toast(ok ? { title: 'Skopiowano ID ćwiczenia', description: exercise.id } : { title: 'Nie udało się skopiować ID', variant: 'destructive' });
+    toast(ok ? { title: t('Skopiowano ID ćwiczenia'), description: exercise.id } : { title: t('Nie udało się skopiować ID'), variant: 'destructive' });
   };
 }
 
@@ -103,8 +104,8 @@ export function FavoriteButton({
       variant="ghost"
       size="icon"
       aria-pressed={active}
-      aria-label={active ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'}
-      title={active ? 'Usuń z ulubionych' : 'Dodaj do ulubionych'}
+      aria-label={active ? t('Usuń z ulubionych') : t('Dodaj do ulubionych')}
+      title={active ? t('Usuń z ulubionych') : t('Dodaj do ulubionych')}
       className={cn('h-8 w-8 flex-shrink-0 rounded-full', className)}
       onClick={(e) => {
         e.stopPropagation();
@@ -145,30 +146,30 @@ export function ExerciseActionsMenu({
         <DropdownMenuTrigger asChild>
           <Button variant="ghost" size="icon" className={cn('h-8 w-8 flex-shrink-0 rounded-full', triggerClassName)}>
             <MoreVertical className="h-4 w-4" />
-            <span className="sr-only">Akcje</span>
+            <span className="sr-only">{t('Akcje')}</span>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onClick={() => void copyId(exercise)}>
             <Copy className="mr-2 h-4 w-4" />
-            <span>Kopiuj ID</span>
+            <span>{t('Kopiuj ID')}</span>
           </DropdownMenuItem>
           {showProgress && (
             <DropdownMenuItem onClick={() => onShowProgress(exercise)}>
               <ChartIcon className="mr-2 h-4 w-4" />
-              <span>Zobacz Postęp</span>
+              <span>{t('Zobacz Postęp')}</span>
             </DropdownMenuItem>
           )}
           {canEdit && (
             <DropdownMenuItem onClick={() => onEdit(exercise)}>
               <Edit className="mr-2 h-4 w-4" />
-              <span>Edytuj</span>
+              <span>{t('Edytuj')}</span>
             </DropdownMenuItem>
           )}
           {canDelete && (
             <DropdownMenuItem onClick={() => onDelete(exercise)}>
               <Trash2 className="mr-2 h-4 w-4 text-destructive" />
-              <span className="text-destructive">Usuń</span>
+              <span className="text-destructive">{t('Usuń')}</span>
             </DropdownMenuItem>
           )}
         </DropdownMenuContent>
@@ -180,7 +181,7 @@ export function ExerciseActionsMenu({
 /** Etykieta właściciela: przy `showOwnerBadge` pełna, inaczej tylko "Własne". */
 export function getOwnerLabel(exercise: Exercise, userId: string | undefined, showOwnerBadge: boolean): string | null {
   const isOwner = exercise.ownerId === userId;
-  if (!showOwnerBadge) return isOwner ? 'Własne' : null;
-  if (exercise.ownerId === 'public' || !exercise.ownerId) return 'Publiczne';
-  return isOwner ? 'Własne' : 'Użytkownika';
+  if (!showOwnerBadge) return isOwner ? t('Własne') : null;
+  if (exercise.ownerId === 'public' || !exercise.ownerId) return t('Publiczne');
+  return isOwner ? t('Własne') : t('Użytkownika');
 }

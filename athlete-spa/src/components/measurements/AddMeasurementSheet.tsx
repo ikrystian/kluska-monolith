@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
 import type { BodyMeasurement } from '@/lib/types';
+import { formatDecimal, t } from '@/i18n';
 import { CIRCUMFERENCES, seriesOf, type CircumferenceKey } from './measurement-utils';
 
 const PRIMARY: CircumferenceKey[] = ['waist', 'chest', 'biceps', 'hips', 'thigh'];
@@ -61,7 +62,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
   const latestWeight = useMemo(() => seriesOf(measurements, 'weight').at(-1)?.value, [measurements]);
   const hint = (key: CircumferenceKey) => {
     const v = seriesOf(measurements, key).at(-1)?.value;
-    return v ? `poprz. ${v.toFixed(1)}` : 'cm';
+    return v ? t('poprz. {value}', { value: formatDecimal(v, 1) }) : 'cm';
   };
 
   const reset = () => {
@@ -86,7 +87,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
   const nudgeWeight = (delta: number) => {
     const base = parseNumber(weight);
     const start = base !== null && !Number.isNaN(base) ? base : latestWeight ?? 70;
-    setWeight(Math.max(0, start + delta).toFixed(1));
+    setWeight(formatDecimal(Math.max(0, start + delta), 1));
     haptic('tap');
   };
 
@@ -110,7 +111,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
 
     const w = parseNumber(weight);
     if (w === null || Number.isNaN(w) || w <= 0 || w > 500) {
-      setError('Podaj prawidłową wagę w kilogramach.');
+      setError(t('Podaj prawidłową wagę w kilogramach.'));
       return;
     }
 
@@ -119,7 +120,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
       const v = parseNumber(circs[key]);
       if (v === null) continue;
       if (Number.isNaN(v) || v <= 0 || v > 300) {
-        setError(`Obwód „${label}” musi być liczbą dodatnią w centymetrach.`);
+        setError(t('Obwód „{label}” musi być liczbą dodatnią w centymetrach.', { label }));
         return;
       }
       circumferences[key] = v;
@@ -141,11 +142,11 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
       });
 
       haptic('success');
-      toast({ title: 'Pomiar zapisany', description: 'Dodano go do historii i wykresów.' });
+      toast({ title: t('Pomiar zapisany'), description: t('Dodano go do historii i wykresów.') });
       onSaved();
       onOpenChange(false);
     } catch {
-      toast({ title: 'Nie udało się zapisać pomiaru', description: 'Sprawdź połączenie i spróbuj ponownie.', variant: 'destructive' });
+      toast({ title: t('Nie udało się zapisać pomiaru'), description: t('Sprawdź połączenie i spróbuj ponownie.'), variant: 'destructive' });
     } finally {
       setSaving(false);
     }
@@ -174,16 +175,16 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
         className="mx-auto max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5"
       >
         <SheetHeader className="mb-5 text-left">
-          <SheetTitle className="font-headline text-2xl font-bold">Nowy pomiar</SheetTitle>
-          <SheetDescription>Wpisz tylko to, co zmierzyłeś — resztę możesz pominąć.</SheetDescription>
+          <SheetTitle className="font-headline text-2xl font-bold">{t('Nowy pomiar')}</SheetTitle>
+          <SheetDescription>{t('Wpisz tylko to, co zmierzyłeś — resztę możesz pominąć.')}</SheetDescription>
         </SheetHeader>
 
         <div className="space-y-6">
           {/* Weight */}
           <div>
-            <p className="mb-2 text-xs font-semibold text-muted-foreground">Waga</p>
+            <p className="mb-2 text-xs font-semibold text-muted-foreground">{t('Waga')}</p>
             <div className="flex items-center gap-3">
-              <Button type="button" variant="outline" size="icon" className="h-12 w-12 shrink-0 rounded-full" aria-label="Zmniejsz wagę o 0,1 kg" onClick={() => nudgeWeight(-0.1)}>
+              <Button type="button" variant="outline" size="icon" className="h-12 w-12 shrink-0 rounded-full" aria-label={t('Zmniejsz wagę o 0,1 kg')} onClick={() => nudgeWeight(-0.1)}>
                 <Minus className="h-5 w-5" />
               </Button>
               <div className="relative flex-1">
@@ -191,13 +192,13 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
                   inputMode="decimal"
                   value={weight}
                   onChange={e => setWeight(e.target.value)}
-                  placeholder={latestWeight ? latestWeight.toFixed(1) : '0.0'}
-                  aria-label="Waga w kilogramach"
+                  placeholder={formatDecimal(latestWeight || 0, 1)}
+                  aria-label={t('Waga w kilogramach')}
                   className="h-16 rounded-2xl pr-12 text-center font-display text-5xl font-bold tabular-nums"
                 />
                 <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted-foreground">kg</span>
               </div>
-              <Button type="button" variant="outline" size="icon" className="h-12 w-12 shrink-0 rounded-full" aria-label="Zwiększ wagę o 0,1 kg" onClick={() => nudgeWeight(0.1)}>
+              <Button type="button" variant="outline" size="icon" className="h-12 w-12 shrink-0 rounded-full" aria-label={t('Zwiększ wagę o 0,1 kg')} onClick={() => nudgeWeight(0.1)}>
                 <Plus className="h-5 w-5" />
               </Button>
             </div>
@@ -205,7 +206,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
 
           {/* Circumferences */}
           <div>
-            <p className="mb-2 text-xs font-semibold text-muted-foreground">Obwody (cm)</p>
+            <p className="mb-2 text-xs font-semibold text-muted-foreground">{t('Obwody (cm)')}</p>
             <div className="grid grid-cols-2 gap-3">{PRIMARY.map(field)}</div>
             <button
               type="button"
@@ -213,22 +214,22 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
               aria-expanded={showMore}
               className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary"
             >
-              Więcej obwodów <ChevronDown className={cn('h-4 w-4 transition-transform', showMore && 'rotate-180')} />
+              {t('Więcej obwodów')} <ChevronDown className={cn('h-4 w-4 transition-transform', showMore && 'rotate-180')} />
             </button>
             {showMore && <div className="mt-3 grid grid-cols-2 gap-3">{SECONDARY.map(field)}</div>}
           </div>
 
           {/* Photos */}
           <div>
-            <p className="mb-2 text-xs font-semibold text-muted-foreground">Zdjęcia sylwetki</p>
+            <p className="mb-2 text-xs font-semibold text-muted-foreground">{t('Zdjęcia sylwetki')}</p>
             <div className="grid grid-cols-4 gap-2">
               {photos.map((p, i) => (
                 <div key={p.url} className="relative aspect-[3/4] overflow-hidden rounded-xl border border-border/60">
-                  <img src={p.url} alt={`Podgląd zdjęcia ${i + 1}`} className="h-full w-full object-cover" />
+                  <img src={p.url} alt={t('Podgląd zdjęcia {index}', { index: i + 1 })} className="h-full w-full object-cover" />
                   <button
                     type="button"
                     onClick={() => removePhoto(i)}
-                    aria-label={`Usuń zdjęcie ${i + 1}`}
+                    aria-label={t('Usuń zdjęcie {index}', { index: i + 1 })}
                     className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-black/60 text-white"
                   >
                     <X className="h-3.5 w-3.5" />
@@ -240,7 +241,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
                   type="button"
                   onClick={() => fileInput.current?.click()}
                   className="grid aspect-[3/4] place-items-center rounded-xl border-2 border-dashed border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary active:scale-95"
-                  aria-label="Dodaj zdjęcia"
+                  aria-label={t('Dodaj zdjęcia')}
                 >
                   <ImagePlus className="h-6 w-6" />
                 </button>
@@ -262,7 +263,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
           {/* Date + sharing */}
           <div className="space-y-3">
             <label className="flex items-center justify-between gap-3 rounded-2xl border border-border/60 px-4 py-3">
-              <span className="text-sm font-semibold">Data pomiaru</span>
+              <span className="text-sm font-semibold">{t('Data pomiaru')}</span>
               <input
                 type="date"
                 value={date}
@@ -274,8 +275,8 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
             <label className="flex items-center gap-3 rounded-2xl border border-border/60 px-4 py-3">
               <Eye className="h-4 w-4 shrink-0 text-muted-foreground" />
               <span className="flex-1">
-                <span className="block text-sm font-semibold">Udostępnij trenerowi</span>
-                <span className="block text-xs text-muted-foreground">Trener zobaczy ten pomiar i zdjęcia.</span>
+                <span className="block text-sm font-semibold">{t('Udostępnij trenerowi')}</span>
+                <span className="block text-xs text-muted-foreground">{t('Trener zobaczy ten pomiar i zdjęcia.')}</span>
               </span>
               <Switch checked={shared} onCheckedChange={setShared} />
             </label>
@@ -289,7 +290,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
 
           <Button className="h-12 w-full text-base" onClick={submit} disabled={saving}>
             {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Zapisz pomiar
+            {t('Zapisz pomiar')}
           </Button>
         </div>
       </SheetContent>

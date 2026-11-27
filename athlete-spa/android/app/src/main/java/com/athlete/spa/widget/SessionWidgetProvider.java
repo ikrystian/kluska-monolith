@@ -23,6 +23,7 @@ import androidx.core.content.ContextCompat;
 
 import com.athlete.spa.MainActivity;
 import com.athlete.spa.R;
+import com.athlete.spa.locale.AppLocale;
 import com.athlete.spa.runtracking.RunRecorder;
 import com.athlete.spa.runtracking.RunTrackingService;
 
@@ -84,8 +85,6 @@ public class SessionWidgetProvider extends AppWidgetProvider {
     private static final int DETAIL_DP = 18;
     private static final int CHART_MARGIN_DP = 6;
     private static final int CHART_MIN_DP = 36;
-
-    private static final String[] WEEKDAYS = {"", "Nd", "Pn", "Wt", "Śr", "Cz", "Pt", "Sb"};
 
     private static final Handler HANDLER = new Handler(Looper.getMainLooper());
     private static Runnable pendingRestEnd;
@@ -151,7 +150,12 @@ public class SessionWidgetProvider extends AppWidgetProvider {
     }
 
     private static RemoteViews render(Context context, AppWidgetManager manager, int appWidgetId) {
+        // The launcher inflates the layout's own texts in the phone's language, so its static labels are set again in the app's.
+        Context localized = AppLocale.localized(context);
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_session);
+        views.setTextViewText(R.id.widget_rest_label, localized.getString(R.string.widget_rest));
+        views.setTextViewText(R.id.widget_stats_title, localized.getString(R.string.widget_last_7_days));
+        views.setTextViewText(R.id.widget_run_button, localized.getString(R.string.widget_run));
         CapgoWidgetKit kit = new CapgoWidgetKit(context);
 
         Bundle options = manager.getAppWidgetOptions(appWidgetId);
@@ -169,8 +173,8 @@ public class SessionWidgetProvider extends AppWidgetProvider {
             views.setViewVisibility(R.id.widget_active, View.VISIBLE);
             views.setViewVisibility(R.id.widget_stats, View.GONE);
             int budgetDp = contentDp - TITLE_DP - BUTTONS_DP;
-            if ("run".equals(state.optString("activity"))) renderRun(context, views, state, budgetDp);
-            else renderWorkout(context, views, state, budgetDp);
+            if ("run".equals(state.optString("activity"))) renderRun(context, localized, views, state, budgetDp);
+            else renderWorkout(context, localized, views, state, budgetDp);
             return views;
         }
 
@@ -180,21 +184,21 @@ public class SessionWidgetProvider extends AppWidgetProvider {
         JSONObject stats = loadSession(kit, STATS_ID);
         JSONObject upNext = loadSession(kit, UP_NEXT_ID);
         renderStats(
-            context, views,
+            context, localized, views,
             stats != null ? stats.optJSONObject("state") : null,
             widthDp, contentDp - HEADER_DP - UP_NEXT_DP);
-        renderUpNext(context, views, upNext != null ? upNext.optJSONObject("state") : null);
+        renderUpNext(context, localized, views, upNext != null ? upNext.optJSONObject("state") : null);
         return views;
     }
 
-    private static void renderWorkout(Context context, RemoteViews views, JSONObject state, int budgetDp) {
+    private static void renderWorkout(Context context, Context localized, RemoteViews views, JSONObject state, int budgetDp) {
         String openPath = state.optString("openPath", "/athlete");
         String finishPath = state.optString("finishPath", openPath);
         boolean interactive = state.optBoolean("interactive");
         long restLeftMs = state.optLong("restEndsAt") - System.currentTimeMillis();
         boolean resting = interactive && restLeftMs > 0;
 
-        views.setTextViewText(R.id.widget_title, state.optString("title", "Trening"));
+        views.setTextViewText(R.id.widget_title, state.optString("title", localized.getString(R.string.widget_workout)));
         views.setTextViewText(R.id.widget_line1, state.optString("line1"));
         views.setTextViewText(R.id.widget_line2, state.optString("line2"));
         views.setChronometer(R.id.widget_clock, clockBase(sampledElapsedMs(state)), null, true);
@@ -217,7 +221,7 @@ public class SessionWidgetProvider extends AppWidgetProvider {
             // The countdown shows whole seconds rounded down; just under a second extra rounds up, as the app does.
             views.setChronometer(R.id.widget_rest_clock, SystemClock.elapsedRealtime() + restLeftMs + 999, null, true);
             views.setChronometerCountDown(R.id.widget_rest_clock, true);
-            views.setTextViewText(R.id.widget_primary_button, "Pomiń");
+            views.setTextViewText(R.id.widget_primary_button, localized.getString(R.string.widget_skip));
             views.setOnClickPendingIntent(R.id.widget_primary_button, command(context, COMMAND_SKIP_REST, 13));
             views.setTextViewText(R.id.widget_secondary_button, "+" + REST_EXTENSION_MS / 1000 + " s");
             views.setOnClickPendingIntent(R.id.widget_secondary_button, command(context, COMMAND_EXTEND_REST, 14));
@@ -225,23 +229,23 @@ public class SessionWidgetProvider extends AppWidgetProvider {
             return;
         }
 
-        views.setTextViewText(R.id.widget_secondary_button, "Zakończ");
+        views.setTextViewText(R.id.widget_secondary_button, localized.getString(R.string.widget_finish));
         views.setOnClickPendingIntent(R.id.widget_secondary_button, openApp(context, finishPath, 11));
         if (interactive) {
-            views.setTextViewText(R.id.widget_primary_button, "Seria ✓");
+            views.setTextViewText(R.id.widget_primary_button, localized.getString(R.string.widget_complete_set));
             views.setOnClickPendingIntent(R.id.widget_primary_button, command(context, COMMAND_COMPLETE_SET, 12));
         } else {
             // The sets live in the workout screen's form; only it can complete one.
-            views.setTextViewText(R.id.widget_primary_button, "Otwórz");
+            views.setTextViewText(R.id.widget_primary_button, localized.getString(R.string.widget_open));
             views.setOnClickPendingIntent(R.id.widget_primary_button, openApp(context, openPath, 12));
         }
     }
 
-    private static void renderRun(Context context, RemoteViews views, JSONObject state, int budgetDp) {
+    private static void renderRun(Context context, Context localized, RemoteViews views, JSONObject state, int budgetDp) {
         String openPath = state.optString("openPath", "/athlete/running/record");
-        views.setTextViewText(R.id.widget_title, state.optString("title", "Bieg"));
+        views.setTextViewText(R.id.widget_title, state.optString("title", localized.getString(R.string.widget_run)));
         views.setOnClickPendingIntent(R.id.widget_root, openApp(context, openPath, 10));
-        views.setTextViewText(R.id.widget_secondary_button, "Zakończ");
+        views.setTextViewText(R.id.widget_secondary_button, localized.getString(R.string.widget_finish));
         views.setOnClickPendingIntent(
             R.id.widget_secondary_button, openApp(context, state.optString("finishPath", openPath), 11));
         budgetDp = fitRow(views, R.id.widget_line1, budgetDp, LINE1_DP);
@@ -254,7 +258,7 @@ public class SessionWidgetProvider extends AppWidgetProvider {
             views.setTextViewText(R.id.widget_line1, state.optString("line1"));
             views.setTextViewText(R.id.widget_line2, state.optString("line2"));
             views.setChronometer(R.id.widget_clock, clockBase(state.optLong("elapsedMs")), null, false);
-            views.setTextViewText(R.id.widget_primary_button, "Otwórz");
+            views.setTextViewText(R.id.widget_primary_button, localized.getString(R.string.widget_open));
             views.setOnClickPendingIntent(R.id.widget_primary_button, openApp(context, openPath, 12));
             return;
         }
@@ -263,32 +267,39 @@ public class SessionWidgetProvider extends AppWidgetProvider {
         double km = recorder.getDistance() / 1000;
         long durationMs = recorder.getDurationMs();
         views.setTextViewText(R.id.widget_line1, String.format(Locale.ROOT, "%.2f km", km));
-        views.setTextViewText(R.id.widget_line2, km > 0.05 ? formatPace(durationMs, km) + " /km" : "Tempo: --:--");
+        views.setTextViewText(
+            R.id.widget_line2,
+            km > 0.05 ? formatPace(durationMs, km) + " /km" : localized.getString(R.string.widget_pace_placeholder));
         views.setChronometer(R.id.widget_clock, clockBase(durationMs), null, running);
-        views.setTextViewText(R.id.widget_primary_button, running ? "Pauza" : "Wznów");
+        views.setTextViewText(
+            R.id.widget_primary_button, localized.getString(running ? R.string.run_pause : R.string.run_resume));
         views.setOnClickPendingIntent(R.id.widget_primary_button, RunTrackingService.toggleIntent(context, running));
     }
 
-    private static void renderStats(Context context, RemoteViews views, JSONObject stats, int widthDp, int budgetDp) {
+    private static void renderStats(Context context, Context localized, RemoteViews views, JSONObject stats, int widthDp, int budgetDp) {
         budgetDp = fitRow(views, R.id.widget_stats_summary, budgetDp, SUMMARY_DP);
         budgetDp = fitRow(views, R.id.widget_stats_detail, budgetDp, DETAIL_DP);
         views.setViewVisibility(R.id.widget_stats_chart, View.GONE);
-        if (stats == null) return;
+        if (stats == null) {
+            views.setTextViewText(R.id.widget_stats_summary, localized.getString(R.string.widget_stats_empty));
+            return;
+        }
 
         int workouts = stats.optInt("workouts");
         double distanceKm = stats.optDouble("distanceKm", 0);
         views.setTextViewText(
             R.id.widget_stats_summary,
-            workouts + " " + plural(workouts, "trening", "treningi", "treningów")
-                + " · " + String.format(Locale.forLanguageTag("pl"), "%.1f km", distanceKm));
+            localized.getResources().getQuantityString(R.plurals.widget_workouts_count, workouts, workouts)
+                + " · " + String.format(AppLocale.locale(context), "%.1f km", distanceKm));
         views.setTextViewText(
             R.id.widget_stats_detail,
-            stats.optInt("activeMinutes") + " min aktywności · " + stats.optInt("volumeKg") + " kg");
+            localized.getString(R.string.widget_stats_detail, stats.optInt("activeMinutes"), stats.optInt("volumeKg")));
 
         int streak = stats.optInt("streak");
         if (streak > 0) {
             views.setViewVisibility(R.id.widget_streak, View.VISIBLE);
-            views.setTextViewText(R.id.widget_streak, "🔥 " + streak + " " + plural(streak, "dzień", "dni", "dni"));
+            views.setTextViewText(
+                R.id.widget_streak, localized.getResources().getQuantityString(R.plurals.widget_streak_days, streak, streak));
         }
 
         JSONArray days = stats.optJSONArray("days");
@@ -304,7 +315,7 @@ public class SessionWidgetProvider extends AppWidgetProvider {
      * start it; without one, shortcuts to pick a workout. Re-rendered when the
      * shown workout lapses and at midnight, so "Dziś" and "Jutro" stay true.
      */
-    private static void renderUpNext(Context context, RemoteViews views, JSONObject upNext) {
+    private static void renderUpNext(Context context, Context localized, RemoteViews views, JSONObject upNext) {
         long now = System.currentTimeMillis();
         Calendar midnight = Calendar.getInstance();
         midnight.setTimeInMillis(startOfDay(now));
@@ -323,17 +334,21 @@ public class SessionWidgetProvider extends AppWidgetProvider {
         }
 
         if (next == null) {
-            views.setTextViewText(R.id.widget_start_button, "Trening");
+            views.setTextViewText(R.id.widget_up_next_when, localized.getString(R.string.widget_up_next));
+            views.setTextViewText(R.id.widget_up_next_title, localized.getString(R.string.widget_nothing_planned));
+            views.setTextViewText(R.id.widget_start_button, localized.getString(R.string.widget_workout));
             views.setOnClickPendingIntent(R.id.widget_start_button, openApp(context, "/athlete/workouts", 20));
             views.setOnClickPendingIntent(R.id.widget_up_next, openApp(context, "/athlete/calendar", 21));
         } else {
             long at = next.optLong("at");
             int exercises = next.optInt("exercises");
-            String title = next.optString("title", "Trening");
-            if (exercises > 0) title += " · " + exercises + " " + plural(exercises, "ćwiczenie", "ćwiczenia", "ćwiczeń");
-            views.setTextViewText(R.id.widget_up_next_when, formatWhen(at, now));
+            String title = next.optString("title", localized.getString(R.string.widget_workout));
+            if (exercises > 0) {
+                title += " · " + localized.getResources().getQuantityString(R.plurals.widget_exercises_count, exercises, exercises);
+            }
+            views.setTextViewText(R.id.widget_up_next_when, formatWhen(localized, at, now));
             views.setTextViewText(R.id.widget_up_next_title, title);
-            views.setTextViewText(R.id.widget_start_button, "Start");
+            views.setTextViewText(R.id.widget_start_button, localized.getString(R.string.widget_start));
             views.setOnClickPendingIntent(
                 R.id.widget_start_button, openApp(context, next.optString("openPath", "/athlete/calendar"), 20));
             views.setOnClickPendingIntent(
@@ -462,15 +477,17 @@ public class SessionWidgetProvider extends AppWidgetProvider {
     }
 
     /** "Dziś, 18:00", "Jutro, 7:30", "Pt 7.11, 18:00"; the time is left out when none was set (midnight). */
-    private static String formatWhen(long at, long now) {
+    private static String formatWhen(Context localized, long at, long now) {
         Calendar when = Calendar.getInstance();
         when.setTimeInMillis(at);
         long dayDiff = Math.round((startOfDay(at) - startOfDay(now)) / (24 * 60 * 60 * 1000.0));
         String day;
-        if (dayDiff <= 0) day = "Dziś";
-        else if (dayDiff == 1) day = "Jutro";
-        else day = WEEKDAYS[when.get(Calendar.DAY_OF_WEEK)] + " " + when.get(Calendar.DAY_OF_MONTH) + "."
-            + String.format(Locale.ROOT, "%02d", when.get(Calendar.MONTH) + 1);
+        if (dayDiff <= 0) day = localized.getString(R.string.widget_today);
+        else if (dayDiff == 1) day = localized.getString(R.string.widget_tomorrow);
+        else day = localized.getString(
+            R.string.widget_date,
+            localized.getResources().getStringArray(R.array.widget_weekdays_short)[when.get(Calendar.DAY_OF_WEEK) - 1],
+            when.get(Calendar.DAY_OF_MONTH), when.get(Calendar.MONTH) + 1);
 
         int hour = when.get(Calendar.HOUR_OF_DAY);
         int minute = when.get(Calendar.MINUTE);
@@ -495,14 +512,5 @@ public class SessionWidgetProvider extends AppWidgetProvider {
         day.set(Calendar.SECOND, 0);
         day.set(Calendar.MILLISECOND, 0);
         return day.getTimeInMillis();
-    }
-
-    /** Polish plural: 1 trening, 2–4 (but not 12–14) treningi, otherwise treningów. */
-    private static String plural(int n, String one, String few, String many) {
-        if (n == 1) return one;
-        int lastTwo = n % 100;
-        int last = n % 10;
-        if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14)) return few;
-        return many;
     }
 }

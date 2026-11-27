@@ -20,10 +20,11 @@ import { ChestArt, type ChestState } from '@/components/pet/ChestArt';
 import { PetStats } from '@/components/pet/PetStats';
 import { CATEGORY_META, itemEffect, MOOD_LABEL, petLine, SLOT_LABEL, STAGE_LABEL } from '@/components/pet/pet-meta';
 import { tint } from '@/components/rewards/reward-meta';
+import { localeTag, t, tv } from '@/i18n';
 
 const CATEGORIES: PetItemCategory[] = ['food', 'toy', 'clothes', 'decor'];
 const SLOTS: PetSlot[] = ['head', 'eyes', 'back', 'wrists', 'feet'];
-const coins = (value: number) => value.toLocaleString('pl-PL');
+const coins = (value: number) => value.toLocaleString(localeTag());
 
 function Balance({ value }: { value: number }) {
   return (
@@ -65,7 +66,7 @@ function AdoptPanel({ state, onAdopt, first }: { state: PetState; onAdopt: (spec
       await onAdopt(species, name.trim());
       haptic('celebrate');
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Nie udało się adoptować');
+      toast.error(error instanceof Error ? error.message : t('Nie udało się adoptować'));
     } finally {
       setBusy(false);
     }
@@ -74,15 +75,15 @@ function AdoptPanel({ state, onAdopt, first }: { state: PetState; onAdopt: (spec
   return (
     <div className="space-y-4">
       <div className="px-1">
-        <h1 className="text-xl font-bold">{first ? 'Wybierz towarzysza treningów' : 'Adoptuj kolejnego zwierzaka'}</h1>
+        <h1 className="text-xl font-bold">{first ? t('Wybierz towarzysza treningów') : t('Adoptuj kolejnego zwierzaka')}</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           {first
-            ? 'Za każdy trening i bieg dostajesz FitCoins. Karmisz nimi pupila, a on rośnie razem z Twoją formą.'
-            : 'Twój Mistrz zostaje w drużynie. Nowy maluch zaczyna od zera.'}
+            ? t('Za każdy trening i bieg dostajesz FitCoins. Karmisz nimi pupila, a on rośnie razem z Twoją formą.')
+            : t('Twój Mistrz zostaje w drużynie. Nowy maluch zaczyna od zera.')}
         </p>
       </div>
 
-      <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Gatunek">
+      <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={t('Gatunek')}>
         {state.adoptableSpecies.map(entry => (
           <button
             key={entry.key}
@@ -99,22 +100,22 @@ function AdoptPanel({ state, onAdopt, first }: { state: PetState; onAdopt: (spec
             )}
           >
             <PetAvatar species={entry.key} stage="baby" mood={species === entry.key ? 'energetic' : 'happy'} size={92} still={species !== entry.key} />
-            <span className="text-sm font-semibold">{entry.name}</span>
+            <span className="text-sm font-semibold">{tv(entry.name)}</span>
           </button>
         ))}
       </div>
 
-      {chosen && <p className="px-1 text-sm text-muted-foreground">{chosen.description}</p>}
+      {chosen && <p className="px-1 text-sm text-muted-foreground">{tv(chosen.description)}</p>}
 
       <div className="space-y-2">
         <label htmlFor="pet-name" className="px-1 text-sm font-semibold">
-          Jak ma na imię?
+          {t('Jak ma na imię?')}
         </label>
-        <Input id="pet-name" value={name} maxLength={20} placeholder="np. Kluska" onChange={event => setName(event.target.value)} />
+        <Input id="pet-name" value={name} maxLength={20} placeholder={t('np. Kluska')} onChange={event => setName(event.target.value)} />
       </div>
 
       <Button className="w-full" disabled={busy || !name.trim()} onClick={submit}>
-        Adoptuj
+        {t('Adoptuj')}
       </Button>
     </div>
   );
@@ -129,8 +130,10 @@ function ChestBanner({ count, onOpen, busy }: { count: number; onOpen: () => voi
         <ChestArt state={busy ? 'shake' : 'closed'} size={56} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-semibold">Skrzynia za rekord{count > 1 ? ` (${count})` : ''}</span>
-        <span className="block text-sm text-muted-foreground">Dotknij, żeby otworzyć</span>
+        <span className="block text-[15px] font-semibold">
+          {count > 1 ? t('Skrzynia za rekord ({count})', { count }) : t('Skrzynia za rekord')}
+        </span>
+        <span className="block text-sm text-muted-foreground">{t('Dotknij, żeby otworzyć')}</span>
       </span>
     </button>
   );
@@ -162,7 +165,7 @@ function LootReveal({ loot, onClose }: { loot: ChestLoot; onClose: () => void })
       exit={{ opacity: 0 }}
       onClick={shown ? onClose : undefined}
       role="dialog"
-      aria-label="Zawartość skrzyni"
+      aria-label={t('Zawartość skrzyni')}
     >
       <div className="flex w-full max-w-xs flex-col items-center text-center" onClick={event => event.stopPropagation()}>
         <div className="relative mt-24 grid h-52 w-56 place-items-end justify-center">
@@ -182,12 +185,12 @@ function LootReveal({ loot, onClose }: { loot: ChestLoot; onClose: () => void })
         </div>
 
         <motion.div className="mt-6 w-full" initial={false} animate={{ opacity: shown ? 1 : 0, y: shown ? 0 : 12 }} transition={{ delay: shown ? 0.25 : 0 }}>
-          <p className="text-xs font-semibold uppercase tracking-wide text-white/60">W skrzyni było</p>
+          <p className="text-xs font-semibold uppercase tracking-wide text-white/60">{t('W skrzyni było')}</p>
           <p className="mt-1 text-2xl font-bold text-white">
-            {loot.kind === 'coins' ? `${coins(loot.amount)} FitCoins` : `${loot.name}${loot.qty > 1 ? ` ×${loot.qty}` : ''}`}
+            {loot.kind === 'coins' ? `${coins(loot.amount)} FitCoins` : `${tv(loot.name)}${loot.qty > 1 ? ` ×${loot.qty}` : ''}`}
           </p>
           <Button className="mt-5 w-full" onClick={onClose} disabled={!shown}>
-            Super
+            {t('Super')}
           </Button>
         </motion.div>
       </div>
@@ -238,7 +241,7 @@ export default function PetPage() {
       await task();
     } catch (failure) {
       haptic('warning');
-      toast.error(failure instanceof Error ? failure.message : 'Coś poszło nie tak');
+      toast.error(failure instanceof Error ? failure.message : t('Coś poszło nie tak'));
     } finally {
       setBusy(null);
     }
@@ -276,7 +279,7 @@ export default function PetPage() {
   if (error || !state) {
     return (
       <div className="page">
-        <EmptyState title="Nie udało się wczytać zwierzaka" description="Sprawdź połączenie i spróbuj ponownie." />
+        <EmptyState title={t('Nie udało się wczytać zwierzaka')} description={t('Sprawdź połączenie i spróbuj ponownie.')} />
       </div>
     );
   }
@@ -294,7 +297,7 @@ export default function PetPage() {
         />
         {pet && (
           <Button variant="ghost" className="mt-2 w-full" onClick={() => setAdopting(false)}>
-            Wróć
+            {t('Wróć')}
           </Button>
         )}
       </div>
@@ -318,14 +321,14 @@ export default function PetPage() {
       perform(TOY_ACTION[item.key] ?? 'cheer', 3400);
       const result = await play(item.key);
       haptic('success');
-      if (result.joyGained === 0) toast(`${pet.name} już się wybawił — radość wzrośnie za chwilę`);
+      if (result.joyGained === 0) toast(t('{name} już się wybawił — radość wzrośnie za chwilę', { name: pet.name }));
     });
 
   const handleBuy = (item: PetItem) =>
     guarded(`buy:${item.key}`, async () => {
       await buy(item.key);
       haptic('success');
-      toast.success(item.category === 'food' ? `${item.name} w plecaku` : `Kupione: ${item.name}`);
+      toast.success(item.category === 'food' ? t('{name} w plecaku', { name: tv(item.name) }) : t('Kupione: {name}', { name: tv(item.name) }));
     });
 
   const handleChest = () =>
@@ -385,7 +388,7 @@ export default function PetPage() {
           onPointerDown={() => (strokeDistance.current = 0)}
           onClick={() => action === 'idle' && perform('cheer', 800)}
           style={{ touchAction: 'none', cursor: 'pointer' }}
-          aria-label={`Pogłaszcz: ${pet.name}`}
+          aria-label={t('Pogłaszcz: {name}', { name: pet.name })}
         >
           <PetAvatar
             species={pet.species}
@@ -407,11 +410,11 @@ export default function PetPage() {
           <div className="min-w-0">
             <h1 className="truncate text-lg font-bold leading-tight">{pet.name}</h1>
             <p className="text-sm text-muted-foreground">
-              {pet.speciesName} · {MOOD_LABEL[pet.mood]}
+              {tv(pet.speciesName)} · {MOOD_LABEL[pet.mood]}
             </p>
           </div>
           <span className="shrink-0 rounded-full bg-primary/15 px-3 py-1 text-sm font-semibold text-primary">
-            {STAGE_LABEL[pet.progress.stage]} · poz. {pet.progress.level}
+            {t('{stage} · poz. {level}', { stage: STAGE_LABEL[pet.progress.stage], level: pet.progress.level })}
           </span>
         </div>
         <div className="mt-3 h-2 overflow-hidden rounded-full bg-secondary">
@@ -419,8 +422,11 @@ export default function PetPage() {
         </div>
         <p className="mt-1.5 text-xs text-muted-foreground">
           {pet.progress.nextStage
-            ? `Jeszcze ${coins(pet.progress.xpToNextStage)} pkt doświadczenia do etapu ${STAGE_LABEL[pet.progress.nextStage]} — rośnie z każdym kilometrem i każdą toną.`
-            : 'Mistrz! Możesz adoptować kolejnego zwierzaka w zakładce Drużyna.'}
+            ? t('Jeszcze {xp} pkt doświadczenia do etapu {stage} — rośnie z każdym kilometrem i każdą toną.', {
+                xp: coins(pet.progress.xpToNextStage),
+                stage: STAGE_LABEL[pet.progress.nextStage],
+              })
+            : t('Mistrz! Możesz adoptować kolejnego zwierzaka w zakładce Drużyna.')}
         </p>
       </div>
 
@@ -430,20 +436,20 @@ export default function PetPage() {
 
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="care">Opieka</TabsTrigger>
-          <TabsTrigger value="shop">Sklep</TabsTrigger>
-          <TabsTrigger value="wardrobe">Szafa</TabsTrigger>
-          <TabsTrigger value="team">Drużyna</TabsTrigger>
+          <TabsTrigger value="care">{t('Opieka')}</TabsTrigger>
+          <TabsTrigger value="shop">{t('Sklep')}</TabsTrigger>
+          <TabsTrigger value="wardrobe">{t('Szafa')}</TabsTrigger>
+          <TabsTrigger value="team">{t('Drużyna')}</TabsTrigger>
         </TabsList>
 
         {/* Opieka */}
         <TabsContent value="care" className="space-y-4">
           <section>
-            <h2 className="mb-2 px-1 text-[15px] font-semibold">Nakarm</h2>
+            <h2 className="mb-2 px-1 text-[15px] font-semibold">{t('Nakarm')}</h2>
             {food.length === 0 ? (
               <EmptyState
-                title="Plecak jest pusty"
-                description="Jedzenie kupisz w sklepie za FitCoins z treningów."
+                title={t('Plecak jest pusty')}
+                description={t('Jedzenie kupisz w sklepie za FitCoins z treningów.')}
                 action={
                   <Button
                     size="sm"
@@ -452,7 +458,7 @@ export default function PetPage() {
                       setTab('shop');
                     }}
                   >
-                    Do sklepu
+                    {t('Do sklepu')}
                   </Button>
                 }
               />
@@ -463,12 +469,12 @@ export default function PetPage() {
                     <ItemIcon item={item} />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[15px] font-semibold">
-                        {item.name} <span className="font-normal text-muted-foreground">×{qty}</span>
+                        {tv(item.name)} <span className="font-normal text-muted-foreground">×{qty}</span>
                       </p>
                       <p className="truncate text-xs text-muted-foreground">{itemEffect(item)}</p>
                     </div>
                     <Button size="sm" variant="volt" disabled={busy !== null} onClick={() => handleFeed(item)}>
-                      Nakarm
+                      {t('Nakarm')}
                     </Button>
                   </div>
                 ))}
@@ -477,11 +483,11 @@ export default function PetPage() {
           </section>
 
           <section>
-            <h2 className="mb-2 px-1 text-[15px] font-semibold">Pobaw się</h2>
+            <h2 className="mb-2 px-1 text-[15px] font-semibold">{t('Pobaw się')}</h2>
             {toys.length === 0 ? (
               <EmptyState
-                title="Nie masz jeszcze zabawek"
-                description="Pogłaskać możesz zawsze — przesuń palcem po zwierzaku."
+                title={t('Nie masz jeszcze zabawek')}
+                description={t('Pogłaskać możesz zawsze — przesuń palcem po zwierzaku.')}
                 action={
                   <Button
                     size="sm"
@@ -491,7 +497,7 @@ export default function PetPage() {
                       setTab('shop');
                     }}
                   >
-                    Zobacz zabawki
+                    {t('Zobacz zabawki')}
                   </Button>
                 }
               />
@@ -506,7 +512,7 @@ export default function PetPage() {
                     className="row-tap flex flex-col items-center gap-2 rounded-2xl bg-card p-3 text-center disabled:opacity-50"
                   >
                     <ItemIcon item={item} size={56} />
-                    <span className="text-sm font-semibold leading-tight">{item.name}</span>
+                    <span className="text-sm font-semibold leading-tight">{tv(item.name)}</span>
                   </button>
                 ))}
               </div>
@@ -516,7 +522,7 @@ export default function PetPage() {
 
         {/* Sklep */}
         <TabsContent value="shop" className="space-y-3">
-          <div className="grid grid-cols-4 gap-1.5" role="tablist" aria-label="Kategoria">
+          <div className="grid grid-cols-4 gap-1.5" role="tablist" aria-label={t('Kategoria')}>
             {CATEGORIES.map(entry => (
               <button
                 key={entry}
@@ -542,12 +548,12 @@ export default function PetPage() {
                 <div key={item.key} className="flex items-center gap-3 p-3">
                   <ItemIcon item={item} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[15px] font-semibold">{item.name}</p>
-                    <p className="text-xs text-muted-foreground">{itemEffect(item) || item.description}</p>
+                    <p className="truncate text-[15px] font-semibold">{tv(item.name)}</p>
+                    <p className="text-xs text-muted-foreground">{itemEffect(item) || tv(item.description)}</p>
                   </div>
                   {has ? (
                     <span className="flex shrink-0 items-center gap-1 text-sm font-semibold text-volt">
-                      <Check className="h-4 w-4" /> Masz
+                      <Check className="h-4 w-4" /> {t('Masz')}
                     </span>
                   ) : (
                     <Button
@@ -555,7 +561,7 @@ export default function PetPage() {
                       variant={affordable ? 'default' : 'secondary'}
                       disabled={!affordable || busy !== null}
                       onClick={() => handleBuy(item)}
-                      aria-label={`Kup: ${item.name} za ${item.price} FitCoins`}
+                      aria-label={t('Kup: {name} za {price} FitCoins', { name: tv(item.name), price: item.price })}
                     >
                       <CoinIcon size={18} /> {coins(item.price)}
                     </Button>
@@ -565,14 +571,14 @@ export default function PetPage() {
             })}
           </div>
           <p className="px-1 text-xs text-muted-foreground">
-            FitCoins zdobywasz za tonaż i kilometry. Trzy treningi w tygodniu włączają mnożnik, a rekord życiowy daje skrzynię.
+            {t('FitCoins zdobywasz za tonaż i kilometry. Trzy treningi w tygodniu włączają mnożnik, a rekord życiowy daje skrzynię.')}
           </p>
         </TabsContent>
 
         {/* Szafa i pokój */}
         <TabsContent value="wardrobe" className="space-y-4">
           <section>
-            <h2 className="mb-2 px-1 text-[15px] font-semibold">Ubranka</h2>
+            <h2 className="mb-2 px-1 text-[15px] font-semibold">{t('Ubranka')}</h2>
             {state.catalog.some(item => item.category === 'clothes' && owned.has(item.key)) ? (
               <div className="divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
                 {SLOTS.flatMap(slot =>
@@ -584,7 +590,7 @@ export default function PetPage() {
                         <div key={item.key} className="flex items-center gap-3 p-3">
                           <ItemIcon item={item} />
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-[15px] font-semibold">{item.name}</p>
+                            <p className="truncate text-[15px] font-semibold">{tv(item.name)}</p>
                             <p className="text-xs text-muted-foreground">{SLOT_LABEL[slot]}</p>
                           </div>
                           <Button
@@ -593,7 +599,7 @@ export default function PetPage() {
                             disabled={busy !== null}
                             onClick={() => guarded(`equip:${item.key}`, async () => void (await equip(slot, on ? null : item.key)))}
                           >
-                            {on ? 'Zdejmij' : 'Załóż'}
+                            {on ? t('Zdejmij') : t('Załóż')}
                           </Button>
                         </div>
                       );
@@ -602,7 +608,7 @@ export default function PetPage() {
               </div>
             ) : (
               <EmptyState
-                title="Szafa świeci pustkami"
+                title={t('Szafa świeci pustkami')}
                 action={
                   <Button
                     size="sm"
@@ -612,7 +618,7 @@ export default function PetPage() {
                       setTab('shop');
                     }}
                   >
-                    Zobacz ubranka
+                    {t('Zobacz ubranka')}
                   </Button>
                 }
               />
@@ -620,7 +626,7 @@ export default function PetPage() {
           </section>
 
           <section>
-            <h2 className="mb-2 px-1 text-[15px] font-semibold">Otoczenie</h2>
+            <h2 className="mb-2 px-1 text-[15px] font-semibold">{t('Otoczenie')}</h2>
             <div className="grid grid-cols-2 gap-2">
               {state.catalog
                 .filter(item => item.decor === 'background' && owned.has(item.key))
@@ -636,7 +642,7 @@ export default function PetPage() {
                       className={cn('overflow-hidden rounded-2xl bg-card text-left ring-2 ring-transparent', on && 'ring-primary')}
                     >
                       <RoomThumb id={item.key} className="aspect-[16/9] w-full" />
-                      <span className="block truncate px-3 py-2 text-sm font-semibold">{item.name}</span>
+                      <span className="block truncate px-3 py-2 text-sm font-semibold">{tv(item.name)}</span>
                     </button>
                   );
                 })}
@@ -645,7 +651,7 @@ export default function PetPage() {
 
           {state.catalog.some(item => item.decor === 'furniture' && owned.has(item.key)) && (
             <section>
-              <h2 className="mb-2 px-1 text-[15px] font-semibold">Meble</h2>
+              <h2 className="mb-2 px-1 text-[15px] font-semibold">{t('Meble')}</h2>
               <div className="grid grid-cols-3 gap-2">
                 {state.catalog
                   .filter(item => item.decor === 'furniture' && owned.has(item.key))
@@ -662,7 +668,7 @@ export default function PetPage() {
                         className={cn('flex flex-col items-center gap-1 rounded-2xl bg-card p-3 ring-2 ring-transparent', on && 'ring-primary')}
                       >
                         <FurnitureThumb id={item.key} className="h-12 w-full" />
-                        <span className="text-xs font-semibold leading-tight">{item.name}</span>
+                        <span className="text-xs font-semibold leading-tight">{tv(item.name)}</span>
                       </button>
                     );
                   })}
@@ -693,29 +699,33 @@ export default function PetPage() {
                           });
                         }}
                       >
-                        <Input value={renaming} maxLength={20} autoFocus aria-label="Imię zwierzaka" onChange={event => setRenaming(event.target.value)} className="h-10" />
+                        <Input value={renaming} maxLength={20} autoFocus aria-label={t('Imię zwierzaka')} onChange={event => setRenaming(event.target.value)} className="h-10" />
                         <Button size="sm" type="submit" disabled={busy !== null}>
-                          Zapisz
+                          {t('Zapisz')}
                         </Button>
                       </form>
                     ) : (
                       <>
                         <p className="truncate text-[15px] font-semibold">{member.name}</p>
                         <p className="text-xs text-muted-foreground">
-                          {member.speciesName} · {STAGE_LABEL[member.progress.stage]} · poz. {member.progress.level}
+                          {t('{species} · {stage} · poz. {level}', {
+                            species: tv(member.speciesName),
+                            stage: STAGE_LABEL[member.progress.stage],
+                            level: member.progress.level,
+                          })}
                         </p>
                       </>
                     )}
                   </div>
                   {active ? (
                     renaming === null && (
-                      <Button size="icon" variant="ghost" aria-label="Zmień imię" onClick={() => setRenaming(member.name)}>
+                      <Button size="icon" variant="ghost" aria-label={t('Zmień imię')} onClick={() => setRenaming(member.name)}>
                         <Pencil />
                       </Button>
                     )
                   ) : (
                     <Button size="sm" variant="secondary" disabled={busy !== null} onClick={() => guarded(`switch:${member.id}`, async () => void (await switchPet(member.id)))}>
-                      Wybierz
+                      {t('Wybierz')}
                     </Button>
                   )}
                 </div>
@@ -725,18 +735,21 @@ export default function PetPage() {
 
           {state.canAdopt ? (
             <Button className="w-full" onClick={() => setAdopting(true)}>
-              <Plus /> Adoptuj kolejnego
+              <Plus /> {t('Adoptuj kolejnego')}
             </Button>
           ) : state.adoptableSpecies.length > 0 ? (
             <p className="px-1 text-sm text-muted-foreground">
-              Kolejnego zwierzaka adoptujesz, gdy {pet.name} zostanie Mistrzem. Do wyboru: {state.adoptableSpecies.map(entry => entry.name).join(', ')}.
+              {t('Kolejnego zwierzaka adoptujesz, gdy {name} zostanie Mistrzem. Do wyboru: {species}.', {
+                name: pet.name,
+                species: state.adoptableSpecies.map(entry => tv(entry.name)).join(', '),
+              })}
             </p>
           ) : (
-            <p className="px-1 text-sm text-muted-foreground">Masz już całą drużynę.</p>
+            <p className="px-1 text-sm text-muted-foreground">{t('Masz już całą drużynę.')}</p>
           )}
 
           <Link to="/athlete/goals" className="row-tap block rounded-2xl bg-card p-3 text-sm font-medium text-muted-foreground">
-            Skąd biorą się FitCoins? Zobacz cele i wyzwania tygodnia
+            {t('Skąd biorą się FitCoins? Zobacz cele i wyzwania tygodnia')}
           </Link>
         </TabsContent>
       </Tabs>

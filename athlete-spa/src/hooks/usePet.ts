@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import useSWR from 'swr';
 import { apiFetch } from '@/lib/api-client';
 import { jsonFetcher } from '@/lib/db-hooks';
+import { t } from '@/i18n';
 import type { ChestLoot, PetSlot, PetSpecies, PetState } from '@/models/types/pet';
 
 export const PET_KEY = '/api/pet';
@@ -13,7 +14,7 @@ async function send<T>(path: string, body: unknown): Promise<T> {
     body: JSON.stringify(body),
   });
   const payload = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(payload?.error || 'Coś poszło nie tak. Spróbuj ponownie.');
+  if (!response.ok) throw new Error(payload?.error || t('Coś poszło nie tak. Spróbuj ponownie.'));
   return payload as T;
 }
 

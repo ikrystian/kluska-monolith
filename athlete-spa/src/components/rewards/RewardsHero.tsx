@@ -3,6 +3,7 @@ import { ChevronRight, Coins, Flame, Medal } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { pluralForm } from '@/lib/plural';
+import { t } from '@/i18n';
 import type { RewardsOverview } from '@/hooks/useRewards';
 import { formatNumber, formatVolume, tint } from './reward-meta';
 
@@ -42,7 +43,7 @@ export function RewardsHero({ overview }: { overview: RewardsOverview }) {
     <section className="rounded-2xl bg-card p-4">
       <div className="flex items-end justify-between gap-3">
         <p className="flex items-baseline gap-1.5">
-          <span className="text-sm font-semibold text-muted-foreground">Poziom</span>
+          <span className="text-sm font-semibold text-muted-foreground">{t('Poziom')}</span>
           <span className="font-display text-[2.5rem] font-bold leading-none tabular-nums">{profile.level}</span>
         </p>
         <p className="pb-1 text-xs font-medium tabular-nums text-muted-foreground">
@@ -56,23 +57,23 @@ export function RewardsHero({ overview }: { overview: RewardsOverview }) {
           icon={Flame}
           color="hsl(var(--primary))"
           value={String(profile.streakDays)}
-          label={`${pluralForm(profile.streakDays, 'dzień', 'dni', 'dni')} serii`}
+          label={t('{days} serii', { days: pluralForm(profile.streakDays, 'dzień', 'dni', 'dni') })}
         />
         <Counter
           icon={Medal}
           color="hsl(var(--social))"
           value={`${profile.achievementCount}/${profile.achievementTotal}`}
-          label="Osiągnięcia"
+          label={t('Osiągnięcia')}
         />
         <Counter icon={Coins} color="hsl(var(--food))" value={formatNumber(profile.currentFitCoins, 0)} label="FitCoins" />
       </div>
 
       <div className="mt-4 border-t border-border/60 pt-3.5">
-        <p className="eyebrow">Twój dorobek</p>
+        <p className="eyebrow">{t('Twój dorobek')}</p>
         <div className="mt-2 grid grid-cols-3 gap-3">
-          <Lifetime value={volume.value} unit={volume.unit} label="Podniesione" />
-          <Lifetime value={formatNumber(stats.workoutCount, 0)} label="Treningi" />
-          <Lifetime value={formatNumber(stats.prCount, 0)} label="Rekordy" />
+          <Lifetime value={volume.value} unit={volume.unit} label={t('Podniesione')} />
+          <Lifetime value={formatNumber(stats.workoutCount, 0)} label={t('Treningi')} />
+          <Lifetime value={formatNumber(stats.prCount, 0)} label={t('Rekordy')} />
         </div>
       </div>
 
@@ -80,7 +81,7 @@ export function RewardsHero({ overview }: { overview: RewardsOverview }) {
         to="/athlete/gamification"
         className="row-tap -mx-1 mt-3 flex items-center justify-between rounded-xl px-1 py-2 text-sm font-medium text-muted-foreground"
       >
-        Wymień FitCoins na nagrody i zobacz ranking
+        {t('Wymień FitCoins na nagrody i zobacz ranking')}
         <ChevronRight className="h-4 w-4 shrink-0" />
       </Link>
     </section>

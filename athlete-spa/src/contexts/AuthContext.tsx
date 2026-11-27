@@ -17,6 +17,7 @@ import { clearPetWidget } from '@/lib/pet-widget';
 import { unsubscribeFromNativePush } from '@/lib/push';
 import { cancelLocalReminders } from '@/lib/local-reminders';
 import { cancelPetNotifications } from '@/lib/pet-notifications';
+import { t } from '@/i18n';
 
 /**
  * Set while the app is used in guest mode, so an expired guest token can be
@@ -114,13 +115,13 @@ async function requestGuestToken(): Promise<AuthUser> {
 
   if (!response.ok) {
     const body = await response.json().catch(() => ({}) as { error?: string });
-    throw new Error(body.error || 'Nie udało się uruchomić trybu gościa.');
+    throw new Error(body.error || t('Nie udało się uruchomić trybu gościa.'));
   }
 
   const { token } = await response.json();
   const decoded = userFromToken(token);
   if (!decoded) {
-    throw new Error('Otrzymano nieprawidłowy token logowania.');
+    throw new Error(t('Otrzymano nieprawidłowy token logowania.'));
   }
 
   // Guests can't log back in, so their session is always kept.
@@ -191,13 +192,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     if (!response.ok) {
       const body = await response.json().catch(() => ({}) as { error?: string; code?: string });
-      throw new AuthError(body.error || 'Nieprawidłowy adres e-mail lub hasło.', body.code);
+      throw new AuthError(body.error || t('Nieprawidłowy adres e-mail lub hasło.'), body.code);
     }
 
     const { token } = await response.json();
     const decoded = userFromToken(token);
     if (!decoded) {
-      throw new Error('Otrzymano nieprawidłowy token logowania.');
+      throw new Error(t('Otrzymano nieprawidłowy token logowania.'));
     }
 
     storeToken(token, rememberMe);

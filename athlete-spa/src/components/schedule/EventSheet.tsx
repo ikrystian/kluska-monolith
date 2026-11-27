@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { addMinutes, format } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { ArrowRight, CheckCircle, MapPin, Play, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -14,6 +13,7 @@ import {
 } from './WorkoutExerciseList';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { KIND_COLOR, KIND_LABEL, formatRunPace, type AgendaEvent } from './agenda';
+import { formatDate, formatDecimal, localeTag, plural, t } from '@/i18n';
 
 function Stat({ value, label, color }: { value: string; label: string; color: string }) {
     return (
@@ -68,7 +68,7 @@ export function EventSheet({ event, onOpenChange, onOpenSession }: EventSheetPro
                     <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-muted">
                         <img
                             src={resolveMediaUrl(photoUrl)}
-                            alt={`Zdjęcie z treningu ${event.log.workoutName}`}
+                            alt={t('Zdjęcie z treningu {name}', { name: event.log.workoutName })}
                             className="absolute inset-0 h-full w-full object-cover"
                             loading="lazy"
                         />
@@ -78,12 +78,12 @@ export function EventSheet({ event, onOpenChange, onOpenSession }: EventSheetPro
                     color={color}
                     items={[
                         [`${s.exerciseCount}`, exercisesLabel(s.exerciseCount)],
-                        [`${s.setCount}`, 'Serii'],
-                        [s.volume > 0 ? s.volume.toLocaleString('pl-PL') : '–', 'kg'],
+                        [`${s.setCount}`, t('Serii')],
+                        [s.volume > 0 ? s.volume.toLocaleString(localeTag()) : '–', 'kg'],
                         [event.log.duration ? `${event.log.duration}` : '–', 'min'],
                     ]}
                 />
-                <Section title="Ćwiczenia">
+                <Section title={t('Ćwiczenia')}>
                     <LoggedExerciseList exercises={event.log.exercises} scroll={false} />
                 </Section>
             </>
@@ -91,7 +91,7 @@ export function EventSheet({ event, onOpenChange, onOpenSession }: EventSheetPro
         actions = (
             <Button asChild className="h-12 w-full text-base">
                 <Link to={`/athlete/history/${event.log.id}`} state={{ title: event.log.workoutName }}>
-                    Pełne podsumowanie <ArrowRight className="ml-2 h-4 w-4" />
+                    {t('Pełne podsumowanie')} <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
             </Button>
         );
@@ -99,7 +99,7 @@ export function EventSheet({ event, onOpenChange, onOpenSession }: EventSheetPro
         const workoutId = (event.plan as { workoutId?: string }).workoutId;
         title = event.plan.workoutName;
         body = (
-            <Section title={`Plan · ${event.plan.exercises?.length ?? 0} ${exercisesLabel(event.plan.exercises?.length ?? 0)}`}>
+            <Section title={t('Plan · {exercises}', { exercises: plural(event.plan.exercises?.length ?? 0, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń') })}>
                 <PlannedExerciseList exercises={event.plan.exercises} scroll={false} />
             </Section>
         );
@@ -107,11 +107,11 @@ export function EventSheet({ event, onOpenChange, onOpenSession }: EventSheetPro
             <div className="grid gap-2">
                 <Button asChild className="h-12 w-full text-base">
                     <Link to={`/athlete/log?workoutId=${workoutId}`}>
-                        <Play className="mr-2 h-4 w-4 fill-current" /> Rozpocznij trening
+                        <Play className="mr-2 h-4 w-4 fill-current" /> {t('Rozpocznij trening')}
                     </Link>
                 </Button>
                 <Button asChild variant="outline" className="h-11 w-full">
-                    <Link to={`/athlete/workouts/${workoutId}`}>Szczegóły treningu</Link>
+                    <Link to={`/athlete/workouts/${workoutId}`}>{t('Szczegóły treningu')}</Link>
                 </Button>
             </div>
         ) : null;
@@ -122,32 +122,32 @@ export function EventSheet({ event, onOpenChange, onOpenSession }: EventSheetPro
             <>
                 <dl className="divide-y divide-border/60 overflow-hidden rounded-2xl bg-card text-sm">
                     <div className="flex items-center justify-between gap-3 px-4 py-3">
-                        <dt className="text-muted-foreground">Godzina</dt>
+                        <dt className="text-muted-foreground">{t('Godzina')}</dt>
                         <dd className="font-semibold tabular-nums">
                             {format(event.date, 'HH:mm')} – {format(addMinutes(event.date, session.duration), 'HH:mm')}
                         </dd>
                     </div>
                     <div className="flex items-center justify-between gap-3 px-4 py-3">
-                        <dt className="text-muted-foreground">Trener</dt>
+                        <dt className="text-muted-foreground">{t('Trener')}</dt>
                         <dd className="flex items-center gap-1.5 font-semibold">
                             <User className="h-4 w-4 text-primary" /> {session.trainerName}
                         </dd>
                     </div>
                     {session.location && (
                         <div className="flex items-center justify-between gap-3 px-4 py-3">
-                            <dt className="text-muted-foreground">Miejsce</dt>
+                            <dt className="text-muted-foreground">{t('Miejsce')}</dt>
                             <dd className="flex items-center gap-1.5 text-right font-semibold">
                                 <MapPin className="h-4 w-4 shrink-0 text-primary" /> {session.location}
                             </dd>
                         </div>
                     )}
                     <div className="flex items-center justify-between gap-3 px-4 py-3">
-                        <dt className="text-muted-foreground">Status</dt>
-                        <dd className="font-semibold">{session.status === 'confirmed' ? 'Potwierdzona' : 'Czeka na potwierdzenie'}</dd>
+                        <dt className="text-muted-foreground">{t('Status')}</dt>
+                        <dd className="font-semibold">{session.status === 'confirmed' ? t('Potwierdzona') : t('Czeka na potwierdzenie')}</dd>
                     </div>
                 </dl>
                 {session.description && (
-                    <Section title="Opis">
+                    <Section title={t('Opis')}>
                         <p className="rounded-2xl bg-secondary/50 p-4 text-sm leading-relaxed text-muted-foreground">{session.description}</p>
                     </Section>
                 )}
@@ -157,11 +157,11 @@ export function EventSheet({ event, onOpenChange, onOpenSession }: EventSheetPro
             <div className="grid gap-2">
                 {session.status === 'scheduled' && (
                     <Button className="h-12 w-full text-base" onClick={() => onOpenSession(event)}>
-                        <CheckCircle className="mr-2 h-4 w-4" /> Potwierdź udział
+                        <CheckCircle className="mr-2 h-4 w-4" /> {t('Potwierdź udział')}
                     </Button>
                 )}
                 <Button variant="outline" className="h-11 w-full" onClick={() => onOpenSession(event)}>
-                    Zarządzaj sesją
+                    {t('Zarządzaj sesją')}
                 </Button>
             </div>
         );
@@ -172,16 +172,16 @@ export function EventSheet({ event, onOpenChange, onOpenSession }: EventSheetPro
             <Stats
                 color={color}
                 items={[
-                    [run.distanceKm.toFixed(2), 'km'],
+                    [formatDecimal(run.distanceKm, 2), 'km'],
                     [run.durationMin.toFixed(0), 'min'],
-                    [formatRunPace(run.avgPace), 'tempo'],
+                    [formatRunPace(run.avgPace), t('tempo')],
                 ]}
             />
         );
         actions = run.isClickable ? (
             <Button asChild className="h-12 w-full text-base">
                 <Link to={run.href} state={{ title: run.title }}>
-                    Pełne podsumowanie <ArrowRight className="ml-2 h-4 w-4" />
+                    {t('Pełne podsumowanie')} <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
             </Button>
         ) : null;
@@ -201,7 +201,7 @@ export function EventSheet({ event, onOpenChange, onOpenSession }: EventSheetPro
                             </span>
                             <SheetTitle className="font-headline text-2xl leading-tight">{title}</SheetTitle>
                             <SheetDescription className="first-letter:uppercase">
-                                {format(event.date, "EEEE, d MMMM · HH:mm", { locale: pl })}
+                                {formatDate(event.date, 'EEEE, d MMMM · HH:mm')}
                             </SheetDescription>
                         </SheetHeader>
 

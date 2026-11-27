@@ -1,4 +1,5 @@
 import { haptic } from '@/lib/haptics';
+import { t, tc } from '@/i18n';
 import type { TourDef, TourStepDef } from './types';
 
 /**
@@ -117,15 +118,15 @@ export async function startTour(
 
   const intro = introJs.tour().setOptions({
     steps: steps.map(toIntroStep),
-    nextLabel: 'Dalej',
-    prevLabel: 'Wstecz',
-    doneLabel: steps.length > 1 ? 'Zaczynamy' : 'Jasne',
-    skipLabel: 'Pomiń',
+    nextLabel: t('Dalej'),
+    prevLabel: t('Wstecz'),
+    doneLabel: steps.length > 1 ? t('Zaczynamy') : t('Jasne'),
+    skipLabel: t('Pomiń'),
     hidePrev: true,
     showBullets: false,
     showProgress: steps.length > 1,
     showStepNumbers: steps.length > 1,
-    stepNumbersOfLabel: 'z',
+    stepNumbersOfLabel: tc('numer kroku', 'z'),
     // Scrolling is ours (see `reveal`), and a stray tap must not end the tour.
     scrollToElement: false,
     exitOnOverlayClick: false,

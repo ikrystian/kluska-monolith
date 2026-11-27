@@ -19,23 +19,24 @@ import {
 } from '@/hooks/useExerciseLibrary';
 import { SETUP_GROUPS, SETUP_SUGGESTIONS } from './setup';
 import { ExerciseFiltersProps } from './types';
+import { plural, t, tv } from '@/i18n';
 
 const TYPE_OPTIONS = [
-  { value: 'weight', label: 'Na ciężar' },
-  { value: 'reps', label: 'Na powtórzenia' },
-  { value: 'duration', label: 'Na czas' },
+  { value: 'weight', label: t('Na ciężar') },
+  { value: 'reps', label: t('Na powtórzenia') },
+  { value: 'duration', label: t('Na czas') },
 ];
 
-const toOptions = (values: string[]) => values.map((value) => ({ value, label: value }));
+const toOptions = (values: string[]) => values.map((value) => ({ value, label: tv(value) }));
 
 type SheetFilterKey = 'muscleGroup' | 'type' | 'equipment' | 'category';
 
 type SheetGroup = { key: SheetFilterKey; label: string; options: { value: string; label: string }[] };
 
 const STATIC_GROUPS: SheetGroup[] = [
-  { key: 'type', label: 'Typ ćwiczenia', options: TYPE_OPTIONS },
-  { key: 'category', label: SETUP_GROUPS.category, options: toOptions(SETUP_SUGGESTIONS.category) },
-  { key: 'equipment', label: SETUP_GROUPS.equipment, options: toOptions(SETUP_SUGGESTIONS.equipment) },
+  { key: 'type', label: t('Typ ćwiczenia'), options: TYPE_OPTIONS },
+  { key: 'category', label: tv(SETUP_GROUPS.category), options: toOptions(SETUP_SUGGESTIONS.category) },
+  { key: 'equipment', label: tv(SETUP_GROUPS.equipment), options: toOptions(SETUP_SUGGESTIONS.equipment) },
 ];
 
 function Chip({
@@ -78,7 +79,7 @@ export function ExerciseFilters({ filters, onChange, muscleGroupOptions, resultC
   const [sheetOpen, setSheetOpen] = useState(false);
   const extraCount = countExtraFilters(filters);
   const sheetGroups: SheetGroup[] = [
-    { key: 'muscleGroup', label: 'Partia mięśniowa', options: muscleGroupOptions },
+    { key: 'muscleGroup', label: t('Partia mięśniowa'), options: muscleGroupOptions },
     ...STATIC_GROUPS,
   ];
 
@@ -101,7 +102,7 @@ export function ExerciseFilters({ filters, onChange, muscleGroupOptions, resultC
           <Input
             type="text"
             inputMode="search"
-            placeholder="Szukaj ćwiczeń…"
+            placeholder={t('Szukaj ćwiczeń…')}
             className="h-11 rounded-full bg-card pl-10 pr-10"
             value={filters.search}
             onChange={(e) => set({ search: e.target.value })}
@@ -113,7 +114,7 @@ export function ExerciseFilters({ filters, onChange, muscleGroupOptions, resultC
               className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <X className="h-4 w-4" />
-              <span className="sr-only">Wyczyść wyszukiwanie</span>
+              <span className="sr-only">{t('Wyczyść wyszukiwanie')}</span>
             </button>
           )}
         </div>
@@ -121,7 +122,7 @@ export function ExerciseFilters({ filters, onChange, muscleGroupOptions, resultC
         <button
           type="button"
           onClick={() => setSheetOpen(true)}
-          aria-label={extraCount > 0 ? `Filtry (aktywne: ${extraCount})` : 'Filtry'}
+          aria-label={extraCount > 0 ? t('Filtry (aktywne: {count})', { count: extraCount }) : t('Filtry')}
           className={cn(
             'flex h-11 flex-shrink-0 items-center gap-2 rounded-full border pl-3.5 pr-4 text-sm font-semibold transition-[transform,background-color] duration-150 active:scale-[0.97]',
             extraCount > 0
@@ -130,7 +131,7 @@ export function ExerciseFilters({ filters, onChange, muscleGroupOptions, resultC
           )}
         >
           <SlidersHorizontal className="h-4 w-4" strokeWidth={2.5} />
-          Filtry
+          {t('Filtry')}
           {extraCount > 0 && (
             <span className="-mr-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-foreground px-1 text-[11px] font-bold text-primary">
               {extraCount}
@@ -151,7 +152,7 @@ export function ExerciseFilters({ filters, onChange, muscleGroupOptions, resultC
             >
               {label}
               <X className="h-3.5 w-3.5" />
-              <span className="sr-only">Usuń filtr</span>
+              <span className="sr-only">{t('Usuń filtr')}</span>
             </button>
           ))}
         </div>
@@ -163,8 +164,8 @@ export function ExerciseFilters({ filters, onChange, muscleGroupOptions, resultC
           className="mx-auto flex max-h-[85vh] w-full max-w-lg flex-col gap-0 rounded-t-3xl px-0 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-5"
         >
           <SheetHeader className="mb-2 px-5 text-left">
-            <SheetTitle className="font-headline text-xl">Filtry</SheetTitle>
-            <SheetDescription>Zawęź bibliotekę po partii, typie, części ciała, kategorii i sprzęcie.</SheetDescription>
+            <SheetTitle className="font-headline text-xl">{t('Filtry')}</SheetTitle>
+            <SheetDescription>{t('Zawęź bibliotekę po partii, typie, części ciała, kategorii i sprzęcie.')}</SheetDescription>
           </SheetHeader>
 
           <div className="flex-1 space-y-5 overflow-y-auto px-5 py-3">
@@ -201,10 +202,12 @@ export function ExerciseFilters({ filters, onChange, muscleGroupOptions, resultC
                 })
               }
             >
-              Wyczyść
+              {t('Wyczyść')}
             </Button>
             <Button type="button" className="h-11 flex-[2]" onClick={() => setSheetOpen(false)}>
-              {resultCount === undefined ? 'Pokaż wyniki' : `Pokaż ${resultCount} ćwiczeń`}
+              {resultCount === undefined
+                ? t('Pokaż wyniki')
+                : t('Pokaż {exercises}', { exercises: plural(resultCount, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń') })}
             </Button>
           </div>
         </SheetContent>

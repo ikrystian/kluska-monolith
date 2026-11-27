@@ -2,12 +2,12 @@
 
 import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { format, addMinutes, isSameDay, isValid, parse } from 'date-fns';
-import { pl } from 'date-fns/locale';
+import { addMinutes, isSameDay, isValid, parse } from 'date-fns';
 import { CalendarDays } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/section';
 import { plural } from '@/lib/plural';
+import { formatDate, t } from '@/i18n';
 import { RUN_LIST_OMIT, useCollection, useUser } from '@/lib/db-hooks';
 import type { PlannedWorkout, WorkoutLog, RunningSession, StravaActivity } from '@/lib/types';
 import { SessionDetailsDialog, type TrainingSessionData } from '@/components/schedule/SessionDetailsDialog';
@@ -83,7 +83,7 @@ export default function CalendarPage() {
             items.push({
                 id: session.id,
                 date: new Date(session.date),
-                title: session.programName || session.notes || 'Bieg',
+                title: session.programName || session.notes || t('Bieg'),
                 distanceKm: session.distance,
                 durationMin: session.duration,
                 avgPace: session.avgPace,
@@ -98,7 +98,7 @@ export default function CalendarPage() {
             items.push({
                 id: activity.id,
                 date: new Date(activity.date),
-                title: activity.name || 'Bieg (Strava)',
+                title: activity.name || t('Bieg (Strava)'),
                 distanceKm,
                 durationMin,
                 avgPace: durationMin / distanceKm,
@@ -217,7 +217,7 @@ export default function CalendarPage() {
             <section data-tour="calendar-agenda">
                 <div className="mb-2 flex items-end justify-between gap-3 px-1">
                     <h2 className="text-lg font-bold first-letter:uppercase">
-                        {format(selectedDate, 'EEEE, d MMMM', { locale: pl })}
+                        {formatDate(selectedDate, 'EEEE, d MMMM')}
                     </h2>
                     {agenda.length > 0 && (
                         <span className="text-[13px] text-muted-foreground">{plural(agenda.length, 'wpis', 'wpisy', 'wpisów')}</span>
@@ -230,7 +230,7 @@ export default function CalendarPage() {
                         <Skeleton className="h-20 rounded-2xl" />
                     </div>
                 ) : agenda.length === 0 ? (
-                    <EmptyState icon={CalendarDays} title="Wolny dzień" description="Brak treningów. Czas na odpoczynek albo zaplanowanie czegoś." />
+                    <EmptyState icon={CalendarDays} title={t('Wolny dzień')} description={t('Brak treningów. Czas na odpoczynek albo zaplanowanie czegoś.')} />
                 ) : (
                     <ul className="space-y-2">
                         {agenda.map(event => (

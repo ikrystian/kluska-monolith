@@ -7,6 +7,7 @@ import { MEAL_TYPE_LABELS } from '@/lib/nutrition';
 import { cn } from '@/lib/utils';
 import { BigNumber } from '@/components/ui/section';
 import { MEAL_TYPE_ICONS } from '@/components/nutrition/FoodParts';
+import { formatNumber, plural, t } from '@/i18n';
 
 export interface DietIngredient {
     name: string;
@@ -74,7 +75,7 @@ export function dayTotals(day: DietDay): DiaryTotals {
     );
 }
 
-const formatKcal = (n: number) => Math.round(n).toLocaleString('pl-PL');
+const formatKcal = (n: number) => formatNumber(Math.round(n));
 
 /** Today's diary in one line: eaten vs goal, the way into the full diary. */
 export function DiaryStrip({ totals, goal, isLoading }: { totals?: DiaryTotals; goal?: DiaryGoal | null; isLoading?: boolean }) {
@@ -90,7 +91,7 @@ export function DiaryStrip({ totals, goal, isLoading }: { totals?: DiaryTotals; 
             </span>
             <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2">
-                    <p className="text-sm font-semibold">Dzienniczek · dziś</p>
+                    <p className="text-sm font-semibold">{t('Dzienniczek · dziś')}</p>
                     <p className={cn('shrink-0 text-xs tabular-nums text-muted-foreground', isLoading && 'opacity-50')}>
                         <span className={cn('text-sm font-bold', over ? 'text-destructive' : 'text-foreground')}>{formatKcal(eaten)}</span>
                         {target > 0 ? ` / ${formatKcal(target)} kcal` : ' kcal'}
@@ -109,9 +110,9 @@ export function DiaryStrip({ totals, goal, isLoading }: { totals?: DiaryTotals; 
 }
 
 const MACROS = [
-    { key: 'protein', label: 'Białko', kcalPerGram: 4, color: 'hsl(var(--chart-1))' },
-    { key: 'carbs', label: 'Węgle', kcalPerGram: 4, color: 'hsl(var(--chart-2))' },
-    { key: 'fat', label: 'Tłuszcz', kcalPerGram: 9, color: 'hsl(var(--chart-4))' },
+    { key: 'protein', label: t('Białko'), kcalPerGram: 4, color: 'hsl(var(--chart-1))' },
+    { key: 'carbs', label: t('Węgle'), kcalPerGram: 4, color: 'hsl(var(--chart-2))' },
+    { key: 'fat', label: t('Tłuszcz'), kcalPerGram: 9, color: 'hsl(var(--chart-4))' },
 ] as const;
 
 /** Day calories big, with the macro split as one stacked bar and a legend in grams. */
@@ -124,13 +125,13 @@ export function DaySummary({ dayNumber, totals, mealCount, goal }: { dayNumber: 
             <div className="flex items-end justify-between gap-3">
                 <div>
                     <p className="eyebrow">
-                        Dzień {dayNumber} · {mealCount} {mealCount === 1 ? 'posiłek' : mealCount >= 2 && mealCount <= 4 ? 'posiłki' : 'posiłków'}
+                        {t('Dzień {day} · {meals}', { day: dayNumber, meals: plural(mealCount, 'posiłek', 'posiłki', 'posiłków') })}
                     </p>
                     <BigNumber value={formatKcal(totals.calories)} unit="kcal" className="mt-1 block text-[2.75rem]" />
                 </div>
                 {goal?.dailyCalories ? (
                     <p className="pb-1 text-right text-xs text-muted-foreground">
-                        Twój cel
+                        {t('Twój cel')}
                         <span className="block text-sm font-semibold tabular-nums text-foreground">{formatKcal(goal.dailyCalories)} kcal</span>
                     </p>
                 ) : null}
@@ -189,10 +190,14 @@ export function DietMealCard({ dayMeal, logged, isLogging, onLog }: DietMealCard
                             </span>
                         )}
                     </p>
-                    <h3 className="mt-0.5 text-[15px] font-semibold leading-snug">{meal ? meal.name : 'Posiłek niedostępny'}</h3>
+                    <h3 className="mt-0.5 text-[15px] font-semibold leading-snug">{meal ? meal.name : t('Posiłek niedostępny')}</h3>
                     {meal && (
                         <p className="mt-1 text-xs tabular-nums text-muted-foreground">
-                            B {Math.round(meal.totalProtein)} g · W {Math.round(meal.totalCarbs)} g · T {Math.round(meal.totalFat)} g
+                            {t('B {protein} g · W {carbs} g · T {fat} g', {
+                                protein: Math.round(meal.totalProtein),
+                                carbs: Math.round(meal.totalCarbs),
+                                fat: Math.round(meal.totalFat),
+                            })}
                         </p>
                     )}
                 </div>
@@ -214,7 +219,7 @@ export function DietMealCard({ dayMeal, logged, isLogging, onLog }: DietMealCard
                                 aria-expanded={expanded}
                                 className="-ml-1 flex items-center gap-1 rounded-lg px-1 py-1 text-sm font-medium text-muted-foreground active:text-foreground"
                             >
-                                Składniki ({meal.ingredients.length})
+                                {t('Składniki ({count})', { count: meal.ingredients.length })}
                                 <ChevronDown className={cn('h-4 w-4 transition-transform', expanded && 'rotate-180')} />
                             </button>
                         ) : (
@@ -236,7 +241,7 @@ export function DietMealCard({ dayMeal, logged, isLogging, onLog }: DietMealCard
                             ) : (
                                 <Plus className="h-4 w-4" />
                             )}
-                            {logged ? 'W dzienniczku' : 'Zjedzone'}
+                            {logged ? t('W dzienniczku') : t('Zjedzone')}
                         </button>
                     </div>
 
@@ -259,7 +264,7 @@ export function DietMealCard({ dayMeal, logged, isLogging, onLog }: DietMealCard
                     )}
                 </>
             ) : (
-                <p className="mt-2 text-sm text-muted-foreground">Ten posiłek został usunięty przez trenera. Zapytaj go o aktualizację diety.</p>
+                <p className="mt-2 text-sm text-muted-foreground">{t('Ten posiłek został usunięty przez trenera. Zapytaj go o aktualizację diety.')}</p>
             )}
         </article>
     );

@@ -14,6 +14,7 @@ import { Trash2 } from 'lucide-react';
 import { SetType } from '@/lib/types';
 import { SET_TYPE_CONFIG, getSetTypeConfig, getAllSetTypes } from '@/lib/set-type-config';
 import { cn } from '@/lib/utils';
+import { t } from '@/i18n';
 
 interface SetTypeModalProps {
   value: SetType;
@@ -65,9 +66,9 @@ export function SetTypeModal({ value, onChange, disabled, compact = false, rende
       </DialogTrigger>
       <DialogContent >
         <DialogHeader>
-          <DialogTitle>Wybierz typ serii</DialogTitle>
+          <DialogTitle>{t('Wybierz typ serii')}</DialogTitle>
           <DialogDescription>
-            Każdy typ serii ma inne przeznaczenie w treningu.
+            {t('Każdy typ serii ma inne przeznaczenie w treningu.')}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-2 py-4">
@@ -100,7 +101,7 @@ export function SetTypeModal({ value, onChange, disabled, compact = false, rende
                     </span>
                     {isSelected && (
                       <span className="text-xs bg-primary text-primary-foreground px-1.5 py-0.5 rounded">
-                        Wybrano
+                        {t('Wybrano')}
                       </span>
                     )}
                   </div>
@@ -120,7 +121,7 @@ export function SetTypeModal({ value, onChange, disabled, compact = false, rende
             className="w-full text-destructive hover:bg-destructive/10 hover:text-destructive"
           >
             <Trash2 className="mr-2 h-4 w-4" />
-            Usuń serię
+            {t('Usuń serię')}
           </Button>
         )}
       </DialogContent>

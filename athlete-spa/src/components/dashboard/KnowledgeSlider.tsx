@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { format } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { CheckCircle2, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -15,6 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useCollection } from '@/lib/db-hooks';
 import type { Article, ArticleCategory } from '@/lib/types';
 import { CategoryPill } from '@/components/knowledge/ArticleCards';
+import { formatDate, t, tv } from '@/i18n';
 import {
   UNCATEGORIZED,
   articleCoverUrl,
@@ -69,7 +68,7 @@ export function KnowledgeSlider() {
   return (
     <section>
       <SectionHeader
-        title="Baza wiedzy"
+        title={t('Baza wiedzy')}
         action={
           <div className="flex items-center gap-2">
             <div className="hidden sm:flex items-center gap-0.5">
@@ -80,7 +79,7 @@ export function KnowledgeSlider() {
                 className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground"
                 disabled={!canScrollPrev}
                 onClick={() => api?.scrollPrev()}
-                aria-label="Poprzedni artykuł"
+                aria-label={t('Poprzedni artykuł')}
               >
                 <ChevronLeft className="h-4 w-4" />
               </Button>
@@ -91,7 +90,7 @@ export function KnowledgeSlider() {
                 className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground"
                 disabled={!canScrollNext}
                 onClick={() => api?.scrollNext()}
-                aria-label="Następny artykuł"
+                aria-label={t('Następny artykuł')}
               >
                 <ChevronRight className="h-4 w-4" />
               </Button>
@@ -100,7 +99,7 @@ export function KnowledgeSlider() {
               to="/athlete/knowledge-zone"
               className="-my-2 flex shrink-0 items-center gap-0.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground active:text-foreground"
             >
-              Wszystkie
+              {t('Wszystkie')}
               <ChevronRight className="h-4 w-4" />
             </Link>
           </div>
@@ -163,7 +162,7 @@ export function KnowledgeSlider() {
 
                           <div className="absolute top-2.5 left-2.5 flex items-center gap-1.5">
                             <CategoryPill
-                              label={article.category || UNCATEGORIZED}
+                              label={tv(article.category || UNCATEGORIZED)}
                               color={color}
                               className="text-[11px] py-0.5 shadow-xs backdrop-blur-md"
                             />
@@ -172,7 +171,7 @@ export function KnowledgeSlider() {
                           {isRead && (
                             <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 backdrop-blur-md">
                               <CheckCircle2 className="h-3 w-3" />
-                              Przeczytany
+                              {t('Przeczytany')}
                             </span>
                           )}
 
@@ -182,9 +181,7 @@ export function KnowledgeSlider() {
                               {minutes} min
                             </span>
                             <span>
-                              {format(new Date(article.createdAt), 'd MMM yyyy', {
-                                locale: pl,
-                              })}
+                              {formatDate(new Date(article.createdAt), 'd MMM yyyy')}
                             </span>
                           </div>
                         </div>
@@ -199,7 +196,7 @@ export function KnowledgeSlider() {
                             </p>
                           </div>
                           <div className="mt-3 flex items-center justify-between border-t border-border/40 pt-2.5 text-xs font-semibold text-primary">
-                            <span>Czytaj artykuł</span>
+                            <span>{t('Czytaj artykuł')}</span>
                             <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover/card:translate-x-0.5" />
                           </div>
                         </div>

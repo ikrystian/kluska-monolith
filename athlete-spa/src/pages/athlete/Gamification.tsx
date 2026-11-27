@@ -19,6 +19,7 @@ import { useUser } from '@/contexts/AuthContext';
 import { Trophy, Gift, Crown, Target, RefreshCw } from 'lucide-react';
 import { TourAnchor } from '@/components/tour/TourAnchor';
 import { AdSlot } from '@/components/ads/AdSlot';
+import { plural, t, tx } from '@/i18n';
 
 export default function GamificationPage() {
   const { user } = useUser();
@@ -35,12 +36,17 @@ export default function GamificationPage() {
     try {
       const result = await checkin();
       if (result.points > 0) {
-        toast.success(`Check-in udany! +${result.points} pkt · seria: ${result.streak} dni`);
+        toast.success(
+          t('Check-in udany! +{points} pkt · seria: {days}', {
+            points: result.points,
+            days: plural(result.streak, 'dzień', 'dni', 'dni'),
+          })
+        );
       } else {
-        toast('Dzisiejszy check-in masz już za sobą.');
+        toast(t('Dzisiejszy check-in masz już za sobą.'));
       }
     } catch (error) {
-      toast.error('Nie udało się zapisać check-inu.');
+      toast.error(t('Nie udało się zapisać check-inu.'));
     }
   };
 
@@ -48,12 +54,12 @@ export default function GamificationPage() {
     try {
       const result = await checkAchievements();
       if (result.count > 0) {
-        toast.success(`Nowe osiągnięcia: ${result.count}`);
+        toast.success(t('Nowe osiągnięcia: {count}', { count: result.count }));
       } else {
-        toast('Na razie nic nowego do odblokowania.');
+        toast(t('Na razie nic nowego do odblokowania.'));
       }
     } catch (error) {
-      toast.error('Nie udało się sprawdzić osiągnięć.');
+      toast.error(t('Nie udało się sprawdzić osiągnięć.'));
     }
   };
 
@@ -63,11 +69,11 @@ export default function GamificationPage() {
         <div className="flex gap-2">
           <Button variant="outline" onClick={handleCheckin}>
             <Target className="h-4 w-4 mr-2" />
-            Dzienny Check-in
+            {t('Dzienny Check-in')}
           </Button>
           <Button variant="outline" onClick={() => refreshProfile()}>
             <RefreshCw className="h-4 w-4 mr-2" />
-            Odśwież
+            {t('Odśwież')}
           </Button>
         </div>
       </div>
@@ -82,23 +88,26 @@ export default function GamificationPage() {
         <TabsList data-tour="gamification-tabs" className="grid w-full grid-cols-3">
           <TabsTrigger value="rewards" className="flex items-center gap-2">
             <Gift className="h-4 w-4" />
-            Nagrody
+            {t('Nagrody')}
           </TabsTrigger>
           <TabsTrigger value="achievements" className="flex items-center gap-2">
             <Trophy className="h-4 w-4" />
-            Osiągnięcia
+            {t('Osiągnięcia')}
           </TabsTrigger>
           <TabsTrigger value="leaderboard" className="flex items-center gap-2">
             <Crown className="h-4 w-4" />
-            Ranking
+            {t('Ranking')}
           </TabsTrigger>
         </TabsList>
 
         <TabsContent value="rewards" className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold">Dostępne Nagrody</h2>
+            <h2 className="text-xl font-semibold">{t('Dostępne Nagrody')}</h2>
             <p className="text-muted-foreground">
-              Twoje FitCoins: <span className="font-bold text-food">{stats?.currentFitCoins || 0}</span>
+              {tx('Twoje FitCoins: <b>{count}</b>', {
+                count: stats?.currentFitCoins || 0,
+                b: c => <span className="font-bold text-food">{c}</span>,
+              })}
             </p>
           </div>
           <RewardsGrid
@@ -111,9 +120,9 @@ export default function GamificationPage() {
 
         <TabsContent value="achievements" className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-semibold">Osiągnięcia</h2>
+            <h2 className="text-xl font-semibold">{t('Osiągnięcia')}</h2>
             <Button variant="outline" size="sm" onClick={handleCheckAchievements}>
-              Sprawdź nowe osiągnięcia
+              {t('Sprawdź nowe osiągnięcia')}
             </Button>
           </div>
           <AchievementsGrid
@@ -123,13 +132,13 @@ export default function GamificationPage() {
         </TabsContent>
 
         <TabsContent value="leaderboard" className="space-y-4">
-          <h2 className="text-xl font-semibold">Ranking Globalny</h2>
+          <h2 className="text-xl font-semibold">{t('Ranking Globalny')}</h2>
           <div className="grid grid-cols-1 gap-6">
             <LeaderboardCard
               leaderboard={leaderboard}
               isLoading={leaderboardLoading}
               currentUserId={user?.uid}
-              title="Top 10 Sportowców"
+              title={t('Top 10 Sportowców')}
             />
           </div>
         </TabsContent>

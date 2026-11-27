@@ -1,17 +1,17 @@
 import { useMemo, useRef, useState } from 'react';
-import { format, differenceInCalendarDays } from 'date-fns';
-import { pl } from 'date-fns/locale';
+import { differenceInCalendarDays } from 'date-fns';
 import { ArrowLeftRight, ChevronsLeftRight, ImageOff, TrendingDown, TrendingUp } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { resolveMediaUrl } from '@/lib/api-client';
 import type { BodyMeasurement } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { formatDate, formatDecimal, plural, t } from '@/i18n';
 
 type Mode = 'side' | 'slider';
 
 function label(measurement: BodyMeasurement): string {
-  const date = format(new Date(measurement.date), 'd MMM yyyy', { locale: pl });
-  return measurement.weight ? `${date} · ${measurement.weight.toFixed(1)} kg` : date;
+  const date = formatDate(new Date(measurement.date), 'd MMM yyyy');
+  return measurement.weight ? `${date} · ${formatDecimal(measurement.weight, 1)} kg` : date;
 }
 
 function Frame({ photo, alt }: { photo?: string; alt: string }) {
@@ -41,18 +41,18 @@ function SideBySide({ before, after }: { before?: BodyMeasurement; after?: BodyM
   return (
     <div className="grid grid-cols-2 gap-2">
       {[
-        [before, 'Przed'],
-        [after, 'Po'],
+        [before, t('Przed')],
+        [after, t('Po')],
       ].map(([m, caption]) => {
         const measurement = m as BodyMeasurement | undefined;
         return (
           <div key={caption as string} className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-border/60 bg-secondary/40">
-            <Frame photo={measurement?.photoURLs?.[0]} alt={`Zdjęcie sylwetki — ${caption}`} />
+            <Frame photo={measurement?.photoURLs?.[0]} alt={t('Zdjęcie sylwetki — {caption}', { caption: caption as string })} />
             <Caption text={caption as string} side="left" />
             {measurement && (
               <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-3 pb-2.5 pt-8 text-xs font-semibold text-white">
-                {format(new Date(measurement.date), 'd MMM yyyy', { locale: pl })}
-                {measurement.weight ? ` · ${measurement.weight.toFixed(1)} kg` : ''}
+                {formatDate(new Date(measurement.date), 'd MMM yyyy')}
+                {measurement.weight ? ` · ${formatDecimal(measurement.weight, 1)} kg` : ''}
               </span>
             )}
           </div>
@@ -83,13 +83,13 @@ function Slider({ before, after }: { before?: BodyMeasurement; after?: BodyMeasu
       }}
       onPointerMove={e => e.currentTarget.hasPointerCapture(e.pointerId) && move(e.clientX)}
     >
-      <Frame photo={after?.photoURLs?.[0]} alt="Zdjęcie sylwetki — po" />
+      <Frame photo={after?.photoURLs?.[0]} alt={t('Zdjęcie sylwetki — po')} />
       <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
-        <Frame photo={before?.photoURLs?.[0]} alt="Zdjęcie sylwetki — przed" />
+        <Frame photo={before?.photoURLs?.[0]} alt={t('Zdjęcie sylwetki — przed')} />
       </div>
 
-      <Caption text="Przed" side="left" />
-      <Caption text="Po" side="right" />
+      <Caption text={t('Przed')} side="left" />
+      <Caption text={t('Po')} side="right" />
 
       <div className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white shadow-[0_0_12px_rgba(0,0,0,0.5)]" style={{ left: `${pos}%` }}>
         <span className="absolute top-1/2 grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-primary">
@@ -103,7 +103,7 @@ function Slider({ before, after }: { before?: BodyMeasurement; after?: BodyMeasu
         max={100}
         value={pos}
         onChange={e => setPos(Number(e.target.value))}
-        aria-label="Pozycja suwaka porównania zdjęć"
+        aria-label={t('Pozycja suwaka porównania zdjęć')}
         className="sr-only"
       />
     </div>
@@ -144,13 +144,13 @@ export function PhotoComparison({ measurements }: { measurements: BodyMeasuremen
       <div className="flex items-start justify-between gap-3">
         <div>
           <p className="flex items-center gap-1.5 text-xs font-semibold text-primary">
-            <ArrowLeftRight className="h-3.5 w-3.5" /> Sylwetka
+            <ArrowLeftRight className="h-3.5 w-3.5" /> {t('Sylwetka')}
           </p>
-          <h2 className="font-headline text-2xl font-bold tracking-tight">Przed i po</h2>
+          <h2 className="font-headline text-2xl font-bold tracking-tight">{t('Przed i po')}</h2>
         </div>
         {withPhotos.length > 1 && (
-          <div className="flex rounded-full bg-secondary p-1" role="group" aria-label="Tryb porównania">
-            {([['side', 'Obok'], ['slider', 'Suwak']] as const).map(([id, text]) => (
+          <div className="flex rounded-full bg-secondary p-1" role="group" aria-label={t('Tryb porównania')}>
+            {([['side', t('Obok')], ['slider', t('Suwak')]] as const).map(([id, text]) => (
               <button
                 key={id}
                 type="button"
@@ -175,9 +175,12 @@ export function PhotoComparison({ measurements }: { measurements: BodyMeasuremen
       {withPhotos.length > 1 ? (
         <>
           <div className="mt-3 grid grid-cols-2 gap-2">
-            {([['przed', before, setBeforeId], ['po', after, setAfterId]] as const).map(([name, value, setter]) => (
+            {([
+              ['przed', before, setBeforeId, t('Wybierz pomiar „przed”')],
+              ['po', after, setAfterId, t('Wybierz pomiar „po”')],
+            ] as const).map(([name, value, setter, ariaLabel]) => (
               <Select key={name} value={value.id} onValueChange={setter}>
-                <SelectTrigger aria-label={`Wybierz pomiar „${name}”`} className="rounded-full">
+                <SelectTrigger aria-label={ariaLabel} className="rounded-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -193,19 +196,19 @@ export function PhotoComparison({ measurements }: { measurements: BodyMeasuremen
 
           {(dayGap || weightDelta !== null) && (
             <p className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-              {!!dayGap && <span className="tabular-nums">{dayGap} dni różnicy</span>}
+              {!!dayGap && <span className="tabular-nums">{t('{days} różnicy', { days: plural(dayGap, 'dzień', 'dni', 'dni') })}</span>}
               {weightDelta !== null && (
                 <span className="inline-flex items-center gap-1 font-semibold tabular-nums text-foreground">
                   {weightDelta < 0 ? <TrendingDown className="h-4 w-4" /> : weightDelta > 0 ? <TrendingUp className="h-4 w-4" /> : null}
                   {weightDelta > 0 ? '+' : weightDelta < 0 ? '−' : ''}
-                  {Math.abs(weightDelta).toFixed(1)} kg
+                  {formatDecimal(Math.abs(weightDelta), 1)} kg
                 </span>
               )}
             </p>
           )}
         </>
       ) : (
-        <p className="mt-3 text-center text-sm text-muted-foreground">Dodaj kolejne zdjęcie, aby zobaczyć różnicę w czasie.</p>
+        <p className="mt-3 text-center text-sm text-muted-foreground">{t('Dodaj kolejne zdjęcie, aby zobaczyć różnicę w czasie.')}</p>
       )}
     </section>
   );

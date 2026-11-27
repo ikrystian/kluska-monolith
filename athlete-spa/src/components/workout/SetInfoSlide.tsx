@@ -26,6 +26,7 @@ import { RpeSelector } from '@/components/workout/RpeSelector';
 import { ExerciseDetailDialog } from '@/components/shared/exercises/ExerciseDetailDialog';
 import { useExerciseHistory } from '@/hooks/useExerciseHistory';
 import { ExerciseHistoryBadge } from '@/components/workout/ExerciseProgressIndicator';
+import { inSentence, t } from '@/i18n';
 
 export interface SetInfoSlideProps {
   exerciseName: string;
@@ -91,6 +92,7 @@ function Stepper({
   action?: React.ReactNode;
 }) {
   const current = value ?? 0;
+  const labelInSentence = inSentence(label);
   const clamp = (n: number) => Math.max(min, Math.round(n * 10) / 10);
 
   const applyDelta = (delta: number) => {
@@ -116,7 +118,7 @@ function Stepper({
         <div className="flex items-center gap-2">
           {target !== undefined && target > 0 && (
             <span className="text-xs font-medium text-muted-foreground/80 tabular-nums">
-              cel: {target}{unit ? ` ${unit}` : ''}
+              {t('cel: {target}', { target: `${target}${unit ? ` ${unit}` : ''}` })}
             </span>
           )}
           {action}
@@ -131,7 +133,7 @@ function Stepper({
           size="icon"
           className="h-12 w-12 shrink-0 rounded-2xl text-xl shadow-xs active:scale-90 transition-transform"
           onClick={() => applyDelta(-step)}
-          aria-label={`Zmniejsz ${label.toLowerCase()}`}
+          aria-label={t('Zmniejsz {label}', { label: labelInSentence })}
         >
           <Minus className="h-5 w-5" />
         </Button>
@@ -165,7 +167,7 @@ function Stepper({
           size="icon"
           className="h-12 w-12 shrink-0 rounded-2xl text-xl shadow-xs active:scale-90 transition-transform"
           onClick={() => applyDelta(step)}
-          aria-label={`Zwiększ ${label.toLowerCase()}`}
+          aria-label={t('Zwiększ {label}', { label: labelInSentence })}
         >
           <Plus className="h-5 w-5" />
         </Button>
@@ -285,12 +287,12 @@ export function SetInfoSlide({
               )}
 
               <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold text-muted-foreground bg-secondary/80 tabular-nums">
-                Seria {setIndex + 1}/{totalSets}
+                {t('Seria {number}/{total}', { number: setIndex + 1, total: totalSets })}
               </span>
 
               {tempo && (
                 <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium text-muted-foreground bg-secondary/50">
-                  Tempo {tempo}
+                  {t('Tempo {tempo}', { tempo })}
                 </span>
               )}
             </div>
@@ -302,7 +304,7 @@ export function SetInfoSlide({
                   variant="ghost"
                   size="icon"
                   onClick={() => setDetailsOpen(true)}
-                  aria-label="Instrukcja i technika ćwiczenia"
+                  aria-label={t('Instrukcja i technika ćwiczenia')}
                   className="h-8 w-8 rounded-xl text-muted-foreground hover:text-foreground active:scale-95"
                 >
                   <Info className="h-4 w-4" />
@@ -322,13 +324,13 @@ export function SetInfoSlide({
             <div className="flex items-center gap-2 min-w-0">
               <History className="h-4 w-4 shrink-0 text-primary" />
               <div className="min-w-0 truncate">
-                <span className="text-muted-foreground">Poprzednio: </span>
+                <span className="text-muted-foreground">{t('Poprzednio:')} </span>
                 <span className="font-semibold text-foreground tabular-nums">
                   {exerciseType === 'duration'
                     ? `${previousSet.duration} s`
                     : exerciseType === 'reps'
-                      ? `${previousSet.reps} powt.`
-                      : `${previousSet.weight} kg × ${previousSet.reps} powt.`}
+                      ? t('{count} powt.', { count: previousSet.reps })
+                      : t('{weight} kg × {count} powt.', { weight: previousSet.weight, count: previousSet.reps })}
                 </span>
                 {exerciseHistory?.lastWorkoutDate && (
                   <span className="ml-1 text-[11px] text-muted-foreground/80">
@@ -345,7 +347,7 @@ export function SetInfoSlide({
               className="h-7 px-2.5 text-xs font-bold text-primary hover:bg-primary/10 rounded-lg gap-1 shrink-0"
             >
               <Sparkles className="h-3 w-3" />
-              Użyj
+              {t('Użyj')}
             </Button>
           </div>
         )}
@@ -375,7 +377,7 @@ export function SetInfoSlide({
           {exerciseType === 'weight' && (
             <>
               <Stepper
-                label="Ciężar"
+                label={t('Ciężar')}
                 unit="kg"
                 value={actualWeight}
                 target={targetWeight}
@@ -388,7 +390,7 @@ export function SetInfoSlide({
                 action={<PlateCalculator targetWeight={actualWeight ?? targetWeight} />}
               />
               <Stepper
-                label="Powtórzenia"
+                label={t('Powtórzenia')}
                 unit=""
                 value={actualReps}
                 target={targetReps}
@@ -404,7 +406,7 @@ export function SetInfoSlide({
 
           {exerciseType === 'reps' && (
             <Stepper
-              label="Powtórzenia"
+              label={t('Powtórzenia')}
               unit=""
               value={actualReps}
               target={targetReps}
@@ -419,7 +421,7 @@ export function SetInfoSlide({
 
           {exerciseType === 'duration' && (
             <Stepper
-              label="Czas"
+              label={t('Czas')}
               unit="s"
               value={actualDuration}
               target={targetDuration}
@@ -449,7 +451,7 @@ export function SetInfoSlide({
               className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors py-1 px-3 rounded-lg hover:bg-secondary/60"
             >
               <PlusCircle className="h-3.5 w-3.5" />
-              Dodaj serię do tego ćwiczenia
+              {t('Dodaj serię do tego ćwiczenia')}
             </button>
           </div>
         )}
@@ -472,12 +474,12 @@ export function SetInfoSlide({
           {isCompleted ? (
             <span className="flex items-center gap-2">
               <Check className="h-5 w-5 stroke-[2.5]" />
-              Seria zaliczona · Dalej
+              {t('Seria zaliczona · Dalej')}
             </span>
           ) : (
             <span className="flex items-center gap-2">
               <Check className="h-5 w-5 stroke-[2.5]" />
-              Zakończ serię → Przerwa
+              {t('Zakończ serię → Przerwa')}
             </span>
           )}
         </Button>

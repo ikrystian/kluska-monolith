@@ -1,0 +1,91 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- Widget picker (the launcher shows these in the phone's language) -->
+    <string name="widget_description">A workout or run in progress with the rest countdown and, otherwise, your last 7 days, streak and next planned workout.</string>
+    <string name="pet_widget_label">Pet</string>
+    <string name="pet_widget_description">Your pet on the home screen: mood, fullness, joy and fitness. Stroke it without opening the app.</string>
+
+    <!-- Session widget -->
+    <string name="widget_workout">Workout</string>
+    <string name="widget_run">Run</string>
+    <string name="widget_start">Start</string>
+    <string name="widget_open">Open</string>
+    <string name="widget_skip">Skip</string>
+    <string name="widget_finish">Finish</string>
+    <string name="widget_complete_set">Set ✓</string>
+    <string name="widget_rest">Rest</string>
+    <string name="widget_pace_placeholder">Pace: --:--</string>
+    <string name="widget_last_7_days">Last 7 days</string>
+    <string name="widget_stats_empty">Open the app to see your stats</string>
+    <string name="widget_stats_detail">%1$d min active · %2$d kg</string>
+    <string name="widget_up_next">Next workout</string>
+    <string name="widget_nothing_planned">Nothing planned</string>
+    <string name="widget_today">Today</string>
+    <string name="widget_tomorrow">Tomorrow</string>
+    <!-- Weekday, day of the month, month: "Fri 7/11" -->
+    <string name="widget_date">%1$s %2$d/%3$d</string>
+    <!-- Sunday first, as Calendar.DAY_OF_WEEK counts -->
+    <string-array name="widget_weekdays_short">
+        <item>Sun</item>
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Sat</item>
+    </string-array>
+    <plurals name="widget_workouts_count">
+        <item quantity="one">%1$d workout</item>
+        <item quantity="other">%1$d workouts</item>
+    </plurals>
+    <plurals name="widget_exercises_count">
+        <item quantity="one">%1$d exercise</item>
+        <item quantity="other">%1$d exercises</item>
+    </plurals>
+    <plurals name="widget_streak_days">
+        <item quantity="one">🔥 %1$d day</item>
+        <item quantity="other">🔥 %1$d days</item>
+    </plurals>
+
+    <!-- Pet widget -->
+    <string name="pet_widget_stroke">Stroke</string>
+    <string name="pet_adopt_title">Adopt a pet</string>
+    <string name="pet_adopt_text">Adopt a workout buddy — it grows along with your fitness.</string>
+    <string name="pet_bar_hunger">Fullness</string>
+    <string name="pet_bar_joy">Joy</string>
+    <string name="pet_bar_form">Fitness</string>
+    <string name="pet_mood_energetic">Full of energy</string>
+    <string name="pet_mood_hungry">Hungry</string>
+    <string name="pet_mood_sad">Sad</string>
+    <string name="pet_mood_lazy">Lazy</string>
+    <string name="pet_mood_sleepy">Sleepy</string>
+    <string name="pet_mood_happy">Happy</string>
+    <!-- Mood, stage, level -->
+    <string name="pet_sub_stage">%1$s · %2$s · level %3$d</string>
+    <string name="pet_line_stroked">Mrrr… that\'s lovely!</string>
+    <string name="pet_line_chest">🎁 A chest is waiting to be opened</string>
+    <string name="pet_line_sleepy">Zzz… wake me when we go and train.</string>
+    <string name="pet_line_hungry">My tummy\'s rumbling. Got anything tasty?</string>
+    <string name="pet_line_lazy_workout">I\'ve been lazing about a bit. Shall we get moving?</string>
+    <string name="pet_line_workout">Shall we go and train?</string>
+    <string name="pet_line_play">Will you play with me?</string>
+    <string name="pet_line_energetic">I\'ve got so much energy today!</string>
+    <string name="pet_line_content">I like it here with you.</string>
+    <string name="pet_action_chest">Open the chest</string>
+    <string name="pet_action_feed">Feed</string>
+    <string name="pet_action_workout">Start a workout</string>
+    <string name="pet_action_play">Play</string>
+    <string name="pet_action_visit">Visit the room</string>
+
+    <!-- Pause and resume a run: the widget's button and the notification's action -->
+    <string name="run_pause">Pause</string>
+    <string name="run_resume">Resume</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_run">Run recording</string>
+    <string name="notification_run_active">Run in progress</string>
+    <string name="notification_run_paused">Run paused</string>
+    <string name="notification_channel_cues">Audio cues</string>
+    <string name="notification_cues_title">Countdown running</string>
+    <string name="notification_cues_text">The cue will sound on time, even with the screen locked.</string>
+</resources>

@@ -1,4 +1,5 @@
 import type { PlannedWorkout, WorkoutLog } from '@/lib/types';
+import { t } from '@/i18n';
 import type { TrainingSessionData } from './SessionDetailsDialog';
 
 export interface AgendaRun {
@@ -27,10 +28,10 @@ export const KIND_COLOR: Record<AgendaEvent['kind'], string> = {
 };
 
 export const KIND_LABEL: Record<AgendaEvent['kind'], string> = {
-    trainer: 'Z trenerem',
-    completed: 'Ukończony',
-    planned: 'Zaplanowany',
-    run: 'Bieg',
+    trainer: t('Z trenerem'),
+    completed: t('Ukończony'),
+    planned: t('Zaplanowany'),
+    run: t('Bieg'),
 };
 
 export const formatRunPace = (pace: number) => {

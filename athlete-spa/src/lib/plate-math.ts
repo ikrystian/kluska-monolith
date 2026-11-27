@@ -1,3 +1,5 @@
+import { t } from '@/i18n';
+
 /** Plate denominations found on a typical gym rack, heaviest first (kg). */
 export const AVAILABLE_PLATES = [25, 20, 15, 10, 5, 2.5, 1.25] as const;
 
@@ -7,10 +9,10 @@ export interface BarOption {
 }
 
 export const BAR_OPTIONS: BarOption[] = [
-  { weight: 20, label: 'Olimpijska 20 kg' },
-  { weight: 15, label: 'Damska 15 kg' },
-  { weight: 10, label: 'Lekka 10 kg' },
-  { weight: 0, label: 'Bez gryfu' },
+  { weight: 20, label: t('Olimpijska 20 kg') },
+  { weight: 15, label: t('Damska 15 kg') },
+  { weight: 10, label: t('Lekka 10 kg') },
+  { weight: 0, label: t('Bez gryfu') },
 ];
 
 const BAR_STORAGE_KEY = 'athlete-spa:plate-calc-bar';

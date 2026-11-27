@@ -1,6 +1,7 @@
 import { format } from 'date-fns';
 import { CalendarClock, CheckCircle2, ChevronRight, Dumbbell, Footprints, type LucideIcon } from 'lucide-react';
 import { tint } from '@/components/profile/profile-ui';
+import { formatDecimal, localeTag } from '@/i18n';
 import { exercisesLabel, getLoggedWorkoutStats } from './WorkoutExerciseList';
 import { KIND_COLOR, KIND_LABEL, formatRunPace, type AgendaEvent } from './agenda';
 
@@ -24,7 +25,7 @@ function describe(event: AgendaEvent): { title: string; stats: string[] } {
                 title: event.log.workoutName,
                 stats: [
                     `${s.exerciseCount} ${exercisesLabel(s.exerciseCount)}`,
-                    s.volume > 0 ? `${s.volume.toLocaleString('pl-PL')} kg` : '',
+                    s.volume > 0 ? `${s.volume.toLocaleString(localeTag())} kg` : '',
                     event.log.duration ? `${event.log.duration} min` : '',
                 ],
             };
@@ -36,7 +37,7 @@ function describe(event: AgendaEvent): { title: string; stats: string[] } {
         case 'run':
             return {
                 title: event.run.title,
-                stats: [`${event.run.distanceKm.toFixed(2)} km`, `${event.run.durationMin.toFixed(0)} min`, formatRunPace(event.run.avgPace)],
+                stats: [`${formatDecimal(event.run.distanceKm, 2)} km`, `${event.run.durationMin.toFixed(0)} min`, formatRunPace(event.run.avgPace)],
             };
     }
 }

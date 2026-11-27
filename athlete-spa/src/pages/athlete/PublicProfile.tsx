@@ -1,8 +1,7 @@
 import { useMemo } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import useSWR from 'swr';
-import { format, formatDistanceToNow } from 'date-fns';
-import { pl } from 'date-fns/locale';
+import { formatDistanceToNow } from 'date-fns';
 import { Calendar, Heart, Image as ImageIcon, MapPin, Trophy, UserX } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -14,6 +13,7 @@ import { resolveMediaUrl } from '@/lib/api-client';
 import { jsonFetcher, useUser } from '@/lib/db-hooks';
 import { useAthletes, type SocialUserSummary } from '@/lib/friends';
 import { resolveStoredImageUrl } from '@/lib/upload';
+import { dateLocale, formatDate, pluralForm, t } from '@/i18n';
 
 interface ProfileRecord {
   id: string;
@@ -43,7 +43,7 @@ function formatRecordValue(record: ProfileRecord): string {
     case 'max_weight':
       return `${record.value} kg${record.reps ? ` × ${record.reps}` : ''}`;
     case 'max_reps':
-      return `${record.value} powt.`;
+      return t('{count} powt.', { count: record.value });
     case 'max_duration':
       return `${record.value} s`;
     default:
@@ -53,7 +53,7 @@ function formatRecordValue(record: ProfileRecord): string {
 
 function timeAgo(date: string): string {
   try {
-    return formatDistanceToNow(new Date(date), { addSuffix: true, locale: pl });
+    return formatDistanceToNow(new Date(date), { addSuffix: true, locale: dateLocale() });
   } catch {
     return '';
   }
@@ -108,11 +108,11 @@ export default function AthletePublicProfilePage() {
       <div className="page">
         <EmptyState
           icon={UserX}
-          title="Nie znaleźliśmy tego profilu"
-          description="Użytkownik mógł nie założyć jeszcze profilu społecznościowego."
+          title={t('Nie znaleźliśmy tego profilu')}
+          description={t('Użytkownik mógł nie założyć jeszcze profilu społecznościowego.')}
           action={
             <Button variant="outline" size="sm" asChild>
-              <Link to="/athlete/social?tab=people">Wróć do listy</Link>
+              <Link to="/athlete/social?tab=people">{t('Wróć do listy')}</Link>
             </Button>
           }
         />
@@ -145,7 +145,7 @@ export default function AthletePublicProfilePage() {
           {!Number.isNaN(joined.getTime()) && (
             <span className="flex items-center gap-1">
               <Calendar className="h-3.5 w-3.5" />
-              Z nami od {format(joined, 'd MMMM yyyy', { locale: pl })}
+              {t('Z nami od {date}', { date: formatDate(joined, 'd MMMM yyyy') })}
             </span>
           )}
         </div>
@@ -155,7 +155,7 @@ export default function AthletePublicProfilePage() {
         <div className="mt-4">
           {isMe ? (
             <Badge variant="secondary" className="px-3 py-1.5 text-xs">
-              To Twój profil
+              {t('To Twój profil')}
             </Badge>
           ) : (
             athlete && <FriendButton athlete={athlete} />
@@ -163,15 +163,15 @@ export default function AthletePublicProfilePage() {
         </div>
       </section>
 
-      <section className="grid grid-cols-3 gap-3" aria-label="Statystyki">
-        <Stat icon={ImageIcon} value={stats.postsCount} label="Postów" />
-        <Stat icon={Heart} value={stats.totalLikes} label="Polubień" />
-        <Stat icon={Trophy} value={records.length} label="Rekordów" />
+      <section className="grid grid-cols-3 gap-3" aria-label={t('Statystyki')}>
+        <Stat icon={ImageIcon} value={stats.postsCount} label={pluralForm(stats.postsCount, 'Post', 'Posty', 'Postów')} />
+        <Stat icon={Heart} value={stats.totalLikes} label={pluralForm(stats.totalLikes, 'Polubienie', 'Polubienia', 'Polubień')} />
+        <Stat icon={Trophy} value={records.length} label={pluralForm(records.length, 'Rekord', 'Rekordy', 'Rekordów')} />
       </section>
 
       {records.length > 0 && (
         <section>
-          <SectionHeader title="Rekordy osobiste" />
+          <SectionHeader title={t('Rekordy osobiste')} />
           <ul className="divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
             {records.slice(0, 5).map(record => (
               <li key={record.id} className="flex items-center justify-between gap-3 px-4 py-3">
@@ -187,16 +187,20 @@ export default function AthletePublicProfilePage() {
       )}
 
       <section>
-        <SectionHeader title="Ostatnie posty" />
+        <SectionHeader title={t('Ostatnie posty')} />
         {recentPosts.length === 0 ? (
-          <EmptyState icon={ImageIcon} title="Brak postów" description="Ta osoba nie dodała jeszcze żadnego zdjęcia." />
+          <EmptyState
+            icon={ImageIcon}
+            title={t('Brak postów')}
+            description={t('Ta osoba nie dodała jeszcze żadnego zdjęcia.')}
+          />
         ) : (
           <ul className="grid grid-cols-3 gap-1.5">
             {recentPosts.slice(0, 6).map(post => (
               <li key={post.id} className="aspect-square overflow-hidden rounded-xl bg-muted">
                 <img
                   src={resolveMediaUrl(resolveStoredImageUrl(post.imageUrl))}
-                  alt={`Post użytkownika @${profile.nickname}`}
+                  alt={t('Post użytkownika @{nickname}', { nickname: profile.nickname })}
                   loading="lazy"
                   className="h-full w-full object-cover"
                 />

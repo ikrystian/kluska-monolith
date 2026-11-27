@@ -10,6 +10,7 @@ import { resolveMediaUrl } from '@/lib/api-client';
 import { haptic } from '@/lib/haptics';
 import { useIsTablet } from '@/hooks/useIsTablet';
 import { cn } from '@/lib/utils';
+import { t } from '@/i18n';
 
 function TabLink({ href, label, icon: Icon, isActive, children }: { href: string; label: string; icon?: LucideIcon; isActive: boolean; children?: React.ReactNode }) {
   return (
@@ -56,7 +57,7 @@ export function BottomNav() {
   const keepNavVisible = keepsChromeVisible(pathname);
 
   const userName = userProfile?.name?.trim();
-  const youLabel = userName ? userName.split(/\s+/)[0] : 'Ty';
+  const youLabel = userName ? userName.split(/\s+/)[0] : t('Ty');
 
   return (
     <>
@@ -68,9 +69,9 @@ export function BottomNav() {
         )}
       >
         <div data-tour="tab-bar" className="grid h-[var(--tabbar-h)] grid-cols-7">
-          <TabLink href="/athlete/dashboard" label="Dziś" icon={House} isActive={pathname === '/athlete/dashboard'} />
-          <TabLink href="/athlete/log" label="Trening" icon={Dumbbell} isActive={pathname.startsWith('/athlete/log')} />
-          <TabLink href="/athlete/diet" label="Dieta" icon={UtensilsCrossed} isActive={dietActive} />
+          <TabLink href="/athlete/dashboard" label={t('Dziś')} icon={House} isActive={pathname === '/athlete/dashboard'} />
+          <TabLink href="/athlete/log" label={t('Trening')} icon={Dumbbell} isActive={pathname.startsWith('/athlete/log')} />
+          <TabLink href="/athlete/diet" label={t('Dieta')} icon={UtensilsCrossed} isActive={dietActive} />
 
           {/* Quick add sits on the bar like a plate on the sleeve. */}
           <div className="relative">
@@ -80,7 +81,7 @@ export function BottomNav() {
                 haptic('impact');
                 setAddOpen(true);
               }}
-              aria-label="Dodaj"
+              aria-label={t('Dodaj')}
               aria-expanded={addOpen}
               data-tour="quick-add"
               className="absolute left-1/2 top-0 grid h-[3.25rem] w-[3.25rem] -translate-x-1/2 -translate-y-3 place-items-center rounded-full bg-primary text-primary-foreground ring-4 ring-background transition-transform active:scale-90"
@@ -90,18 +91,18 @@ export function BottomNav() {
             </button>
           </div>
 
-          <TabLink href="/athlete/social" label="Ekipa" icon={Users} isActive={pathname.startsWith('/athlete/social')} />
+          <TabLink href="/athlete/social" label={t('Ekipa')} icon={Users} isActive={pathname.startsWith('/athlete/social')} />
           {/* On a tablet the menu is the left pane, so its slot goes to the calendar. */}
           {isTablet ? (
-            <TabLink href="/athlete/calendar" label="Grafik" icon={CalendarDays} isActive={pathname.startsWith('/athlete/calendar')} />
+            <TabLink href="/athlete/calendar" label={t('Grafik')} icon={CalendarDays} isActive={pathname.startsWith('/athlete/calendar')} />
           ) : (
-            <TabLink href="/athlete/menu" label="Menu" icon={LayoutGrid} isActive={menuActive} />
+            <TabLink href="/athlete/menu" label={t('Menu')} icon={LayoutGrid} isActive={menuActive} />
           )}
           <TabLink href="/athlete/you" label={''} isActive={youActive}>
             <Avatar className={cn('h-[36px] w-[36px]', youActive && 'ring-2 ring-foreground ring-offset-1 ring-offset-background')}>
               {userProfile?.avatarUrl && <AvatarImage src={resolveMediaUrl(userProfile.avatarUrl)} alt="" />}
               <AvatarFallback className="bg-secondary text-[10px] font-semibold">
-                {userProfile?.name?.[0]?.toUpperCase() ?? 'T'}
+                {userProfile?.name?.[0]?.toUpperCase() ?? t('Ty').charAt(0)}
               </AvatarFallback>
             </Avatar>
           </TabLink>

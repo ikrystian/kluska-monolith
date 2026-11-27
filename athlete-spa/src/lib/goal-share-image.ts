@@ -1,6 +1,5 @@
-import { format } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import type { Goal } from '@/lib/types';
+import { formatDate, formatNumber, plural, t, tv } from '@/i18n';
 import {
   COLORS,
   FONT_BODY,
@@ -65,10 +64,6 @@ const LAYOUTS: Record<ShareFormat, Layout> = {
   },
 };
 
-function daysLabel(days: number): string {
-  return days === 1 ? '1 dzień' : `${days} dni`;
-}
-
 function drawBackground(ctx: CanvasRenderingContext2D, width: number, height: number) {
   ctx.fillStyle = COLORS.background;
   ctx.fillRect(0, 0, width, height);
@@ -131,7 +126,7 @@ export async function renderGoalShareImage(goal: ShareableGoal, shareFormat: Sha
   ctx.fillStyle = completed ? COLORS.volt : COLORS.ember;
   ctx.font = `700 30px ${FONT_HEADLINE}`;
   setLetterSpacing(ctx, 10);
-  ctx.fillText(completed ? 'CEL OSIĄGNIĘTY' : 'MÓJ CEL', cx, layout.labelY);
+  ctx.fillText(completed ? t('CEL OSIĄGNIĘTY') : t('MÓJ CEL'), cx, layout.labelY);
 
   // Title
   ctx.fillStyle = COLORS.text;
@@ -151,10 +146,10 @@ export async function renderGoalShareImage(goal: ShareableGoal, shareFormat: Sha
   ctx.fillStyle = COLORS.muted;
   ctx.font = `600 ${Math.round(layout.ringRadius * 0.11)}px ${FONT_BODY}`;
   setLetterSpacing(ctx, 6);
-  ctx.fillText('UKOŃCZONO', cx, layout.ringY + layout.ringRadius * 0.52);
+  ctx.fillText(t('UKOŃCZONO'), cx, layout.ringY + layout.ringRadius * 0.52);
 
   // Numbers
-  const stats = `${goal.current.toLocaleString('pl-PL')} / ${goal.target.toLocaleString('pl-PL')} ${goal.unit}`;
+  const stats = `${formatNumber(goal.current)} / ${formatNumber(goal.target)} ${tv(goal.unit)}`;
   ctx.fillStyle = COLORS.text;
   setLetterSpacing(ctx, 0);
   setFittedFont(ctx, stats, 700, FONT_HEADLINE, contentWidth, 64, 36);
@@ -163,13 +158,17 @@ export async function renderGoalShareImage(goal: ShareableGoal, shareFormat: Sha
   if (!Number.isNaN(deadline.getTime())) {
     ctx.fillStyle = COLORS.muted;
     ctx.font = `600 36px ${FONT_BODY}`;
-    ctx.fillText(`Termin: ${format(deadline, 'd MMMM yyyy', { locale: pl })}`, cx, layout.deadlineY);
+    ctx.fillText(t('Termin: {date}', { date: formatDate(deadline, 'd MMMM yyyy') }), cx, layout.deadlineY);
 
     const daysLeft = Math.ceil((deadline.getTime() - Date.now()) / 86_400_000);
     if (!completed) {
       ctx.fillStyle = daysLeft >= 0 ? COLORS.amber : COLORS.muted;
       ctx.font = `700 36px ${FONT_HEADLINE}`;
-      ctx.fillText(daysLeft >= 0 ? `Zostało ${daysLabel(daysLeft)}` : 'Termin minął', cx, layout.statusY);
+      ctx.fillText(
+        daysLeft >= 0 ? t('Zostało {days}', { days: plural(daysLeft, 'dzień', 'dni', 'dni') }) : t('Termin minął'),
+        cx,
+        layout.statusY
+      );
     }
   }
 

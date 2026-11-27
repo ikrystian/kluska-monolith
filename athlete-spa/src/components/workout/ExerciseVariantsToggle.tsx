@@ -1,5 +1,6 @@
 import { ChevronDown, LoaderCircle, RotateCcw } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { t, plural } from '@/i18n';
 
 interface ExerciseVariantsToggleProps {
   count: number;
@@ -11,13 +12,6 @@ interface ExerciseVariantsToggleProps {
   /** Ile wariantów pasuje do wyszukiwania i filtrów (pokazywane, gdy są aktywne). */
   matchingCount?: number;
   className?: string;
-}
-
-/** "2 pasują", ale "1 pasuje" i "5 pasuje" (5 wariantów pasuje). */
-function matchesLabel(count: number): string {
-  const lastTwo = count % 100;
-  const last = count % 10;
-  return last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? 'pasują' : 'pasuje';
 }
 
 /** Przycisk "Pokaż warianty (N)" pod ćwiczeniem głównym w oknie wyboru ćwiczenia. */
@@ -44,19 +38,19 @@ export function ExerciseVariantsToggle({ count, expanded, onToggle, loading, err
       {loading ? (
         <>
           <LoaderCircle className="h-3.5 w-3.5 animate-spin" />
-          Ładowanie wariantów…
+          {t('Ładowanie wariantów…')}
         </>
       ) : error ? (
         <>
           <RotateCcw className="h-3.5 w-3.5" />
-          Nie udało się — spróbuj ponownie
+          {t('Nie udało się — spróbuj ponownie')}
         </>
       ) : (
         <>
-          <span className="whitespace-nowrap">{expanded ? 'Ukryj warianty' : `Pokaż warianty (${count})`}</span>
+          <span className="whitespace-nowrap">{expanded ? t('Ukryj warianty') : t('Pokaż warianty ({count})', { count })}</span>
           {!expanded && matchingCount ? (
             <span className="whitespace-nowrap text-primary">
-              · {matchingCount} {matchesLabel(matchingCount)}
+              · {plural(matchingCount, 'pasuje', 'pasują', 'pasuje')}
             </span>
           ) : null}
           <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', expanded && 'rotate-180')} />

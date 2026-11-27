@@ -8,6 +8,7 @@
  */
 
 import { apiFetch } from '@/lib/api-client';
+import { t } from '@/i18n';
 
 export interface UploadedFile {
   url: string;
@@ -26,7 +27,7 @@ export async function uploadClientFiles(files: File[]): Promise<UploadedFile[]> 
   const res = await apiFetch('/api/upload', { method: 'POST', body });
   if (!res.ok) {
     const payload = await res.json().catch(() => null);
-    throw new Error(payload?.error || `Nie udało się przesłać pliku (HTTP ${res.status}).`);
+    throw new Error(payload?.error || t('Nie udało się przesłać pliku (HTTP {status}).', { status: res.status }));
   }
 
   const data = (await res.json()) as { files: UploadedFile[] };

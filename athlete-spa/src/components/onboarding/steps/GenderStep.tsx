@@ -3,6 +3,7 @@ import { Check, CircleDashed } from 'lucide-react';
 import type { Gender } from '@/models/types/user';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
+import { t } from '@/i18n';
 import { Rise } from '../motion';
 
 interface GenderStepProps {
@@ -28,14 +29,14 @@ const VenusIcon = ({ className }: { className?: string }) => (
 );
 
 const options: { value: Gender; disabled?: boolean; label: string; icon: React.FC<{ className?: string }> }[] = [
-  { value: 'female', label: 'Kobieta', icon: VenusIcon },
-  { value: 'male', label: 'Mężczyzna', icon: MarsIcon },
-  { value: 'other', disabled: true, label: 'Inna', icon: CircleDashed },
+  { value: 'female', label: t('Kobieta'), icon: VenusIcon },
+  { value: 'male', label: t('Mężczyzna'), icon: MarsIcon },
+  { value: 'other', disabled: true, label: t('Inna'), icon: CircleDashed },
 ];
 
 export function GenderStep({ value, onChange }: GenderStepProps) {
   return (
-    <div role="radiogroup" aria-label="Płeć" className="grid grid-cols-2 gap-3">
+    <div role="radiogroup" aria-label={t('Płeć')} className="grid grid-cols-2 gap-3">
       {options.map((option) => {
         const selected = value === option.value;
         const Icon = option.icon;
@@ -83,7 +84,7 @@ export function GenderStep({ value, onChange }: GenderStepProps) {
                 <span className={cn('block font-display font-bold uppercase leading-none', wide ? 'text-xl' : 'text-[1.75rem]')}>
                   {option.label}
                 </span>
-                {option.disabled && <span className="mt-0.5 block text-xs text-muted-foreground">Na razie niedostępna</span>}
+                {option.disabled && <span className="mt-0.5 block text-xs text-muted-foreground">{t('Na razie niedostępna')}</span>}
               </span>
               {selected && (
                 <motion.span

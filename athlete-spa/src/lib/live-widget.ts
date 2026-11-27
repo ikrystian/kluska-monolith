@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { CapgoWidgetKit } from '@capgo/capacitor-widget-kit';
 import { RunTracking, isNativeRunTrackingAvailable } from '@/lib/run-tracking';
+import { t } from '@/i18n';
 
 /**
  * Bridges the app to the native Android home-screen widget
@@ -181,7 +182,7 @@ export function ensureWorkoutWidget(workout: { title: string; startedAt: number;
     const state: LiveWidgetState = {
       activity: 'workout',
       title: workout.title,
-      line1: 'W toku',
+      line1: t('W toku'),
       line2: '',
       elapsedMs: Math.max(0, Date.now() - workout.startedAt),
       running: true,

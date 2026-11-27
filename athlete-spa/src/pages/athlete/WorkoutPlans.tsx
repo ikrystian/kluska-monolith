@@ -12,8 +12,9 @@ import { cn } from '@/lib/utils';
 import { tint } from '@/components/profile/profile-ui';
 import { TrainerAvatar } from '@/components/trainers/TrainerAvatar';
 import { exerciseCount, levelColor, levelLabel, seriesTarget, topWeight } from '@/components/workouts/workout-format';
+import { pluralForm, t, tc } from '@/i18n';
 
-const DAY_LABELS = ['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So', 'Nd'];
+const DAY_LABELS = [t('Pn'), t('Wt'), t('Śr'), t('Cz'), t('Pt'), t('So'), t('Nd')];
 
 const isWorkout = (day: unknown): day is Workout => typeof day === 'object' && day !== null;
 
@@ -46,11 +47,11 @@ function TrainerStrip({ trainer }: { trainer: UserProfile }) {
     <section className="flex items-center gap-3 rounded-2xl bg-card p-4">
       <TrainerAvatar trainer={trainer} className="h-14 w-14 text-lg" />
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-semibold text-muted-foreground">Twój trener</p>
+        <p className="text-xs font-semibold text-muted-foreground">{t('Twój trener')}</p>
         <p className="truncate font-headline text-lg font-bold">{trainer.name}</p>
         {trainer.location && <p className="truncate text-xs text-muted-foreground">{trainer.location}</p>}
       </div>
-      <Button asChild size="icon" className="h-11 w-11 shrink-0 rounded-full" aria-label="Napisz do trenera">
+      <Button asChild size="icon" className="h-11 w-11 shrink-0 rounded-full" aria-label={t('Napisz do trenera')}>
         <Link to="/athlete/chat">
           <MessageSquare className="h-4 w-4" />
         </Link>
@@ -87,8 +88,8 @@ function PlanDayDialog({ selected, onClose }: { selected: { workout: Workout; pl
                     <p className="text-sm font-semibold">{series.exercise.name}</p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       {target.sets} × {target.value} {target.unit}
-                      {weight !== null && ` · do ${weight} kg`}
-                      {series.tempo && ` · tempo ${series.tempo}`}
+                      {weight !== null && ` · ${t('do {weight} kg', { weight })}`}
+                      {series.tempo && ` · ${t('tempo {tempo}', { tempo: series.tempo })}`}
                     </p>
                     {series.tip && <p className="mt-1 text-xs italic text-muted-foreground">{series.tip}</p>}
                   </li>
@@ -96,7 +97,7 @@ function PlanDayDialog({ selected, onClose }: { selected: { workout: Workout; pl
               })}
             </ul>
             <Button className="mt-2 h-11 w-full" onClick={startWorkout}>
-              <Play className="mr-2 h-4 w-4 fill-current" /> Rozpocznij trening
+              <Play className="mr-2 h-4 w-4 fill-current" /> {t('Rozpocznij trening')}
             </Button>
           </>
         )}
@@ -123,7 +124,7 @@ function StageBlock({ stage, index, color, defaultOpen, onOpenWorkout }: { stage
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold">{stage.name}</span>
-          <span className="block text-xs text-muted-foreground">{stage.weeks.length} tyg.</span>
+          <span className="block text-xs text-muted-foreground">{t('{count} tyg.', { count: stage.weeks.length })}</span>
         </span>
         <ChevronDown className={cn('h-4 w-4 shrink-0 text-muted-foreground transition-transform', open && 'rotate-180')} />
       </button>
@@ -132,7 +133,7 @@ function StageBlock({ stage, index, color, defaultOpen, onOpenWorkout }: { stage
         <div className="space-y-2 border-t border-border/60 p-3">
           {stage.weeks.map((week, wi) => (
             <div key={wi}>
-              <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Tydzień {wi + 1}</p>
+              <p className="mb-1.5 text-xs font-semibold text-muted-foreground">{t('Tydzień {n}', { n: wi + 1 })}</p>
               <div className="grid grid-cols-7 gap-1">
                 {week.days.map((day, di) => {
                   const workout = isWorkout(day) ? day : null;
@@ -143,7 +144,7 @@ function StageBlock({ stage, index, color, defaultOpen, onOpenWorkout }: { stage
                         workout ? 'text-primary-foreground' : 'bg-secondary/60 text-muted-foreground'
                       )}
                       style={workout ? { backgroundColor: color } : undefined}
-                      title={workout?.name ?? 'Odpoczynek'}
+                      title={workout?.name ?? tc('dzień w planie', 'Odpoczynek')}
                     >
                       <span className="opacity-80">{DAY_LABELS[di]}</span>
                       {workout ? <Dumbbell className="mt-0.5 h-3.5 w-3.5" /> : <span className="mt-0.5">–</span>}
@@ -155,7 +156,7 @@ function StageBlock({ stage, index, color, defaultOpen, onOpenWorkout }: { stage
                         key={di}
                         type="button"
                         onClick={() => onOpenWorkout(workout, { stage: index, week: wi, day: di })}
-                        aria-label={`Otwórz trening: ${workout.name}`}
+                        aria-label={t('Otwórz trening: {name}', { name: workout.name })}
                         className="transition-transform active:scale-90"
                       >
                         {cell}
@@ -205,9 +206,9 @@ function PlanCard({ plan }: { plan: TrainingPlan }) {
 
       <div className="grid grid-cols-3 divide-x divide-border/60 border-b border-border/60 py-3 text-center">
         {[
-          { icon: Layers, value: stages, label: 'Etapów' },
-          { icon: Calendar, value: weeks, label: 'Tygodni' },
-          { icon: Dumbbell, value: workouts, label: 'Treningów' },
+          { icon: Layers, value: stages, label: pluralForm(stages, 'Etap', 'Etapy', 'Etapów') },
+          { icon: Calendar, value: weeks, label: pluralForm(weeks, 'Tydzień', 'Tygodnie', 'Tygodni') },
+          { icon: Dumbbell, value: workouts, label: pluralForm(workouts, 'Trening', 'Treningi', 'Treningów') },
         ].map(({ icon: Icon, value, label }) => (
           <div key={label} className="flex flex-col items-center gap-0.5">
             <Icon className="h-4 w-4 text-primary" />
@@ -265,23 +266,23 @@ export default function AthleteWorkoutPlansPage() {
       <div className={SHELL}>
         <section className="bg-primary text-primary-foreground relative overflow-hidden rounded-2xl p-6">
           <div className="relative">
-            <p className="text-xs font-semibold text-primary-foreground/75">Profesjonalne wsparcie</p>
-            <h2 className="mt-2 font-display text-5xl font-bold uppercase leading-[1.05]">Plan szyty na miarę</h2>
+            <p className="text-xs font-semibold text-primary-foreground/75">{t('Profesjonalne wsparcie')}</p>
+            <h2 className="mt-2 font-display text-5xl font-bold uppercase leading-[1.05]">{t('Plan szyty na miarę')}</h2>
             <p className="mt-2 max-w-sm text-sm text-primary-foreground/85">
-              Programy przygotowują certyfikowani trenerzy. Wybierz trenera, a plan pojawi się tutaj.
+              {t('Programy przygotowują certyfikowani trenerzy. Wybierz trenera, a plan pojawi się tutaj.')}
             </p>
             <Button asChild className="mt-5 h-11 bg-primary-foreground px-6 font-bold text-primary hover:bg-white/90">
               <Link to="/athlete/trainers">
-                <Users className="mr-2 h-4 w-4" /> Znajdź trenera
+                <Users className="mr-2 h-4 w-4" /> {t('Znajdź trenera')}
               </Link>
             </Button>
           </div>
         </section>
         <ul className="grid gap-3">
           {[
-            ['Indywidualne podejście', 'Plan dopasowany do celów i możliwości.'],
-            ['Stały kontakt', 'Konsultacje i korekta planu w czacie.'],
-            ['Skuteczność', 'Sprawdzone metody i mierzalny progres.'],
+            [t('Indywidualne podejście'), t('Plan dopasowany do celów i możliwości.')],
+            [t('Stały kontakt'), t('Konsultacje i korekta planu w czacie.')],
+            [t('Skuteczność'), t('Sprawdzone metody i mierzalny progres.')],
           ].map(([title, text]) => (
             <li key={title} className="rounded-2xl bg-card p-4">
               <p className="text-sm font-bold">{title}</p>
@@ -302,12 +303,12 @@ export default function AthleteWorkoutPlansPage() {
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-secondary">
             <Clock className="h-6 w-6 text-muted-foreground" />
           </span>
-          <h2 className="mt-4 font-headline text-lg font-bold">Trener przygotowuje Twój plan</h2>
+          <h2 className="mt-4 font-headline text-lg font-bold">{t('Trener przygotowuje Twój plan')}</h2>
           <p className="mx-auto mt-1 max-w-xs text-sm text-muted-foreground">
-            Gdy {trainer.name} przypisze Ci program, zobaczysz tu etapy, tygodnie i poszczególne treningi.
+            {t('Gdy {name} przypisze Ci program, zobaczysz tu etapy, tygodnie i poszczególne treningi.', { name: trainer.name })}
           </p>
           <Button asChild className="mt-5">
-            <Link to="/athlete/chat">Napisz do trenera</Link>
+            <Link to="/athlete/chat">{t('Napisz do trenera')}</Link>
           </Button>
         </div>
       </div>

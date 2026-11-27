@@ -1,3 +1,4 @@
+import { t } from '@/i18n';
 import type { TourDef } from './types';
 
 /**
@@ -19,43 +20,43 @@ export const TOURS: TourDef[] = [
     match: at('/athlete/dashboard'),
     steps: [
       {
-        title: 'Witaj w Leniwej Klusce',
-        body: 'W pół minuty pokażemy Ci, co gdzie jest. Każdy nowy ekran przedstawi się sam przy pierwszym wejściu, a wskazówki wyłączysz w Ustawieniach.',
+        title: t('Witaj w Leniwej Klusce'),
+        body: t('W pół minuty pokażemy Ci, co gdzie jest. Każdy nowy ekran przedstawi się sam przy pierwszym wejściu, a wskazówki wyłączysz w Ustawieniach.'),
       },
       {
         target: 'week-strip',
-        title: 'Twój tydzień',
-        body: 'Limonkowe kółko to zrobiony trening, pomarańczowa obwódka to zaplanowany. Dotknij paska, aby otworzyć kalendarz.',
+        title: t('Twój tydzień'),
+        body: t('Limonkowe kółko to zrobiony trening, pomarańczowa obwódka to zaplanowany. Dotknij paska, aby otworzyć kalendarz.'),
       },
       {
         target: 'today-hero',
-        title: 'Najbliższy krok',
-        body: 'Ta karta zawsze podpowiada, co teraz: zaplanowany trening, sesję w toku albo szybki start nowej.',
+        title: t('Najbliższy krok'),
+        body: t('Ta karta zawsze podpowiada, co teraz: zaplanowany trening, sesję w toku albo szybki start nowej.'),
       },
       {
         target: 'dashboard-daily-goals',
-        title: 'Cele dnia',
-        body: 'Trening, jedzenie i nawyki w jednym miejscu. Pierścienie wypełniają się w ciągu dnia, a dotknięcie wiersza przenosi do szczegółów.',
+        title: t('Cele dnia'),
+        body: t('Trening, jedzenie i nawyki w jednym miejscu. Pierścienie wypełniają się w ciągu dnia, a dotknięcie wiersza przenosi do szczegółów.'),
       },
       {
         target: 'tab-bar',
-        title: 'Główne zakładki',
-        body: 'Dziś, Trening, Dieta, Ekipa i Twój profil są zawsze pod kciukiem. Wszystkie pozostałe ekrany i wyszukiwarkę znajdziesz w <strong>Menu</strong>.',
+        title: t('Główne zakładki'),
+        body: t('Dziś, Trening, Dieta, Ekipa i Twój profil są zawsze pod kciukiem. Wszystkie pozostałe ekrany i wyszukiwarkę znajdziesz w <strong>Menu</strong>.'),
       },
       {
         target: 'quick-add',
-        title: 'Szybkie dodawanie',
-        body: 'Plus zapisuje to, co robisz najczęściej: trening, bieg, posiłek, wagę, pomiary albo nowy cel. Dzisiejsze nawyki odhaczysz tam jednym tapnięciem. Działa z każdego ekranu.',
+        title: t('Szybkie dodawanie'),
+        body: t('Plus zapisuje to, co robisz najczęściej: trening, bieg, posiłek, wagę, pomiary albo nowy cel. Dzisiejsze nawyki odhaczysz tam jednym tapnięciem. Działa z każdego ekranu.'),
       },
       {
         target: 'header-actions',
-        title: 'Powiadomienia, czat, ustawienia',
-        body: 'Dzwonek zbiera nowości, dymek otwiera rozmowy, a zębatka prowadzi do ustawień aplikacji.',
+        title: t('Powiadomienia, czat, ustawienia'),
+        body: t('Dzwonek zbiera nowości, dymek otwiera rozmowy, a zębatka prowadzi do ustawień aplikacji.'),
       },
       {
         target: 'dashboard-customize',
-        title: 'Ułóż ekran po swojemu',
-        body: 'Zmień kolejność sekcji albo ukryj te, z których nie korzystasz. Układ zapisuje się na tym urządzeniu.',
+        title: t('Ułóż ekran po swojemu'),
+        body: t('Zmień kolejność sekcji albo ukryj te, z których nie korzystasz. Układ zapisuje się na tym urządzeniu.'),
       },
     ],
   },
@@ -67,28 +68,28 @@ export const TOURS: TourDef[] = [
     steps: [
       {
         target: 'log-quick-start',
-        title: 'Zacznij od razu',
-        body: 'Pusty trening budujesz w trakcie, dodając ćwiczenia po kolei. Bieg uruchamia zapis trasy z GPS.',
+        title: t('Zacznij od razu'),
+        body: t('Pusty trening budujesz w trakcie, dodając ćwiczenia po kolei. Bieg uruchamia zapis trasy z GPS.'),
       },
       {
         target: 'log-recovery',
-        title: 'Regeneracja mięśni',
-        body: 'Mapa liczona z Twoich ostatnich treningów: pokazuje, które partie jeszcze odpoczywają, a które są gotowe na kolejny bodziec.',
+        title: t('Regeneracja mięśni'),
+        body: t('Mapa liczona z Twoich ostatnich treningów: pokazuje, które partie jeszcze odpoczywają, a które są gotowe na kolejny bodziec.'),
       },
       {
         target: 'log-recent',
-        title: 'Powtórz trening',
-        body: 'Dotknij karty, aby podejrzeć ćwiczenia z poprzedniej sesji i uruchomić ją jeszcze raz.',
+        title: t('Powtórz trening'),
+        body: t('Dotknij karty, aby podejrzeć ćwiczenia z poprzedniej sesji i uruchomić ją jeszcze raz.'),
       },
       {
         target: 'log-templates',
-        title: 'Szablony',
-        body: 'Gotowe treningi do uruchomienia jednym dotknięciem. Własne stworzysz i poprawisz w <strong>Zarządzaj</strong>.',
+        title: t('Szablony'),
+        body: t('Gotowe treningi do uruchomienia jednym dotknięciem. Własne stworzysz i poprawisz w <strong>Zarządzaj</strong>.'),
       },
       {
         target: 'log-plans',
-        title: 'Plany',
-        body: 'Programy rozpisane na tygodnie, także te od trenera. Otwórz plan, aby zobaczyć kolejne treningi.',
+        title: t('Plany'),
+        body: t('Programy rozpisane na tygodnie, także te od trenera. Otwórz plan, aby zobaczyć kolejne treningi.'),
       },
     ],
   },
@@ -99,23 +100,23 @@ export const TOURS: TourDef[] = [
     steps: [
       {
         target: 'diet-hero',
-        title: 'Twój jadłospis',
-        body: 'Tu mieszka plan diety od trenera, rozpisany na dni i posiłki. Bez planu też skorzystasz z przepisów i dzienniczka.',
+        title: t('Twój jadłospis'),
+        body: t('Tu mieszka plan diety od trenera, rozpisany na dni i posiłki. Bez planu też skorzystasz z przepisów i dzienniczka.'),
       },
       {
         target: 'diet-diary',
-        title: 'Dzisiejszy bilans',
-        body: 'Kalorie zjedzone dziś na tle celu. Dotknij, aby otworzyć dzienniczek i dopisać posiłek.',
+        title: t('Dzisiejszy bilans'),
+        body: t('Kalorie zjedzone dziś na tle celu. Dotknij, aby otworzyć dzienniczek i dopisać posiłek.'),
       },
       {
         target: 'diet-days',
-        title: 'Dni planu',
-        body: 'Przełączaj dni, aby zobaczyć ich posiłki. Zjedzony posiłek dodasz do dzienniczka przyciskiem na jego karcie.',
+        title: t('Dni planu'),
+        body: t('Przełączaj dni, aby zobaczyć ich posiłki. Zjedzony posiłek dodasz do dzienniczka przyciskiem na jego karcie.'),
       },
       {
         target: 'diet-recipes',
-        title: 'Przepisy',
-        body: 'Dania z policzonymi kaloriami i makro. Plus na kafelku dodaje danie do Twojego jadłospisu.',
+        title: t('Przepisy'),
+        body: t('Dania z policzonymi kaloriami i makro. Plus na kafelku dodaje danie do Twojego jadłospisu.'),
       },
     ],
   },
@@ -126,18 +127,18 @@ export const TOURS: TourDef[] = [
     steps: [
       {
         target: 'nutrition-day',
-        title: 'Tydzień na jednym pasku',
-        body: 'Dotknij dnia, żeby go otworzyć — także wczorajszy albo jutrzejszy. Obręcz wokół daty pokazuje, ile celu wtedy zjedzono, a strzałki przewijają tygodnie.',
+        title: t('Tydzień na jednym pasku'),
+        body: t('Dotknij dnia, żeby go otworzyć — także wczorajszy albo jutrzejszy. Obręcz wokół daty pokazuje, ile celu wtedy zjedzono, a strzałki przewijają tygodnie.'),
       },
       {
         target: 'nutrition-summary',
-        title: 'Bilans dnia',
-        body: 'Ile kalorii zostało do celu oraz jak idzie białko, węglowodany i tłuszcz. Dotknij celu, żeby go ustawić lub zmienić — możemy też policzyć go z Twoich danych.',
+        title: t('Bilans dnia'),
+        body: t('Ile kalorii zostało do celu oraz jak idzie białko, węglowodany i tłuszcz. Dotknij celu, żeby go ustawić lub zmienić — możemy też policzyć go z Twoich danych.'),
       },
       {
         target: 'nutrition-meal',
-        title: 'Posiłki',
-        body: 'Plus otwiera wyszukiwarkę, skaner kodów i szybki wpis samych kalorii — dodasz kilka rzeczy pod rząd. Dotknij wpisu, żeby zmienić ilość, przenieść go albo usunąć. Pusty posiłek skopiujesz z poprzedniego dnia.',
+        title: t('Posiłki'),
+        body: t('Plus otwiera wyszukiwarkę, skaner kodów i szybki wpis samych kalorii — dodasz kilka rzeczy pod rząd. Dotknij wpisu, żeby zmienić ilość, przenieść go albo usunąć. Pusty posiłek skopiujesz z poprzedniego dnia.'),
       },
     ],
   },
@@ -148,13 +149,13 @@ export const TOURS: TourDef[] = [
     steps: [
       {
         target: 'social-tabs',
-        title: 'Trzy widoki ekipy',
-        body: '<strong>Znajomi</strong> to treningi, biegi i statusy osób, które znasz. <strong>Odkrywaj</strong> pokazuje zdjęcia społeczności, a w <strong>Ludziach</strong> czekają zaproszenia i osoby z okolicy.',
+        title: t('Trzy widoki ekipy'),
+        body: t('<strong>Znajomi</strong> to treningi, biegi i statusy osób, które znasz. <strong>Odkrywaj</strong> pokazuje zdjęcia społeczności, a w <strong>Ludziach</strong> czekają zaproszenia i osoby z okolicy.'),
       },
       {
         target: 'social-composer',
-        title: 'Daj znać, co u Ciebie',
-        body: 'Krótki status trafia do znajomych razem z Twoimi treningami i celami.',
+        title: t('Daj znać, co u Ciebie'),
+        body: t('Krótki status trafia do znajomych razem z Twoimi treningami i celami.'),
       },
     ],
   },
@@ -165,18 +166,18 @@ export const TOURS: TourDef[] = [
     steps: [
       {
         target: 'menu-search',
-        title: 'Szukaj zamiast przewijać',
-        body: 'Wpisz nazwę ekranu albo to, co chcesz zrobić, np. „waga”, „strava” czy „motyw”, a przejdziesz tam od razu.',
+        title: t('Szukaj zamiast przewijać'),
+        body: t('Wpisz nazwę ekranu albo to, co chcesz zrobić, np. „waga”, „strava” czy „motyw”, a przejdziesz tam od razu.'),
       },
       {
         target: 'menu-shortcuts',
-        title: 'Szybki dostęp',
-        body: 'Ekrany, które ostatnio otwierasz, zawsze na górze. Lista dopasowuje się do Ciebie z czasem.',
+        title: t('Szybki dostęp'),
+        body: t('Ekrany, które ostatnio otwierasz, zawsze na górze. Lista dopasowuje się do Ciebie z czasem.'),
       },
       {
         target: 'menu-directory',
-        title: 'Wszystkie ekrany',
-        body: 'Reszta aplikacji pogrupowana tematycznie, zawsze w tej samej kolejności. Konto, ustawienia i motyw znajdziesz na samym dole.',
+        title: t('Wszystkie ekrany'),
+        body: t('Reszta aplikacji pogrupowana tematycznie, zawsze w tej samej kolejności. Konto, ustawienia i motyw znajdziesz na samym dole.'),
       },
     ],
   },
@@ -187,13 +188,13 @@ export const TOURS: TourDef[] = [
     steps: [
       {
         target: 'you-hero',
-        title: 'Twoja wizytówka',
-        body: 'Zdjęcie, poziom i najważniejsze liczby. Pasek pod poziomem pokazuje, ile XP brakuje do kolejnego.',
+        title: t('Twoja wizytówka'),
+        body: t('Zdjęcie, poziom i najważniejsze liczby. Pasek pod poziomem pokazuje, ile XP brakuje do kolejnego.'),
       },
       {
         target: 'you-profile',
-        title: 'Twój profil',
-        body: 'W tym miejscu sprawdzisz podsumowanie, zaktualizujesz dane profilu i ulubione siłownie.',
+        title: t('Twój profil'),
+        body: t('W tym miejscu sprawdzisz podsumowanie, zaktualizujesz dane profilu i ulubione siłownie.'),
       },
     ],
   },
@@ -203,8 +204,8 @@ export const TOURS: TourDef[] = [
     match: at('/athlete/settings'),
     steps: [
       {
-        title: 'Ustawienia aplikacji',
-        body: 'Dostosuj motyw, dźwięki przerw, powiadomienia, pobierz dane offline oraz połącz konto ze Stravą i Spotify.',
+        title: t('Ustawienia aplikacji'),
+        body: t('Dostosuj motyw, dźwięki przerw, powiadomienia, pobierz dane offline oraz połącz konto ze Stravą i Spotify.'),
       },
     ],
   },
@@ -215,13 +216,13 @@ export const TOURS: TourDef[] = [
     steps: [
       {
         target: 'workouts-actions',
-        title: 'Twoje szablony',
-        body: 'Szablon to trening zapisany na później: ćwiczenia, serie i przerwy. Stwórz własny albo zacznij pustą sesję.',
+        title: t('Twoje szablony'),
+        body: t('Szablon to trening zapisany na później: ćwiczenia, serie i przerwy. Stwórz własny albo zacznij pustą sesję.'),
       },
       {
         target: 'workouts-filters',
-        title: 'Szukaj i filtruj',
-        body: 'Znajdź szablon po nazwie albo zawęź listę do partii mięśni, które chcesz dziś trenować.',
+        title: t('Szukaj i filtruj'),
+        body: t('Znajdź szablon po nazwie albo zawęź listę do partii mięśni, które chcesz dziś trenować.'),
       },
     ],
   },
@@ -232,13 +233,13 @@ export const TOURS: TourDef[] = [
     steps: [
       {
         target: 'exercises-filters',
-        title: 'Baza ćwiczeń',
-        body: 'Szukaj po nazwie albo filtruj po partii mięśni. Dotknięcie ćwiczenia otwiera opis techniki.',
+        title: t('Baza ćwiczeń'),
+        body: t('Szukaj po nazwie albo filtruj po partii mięśni. Dotknięcie ćwiczenia otwiera opis techniki.'),
       },
       {
         target: 'exercises-tools',
-        title: 'Widok i własne ćwiczenia',
-        body: 'Zmień układ listy albo dodaj własne ćwiczenie, jeśli brakuje go w bazie.',
+        title: t('Widok i własne ćwiczenia'),
+        body: t('Zmień układ listy albo dodaj własne ćwiczenie, jeśli brakuje go w bazie.'),
       },
     ],
   },
@@ -249,18 +250,18 @@ export const TOURS: TourDef[] = [
     steps: [
       {
         target: 'running-start',
-        title: 'Start biegu',
-        body: 'Duży przycisk uruchamia zapis trasy. Mniejsze obok pozwalają dopisać bieg ręcznie i pobrać aktywności ze Stravy, jeśli ją połączysz.',
+        title: t('Start biegu'),
+        body: t('Duży przycisk uruchamia zapis trasy. Mniejsze obok pozwalają dopisać bieg ręcznie i pobrać aktywności ze Stravy, jeśli ją połączysz.'),
       },
       {
         target: 'running-week',
-        title: 'Twój tydzień biegowy',
-        body: 'Kilometry dzień po dniu, żeby jednym spojrzeniem ocenić obciążenie.',
+        title: t('Twój tydzień biegowy'),
+        body: t('Kilometry dzień po dniu, żeby jednym spojrzeniem ocenić obciążenie.'),
       },
       {
         target: 'running-history',
-        title: 'Historia biegów',
-        body: 'Wszystkie biegi w jednym miejscu. Dotknij dowolnego, aby zobaczyć jego szczegóły.',
+        title: t('Historia biegów'),
+        body: t('Wszystkie biegi w jednym miejscu. Dotknij dowolnego, aby zobaczyć jego szczegóły.'),
       },
     ],
   },
@@ -271,18 +272,18 @@ export const TOURS: TourDef[] = [
     steps: [
       {
         target: 'habits-add',
-        title: 'Nowy nawyk',
-        body: 'Nadaj nazwę, wybierz ikonę i częstotliwość: codziennie, co kilka dni albo w wybrane dni tygodnia.',
+        title: t('Nowy nawyk'),
+        body: t('Nadaj nazwę, wybierz ikonę i częstotliwość: codziennie, co kilka dni albo w wybrane dni tygodnia.'),
       },
       {
         target: 'habits-stats',
-        title: 'Wykonanie tygodnia',
-        body: 'Jaki procent zaplanowanych nawyków udało się odhaczyć w tym tygodniu.',
+        title: t('Wykonanie tygodnia'),
+        body: t('Jaki procent zaplanowanych nawyków udało się odhaczyć w tym tygodniu.'),
       },
       {
         target: 'habits-view',
-        title: 'Tydzień lub miesiąc',
-        body: 'Przełącz widok i odhaczaj nawyki dotknięciem. Dzisiejsze znajdziesz też na ekranie Dziś.',
+        title: t('Tydzień lub miesiąc'),
+        body: t('Przełącz widok i odhaczaj nawyki dotknięciem. Dzisiejsze znajdziesz też na ekranie Dziś.'),
       },
     ],
   },
@@ -293,18 +294,18 @@ export const TOURS: TourDef[] = [
     steps: [
       {
         target: 'progress-period',
-        title: 'Okres',
-        body: 'Wybierz przedział czasu. Wszystkie liczby i wykresy poniżej przeliczą się dla niego.',
+        title: t('Okres'),
+        body: t('Wybierz przedział czasu. Wszystkie liczby i wykresy poniżej przeliczą się dla niego.'),
       },
       {
         target: 'progress-summary',
-        title: 'Podsumowanie',
-        body: 'Najważniejsze liczby z wybranego okresu, zebrane z Twoich treningów i pomiarów.',
+        title: t('Podsumowanie'),
+        body: t('Najważniejsze liczby z wybranego okresu, zebrane z Twoich treningów i pomiarów.'),
       },
       {
         target: 'progress-charts',
-        title: 'Cztery wykresy',
-        body: 'Objętość treningów, siła w wybranym ćwiczeniu (szacowany 1RM), waga i obwody. Dotknij punktu na wykresie, aby zobaczyć wartość.',
+        title: t('Cztery wykresy'),
+        body: t('Objętość treningów, siła w wybranym ćwiczeniu (szacowany 1RM), waga i obwody. Dotknij punktu na wykresie, aby zobaczyć wartość.'),
       },
     ],
   },
@@ -315,13 +316,13 @@ export const TOURS: TourDef[] = [
     steps: [
       {
         target: 'calendar-strip',
-        title: 'Wybierz dzień',
-        body: 'Przesuwaj pasek w bok i dotknij dnia. Kropki pod datą oznaczają, że coś jest na ten dzień wpisane.',
+        title: t('Wybierz dzień'),
+        body: t('Przesuwaj pasek w bok i dotknij dnia. Kropki pod datą oznaczają, że coś jest na ten dzień wpisane.'),
       },
       {
         target: 'calendar-agenda',
-        title: 'Plan dnia',
-        body: 'Treningi i sesje z trenerem na wybrany dzień. Dotknij wpisu, aby zobaczyć szczegóły.',
+        title: t('Plan dnia'),
+        body: t('Treningi i sesje z trenerem na wybrany dzień. Dotknij wpisu, aby zobaczyć szczegóły.'),
       },
     ],
   },
@@ -332,23 +333,23 @@ export const TOURS: TourDef[] = [
     steps: [
       {
         target: 'goals-hero',
-        title: 'Poziom i punkty',
-        body: 'Twój poziom i punkty zdobywane za aktywność w aplikacji.',
+        title: t('Poziom i punkty'),
+        body: t('Twój poziom i punkty zdobywane za aktywność w aplikacji.'),
       },
       {
         target: 'goals-list',
-        title: 'Twoje cele',
-        body: 'Ustaw cel z liczbą i jednostką, np. 100 kg w wyciskaniu. Postęp aktualizujesz dotknięciem karty.',
+        title: t('Twoje cele'),
+        body: t('Ustaw cel z liczbą i jednostką, np. 100 kg w wyciskaniu. Postęp aktualizujesz dotknięciem karty.'),
       },
       {
         target: 'goals-tracks',
-        title: 'Osiągnięcia',
-        body: 'Odznaki, które aplikacja przyznaje sama, gdy przekraczasz kolejne progi.',
+        title: t('Osiągnięcia'),
+        body: t('Odznaki, które aplikacja przyznaje sama, gdy przekraczasz kolejne progi.'),
       },
       {
         target: 'goals-trophies',
-        title: 'Trofea',
-        body: 'Miejsce na własne trofea, np. medale z zawodów. Dodajesz je ręcznie.',
+        title: t('Trofea'),
+        body: t('Miejsce na własne trofea, np. medale z zawodów. Dodajesz je ręcznie.'),
       },
     ],
   },
@@ -359,18 +360,18 @@ export const TOURS: TourDef[] = [
     steps: [
       {
         target: 'measurements-hero',
-        title: 'Waga i nowy pomiar',
-        body: 'Aktualna waga i kierunek zmian. Stąd dodasz nowy pomiar: wagę, obwody i zdjęcia sylwetki.',
+        title: t('Waga i nowy pomiar'),
+        body: t('Aktualna waga i kierunek zmian. Stąd dodasz nowy pomiar: wagę, obwody i zdjęcia sylwetki.'),
       },
       {
         target: 'measurements-tiles',
-        title: 'Obwody',
-        body: 'Dotknij kafelka, aby zobaczyć na wykresie, jak dany pomiar zmieniał się w czasie.',
+        title: t('Obwody'),
+        body: t('Dotknij kafelka, aby zobaczyć na wykresie, jak dany pomiar zmieniał się w czasie.'),
       },
       {
         target: 'measurements-photos',
-        title: 'Zdjęcia sylwetki',
-        body: 'Porównaj dwa zdjęcia z różnych dni obok siebie i zobacz zmianę, której nie pokaże waga.',
+        title: t('Zdjęcia sylwetki'),
+        body: t('Porównaj dwa zdjęcia z różnych dni obok siebie i zobacz zmianę, której nie pokaże waga.'),
       },
     ],
   },
@@ -381,8 +382,8 @@ export const TOURS: TourDef[] = [
     steps: [
       {
         target: 'history-list',
-        title: 'Historia',
-        body: 'Ukończone treningi i biegi w jednej osi czasu. Dotknij wpisu, aby zobaczyć szczegóły sesji.',
+        title: t('Historia'),
+        body: t('Ukończone treningi i biegi w jednej osi czasu. Dotknij wpisu, aby zobaczyć szczegóły sesji.'),
       },
     ],
   },
@@ -393,13 +394,13 @@ export const TOURS: TourDef[] = [
     steps: [
       {
         target: 'challenges-new',
-        title: 'Wyzwij znajomego',
-        body: 'Wybierz osobę, dystans i termin. Wygrywa ten, kto pierwszy przebiegnie dystans. Liczą się biegi z aplikacji i ze Stravy.',
+        title: t('Wyzwij znajomego'),
+        body: t('Wybierz osobę, dystans i termin. Wygrywa ten, kto pierwszy przebiegnie dystans. Liczą się biegi z aplikacji i ze Stravy.'),
       },
       {
         target: 'challenges-record',
-        title: 'Twój bilans',
-        body: 'Wygrane, remisy i porażki ze wszystkich zakończonych wyzwań.',
+        title: t('Twój bilans'),
+        body: t('Wygrane, remisy i porażki ze wszystkich zakończonych wyzwań.'),
       },
     ],
   },
@@ -410,13 +411,13 @@ export const TOURS: TourDef[] = [
     steps: [
       {
         target: 'gamification-stats',
-        title: 'Poziom i serie',
-        body: 'Twój poziom, punkty i serie. Tu widać, jak regularnie trenujesz.',
+        title: t('Poziom i serie'),
+        body: t('Twój poziom, punkty i serie. Tu widać, jak regularnie trenujesz.'),
       },
       {
         target: 'gamification-tabs',
-        title: 'Nagrody, osiągnięcia, ranking',
-        body: 'Przeglądaj dostępne nagrody, zdobyte odznaki i swoje miejsce w rankingu.',
+        title: t('Nagrody, osiągnięcia, ranking'),
+        body: t('Przeglądaj dostępne nagrody, zdobyte odznaki i swoje miejsce w rankingu.'),
       },
     ],
   },

@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { type ExerciseType, getExerciseTypeConfig } from '@/lib/set-type-config';
+import { t } from '@/i18n';
 
 interface SetInputFieldsProps {
   exerciseType: ExerciseType;
@@ -45,7 +46,7 @@ export function SetInputFields({
     return (
       <div className="flex gap-2">
         <div className="flex-1">
-          {!compact && <Label className="text-xs text-muted-foreground mb-1 block">Ciężar (kg)</Label>}
+          {!compact && <Label className="text-xs text-muted-foreground mb-1 block">{t('Ciężar (kg)')}</Label>}
           <Input
             type="number"
             step="0.5"
@@ -58,7 +59,7 @@ export function SetInputFields({
           />
         </div>
         <div className="flex-1">
-          {!compact && <Label className="text-xs text-muted-foreground mb-1 block">Powtórzenia</Label>}
+          {!compact && <Label className="text-xs text-muted-foreground mb-1 block">{t('Powtórzenia')}</Label>}
           <Input
             type="number"
             min={0}
@@ -78,7 +79,7 @@ export function SetInputFields({
     return (
       <div className="flex gap-2">
         <div className="flex-1">
-          {!compact && <Label className="text-xs text-muted-foreground mb-1 block">Powtórzenia</Label>}
+          {!compact && <Label className="text-xs text-muted-foreground mb-1 block">{t('Powtórzenia')}</Label>}
           <Input
             type="number"
             min={0}
@@ -98,7 +99,7 @@ export function SetInputFields({
     return (
       <div className="flex gap-2">
         <div className="flex-1">
-          {!compact && <Label className="text-xs text-muted-foreground mb-1 block">Czas (sek.)</Label>}
+          {!compact && <Label className="text-xs text-muted-foreground mb-1 block">{t('Czas (sek.)')}</Label>}
           <div className="relative">
             <Input
               type="number"
@@ -147,7 +148,7 @@ export function SetResultDisplay({
   if (exerciseType === 'reps') {
     return (
       <span className={className}>
-        {reps || 0} powt.
+        {t('{count} powt.', { count: reps || 0 })}
       </span>
     );
   }
@@ -155,7 +156,7 @@ export function SetResultDisplay({
   if (exerciseType === 'duration') {
     return (
       <span className={className}>
-        {duration || 0} sek.
+        {t('{count} sek.', { count: duration || 0 })}
       </span>
     );
   }
@@ -179,20 +180,20 @@ export function SetInputHeaders({ exerciseType, compact = false }: SetInputHeade
     return (
       <>
         <Label className={cn(labelClassName, "col-span-2")}>kg</Label>
-        <Label className={cn(labelClassName, "col-span-2")}>Powt.</Label>
+        <Label className={cn(labelClassName, "col-span-2")}>{t('Powt.')}</Label>
       </>
     );
   }
 
   if (exerciseType === 'reps') {
     return (
-      <Label className={cn(labelClassName, "col-span-4")}>Powtórzenia</Label>
+      <Label className={cn(labelClassName, "col-span-4")}>{t('Powtórzenia')}</Label>
     );
   }
 
   if (exerciseType === 'duration') {
     return (
-      <Label className={cn(labelClassName, "col-span-4")}>Czas (sek.)</Label>
+      <Label className={cn(labelClassName, "col-span-4")}>{t('Czas (sek.)')}</Label>
     );
   }
 

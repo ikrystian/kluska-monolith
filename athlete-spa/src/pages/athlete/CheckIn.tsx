@@ -33,8 +33,6 @@ import { Slider } from '@/components/ui/slider';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import useSWR, { mutate } from 'swr';
-import { format } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import {
     Dialog,
     DialogContent,
@@ -62,6 +60,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { uploadClientFiles } from '@/lib/upload';
 import { AnimatePresence, motion, listItemMotion } from '@/components/motion';
+import { formatDate, formatDecimal, plural, t } from '@/i18n';
 
 const fetcher = (url: string) => apiFetch(url).then((res) => res.json());
 
@@ -171,8 +170,8 @@ function CheckInForm({
                 } catch (error) {
                     console.error("Error uploading photos: ", error);
                     toast({
-                        title: "Błąd",
-                        description: "Nie udało się przesłać zdjęć.",
+                        title: t('Błąd'),
+                        description: t('Nie udało się przesłać zdjęć.'),
                         variant: "destructive",
                     });
                     setIsSubmitting(false);
@@ -212,8 +211,8 @@ function CheckInForm({
 
             if (res.ok) {
                 toast({
-                    title: 'Sukces',
-                    description: 'Check-in został wysłany do trenera.',
+                    title: t('Sukces'),
+                    description: t('Check-in został wysłany do trenera.'),
                 });
                 onSuccess();
                 onClose();
@@ -222,8 +221,8 @@ function CheckInForm({
             }
         } catch (error) {
             toast({
-                title: 'Błąd',
-                description: 'Nie udało się wysłać check-inu.',
+                title: t('Błąd'),
+                description: t('Nie udało się wysłać check-inu.'),
                 variant: 'destructive',
             });
         } finally {
@@ -244,22 +243,22 @@ function CheckInForm({
             <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>
-                        {mode === 'edit' ? 'Edytuj Check-in' : 'Tygodniowy Check-in'}
+                        {mode === 'edit' ? t('Edytuj Check-in') : t('Tygodniowy Check-in')}
                     </DialogTitle>
                     <DialogDescription>
-                        Tydzień od {format(new Date(checkIn.weekStartDate), 'd MMMM yyyy', { locale: pl })}
+                        {t('Tydzień od {date}', { date: formatDate(new Date(checkIn.weekStartDate), 'd MMMM yyyy') })}
                     </DialogDescription>
                 </DialogHeader>
 
                 <div className="space-y-6 py-4">
                     {/* Section 1: Ratings */}
                     <div className="space-y-4">
-                        <h3 className="text-sm font-semibold text-muted-foreground">Oceny</h3>
+                        <h3 className="text-sm font-semibold text-muted-foreground">{t('Oceny')}</h3>
 
                         {/* Training Rating */}
                         <div className="space-y-3">
                             <div className="flex items-center justify-between">
-                                <Label>Jak oceniasz swój tydzień treningowy?</Label>
+                                <Label>{t('Jak oceniasz swój tydzień treningowy?')}</Label>
                                 <span className="text-2xl">{getRatingEmoji(trainingRating)}</span>
                             </div>
                             <div className="flex items-center gap-4">
@@ -278,7 +277,7 @@ function CheckInForm({
                         {/* Physical Feeling */}
                         <div className="space-y-3">
                             <div className="flex items-center justify-between">
-                                <Label>Jak się czujesz fizycznie?</Label>
+                                <Label>{t('Jak się czujesz fizycznie?')}</Label>
                                 <span className="text-2xl">{getRatingEmoji(physicalFeeling)}</span>
                             </div>
                             <div className="flex items-center gap-4">
@@ -297,7 +296,7 @@ function CheckInForm({
                         {/* Diet Rating */}
                         <div className="space-y-3">
                             <div className="flex items-center justify-between">
-                                <Label>Jak oceniasz swoją dietę?</Label>
+                                <Label>{t('Jak oceniasz swoją dietę?')}</Label>
                                 <span className="text-2xl">{getRatingEmoji(dietRating)}</span>
                             </div>
                             <div className="flex items-center gap-4">
@@ -318,17 +317,17 @@ function CheckInForm({
                     <div className="space-y-4 border-t pt-4">
                         <h3 className="text-sm font-semibold text-muted-foreground flex items-center gap-2">
                             <Weight className="h-4 w-4" />
-                            Pomiary Ciała (opcjonalne)
+                            {t('Pomiary Ciała (opcjonalne)')}
                         </h3>
 
                         <div className="space-y-3">
                             <div>
-                                <Label htmlFor="weight">Waga (kg)</Label>
+                                <Label htmlFor="weight">{t('Waga (kg)')}</Label>
                                 <Input
                                     id="weight"
                                     type="number"
                                     step="0.1"
-                                    placeholder="np. 75.5"
+                                    placeholder={t('np. {value}', { value: '75.5' })}
                                     value={weight ?? ''}
                                     onChange={(e) => setWeight(e.target.value ? parseFloat(e.target.value) : undefined)}
                                 />
@@ -336,56 +335,56 @@ function CheckInForm({
 
                             <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                    <Label htmlFor="biceps">Biceps (cm)</Label>
+                                    <Label htmlFor="biceps">{t('Biceps (cm)')}</Label>
                                     <Input
                                         id="biceps"
                                         type="number"
                                         step="0.1"
-                                        placeholder="np. 38"
+                                        placeholder={t('np. {value}', { value: '38' })}
                                         value={biceps ?? ''}
                                         onChange={(e) => setBiceps(e.target.value ? parseFloat(e.target.value) : undefined)}
                                     />
                                 </div>
                                 <div>
-                                    <Label htmlFor="chest">Klatka (cm)</Label>
+                                    <Label htmlFor="chest">{t('Klatka (cm)')}</Label>
                                     <Input
                                         id="chest"
                                         type="number"
                                         step="0.1"
-                                        placeholder="np. 100"
+                                        placeholder={t('np. {value}', { value: '100' })}
                                         value={chest ?? ''}
                                         onChange={(e) => setChest(e.target.value ? parseFloat(e.target.value) : undefined)}
                                     />
                                 </div>
                                 <div>
-                                    <Label htmlFor="waist">Talia (cm)</Label>
+                                    <Label htmlFor="waist">{t('Talia (cm)')}</Label>
                                     <Input
                                         id="waist"
                                         type="number"
                                         step="0.1"
-                                        placeholder="np. 80"
+                                        placeholder={t('np. {value}', { value: '80' })}
                                         value={waist ?? ''}
                                         onChange={(e) => setWaist(e.target.value ? parseFloat(e.target.value) : undefined)}
                                     />
                                 </div>
                                 <div>
-                                    <Label htmlFor="hips">Biodra (cm)</Label>
+                                    <Label htmlFor="hips">{t('Biodra (cm)')}</Label>
                                     <Input
                                         id="hips"
                                         type="number"
                                         step="0.1"
-                                        placeholder="np. 95"
+                                        placeholder={t('np. {value}', { value: '95' })}
                                         value={hips ?? ''}
                                         onChange={(e) => setHips(e.target.value ? parseFloat(e.target.value) : undefined)}
                                     />
                                 </div>
                                 <div className="col-span-2">
-                                    <Label htmlFor="thigh">Udo (cm)</Label>
+                                    <Label htmlFor="thigh">{t('Udo (cm)')}</Label>
                                     <Input
                                         id="thigh"
                                         type="number"
                                         step="0.1"
-                                        placeholder="np. 60"
+                                        placeholder={t('np. {value}', { value: '60' })}
                                         value={thigh ?? ''}
                                         onChange={(e) => setThigh(e.target.value ? parseFloat(e.target.value) : undefined)}
                                     />
@@ -393,7 +392,7 @@ function CheckInForm({
                             </div>
 
                             <div className="space-y-2">
-                                <Label>Zdjęcia sylwetki (opcjonalne)</Label>
+                                <Label>{t('Zdjęcia sylwetki (opcjonalne)')}</Label>
                                 {photoPreviews.length > 0 && (
                                     <Carousel className="w-full max-w-xs mx-auto">
                                         <CarouselContent>
@@ -401,7 +400,7 @@ function CheckInForm({
                                                 <CarouselItem key={index}>
                                                     <div className="p-1">
                                                         <div className="relative aspect-video w-full">
-                                                            <img src={src} alt={`Podgląd ${index + 1}`} className="absolute inset-0 w-full h-full rounded-md object-cover" />
+                                                            <img src={src} alt={t('Podgląd {index}', { index: index + 1 })} className="absolute inset-0 w-full h-full rounded-md object-cover" />
                                                             <Button
                                                                 type="button"
                                                                 variant="destructive"
@@ -425,7 +424,7 @@ function CheckInForm({
                                 )}
                                 <Button type="button" variant="outline" className="w-full" onClick={() => photoInputRef.current?.click()}>
                                     <Upload className="mr-2 h-4 w-4" />
-                                    {photoPreviews.length > 0 ? 'Dodaj więcej zdjęć' : 'Dodaj zdjęcia'}
+                                    {photoPreviews.length > 0 ? t('Dodaj więcej zdjęć') : t('Dodaj zdjęcia')}
                                 </Button>
                                 <Input type="file" ref={photoInputRef} accept="image/*" onChange={handlePhotoChange} className="hidden" multiple />
                             </div>
@@ -434,12 +433,12 @@ function CheckInForm({
 
                     {/* Section 3: Issues and Notes */}
                     <div className="space-y-4 border-t pt-4">
-                        <h3 className="text-sm font-semibold text-muted-foreground">Dodatkowe informacje</h3>
+                        <h3 className="text-sm font-semibold text-muted-foreground">{t('Dodatkowe informacje')}</h3>
 
                         {/* Issues Toggle */}
                         <div className="space-y-3">
                             <div className="flex items-center justify-between">
-                                <Label htmlFor="hadIssues">Czy miałeś jakieś problemy/kontuzje?</Label>
+                                <Label htmlFor="hadIssues">{t('Czy miałeś jakieś problemy/kontuzje?')}</Label>
                                 <Switch
                                     id="hadIssues"
                                     checked={hadIssues}
@@ -448,7 +447,7 @@ function CheckInForm({
                             </div>
                             {hadIssues && (
                                 <Textarea
-                                    placeholder="Opisz problemy..."
+                                    placeholder={t('Opisz problemy...')}
                                     value={issuesDescription}
                                     onChange={(e) => setIssuesDescription(e.target.value)}
                                     rows={3}
@@ -458,10 +457,10 @@ function CheckInForm({
 
                         {/* Additional Notes */}
                         <div className="space-y-2">
-                            <Label htmlFor="notes">Dodatkowe uwagi (opcjonalne)</Label>
+                            <Label htmlFor="notes">{t('Dodatkowe uwagi (opcjonalne)')}</Label>
                             <Textarea
                                 id="notes"
-                                placeholder="Cokolwiek chcesz przekazać trenerowi..."
+                                placeholder={t('Cokolwiek chcesz przekazać trenerowi...')}
                                 value={additionalNotes}
                                 onChange={(e) => setAdditionalNotes(e.target.value)}
                                 rows={3}
@@ -472,11 +471,11 @@ function CheckInForm({
 
                 <DialogFooter>
                     <Button variant="outline" onClick={onClose} disabled={isSubmitting || isUploading}>
-                        Anuluj
+                        {t('Anuluj')}
                     </Button>
                     <Button onClick={handleSubmit} disabled={isSubmitting || isUploading}>
                         {(isSubmitting || isUploading) && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        {mode === 'edit' ? 'Zapisz zmiany' : 'Wyślij Check-in'}
+                        {mode === 'edit' ? t('Zapisz zmiany') : t('Wyślij Check-in')}
                     </Button>
                 </DialogFooter>
             </DialogContent>
@@ -512,20 +511,20 @@ function CompletedCheckInCard({
 
             if (!res.ok) {
                 const data = await res.json();
-                throw new Error(data.error || 'Failed to delete');
+                throw new Error(data.error || t('Nie udało się usunąć check-inu'));
             }
 
             toast({
-                title: 'Check-in usunięty',
-                description: 'Pomyślnie usunięto check-in',
+                title: t('Check-in usunięty'),
+                description: t('Pomyślnie usunięto check-in'),
             });
 
             setShowDeleteDialog(false);
             onDelete?.(checkIn);
         } catch (error: any) {
             toast({
-                title: 'Błąd',
-                description: error.message || 'Nie udało się usunąć check-inu',
+                title: t('Błąd'),
+                description: error.message || t('Nie udało się usunąć check-inu'),
                 variant: 'destructive',
             });
         } finally {
@@ -543,19 +542,19 @@ function CompletedCheckInCard({
                 <>
                     <div className="grid grid-cols-3 gap-4">
                         <div className="text-center p-3 rounded-lg bg-secondary">
-                            <p className="text-xs text-muted-foreground mb-1">Trening</p>
+                            <p className="text-xs text-muted-foreground mb-1">{t('Trening')}</p>
                             <p className={`text-2xl font-bold ${getRatingColor(checkIn.responses.trainingRating)}`}>
                                 {checkIn.responses.trainingRating}/10
                             </p>
                         </div>
                         <div className="text-center p-3 rounded-lg bg-secondary">
-                            <p className="text-xs text-muted-foreground mb-1">Samopoczucie</p>
+                            <p className="text-xs text-muted-foreground mb-1">{t('Samopoczucie')}</p>
                             <p className={`text-2xl font-bold ${getRatingColor(checkIn.responses.physicalFeeling)}`}>
                                 {checkIn.responses.physicalFeeling}/10
                             </p>
                         </div>
                         <div className="text-center p-3 rounded-lg bg-secondary">
-                            <p className="text-xs text-muted-foreground mb-1">Dieta</p>
+                            <p className="text-xs text-muted-foreground mb-1">{t('Dieta')}</p>
                             <p className={`text-2xl font-bold ${getRatingColor(checkIn.responses.dietRating)}`}>
                                 {checkIn.responses.dietRating}/10
                             </p>
@@ -566,17 +565,17 @@ function CompletedCheckInCard({
                         <div className="rounded-md border border-primary/30 bg-primary/10 p-3">
                             <div className="flex items-center gap-2 mb-1">
                                 <AlertTriangle className="h-4 w-4 text-primary" />
-                                <p className="text-sm font-medium text-primary">Zgłoszone problemy:</p>
+                                <p className="text-sm font-medium text-primary">{t('Zgłoszone problemy:')}</p>
                             </div>
                             <p className="text-sm text-primary">
-                                {checkIn.responses.issuesDescription || 'Brak opisu'}
+                                {checkIn.responses.issuesDescription || t('Brak opisu')}
                             </p>
                         </div>
                     )}
 
                     {checkIn.responses.additionalNotes && (
                         <div className="rounded-md border bg-muted p-3">
-                            <p className="text-xs font-medium text-muted-foreground mb-1">Twoje uwagi:</p>
+                            <p className="text-xs font-medium text-muted-foreground mb-1">{t('Twoje uwagi:')}</p>
                             <p className="text-sm">{checkIn.responses.additionalNotes}</p>
                         </div>
                     )}
@@ -588,44 +587,44 @@ function CompletedCheckInCard({
                 <div className="rounded-md border border-social/30 bg-social/10 p-3">
                     <div className="flex items-center gap-2 mb-3">
                         <Weight className="h-4 w-4 text-social" />
-                        <p className="text-sm font-medium text-social">Pomiary ciała:</p>
+                        <p className="text-sm font-medium text-social">{t('Pomiary ciała:')}</p>
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
                         {checkIn.measurements.weight && (
                             <div className="text-center p-2 rounded-lg bg-background">
-                                <p className="text-xs text-muted-foreground mb-1">Waga</p>
-                                <p className="text-lg font-bold">{checkIn.measurements.weight.toFixed(1)} kg</p>
+                                <p className="text-xs text-muted-foreground mb-1">{t('Waga')}</p>
+                                <p className="text-lg font-bold">{formatDecimal(checkIn.measurements.weight, 1)} kg</p>
                             </div>
                         )}
                         {checkIn.measurements.circumferences?.biceps && (
                             <div className="text-center p-2 rounded-lg bg-background">
-                                <p className="text-xs text-muted-foreground mb-1">Biceps</p>
-                                <p className="text-lg font-bold">{checkIn.measurements.circumferences.biceps.toFixed(1)} cm</p>
+                                <p className="text-xs text-muted-foreground mb-1">{t('Biceps')}</p>
+                                <p className="text-lg font-bold">{formatDecimal(checkIn.measurements.circumferences.biceps, 1)} cm</p>
                             </div>
                         )}
                         {checkIn.measurements.circumferences?.chest && (
                             <div className="text-center p-2 rounded-lg bg-background">
-                                <p className="text-xs text-muted-foreground mb-1">Klatka</p>
-                                <p className="text-lg font-bold">{checkIn.measurements.circumferences.chest.toFixed(1)} cm</p>
+                                <p className="text-xs text-muted-foreground mb-1">{t('Klatka')}</p>
+                                <p className="text-lg font-bold">{formatDecimal(checkIn.measurements.circumferences.chest, 1)} cm</p>
                             </div>
                         )}
                         {checkIn.measurements.circumferences?.waist && (
                             <div className="text-center p-2 rounded-lg bg-background">
-                                <p className="text-xs text-muted-foreground mb-1">Talia</p>
-                                <p className="text-lg font-bold">{checkIn.measurements.circumferences.waist.toFixed(1)} cm</p>
+                                <p className="text-xs text-muted-foreground mb-1">{t('Talia')}</p>
+                                <p className="text-lg font-bold">{formatDecimal(checkIn.measurements.circumferences.waist, 1)} cm</p>
                             </div>
                         )}
                         {checkIn.measurements.circumferences?.hips && (
                             <div className="text-center p-2 rounded-lg bg-background">
-                                <p className="text-xs text-muted-foreground mb-1">Biodra</p>
-                                <p className="text-lg font-bold">{checkIn.measurements.circumferences.hips.toFixed(1)} cm</p>
+                                <p className="text-xs text-muted-foreground mb-1">{t('Biodra')}</p>
+                                <p className="text-lg font-bold">{formatDecimal(checkIn.measurements.circumferences.hips, 1)} cm</p>
                             </div>
                         )}
                         {checkIn.measurements.circumferences?.thigh && (
                             <div className="text-center p-2 rounded-lg bg-background">
-                                <p className="text-xs text-muted-foreground mb-1">Udo</p>
-                                <p className="text-lg font-bold">{checkIn.measurements.circumferences.thigh.toFixed(1)} cm</p>
+                                <p className="text-xs text-muted-foreground mb-1">{t('Udo')}</p>
+                                <p className="text-lg font-bold">{formatDecimal(checkIn.measurements.circumferences.thigh, 1)} cm</p>
                             </div>
                         )}
                     </div>
@@ -635,14 +634,14 @@ function CompletedCheckInCard({
                         <div className="mt-3">
                             <p className="text-xs font-medium text-muted-foreground mb-2 flex items-center gap-1">
                                 <Camera className="h-3 w-3" />
-                                Zdjęcia sylwetki
+                                {t('Zdjęcia sylwetki')}
                             </p>
                             <Carousel className="w-full max-w-xs mx-auto">
                                 <CarouselContent>
                                     {checkIn.measurements.photoURLs.map((url, index) => (
                                         <CarouselItem key={index}>
                                             <div className="relative aspect-video w-full">
-                                                <img src={resolveMediaUrl(url)} alt={`Zdjęcie ${index + 1}`} className="absolute inset-0 w-full h-full rounded-md object-cover" />
+                                                <img src={resolveMediaUrl(url)} alt={t('Zdjęcie {index}', { index: index + 1 })} className="absolute inset-0 w-full h-full rounded-md object-cover" />
                                             </div>
                                         </CarouselItem>
                                     ))}
@@ -659,16 +658,16 @@ function CompletedCheckInCard({
                 <div className="rounded-md border border-run/30 bg-run/10 p-3">
                     <div className="flex items-center gap-2 mb-1">
                         <Star className="h-4 w-4 text-run" />
-                        <p className="text-sm font-medium text-run">Komentarz trenera:</p>
+                        <p className="text-sm font-medium text-run">{t('Komentarz trenera:')}</p>
                     </div>
                     <p className="text-sm text-run">{checkIn.trainerNotes}</p>
                 </div>
             )}
 
             <p className="text-xs text-muted-foreground text-center">
-                Wypełniono: {checkIn.submittedAt
-                    ? format(new Date(checkIn.submittedAt), 'd MMMM yyyy, HH:mm', { locale: pl })
-                    : '-'}
+                {t('Wypełniono: {date}', {
+                    date: checkIn.submittedAt ? formatDate(new Date(checkIn.submittedAt), 'd MMMM yyyy, HH:mm') : '-',
+                })}
             </p>
 
             {/* Action Buttons */}
@@ -681,7 +680,7 @@ function CompletedCheckInCard({
                             onClick={() => onEdit?.(checkIn)}
                         >
                             <Pencil className="h-4 w-4 mr-1" />
-                            Edytuj
+                            {t('Edytuj')}
                         </Button>
                     )}
                     {canDelete && (
@@ -692,31 +691,31 @@ function CompletedCheckInCard({
                                 onClick={() => setShowDeleteDialog(true)}
                             >
                                 <Trash2 className="h-4 w-4 mr-1" />
-                                Usuń
+                                {t('Usuń')}
                             </Button>
 
                             <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
                                 <AlertDialogContent>
                                     <AlertDialogHeader>
-                                        <AlertDialogTitle>Czy na pewno chcesz usunąć?</AlertDialogTitle>
+                                        <AlertDialogTitle>{t('Czy na pewno chcesz usunąć?')}</AlertDialogTitle>
                                         <AlertDialogDescription>
-                                            Ta akcja nie może być cofnięta. Check-in zostanie trwale usunięty.
+                                            {t('Ta akcja nie może być cofnięta. Check-in zostanie trwale usunięty.')}
                                             {checkIn.measurements && (
                                                 <span className="block mt-2 text-muted-foreground">
-                                                    Uwaga: Pomiary ciała pozostaną w systemie.
+                                                    {t('Uwaga: Pomiary ciała pozostaną w systemie.')}
                                                 </span>
                                             )}
                                         </AlertDialogDescription>
                                     </AlertDialogHeader>
                                     <AlertDialogFooter>
-                                        <AlertDialogCancel>Anuluj</AlertDialogCancel>
+                                        <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
                                         <AlertDialogAction
                                             onClick={handleDelete}
                                             disabled={isDeleting}
                                             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                                         >
                                             {isDeleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                                            Usuń
+                                            {t('Usuń')}
                                         </AlertDialogAction>
                                     </AlertDialogFooter>
                                 </AlertDialogContent>
@@ -768,7 +767,7 @@ export default function AthleteCheckInPage() {
                 <Card className="border-destructive">
                     <CardContent className="pt-6 text-center">
                         <AlertTriangle className="mx-auto h-12 w-12 text-destructive mb-4" />
-                        <p className="text-destructive">Nie udało się załadować check-inów.</p>
+                        <p className="text-destructive">{t('Nie udało się załadować check-inów.')}</p>
                     </CardContent>
                 </Card>
             </div>
@@ -783,10 +782,12 @@ export default function AthleteCheckInPage() {
                     <CardHeader>
                         <CardTitle className="flex items-center gap-2">
                             <Clock className="h-5 w-5 text-run" />
-                            Do wypełnienia
+                            {t('Do wypełnienia')}
                         </CardTitle>
                         <CardDescription>
-                            Masz {pendingCheckIns.length} check-in{pendingCheckIns.length > 1 ? 'ów' : ''} do wypełnienia
+                            {t('Masz {checkIns} do wypełnienia', {
+                                checkIns: plural(pendingCheckIns.length, 'check-in', 'check-iny', 'check-inów'),
+                            })}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -798,14 +799,14 @@ export default function AthleteCheckInPage() {
                                 >
                                     <div>
                                         <p className="font-medium">
-                                            Tydzień od {format(new Date(checkIn.weekStartDate), 'd MMMM', { locale: pl })}
+                                            {t('Tydzień od {date}', { date: formatDate(new Date(checkIn.weekStartDate), 'd MMMM') })}
                                         </p>
                                         <p className="text-sm text-muted-foreground">
-                                            Oczekuje na wypełnienie
+                                            {t('Oczekuje na wypełnienie')}
                                         </p>
                                     </div>
                                     <Button onClick={() => setSelectedCheckIn(checkIn)}>
-                                        Wypełnij
+                                        {t('Wypełnij')}
                                     </Button>
                                 </div>
                             ))}
@@ -819,10 +820,10 @@ export default function AthleteCheckInPage() {
                 <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                         <ClipboardCheck className="h-5 w-5 text-volt" />
-                        Historia Check-inów
+                        {t('Historia Check-inów')}
                     </CardTitle>
                     <CardDescription>
-                        Twoje poprzednie raporty tygodniowe
+                        {t('Twoje poprzednie raporty tygodniowe')}
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -847,11 +848,11 @@ export default function AthleteCheckInPage() {
                                                 </div>
                                                 <div className="text-left">
                                                     <p className="font-medium">
-                                                        Tydzień od {format(new Date(checkIn.weekStartDate), 'd MMMM', { locale: pl })}
+                                                        {t('Tydzień od {date}', { date: formatDate(new Date(checkIn.weekStartDate), 'd MMMM') })}
                                                     </p>
                                                     <p className="text-xs text-muted-foreground">
                                                         {checkIn.submittedAt
-                                                            ? `Wysłano ${format(new Date(checkIn.submittedAt), 'd MMM', { locale: pl })}`
+                                                            ? t('Wysłano {date}', { date: formatDate(new Date(checkIn.submittedAt), 'd MMM') })
                                                             : ''}
                                                     </p>
                                                 </div>
@@ -864,7 +865,7 @@ export default function AthleteCheckInPage() {
                                                         : 'bg-run text-black'
                                                 }
                                             >
-                                                {checkIn.status === 'reviewed' ? 'Przejrzany' : 'Wysłany'}
+                                                {checkIn.status === 'reviewed' ? t('Przejrzany') : t('Wysłany')}
                                             </Badge>
                                         </div>
                                     </AccordionTrigger>
@@ -882,10 +883,10 @@ export default function AthleteCheckInPage() {
                         <div className="text-center py-12">
                             <ClipboardCheck className="mx-auto h-16 w-16 text-muted-foreground mb-4" />
                             <p className="text-muted-foreground">
-                                Nie masz jeszcze żadnych check-inów.
+                                {t('Nie masz jeszcze żadnych check-inów.')}
                             </p>
                             <p className="text-sm text-muted-foreground mt-1">
-                                Twój trener wyśle Ci pierwszy check-in wkrótce.
+                                {t('Twój trener wyśle Ci pierwszy check-in wkrótce.')}
                             </p>
                         </div>
                     )}

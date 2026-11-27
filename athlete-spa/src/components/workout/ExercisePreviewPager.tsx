@@ -6,6 +6,7 @@ import { ExerciseDetailBody, ExerciseMedia } from '@/components/shared/exercises
 import { FavoriteButton, exerciseTypeMeta } from '@/components/shared/exercises/ExerciseCardParts';
 import { haptic } from '@/lib/haptics';
 import type { Exercise } from '@/lib/types';
+import { t } from '@/i18n';
 
 /** How far (px) or how fast (px/s) a horizontal drag must go to turn the page. */
 const SWIPE_OFFSET = 80;
@@ -75,7 +76,7 @@ export function ExercisePreviewPager({
   return (
     <div className="absolute inset-0 z-20 flex flex-col overflow-hidden rounded-t-3xl bg-background">
       <div className="flex shrink-0 items-center gap-1 px-3 pb-2 pt-4">
-        <Button type="button" variant="ghost" size="icon" className="h-10 w-10 shrink-0" aria-label="Wróć do listy ćwiczeń" onClick={onClose}>
+        <Button type="button" variant="ghost" size="icon" className="h-10 w-10 shrink-0" aria-label={t('Wróć do listy ćwiczeń')} onClick={onClose}>
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <span className="flex-1 text-center text-sm tabular-nums text-muted-foreground">
@@ -89,10 +90,10 @@ export function ExercisePreviewPager({
             iconClassName="h-5 w-5"
           />
         )}
-        <Button type="button" variant="ghost" size="icon" className="h-10 w-10 shrink-0" aria-label="Poprzednie ćwiczenie" disabled={!hasPrev} onClick={() => go(-1)}>
+        <Button type="button" variant="ghost" size="icon" className="h-10 w-10 shrink-0" aria-label={t('Poprzednie ćwiczenie')} disabled={!hasPrev} onClick={() => go(-1)}>
           <ChevronLeft className="h-5 w-5" />
         </Button>
-        <Button type="button" variant="ghost" size="icon" className="h-10 w-10 shrink-0" aria-label="Następne ćwiczenie" disabled={!hasNext} onClick={() => go(1)}>
+        <Button type="button" variant="ghost" size="icon" className="h-10 w-10 shrink-0" aria-label={t('Następne ćwiczenie')} disabled={!hasNext} onClick={() => go(1)}>
           {!hasNext && isLoadingMore ? <Loader2 className="h-5 w-5 animate-spin" /> : <ChevronRight className="h-5 w-5" />}
         </Button>
       </div>
@@ -138,7 +139,7 @@ export function ExercisePreviewPager({
       <div className="shrink-0 border-t border-border/60 bg-background/90 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur">
         <Button type="button" className="h-12 w-full text-base" onClick={() => onAdd(exercise.id, exercise)}>
           <PlusCircle className="mr-2 h-5 w-5" />
-          Dodaj do treningu
+          {t('Dodaj do treningu')}
         </Button>
       </div>
     </div>

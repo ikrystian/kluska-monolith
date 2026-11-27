@@ -10,6 +10,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { plural } from '@/lib/plural';
+import { t } from '@/i18n';
 
 interface SkipOnboardingDialogProps {
   open: boolean;
@@ -19,9 +20,9 @@ interface SkipOnboardingDialogProps {
 }
 
 const losses = [
-  { icon: Flame, text: 'Nie policzymy Twojego zapotrzebowania kalorycznego ani makro' },
-  { icon: Dumbbell, text: 'Plany i obciążenia nie będą dopasowane do Twojego poziomu' },
-  { icon: Bot, text: 'Trener AI i statystyki (BMI, siła względna) będą niedokładne' },
+  { icon: Flame, text: t('Nie policzymy Twojego zapotrzebowania kalorycznego ani makro') },
+  { icon: Dumbbell, text: t('Plany i obciążenia nie będą dopasowane do Twojego poziomu') },
+  { icon: Bot, text: t('Trener AI i statystyki (BMI, siła względna) będą niedokładne') },
 ];
 
 /** Speed bump before skipping: explains what the athlete loses, but lets them go. */
@@ -34,10 +35,10 @@ export function SkipOnboardingDialog({ open, onOpenChange, onConfirmSkip, remain
             <AlertTriangle className="h-6 w-6" />
           </span>
           <AlertDialogTitle className="font-display text-[2rem] font-bold uppercase leading-[0.95]">
-            Na pewno pominąć?
+            {t('Na pewno pominąć?')}
           </AlertDialogTitle>
           <AlertDialogDescription className="text-[15px] leading-relaxed">
-            Te dane są dość potrzebne — bez nich aplikacja działa trochę na ślepo:
+            {t('Te dane są dość potrzebne — bez nich aplikacja działa trochę na ślepo:')}
           </AlertDialogDescription>
         </AlertDialogHeader>
 
@@ -52,22 +53,24 @@ export function SkipOnboardingDialog({ open, onOpenChange, onConfirmSkip, remain
 
         {remainingSteps > 0 && (
           <p className="text-sm font-medium">
-            Zostało tylko {plural(remainingSteps, 'pytanie', 'pytania', 'pytań')} — to mniej niż minuta.
+            {t('Zostało tylko {questions} — to mniej niż minuta.', {
+              questions: plural(remainingSteps, 'pytanie', 'pytania', 'pytań'),
+            })}
           </p>
         )}
 
         <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
           <AlertDialogCancel className="m-0 h-12 w-full rounded-2xl border-0 bg-primary text-base font-semibold text-primary-foreground hover:bg-primary/90">
-            Dokończę teraz
+            {t('Dokończę teraz')}
           </AlertDialogCancel>
           <AlertDialogAction
             onClick={onConfirmSkip}
             className="m-0 h-12 w-full rounded-2xl bg-transparent text-sm font-semibold text-muted-foreground hover:bg-secondary"
           >
-            Pomiń mimo to
+            {t('Pomiń mimo to')}
           </AlertDialogAction>
           <p className="pt-1 text-center text-xs text-muted-foreground">
-            Profil uzupełnisz później z ekranu głównego.
+            {t('Profil uzupełnisz później z ekranu głównego.')}
           </p>
         </AlertDialogFooter>
       </AlertDialogContent>

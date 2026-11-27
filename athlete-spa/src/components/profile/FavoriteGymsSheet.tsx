@@ -7,6 +7,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { useCollection, useUser, useUpdateDoc } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { localeTag, t } from '@/i18n';
 import type { Gym, UserProfile } from '@/lib/types';
 
 interface FavoriteGymsSheetProps {
@@ -27,10 +28,10 @@ export function FavoriteGymsSheet({ open, onOpenChange, userProfile, onSaved }: 
   const [isSaving, setIsSaving] = useState(false);
 
   const filtered = useMemo(() => {
-    const term = search.trim().toLocaleLowerCase('pl');
+    const term = search.trim().toLocaleLowerCase(localeTag());
     const list = gyms ?? [];
     if (!term) return list;
-    return list.filter(g => [g.name, g.address].some(v => v?.toLocaleLowerCase('pl').includes(term)));
+    return list.filter(g => [g.name, g.address].some(v => v?.toLocaleLowerCase(localeTag()).includes(term)));
   }, [gyms, search]);
 
   const initial = userProfile.favoriteGymIds ?? [];
@@ -44,11 +45,11 @@ export function FavoriteGymsSheet({ open, onOpenChange, userProfile, onSaved }: 
     setIsSaving(true);
     try {
       await updateDoc('users', user.uid, { ...userProfile, favoriteGymIds: selected });
-      toast({ title: 'Zapisano ulubione siłownie' });
+      toast({ title: t('Zapisano ulubione siłownie') });
       onSaved();
       onOpenChange(false);
     } catch {
-      toast({ title: 'Błąd!', description: 'Nie udało się zapisać siłowni.', variant: 'destructive' });
+      toast({ title: t('Błąd!'), description: t('Nie udało się zapisać siłowni.'), variant: 'destructive' });
     } finally {
       setIsSaving(false);
     }
@@ -61,8 +62,8 @@ export function FavoriteGymsSheet({ open, onOpenChange, userProfile, onSaved }: 
         className="mx-auto flex max-h-[88vh] w-full max-w-lg flex-col rounded-t-3xl px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-5"
       >
         <SheetHeader className="text-left">
-          <SheetTitle className="font-headline text-xl">Ulubione siłownie</SheetTitle>
-          <SheetDescription>Wybierz miejsca, w których trenujesz najczęściej.</SheetDescription>
+          <SheetTitle className="font-headline text-xl">{t('Ulubione siłownie')}</SheetTitle>
+          <SheetDescription>{t('Wybierz miejsca, w których trenujesz najczęściej.')}</SheetDescription>
         </SheetHeader>
 
         <div className="relative">
@@ -71,8 +72,8 @@ export function FavoriteGymsSheet({ open, onOpenChange, userProfile, onSaved }: 
             type="search"
             value={search}
             onChange={e => setSearch(e.target.value)}
-            placeholder="Szukaj siłowni"
-            aria-label="Szukaj siłowni"
+            placeholder={t('Szukaj siłowni')}
+            aria-label={t('Szukaj siłowni')}
             className="h-11 rounded-full pl-10"
           />
         </div>
@@ -86,7 +87,7 @@ export function FavoriteGymsSheet({ open, onOpenChange, userProfile, onSaved }: 
             </div>
           ) : filtered.length === 0 ? (
             <p className="py-8 text-center text-sm text-muted-foreground">
-              {search ? 'Brak siłowni pasujących do wyszukiwania.' : 'Brak siłowni do wyboru.'}
+              {search ? t('Brak siłowni pasujących do wyszukiwania.') : t('Brak siłowni do wyboru.')}
             </p>
           ) : (
             <ul className="space-y-2">
@@ -130,7 +131,7 @@ export function FavoriteGymsSheet({ open, onOpenChange, userProfile, onSaved }: 
 
         <Button className="h-11 w-full font-semibold" disabled={!isDirty || isSaving} onClick={handleSave}>
           {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          Zapisz {selected.length > 0 && `(${selected.length})`}
+          {selected.length > 0 ? t('Zapisz ({count})', { count: selected.length }) : t('Zapisz')}
         </Button>
       </SheetContent>
     </Sheet>

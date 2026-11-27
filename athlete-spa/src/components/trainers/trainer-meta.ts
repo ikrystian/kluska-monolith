@@ -1,43 +1,37 @@
 import type { TrainerCard } from '@/lib/types';
+import { msg, t } from '@/i18n';
 
 export type CooperationMode = NonNullable<TrainerCard['cooperationMode']>;
 export type Availability = NonNullable<TrainerCard['availability']>;
 export type ResponseTime = NonNullable<TrainerCard['responseTime']>;
 
 export const MODE_LABEL: Record<CooperationMode, string> = {
-  gym: 'Stacjonarnie',
-  online: 'Online',
-  both: 'Stacjonarnie i online',
+  gym: t('Stacjonarnie'),
+  online: t('Online'),
+  both: t('Stacjonarnie i online'),
 };
 
 export const AVAILABILITY: Record<Availability, { label: string; short: string; dot: string; ping: boolean }> = {
-  open: { label: 'Przyjmuje nowych podopiecznych', short: 'Wolne miejsca', dot: 'bg-volt', ping: true },
-  limited: { label: 'Ostatnie wolne miejsca', short: 'Ostatnie miejsca', dot: 'bg-food', ping: true },
-  closed: { label: 'Chwilowo brak miejsc', short: 'Brak miejsc', dot: 'bg-zinc-400', ping: false },
+  open: { label: t('Przyjmuje nowych podopiecznych'), short: t('Wolne miejsca'), dot: 'bg-volt', ping: true },
+  limited: { label: t('Ostatnie wolne miejsca'), short: t('Ostatnie miejsca'), dot: 'bg-food', ping: true },
+  closed: { label: t('Chwilowo brak miejsc'), short: t('Brak miejsc'), dot: 'bg-zinc-400', ping: false },
 };
 
 export const RESPONSE_LABEL: Record<ResponseTime, string> = {
-  hour: 'do godziny',
-  day: 'do 24 h',
-  few_days: 'do 2–3 dni',
+  hour: t('do godziny'),
+  day: t('do 24 h'),
+  few_days: t('do 2–3 dni'),
 };
 
+// Stored with the inquiry (Polish values); shown translated through `tv()`.
 export const INQUIRY_GOALS = [
-  'Redukcja wagi',
-  'Budowa masy',
-  'Siła',
-  'Kondycja',
-  'Powrót po kontuzji',
-  'Inny cel',
+  msg('Redukcja wagi'),
+  msg('Budowa masy'),
+  msg('Siła'),
+  msg('Kondycja'),
+  msg('Powrót po kontuzji'),
+  msg('Inny cel'),
 ] as const;
-
-/** Polish plural: 1 → `one`, 2-4 (not 12-14) → `few`, otherwise `many`. */
-export function plural(n: number, one: string, few: string, many: string): string {
-  if (n === 1) return one;
-  const lastTwo = n % 100;
-  const last = n % 10;
-  return last >= 2 && last <= 4 && !(lastTwo >= 12 && lastTwo <= 14) ? few : many;
-}
 
 /** A trainer's card, but only when they chose to publish it. */
 export function publishedCard(trainer: { trainerCard?: TrainerCard }): TrainerCard | undefined {

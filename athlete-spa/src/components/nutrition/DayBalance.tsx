@@ -3,6 +3,7 @@ import { PencilLine, Target } from 'lucide-react';
 import { MACROS, formatGrams, formatKcal, type DiaryGoal, type DiaryTotals } from '@/lib/nutrition';
 import { BigNumber } from '@/components/ui/section';
 import { cn } from '@/lib/utils';
+import { t, tx } from '@/i18n';
 
 const RING = 92;
 const STROKE = 9;
@@ -32,7 +33,7 @@ function CalorieRing({ eaten, goal }: { eaten: number; goal: number }) {
             </svg>
             <span className="text-center leading-none">
                 <span className="font-display text-[1.375rem] font-bold tabular-nums">{Math.round(ratio * 100)}%</span>
-                <span className="mt-0.5 block text-[10px] font-medium text-muted-foreground">celu</span>
+                <span className="mt-0.5 block text-[10px] font-medium text-muted-foreground">{t('celu')}</span>
             </span>
         </span>
     );
@@ -54,7 +55,7 @@ export function DayBalance({ totals, goal, onEditGoal }: DayBalanceProps) {
         <section data-tour="nutrition-summary" className="rounded-2xl bg-card p-4">
             <div className="flex items-center gap-4">
                 <div className="min-w-0 flex-1">
-                    <p className="eyebrow">{remaining === null ? 'Zjedzone' : over ? 'Ponad cel' : 'Zostało'}</p>
+                    <p className="eyebrow">{remaining === null ? t('Zjedzone') : over ? t('Ponad cel') : t('Zostało')}</p>
                     <p className="mt-1.5 flex items-baseline gap-1.5">
                         <BigNumber
                             value={formatKcal(Math.abs(remaining ?? totals.calories))}
@@ -66,16 +67,20 @@ export function DayBalance({ totals, goal, onEditGoal }: DayBalanceProps) {
                         <button
                             type="button"
                             onClick={onEditGoal}
-                            aria-label="Zmień cel dzienny"
+                            aria-label={t('Zmień cel dzienny')}
                             className="-mx-1.5 mt-1.5 flex max-w-full items-center gap-1.5 rounded-lg px-1.5 py-1 text-[13px] tabular-nums text-muted-foreground active:bg-secondary"
                         >
                             <span className="truncate">
-                                <span className="font-semibold text-foreground">{formatKcal(totals.calories)}</span> z {formatKcal(goal.dailyCalories)} kcal
+                                {tx('<b>{eaten}</b> z {goal} kcal', {
+                                    eaten: formatKcal(totals.calories),
+                                    goal: formatKcal(goal.dailyCalories),
+                                    b: (children) => <span className="font-semibold text-foreground">{children}</span>,
+                                })}
                             </span>
                             <PencilLine className="h-3.5 w-3.5 shrink-0" />
                         </button>
                     ) : (
-                        <p className="mt-1.5 text-[13px] text-muted-foreground">Bez celu trudno ocenić, ile jeszcze możesz zjeść.</p>
+                        <p className="mt-1.5 text-[13px] text-muted-foreground">{t('Bez celu trudno ocenić, ile jeszcze możesz zjeść.')}</p>
                     )}
                 </div>
                 {goal && <CalorieRing eaten={totals.calories} goal={goal.dailyCalories} />}
@@ -88,7 +93,7 @@ export function DayBalance({ totals, goal, onEditGoal }: DayBalanceProps) {
                     className="pressable-sm mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-primary text-sm font-semibold text-primary-foreground"
                 >
                     <Target className="h-4 w-4" />
-                    Ustaw dzienny cel
+                    {t('Ustaw dzienny cel')}
                 </button>
             )}
 

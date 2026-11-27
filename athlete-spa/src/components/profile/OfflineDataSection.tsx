@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { format } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { CloudDownload, Film, Loader2, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
+import { formatDate, formatDecimal, formatNumber, plural, pluralForm, t } from '@/i18n';
 import {
   cancelOfflineDownload,
   deleteOfflineExercises,
@@ -25,8 +24,8 @@ const ANIMATIONS_PREF_KEY = 'athlete-spa:offline-animations';
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  if (bytes < 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(bytes < 10 * 1024 * 1024 ? 1 : 0)} MB`;
-  return `${(bytes / 1024 / 1024 / 1024).toFixed(1)} GB`;
+  if (bytes < 1024 * 1024 * 1024) return `${formatDecimal(bytes / 1024 / 1024, bytes < 10 * 1024 * 1024 ? 1 : 0)} MB`;
+  return `${formatDecimal(bytes / 1024 / 1024 / 1024, 1)} GB`;
 }
 
 function readAnimationsPref(): boolean {
@@ -52,13 +51,15 @@ export function OfflineDataSection() {
   useEffect(() => {
     if (wasDownloading.current && !downloading) {
       if (error) {
-        toast({ variant: 'destructive', title: 'Nie udało się pobrać danych', description: error });
+        toast({ variant: 'destructive', title: t('Nie udało się pobrać danych'), description: error });
       } else if (meta) {
         toast({
-          title: 'Dane pobrane',
+          title: t('Dane pobrane'),
           description: meta.failedMedia
-            ? `Ćwiczenia działają offline. ${meta.failedMedia} plików nie udało się pobrać — spróbuj ponownie później.`
-            : 'Ćwiczenia działają teraz w 100% offline.',
+            ? t('Ćwiczenia działają offline. {files} nie udało się pobrać — spróbuj ponownie później.', {
+                files: plural(meta.failedMedia, 'plik', 'pliki', 'plików'),
+              })
+            : t('Ćwiczenia działają teraz w 100% offline.'),
         });
       }
     }
@@ -75,36 +76,40 @@ export function OfflineDataSection() {
   };
 
   const status = meta
-    ? `${meta.exerciseCount.toLocaleString('pl-PL')} ćwiczeń · ${formatBytes(mediaBytes)} · ${format(
-        new Date(meta.downloadedAt),
-        'd MMM, HH:mm',
-        { locale: pl }
-      )}`
-    : 'Ćwiczenia z obrazkami na telefonie — wyszukiwanie bez internetu.';
+    ? t('{exercises} · {size} · {date}', {
+        exercises: `${formatNumber(meta.exerciseCount)} ${pluralForm(meta.exerciseCount, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}`,
+        size: formatBytes(mediaBytes),
+        date: formatDate(new Date(meta.downloadedAt), 'd MMM, HH:mm'),
+      })
+    : t('Ćwiczenia z obrazkami na telefonie — wyszukiwanie bez internetu.');
 
   const progressLabel = !progress
     ? ''
     : progress.phase === 'exercises'
-      ? 'Pobieranie listy ćwiczeń…'
+      ? t('Pobieranie listy ćwiczeń…')
       : progress.phase === 'saving'
-        ? 'Zapisywanie…'
-        : `Multimedia ${progress.done.toLocaleString('pl-PL')} / ${progress.total.toLocaleString('pl-PL')} · ${formatBytes(progress.bytes)}`;
+        ? t('Zapisywanie…')
+        : t('Multimedia {done} / {total} · {size}', {
+            done: formatNumber(progress.done),
+            total: formatNumber(progress.total),
+            size: formatBytes(progress.bytes),
+          });
   const percent = progress?.phase === 'media' && progress.total ? (progress.done / progress.total) * 100 : progress?.phase === 'saving' ? 100 : 0;
 
   return (
     <SettingsGroup
-      title="Dane offline"
+      title={t('Dane offline')}
       footer={
         meta
-          ? 'Wyszukiwanie i filtry ćwiczeń działają na pobranych danych, bez zapytań do serwera. Zaktualizuj, gdy pojawią się nowe ćwiczenia.'
-          : 'Bez animacji to ok. 20 MB, z animacjami ok. 400 MB — najlepiej pobierać przez Wi‑Fi.'
+          ? t('Wyszukiwanie i filtry ćwiczeń działają na pobranych danych, bez zapytań do serwera. Zaktualizuj, gdy pojawią się nowe ćwiczenia.')
+          : t('Bez animacji to ok. 20 MB, z animacjami ok. 400 MB — najlepiej pobierać przez Wi‑Fi.')
       }
     >
       <SettingsRow
         icon={CloudDownload}
         color={C.download}
-        title="Pobierz dane"
-        description={meta?.withAnimations ? `${status} · z animacjami` : status}
+        title={t('Pobierz dane')}
+        description={meta?.withAnimations ? t('{status} · z animacjami', { status }) : status}
         disabled={!ready}
         control={
           <Button
@@ -114,7 +119,7 @@ export function OfflineDataSection() {
             disabled={!ready || downloading}
             onClick={() => void downloadOfflineExercises({ withAnimations })}
           >
-            {downloading ? <Loader2 className="h-4 w-4 animate-spin" /> : meta ? 'Aktualizuj' : 'Pobierz'}
+            {downloading ? <Loader2 className="h-4 w-4 animate-spin" /> : meta ? t('Aktualizuj') : t('Pobierz')}
           </Button>
         }
       />
@@ -125,11 +130,11 @@ export function OfflineDataSection() {
             <span className="tabular-nums">{progressLabel}</span>
             {progress.phase !== 'saving' && (
               <button type="button" className="font-semibold text-foreground" onClick={cancelOfflineDownload}>
-                Anuluj
+                {t('Anuluj')}
               </button>
             )}
           </div>
-          <Progress value={percent} aria-label="Postęp pobierania" />
+          <Progress value={percent} aria-label={t('Postęp pobierania')} />
         </div>
       )}
 
@@ -137,8 +142,8 @@ export function OfflineDataSection() {
         icon={Film}
         color={C.animations}
         htmlFor="offline-animations"
-        title="Animacje ćwiczeń"
-        description="Filmy z ruchem w szczegółach ćwiczenia (ok. 400 MB)."
+        title={t('Animacje ćwiczeń')}
+        description={t('Filmy z ruchem w szczegółach ćwiczenia (ok. 400 MB).')}
         disabled={downloading}
         control={
           <Switch
@@ -154,8 +159,8 @@ export function OfflineDataSection() {
         <SettingsRow
           icon={Trash2}
           color={C.delete}
-          title="Usuń dane offline"
-          description="Zwolni miejsce; ćwiczenia znów będą wczytywane z serwera."
+          title={t('Usuń dane offline')}
+          description={t('Zwolni miejsce; ćwiczenia znów będą wczytywane z serwera.')}
           control={
             <Button
               type="button"
@@ -163,10 +168,10 @@ export function OfflineDataSection() {
               variant="outline"
               className="border-destructive/30 text-destructive"
               onClick={() => {
-                void deleteOfflineExercises().then(() => toast({ title: 'Usunięto dane offline' }));
+                void deleteOfflineExercises().then(() => toast({ title: t('Usunięto dane offline') }));
               }}
             >
-              Usuń
+              {t('Usuń')}
             </Button>
           }
         />

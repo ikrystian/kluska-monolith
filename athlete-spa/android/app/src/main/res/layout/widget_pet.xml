@@ -52,7 +52,7 @@
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:text="Zwierzak"
+                android:text="@string/pet_widget_label"
                 android:textColor="@color/widget_text"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -63,7 +63,7 @@
                 android:layout_height="30dp"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/widget_button_secondary"
-                android:contentDescription="Pogłaszcz"
+                android:contentDescription="@string/pet_widget_stroke"
                 android:gravity="center"
                 android:text="♥"
                 android:textColor="@color/widget_accent"
@@ -89,7 +89,7 @@
             android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="Dobrze mi tu z Tobą."
+            android:text="@string/pet_line_content"
             android:textColor="@color/widget_text"
             android:textSize="13sp" />
 
@@ -116,7 +116,7 @@
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="Sytość"
+                    android:text="@string/pet_bar_hunger"
                     android:textColor="@color/widget_text_muted"
                     android:textSize="10sp" />
 
@@ -144,7 +144,7 @@
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="Radość"
+                    android:text="@string/pet_bar_joy"
                     android:textColor="@color/widget_text_muted"
                     android:textSize="10sp" />
 
@@ -172,7 +172,7 @@
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="Forma"
+                    android:text="@string/pet_bar_form"
                     android:textColor="@color/widget_text_muted"
                     android:textSize="10sp" />
 

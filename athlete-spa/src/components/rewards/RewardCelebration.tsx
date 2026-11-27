@@ -4,6 +4,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { Button } from '@/components/ui/button';
 import { haptic } from '@/lib/haptics';
 import { pluralForm } from '@/lib/plural';
+import { t } from '@/i18n';
 import type { AchievementUnlock } from '@/hooks/useRewards';
 import { rarityOf, rewardIcon, tint } from './reward-meta';
 
@@ -46,8 +47,8 @@ export function RewardCelebration({ celebration, onClose }: { celebration: Celeb
               <SheetTitle>{celebration.title}</SheetTitle>
               <SheetDescription>
                 {celebration.levelUp
-                  ? `Wskakujesz na poziom ${celebration.levelUp}.${totalXp > 0 ? ` Razem +${totalXp} XP.` : ''}`
-                  : (celebration.description ?? `Razem +${totalXp} XP.`)}
+                  ? `${t('Wskakujesz na poziom {level}.', { level: celebration.levelUp })}${totalXp > 0 ? ` ${t('Razem +{xp} XP.', { xp: totalXp })}` : ''}`
+                  : (celebration.description ?? t('Razem +{xp} XP.', { xp: totalXp }))}
               </SheetDescription>
             </SheetHeader>
 
@@ -82,12 +83,15 @@ export function RewardCelebration({ celebration, onClose }: { celebration: Celeb
             )}
             {hidden > 0 && (
               <p className="mt-3 text-center text-sm text-muted-foreground">
-                …i jeszcze {hidden} {pluralForm(hidden, 'osiągnięcie', 'osiągnięcia', 'osiągnięć')}. Wszystkie znajdziesz niżej.
+                {t('…i jeszcze {count} {achievements}. Wszystkie znajdziesz niżej.', {
+                  count: hidden,
+                  achievements: pluralForm(hidden, 'osiągnięcie', 'osiągnięcia', 'osiągnięć'),
+                })}
               </p>
             )}
 
             <Button className="mt-5 w-full" onClick={onClose}>
-              Super
+              {t('Super')}
             </Button>
           </>
         )}

@@ -28,30 +28,32 @@ import { QuickSetActions } from '@/components/workout/QuickSetActions';
 import { SetTemplate } from '@/lib/set-templates';
 import { AddExerciseSheet } from '@/components/workout/AddExerciseSheet';
 import { Skeleton } from '@/components/ui/skeleton';
+import { levelLabel } from './workout-format';
+import { t } from '@/i18n';
 
 // --- SCHEMA ---
 const workoutSetSchema = z.object({
     type: z.nativeEnum(SetType),
     reps: z.coerce.number()
-        .min(0, 'Minimum 0 powtórzeń')
-        .max(100, 'Maksymalnie 100 powtórzeń')
+        .min(0, t('Minimum 0 powtórzeń'))
+        .max(100, t('Maksymalnie 100 powtórzeń'))
         .optional(),
     weight: z.coerce.number()
-        .min(0, 'Ciężar nie może być ujemny')
-        .max(500, 'Maksymalnie 500 kg')
+        .min(0, t('Ciężar nie może być ujemny'))
+        .max(500, t('Maksymalnie 500 kg'))
         .optional(),
     weightUnit: z.enum(['kg', 'rpe']).optional(),
     rpe: z.coerce.number()
-        .min(1, 'RPE minimum 1')
-        .max(10, 'RPE maksimum 10')
+        .min(1, t('RPE minimum 1'))
+        .max(10, t('RPE maksimum 10'))
         .optional(),
     duration: z.coerce.number()
-        .min(0, 'Minimum 0 sekund')
-        .max(3600, 'Maksymalnie 1 godzina')
+        .min(0, t('Minimum 0 sekund'))
+        .max(3600, t('Maksymalnie 1 godzina'))
         .optional(),
     restTimeSeconds: z.coerce.number()
-        .min(0, 'Przerwa nie może być ujemna')
-        .max(600, 'Maksymalnie 10 minut przerwy'),
+        .min(0, t('Przerwa nie może być ujemna'))
+        .max(600, t('Maksymalnie 10 minut przerwy')),
 }).refine(data => {
     // If weightUnit is 'rpe', ensure rpe is provided
     if (data.weightUnit === 'rpe' && !data.rpe) {
@@ -63,34 +65,34 @@ const workoutSetSchema = z.object({
     }
     return true;
 }, {
-    message: 'Podaj wartość dla wybranej jednostki (kg lub RPE)',
+    message: t('Podaj wartość dla wybranej jednostki (kg lub RPE)'),
 });
 
 const exerciseSeriesSchema = z.object({
-    exerciseId: z.string().min(1, 'Wybierz ćwiczenie'),
-    tempo: z.string().max(20, 'Tempo zbyt długie').optional(),
-    tip: z.string().max(100, 'Wskazówka zbyt długa').optional(),
-    sets: z.array(workoutSetSchema).min(1, 'Dodaj przynajmniej jedną serię'),
+    exerciseId: z.string().min(1, t('Wybierz ćwiczenie')),
+    tempo: z.string().max(20, t('Tempo zbyt długie')).optional(),
+    tip: z.string().max(100, t('Wskazówka zbyt długa')).optional(),
+    sets: z.array(workoutSetSchema).min(1, t('Dodaj przynajmniej jedną serię')),
 });
 
 const workoutSchema = z.object({
     name: z.string()
-        .min(3, 'Nazwa musi mieć minimum 3 znaki')
-        .max(100, 'Nazwa może mieć maksymalnie 100 znaków'),
+        .min(3, t('Nazwa musi mieć minimum 3 znaki'))
+        .max(100, t('Nazwa może mieć maksymalnie 100 znaków')),
     description: z.string()
-        .max(500, 'Opis może mieć maksymalnie 500 znaków')
+        .max(500, t('Opis może mieć maksymalnie 500 znaków'))
         .optional(),
     imageUrl: z.string()
-        .url('Nieprawidłowy format URL')
+        .url(t('Nieprawidłowy format URL'))
         .optional()
         .or(z.literal('')),
     level: z.nativeEnum(TrainingLevel),
     durationMinutes: z.coerce.number()
-        .min(5, 'Minimalny czas to 5 minut')
-        .max(300, 'Maksymalny czas to 300 minut'),
+        .min(5, t('Minimalny czas to 5 minut'))
+        .max(300, t('Maksymalny czas to 300 minut')),
     exerciseSeries: z.array(exerciseSeriesSchema)
-        .min(1, 'Dodaj przynajmniej jedno ćwiczenie')
-        .max(20, 'Maksymalnie 20 ćwiczeń w treningu'),
+        .min(1, t('Dodaj przynajmniej jedno ćwiczenie'))
+        .max(20, t('Maksymalnie 20 ćwiczeń w treningu')),
 });
 
 type WorkoutFormValues = z.infer<typeof workoutSchema>;
@@ -203,17 +205,17 @@ export function EditWorkout({ workoutId, onSuccess, redirectPath }: EditWorkoutP
     const values = form.watch();
     const steps = [
         {
-            label: 'Szczegóły',
+            label: t('Szczegóły'),
             isComplete: !!(values.name && values.level && values.durationMinutes),
             isActive: true
         },
         {
-            label: 'Ćwiczenia',
+            label: t('Ćwiczenia'),
             isComplete: values.exerciseSeries?.length > 0,
             isActive: !!(values.name && values.level)
         },
         {
-            label: 'Serie',
+            label: t('Serie'),
             isComplete: values.exerciseSeries?.length > 0 && values.exerciseSeries.every(s => s.sets?.length > 0),
             isActive: values.exerciseSeries?.length > 0
         }
@@ -251,15 +253,15 @@ export function EditWorkout({ workoutId, onSuccess, redirectPath }: EditWorkoutP
 
             await updateDoc('workouts', workoutId, updatedWorkout);
 
-            toast({ title: 'Sukces', description: 'Trening został zaktualizowany.' });
+            toast({ title: t('Sukces'), description: t('Trening został zaktualizowany.') });
             if (onSuccess) onSuccess();
             if (redirectPath) navigate(redirectPath);
 
         } catch (error) {
             console.error(error);
             toast({
-                title: 'Błąd',
-                description: 'Nie udało się zaktualizować treningu.',
+                title: t('Błąd'),
+                description: t('Nie udało się zaktualizować treningu.'),
                 variant: 'destructive'
             });
         }
@@ -282,7 +284,7 @@ export function EditWorkout({ workoutId, onSuccess, redirectPath }: EditWorkoutP
     };
 
     const handleRemoveExercise = (index: number) => {
-        if (window.confirm("Czy na pewno chcesz usunąć to ćwiczenie?")) {
+        if (window.confirm(t('Czy na pewno chcesz usunąć to ćwiczenie?'))) {
             removeExercise(index);
             if (openExerciseIndex === index) {
                 setOpenExerciseIndex(null);
@@ -311,9 +313,9 @@ export function EditWorkout({ workoutId, onSuccess, redirectPath }: EditWorkoutP
     if (workoutError || !workout) {
         return (
             <div className="text-center py-12">
-                <h2 className="text-2xl font-bold mb-4">Nie znaleziono treningu</h2>
-                <p className="text-muted-foreground mb-6">Trening o podanym ID nie istnieje lub został usunięty.</p>
-                <Button onClick={() => navigate(-1)}>Wróć</Button>
+                <h2 className="text-2xl font-bold mb-4">{t('Nie znaleziono treningu')}</h2>
+                <p className="text-muted-foreground mb-6">{t('Trening o podanym ID nie istnieje lub został usunięty.')}</p>
+                <Button onClick={() => navigate(-1)}>{t('Wróć')}</Button>
             </div>
         );
     }
@@ -322,30 +324,30 @@ export function EditWorkout({ workoutId, onSuccess, redirectPath }: EditWorkoutP
         <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4 pb-20">
             <Card>
                 <CardHeader>
-                    <CardTitle>Szczegóły Treningu</CardTitle>
+                    <CardTitle>{t('Szczegóły Treningu')}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <FormProgressIndicator steps={steps} />
                     <div className="grid grid-cols-1 gap-4">
                         <FormFieldWithValidation
-                            label="Nazwa Treningu"
+                            label={t('Nazwa Treningu')}
                             error={form.formState.errors.name?.message}
                             touched={form.formState.touchedFields.name}
                             required
                         >
-                            <Input {...form.register('name')} placeholder="np. Full Body Workout A" />
+                            <Input {...form.register('name')} placeholder={t('np. Full Body Workout A')} />
                         </FormFieldWithValidation>
 
                         <FormFieldWithValidation
-                            label="Opis"
+                            label={t('Opis')}
                             error={form.formState.errors.description?.message}
                             touched={form.formState.touchedFields.description}
                         >
-                            <Textarea {...form.register('description')} placeholder="Krótki opis treningu..." />
+                            <Textarea {...form.register('description')} placeholder={t('Krótki opis treningu...')} />
                         </FormFieldWithValidation>
 
                         <FormFieldWithValidation
-                            label="Poziom"
+                            label={t('Poziom')}
                             error={form.formState.errors.level?.message}
                             touched={form.formState.touchedFields.level}
                             required
@@ -355,18 +357,18 @@ export function EditWorkout({ workoutId, onSuccess, redirectPath }: EditWorkoutP
                                 value={form.watch('level')}
                             >
                                 <SelectTrigger>
-                                    <SelectValue placeholder="Wybierz poziom" />
+                                    <SelectValue placeholder={t('Wybierz poziom')} />
                                 </SelectTrigger>
                                 <SelectContent>
                                     {Object.values(TrainingLevel).map(level => (
-                                        <SelectItem key={level} value={level}>{level}</SelectItem>
+                                        <SelectItem key={level} value={level}>{levelLabel(level)}</SelectItem>
                                     ))}
                                 </SelectContent>
                             </Select>
                         </FormFieldWithValidation>
 
                         <FormFieldWithValidation
-                            label="Szacowany czas (min)"
+                            label={t('Szacowany czas (min)')}
                             error={form.formState.errors.durationMinutes?.message}
                             touched={form.formState.touchedFields.durationMinutes}
                             required
@@ -375,7 +377,7 @@ export function EditWorkout({ workoutId, onSuccess, redirectPath }: EditWorkoutP
                         </FormFieldWithValidation>
 
                         <FormFieldWithValidation
-                            label="URL Obrazka (opcjonalnie)"
+                            label={t('URL Obrazka (opcjonalnie)')}
                             error={form.formState.errors.imageUrl?.message}
                             touched={form.formState.touchedFields.imageUrl}
                         >
@@ -409,7 +411,7 @@ export function EditWorkout({ workoutId, onSuccess, redirectPath }: EditWorkoutP
                         onAddExercise={handleAddExercise}
                         trigger={
                             <Button type="button">
-                                <Plus className="mr-2 h-4 w-4" /> Dodaj Ćwiczenie
+                                <Plus className="mr-2 h-4 w-4" /> {t('Dodaj Ćwiczenie')}
                             </Button>
                         }
                     />
@@ -419,7 +421,7 @@ export function EditWorkout({ workoutId, onSuccess, redirectPath }: EditWorkoutP
             <div className="app-column fixed inset-x-0 bottom-[var(--app-bottom)] z-30 border-t border-border/70 bg-background/95 p-3 backdrop-blur-xl">
                 <Button type="submit" disabled={isUpdating} className="w-full">
                     {isUpdating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Zapisz Zmiany
+                    {t('Zapisz Zmiany')}
                 </Button>
             </div>
         </form>
@@ -493,13 +495,13 @@ function ExerciseSeriesItem({
     };
 
     const handleClearSets = () => {
-        if (window.confirm("Czy na pewno chcesz usunąć wszystkie serie?")) {
+        if (window.confirm(t('Czy na pewno chcesz usunąć wszystkie serie?'))) {
             removeSet();
         }
     };
 
     const handleRemoveSet = (setIndex: number) => {
-        if (window.confirm("Czy na pewno chcesz usunąć tę serię?")) {
+        if (window.confirm(t('Czy na pewno chcesz usunąć tę serię?'))) {
             removeSet(setIndex);
         }
     };
@@ -514,7 +516,7 @@ function ExerciseSeriesItem({
             duration: 0
         }));
         appendSet(newSets);
-        toast({ title: 'Szablon zastosowany', description: `Zastosowano szablon: ${template.name}` });
+        toast({ title: t('Szablon zastosowany'), description: t('Zastosowano szablon: {name}', { name: template.name }) });
     };
 
     const handleDuplicateSet = (setIndex: number) => {
@@ -535,7 +537,7 @@ function ExerciseSeriesItem({
                             </CollapsibleTrigger>
                             <span className="bg-muted w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold">{index + 1}</span>
                             <CardTitle className="text-lg truncate">
-                                {selectedExercise ? selectedExercise.name : "Nowe ćwiczenie"}
+                                {selectedExercise ? selectedExercise.name : t('Nowe ćwiczenie')}
                             </CardTitle>
                         </div>
                         <div className="flex items-center gap-1">
@@ -545,7 +547,7 @@ function ExerciseSeriesItem({
                                 size="icon"
                                 disabled={isFirst}
                                 onClick={() => move(index, index - 1)}
-                                title="Przesuń w górę"
+                                title={t('Przesuń w górę')}
                             >
                                 <ChevronUp className="h-4 w-4" />
                             </Button>
@@ -555,7 +557,7 @@ function ExerciseSeriesItem({
                                 size="icon"
                                 disabled={isLast}
                                 onClick={() => move(index, index + 1)}
-                                title="Przesuń w dół"
+                                title={t('Przesuń w dół')}
                             >
                                 <ChevronDown className="h-4 w-4" />
                             </Button>
@@ -565,7 +567,7 @@ function ExerciseSeriesItem({
                                 size="icon"
                                 className="text-destructive hover:text-destructive"
                                 onClick={() => remove(index)}
-                                title="Usuń ćwiczenie"
+                                title={t('Usuń ćwiczenie')}
                             >
                                 <Trash2 className="h-4 w-4" />
                             </Button>
@@ -577,7 +579,7 @@ function ExerciseSeriesItem({
                         <div className="grid grid-cols-1 gap-4">
                             <div className="space-y-2">
                                 <FormFieldWithValidation
-                                    label="Ćwiczenie"
+                                    label={t('Ćwiczenie')}
                                     error={form.formState.errors.exerciseSeries?.[index]?.exerciseId?.message}
                                     touched={form.formState.touchedFields.exerciseSeries?.[index]?.exerciseId}
                                     required
@@ -589,10 +591,10 @@ function ExerciseSeriesItem({
                                             }
                                             form.setValue(`exerciseSeries.${index}.exerciseId`, newExerciseId, { shouldValidate: true, shouldDirty: true });
                                         }}
-                                        title="Zmień ćwiczenie"
+                                        title={t('Zmień ćwiczenie')}
                                         trigger={
                                             <Button variant="outline" role="combobox" className={cn("w-full justify-between", !selectedExerciseId &&"text-muted-foreground")}>
-                                                {selectedExercise ? selectedExercise.name : "Wybierz ćwiczenie..."}
+                                                {selectedExercise ? selectedExercise.name : t('Wybierz ćwiczenie...')}
                                                 <Search className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                             </Button>
                                         }
@@ -601,7 +603,7 @@ function ExerciseSeriesItem({
                             </div>
                             <div className="space-y-2">
                                 <FormFieldWithValidation
-                                    label="Tempo (np. 3-0-1-0)"
+                                    label={t('Tempo (np. 3-0-1-0)')}
                                     error={form.formState.errors.exerciseSeries?.[index]?.tempo?.message}
                                     touched={form.formState.touchedFields.exerciseSeries?.[index]?.tempo}
                                 >
@@ -610,18 +612,18 @@ function ExerciseSeriesItem({
                             </div>
                             <div className="space-y-2">
                                 <FormFieldWithValidation
-                                    label="Wskazówka (Tip)"
+                                    label={t('Wskazówka (Tip)')}
                                     error={form.formState.errors.exerciseSeries?.[index]?.tip?.message}
                                     touched={form.formState.touchedFields.exerciseSeries?.[index]?.tip}
                                 >
-                                    <Input {...form.register(`exerciseSeries.${index}.tip`)} placeholder="Wskazówki dla ćwiczącego..." />
+                                    <Input {...form.register(`exerciseSeries.${index}.tip`)} placeholder={t('Wskazówki dla ćwiczącego...')} />
                                 </FormFieldWithValidation>
                             </div>
                         </div>
 
                         {selectedExerciseId && exerciseType === 'weight' && (
                             <div className="flex items-center gap-2 p-2 bg-muted/30 rounded-md">
-                                <Label className="text-xs text-muted-foreground">Jednostka:</Label>
+                                <Label className="text-xs text-muted-foreground">{t('Jednostka:')}</Label>
                                 <div className="flex gap-1">
                                     <Button
                                         type="button"
@@ -657,7 +659,7 @@ function ExerciseSeriesItem({
                                     </Button>
                                 </div>
                                 <span className="text-xs text-muted-foreground ml-2">
-                                    {weightUnit === 'kg' ? 'Kilogramy' : 'Rate of Perceived Exertion (1-10)'}
+                                    {weightUnit === 'kg' ? t('Kilogramy') : t('Skala odczuwalnego wysiłku (1-10)')}
                                 </span>
                             </div>
                         )}
@@ -665,7 +667,7 @@ function ExerciseSeriesItem({
                         {selectedExerciseId && (
                             <div className="space-y-2">
                                 <div className="flex justify-between items-center flex-wrap gap-2">
-                                    <Label className="text-xs uppercase text-muted-foreground">Serie</Label>
+                                    <Label className="text-xs uppercase text-muted-foreground">{t('Serie')}</Label>
                                     <div className="flex items-center gap-2">
                                         <SetTemplateSelector onSelect={handleApplyTemplate} />
                                         <QuickSetActions
@@ -683,7 +685,7 @@ function ExerciseSeriesItem({
                                         <motion.div key={setField.id} {...listItemMotion}>
                                         <div className="grid grid-cols-2 gap-2 items-center border rounded-md p-2 bg-muted/20">
                                             <div className="col-span-2 flex justify-between items-center text-sm font-mono text-muted-foreground mb-2">
-                                                <span className="text-xs font-bold">Seria {setIndex + 1}</span>
+                                                <span className="text-xs font-bold">{t('Seria {number}', { number: setIndex + 1 })}</span>
                                                 <span className="sr-only">{setIndex + 1}</span>
                                                 <div className="flex gap-1">
                                                     <Button type="button" variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleDuplicateSet(setIndex)}>
@@ -741,7 +743,7 @@ function ExerciseSeriesItem({
                                                                 placeholder="0"
                                                                 {...form.register(`exerciseSeries.${index}.sets.${setIndex}.reps`)}
                                                             />
-                                                            <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-muted-foreground">powt.</span>
+                                                            <span className="absolute right-2 top-1/2 -translate-y-1/2 text-[11px] text-muted-foreground">{t('powt.')}</span>
                                                         </div>
                                                     </div>
                                                 </>
@@ -777,7 +779,7 @@ function ExerciseSeriesItem({
                                                         {...form.register(`exerciseSeries.${index}.sets.${setIndex}.restTimeSeconds`)}
                                                     />
                                                     <span className="absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">s</span>
-                                                    <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[11px] text-muted-foreground">Przerwa</span>
+                                                    <span className="absolute left-2 top-1/2 -translate-y-1/2 text-[11px] text-muted-foreground">{t('Przerwa')}</span>
                                                 </div>
                                             </div>
 

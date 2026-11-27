@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronRight, UserRoundPen } from 'lucide-react';
 import { ONBOARDING_PENDING_KEY, ONBOARDING_SKIPPED_KEY } from '@/contexts/AuthContext';
 import type { UserProfile } from '@/lib/types';
+import { t } from '@/i18n';
 
 function readSkipped() {
   try {
@@ -37,8 +38,8 @@ export function CompleteProfileCard({ profile }: { profile: UserProfile | null |
         <UserRoundPen className="h-5 w-5" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] font-semibold leading-tight">Uzupełnij swój profil</span>
-        <span className="block truncate text-xs text-muted-foreground">Minuta, a kalorie i plany dopasujemy do Ciebie</span>
+        <span className="block truncate text-[15px] font-semibold leading-tight">{t('Uzupełnij swój profil')}</span>
+        <span className="block truncate text-xs text-muted-foreground">{t('Minuta, a kalorie i plany dopasujemy do Ciebie')}</span>
       </span>
       <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
     </button>

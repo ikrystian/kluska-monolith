@@ -7,6 +7,7 @@ import { Gender, TrainingLevelType, OnboardingData } from '@/models/types/user';
 import { useUserProfile } from '@/contexts/UserProfileContext';
 import { ONBOARDING_PENDING_KEY, ONBOARDING_SKIPPED_KEY } from '@/contexts/AuthContext';
 import { apiFetch } from '@/lib/api-client';
+import { t } from '@/i18n';
 
 export interface OnboardingState {
   name: string;
@@ -189,8 +190,8 @@ export function useOnboarding(initialName: string = ''): UseOnboardingReturn {
       !data.trainingLevel
     ) {
       toast({
-        title: 'Błąd',
-        description: 'Proszę wypełnić wszystkie pola',
+        title: t('Błąd'),
+        description: t('Proszę wypełnić wszystkie pola'),
         variant: 'destructive',
       });
       return;
@@ -217,12 +218,12 @@ export function useOnboarding(initialName: string = ''): UseOnboardingReturn {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.error || 'Wystąpił błąd podczas zapisywania danych');
+        throw new Error(result.error || t('Wystąpił błąd podczas zapisywania danych'));
       }
 
       toast({
-        title: 'Sukces!',
-        description: 'Twój profil został skonfigurowany. Witaj w #leniwakluska!',
+        title: t('Sukces!'),
+        description: t('Twój profil został skonfigurowany. Witaj w #leniwakluska!'),
       });
 
       // Wizard is done — clear the marker so relaunches skip it.
@@ -238,8 +239,8 @@ export function useOnboarding(initialName: string = ''): UseOnboardingReturn {
       navigate('/athlete/dashboard');
     } catch (error: any) {
       toast({
-        title: 'Błąd',
-        description: error.message || 'Wystąpił błąd podczas zapisywania danych',
+        title: t('Błąd'),
+        description: error.message || t('Wystąpił błąd podczas zapisywania danych'),
         variant: 'destructive',
       });
     } finally {

@@ -1,8 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useSWR from 'swr';
-import { format, isToday, isYesterday } from 'date-fns';
-import { pl } from 'date-fns/locale';
+import { isToday, isYesterday } from 'date-fns';
 import {
   ArrowUpRight,
   Check,
@@ -32,18 +31,19 @@ import { haptic } from '@/lib/haptics';
 import { MEAL_TYPE_LABELS, formatKcal, mealForNow, todayISO, type DiaryResponse } from '@/lib/nutrition';
 import { cn } from '@/lib/utils';
 import type { BodyMeasurement, RunningProgram } from '@/lib/types';
+import { formatDate, localeTag, t, tc } from '@/i18n';
 
 function formatKg(value: number) {
-  return value.toLocaleString('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return value.toLocaleString(localeTag(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
 
 /** "dziś", "wczoraj" or a short date — when the last weigh-in was. */
 function whenLabel(date: string): string {
   const parsed = new Date(date);
   if (Number.isNaN(parsed.getTime())) return '';
-  if (isToday(parsed)) return 'dziś';
-  if (isYesterday(parsed)) return 'wczoraj';
-  return format(parsed, 'd MMM', { locale: pl });
+  if (isToday(parsed)) return t('dziś');
+  if (isYesterday(parsed)) return t('wczoraj');
+  return formatDate(parsed, 'd MMM');
 }
 
 /* ───────────────────────── Building blocks ───────────────────────── */
@@ -100,20 +100,20 @@ function MealRow({ enabled, onOpen }: { enabled: boolean; onOpen: () => void }) 
   const goal = diary?.goal?.dailyCalories ?? 0;
   const left = Math.round(goal - eaten);
   const status = !diary
-    ? 'Dzienniczek kalorii i skaner'
+    ? t('Dzienniczek kalorii i skaner')
     : goal > 0
       ? left >= 0
-        ? `zostało ${formatKcal(left)} kcal`
-        : `ponad cel o ${formatKcal(-left)} kcal`
+        ? t('zostało {kcal} kcal', { kcal: formatKcal(left) })
+        : t('ponad cel o {kcal} kcal', { kcal: formatKcal(-left) })
       : eaten > 0
-        ? `${formatKcal(eaten)} kcal dziś`
-        : 'Nic jeszcze dziś nie dodano';
+        ? t('{kcal} kcal dziś', { kcal: formatKcal(eaten) })
+        : t('Nic jeszcze dziś nie dodano');
 
   return (
     <button type="button" onClick={onOpen} className="row-tap flex w-full items-center gap-3 px-3 py-3 text-left">
       <RowIcon icon={UtensilsCrossed} className="text-food" />
       <RowText
-        title="Posiłek"
+        title={t('Posiłek')}
         detail={
           <>
             {MEAL_TYPE_LABELS[mealForNow()]} · <span className={cn(goal > 0 && left < 0 && 'text-destructive')}>{status}</span>
@@ -135,15 +135,15 @@ function HabitsBlock({ onOpen }: { onOpen: () => void }) {
       <button type="button" onClick={onOpen} className="row-tap flex w-full items-center gap-3 px-3 py-3 text-left">
         <RowIcon icon={SquareCheck} className="text-volt" />
         <RowText
-          title="Nawyki"
+          title={t('Nawyki')}
           detail={
             isLoading && habits.length === 0
-              ? 'Wczytuję…'
+              ? t('Wczytuję…')
               : habits.length === 0
-                ? 'Dodaj pierwszy nawyk'
+                ? t('Dodaj pierwszy nawyk')
                 : allDone
-                  ? 'Wszystkie na dziś odhaczone'
-                  : `${doneCount} z ${habits.length} na dziś`
+                  ? t('Wszystkie na dziś odhaczone')
+                  : t('{done} z {total} na dziś', { done: doneCount, total: habits.length })
           }
         />
         <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
@@ -215,9 +215,9 @@ function WeightBlock() {
       });
       haptic('success');
       setSaved(shown);
-      toast({ title: 'Waga zapisana', description: `${formatKg(shown)} kg` });
+      toast({ title: t('Waga zapisana'), description: `${formatKg(shown)} kg` });
     } catch {
-      toast({ title: 'Nie udało się zapisać wagi', variant: 'destructive' });
+      toast({ title: t('Nie udało się zapisać wagi'), variant: 'destructive' });
     }
   };
 
@@ -228,28 +228,28 @@ function WeightBlock() {
       <div className="flex items-center gap-3">
         <RowIcon icon={Weight} className="text-primary" />
         <RowText
-          title="Waga"
-          detail={justSaved ? 'Zapisano na dziś' : last ? `ostatnio ${formatKg(last.weight)} kg · ${whenLabel(last.date)}` : 'Zapisz pierwszy pomiar'}
+          title={t('Waga')}
+          detail={justSaved ? t('Zapisano na dziś') : last ? t('ostatnio {weight} kg · {when}', { weight: formatKg(last.weight), when: whenLabel(last.date) }) : t('Zapisz pierwszy pomiar')}
         />
       </div>
       <div className="mt-2.5 flex items-center gap-2">
-        <button type="button" onClick={() => nudge(-0.1)} aria-label="Zmniejsz o 0,1 kg" className={stepButton}>
+        <button type="button" onClick={() => nudge(-0.1)} aria-label={t('Zmniejsz o 0,1 kg')} className={stepButton}>
           <Minus className="h-4 w-4" />
         </button>
         <p className="min-w-0 flex-1 text-center">
           <span className="font-display text-[2rem] font-bold leading-none tabular-nums">{formatKg(shown)}</span>
           <span className="ml-1 text-sm font-semibold text-muted-foreground">kg</span>
         </p>
-        <button type="button" onClick={() => nudge(0.1)} aria-label="Zwiększ o 0,1 kg" className={stepButton}>
+        <button type="button" onClick={() => nudge(0.1)} aria-label={t('Zwiększ o 0,1 kg')} className={stepButton}>
           <Plus className="h-4 w-4" />
         </button>
         <Button
           onClick={save}
           disabled={isLoading || justSaved}
-          aria-label={justSaved ? 'Zapisano' : undefined}
+          aria-label={justSaved ? t('Zapisano') : undefined}
           className={cn('h-10 w-[5.5rem] shrink-0 rounded-full px-0 text-sm', justSaved && 'bg-lime text-lime-foreground disabled:opacity-100')}
         >
-          {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : justSaved ? <Check className="h-4 w-4" strokeWidth={2.6} /> : 'Zapisz'}
+          {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : justSaved ? <Check className="h-4 w-4" strokeWidth={2.6} /> : t('Zapisz')}
         </Button>
       </div>
     </div>
@@ -259,9 +259,9 @@ function WeightBlock() {
 /* ───────────────────────── Sheet ───────────────────────── */
 
 const MORE_ACTIONS = [
-  { href: '/athlete/measurements?add=1', icon: Ruler, color: 'text-primary', label: 'Pomiary' },
-  { href: '/athlete/goals?add=1', icon: Target, color: 'text-primary', label: 'Nowy cel' },
-  { href: '/athlete/social', icon: MessageSquarePlus, color: 'text-social', label: 'Status' },
+  { href: '/athlete/measurements?add=1', icon: Ruler, color: 'text-primary', label: t('Pomiary') },
+  { href: '/athlete/goals?add=1', icon: Target, color: 'text-primary', label: t('Nowy cel') },
+  { href: '/athlete/social', icon: MessageSquarePlus, color: 'text-social', label: t('Status') },
 ] as const;
 
 /**
@@ -294,23 +294,23 @@ export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenCha
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent side="bottom" onOpenAutoFocus={(event) => event.preventDefault()}>
           <SheetHeader className="space-y-0.5">
-            <SheetTitle>Dodaj</SheetTitle>
-            <SheetDescription className="text-[13px] first-letter:uppercase">{format(new Date(), 'EEEE, d MMMM', { locale: pl })}</SheetDescription>
+            <SheetTitle>{t('Dodaj')}</SheetTitle>
+            <SheetDescription className="text-[13px] first-letter:uppercase">{formatDate(new Date(), 'EEEE, d MMMM')}</SheetDescription>
           </SheetHeader>
 
           <div className="mt-4 grid grid-cols-2 gap-2">
             <HeroTile
               className="bg-primary text-primary-foreground"
               icon={Dumbbell}
-              title={hasActiveWorkout ? 'Wróć' : 'Trening'}
-              hint={hasActiveWorkout ? activeWorkout?.workoutName ?? 'Trwa sesja' : 'Szablon albo od zera'}
+              title={hasActiveWorkout ? tc('powrót do treningu', 'Wróć') : t('Trening')}
+              hint={hasActiveWorkout ? activeWorkout?.workoutName ?? t('Trwa sesja') : t('Szablon albo od zera')}
               onClick={() => go(hasActiveWorkout ? `/athlete/log?logId=${activeWorkout?.id}` : '/athlete/log')}
             />
             <HeroTile
               className="bg-run text-primary-foreground"
               icon={Footprints}
-              title="Bieg"
-              hint="Trasa z GPS"
+              title={t('Bieg')}
+              hint={t('Trasa z GPS')}
               onClick={() => {
                 haptic('tap');
                 onOpenChange(false);
@@ -320,7 +320,7 @@ export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenCha
           </div>
 
           <section className="mt-5">
-            <SectionLabel>Dziennik dnia</SectionLabel>
+            <SectionLabel>{t('Dziennik dnia')}</SectionLabel>
             <div className="divide-y divide-border/40 overflow-hidden rounded-2xl bg-secondary/40">
               <MealRow enabled={mounted} onOpen={() => go('/athlete/nutrition?add=1')} />
               {mounted && <HabitsBlock onOpen={() => go('/athlete/habits')} />}
@@ -329,7 +329,7 @@ export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenCha
           </section>
 
           <section className="mt-5">
-            <SectionLabel>Więcej</SectionLabel>
+            <SectionLabel>{t('Więcej')}</SectionLabel>
             <div className="grid grid-cols-3 gap-2">
               {MORE_ACTIONS.map(({ href, icon: Icon, color, label }) => (
                 <button

@@ -12,6 +12,7 @@ import { PlusCircle, Dumbbell, Clock, Signal, Search, Plus, Edit, Trash2, BarCha
 import { Link } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { AnimatePresence, AnimatedCard } from '@/components/motion';
+import { plural, t } from '@/i18n';
 import {
     AlertDialog,
     AlertDialogAction,
@@ -25,6 +26,20 @@ import {
 } from '@/components/ui/alert-dialog';
 
 export type WorkoutsListRole = 'trainer' | 'athlete' | 'admin';
+
+// The enum values are stored data; this is only what the user reads.
+const levelName = (level: TrainingLevel) => {
+    switch (level) {
+        case TrainingLevel.Beginner:
+            return t('Początkujący');
+        case TrainingLevel.Intermediate:
+            return t('Średniozaawansowany');
+        case TrainingLevel.Advanced:
+            return t('Zaawansowany');
+        default:
+            return level;
+    }
+};
 
 export interface WorkoutsListViewProps {
     /** The role determines query filters and UI variations */
@@ -66,9 +81,9 @@ export function WorkoutsListView({
     showSearch,
     showDelete,
     showOwnerBadge,
-    createButtonText = 'Utwórz Trening',
+    createButtonText = t('Utwórz Trening'),
     cardActionText,
-    emptyMessage = 'Brak treningów',
+    emptyMessage = t('Brak treningów'),
     emptyDescription,
 }: WorkoutsListViewProps) {
     const { user } = useUser();
@@ -79,27 +94,27 @@ export function WorkoutsListView({
 
     // Determine default values based on role
     const defaultTitle = {
-        trainer: 'Baza Treningów',
-        athlete: 'Moje Treningi',
-        admin: 'Wszystkie Treningi',
+        trainer: t('Baza Treningów'),
+        athlete: t('Moje Treningi'),
+        admin: t('Wszystkie Treningi'),
     }[role];
 
     const defaultDescription = {
-        trainer: 'Zarządzaj treningami, które możesz przypisywać podopiecznym.',
-        athlete: 'Przeglądaj i zarządzaj swoimi planami treningowymi.',
-        admin: 'Zarządzaj wszystkimi treningami w systemie.',
+        trainer: t('Zarządzaj treningami, które możesz przypisywać podopiecznym.'),
+        athlete: t('Przeglądaj i zarządzaj swoimi planami treningowymi.'),
+        admin: t('Zarządzaj wszystkimi treningami w systemie.'),
     }[role];
 
     const defaultCardActionText = {
-        trainer: 'Edytuj',
-        athlete: 'Szczegóły',
-        admin: 'Edytuj',
+        trainer: t('Edytuj'),
+        athlete: t('Szczegóły'),
+        admin: t('Edytuj'),
     }[role];
 
     const defaultEmptyDescription = {
-        trainer: 'Nie stworzyłeś jeszcze żadnych treningów.',
-        athlete: 'Nie masz jeszcze żadnych treningów. Utwórz pierwszy!',
-        admin: 'Brak treningów w systemie.',
+        trainer: t('Nie stworzyłeś jeszcze żadnych treningów.'),
+        athlete: t('Nie masz jeszcze żadnych treningów. Utwórz pierwszy!'),
+        admin: t('Brak treningów w systemie.'),
     }[role];
 
     // Determine query filter based on role
@@ -146,13 +161,13 @@ export function WorkoutsListView({
         if (!workoutToDelete) return;
         try {
             await deleteDoc('workouts', workoutToDelete.id);
-            toast({ title: "Sukces!", description: "Trening został usunięty.", variant: 'destructive' });
+            toast({ title: t('Sukces!'), description: t('Trening został usunięty.'), variant: 'destructive' });
             setWorkoutToDelete(null);
             refetch();
         } catch (error) {
             toast({
-                title: "Błąd",
-                description: "Nie udało się usunąć treningu.",
+                title: t('Błąd'),
+                description: t('Nie udało się usunąć treningu.'),
                 variant: "destructive"
             });
         }
@@ -161,11 +176,11 @@ export function WorkoutsListView({
     const getLevelBadge = (level: TrainingLevel) => {
         switch (level) {
             case TrainingLevel.Beginner:
-                return <Badge variant="secondary" className="bg-volt/10 text-volt hover:bg-volt/10">Początkujący</Badge>;
+                return <Badge variant="secondary" className="bg-volt/10 text-volt hover:bg-volt/10">{levelName(level)}</Badge>;
             case TrainingLevel.Intermediate:
-                return <Badge variant="secondary" className="bg-run/10 text-run hover:bg-run/10">Średniozaawansowany</Badge>;
+                return <Badge variant="secondary" className="bg-run/10 text-run hover:bg-run/10">{levelName(level)}</Badge>;
             case TrainingLevel.Advanced:
-                return <Badge variant="secondary" className="bg-destructive/10 text-destructive hover:bg-destructive/10">Zaawansowany</Badge>;
+                return <Badge variant="secondary" className="bg-destructive/10 text-destructive hover:bg-destructive/10">{levelName(level)}</Badge>;
             default:
                 return <Badge variant="outline">{level}</Badge>;
         }
@@ -186,17 +201,16 @@ export function WorkoutsListView({
                         <div className="mx-auto bg-primary/10 p-4 rounded-full w-fit mb-4">
                             <Dumbbell className="w-12 h-12 text-primary" />
                         </div>
-                        <CardTitle className="text-xl mb-2">Najpierw dodaj ćwiczenia</CardTitle>
+                        <CardTitle className="text-xl mb-2">{t('Najpierw dodaj ćwiczenia')}</CardTitle>
                         <CardDescription className="max-w-md mx-auto">
-                            Twój trening składa się z pojedynczych ćwiczeń.
-                            Aby utworzyć trening, najpierw musisz dodać ćwiczenia do swojej bazy.
+                            {t('Twój trening składa się z pojedynczych ćwiczeń. Aby utworzyć trening, najpierw musisz dodać ćwiczenia do swojej bazy.')}
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="flex justify-center pb-8">
                         <Link to="/trainer/exercises">
                             <Button size="lg" className="mt-4">
                                 <PlusCircle className="mr-2 h-4 w-4" />
-                                Dodaj pierwsze ćwiczenie
+                                {t('Dodaj pierwsze ćwiczenie')}
                             </Button>
                         </Link>
                     </CardContent>
@@ -214,7 +228,7 @@ export function WorkoutsListView({
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                             <Input
                                 type="search"
-                                placeholder="Szukaj treningów..."
+                                placeholder={t('Szukaj treningów...')}
                                 className="pl-9"
                                 value={searchTerm}
                                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -228,7 +242,7 @@ export function WorkoutsListView({
                             ) : (
                                 <PlusCircle className="mr-2 h-4 w-4" />
                             )}
-                            {role === 'admin' ? 'Nowy Trening' : createButtonText}
+                            {role === 'admin' ? t('Nowy Trening') : createButtonText}
                         </Button>
                     </Link>
                 </div>
@@ -274,9 +288,9 @@ export function WorkoutsListView({
                                     {shouldShowOwnerBadge && (
                                         <div className="absolute top-2 right-2">
                                             {workout.ownerId === 'public' ? (
-                                                <Badge variant="secondary">Publiczny</Badge>
+                                                <Badge variant="secondary">{t('Publiczny')}</Badge>
                                             ) : (
-                                                <Badge variant="default">Mój</Badge>
+                                                <Badge variant="default">{t('Mój')}</Badge>
                                             )}
                                         </div>
                                     )}
@@ -293,7 +307,7 @@ export function WorkoutsListView({
                                     </div>
                                 ) : (
                                     <CardDescription className="flex items-center gap-2">
-                                        <Signal className="h-3 w-3" /> {workout.level}
+                                        <Signal className="h-3 w-3" /> {levelName(workout.level)}
                                     </CardDescription>
                                 )}
                             </CardHeader>
@@ -309,7 +323,7 @@ export function WorkoutsListView({
                                     )}
                                 </div>
                                 <p className="text-sm text-muted-foreground">
-                                    {workout.exerciseSeries?.length || 0} ćwiczeń
+                                    {plural(workout.exerciseSeries?.length || 0, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}
                                 </p>
                             </CardContent>
 
@@ -331,23 +345,23 @@ export function WorkoutsListView({
                                                     onClick={() => setWorkoutToDelete(workout)}
                                                 >
                                                     <Trash2 className="mr-2 h-3 w-3" />
-                                                    Usuń
+                                                    {t('Usuń')}
                                                 </Button>
                                             </AlertDialogTrigger>
                                             <AlertDialogContent>
                                                 <AlertDialogHeader>
-                                                    <AlertDialogTitle>Czy na pewno chcesz usunąć ten trening?</AlertDialogTitle>
+                                                    <AlertDialogTitle>{t('Czy na pewno chcesz usunąć ten trening?')}</AlertDialogTitle>
                                                     <AlertDialogDescription>
-                                                        Tej operacji nie można cofnąć.
+                                                        {t('Tej operacji nie można cofnąć.')}
                                                     </AlertDialogDescription>
                                                 </AlertDialogHeader>
                                                 <AlertDialogFooter>
-                                                    <AlertDialogCancel onClick={() => setWorkoutToDelete(null)}>Anuluj</AlertDialogCancel>
+                                                    <AlertDialogCancel onClick={() => setWorkoutToDelete(null)}>{t('Anuluj')}</AlertDialogCancel>
                                                     <AlertDialogAction
                                                         onClick={handleDeleteWorkout}
                                                         className="bg-destructive hover:bg-destructive/90"
                                                     >
-                                                        Usuń
+                                                        {t('Usuń')}
                                                     </AlertDialogAction>
                                                 </AlertDialogFooter>
                                             </AlertDialogContent>

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 
 import { MEAL_TYPES, MEAL_TYPE_LABELS, formatGrams, formatKcal, type DiaryGoal, type DiaryTotals, type MealType } from '@/lib/nutrition';
 import { cn } from '@/lib/utils';
+import { formatNumber, pluralForm, t, tx } from '@/i18n';
 
 export const MEAL_TYPE_ICONS: Record<MealType, LucideIcon> = {
     Breakfast: Coffee,
@@ -19,7 +20,7 @@ export const MEAL_TYPE_ICONS: Record<MealType, LucideIcon> = {
  */
 export function MealTypePicker({ value, onChange, compact }: { value: MealType; onChange: (type: MealType) => void; compact?: boolean }) {
     return (
-        <div className={cn('grid grid-cols-4 gap-1 bg-secondary/60 p-1', compact ? 'rounded-xl' : 'rounded-2xl')} role="radiogroup" aria-label="Posiłek">
+        <div className={cn('grid grid-cols-4 gap-1 bg-secondary/60 p-1', compact ? 'rounded-xl' : 'rounded-2xl')} role="radiogroup" aria-label={t('Posiłek')}>
             {MEAL_TYPES.map((type) => {
                 const Icon = MEAL_TYPE_ICONS[type];
                 const active = value === type;
@@ -55,7 +56,7 @@ export function BudgetLine({ goal, totals, pending = 0 }: { goal?: DiaryGoal | n
     if (!goal || goal.dailyCalories <= 0) {
         return (
             <p className="text-[13px] tabular-nums text-muted-foreground">
-                Dziś <span className="font-semibold text-foreground">{formatKcal(eaten)} kcal</span>
+                {t('Dziś')} <span className="font-semibold text-foreground">{formatKcal(eaten)} kcal</span>
                 {pending > 0 && <span className="font-semibold text-food"> + {formatKcal(pending)}</span>}
             </p>
         );
@@ -66,6 +67,7 @@ export function BudgetLine({ goal, totals, pending = 0 }: { goal?: DiaryGoal | n
     const scale = Math.max(goal.dailyCalories, eaten + pending);
     const eatenWidth = (eaten / scale) * 100;
     const pendingWidth = (pending / scale) * 100;
+    const leftAmount = (children: ReactNode) => <span className={cn('font-semibold', left < 0 ? 'text-destructive' : 'text-foreground')}>{children}</span>;
     return (
         <div className="flex items-center gap-3">
             <div className="flex h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-secondary">
@@ -73,8 +75,11 @@ export function BudgetLine({ goal, totals, pending = 0 }: { goal?: DiaryGoal | n
                 <div className={cn('h-full transition-[width] duration-300', left < 0 ? 'bg-destructive' : 'bg-food')} style={{ width: `${pendingWidth}%` }} />
             </div>
             <p className="shrink-0 text-[13px] tabular-nums text-muted-foreground">
-                {left >= 0 ? (pending > 0 ? 'zostanie ' : 'zostało ') : 'ponad cel o '}
-                <span className={cn('font-semibold', left < 0 ? 'text-destructive' : 'text-foreground')}>{formatKcal(Math.abs(left))} kcal</span>
+                {left >= 0
+                    ? pending > 0
+                        ? tx('zostanie <b>{kcal} kcal</b>', { kcal: formatKcal(Math.abs(left)), b: leftAmount })
+                        : tx('zostało <b>{kcal} kcal</b>', { kcal: formatKcal(Math.abs(left)), b: leftAmount })
+                    : tx('ponad cel o <b>{kcal} kcal</b>', { kcal: formatKcal(Math.abs(left)), b: leftAmount })}
             </p>
         </div>
     );
@@ -87,7 +92,7 @@ export function SubHeader({ title, onBack, action }: { title: string; onBack: ()
             <button
                 type="button"
                 onClick={onBack}
-                aria-label="Wstecz"
+                aria-label={t('Wstecz')}
                 className="-ml-1.5 grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors active:bg-secondary"
             >
                 <ArrowLeft className="h-5 w-5" />
@@ -110,9 +115,9 @@ export function SectionLabel({ children, action }: { children: ReactNode; action
 /** Calories + macros of what is about to be added. */
 export function MacroSummary({ calories, protein, carbs, fat }: { calories: number; protein: number; carbs: number; fat: number }) {
     const items = [
-        { label: 'Białko', value: protein },
-        { label: 'Węgle', value: carbs },
-        { label: 'Tłuszcz', value: fat },
+        { label: t('Białko'), value: protein },
+        { label: t('Węgle'), value: carbs },
+        { label: t('Tłuszcz'), value: fat },
     ];
     return (
         <div className="flex items-stretch gap-3 rounded-2xl bg-secondary/50 p-3">
@@ -151,12 +156,10 @@ export function GoalImpact({ goal, totals, adding }: { goal?: DiaryGoal | null; 
                 <div className={cn('h-full transition-[width] duration-300', remainingAfter < 0 ? 'bg-destructive' : 'bg-food')} style={{ width: `${addingWidth}%` }} />
             </div>
             <p className="text-xs text-muted-foreground">
-                <span className="font-semibold text-foreground">{percent}%</span> dziennego celu.{' '}
-                {remainingAfter >= 0 ? (
-                    <>Zostanie <span className="font-semibold text-foreground">{remainingAfter} kcal</span>.</>
-                ) : (
-                    <>Przekroczysz cel o <span className="font-semibold text-destructive">{-remainingAfter} kcal</span>.</>
-                )}
+                {tx('<b>{percent}%</b> dziennego celu.', { percent, b: (children) => <span className="font-semibold text-foreground">{children}</span> })}{' '}
+                {remainingAfter >= 0
+                    ? tx('Zostanie <b>{kcal} kcal</b>.', { kcal: remainingAfter, b: (children) => <span className="font-semibold text-foreground">{children}</span> })
+                    : tx('Przekroczysz cel o <b>{kcal} kcal</b>.', { kcal: -remainingAfter, b: (children) => <span className="font-semibold text-destructive">{children}</span> })}
             </p>
         </div>
     );
@@ -233,7 +236,7 @@ export function GramsStepper({ value, onChange }: { value: string; onChange: (am
     return (
         <div className="rounded-2xl bg-secondary/40 p-3">
             <div className="flex items-center gap-3">
-                <Button type="button" variant="secondary" size="icon" className="rounded-full bg-background/70" onClick={() => step(-10)} aria-label="Mniej">
+                <Button type="button" variant="secondary" size="icon" className="rounded-full bg-background/70" onClick={() => step(-10)} aria-label={t('Mniej')}>
                     <Minus className="h-4 w-4" />
                 </Button>
                 <label className="flex min-w-0 flex-1 items-baseline justify-center gap-1">
@@ -244,13 +247,13 @@ export function GramsStepper({ value, onChange }: { value: string; onChange: (am
                         value={value}
                         onChange={(event) => onChange(event.target.value.replace(/[^\d.,]/g, ''))}
                         onFocus={(event) => event.target.select()}
-                        aria-label="Ilość w gramach"
+                        aria-label={t('Ilość w gramach')}
                         style={{ width: `${Math.max(2, value.length) + 0.5}ch` }}
                         className="bg-transparent text-center font-display text-4xl font-bold tabular-nums outline-none"
                     />
                     <span className="text-sm font-medium text-muted-foreground">g</span>
                 </label>
-                <Button type="button" variant="secondary" size="icon" className="rounded-full bg-background/70" onClick={() => step(10)} aria-label="Więcej">
+                <Button type="button" variant="secondary" size="icon" className="rounded-full bg-background/70" onClick={() => step(10)} aria-label={t('Więcej')}>
                     <Plus className="h-4 w-4" />
                 </Button>
             </div>
@@ -275,7 +278,7 @@ export function GramsStepper({ value, onChange }: { value: string; onChange: (am
 
 const QUICK_SERVINGS = [0.5, 1, 1.5, 2];
 
-export const formatServings = (n: number) => n.toLocaleString('pl-PL', { maximumFractionDigits: 2 });
+export const formatServings = (n: number) => formatNumber(n, { maximumFractionDigits: 2 });
 
 /** Big portion counter with ± in half-serving steps and quick picks. */
 export function ServingsStepper({ value, onChange, detail }: { value: number; onChange: (servings: number) => void; detail?: string }) {
@@ -283,17 +286,18 @@ export function ServingsStepper({ value, onChange, detail }: { value: number; on
     return (
         <div className="rounded-2xl bg-secondary/40 p-3">
             <div className="flex items-center gap-3">
-                <Button type="button" variant="secondary" size="icon" className="rounded-full bg-background/70" onClick={() => step(-0.5)} disabled={value <= 0.5} aria-label="Mniej">
+                <Button type="button" variant="secondary" size="icon" className="rounded-full bg-background/70" onClick={() => step(-0.5)} disabled={value <= 0.5} aria-label={t('Mniej')}>
                     <Minus className="h-4 w-4" />
                 </Button>
                 <div className="min-w-0 flex-1 text-center">
                     <span className="font-display text-4xl font-bold leading-none tabular-nums">{formatServings(value)}</span>
                     <p className="mt-1 text-xs text-muted-foreground">
-                        {value === 1 ? 'porcja' : 'porcji'}
+                        {/* A fractional count (1,5 porcji) always takes the genitive plural. */}
+                        {pluralForm(Number.isInteger(value) ? value : 5, 'porcja', 'porcje', 'porcji')}
                         {detail ? ` · ${detail}` : ''}
                     </p>
                 </div>
-                <Button type="button" variant="secondary" size="icon" className="rounded-full bg-background/70" onClick={() => step(0.5)} disabled={value >= 10} aria-label="Więcej">
+                <Button type="button" variant="secondary" size="icon" className="rounded-full bg-background/70" onClick={() => step(0.5)} disabled={value >= 10} aria-label={t('Więcej')}>
                     <Plus className="h-4 w-4" />
                 </Button>
             </div>

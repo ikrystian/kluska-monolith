@@ -37,6 +37,7 @@ import {
 } from '@/components/animated-icons';
 import type { AnimatedIcon } from '@/components/animated-icons';
 import type { UserProfile } from '@/lib/types';
+import { t } from '@/i18n';
 
 export type NavRole = UserProfile['role'];
 
@@ -79,95 +80,95 @@ export function isNavGroup(entry: NavEntry): entry is NavGroup {
  * green, the coach violet. A leaf's own `color` wins over its group's.
  */
 export const athleteNavItems: NavEntry[] = [
-  { href: '/athlete/dashboard', icon: LayoutDashboard, label: 'Dziś', description: 'Twój dzień w skrócie' },
+  { href: '/athlete/dashboard', icon: LayoutDashboard, label: t('Dziś'), description: t('Twój dzień w skrócie') },
   {
-    label: 'Dla trenera',
+    label: t('Dla trenera'),
     icon: Award,
     color: 'hsl(var(--primary))',
     roles: ['trainer'],
     items: [
-      { href: '/athlete/trainer-panel', label: 'Panel trenera', icon: LayoutGrid, description: 'Podopieczni, plany i sesje', keywords: ['trener', 'podopieczni', 'klienci', 'zarządzanie', 'coach'] },
-      { href: '/athlete/knowledge-zone/manage', label: 'Zarządzaj artykułami', icon: SquarePen, description: 'Baza wiedzy i publikacje', keywords: ['artykuły', 'porady', 'wiedza', 'publikacje', 'edycja', 'trener'] },
+      { href: '/athlete/trainer-panel', label: t('Panel trenera'), icon: LayoutGrid, description: t('Podopieczni, plany i sesje'), keywords: [t('trener'), t('podopieczni'), t('klienci'), t('zarządzanie'), t('coach')] },
+      { href: '/athlete/knowledge-zone/manage', label: t('Zarządzaj artykułami'), icon: SquarePen, description: t('Baza wiedzy i publikacje'), keywords: [t('artykuły'), t('porady'), t('wiedza'), t('publikacje'), t('edycja'), t('trener')] },
     ],
   },
   {
-    label: 'Trening',
+    label: t('Trening'),
     icon: Dumbbell,
     color: 'hsl(var(--primary))',
     items: [
-      { href: '/athlete/log', label: 'Trenuj teraz', icon: Play, description: 'Rozpocznij sesję treningową', keywords: ['start', 'sesja', 'siłownia', 'trening'] },
-      { href: '/athlete/workouts', label: 'Szablony', icon: ClipboardList, description: 'Twoje zapisane treningi', keywords: ['treningi', 'workout', 'rutyna'] },
-      { href: '/athlete/workouts/create', label: 'Nowy trening', icon: SquarePlus, description: 'Stwórz własny szablon', keywords: ['kreator', 'nowy', 'stwórz', 'szablon', 'plan'] },
-      { href: '/athlete/exercises', label: 'Ćwiczenia', icon: Dumbbell, description: 'Baza z instrukcjami', keywords: ['atlas', 'technika', 'mięśnie', 'baza'] },
-      { href: '/athlete/running', label: 'Bieganie', icon: Footprints, color: 'hsl(var(--run))', description: 'Biegi z GPS i Stravy', keywords: ['bieg', 'strava', 'gps', 'trasa', 'wyzwania'] },
-      { href: '/athlete/history', label: 'Historia', icon: History, description: 'Ukończone treningi', keywords: ['dziennik', 'log', 'poprzednie'] },
+      { href: '/athlete/log', label: t('Trenuj teraz'), icon: Play, description: t('Rozpocznij sesję treningową'), keywords: [t('start'), t('sesja'), t('siłownia'), t('trening')] },
+      { href: '/athlete/workouts', label: t('Szablony'), icon: ClipboardList, description: t('Twoje zapisane treningi'), keywords: [t('treningi'), t('workout'), t('rutyna')] },
+      { href: '/athlete/workouts/create', label: t('Nowy trening'), icon: SquarePlus, description: t('Stwórz własny szablon'), keywords: [t('kreator'), t('nowy'), t('stwórz'), t('szablon'), t('plan')] },
+      { href: '/athlete/exercises', label: t('Ćwiczenia'), icon: Dumbbell, description: t('Baza z instrukcjami'), keywords: [t('atlas'), t('technika'), t('mięśnie'), t('baza')] },
+      { href: '/athlete/running', label: t('Bieganie'), icon: Footprints, color: 'hsl(var(--run))', description: t('Biegi z GPS i Stravy'), keywords: [t('bieg'), 'strava', 'gps', t('trasa'), t('wyzwania')] },
+      { href: '/athlete/history', label: t('Historia'), icon: History, description: t('Ukończone treningi'), keywords: [t('dziennik'), t('log'), t('poprzednie')] },
     ],
   },
   {
-    label: 'Na co dzień',
+    label: t('Na co dzień'),
     icon: CalendarDays,
     color: 'hsl(var(--volt))',
     items: [
-      { href: '/athlete/nutrition', label: 'Kalorie', icon: NotebookPen, color: 'hsl(var(--food))', description: 'Dziennik posiłków i makro', keywords: ['jedzenie', 'posiłki', 'makro', 'kcal', 'białko', 'dieta'] },
-      { href: '/athlete/habits', label: 'Nawyki', icon: CheckSquare, description: 'Codzienne nawyki i serie', keywords: ['rutyna', 'woda', 'sen', 'codziennie'] },
-      { href: '/athlete/calendar', label: 'Kalendarz', icon: CalendarDays, description: 'Zaplanowane sesje', keywords: ['dziennik', 'terminarz', 'harmonogram', 'plan', 'treningi'] },
-      { href: '/athlete/diet', label: 'Plan diety', icon: UtensilsCrossed, color: 'hsl(var(--food))', description: 'Jadłospis od trenera', keywords: ['jadłospis', 'przepisy', 'menu', 'dieta'] },
+      { href: '/athlete/nutrition', label: t('Kalorie'), icon: NotebookPen, color: 'hsl(var(--food))', description: t('Dziennik posiłków i makro'), keywords: [t('jedzenie'), t('posiłki'), t('makro'), 'kcal', t('białko'), t('dieta')] },
+      { href: '/athlete/habits', label: t('Nawyki'), icon: CheckSquare, description: t('Codzienne nawyki i serie'), keywords: [t('rutyna'), t('woda'), t('sen'), t('codziennie')] },
+      { href: '/athlete/calendar', label: t('Kalendarz'), icon: CalendarDays, description: t('Zaplanowane sesje'), keywords: [t('dziennik'), t('terminarz'), t('harmonogram'), t('plan'), t('treningi')] },
+      { href: '/athlete/diet', label: t('Plan diety'), icon: UtensilsCrossed, color: 'hsl(var(--food))', description: t('Jadłospis od trenera'), keywords: [t('jadłospis'), t('przepisy'), t('menu'), t('dieta')] },
     ],
   },
   {
-    label: 'Postępy',
+    label: t('Postępy'),
     icon: TrendingUp,
     color: 'hsl(var(--primary))',
     items: [
-      { href: '/athlete/progress', label: 'Wykresy', icon: BarChart3, color: 'hsl(var(--run))', description: 'Objętość, 1RM, waga', keywords: ['postępy', 'progres', 'siła', 'objętość', 'rekordy', '1rm'] },
-      { href: '/athlete/measurements', label: 'Pomiary', icon: Ruler, color: 'hsl(var(--volt))', description: 'Waga, obwody i zdjęcia', keywords: ['waga', 'obwody', 'sylwetka', 'zdjęcia'] },
-      { href: '/athlete/goals', label: 'Cele i trofea', icon: Trophy, color: 'hsl(var(--food))', description: 'Cele i osiągnięcia', keywords: ['osiągnięcia', 'odznaki', 'nagrody', 'cele'] },
-      { href: '/athlete/pet', label: 'Zwierzak', icon: PawPrint, color: 'hsl(var(--primary))', description: 'Pupil, sklep i ubranka za FitCoins', keywords: ['zwierzak', 'pupil', 'chomik', 'lis', 'niedźwiadek', 'sklep', 'karmienie', 'fitcoins', 'tamagotchi'] },
-      { href: '/athlete/gamification', label: 'Grywalizacja i nagrody', icon: Award, color: 'hsl(var(--food))', description: 'Poziomy, FitCoiny i sklep', keywords: ['grywalizacja', 'gamification', 'fitcoins', 'nagrody', 'poziom', 'xp', 'ranking'] },
+      { href: '/athlete/progress', label: t('Wykresy'), icon: BarChart3, color: 'hsl(var(--run))', description: t('Objętość, 1RM, waga'), keywords: [t('postępy'), t('progres'), t('siła'), t('objętość'), t('rekordy'), '1rm'] },
+      { href: '/athlete/measurements', label: t('Pomiary'), icon: Ruler, color: 'hsl(var(--volt))', description: t('Waga, obwody i zdjęcia'), keywords: [t('waga'), t('obwody'), t('sylwetka'), t('zdjęcia')] },
+      { href: '/athlete/goals', label: t('Cele i trofea'), icon: Trophy, color: 'hsl(var(--food))', description: t('Cele i osiągnięcia'), keywords: [t('osiągnięcia'), t('odznaki'), t('nagrody'), t('cele')] },
+      { href: '/athlete/pet', label: t('Zwierzak'), icon: PawPrint, color: 'hsl(var(--primary))', description: t('Pupil, sklep i ubranka za FitCoins'), keywords: [t('zwierzak'), t('pupil'), t('chomik'), t('lis'), t('niedźwiadek'), t('sklep'), t('karmienie'), 'fitcoins', 'tamagotchi'] },
+      { href: '/athlete/gamification', label: t('Grywalizacja i nagrody'), icon: Award, color: 'hsl(var(--food))', description: t('Poziomy, FitCoiny i sklep'), keywords: [t('grywalizacja'), t('gamification'), 'fitcoins', t('nagrody'), t('poziom'), 'xp', t('ranking')] },
     ],
   },
   {
-    label: 'Twój trener',
+    label: t('Twój trener'),
     icon: UserCheck,
     color: 'hsl(var(--social))',
     items: [
-      { href: '/athlete/workout-plans', label: 'Mój program', icon: Layers, description: 'Program od trenera', keywords: ['plan', 'trener', 'etapy'] },
-      { href: '/athlete/chat', label: 'Czat', icon: MessageSquare, description: 'Rozmowy z trenerem', keywords: ['wiadomości', 'trener', 'rozmowa'] },
-      { href: '/athlete/check-in', label: 'Check-in', icon: ClipboardCheck, description: 'Raport dla trenera', keywords: ['raport', 'ankieta', 'trener', 'tydzień'] },
-      { href: '/athlete/trainers', label: 'Znajdź trenera', icon: Users, description: 'Trenerzy osobiści', keywords: ['trenerzy', 'coach', 'współpraca', 'personalny'] },
+      { href: '/athlete/workout-plans', label: t('Mój program'), icon: Layers, description: t('Program od trenera'), keywords: [t('plan'), t('trener'), t('etapy')] },
+      { href: '/athlete/chat', label: t('Czat'), icon: MessageSquare, description: t('Rozmowy z trenerem'), keywords: [t('wiadomości'), t('trener'), t('rozmowa')] },
+      { href: '/athlete/check-in', label: t('Check-in'), icon: ClipboardCheck, description: t('Raport dla trenera'), keywords: [t('raport'), t('ankieta'), t('trener'), t('tydzień')] },
+      { href: '/athlete/trainers', label: t('Znajdź trenera'), icon: Users, description: t('Trenerzy osobiści'), keywords: [t('trenerzy'), t('coach'), t('współpraca'), t('personalny')] },
     ],
   },
   {
-    label: 'Społeczność',
+    label: t('Społeczność'),
     icon: Users2,
     color: 'hsl(var(--social))',
     items: [
-      { href: '/athlete/social', label: 'Aktywność znajomych', icon: Newspaper, description: 'Treningi, biegi i statusy', keywords: ['social', 'feed', 'znajomi', 'tablica'] },
-      { href: '/athlete/social?tab=discover', label: 'Odkrywaj', icon: Images, description: 'Zdjęcia społeczności', keywords: ['posty', 'zdjęcia', 'tablica', 'social'] },
-      { href: '/athlete/social?tab=people', label: 'Ludzie', icon: UserCheck, description: 'Znajomi, zaproszenia, okolica', keywords: ['przyjaciele', 'zaproszenia', 'blisko', 'okolica', 'social'] },
-      { href: '/athlete/challenges', label: 'Wyzwania', icon: Flag, color: 'hsl(var(--run))', description: 'Biegowe wyścigi ze znajomymi', keywords: ['wyzwanie', 'wyzwania', 'rywalizacja', 'wyścig', 'bieg', 'znajomi', 'pojedynek', 'challenge'] },
+      { href: '/athlete/social', label: t('Aktywność znajomych'), icon: Newspaper, description: t('Treningi, biegi i statusy'), keywords: [t('social'), t('feed'), t('znajomi'), t('tablica')] },
+      { href: '/athlete/social?tab=discover', label: t('Odkrywaj'), icon: Images, description: t('Zdjęcia społeczności'), keywords: [t('posty'), t('zdjęcia'), t('tablica'), t('social')] },
+      { href: '/athlete/social?tab=people', label: t('Ludzie'), icon: UserCheck, description: t('Znajomi, zaproszenia, okolica'), keywords: [t('przyjaciele'), t('zaproszenia'), t('blisko'), t('okolica'), t('social')] },
+      { href: '/athlete/challenges', label: t('Wyzwania'), icon: Flag, color: 'hsl(var(--run))', description: t('Biegowe wyścigi ze znajomymi'), keywords: [t('wyzwanie'), t('wyzwania'), t('rywalizacja'), t('wyścig'), t('bieg'), t('znajomi'), t('pojedynek'), t('challenge')] },
     ],
   },
   {
     // Not "Odkrywaj": that is already a destination in Społeczność.
-    label: 'Wiedza i miejsca',
+    label: t('Wiedza i miejsca'),
     icon: Compass,
     color: 'hsl(var(--muted-foreground))',
     items: [
-      { href: '/athlete/knowledge-zone', label: 'Strefa wiedzy', icon: BookOpen, color: 'hsl(var(--run))', description: 'Artykuły i porady', keywords: ['artykuły', 'porady', 'blog', 'wiedza'] },
-      { href: '/athlete/map', label: 'Mapa siłowni', icon: Map, color: 'hsl(var(--primary))', description: 'Siłownie w okolicy', keywords: ['siłownie', 'gym', 'mapa'] },
-      { href: '/athlete/shop', label: 'Sklep', icon: ShoppingBag, color: 'hsl(var(--volt))', description: 'Bluzy i koszulki leniwakluska', keywords: ['sklep', 'merch', 'bluzy', 'bluza', 'koszulki', 'koszulka', 'ubrania', 'odzież', 't-shirt', 'hoodie', 'zakupy'] },
+      { href: '/athlete/knowledge-zone', label: t('Strefa wiedzy'), icon: BookOpen, color: 'hsl(var(--run))', description: t('Artykuły i porady'), keywords: [t('artykuły'), t('porady'), t('blog'), t('wiedza')] },
+      { href: '/athlete/map', label: t('Mapa siłowni'), icon: Map, color: 'hsl(var(--primary))', description: t('Siłownie w okolicy'), keywords: [t('siłownie'), t('gym'), t('mapa')] },
+      { href: '/athlete/shop', label: t('Sklep'), icon: ShoppingBag, color: 'hsl(var(--volt))', description: t('Bluzy i koszulki leniwakluska'), keywords: [t('sklep'), t('merch'), t('bluzy'), t('bluza'), t('koszulki'), t('koszulka'), t('ubrania'), t('odzież'), t('t-shirt'), t('hoodie'), t('zakupy')] },
     ],
   },
   {
     // Profil is on the bottom bar under "Ty", while Ustawienia is displayed in
     // the menu and accessible from the profile header.
-    label: 'Ustawienia',
+    label: t('Ustawienia'),
     icon: SlidersHorizontal,
     color: 'hsl(var(--primary))',
     items: [
-      { href: '/athlete/you', label: 'Profil', icon: IdCard, color: 'hsl(var(--primary))', description: 'Podsumowanie, poziom, dane profilu', keywords: ['podsumowanie', 'wizytówka', 'statystyki', 'kilometry', 'tony', 'czołgi', 'równik', 'konto', 'awatar', 'zdjęcie', 'imię', 'email', 'siłownie', 'poziom', 'xp'] },
-      { href: '/athlete/settings', label: 'Ustawienia', icon: SlidersHorizontal, color: 'hsl(var(--primary))', description: 'Motyw, powiadomienia, integracje', keywords: ['motyw', 'ciemny', 'jasny', 'powiadomienia', 'push', 'strava', 'spotify', 'integracje', 'wibracje', 'przerwa', 'gps', 'lokalizacja', 'aparat', 'offline', 'wyloguj'] },
+      { href: '/athlete/you', label: t('Profil'), icon: IdCard, color: 'hsl(var(--primary))', description: t('Podsumowanie, poziom, dane profilu'), keywords: [t('podsumowanie'), t('wizytówka'), t('statystyki'), t('kilometry'), t('tony'), t('czołgi'), t('równik'), t('konto'), t('awatar'), t('zdjęcie'), t('imię'), t('email'), t('siłownie'), t('poziom'), 'xp'] },
+      { href: '/athlete/settings', label: t('Ustawienia'), icon: SlidersHorizontal, color: 'hsl(var(--primary))', description: t('Motyw, powiadomienia, integracje'), keywords: [t('motyw'), t('ciemny'), t('jasny'), t('powiadomienia'), t('push'), 'strava', 'spotify', t('integracje'), t('wibracje'), t('przerwa'), 'gps', t('lokalizacja'), t('aparat'), t('offline'), t('wyloguj')] },
     ],
   },
 ];
@@ -223,7 +224,7 @@ export function navLeafColor(leaf: NavLeaf): string {
 
 /** Lower-cased, diacritics stripped — "ćwiczenia" matches "cwiczenia". */
 function normalize(text: string): string {
-  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').toLowerCase();
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/ß/g, 'ss').toLowerCase();
 }
 
 /**
@@ -259,11 +260,11 @@ export function searchNavLeaves(query: string, role: NavRole | undefined): NavLe
  */
 export const ROOT_TITLES: Record<string, string> = {
   '/athlete/dashboard': 'leniwakluska',
-  '/athlete/log': 'Trening',
-  '/athlete/diet': 'Dieta',
-  '/athlete/social': 'Ekipa',
-  '/athlete/menu': 'Menu',
-  '/athlete/you': 'Ty',
+  '/athlete/log': t('Trening'),
+  '/athlete/diet': t('Dieta'),
+  '/athlete/social': t('Ekipa'),
+  '/athlete/menu': t('Menu'),
+  '/athlete/you': t('Ty'),
 };
 
 export const ROOT_PATHS = Object.keys(ROOT_TITLES);
@@ -279,20 +280,20 @@ export function keepsChromeVisible(pathname: string): boolean {
 
 /** Titles for screens that aren't nav destinations (details, editors). */
 const EXTRA_TITLES: { match: RegExp; title: string }[] = [
-  { match: /^\/athlete\/trainers\/[^/]+$/, title: 'Trener' },
-  { match: /^\/athlete\/social\/profile\/[^/]+$/, title: 'Profil' },
-  { match: /^\/athlete\/challenges\/[^/]+$/, title: 'Wyzwanie' },
-  { match: /^\/athlete\/templates$/, title: 'Szablony' },
-  { match: /^\/athlete\/gamification$/, title: 'Osiągnięcia' },
-  { match: /^\/athlete\/history\/[^/]+$/, title: 'Trening' },
-  { match: /^\/athlete\/workouts\/create$/, title: 'Nowy trening' },
-  { match: /^\/athlete\/workouts\/[^/]+\/edit$/, title: 'Edycja treningu' },
-  { match: /^\/athlete\/workouts\/[^/]+$/, title: 'Trening' },
-  { match: /^\/athlete\/running\/record$/, title: 'Bieg' },
-  { match: /^\/athlete\/running\/.+$/, title: 'Bieg' },
-  { match: /^\/athlete\/exercise\/[^/]+$/, title: 'Ćwiczenie' },
-  { match: /^\/athlete\/knowledge-zone\/manage$/, title: 'Zarządzaj artykułami' },
-  { match: /^\/athlete\/knowledge-zone\/[^/]+$/, title: 'Artykuł' },
+  { match: /^\/athlete\/trainers\/[^/]+$/, title: t('Trener') },
+  { match: /^\/athlete\/social\/profile\/[^/]+$/, title: t('Profil') },
+  { match: /^\/athlete\/challenges\/[^/]+$/, title: t('Wyzwanie') },
+  { match: /^\/athlete\/templates$/, title: t('Szablony') },
+  { match: /^\/athlete\/gamification$/, title: t('Osiągnięcia') },
+  { match: /^\/athlete\/history\/[^/]+$/, title: t('Trening') },
+  { match: /^\/athlete\/workouts\/create$/, title: t('Nowy trening') },
+  { match: /^\/athlete\/workouts\/[^/]+\/edit$/, title: t('Edycja treningu') },
+  { match: /^\/athlete\/workouts\/[^/]+$/, title: t('Trening') },
+  { match: /^\/athlete\/running\/record$/, title: t('Bieg') },
+  { match: /^\/athlete\/running\/.+$/, title: t('Bieg') },
+  { match: /^\/athlete\/exercise\/[^/]+$/, title: t('Ćwiczenie') },
+  { match: /^\/athlete\/knowledge-zone\/manage$/, title: t('Zarządzaj artykułami') },
+  { match: /^\/athlete\/knowledge-zone\/[^/]+$/, title: t('Artykuł') },
 ];
 
 /** Label for the current screen, or undefined when there is nothing sensible to show. */

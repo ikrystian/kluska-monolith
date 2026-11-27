@@ -21,6 +21,7 @@ import type { SocialPost } from '@/lib/types';
 import { PostCard } from './PostCard';
 import { CreatePostDialog } from './CreatePostDialog';
 import { EditPostDialog } from './EditPostDialog';
+import { t } from '@/i18n';
 
 const PAGE_SIZE = 24;
 
@@ -59,12 +60,12 @@ export function DiscoverGrid({ onProfileClick }: DiscoverGridProps) {
     if (!deletingPostId) return;
     try {
       await deleteDoc('socialPosts', deletingPostId);
-      toast({ title: 'Post usunięty' });
+      toast({ title: t('Post usunięty') });
       setOpenPostId(null);
       refetch();
     } catch (err) {
       console.error('Error deleting post:', err);
-      toast({ title: 'Błąd', description: 'Nie udało się usunąć posta.', variant: 'destructive' });
+      toast({ title: t('Błąd'), description: t('Nie udało się usunąć posta.'), variant: 'destructive' });
     } finally {
       setDeletingPostId(null);
     }
@@ -73,9 +74,9 @@ export function DiscoverGrid({ onProfileClick }: DiscoverGridProps) {
   if (error) {
     return (
       <div className="rounded-2xl border border-dashed border-border bg-card/50 p-8 text-center">
-        <p className="mb-3 text-sm text-muted-foreground">Nie udało się załadować postów.</p>
+        <p className="mb-3 text-sm text-muted-foreground">{t('Nie udało się załadować postów.')}</p>
         <Button size="sm" variant="outline"  onClick={() => refetch()}>
-          Spróbuj ponownie
+          {t('Spróbuj ponownie')}
         </Button>
       </div>
     );
@@ -85,13 +86,13 @@ export function DiscoverGrid({ onProfileClick }: DiscoverGridProps) {
     <div className="space-y-4">
       <div className="flex items-end justify-between gap-3 px-1">
         <div>
-          <h2 className="font-headline text-xl font-bold tracking-tight">Z życia społeczności</h2>
-          <p className="text-sm text-muted-foreground">Zdjęcia z treningów wszystkich sportowców</p>
+          <h2 className="font-headline text-xl font-bold tracking-tight">{t('Z życia społeczności')}</h2>
+          <p className="text-sm text-muted-foreground">{t('Zdjęcia z treningów wszystkich sportowców')}</p>
         </div>
         {user && (
           <Button size="sm" className="shrink-0 gap-1.5" onClick={() => setCreateOpen(true)}>
             <Plus className="h-4 w-4" />
-            Post
+            {t('Post')}
           </Button>
         )}
       </div>
@@ -107,10 +108,10 @@ export function DiscoverGrid({ onProfileClick }: DiscoverGridProps) {
           <span className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-secondary text-primary">
             <ImagePlus className="h-7 w-7" />
           </span>
-          <p className="text-sm text-muted-foreground">Brak postów. Wrzuć pierwsze zdjęcie z treningu!</p>
+          <p className="text-sm text-muted-foreground">{t('Brak postów. Wrzuć pierwsze zdjęcie z treningu!')}</p>
           {user && (
             <Button size="sm" className="mt-4" onClick={() => setCreateOpen(true)}>
-              Dodaj post
+              {t('Dodaj post')}
             </Button>
           )}
         </div>
@@ -125,7 +126,14 @@ export function DiscoverGrid({ onProfileClick }: DiscoverGridProps) {
                     type="button"
                     onClick={() => setOpenPostId(post.id)}
                     className="group relative block aspect-square w-full overflow-hidden bg-secondary"
-                    aria-label={`Post @${post.authorNickname}${post.description ? `: ${post.description}` : ''}`}
+                    aria-label={
+                      post.description
+                        ? t('Post @{nickname}: {description}', {
+                            nickname: post.authorNickname,
+                            description: post.description,
+                          })
+                        : t('Post @{nickname}', { nickname: post.authorNickname })
+                    }
                   >
                     <img
                       src={resolveMediaUrl(resolveStoredImageUrl(post.imageUrl))}
@@ -153,7 +161,7 @@ export function DiscoverGrid({ onProfileClick }: DiscoverGridProps) {
               onClick={() => setLimit(l => l + PAGE_SIZE)}
             >
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Pokaż więcej
+              {t('Pokaż więcej')}
             </Button>
           )}
         </>
@@ -161,7 +169,7 @@ export function DiscoverGrid({ onProfileClick }: DiscoverGridProps) {
 
       <Dialog open={!!openPost} onOpenChange={open => !open && setOpenPostId(null)}>
         <DialogContent className="max-h-[92vh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-2xl border-0 bg-transparent p-0 pt-12 shadow-none [&>button:last-child]:right-1 [&>button:last-child]:top-1 [&>button:last-child]:grid [&>button:last-child]:h-9 [&>button:last-child]:w-9 [&>button:last-child]:place-items-center [&>button:last-child]:rounded-full [&>button:last-child]:bg-card [&>button:last-child]:opacity-100 [&>button:last-child]:">
-          <DialogTitle className="sr-only">Post @{openPost?.authorNickname}</DialogTitle>
+          <DialogTitle className="sr-only">{t('Post @{nickname}', { nickname: openPost?.authorNickname ?? '' })}</DialogTitle>
           {openPost && (
             <PostCard
               post={openPost}
@@ -192,17 +200,17 @@ export function DiscoverGrid({ onProfileClick }: DiscoverGridProps) {
       <AlertDialog open={!!deletingPostId} onOpenChange={open => !open && setDeletingPostId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Usunąć ten post?</AlertDialogTitle>
-            <AlertDialogDescription>Ta operacja jest nieodwracalna.</AlertDialogDescription>
+            <AlertDialogTitle>{t('Usunąć ten post?')}</AlertDialogTitle>
+            <AlertDialogDescription>{t('Ta operacja jest nieodwracalna.')}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Anuluj</AlertDialogCancel>
+            <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteConfirm}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {isDeleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Usuń
+              {t('Usuń')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

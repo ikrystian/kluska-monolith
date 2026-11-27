@@ -17,6 +17,7 @@ import {
 } from '@/lib/plate-math';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
+import { t, tx } from '@/i18n';
 
 /** Plate colours follow the IWF calibrated-disc convention gyms label by. */
 const PLATE_STYLES: Record<number, string> = {
@@ -65,7 +66,7 @@ export function PlateCalculator({ targetWeight }: { targetWeight: number | undef
       <SheetTrigger asChild>
         <button
           type="button"
-          aria-label="Kalkulator talerzy"
+          aria-label={t('Kalkulator talerzy')}
           onClick={() => haptic('tap')}
           className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border/60 text-muted-foreground transition-colors active:scale-90 active:bg-secondary"
         >
@@ -75,16 +76,16 @@ export function PlateCalculator({ targetWeight }: { targetWeight: number | undef
 
       <SheetContent side="bottom" className="rounded-t-3xl pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
         <SheetHeader className="text-left">
-          <SheetTitle className="font-headline">Kalkulator talerzy</SheetTitle>
+          <SheetTitle className="font-headline">{t('Kalkulator talerzy')}</SheetTitle>
           <SheetDescription>
-            {weight > 0 ? `Cel: ${weight} kg` : 'Podaj ciężar w serii, aby zobaczyć rozkład.'}
+            {weight > 0 ? t('Cel: {weight} kg', { weight }) : t('Podaj ciężar w serii, aby zobaczyć rozkład.')}
           </SheetDescription>
         </SheetHeader>
 
         <div className="mt-4 space-y-5">
           {/* Bar selection — remembered between sessions */}
           <div>
-            <p className="mb-2 text-xs font-semibold text-muted-foreground">Gryf</p>
+            <p className="mb-2 text-xs font-semibold text-muted-foreground">{t('Gryf')}</p>
             <div className="grid grid-cols-2 gap-2">
               {BAR_OPTIONS.map(option => (
                 <button
@@ -107,16 +108,16 @@ export function PlateCalculator({ targetWeight }: { targetWeight: number | undef
           {/* Loading diagram */}
           <div>
             <p className="mb-2 text-xs font-semibold text-muted-foreground">
-              Na jedną stronę
+              {t('Na jedną stronę')}
             </p>
 
             {breakdown.belowBar ? (
               <p className="rounded-2xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
-                Cel jest niższy niż sam gryf ({barWeight} kg).
+                {t('Cel jest niższy niż sam gryf ({weight} kg).', { weight: barWeight })}
               </p>
             ) : grouped.length === 0 ? (
               <p className="rounded-2xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
-                Sam gryf — bez talerzy.
+                {t('Sam gryf — bez talerzy.')}
               </p>
             ) : (
               <div className="rounded-2xl border border-border/60 bg-secondary/30 p-4">
@@ -156,8 +157,11 @@ export function PlateCalculator({ targetWeight }: { targetWeight: number | undef
             <div className="flex items-start gap-2 rounded-xl border border-food/30 bg-food/10 p-3">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-food" />
               <p className="text-xs text-food">
-                Dostępnymi talerzami złożysz <strong>{breakdown.achievable} kg</strong> — brakuje{' '}
-                {breakdown.remainder} kg do celu.
+                {tx('Dostępnymi talerzami złożysz <strong>{achievable} kg</strong> — brakuje {remainder} kg do celu.', {
+                  achievable: breakdown.achievable,
+                  remainder: breakdown.remainder,
+                  strong: children => <strong>{children}</strong>,
+                })}
               </p>
             </div>
           )}

@@ -16,6 +16,7 @@ import { apiFetch } from '@/lib/api-client';
 import { useCollection, useUpdateDoc, useUser } from '@/lib/db-hooks';
 import { haptic } from '@/lib/haptics';
 import type { TrainerRequest } from '@/lib/types';
+import { t } from '@/i18n';
 
 interface PanelPlan {
   id: string;
@@ -103,18 +104,18 @@ export default function TrainerPanelPage() {
       if (!response.ok) {
         throw new Error(
           response.status === 403 || response.status === 404
-            ? 'Ten sportowiec ma już innego trenera albo konto nie istnieje.'
-            : 'Nie udało się przypisać sportowca.'
+            ? t('Ten sportowiec ma już innego trenera albo konto nie istnieje.')
+            : t('Nie udało się przypisać sportowca.')
         );
       }
       await updateDoc('trainerRequests', request.id, { status: 'accepted' });
       haptic('success');
-      toast({ title: 'Sportowiec przyjęty', description: `${request.athleteName} jest teraz na Twojej liście.` });
+      toast({ title: t('Sportowiec przyjęty'), description: t('{name} jest teraz na Twojej liście.', { name: request.athleteName }) });
       refetchAll();
     } catch (error) {
       toast({
-        title: 'Błąd',
-        description: error instanceof Error ? error.message : 'Nie udało się przyjąć zapytania.',
+        title: t('Błąd'),
+        description: error instanceof Error ? error.message : t('Nie udało się przyjąć zapytania.'),
         variant: 'destructive',
       });
     } finally {
@@ -128,7 +129,7 @@ export default function TrainerPanelPage() {
       await updateDoc('trainerRequests', request.id, { status: 'rejected' });
       refetchRequests();
     } catch {
-      toast({ title: 'Błąd', description: 'Nie udało się odrzucić zapytania.', variant: 'destructive' });
+      toast({ title: t('Błąd'), description: t('Nie udało się odrzucić zapytania.'), variant: 'destructive' });
     } finally {
       setBusyId(null);
     }
@@ -137,9 +138,9 @@ export default function TrainerPanelPage() {
   return (
     <div className="page space-y-6 pb-24">
       <header>
-        <p className="text-xs font-semibold text-primary">Dla trenera</p>
-        <h1 className="mt-1 font-display text-3xl font-bold uppercase leading-tight">Panel trenera</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Podopieczni, harmonogram i zapytania w jednym miejscu.</p>
+        <p className="text-xs font-semibold text-primary">{t('Dla trenera')}</p>
+        <h1 className="mt-1 font-display text-3xl font-bold uppercase leading-tight">{t('Panel trenera')}</h1>
+        <p className="mt-1 text-sm text-muted-foreground">{t('Podopieczni, harmonogram i zapytania w jednym miejscu.')}</p>
       </header>
 
       <PanelStatsGrid stats={stats} />

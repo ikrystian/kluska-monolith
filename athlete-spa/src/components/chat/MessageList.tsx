@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { format, isToday, isYesterday } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { Check, CheckCheck, Clock3, Loader2 } from 'lucide-react';
 import { TrainerAvatar } from '@/components/trainers/TrainerAvatar';
 import type { ChatContact, Message } from '@/lib/chat/types';
 import { cn } from '@/lib/utils';
+import { formatDate, t } from '@/i18n';
 
 interface MessageListProps {
   messages: Message[];
@@ -18,18 +18,18 @@ interface MessageListProps {
 }
 
 const TRAINER_STARTERS = [
-  '👋 Cześć! Od czego zacząć współpracę?',
-  '📋 Chciałbym skonsultować mój plan treningowy',
-  '🎯 Jakie są wolne terminy na treningi?',
+  t('👋 Cześć! Od czego zacząć współpracę?'),
+  t('📋 Chciałbym skonsultować mój plan treningowy'),
+  t('🎯 Jakie są wolne terminy na treningi?'),
 ];
 
 function formatDateSeparator(dateInput: Date | string | number | undefined | null): string {
   if (!dateInput) return '';
   const date = new Date(dateInput);
   if (isNaN(date.getTime())) return '';
-  if (isToday(date)) return 'Dzisiaj';
-  if (isYesterday(date)) return 'Wczoraj';
-  return format(date, 'd MMMM yyyy', { locale: pl });
+  if (isToday(date)) return t('Dzisiaj');
+  if (isYesterday(date)) return t('Wczoraj');
+  return formatDate(date, 'd MMMM yyyy');
 }
 
 export function MessageList({
@@ -91,16 +91,18 @@ export function MessageList({
               </span>
             )}
           </div>
-          <h3 className="font-display text-xl font-bold uppercase tracking-tight text-foreground">Rozpocznij rozmowę</h3>
+          <h3 className="font-display text-xl font-bold uppercase tracking-tight text-foreground">{t('Rozpocznij rozmowę')}</h3>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
             {isTrainer
-              ? `Napisz do ${contact.name}. Zadaj pytanie o technikę, plan treningowy, zalecenia dietetyczne lub wspólną współpracę.`
-              : `Napisz pierwszą wiadomość do ${contact.name}.`}
+              ? t('Napisz do {name}. Zadaj pytanie o technikę, plan treningowy, zalecenia dietetyczne lub wspólną współpracę.', {
+                  name: contact.name,
+                })
+              : t('Napisz pierwszą wiadomość do {name}.', { name: contact.name })}
           </p>
 
           {onSendStarter && isTrainer && (
             <div className="mt-4 space-y-1.5 text-left">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Szybkie pytania:</p>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{t('Szybkie pytania:')}</p>
               {TRAINER_STARTERS.map(starter => (
                 <button
                   key={starter}
@@ -162,11 +164,11 @@ export function MessageList({
                         <span>{timeStr}</span>
                         {isMe &&
                           (message.pending ? (
-                            <Clock3 className="h-3 w-3" aria-label="Wysyłanie" />
+                            <Clock3 className="h-3 w-3" aria-label={t('Wysyłanie')} />
                           ) : unreadIds.has(message.id) ? (
-                            <Check className="h-3 w-3" aria-label="Wysłane" />
+                            <Check className="h-3 w-3" aria-label={t('Wysłane')} />
                           ) : (
-                            <CheckCheck className="h-3 w-3" aria-label="Przeczytane" />
+                            <CheckCheck className="h-3 w-3" aria-label={t('Przeczytane')} />
                           ))}
                       </div>
                     </div>

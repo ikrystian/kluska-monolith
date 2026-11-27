@@ -8,6 +8,7 @@ import {
 } from '@/components/ui/tooltip';
 import { Plus, Flame, Copy, Trash2 } from 'lucide-react';
 import { SetType } from '@/lib/types';
+import { t } from '@/i18n';
 
 interface QuickSetActionsProps {
     onAddSet: (type: SetType) => void;
@@ -36,7 +37,7 @@ export function QuickSetActions({
                             <Plus className="h-4 w-4" />
                         </Button>
                     </TooltipTrigger>
-                    <TooltipContent>Dodaj serię roboczą</TooltipContent>
+                    <TooltipContent>{t('Dodaj serię roboczą')}</TooltipContent>
                 </Tooltip>
 
                 <Tooltip>
@@ -50,7 +51,7 @@ export function QuickSetActions({
                             <Flame className="h-4 w-4" />
                         </Button>
                     </TooltipTrigger>
-                    <TooltipContent>Dodaj rozgrzewkę</TooltipContent>
+                    <TooltipContent>{t('Dodaj rozgrzewkę')}</TooltipContent>
                 </Tooltip>
 
                 <Tooltip>
@@ -65,7 +66,7 @@ export function QuickSetActions({
                             <Copy className="h-4 w-4" />
                         </Button>
                     </TooltipTrigger>
-                    <TooltipContent>Duplikuj ostatnią serię</TooltipContent>
+                    <TooltipContent>{t('Duplikuj ostatnią serię')}</TooltipContent>
                 </Tooltip>
 
                 <Tooltip>
@@ -81,7 +82,7 @@ export function QuickSetActions({
                             <Trash2 className="h-4 w-4" />
                         </Button>
                     </TooltipTrigger>
-                    <TooltipContent>Usuń wszystkie serie</TooltipContent>
+                    <TooltipContent>{t('Usuń wszystkie serie')}</TooltipContent>
                 </Tooltip>
             </TooltipProvider>
         </div>

@@ -1,4 +1,5 @@
 import { SetType, WorkoutSet } from '@/lib/types';
+import { t } from '@/i18n';
 
 export interface SetTemplate {
     id: string;
@@ -10,8 +11,8 @@ export interface SetTemplate {
 export const SET_TEMPLATES: SetTemplate[] = [
     {
         id: 'strength-5x5',
-        name: '5x5 Siła',
-        description: 'Klasyczny schemat siłowy - 5 serii po 5 powtórzeń',
+        name: t('5x5 Siła'),
+        description: t('Klasyczny schemat siłowy - 5 serii po 5 powtórzeń'),
         sets: [
             { type: SetType.WarmUpSet, reps: 10, weight: 0, restTimeSeconds: 60 },
             { type: SetType.WarmUpSet, reps: 5, weight: 0, restTimeSeconds: 90 },
@@ -24,8 +25,8 @@ export const SET_TEMPLATES: SetTemplate[] = [
     },
     {
         id: 'hypertrophy-4x10',
-        name: '4x10 Hipertrofia',
-        description: 'Schemat na masę - 4 serie po 10 powtórzeń',
+        name: t('4x10 Hipertrofia'),
+        description: t('Schemat na masę - 4 serie po 10 powtórzeń'),
         sets: [
             { type: SetType.WarmUpSet, reps: 15, weight: 0, restTimeSeconds: 60 },
             { type: SetType.WorkingSet, reps: 10, weight: 0, restTimeSeconds: 90 },
@@ -36,8 +37,8 @@ export const SET_TEMPLATES: SetTemplate[] = [
     },
     {
         id: 'pyramid',
-        name: 'Piramida',
-        description: 'Rosnący ciężar, malejące powtórzenia',
+        name: t('Piramida'),
+        description: t('Rosnący ciężar, malejące powtórzenia'),
         sets: [
             { type: SetType.WarmUpSet, reps: 12, weight: 0, restTimeSeconds: 60 },
             { type: SetType.WorkingSet, reps: 10, weight: 0, restTimeSeconds: 90 },
@@ -48,8 +49,8 @@ export const SET_TEMPLATES: SetTemplate[] = [
     },
     {
         id: 'dropset',
-        name: 'Drop Set',
-        description: 'Seria z obniżaniem ciężaru',
+        name: t('Drop Set'),
+        description: t('Seria z obniżaniem ciężaru'),
         sets: [
             { type: SetType.WarmUpSet, reps: 12, weight: 0, restTimeSeconds: 60 },
             { type: SetType.WorkingSet, reps: 8, weight: 0, restTimeSeconds: 120 },

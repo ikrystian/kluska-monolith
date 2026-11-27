@@ -13,6 +13,7 @@ import { MAPBOX_TOKEN, MAP_STYLE, prefersReducedMotion } from '@/lib/mapbox';
 import { useAccentHex } from '@/lib/color-scheme';
 import { cumulativeDistances, formatPaceSec, paceColor, type KmSegment, type LatLngTuple } from '@/lib/run-pace';
 import { cn } from '@/lib/utils';
+import { t } from '@/i18n';
 
 interface RouteMapProps {
     polyline: string;
@@ -219,7 +220,7 @@ export function RouteMap({ polyline: encodedPolyline, segments, className = '' }
                             return (
                                 <Marker key={segment.km} longitude={lng} latitude={lat} anchor="center">
                                     <div
-                                        title={`Km ${segment.km} · ${formatPaceSec(segment.paceSecPerKm)}/km`}
+                                        title={t('Km {km} · {pace}/km', { km: segment.km, pace: formatPaceSec(segment.paceSecPerKm) })}
                                         className="grid h-5 w-5 place-items-center rounded-full bg-white text-[11px] font-bold leading-none text-neutral-900 shadow"
                                         style={{ border: `2px solid ${segment.color}` }}
                                     >
@@ -260,7 +261,7 @@ export function RouteMap({ polyline: encodedPolyline, segments, className = '' }
                         onClick={() => setPlays(n => n + 1)}
                         className="absolute left-3 top-3 z-10 inline-flex h-9 items-center gap-1.5 rounded-full bg-background/90 px-3 text-xs font-semibold backdrop-blur transition-transform active:scale-95"
                     >
-                        <RotateCcw className="h-3.5 w-3.5" /> Odtwórz trasę
+                        <RotateCcw className="h-3.5 w-3.5" /> {t('Odtwórz trasę')}
                     </button>
                 )}
             </div>

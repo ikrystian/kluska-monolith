@@ -20,9 +20,8 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts';
-import { format } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { ProgressDialogProps } from './types';
+import { formatDate, t } from '@/i18n';
 
 export function ProgressDialog({
   exercise,
@@ -91,7 +90,7 @@ export function ProgressDialog({
 
         return {
           rawDate: new Date(log.endTime as unknown as string),
-          date: format(new Date(log.endTime as unknown as string), 'd MMM', { locale: pl }),
+          date: formatDate(new Date(log.endTime as unknown as string), 'd MMM'),
           value: value
         };
       })
@@ -107,9 +106,9 @@ export function ProgressDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="z-[70]">
         <DialogHeader>
-          <DialogTitle className="font-headline">Postęp: {exercise.name}</DialogTitle>
+          <DialogTitle className="font-headline">{t('Postęp: {name}', { name: exercise.name })}</DialogTitle>
           <DialogDescription>
-            Twoje najlepsze wyniki w czasie.
+            {t('Twoje najlepsze wyniki w czasie.')}
           </DialogDescription>
         </DialogHeader>
 
@@ -120,15 +119,15 @@ export function ProgressDialog({
         ) : chartData.length < 2 ? (
           <div className="h-[300px] flex flex-col items-center justify-center text-center p-4 border-2 border-dashed rounded-lg">
             <ChartIcon className="h-12 w-12 text-muted-foreground mb-4" />
-            <p className="text-muted-foreground">Za mało danych, aby wyświetlić wykres.</p>
+            <p className="text-muted-foreground">{t('Za mało danych, aby wyświetlić wykres.')}</p>
             <p className="text-sm text-muted-foreground">
               {chartData.length === 0
-                ? 'Nie znaleziono żadnych ukończonych treningów z tym ćwiczeniem.'
-                : 'Wykonaj to ćwiczenie w co najmniej dwóch treningach, aby zobaczyć postęp.'}
+                ? t('Nie znaleziono żadnych ukończonych treningów z tym ćwiczeniem.')
+                : t('Wykonaj to ćwiczenie w co najmniej dwóch treningach, aby zobaczyć postęp.')}
             </p>
             {chartData.length === 1 && (
               <p className="text-xs text-muted-foreground mt-2">
-                Znaleziono 1 trening. Dodaj jeszcze jeden, aby zobaczyć wykres.
+                {t('Znaleziono 1 trening. Dodaj jeszcze jeden, aby zobaczyć wykres.')}
               </p>
             )}
           </div>
@@ -141,7 +140,7 @@ export function ProgressDialog({
                 <YAxis tickLine={false} axisLine={false} tickMargin={10} />
                 <Tooltip
                   contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
-                  formatter={(value: number) => [`${value} ${exercise.type === 'duration' ? 's' : (exercise.type === 'reps' ? 'powt.' : 'kg')}`, 'Wynik']}
+                  formatter={(value: number) => [`${value} ${exercise.type === 'duration' ? 's' : (exercise.type === 'reps' ? t('powt.') : 'kg')}`, t('Wynik')]}
                 />
                 <Line type="monotone" dataKey="value" stroke="hsl(var(--primary))" strokeWidth={3} dot={{ r: 4, fill: "hsl(var(--primary))" }} activeDot={{ r: 6 }} />
               </LineChart>

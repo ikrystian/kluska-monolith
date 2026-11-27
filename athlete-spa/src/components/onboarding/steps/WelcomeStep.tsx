@@ -3,6 +3,7 @@ import { ArrowRight, Bot, Clock, Dumbbell, Flame } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import gymPhoto from '@/assets/auth-gym.jpg';
 import { EASE, RevealText, SPRING } from '../motion';
+import { plural, t } from '@/i18n';
 
 interface WelcomeStepProps {
   name?: string;
@@ -14,12 +15,22 @@ interface WelcomeStepProps {
 }
 
 const benefits = [
-  { icon: Dumbbell, title: 'Plany na Twoją miarę', text: 'Objętość i obciążenia dobrane do poziomu', tint: 'bg-primary/15 text-primary' },
-  { icon: Flame, title: 'Kalorie bez liczenia', text: 'Zapotrzebowanie i makro wyliczone za Ciebie', tint: 'bg-food/15 text-food' },
-  { icon: Bot, title: 'Trener AI, który Cię zna', text: 'Wskazówki pasujące do Twojego ciała', tint: 'bg-run/15 text-run' },
+  {
+    icon: Dumbbell,
+    title: t('Plany na Twoją miarę'),
+    text: t('Objętość i obciążenia dobrane do poziomu'),
+    tint: 'bg-primary/15 text-primary',
+  },
+  {
+    icon: Flame,
+    title: t('Kalorie bez liczenia'),
+    text: t('Zapotrzebowanie i makro wyliczone za Ciebie'),
+    tint: 'bg-food/15 text-food',
+  },
+  { icon: Bot, title: t('Trener AI, który Cię zna'), text: t('Wskazówki pasujące do Twojego ciała'), tint: 'bg-run/15 text-run' },
 ];
 
-const TICKER = ['Siła', 'Regularność', 'Progres', '#leniwakluska', 'Bez wymówek', 'Krok po kroku'];
+const TICKER = [t('Siła'), t('Regularność'), t('Progres'), '#leniwakluska', t('Bez wymówek'), t('Krok po kroku')];
 
 /** Slanted lime tape with the app's mottos, looping forever. */
 export function Ticker({ className }: { className?: string }) {
@@ -48,7 +59,7 @@ const fadeUp = {
 
 export function WelcomeStep({ name, onNext, onSkip, totalQuestions, compact }: WelcomeStepProps) {
   const firstName = name?.trim().split(/\s+/)[0];
-  const greeting = firstName ? `Cześć, ${firstName}!` : 'Cześć!';
+  const greeting = firstName ? t('Cześć, {name}!', { name: firstName }) : t('Cześć!');
 
   return (
     <motion.div
@@ -62,7 +73,7 @@ export function WelcomeStep({ name, onNext, onSkip, totalQuestions, compact }: W
           <div className="app-column px-5 pt-[calc(3.5rem+env(safe-area-inset-top))]">
             <motion.p variants={fadeUp} className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
               <span className="h-px w-5 bg-primary" aria-hidden />
-              Zanim zaczniemy
+              {t('Zanim zaczniemy')}
             </motion.p>
             <h1 className="mt-2.5 font-display text-[3.5rem] font-bold uppercase leading-[0.9]">
               <RevealText text={greeting} />
@@ -81,8 +92,8 @@ export function WelcomeStep({ name, onNext, onSkip, totalQuestions, compact }: W
                 {greeting}
               </motion.p>
               <h1 className="mt-1 font-display text-[clamp(3.25rem,17vw,4.25rem)] font-bold uppercase leading-[0.86] text-white">
-                <RevealText text="Ustawmy" />
-                <RevealText text="Twój profil" delay={0.08} />
+                <RevealText text={t('Ustawmy')} />
+                <RevealText text={t('Twój profil')} delay={0.08} />
               </h1>
             </div>
             <motion.div
@@ -96,7 +107,7 @@ export function WelcomeStep({ name, onNext, onSkip, totalQuestions, compact }: W
 
         <div className="app-column px-5 pb-4 pt-6">
           <motion.p variants={fadeUp} className="text-[15px] leading-relaxed text-muted-foreground">
-            Kilka szybkich pytań i #leniwakluska zacznie pracować pod Ciebie, a nie pod przeciętnego użytkownika.
+            {t('Kilka szybkich pytań i #leniwakluska zacznie pracować pod Ciebie, a nie pod przeciętnego użytkownika.')}
           </motion.p>
 
           <ul className="mt-5 space-y-2.5">
@@ -121,10 +132,12 @@ export function WelcomeStep({ name, onNext, onSkip, totalQuestions, compact }: W
       <motion.div variants={fadeUp} className="app-column shrink-0 px-5 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2">
         <p className="mb-3 flex items-center justify-center gap-1.5 text-xs font-medium text-muted-foreground">
           <Clock className="h-3.5 w-3.5" aria-hidden />
-          {totalQuestions} krótkich pytań · około minuty
+          {t('{questions} · około minuty', {
+            questions: plural(totalQuestions, 'krótkie pytanie', 'krótkie pytania', 'krótkich pytań'),
+          })}
         </p>
         <Button onClick={onNext} size="lg" className="onb-cta h-14 w-full rounded-2xl text-base">
-          Zaczynamy
+          {t('Zaczynamy')}
           <ArrowRight className="onb-cta__arrow" />
         </Button>
         <button
@@ -132,7 +145,7 @@ export function WelcomeStep({ name, onNext, onSkip, totalQuestions, compact }: W
           onClick={onSkip}
           className="mt-1.5 h-11 w-full rounded-2xl text-sm font-semibold text-muted-foreground transition-colors active:bg-secondary"
         >
-          Pomiń na razie
+          {t('Pomiń na razie')}
         </button>
       </motion.div>
     </motion.div>

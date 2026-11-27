@@ -2,8 +2,6 @@
 
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { format } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { Footprints, Calendar, Clock, Route, TrendingUp, Mountain, Sparkles } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -22,6 +20,7 @@ import { PaceDistribution } from '@/components/running/PaceDistribution';
 import { useHeaderTitle } from '@/contexts/HeaderTitleContext';
 import { getRunningSessionName } from '@/components/running/running-format';
 import type { RunningSession } from '@/lib/types';
+import { formatDate, formatDecimal, formatNumber, t } from '@/i18n';
 
 // Mapbox GL + its CSS only load when a run with a saved route is opened.
 const RouteMap = lazy(() =>
@@ -88,7 +87,7 @@ export default function RunDetailPage() {
       const data = await response.json();
       setSummary(data.summary);
     } catch {
-      setSummaryError('Trener chwilowo nie odpowiada. Spróbuj ponownie za chwilę.');
+      setSummaryError(t('Trener chwilowo nie odpowiada. Spróbuj ponownie za chwilę.'));
     } finally {
       setIsSummaryLoading(false);
     }
@@ -138,11 +137,13 @@ export default function RunDetailPage() {
   if (!session) {
     return (
       <div className="page text-center">
-        <h2 className="text-xl font-semibold">Nie znaleziono biegu</h2>
-        <p className="text-muted-foreground">Nie można załadować szczegółów tego biegu.</p>
+        <h2 className="text-xl font-semibold">{t('Nie znaleziono biegu')}</h2>
+        <p className="text-muted-foreground">{t('Nie można załadować szczegółów tego biegu.')}</p>
       </div>
     );
   }
+
+  const rewardDistance = session.rewards ? formatNumber(session.rewards.distanceKm, { maximumFractionDigits: 1 }) : '';
 
   return (
     <div className="page space-y-4">
@@ -153,15 +154,19 @@ export default function RunDetailPage() {
           multiplier={session.rewards.multiplier}
           weekStreak={session.rewards.weekStreak}
           chest={session.rewards.chest}
-          effort={`${session.rewards.distanceKm.toLocaleString('pl-PL', { maximumFractionDigits: 1 })} km${session.rewards.longestRun ? ' — Twój najdłuższy bieg' : ''}`}
+          effort={
+            session.rewards.longestRun
+              ? t('{distance} km — Twój najdłuższy bieg', { distance: rewardDistance })
+              : `${rewardDistance} km`
+          }
         />
       )}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            {format(new Date(session.date), 'EEEE, d MMMM yyyy, HH:mm', { locale: pl })}
+            {formatDate(new Date(session.date), 'EEEE, d MMMM yyyy, HH:mm')}
             <Button variant="outline" size="sm" className="ml-auto" onClick={handleOpenSummary}>
-              <Sparkles className="mr-2 h-4 w-4" /> Zobacz podsumowanie
+              <Sparkles className="mr-2 h-4 w-4" /> {t('Zobacz podsumowanie')}
             </Button>
           </CardTitle>
         </CardHeader>
@@ -182,15 +187,15 @@ export default function RunDetailPage() {
               <div className="rounded-lg border p-4">
                 <div className="flex items-center gap-2 text-muted-foreground mb-1">
                   <Route className="h-4 w-4" />
-                  <span className="text-xs">Dystans</span>
+                  <span className="text-xs">{t('Dystans')}</span>
                 </div>
-                <p className="text-2xl font-bold">{session.distance.toFixed(2)} km</p>
+                <p className="text-2xl font-bold">{formatDecimal(session.distance, 2)} km</p>
               </div>
 
               <div className="rounded-lg border p-4">
                 <div className="flex items-center gap-2 text-muted-foreground mb-1">
                   <Clock className="h-4 w-4" />
-                  <span className="text-xs">Czas ruchu</span>
+                  <span className="text-xs">{t('Czas ruchu')}</span>
                 </div>
                 <p className="text-2xl font-bold">{formatTime(session.duration * 60)}</p>
               </div>
@@ -198,7 +203,7 @@ export default function RunDetailPage() {
               <div className="rounded-lg border p-4">
                 <div className="flex items-center gap-2 text-muted-foreground mb-1">
                   <TrendingUp className="h-4 w-4" />
-                  <span className="text-xs">Średnie tempo</span>
+                  <span className="text-xs">{t('Średnie tempo')}</span>
                 </div>
                 <p className="text-2xl font-bold">{formatPace(session.avgPace)}</p>
               </div>
@@ -206,7 +211,7 @@ export default function RunDetailPage() {
               <div className="rounded-lg border p-4">
                 <div className="flex items-center gap-2 text-muted-foreground mb-1">
                   <Mountain className="h-4 w-4" />
-                  <span className="text-xs">Przewyższenie</span>
+                  <span className="text-xs">{t('Przewyższenie')}</span>
                 </div>
                 <p className="text-2xl font-bold">{Math.round(elevationGain)} m</p>
               </div>
@@ -228,7 +233,7 @@ export default function RunDetailPage() {
               <>
                 <Separator />
                 <div>
-                  <h3 className="font-semibold mb-3">Podziały na kilometry</h3>
+                  <h3 className="font-semibold mb-3">{t('Podziały na kilometry')}</h3>
                   <div className="space-y-2">
                     {splits.map((split, index) => (
                       <div
@@ -237,7 +242,7 @@ export default function RunDetailPage() {
                         style={kmSegments[index] ? { borderLeftColor: kmSegments[index].color } : undefined}
                       >
                         <span className="font-medium">
-                          Km {split.km}
+                          {t('Km {km}', { km: split.km })}
                           {split.distanceM < 950 && ` (${Math.round(split.distanceM)} m)`}
                         </span>
                         <div className="flex gap-6">
@@ -263,7 +268,7 @@ export default function RunDetailPage() {
       <Dialog open={isSummaryOpen} onOpenChange={setIsSummaryOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>Podsumowanie biegu</DialogTitle>
+            <DialogTitle>{t('Podsumowanie biegu')}</DialogTitle>
           </DialogHeader>
           <div className="flex items-start gap-4">
             <Avatar className="h-16 w-16 shrink-0 ring-4 ring-primary/20">

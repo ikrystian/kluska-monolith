@@ -6,6 +6,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useDoc, useUser } from '@/lib/db-hooks';
 import { apiFetch, resolveMediaUrl } from '@/lib/api-client';
 import type { UserProfile } from '@/lib/types';
+import { t } from '@/i18n';
 
 /**
  * AI coach's take on a finished workout: the trainer's avatar next to a chat
@@ -45,7 +46,7 @@ export function CoachSummaryDialog({
       const data = await response.json();
       setSummary(data.summary);
     } catch {
-      setError('Trener chwilowo nie odpowiada. Spróbuj ponownie za chwilę.');
+      setError(t('Trener chwilowo nie odpowiada. Spróbuj ponownie za chwilę.'));
     } finally {
       setIsLoading(false);
     }
@@ -56,14 +57,14 @@ export function CoachSummaryDialog({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, summary]);
 
-  const coachName = trainer?.name || 'Trener';
+  const coachName = trainer?.name || t('Trener');
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Podsumowanie treningu</DialogTitle>
-          <DialogDescription className="sr-only">Analiza treningu przygotowana przez trenera AI</DialogDescription>
+          <DialogTitle>{t('Podsumowanie treningu')}</DialogTitle>
+          <DialogDescription className="sr-only">{t('Analiza treningu przygotowana przez trenera AI')}</DialogDescription>
         </DialogHeader>
         <div className="flex items-start gap-3">
           <Avatar className="h-14 w-14 shrink-0 ring-4 ring-primary/20">
@@ -74,7 +75,7 @@ export function CoachSummaryDialog({
             <p className="mb-1 text-xs font-semibold text-muted-foreground">{coachName}</p>
             <div className="rounded-2xl rounded-tl-none bg-muted p-4 text-sm leading-relaxed">
               {isLoading ? (
-                <div className="space-y-2" aria-label="Trener pisze…">
+                <div className="space-y-2" aria-label={t('Trener pisze…')}>
                   <Skeleton className="h-4 w-full" />
                   <Skeleton className="h-4 w-5/6" />
                   <Skeleton className="h-4 w-full" />
@@ -83,7 +84,7 @@ export function CoachSummaryDialog({
               ) : error ? (
                 <div className="space-y-3">
                   <p className="text-destructive">{error}</p>
-                  <Button size="sm" variant="secondary" onClick={loadSummary}>Spróbuj ponownie</Button>
+                  <Button size="sm" variant="secondary" onClick={loadSummary}>{t('Spróbuj ponownie')}</Button>
                 </div>
               ) : (
                 <p className="whitespace-pre-line">{summary}</p>

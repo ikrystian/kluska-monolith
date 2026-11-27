@@ -11,6 +11,7 @@ import { haptic } from '@/lib/haptics';
 import { PRODUCTS, formatPrice } from '@/lib/shop';
 import { resolveStoredImageUrl } from '@/lib/upload';
 import { cn } from '@/lib/utils';
+import { t, tv } from '@/i18n';
 
 type PromoTone = 'lime' | 'ember' | 'neutral';
 
@@ -143,7 +144,7 @@ function PromoCard({
       {onDismiss && (
         <button
           type="button"
-          aria-label={`Zamknij: ${label}`}
+          aria-label={t('Zamknij: {label}', { label })}
           onClick={onDismiss}
           className={cn(
             // The pseudo-element widens the tap area to 44px without growing the icon.
@@ -264,11 +265,11 @@ function ProductPromo({ promo, onDismiss }: { promo: DashboardPromo; onDismiss?:
       href={`/athlete/shop?product=${encodeURIComponent(product.id)}`}
       label={product.name}
       onDismiss={onDismiss}
-      eyebrow={promo.title || 'Polecamy ze sklepu'}
+      eyebrow={promo.title || t('Polecamy ze sklepu')}
       title={product.name}
       text={promo.text || product.tagline}
       price={formatPrice(product.price)}
-      cta={promo.ctaLabel || 'Zobacz'}
+      cta={promo.ctaLabel || t('Zobacz')}
       media={
         <span className="block aspect-[3/4] w-[5.75rem] shrink-0 overflow-hidden rounded-xl bg-secondary">
           {product.image ? (
@@ -292,10 +293,10 @@ function ArticlePromo({ promo, onDismiss }: { promo: DashboardPromo; onDismiss?:
       href={`/athlete/knowledge-zone/${article.id}`}
       label={article.title}
       onDismiss={onDismiss}
-      eyebrow={promo.title || 'Warto przeczytać'}
+      eyebrow={promo.title || t('Warto przeczytać')}
       title={article.title}
-      text={promo.text || article.category}
-      cta={promo.ctaLabel || 'Czytaj'}
+      text={promo.text || tv(article.category) || undefined}
+      cta={promo.ctaLabel || t('Czytaj')}
       media={
         <span className="block aspect-square w-[5.75rem] shrink-0 self-center overflow-hidden rounded-xl bg-secondary">
           <img src={cover} alt="" loading="lazy" className="h-full w-full object-cover" />
@@ -379,11 +380,11 @@ export function DashboardPromos() {
   });
 
   if (cards.length === 1) {
-    return <section aria-label="Wyróżnione">{cards[0].node}</section>;
+    return <section aria-label={t('Wyróżnione')}>{cards[0].node}</section>;
   }
 
   return (
-    <section aria-label="Wyróżnione" className="-mx-4">
+    <section aria-label={t('Wyróżnione')} className="-mx-4">
       <ul className="no-scrollbar flex snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-px-4 px-4">
         {cards.map(card => (
           // Narrower than the screen, so the next card peeks in and invites a swipe.

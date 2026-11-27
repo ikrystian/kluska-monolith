@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { PageTransition } from '@/components/motion';
 import { cn } from '@/lib/utils';
+import { getLanguage, LANGUAGES, setLanguage, t } from '@/i18n';
 import gymPhoto from '@/assets/auth-gym.jpg';
 import logoMark from '@/assets/logo-mark.png';
 
@@ -56,10 +57,43 @@ function AuthTabs({ active }: { active: 'login' | 'register' }) {
   );
 
   return (
-    <nav className="flex rounded-xl bg-secondary p-1" aria-label="Logowanie lub rejestracja">
-      {tab('/login', 'login', 'Logowanie')}
-      {tab('/register', 'register', 'Rejestracja')}
+    <nav className="flex rounded-xl bg-secondary p-1" aria-label={t('Logowanie lub rejestracja')}>
+      {tab('/login', 'login', t('Logowanie'))}
+      {tab('/register', 'register', t('Rejestracja'))}
     </nav>
+  );
+}
+
+/**
+ * Language choice before signing in — the only way to change it for someone
+ * who cannot read the screen they landed on. Sits over the photo, above the brand.
+ */
+function LanguageSwitch() {
+  const active = getLanguage();
+  return (
+    <div
+      role="radiogroup"
+      aria-label={t('Język aplikacji')}
+      className="absolute -top-12 right-0 flex gap-0.5 rounded-full bg-black/45 p-0.5 ring-1 ring-white/15 backdrop-blur-sm"
+    >
+      {LANGUAGES.map(({ id, label, short }) => (
+        <button
+          key={id}
+          type="button"
+          role="radio"
+          aria-checked={id === active}
+          aria-label={label}
+          lang={id}
+          onClick={() => setLanguage(id)}
+          className={cn(
+            'h-8 min-w-10 rounded-full px-2.5 text-xs font-semibold transition-colors',
+            id === active ? 'bg-white text-black' : 'text-white/75 hover:text-white',
+          )}
+        >
+          {short}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -81,6 +115,7 @@ export function AuthShell({ mode, title, accent, subtitle, hideTabs, children, f
       <div className="relative px-4 pb-6 pt-[calc(4.5rem+env(safe-area-inset-top))]">
         <GymBackdrop />
         <div className="app-column relative">
+          <LanguageSwitch />
           <Brand title={title} accent={accent} />
         </div>
       </div>
@@ -157,7 +192,7 @@ export function PasswordToggle({ visible, onToggle }: { visible: boolean; onTogg
     <button
       type="button"
       onClick={onToggle}
-      aria-label={visible ? 'Ukryj hasło' : 'Pokaż hasło'}
+      aria-label={visible ? t('Ukryj hasło') : t('Pokaż hasło')}
       aria-pressed={visible}
       className="grid h-full w-12 place-items-center rounded-r-xl text-muted-foreground transition-transform active:scale-90"
     >

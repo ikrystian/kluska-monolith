@@ -1,14 +1,17 @@
 import { useState } from 'react';
-import { format } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { Check, ChevronDown, Lock } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
 import type { Track } from '@/hooks/useRewards';
+import { formatDate, t } from '@/i18n';
 import { formatNumber, rarityOf, rewardIcon, tint } from './reward-meta';
 
-const withUnit = (value: number, unit: string) => (unit ? `${formatNumber(value)} ${unit}` : formatNumber(value));
+// Jednostki ścieżek przychodzą z serwera; skróty po polsku (dni, tyg.) tłumaczymy tutaj.
+const unitLabel = (unit: string) => (unit === 'dni' ? t('dni') : unit === 'tyg.' ? t('tyg.') : unit);
+
+const withUnit = (value: number, unit: string) =>
+  unit ? `${formatNumber(value)} ${unitLabel(unit)}` : formatNumber(value);
 
 function TrackRow({ track }: { track: Track }) {
   const [open, setOpen] = useState(false);
@@ -41,7 +44,7 @@ function TrackRow({ track }: { track: Track }) {
           <Progress value={track.progressToNext * 100} className="mt-2 h-1.5" />
           <span className="mt-1 block truncate text-xs tabular-nums text-muted-foreground">
             {complete
-              ? `Ukończone · ${withUnit(track.value, track.unit)}`
+              ? t('Ukończone · {value}', { value: withUnit(track.value, track.unit) })
               : `${withUnit(track.value, track.unit)} / ${withUnit(track.nextThreshold!, track.unit)}`}
           </span>
         </span>
@@ -71,7 +74,7 @@ function TrackRow({ track }: { track: Track }) {
                   <span className="block truncate text-sm font-semibold">{tier.name}</span>
                   <span className="block truncate text-xs text-muted-foreground">
                     {withUnit(tier.threshold, track.unit)} · {rarity.label}
-                    {tier.unlockedAt && ` · ${format(new Date(tier.unlockedAt), 'd MMM yyyy', { locale: pl })}`}
+                    {tier.unlockedAt && ` · ${formatDate(new Date(tier.unlockedAt), 'd MMM yyyy')}`}
                   </span>
                 </span>
                 <span className="shrink-0 text-xs font-semibold tabular-nums text-muted-foreground">+{tier.xp} XP</span>

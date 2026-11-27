@@ -21,6 +21,7 @@ import {
   isInstagramShareAvailable,
   shareImageToInstagram,
 } from '@/lib/instagram-share';
+import { t } from '@/i18n';
 
 interface ShareWorkoutDialogProps {
   open: boolean;
@@ -68,7 +69,7 @@ export function ShareWorkoutDialog({ open, onClose, photoUrl, workout }: ShareWo
       .catch(error => {
         if (cancelled) return;
         console.error('Error rendering workout share image:', error);
-        toast({ title: 'Błąd', description: 'Nie udało się przygotować obrazka.', variant: 'destructive' });
+        toast({ title: t('Błąd'), description: t('Nie udało się przygotować obrazka.'), variant: 'destructive' });
       })
       .finally(() => {
         if (!cancelled) setIsRendering(false);
@@ -94,11 +95,11 @@ export function ShareWorkoutDialog({ open, onClose, photoUrl, workout }: ShareWo
       const code = instagramShareErrorCode(error);
       console.error('Error sharing workout to Instagram:', error);
       toast({
-        title: code === 'NOT_INSTALLED' ? 'Brak Instagrama' : 'Nie udało się udostępnić',
+        title: code === 'NOT_INSTALLED' ? t('Brak Instagrama') : t('Nie udało się udostępnić'),
         description:
           code === 'NOT_INSTALLED'
-            ? 'Zainstaluj aplikację Instagram, aby udostępnić trening.'
-            : 'Instagram nie przyjął obrazka. Spróbuj ponownie.',
+            ? t('Zainstaluj aplikację Instagram, aby udostępnić trening.')
+            : t('Instagram nie przyjął obrazka. Spróbuj ponownie.'),
         variant: 'destructive',
       });
     } finally {
@@ -112,15 +113,15 @@ export function ShareWorkoutDialog({ open, onClose, photoUrl, workout }: ShareWo
     <Dialog open={open} onOpenChange={next => { if (!next && !isSharing) onClose(); }}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="font-headline">Udostępnij jako Story</DialogTitle>
-          <DialogDescription>Zdjęcie z treningu w ramce aplikacji, ze statystykami na wierzchu.</DialogDescription>
+          <DialogTitle className="font-headline">{t('Udostępnij jako Story')}</DialogTitle>
+          <DialogDescription>{t('Zdjęcie z treningu w ramce aplikacji, ze statystykami na wierzchu.')}</DialogDescription>
         </DialogHeader>
 
         <div className="mx-auto w-full max-w-[14rem]" style={{ aspectRatio: `${width} / ${height}` }}>
           {previewUrl && !isRendering ? (
             <img
               src={previewUrl}
-              alt={`Podgląd story: ${workout.workoutName}`}
+              alt={t('Podgląd story: {name}', { name: workout.workoutName })}
               className="h-full w-full rounded-xl border border-border/60 object-contain"
             />
           ) : (
@@ -130,19 +131,19 @@ export function ShareWorkoutDialog({ open, onClose, photoUrl, workout }: ShareWo
 
         {!nativeAvailable ? (
           <p className="text-center text-xs text-muted-foreground">
-            Udostępnianie na Instagramie działa w aplikacji mobilnej na Androidzie.
+            {t('Udostępnianie na Instagramie działa w aplikacji mobilnej na Androidzie.')}
           </p>
         ) : installed === false ? (
-          <p className="text-center text-xs text-muted-foreground">Nie znaleziono aplikacji Instagram na tym urządzeniu.</p>
+          <p className="text-center text-xs text-muted-foreground">{t('Nie znaleziono aplikacji Instagram na tym urządzeniu.')}</p>
         ) : null}
 
         <DialogFooter className="gap-2">
           <Button type="button" variant="secondary" onClick={onClose} disabled={isSharing}>
-            Anuluj
+            {t('Anuluj')}
           </Button>
           <Button type="button" onClick={handleShare} disabled={!canShare || isSharing}>
             {isSharing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Share2 className="mr-2 h-4 w-4" />}
-            Udostępnij
+            {t('Udostępnij')}
           </Button>
         </DialogFooter>
       </DialogContent>

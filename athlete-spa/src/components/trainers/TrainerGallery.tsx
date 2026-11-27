@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ImageLightbox } from '@/components/shared/ImageLightbox';
 import { resolveMediaUrl } from '@/lib/api-client';
+import { t } from '@/i18n';
 
 /** Swipeable strip of photos; tapping one opens a full-size viewer. */
 export function TrainerGallery({ images, trainerName }: { images: string[]; trainerName: string }) {
@@ -14,7 +15,7 @@ export function TrainerGallery({ images, trainerName }: { images: string[]; trai
             key={url}
             type="button"
             onClick={() => setIndex(i)}
-            aria-label={`Powiększ zdjęcie ${i + 1} z ${images.length}`}
+            aria-label={t('Powiększ zdjęcie {index} z {total}', { index: i + 1, total: images.length })}
             className="group relative h-56 w-44 shrink-0 snap-start overflow-hidden rounded-2xl transition-transform active:scale-[0.97]"
           >
             <img
@@ -27,7 +28,7 @@ export function TrainerGallery({ images, trainerName }: { images: string[]; trai
         ))}
       </div>
 
-      <ImageLightbox images={images} index={index} onIndexChange={setIndex} title={`Galeria trenera ${trainerName}`} />
+      <ImageLightbox images={images} index={index} onIndexChange={setIndex} title={t('Galeria trenera {name}', { name: trainerName })} />
     </>
   );
 }

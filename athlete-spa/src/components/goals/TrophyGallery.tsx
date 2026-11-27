@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { format } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { ImagePlus, Loader2, Trophy, X } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -12,6 +11,7 @@ import { uploadClientFiles } from '@/lib/upload';
 import { useCreateDoc } from '@/lib/db-hooks';
 import { haptic } from '@/lib/haptics';
 import type { Achievement } from '@/lib/types';
+import { formatDate, t } from '@/i18n';
 
 const MAX_PHOTOS = 4;
 
@@ -55,7 +55,7 @@ export function AddTrophySheet({ open, onOpenChange, ownerId, prefill, onSaved }
   }, [open, prefill]);
 
   const submit = async () => {
-    if (!title.trim()) return setError('Nazwij swoje trofeum.');
+    if (!title.trim()) return setError(t('Nazwij swoje trofeum.'));
     setError(null);
     setSaving(true);
     try {
@@ -72,7 +72,7 @@ export function AddTrophySheet({ open, onOpenChange, ownerId, prefill, onSaved }
       onOpenChange(false);
     } catch (cause) {
       haptic('warning');
-      setError(cause instanceof Error ? cause.message : 'Nie udało się zapisać trofeum.');
+      setError(cause instanceof Error ? cause.message : t('Nie udało się zapisać trofeum.'));
     } finally {
       setSaving(false);
     }
@@ -83,8 +83,8 @@ export function AddTrophySheet({ open, onOpenChange, ownerId, prefill, onSaved }
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent side="bottom">
           <SheetHeader>
-            <SheetTitle>Nowe trofeum</SheetTitle>
-            <SheetDescription>Zapisz moment, z którego jesteś dumny — zawody, rekord, przemianę.</SheetDescription>
+            <SheetTitle>{t('Nowe trofeum')}</SheetTitle>
+            <SheetDescription>{t('Zapisz moment, z którego jesteś dumny — zawody, rekord, przemianę.')}</SheetDescription>
           </SheetHeader>
           <form
             className="mt-4 space-y-4"
@@ -94,33 +94,33 @@ export function AddTrophySheet({ open, onOpenChange, ownerId, prefill, onSaved }
             }}
           >
             <label className="block">
-              <span className="mb-1.5 block text-sm font-medium">Tytuł</span>
-              <Input value={title} onChange={event => setTitle(event.target.value)} placeholder="np. Pierwszy półmaraton" maxLength={120} />
+              <span className="mb-1.5 block text-sm font-medium">{t('Tytuł')}</span>
+              <Input value={title} onChange={event => setTitle(event.target.value)} placeholder={t('np. Pierwszy półmaraton')} maxLength={120} />
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-sm font-medium">Data</span>
+              <span className="mb-1.5 block text-sm font-medium">{t('Data')}</span>
               <Input type="date" value={date} max={format(new Date(), 'yyyy-MM-dd')} onChange={event => setDate(event.target.value)} />
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-sm font-medium">Opis</span>
+              <span className="mb-1.5 block text-sm font-medium">{t('Opis')}</span>
               <Textarea
                 value={description}
                 onChange={event => setDescription(event.target.value)}
-                placeholder="Co się wydarzyło? (opcjonalnie)"
+                placeholder={t('Co się wydarzyło? (opcjonalnie)')}
                 rows={3}
                 maxLength={500}
               />
             </label>
 
             <div>
-              <span className="mb-1.5 block text-sm font-medium">Zdjęcia</span>
+              <span className="mb-1.5 block text-sm font-medium">{t('Zdjęcia')}</span>
               <div className="grid grid-cols-4 gap-2">
                 {photos.map(photo => (
                   <div key={photo.url} className="relative aspect-[9/16] overflow-hidden rounded-xl bg-secondary">
                     <img src={photo.url} alt="" className="h-full w-full object-cover" />
                     <button
                       type="button"
-                      aria-label="Usuń zdjęcie"
+                      aria-label={t('Usuń zdjęcie')}
                       onClick={() => {
                         URL.revokeObjectURL(photo.url);
                         setPhotos(previous => previous.filter(item => item.url !== photo.url));
@@ -138,7 +138,7 @@ export function AddTrophySheet({ open, onOpenChange, ownerId, prefill, onSaved }
                     className="pressable grid aspect-[9/16] place-items-center rounded-xl border border-dashed border-border text-muted-foreground"
                   >
                     <ImagePlus className="h-5 w-5" />
-                    <span className="sr-only">Dodaj zdjęcie</span>
+                    <span className="sr-only">{t('Dodaj zdjęcie')}</span>
                   </button>
                 )}
               </div>
@@ -164,7 +164,7 @@ export function AddTrophySheet({ open, onOpenChange, ownerId, prefill, onSaved }
             )}
             <Button type="submit" className="w-full" disabled={saving}>
               {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Dodaj trofeum
+              {t('Dodaj trofeum')}
             </Button>
           </form>
         </SheetContent>
@@ -209,7 +209,7 @@ export function TrophyGallery({ achievements }: { achievements: Achievement[] })
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent p-3 pt-10 text-white">
                   <span className="line-clamp-2 block text-sm font-semibold leading-tight">{achievement.title}</span>
                   <span className="mt-0.5 block text-xs text-white/75">
-                    {format(new Date(achievement.date), 'd MMM yyyy', { locale: pl })}
+                    {formatDate(new Date(achievement.date), 'd MMM yyyy')}
                   </span>
                 </span>
               </button>
@@ -224,7 +224,7 @@ export function TrophyGallery({ achievements }: { achievements: Achievement[] })
             <>
               <SheetHeader>
                 <SheetTitle>{opened.title}</SheetTitle>
-                <SheetDescription>{format(new Date(opened.date), 'd MMMM yyyy', { locale: pl })}</SheetDescription>
+                <SheetDescription>{formatDate(new Date(opened.date), 'd MMMM yyyy')}</SheetDescription>
               </SheetHeader>
               {opened.description && <p className="mt-3 text-sm text-muted-foreground">{opened.description}</p>}
               {opened.photoURLs?.length > 0 && (
@@ -233,7 +233,7 @@ export function TrophyGallery({ achievements }: { achievements: Achievement[] })
                     <img
                       key={url}
                       src={resolveMediaUrl(url)}
-                      alt={`${opened.title} — zdjęcie ${index + 1}`}
+                      alt={t('{title} — zdjęcie {index}', { title: opened.title, index: index + 1 })}
                       className="h-[55dvh] shrink-0 snap-center rounded-2xl object-contain"
                     />
                   ))}

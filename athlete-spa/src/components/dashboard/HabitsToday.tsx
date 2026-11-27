@@ -2,12 +2,13 @@ import { Check } from 'lucide-react';
 import { SectionHeader } from '@/components/ui/section';
 import { cn } from '@/lib/utils';
 import type { Habit } from '@/lib/types';
+import { t } from '@/i18n';
 
 /** Tick habits right here, without opening the habits screen. */
 export function HabitsToday({ habits, isDone, onToggle, doneCount }: { habits: Habit[]; isDone: (id: string) => boolean; onToggle: (id: string) => void; doneCount: number }) {
   return (
     <section>
-      <SectionHeader title={`Nawyki ${doneCount}/${habits.length}`} href="/athlete/habits" linkLabel="Zarządzaj" />
+      <SectionHeader title={t('Nawyki {done}/{total}', { done: doneCount, total: habits.length })} href="/athlete/habits" linkLabel={t('Zarządzaj')} />
       <div className="no-scrollbar -mx-4 flex gap-1 overflow-x-auto px-3">
         {habits.map(habit => {
           const done = isDone(habit.id);
@@ -17,7 +18,7 @@ export function HabitsToday({ habits, isDone, onToggle, doneCount }: { habits: H
               type="button"
               onClick={() => onToggle(habit.id)}
               aria-pressed={done}
-              aria-label={`${habit.name}: ${done ? 'zrobione' : 'do zrobienia'}`}
+              aria-label={done ? t('{name}: zrobione', { name: habit.name }) : t('{name}: do zrobienia', { name: habit.name })}
               className="flex w-[4.75rem] shrink-0 flex-col items-center gap-1.5 rounded-xl px-1 py-1 transition-transform active:scale-95"
             >
               <span

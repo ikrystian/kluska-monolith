@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { isWeeklySummaryEnabled, isWorkoutRemindersEnabled } from '@/lib/app-permissions';
+import { localeTag, t } from '@/i18n';
 
 /**
  * Przypomnienia planowane lokalnie na telefonie (bez backendu): przed
@@ -50,11 +51,11 @@ export function buildWorkoutReminders(workouts: WorkoutReminderInput[], now: Dat
     const allDay = start.getHours() === 0 && start.getMinutes() === 0;
     const at = allDay ? new Date(start.getFullYear(), start.getMonth(), start.getDate(), 9) : new Date(workout.at - HOUR_MS);
     if (at.getTime() <= now.getTime()) continue;
-    const time = start.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' });
+    const time = start.toLocaleTimeString(localeTag(), { hour: '2-digit', minute: '2-digit' });
     reminders.push({
       id: WORKOUT_IDS[reminders.length],
-      title: allDay ? 'Dziś trening' : `Trening o ${time}`,
-      body: `${workout.title} czeka w planie. Powodzenia!`,
+      title: allDay ? t('Dziś trening') : t('Trening o {time}', { time }),
+      body: t('{title} czeka w planie. Powodzenia!', { title: workout.title }),
       at,
       url: workout.openPath,
     });
@@ -77,8 +78,8 @@ async function ensureReady(): Promise<boolean> {
   if (Capacitor.getPlatform() === 'android') {
     await LocalNotifications.createChannel({
       id: CHANNEL_ID,
-      name: 'Przypomnienia',
-      description: 'Zaplanowane treningi i tygodniowe podsumowanie',
+      name: t('Przypomnienia'),
+      description: t('Zaplanowane treningi i tygodniowe podsumowanie'),
       importance: 4,
     });
   }
@@ -121,8 +122,8 @@ export async function syncWeeklySummaryReminder(): Promise<void> {
       notifications: [
         {
           id: WEEKLY_SUMMARY_ID,
-          title: 'Twój tydzień w liczbach',
-          body: 'Sprawdź, ile treningów i kilometrów udało się zebrać w tym tygodniu.',
+          title: t('Twój tydzień w liczbach'),
+          body: t('Sprawdź, ile treningów i kilometrów udało się zebrać w tym tygodniu.'),
           channelId: CHANNEL_ID,
           // Wtyczka liczy dni tygodnia od niedzieli = 1.
           schedule: { on: { weekday: 1, hour: 18, minute: 0 }, allowWhileIdle: true },

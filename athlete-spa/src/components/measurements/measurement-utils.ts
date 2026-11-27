@@ -1,6 +1,6 @@
-import { differenceInCalendarDays, format } from 'date-fns';
-import { pl } from 'date-fns/locale';
+import { differenceInCalendarDays } from 'date-fns';
 import type { BodyMeasurement } from '@/lib/types';
+import { formatDate, formatDecimal, plural, t, tc } from '@/i18n';
 
 export type CircumferenceKey = keyof BodyMeasurement['circumferences'];
 export type MetricKey = 'weight' | CircumferenceKey;
@@ -11,17 +11,17 @@ export interface Metric {
   unit: 'kg' | 'cm';
 }
 
-export const WEIGHT: Metric = { key: 'weight', label: 'Waga', unit: 'kg' };
+export const WEIGHT: Metric = { key: 'weight', label: t('Waga'), unit: 'kg' };
 
 /** Ordered the way people usually read a tape-measure routine: core first, limbs after. */
 export const CIRCUMFERENCES: (Metric & { key: CircumferenceKey })[] = [
-  { key: 'waist', label: 'Talia', unit: 'cm' },
-  { key: 'chest', label: 'Klatka', unit: 'cm' },
-  { key: 'biceps', label: 'Biceps', unit: 'cm' },
-  { key: 'hips', label: 'Biodra', unit: 'cm' },
-  { key: 'thigh', label: 'Udo', unit: 'cm' },
-  { key: 'calf', label: 'Łydka', unit: 'cm' },
-  { key: 'neck', label: 'Szyja', unit: 'cm' },
+  { key: 'waist', label: t('Talia'), unit: 'cm' },
+  { key: 'chest', label: t('Klatka'), unit: 'cm' },
+  { key: 'biceps', label: t('Biceps'), unit: 'cm' },
+  { key: 'hips', label: tc('obwód', 'Biodra'), unit: 'cm' },
+  { key: 'thigh', label: t('Udo'), unit: 'cm' },
+  { key: 'calf', label: t('Łydka'), unit: 'cm' },
+  { key: 'neck', label: t('Szyja'), unit: 'cm' },
 ];
 
 export const METRICS: Metric[] = [WEIGHT, ...CIRCUMFERENCES];
@@ -59,7 +59,7 @@ export function lastDelta(series: SeriesPoint[]): number | null {
 export function formatDelta(delta: number, unit: string, digits = 1): string {
   const rounded = Number(delta.toFixed(digits));
   if (rounded === 0) return `0 ${unit}`;
-  return `${rounded > 0 ? '+' : '−'}${Math.abs(rounded).toFixed(digits)} ${unit}`;
+  return `${rounded > 0 ? '+' : '−'}${formatDecimal(Math.abs(rounded), digits)} ${unit}`;
 }
 
 export function daysSince(date: Date | string): number {
@@ -67,9 +67,9 @@ export function daysSince(date: Date | string): number {
 }
 
 export function relativeDays(days: number): string {
-  if (days <= 0) return 'dzisiaj';
-  if (days === 1) return 'wczoraj';
-  return `${days} dni temu`;
+  if (days <= 0) return t('dzisiaj');
+  if (days === 1) return t('wczoraj');
+  return t('{days} temu', { days: plural(days, 'dzień', 'dni', 'dni') });
 }
 
-export const monthLabel = (date: Date | string) => format(new Date(date), 'LLLL yyyy', { locale: pl });
+export const monthLabel = (date: Date | string) => formatDate(new Date(date), 'LLLL yyyy');

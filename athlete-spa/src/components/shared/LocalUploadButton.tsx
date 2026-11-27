@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { Loader2, Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { uploadClientFiles, type UploadedFile } from '@/lib/upload';
+import { t } from '@/i18n';
 
 interface LocalUploadButtonProps {
   accept?: string;
@@ -23,7 +24,7 @@ export function LocalUploadButton({
   accept = 'image/*',
   multiple = false,
   disabled = false,
-  label = 'Wybierz plik',
+  label = t('Wybierz plik'),
   onComplete,
   onError,
 }: LocalUploadButtonProps) {
@@ -39,7 +40,7 @@ export function LocalUploadButton({
     try {
       onComplete(await uploadClientFiles(files));
     } catch (error) {
-      onError?.(error instanceof Error ? error : new Error('Nie udało się przesłać pliku.'));
+      onError?.(error instanceof Error ? error : new Error(t('Nie udało się przesłać pliku.')));
     } finally {
       setBusy(false);
     }
@@ -55,7 +56,7 @@ export function LocalUploadButton({
         onClick={() => inputRef.current?.click()}
       >
         {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
-        {busy ? 'Przesyłanie...' : label}
+        {busy ? t('Przesyłanie...') : label}
       </Button>
       <input
         ref={inputRef}

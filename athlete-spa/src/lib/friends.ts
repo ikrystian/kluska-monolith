@@ -3,6 +3,7 @@ import useSWR, { useSWRConfig } from 'swr';
 import { apiFetch } from '@/lib/api-client';
 import { swrFetcher } from '@/lib/db-hooks';
 import { toast } from '@/hooks/use-toast';
+import { t } from '@/i18n';
 
 /** Public identity of a user in the social features (backend: src/lib/friends.ts). */
 export interface SocialUserSummary {
@@ -115,8 +116,8 @@ export function useFriendActions() {
       } catch (error) {
         console.error('Friend action failed:', error);
         toast({
-          title: 'Błąd',
-          description: 'Nie udało się wykonać akcji. Spróbuj ponownie.',
+          title: t('Błąd'),
+          description: t('Nie udało się wykonać akcji. Spróbuj ponownie.'),
           variant: 'destructive',
         });
         return false;
@@ -137,7 +138,7 @@ export function useFriendActions() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ userId }),
           }),
-        'Zaproszenie wysłane'
+        t('Zaproszenie wysłane')
       ),
     [run]
   );
@@ -152,7 +153,7 @@ export function useFriendActions() {
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ action: 'accept' }),
           }),
-        'Zaproszenie przyjęte'
+        t('Zaproszenie przyjęte')
       ),
     [run]
   );

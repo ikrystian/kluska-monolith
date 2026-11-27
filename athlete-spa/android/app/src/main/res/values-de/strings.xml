@@ -1,0 +1,91 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <!-- Widget picker (the launcher shows these in the phone's language) -->
+    <string name="widget_description">Laufendes Training oder Lauf mit Pausen-Countdown, sonst die letzten 7 Tage, dein Streak und das nächste geplante Training.</string>
+    <string name="pet_widget_label">Haustier</string>
+    <string name="pet_widget_description">Dein Haustier auf dem Startbildschirm: Stimmung, Sattheit, Freude und Form. Streichle es, ohne die App zu öffnen.</string>
+
+    <!-- Session widget -->
+    <string name="widget_workout">Training</string>
+    <string name="widget_run">Lauf</string>
+    <string name="widget_start">Start</string>
+    <string name="widget_open">Öffnen</string>
+    <string name="widget_skip">Überspringen</string>
+    <string name="widget_finish">Beenden</string>
+    <string name="widget_complete_set">Satz ✓</string>
+    <string name="widget_rest">Pause</string>
+    <string name="widget_pace_placeholder">Pace: --:--</string>
+    <string name="widget_last_7_days">Letzte 7 Tage</string>
+    <string name="widget_stats_empty">Öffne die App für deine Statistiken</string>
+    <string name="widget_stats_detail">%1$d min aktiv · %2$d kg</string>
+    <string name="widget_up_next">Nächstes Training</string>
+    <string name="widget_nothing_planned">Nichts geplant</string>
+    <string name="widget_today">Heute</string>
+    <string name="widget_tomorrow">Morgen</string>
+    <!-- Weekday, day of the month, month: "Fr 7.11" -->
+    <string name="widget_date">%1$s %2$d.%3$02d</string>
+    <!-- Sunday first, as Calendar.DAY_OF_WEEK counts -->
+    <string-array name="widget_weekdays_short">
+        <item>So</item>
+        <item>Mo</item>
+        <item>Di</item>
+        <item>Mi</item>
+        <item>Do</item>
+        <item>Fr</item>
+        <item>Sa</item>
+    </string-array>
+    <plurals name="widget_workouts_count">
+        <item quantity="one">%1$d Training</item>
+        <item quantity="other">%1$d Trainings</item>
+    </plurals>
+    <plurals name="widget_exercises_count">
+        <item quantity="one">%1$d Übung</item>
+        <item quantity="other">%1$d Übungen</item>
+    </plurals>
+    <plurals name="widget_streak_days">
+        <item quantity="one">🔥 %1$d Tag</item>
+        <item quantity="other">🔥 %1$d Tage</item>
+    </plurals>
+
+    <!-- Pet widget -->
+    <string name="pet_widget_stroke">Streicheln</string>
+    <string name="pet_adopt_title">Haustier adoptieren</string>
+    <string name="pet_adopt_text">Adoptiere einen Trainingspartner — er wächst mit deiner Form.</string>
+    <string name="pet_bar_hunger">Sattheit</string>
+    <string name="pet_bar_joy">Freude</string>
+    <string name="pet_bar_form">Form</string>
+    <string name="pet_mood_energetic">Voller Energie</string>
+    <string name="pet_mood_hungry">Hungrig</string>
+    <string name="pet_mood_sad">Traurig</string>
+    <string name="pet_mood_lazy">Faul</string>
+    <string name="pet_mood_sleepy">Müde</string>
+    <string name="pet_mood_happy">Zufrieden</string>
+    <!-- Mood, stage, level -->
+    <string name="pet_sub_stage">%1$s · %2$s · Stufe %3$d</string>
+    <string name="pet_line_stroked">Mrrr… wie schön!</string>
+    <string name="pet_line_chest">🎁 Eine Truhe will geöffnet werden</string>
+    <string name="pet_line_sleepy">Zzz… weck mich, wenn wir trainieren gehen.</string>
+    <string name="pet_line_hungry">Mein Bäuchlein knurrt. Hast du was Leckeres?</string>
+    <string name="pet_line_lazy_workout">Ich habe etwas zu lange rumgesessen. Bewegen wir uns?</string>
+    <string name="pet_line_workout">Gehen wir trainieren?</string>
+    <string name="pet_line_play">Spielst du mit mir?</string>
+    <string name="pet_line_energetic">Heute habe ich so viel Power!</string>
+    <string name="pet_line_content">Bei dir fühle ich mich wohl.</string>
+    <string name="pet_action_chest">Truhe öffnen</string>
+    <string name="pet_action_feed">Füttern</string>
+    <string name="pet_action_workout">Training starten</string>
+    <string name="pet_action_play">Spielen</string>
+    <string name="pet_action_visit">Zimmer besuchen</string>
+
+    <!-- Pause and resume a run: the widget's button and the notification's action -->
+    <string name="run_pause">Pause</string>
+    <string name="run_resume">Fortsetzen</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_run">Laufaufzeichnung</string>
+    <string name="notification_run_active">Lauf läuft</string>
+    <string name="notification_run_paused">Lauf pausiert</string>
+    <string name="notification_channel_cues">Audiosignale</string>
+    <string name="notification_cues_title">Countdown läuft</string>
+    <string name="notification_cues_text">Das Signal ertönt pünktlich, auch bei gesperrtem Bildschirm.</string>
+</resources>

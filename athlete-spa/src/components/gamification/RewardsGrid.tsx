@@ -15,6 +15,7 @@ import {
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Gift, Coins, ShoppingBag, Sparkles, Star, CheckCircle, XCircle } from 'lucide-react';
 import { Reward } from '@/hooks/useGamification';
+import { formatNumber, t } from '@/i18n';
 
 interface RewardsGridProps {
   rewards: Reward[];
@@ -24,10 +25,10 @@ interface RewardsGridProps {
 }
 
 const TIER_LABELS: Record<string, string> = {
-  bronze: 'Brąz',
-  silver: 'Srebro',
-  gold: 'Złoto',
-  platinum: 'Platyna',
+  bronze: t('Brąz'),
+  silver: t('Srebro'),
+  gold: t('Złoto'),
+  platinum: t('Platyna'),
 };
 
 function getTierColor(tier: string) {
@@ -61,11 +62,11 @@ function getCategoryIcon(category: string) {
 function getCategoryLabel(category: string) {
   switch (category) {
     case 'digital':
-      return 'Cyfrowa';
+      return t('Cyfrowa');
     case 'physical':
-      return 'Fizyczna';
+      return t('Fizyczna');
     case 'experience':
-      return 'Doświadczenie';
+      return t('Doświadczenie');
     default:
       return category;
   }
@@ -88,14 +89,14 @@ export function RewardsGrid({
     setMessage(null);
     try {
       await onRedeem(selectedReward.id);
-      setMessage({ type: 'success', text: `Pomyślnie odebrałeś: ${selectedReward.title}` });
+      setMessage({ type: 'success', text: t('Pomyślnie odebrałeś: {title}', { title: selectedReward.title }) });
       setSelectedReward(null);
       // Clear message after 3 seconds
       setTimeout(() => setMessage(null), 3000);
     } catch (error) {
       setMessage({
         type: 'error',
-        text: error instanceof Error ? error.message : 'Nie udało się odebrać nagrody'
+        text: error instanceof Error ? error.message : t('Nie udało się odebrać nagrody')
       });
     } finally {
       setIsRedeeming(false);
@@ -128,7 +129,7 @@ export function RewardsGrid({
       <Card>
         <CardContent className="py-8 text-center">
           <Gift className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-          <p className="text-muted-foreground">Brak dostępnych nagród</p>
+          <p className="text-muted-foreground">{t('Brak dostępnych nagród')}</p>
         </CardContent>
       </Card>
     );
@@ -177,14 +178,14 @@ export function RewardsGrid({
               <CardFooter className="flex items-center justify-between">
                 <div className="flex items-center gap-1 font-semibold">
                   <Coins className="h-4 w-4 text-food" />
-                  <span>{reward.fitCoinCost.toLocaleString('pl-PL')}</span>
+                  <span>{formatNumber(reward.fitCoinCost)}</span>
                 </div>
                 <Button
                   size="sm"
                   disabled={!canAfford}
                   onClick={() => setSelectedReward(reward)}
                 >
-                  {canAfford ? 'Odbierz' : 'Za mało FitCoins'}
+                  {canAfford ? t('Odbierz') : t('Za mało FitCoins')}
                 </Button>
               </CardFooter>
             </Card>
@@ -196,9 +197,9 @@ export function RewardsGrid({
       <Dialog open={!!selectedReward} onOpenChange={() => setSelectedReward(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Potwierdź odbiór nagrody</DialogTitle>
+            <DialogTitle>{t('Potwierdź odbiór nagrody')}</DialogTitle>
             <DialogDescription>
-              Czy na pewno chcesz odebrać tę nagrodę?
+              {t('Czy na pewno chcesz odebrać tę nagrodę?')}
             </DialogDescription>
           </DialogHeader>
 
@@ -214,17 +215,17 @@ export function RewardsGrid({
                 {selectedReward.description}
               </p>
               <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
-                <span>Koszt:</span>
+                <span>{t('Koszt:')}</span>
                 <div className="flex items-center gap-1 font-bold">
                   <Coins className="h-4 w-4 text-food" />
-                  <span>{selectedReward.fitCoinCost.toLocaleString('pl-PL')}</span>
+                  <span>{formatNumber(selectedReward.fitCoinCost)}</span>
                 </div>
               </div>
               <div className="flex items-center justify-between p-3 mt-2">
-                <span>Twoje saldo po transakcji:</span>
+                <span>{t('Twoje saldo po transakcji:')}</span>
                 <div className="flex items-center gap-1 font-bold">
                   <Coins className="h-4 w-4 text-food" />
-                  <span>{(currentBalance - selectedReward.fitCoinCost).toLocaleString('pl-PL')}</span>
+                  <span>{formatNumber(currentBalance - selectedReward.fitCoinCost)}</span>
                 </div>
               </div>
             </div>
@@ -232,10 +233,10 @@ export function RewardsGrid({
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setSelectedReward(null)}>
-              Anuluj
+              {t('Anuluj')}
             </Button>
             <Button onClick={handleRedeem} disabled={isRedeeming}>
-              {isRedeeming ? 'Przetwarzanie...' : 'Potwierdź'}
+              {isRedeeming ? t('Przetwarzanie...') : t('Potwierdź')}
             </Button>
           </DialogFooter>
         </DialogContent>

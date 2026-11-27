@@ -2,9 +2,10 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronRight, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { t } from '@/i18n';
 
 /** Section heading used across screens: quiet title, optional way into the full screen. */
-export function SectionHeader({ title, href, linkLabel = 'Wszystko', action }: { title: string; href?: string; linkLabel?: string; action?: ReactNode }) {
+export function SectionHeader({ title, href, linkLabel = t('Wszystko'), action }: { title: string; href?: string; linkLabel?: string; action?: ReactNode }) {
   return (
     <div className="mb-2 flex min-h-6 items-center justify-between gap-3 px-1">
       <h2 className="text-[15px] font-semibold leading-tight">{title}</h2>

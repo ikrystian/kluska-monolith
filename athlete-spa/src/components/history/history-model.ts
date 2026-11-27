@@ -1,7 +1,7 @@
 import { differenceInMinutes, format, startOfDay, startOfWeek, addDays, subDays } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import type { WorkoutLog } from '@/lib/types';
 import type { RunActivity } from '@/components/running/running-format';
+import { formatDate } from '@/i18n';
 
 export interface WorkoutHistoryItem {
   kind: 'workout';
@@ -94,7 +94,7 @@ export function groupByMonth(items: HistoryItem[]): MonthGroup[] {
     const key = format(item.date, 'yyyy-MM');
     let group = groups.get(key);
     if (!group) {
-      group = { key, label: format(item.date, 'LLLL yyyy', { locale: pl }), items: [], volume: 0, km: 0 };
+      group = { key, label: formatDate(item.date, 'LLLL yyyy'), items: [], volume: 0, km: 0 };
       groups.set(key, group);
     }
     group.items.push(item);

@@ -5,7 +5,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { format, startOfWeek, addDays, isSameDay, startOfMonth, endOfMonth, addMonths, isSameMonth, getDay } from 'date-fns';
-import { pl } from 'date-fns/locale';
 
 import {
     Card,
@@ -76,35 +75,36 @@ import { AnimatePresence, motion, listItemMotion } from '@/components/motion';
 import { Progress } from '@/components/ui/progress';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
+import { formatDate, pluralForm, t } from '@/i18n';
 
 // --- CONSTANTS ---
 
 const EMOJI_OPTIONS = ['💪', '📚', '🏃', '💻', '🧘', '🎯', '⏰', '💧', '🥗', '😴', '🎨', '🎵', '🚴', '🏋️', '🧠', '❤️'];
 
 const WEEK_DAYS = [
-    { id: 1, label: 'Pon' },
-    { id: 2, label: 'Wt' },
-    { id: 3, label: 'Śr' },
-    { id: 4, label: 'Czw' },
-    { id: 5, label: 'Pt' },
-    { id: 6, label: 'Sob' },
-    { id: 0, label: 'Ndz' },
+    { id: 1, label: t('Pon') },
+    { id: 2, label: t('Wt') },
+    { id: 3, label: t('Śr') },
+    { id: 4, label: t('Czw') },
+    { id: 5, label: t('Pt') },
+    { id: 6, label: t('Sob') },
+    { id: 0, label: t('Ndz') },
 ];
 
 const COLOR_OPTIONS = [
-    { value: '#10b981', label: 'Zielony' },
-    { value: '#3b82f6', label: 'Niebieski' },
-    { value: '#8b5cf6', label: 'Fioletowy' },
-    { value: '#f59e0b', label: 'Pomarańczowy' },
-    { value: '#ef4444', label: 'Czerwony' },
-    { value: '#ec4899', label: 'Różowy' },
-    { value: '#06b6d4', label: 'Turkusowy' },
+    { value: '#10b981', label: t('Zielony') },
+    { value: '#3b82f6', label: t('Niebieski') },
+    { value: '#8b5cf6', label: t('Fioletowy') },
+    { value: '#f59e0b', label: t('Pomarańczowy') },
+    { value: '#ef4444', label: t('Czerwony') },
+    { value: '#ec4899', label: t('Różowy') },
+    { value: '#06b6d4', label: t('Turkusowy') },
 ];
 
 // --- SCHEMAS ---
 
 const habitSchema = z.object({
-    name: z.string().min(1, 'Nazwa jest wymagana.'),
+    name: z.string().min(1, t('Nazwa jest wymagana.')),
     icon: z.string().default('💪'),
     color: z.string().default('#10b981'),
     frequencyType: z.enum(['daily', 'specific_days', 'every_x_days']).default('daily'),
@@ -188,12 +188,12 @@ function HabitForm({
             <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
                 <DialogHeader>
                     <DialogTitle className="font-headline">
-                        {isEditMode ? 'Edytuj Nawyk' : 'Dodaj Nowy Nawyk'}
+                        {isEditMode ? t('Edytuj Nawyk') : t('Dodaj Nowy Nawyk')}
                     </DialogTitle>
                     <DialogDescription>
                         {isEditMode
-                            ? 'Zaktualizuj szczegóły swojego nawyku.'
-                            : 'Zdefiniuj nawyk, który chcesz śledzić.'}
+                            ? t('Zaktualizuj szczegóły swojego nawyku.')
+                            : t('Zdefiniuj nawyk, który chcesz śledzić.')}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -204,10 +204,10 @@ function HabitForm({
                         name="name"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Nazwa Nawyku</FormLabel>
+                                <FormLabel>{t('Nazwa Nawyku')}</FormLabel>
                                 <FormControl>
                                     <Input
-                                        placeholder="np. Medytacja 10 minut"
+                                        placeholder={t('np. Medytacja 10 minut')}
                                         {...field}
                                         disabled={form.formState.isSubmitting}
                                         autoFocus
@@ -224,7 +224,7 @@ function HabitForm({
                         name="frequencyType"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Częstotliwość</FormLabel>
+                                <FormLabel>{t('Częstotliwość')}</FormLabel>
                                 <FormControl>
                                     <RadioGroup
                                         onValueChange={field.onChange}
@@ -242,7 +242,7 @@ function HabitForm({
                                                         : 'bg-background hover:bg-secondary'
                                                 )}
                                             >
-                                                Codziennie
+                                                {t('Codziennie')}
                                             </Label>
                                         </div>
                                         <div className="flex items-center">
@@ -256,7 +256,7 @@ function HabitForm({
                                                         : 'bg-background hover:bg-secondary'
                                                 )}
                                             >
-                                                Wybrane dni
+                                                {t('Wybrane dni')}
                                             </Label>
                                         </div>
                                         <div className="flex items-center">
@@ -270,7 +270,7 @@ function HabitForm({
                                                         : 'bg-background hover:bg-secondary'
                                                 )}
                                             >
-                                                Co X dni
+                                                {t('Co X dni')}
                                             </Label>
                                         </div>
                                     </RadioGroup>
@@ -283,7 +283,7 @@ function HabitForm({
                     {/* Days Selector (for specific_days) */}
                     {frequencyType === 'specific_days' && (
                         <div className="space-y-2">
-                            <Label>Wybierz dni tygodnia</Label>
+                            <Label>{t('Wybierz dni tygodnia')}</Label>
                             <div className="flex flex-wrap gap-2">
                                 {WEEK_DAYS.map((day) => (
                                     <Button
@@ -299,7 +299,7 @@ function HabitForm({
                                 ))}
                             </div>
                             {selectedDays.length === 0 && (
-                                <p className="text-sm text-destructive">Wybierz przynajmniej jeden dzień</p>
+                                <p className="text-sm text-destructive">{t('Wybierz przynajmniej jeden dzień')}</p>
                             )}
                         </div>
                     )}
@@ -312,7 +312,7 @@ function HabitForm({
                             render={({ field }) => (
                                 <FormItem>
                                     <div className="flex items-center gap-2">
-                                        <span className="text-sm">Powtarzaj co</span>
+                                        <span className="text-sm">{t('Powtarzaj co')}</span>
                                         <Input
                                             type="number"
                                             min={2}
@@ -321,7 +321,7 @@ function HabitForm({
                                             {...field}
                                             onChange={(e) => field.onChange(Math.max(2, parseInt(e.target.value) || 2))}
                                         />
-                                        <span className="text-sm">dni</span>
+                                        <span className="text-sm">{pluralForm(field.value, 'dzień', 'dni', 'dni')}</span>
                                     </div>
                                     <FormMessage />
                                 </FormItem>
@@ -331,7 +331,7 @@ function HabitForm({
 
                     {/* Duration Goal */}
                     <div className="space-y-3">
-                        <Label>Cel (opcjonalne)</Label>
+                        <Label>{t('Cel (opcjonalne)')}</Label>
                         <RadioGroup
                             value={hasDuration ? 'duration' : 'infinite'}
                             onValueChange={(v) => form.setValue('hasDuration', v === 'duration')}
@@ -348,7 +348,7 @@ function HabitForm({
                                             : 'bg-background hover:bg-secondary'
                                     )}
                                 >
-                                    Bezterminowo
+                                    {t('Bezterminowo')}
                                 </Label>
                             </div>
                             <div className="flex items-center">
@@ -362,7 +362,7 @@ function HabitForm({
                                             : 'bg-background hover:bg-secondary'
                                     )}
                                 >
-                                    Cel dniowy
+                                    {t('Cel dniowy')}
                                 </Label>
                             </div>
                         </RadioGroup>
@@ -373,7 +373,7 @@ function HabitForm({
                                 name="duration"
                                 render={({ field }) => (
                                     <div className="flex items-center gap-2">
-                                        <span className="text-sm">Wykonaj przez</span>
+                                        <span className="text-sm">{t('Wykonaj przez')}</span>
                                         <Input
                                             type="number"
                                             min={1}
@@ -382,7 +382,7 @@ function HabitForm({
                                             {...field}
                                             onChange={(e) => field.onChange(Math.max(1, parseInt(e.target.value) || 1))}
                                         />
-                                        <span className="text-sm">dni</span>
+                                        <span className="text-sm">{pluralForm(field.value, 'dzień', 'dni', 'dni')}</span>
                                     </div>
                                 )}
                             />
@@ -395,7 +395,7 @@ function HabitForm({
                         name="icon"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Wybierz ikonę</FormLabel>
+                                <FormLabel>{t('Wybierz ikonę')}</FormLabel>
                                 <FormControl>
                                     <div className="grid grid-cols-8 gap-2">
                                         {EMOJI_OPTIONS.map((emoji) => (
@@ -427,7 +427,7 @@ function HabitForm({
                         name="color"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Kolor</FormLabel>
+                                <FormLabel>{t('Kolor')}</FormLabel>
                                 <FormControl>
                                     <div className="flex gap-2 flex-wrap">
                                         {COLOR_OPTIONS.map((color) => (
@@ -461,14 +461,14 @@ function HabitForm({
                             variant="secondary"
                             disabled={form.formState.isSubmitting}
                         >
-                            Anuluj
+                            {t('Anuluj')}
                         </Button>
                     </DialogClose>
                     <Button type="submit" disabled={isSubmitDisabled}>
                         {(form.formState.isSubmitting || isLoading) && (
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                         )}
-                        {isEditMode ? 'Zapisz Zmiany' : 'Dodaj Nawyk'}
+                        {isEditMode ? t('Zapisz Zmiany') : t('Dodaj Nawyk')}
                     </Button>
                 </DialogFooter>
             </form>
@@ -653,21 +653,21 @@ export default function HabitsPage() {
         try {
             if (editingHabit) {
                 await updateDoc('habits', editingHabit.id, habitData);
-                toast.success(`Nawyk "${data.name}" został zaktualizowany.`);
+                toast.success(t('Nawyk "{name}" został zaktualizowany.', { name: data.name }));
             } else {
                 await createDoc('habits', {
                     ...habitData,
                     ownerId: user.uid,
                     isActive: true,
                 });
-                toast.success(`Nowy nawyk "${data.name}" został dodany.`);
+                toast.success(t('Nowy nawyk "{name}" został dodany.', { name: data.name }));
             }
             setHabitDialogOpen(false);
             setEditingHabit(null);
             refetchHabits();
         } catch (error) {
             console.error('Error saving habit:', error);
-            toast.error('Nie udało się zapisać nawyku.');
+            toast.error(t('Nie udało się zapisać nawyku.'));
         }
     };
 
@@ -675,12 +675,12 @@ export default function HabitsPage() {
         if (!habitToDelete || !user) return;
         try {
             await deleteDoc('habits', habitToDelete.id);
-            toast.success(`Nawyk "${habitToDelete.name}" został usunięty.`);
+            toast.success(t('Nawyk "{name}" został usunięty.', { name: habitToDelete.name }));
             setHabitToDelete(null);
             refetchHabits();
         } catch (error) {
             console.error('Error deleting habit:', error);
-            toast.error('Nie udało się usunąć nawyku.');
+            toast.error(t('Nie udało się usunąć nawyku.'));
         }
     };
 
@@ -699,9 +699,9 @@ export default function HabitsPage() {
 
         // Toast feedback
         if (newState) {
-            toast.success('Nawyk zaznaczony');
+            toast.success(t('Nawyk zaznaczony'));
         } else {
-            toast.success('Nawyk odznaczony');
+            toast.success(t('Nawyk odznaczony'));
         }
 
         try {
@@ -782,7 +782,7 @@ export default function HabitsPage() {
                 return newMap;
             });
 
-            toast.error('Nie udało się zaktualizować statusu nawyku.');
+            toast.error(t('Nie udało się zaktualizować statusu nawyku.'));
         }
     };
 
@@ -821,17 +821,17 @@ export default function HabitsPage() {
 
     // Get frequency label for display
     const getFrequencyLabel = (habit: Habit): string => {
-        if (!habit.frequency) return 'Codziennie';
+        if (!habit.frequency) return t('Codziennie');
         switch (habit.frequency.type) {
             case 'daily':
-                return 'Codziennie';
+                return t('Codziennie');
             case 'specific_days':
                 const days = habit.frequency.daysOfWeek?.map((d) => WEEK_DAYS.find((wd) => wd.id === d)?.label).join(', ');
-                return days || 'Wybrane dni';
+                return days || t('Wybrane dni');
             case 'every_x_days':
-                return `Co ${habit.frequency.repeatEvery} dni`;
+                return t('Co {count} dni', { count: habit.frequency.repeatEvery ?? 2 });
             default:
-                return 'Codziennie';
+                return t('Codziennie');
         }
     };
 
@@ -843,20 +843,19 @@ export default function HabitsPage() {
             >
                 <AlertDialogContent>
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Czy na pewno chcesz usunąć ten nawyk?</AlertDialogTitle>
+                        <AlertDialogTitle>{t('Czy na pewno chcesz usunąć ten nawyk?')}</AlertDialogTitle>
                         <AlertDialogDescription>
-                            Ta operacja jest nieodwracalna. Nawyk &ldquo;{habitToDelete?.name}&rdquo;
-                            zostanie trwale usunięty wraz z całą historią.
+                            {t('Ta operacja jest nieodwracalna. Nawyk “{name}” zostanie trwale usunięty wraz z całą historią.', { name: habitToDelete?.name ?? '' })}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel>Anuluj</AlertDialogCancel>
+                        <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
                         <AlertDialogAction
                             onClick={handleDeleteHabit}
                             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                         >
                             {isDeleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                            Usuń
+                            {t('Usuń')}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
@@ -884,7 +883,7 @@ export default function HabitsPage() {
                         className="w-full shrink-0"
                     >
                         <PlusCircle className="mr-2 h-4 w-4" />
-                        Dodaj Nawyk
+                        {t('Dodaj Nawyk')}
                     </Button>
                 </div>
 
@@ -902,7 +901,7 @@ export default function HabitsPage() {
                                     </div>
                                     <div>
                                         <p className="text-xs text-muted-foreground">
-                                            Wykonanie w tym tygodniu
+                                            {t('Wykonanie w tym tygodniu')}
                                         </p>
                                         <p className="text-xl font-bold">{stats.completionRate}%</p>
                                     </div>
@@ -910,7 +909,7 @@ export default function HabitsPage() {
                                 <div className="flex-1 w-full">
                                     <Progress value={stats.completionRate} className="h-2" />
                                     <p className="text-xs text-muted-foreground mt-1 text-right">
-                                        {stats.totalCompleted} / {stats.totalPossible} wykonanych
+                                        {t('{done} / {total} wykonanych', { done: stats.totalCompleted, total: stats.totalPossible })}
                                     </p>
                                 </div>
                             </div>
@@ -929,7 +928,7 @@ export default function HabitsPage() {
                             className="flex items-center gap-2"
                         >
                             <CalendarDays className="h-4 w-4" />
-                            Tydzień
+                            {t('Tydzień')}
                         </Button>
                         <Button
                             variant={viewMode === 'month' ? 'default' : 'outline'}
@@ -938,7 +937,7 @@ export default function HabitsPage() {
                             className="flex items-center gap-2"
                         >
                             <Calendar className="h-4 w-4" />
-                            Miesiąc
+                            {t('Miesiąc')}
                         </Button>
                     </div>
 
@@ -955,8 +954,8 @@ export default function HabitsPage() {
                             </Button>
                             <span className="font-medium text-xs text-center truncate px-1">
                                 {viewMode === 'week'
-                                    ? `${format(weekDates[0], 'd MMM', { locale: pl })} – ${format(weekDates[6], 'd MMM', { locale: pl })}`
-                                    : format(currentMonthStart, 'LLLL yyyy', { locale: pl })
+                                    ? `${formatDate(weekDates[0], 'd MMM')} – ${formatDate(weekDates[6], 'd MMM')}`
+                                    : formatDate(currentMonthStart, 'LLLL yyyy')
                                 }
                             </span>
                             <Button
@@ -975,7 +974,7 @@ export default function HabitsPage() {
                                 onClick={viewMode === 'week' ? goToCurrentWeek : goToCurrentMonth}
                                 className="shrink-0 text-xs px-2"
                             >
-                                Dziś
+                                {t('Dziś')}
                             </Button>
                         )}
                     </div>
@@ -1031,11 +1030,11 @@ export default function HabitsPage() {
                                                                 <DropdownMenuContent align="end">
                                                                     <DropdownMenuItem onClick={() => { setEditingHabit(habit); setHabitDialogOpen(true); }}>
                                                                         <Edit className="mr-2 h-4 w-4" />
-                                                                        Edytuj
+                                                                        {t('Edytuj')}
                                                                     </DropdownMenuItem>
                                                                     <DropdownMenuItem onClick={() => setHabitToDelete(habit)} className="text-destructive focus:text-destructive">
                                                                         <Trash2 className="mr-2 h-4 w-4" />
-                                                                        Usuń
+                                                                        {t('Usuń')}
                                                                     </DropdownMenuItem>
                                                                 </DropdownMenuContent>
                                                             </DropdownMenu>
@@ -1055,7 +1054,7 @@ export default function HabitsPage() {
                                                                             "text-xs font-medium",
                                                                             isToday ? "text-primary" : "text-muted-foreground"
                                                                         )}>
-                                                                            {format(date, 'EEEEEE', { locale: pl })}
+                                                                            {formatDate(date, 'EEEEEE')}
                                                                         </span>
                                                                         <span className={cn(
                                                                             "text-xs font-bold w-6 h-6 flex items-center justify-center rounded-full",
@@ -1122,11 +1121,11 @@ export default function HabitsPage() {
                                                     <DropdownMenuContent align="end">
                                                         <DropdownMenuItem onClick={() => { setEditingHabit(habit); setHabitDialogOpen(true); }}>
                                                             <Edit className="mr-2 h-4 w-4" />
-                                                            Edytuj
+                                                            {t('Edytuj')}
                                                         </DropdownMenuItem>
                                                         <DropdownMenuItem onClick={() => setHabitToDelete(habit)} className="text-destructive focus:text-destructive">
                                                             <Trash2 className="mr-2 h-4 w-4" />
-                                                            Usuń
+                                                            {t('Usuń')}
                                                         </DropdownMenuItem>
                                                     </DropdownMenuContent>
                                                 </DropdownMenu>
@@ -1135,7 +1134,7 @@ export default function HabitsPage() {
                                         <CardContent>
                                             {/* Month Calendar Header */}
                                             <div className="grid grid-cols-7 gap-1 mb-2">
-                                                {['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Ndz'].map((day) => (
+                                                {[t('Pon'), t('Wt'), t('Śr'), t('Czw'), t('Pt'), t('Sob'), t('Ndz')].map((day) => (
                                                     <div key={day} className="text-center text-xs font-medium text-muted-foreground py-1">
                                                         {day}
                                                     </div>
@@ -1196,10 +1195,10 @@ export default function HabitsPage() {
                             <div className="text-center">
                                 <CheckSquare className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
                                 <h3 className="font-headline text-xl font-semibold mb-2">
-                                    Brak nawyków
+                                    {t('Brak nawyków')}
                                 </h3>
                                 <p className="text-muted-foreground mb-4 text-sm">
-                                    Dodaj swój pierwszy nawyk, aby zacząć śledzić postępy.
+                                    {t('Dodaj swój pierwszy nawyk, aby zacząć śledzić postępy.')}
                                 </p>
                                 <Button
                                     onClick={() => {
@@ -1208,7 +1207,7 @@ export default function HabitsPage() {
                                     }}
                                 >
                                     <PlusCircle className="mr-2 h-4 w-4" />
-                                    Dodaj Pierwszy Nawyk
+                                    {t('Dodaj Pierwszy Nawyk')}
                                 </Button>
                             </div>
                         </CardContent>
@@ -1226,7 +1225,7 @@ export default function HabitsPage() {
                     >
                         <CardContent className="flex items-center gap-2 text-muted-foreground p-0 text-sm">
                             <PlusCircle className="h-4 w-4" />
-                            <span>Dodaj kolejny nawyk</span>
+                            <span>{t('Dodaj kolejny nawyk')}</span>
                         </CardContent>
                     </Card>
                 )}

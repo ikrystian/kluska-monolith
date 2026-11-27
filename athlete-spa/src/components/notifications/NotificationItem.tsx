@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { differenceInMinutes, format, isToday, isYesterday } from 'date-fns';
-import { pl } from 'date-fns/locale';
+import { formatDate, t } from '@/i18n';
 
 interface NotificationItemProps {
     notification: Notification;
@@ -61,13 +61,13 @@ function lookFor(notification: Notification): Look {
 function timeLabel(date: Date, now = new Date()): string {
     if (isToday(date)) {
         const minutes = differenceInMinutes(now, date);
-        if (minutes < 1) return 'teraz';
+        if (minutes < 1) return t('teraz');
         if (minutes < 60) return `${minutes} min`;
-        return `${Math.floor(minutes / 60)} godz.`;
+        return t('{hours} godz.', { hours: Math.floor(minutes / 60) });
     }
     if (isYesterday(date)) return format(date, 'HH:mm');
-    if (now.getTime() - date.getTime() < 7 * 86_400_000) return format(date, 'EEE', { locale: pl });
-    return format(date, date.getFullYear() === now.getFullYear() ? 'd MMM' : 'd MMM yyyy', { locale: pl });
+    if (now.getTime() - date.getTime() < 7 * 86_400_000) return formatDate(date, 'EEE');
+    return formatDate(date, date.getFullYear() === now.getFullYear() ? 'd MMM' : 'd MMM yyyy');
 }
 
 export function NotificationItem({ notification, onRead, onClick }: NotificationItemProps) {
@@ -115,7 +115,7 @@ export function NotificationItem({ notification, onRead, onClick }: Notification
                     </span>
                     {unread ? (
                         <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary">
-                            <span className="sr-only">Nieprzeczytane</span>
+                            <span className="sr-only">{t('Nieprzeczytane')}</span>
                         </span>
                     ) : (
                         notification.link && (

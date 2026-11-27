@@ -23,7 +23,8 @@ import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
 import { TrainerAvatar } from '@/components/trainers/TrainerAvatar';
 import { resolveMediaUrl } from '@/lib/api-client';
-import { AVAILABILITY, MODE_LABEL, plural, publishedCard } from '@/components/trainers/trainer-meta';
+import { AVAILABILITY, MODE_LABEL, publishedCard } from '@/components/trainers/trainer-meta';
+import { localeTag, plural, t } from '@/i18n';
 
 const LEAD_TRAINER_ID = '6a5cf516f9fe894c859bb9af';
 
@@ -55,12 +56,12 @@ function TrainerCard({ trainer }: { trainer: UserProfile }) {
         <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
           {isLead ? (
             <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-primary-foreground shadow-sm">
-              <Sparkles className="h-3 w-3" /> Polecany
+              <Sparkles className="h-3 w-3" /> {t('Polecany')}
             </span>
           ) : card?.experienceYears ? (
             <span className="inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white/95 backdrop-blur-md">
               <Award className="h-3 w-3 text-amber-400" />
-              {card.experienceYears} {plural(card.experienceYears, 'rok', 'lata', 'lat')} dośw.
+              {t('{years} dośw.', { years: plural(card.experienceYears, 'rok', 'lata', 'lat') })}
             </span>
           ) : (
             <span />
@@ -99,7 +100,7 @@ function TrainerCard({ trainer }: { trainer: UserProfile }) {
           >
             <Link to={`/athlete/chat?userId=${trainer.id}`} onClick={() => haptic('tap')}>
               <MessageSquare className="mr-1.5 h-3.5 w-3.5" />
-              Czat
+              {t('Czat')}
             </Link>
           </Button>
         </div>
@@ -164,14 +165,14 @@ function TrainerCard({ trainer }: { trainer: UserProfile }) {
         <div className="mt-auto pt-4 flex items-center gap-2 border-t border-border/50">
           <Button asChild variant="outline" size="sm" className="flex-1 rounded-xl text-xs h-9 font-medium">
             <Link to={`/athlete/trainers/${trainer.id}`} onClick={() => haptic('tap')}>
-              Profil
+              {t('Profil')}
               <ChevronRight className="ml-1 h-3.5 w-3.5" />
             </Link>
           </Button>
           <Button asChild size="sm" className="flex-1 rounded-xl text-xs h-9 font-semibold">
             <Link to={`/athlete/chat?userId=${trainer.id}`} onClick={() => haptic('tap')}>
               <MessageSquare className="mr-1.5 h-3.5 w-3.5" />
-              Napisz
+              {t('Napisz')}
             </Link>
           </Button>
         </div>
@@ -196,7 +197,7 @@ export default function AthleteTrainersPage() {
   const cities = useMemo(
     () =>
       [...new Set((trainers ?? []).map(t => t.location?.trim()).filter((l): l is string => !!l))].sort((a, b) =>
-        a.localeCompare(b, 'pl')
+        a.localeCompare(b, localeTag())
       ),
     [trainers]
   );
@@ -232,7 +233,7 @@ export default function AthleteTrainersPage() {
         // Lead trainer comes first among published trainers
         if (a.id === LEAD_TRAINER_ID) return -1;
         if (b.id === LEAD_TRAINER_ID) return 1;
-        return Number(!!publishedCard(b)) - Number(!!publishedCard(a)) || a.name.localeCompare(b.name, 'pl');
+        return Number(!!publishedCard(b)) - Number(!!publishedCard(a)) || a.name.localeCompare(b.name, localeTag());
       });
   }, [trainers, query, city, onlyOpen, modeFilter, myTrainer?.id]);
 
@@ -252,23 +253,23 @@ export default function AthleteTrainersPage() {
       <header className="space-y-1">
         <div className="flex items-center justify-between">
           <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary">
-            <Users className="h-3.5 w-3.5" /> Baza Trenerów
+            <Users className="h-3.5 w-3.5" /> {t('Baza Trenerów')}
           </div>
           {trainers && (
             <span className="text-xs font-semibold text-muted-foreground">
-              {trainers.length} {plural(trainers.length, 'specjalista', 'specjalistów', 'specjalistów')}
+              {plural(trainers.length, 'specjalista', 'specjalistów', 'specjalistów')}
             </span>
           )}
         </div>
 
         <p className="text-xs text-muted-foreground">
-          Certyfikowani trenerzy personalni, którzy dopasują plan, dietę i technikę do Twoich celów.
+          {t('Certyfikowani trenerzy personalni, którzy dopasują plan, dietę i technikę do Twoich celów.')}
         </p>
       </header>
 
       {/* Twój trener Spotlight */}
       {myTrainer && (
-        <section aria-label="Twój trener">
+        <section aria-label={t('Twój trener')}>
           <div className="relative overflow-hidden rounded-3xl border border-volt/30 bg-gradient-to-br from-card via-card to-volt/5 p-4 shadow-sm sm:p-5">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3.5">
@@ -280,7 +281,7 @@ export default function AthleteTrainersPage() {
                 </div>
                 <div className="min-w-0">
                   <span className="inline-flex items-center gap-1 rounded-full bg-volt/15 px-2.5 py-0.5 text-[11px] font-bold text-volt">
-                    <ShieldCheck className="h-3 w-3" /> Twój trener prowadzący
+                    <ShieldCheck className="h-3 w-3" /> {t('Twój trener prowadzący')}
                   </span>
                   <h2 className="mt-1 truncate font-display text-2xl font-bold uppercase leading-tight text-foreground">
                     {myTrainer.name}
@@ -297,12 +298,12 @@ export default function AthleteTrainersPage() {
             <div className="mt-4 flex flex-wrap gap-2">
               <Button asChild size="sm" className="flex-1 rounded-xl h-10 font-semibold">
                 <Link to={`/athlete/chat?userId=${myTrainer.id}`} onClick={() => haptic('tap')}>
-                  <MessageSquare className="mr-1.5 h-4 w-4" /> Napisz na czacie
+                  <MessageSquare className="mr-1.5 h-4 w-4" /> {t('Napisz na czacie')}
                 </Link>
               </Button>
               <Button asChild variant="outline" size="sm" className="flex-1 rounded-xl h-10 font-medium">
                 <Link to={`/athlete/trainers/${myTrainer.id}`} onClick={() => haptic('tap')}>
-                  Zobacz profil
+                  {t('Zobacz profil')}
                   <ChevronRight className="ml-1 h-4 w-4" />
                 </Link>
               </Button>
@@ -313,14 +314,14 @@ export default function AthleteTrainersPage() {
 
       {/* Featured Lead Coach Spotlight (when user doesn't have an assigned coach) */}
       {!myTrainer && leadTrainer && !hasActiveFilters && (
-        <section aria-label="Wyróżniony trener">
+        <section aria-label={t('Wyróżniony trener')}>
           <div className="relative overflow-hidden rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/10 via-card to-card p-4 shadow-sm sm:p-5">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary-foreground shadow-sm">
-                <Flame className="h-3.5 w-3.5" /> Polecany Trener Główny
+                <Flame className="h-3.5 w-3.5" /> {t('Polecany Trener Główny')}
               </span>
               <span className="text-[11px] font-bold text-volt inline-flex items-center gap-1">
-                <span className="h-2 w-2 rounded-full bg-volt animate-ping" /> Wolne miejsca
+                <span className="h-2 w-2 rounded-full bg-volt animate-ping" /> {t('Wolne miejsca')}
               </span>
             </div>
 
@@ -331,7 +332,7 @@ export default function AthleteTrainersPage() {
                   {leadTrainer.name}
                 </h2>
                 <p className="line-clamp-1 text-xs text-muted-foreground">
-                  {leadTrainer.trainerCard?.headline || 'Specjalista ds. budowy siły i sylwetki'}
+                  {leadTrainer.trainerCard?.headline || t('Specjalista ds. budowy siły i sylwetki')}
                 </p>
                 {leadTrainer.location && (
                   <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
@@ -350,12 +351,12 @@ export default function AthleteTrainersPage() {
             <div className="mt-4 flex gap-2">
               <Button asChild size="sm" className="flex-1 rounded-xl h-10 font-semibold">
                 <Link to={`/athlete/chat?userId=${leadTrainer.id}`} onClick={() => haptic('tap')}>
-                  <MessageSquare className="mr-1.5 h-4 w-4" /> Rozpocznij czat
+                  <MessageSquare className="mr-1.5 h-4 w-4" /> {t('Rozpocznij czat')}
                 </Link>
               </Button>
               <Button asChild variant="outline" size="sm" className="flex-1 rounded-xl h-10 font-medium">
                 <Link to={`/athlete/trainers/${leadTrainer.id}`} onClick={() => haptic('tap')}>
-                  Zobacz profil
+                  {t('Zobacz profil')}
                   <ChevronRight className="ml-1 h-4 w-4" />
                 </Link>
               </Button>
@@ -365,21 +366,21 @@ export default function AthleteTrainersPage() {
       )}
 
       {/* Search & Filter Controls */}
-      <section className="space-y-3" aria-label="Wyszukiwanie i filtry">
+      <section className="space-y-3" aria-label={t('Wyszukiwanie i filtry')}>
         <div className="relative">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="search"
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder="Szukaj trenera, miasta, specjalizacji…"
+            placeholder={t('Szukaj trenera, miasta, specjalizacji…')}
             className="h-11 rounded-2xl border-border/70 bg-card pl-10 pr-9 text-sm focus-visible:ring-primary"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
-              aria-label="Wyczyść wyszukiwanie"
+              aria-label={t('Wyczyść wyszukiwanie')}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
             >
               <X className="h-4 w-4" />
@@ -403,7 +404,7 @@ export default function AthleteTrainersPage() {
                 : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
             )}
           >
-            <Globe className="h-3 w-3" /> Online
+            <Globe className="h-3 w-3" /> {t('Online')}
           </button>
 
           <button
@@ -419,7 +420,7 @@ export default function AthleteTrainersPage() {
                 : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
             )}
           >
-            <MapPin className="h-3 w-3" /> Stacjonarnie
+            <MapPin className="h-3 w-3" /> {t('Stacjonarnie')}
           </button>
 
           {/* Availability pill */}
@@ -437,7 +438,7 @@ export default function AthleteTrainersPage() {
             )}
           >
             <span className={cn('h-1.5 w-1.5 rounded-full', onlyOpen ? 'bg-background' : 'bg-volt')} />
-            Wolne miejsca
+            {t('Wolne miejsca')}
           </button>
 
           {/* Reset button if active */}
@@ -447,7 +448,7 @@ export default function AthleteTrainersPage() {
               onClick={resetFilters}
               className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-semibold text-destructive hover:bg-destructive/20 ml-auto"
             >
-              <X className="h-3 w-3" /> Wyczyść filtry
+              <X className="h-3 w-3" /> {t('Wyczyść filtry')}
             </button>
           )}
         </div>
@@ -468,7 +469,7 @@ export default function AthleteTrainersPage() {
                   : 'bg-secondary/70 text-muted-foreground hover:text-foreground'
               )}
             >
-              Wszystkie miasta
+              {t('Wszystkie miasta')}
             </button>
             {cities.map(c => (
               <button
@@ -510,10 +511,10 @@ export default function AthleteTrainersPage() {
           ))}
         </div>
       ) : visible.length > 0 ? (
-        <section className="space-y-3" aria-label="Lista trenerów">
+        <section className="space-y-3" aria-label={t('Lista trenerów')}>
           {myTrainer && (
             <h2 className="px-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              Pozostali trenerzy ({visible.length})
+              {t('Pozostali trenerzy ({count})', { count: visible.length })}
             </h2>
           )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -528,16 +529,16 @@ export default function AthleteTrainersPage() {
             <Users className="h-7 w-7" />
           </span>
           <h2 className="mt-4 font-headline text-lg font-bold text-foreground">
-            {hasActiveFilters ? 'Brak wyników wyszukiwania' : 'Brak dostępnych trenerów'}
+            {hasActiveFilters ? t('Brak wyników wyszukiwania') : t('Brak dostępnych trenerów')}
           </h2>
           <p className="mx-auto mt-1 max-w-xs text-xs text-muted-foreground">
             {hasActiveFilters
-              ? 'Nie znaleziono trenera spełniającego wybrane kryteria. Spróbuj zmienić filtry lub wyszukiwaną frazę.'
-              : 'W systemie nie ma obecnie zarejestrowanych profili trenerskich.'}
+              ? t('Nie znaleziono trenera spełniającego wybrane kryteria. Spróbuj zmienić filtry lub wyszukiwaną frazę.')
+              : t('W systemie nie ma obecnie zarejestrowanych profili trenerskich.')}
           </p>
           {hasActiveFilters && (
             <Button onClick={resetFilters} variant="outline" size="sm" className="mt-4 rounded-xl">
-              Zresetuj wszystkie filtry
+              {t('Zresetuj wszystkie filtry')}
             </Button>
           )}
         </div>

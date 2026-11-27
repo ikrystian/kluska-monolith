@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { Trophy, Lock, Star, Sparkles, Crown, Gem } from 'lucide-react';
 import { AchievementWithProgress } from '@/hooks/useGamification';
+import { t } from '@/i18n';
 
 interface AchievementsGridProps {
   achievements: AchievementWithProgress[];
@@ -44,13 +45,13 @@ function getRarityColor(rarity: string) {
 function getRarityLabel(rarity: string) {
   switch (rarity) {
     case 'common':
-      return 'Zwykłe';
+      return t('Zwykłe');
     case 'rare':
-      return 'Rzadkie';
+      return t('Rzadkie');
     case 'epic':
-      return 'Epickie';
+      return t('Epickie');
     case 'legendary':
-      return 'Legendarne';
+      return t('Legendarne');
     default:
       return rarity;
   }
@@ -59,13 +60,13 @@ function getRarityLabel(rarity: string) {
 function getCategoryLabel(category: string) {
   switch (category) {
     case 'consistency':
-      return 'Konsekwencja';
+      return t('Konsekwencja');
     case 'performance':
-      return 'Wydajność';
+      return t('Wydajność');
     case 'social':
-      return 'Społeczność';
+      return t('Społeczność');
     case 'milestone':
-      return 'Kamień milowy';
+      return t('Kamień milowy');
     default:
       return category;
   }
@@ -95,7 +96,7 @@ export function AchievementsGrid({ achievements, isLoading }: AchievementsGridPr
       <Card>
         <CardContent className="py-8 text-center">
           <Trophy className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-          <p className="text-muted-foreground">Brak dostępnych osiągnięć</p>
+          <p className="text-muted-foreground">{t('Brak dostępnych osiągnięć')}</p>
         </CardContent>
       </Card>
     );
@@ -160,7 +161,7 @@ export function AchievementsGrid({ achievements, isLoading }: AchievementsGridPr
               {!unlocked && (
                 <div className="space-y-1">
                   <div className="flex justify-between text-xs">
-                    <span>Postęp</span>
+                    <span>{t('Postęp')}</span>
                     <span>{progress} / {progressMax}</span>
                   </div>
                   <Progress value={progressPercent} className="h-2" />
@@ -169,9 +170,9 @@ export function AchievementsGrid({ achievements, isLoading }: AchievementsGridPr
 
               {achievement.pointsReward > 0 && (
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Nagroda:</span>
+                  <span className="text-muted-foreground">{t('Nagroda:')}</span>
                   <span className="font-medium text-food">
-                    +{achievement.pointsReward} pkt
+                    {t('+{points} pkt', { points: achievement.pointsReward })}
                   </span>
                 </div>
               )}
@@ -179,7 +180,7 @@ export function AchievementsGrid({ achievements, isLoading }: AchievementsGridPr
               {unlocked && (
                 <div className="flex items-center gap-1 text-xs text-volt">
                   <Trophy className="h-3 w-3" />
-                  <span>Odblokowane!</span>
+                  <span>{t('Odblokowane!')}</span>
                 </div>
               )}
             </CardContent>

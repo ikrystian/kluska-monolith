@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
 import { AnimatePresence, animate, motion, useReducedMotion, type HTMLMotionProps, type Variants } from 'framer-motion';
 import { cn } from '@/lib/utils';
+import { localeTag } from '@/i18n';
 
 export const EASE = [0.22, 1, 0.36, 1] as const;
 
@@ -126,7 +127,7 @@ export function CountUp({
   const ref = useRef<HTMLSpanElement>(null);
   const reduce = useReducedMotion();
   const format = (v: number) =>
-    v.toLocaleString('pl-PL', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    v.toLocaleString(localeTag(), { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 
   useEffect(() => {
     const node = ref.current;

@@ -4,6 +4,7 @@ import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { useToast } from '@/hooks/use-toast';
 import { exitActiveTour } from '@/lib/tours/engine';
+import { t } from '@/i18n';
 
 /** Root screens where "back" means "leave the app" rather than "go up". */
 const ROOT_PATHS = ['/athlete/dashboard'];
@@ -66,8 +67,8 @@ export function useAndroidBackButton() {
       if (isActiveWorkoutSession) {
         navigate('/athlete/dashboard');
         toast({
-          title: 'Trening w tle',
-          description: 'Sesja jest nadal aktywna — wróć do niej w każdej chwili.',
+          title: t('Trening w tle'),
+          description: t('Sesja jest nadal aktywna — wróć do niej w każdej chwili.'),
         });
         return;
       }
@@ -85,7 +86,7 @@ export function useAndroidBackButton() {
         return;
       }
       exitPromptedAtRef.current = now;
-      toast({ description: 'Naciśnij ponownie, aby zamknąć aplikację.' });
+      toast({ description: t('Naciśnij ponownie, aby zamknąć aplikację.') });
     };
 
     void App.addListener('backButton', handleBack).then(handle => {

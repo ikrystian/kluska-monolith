@@ -2,7 +2,7 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Loader2, Save, Trash2 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
-import { pl } from 'date-fns/locale';
+import { t, tc, dateLocale } from '@/i18n';
 
 interface DraftIndicatorProps {
     lastSaved?: Date | null;
@@ -31,21 +31,21 @@ export function DraftIndicator({
                 )}
                 <span className="text-sm text-muted-foreground">
                     {isSaving
-                        ? 'Zapisywanie...'
+                        ? t('Zapisywanie...')
                         : lastSaved
-                            ? `Ostatni zapis: ${formatDistanceToNow(lastSaved, { addSuffix: true, locale: pl })}`
-                            : 'Niezapisany szkic'
+                            ? t('Ostatni zapis: {when}', { when: formatDistanceToNow(lastSaved, { addSuffix: true, locale: dateLocale() }) })
+                            : t('Niezapisany szkic')
                     }
                 </span>
             </div>
             <div className="flex gap-2 ml-auto">
                 <Button variant="outline" size="sm" onClick={onSaveDraft} disabled={isSaving}>
                     <Save className="h-4 w-4 mr-1" />
-                    Zapisz jako szkic
+                    {t('Zapisz jako szkic')}
                 </Button>
                 <Button variant="ghost" size="sm" onClick={onDiscardDraft} className="text-destructive hover:text-destructive">
                     <Trash2 className="h-4 w-4 mr-1" />
-                    Odrzuć
+                    {tc('szkic', 'Odrzuć')}
                 </Button>
             </div>
         </div>

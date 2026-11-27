@@ -4,14 +4,15 @@ import gymPhoto from '@/assets/auth-gym.jpg';
 import logoMark from '@/assets/logo-mark.png';
 import type { OnboardingState } from '@/hooks/useOnboarding';
 import { colorSchemeDef, useColorScheme } from '@/lib/color-scheme';
+import { formatNumber, t } from '@/i18n';
 import { pluralForm } from '@/lib/plural';
 import { cn } from '@/lib/utils';
 import { EASE, RevealText } from './motion';
 import { ageFromIso } from './steps/BirthDateStep';
 import { Ticker } from './steps/WelcomeStep';
 
-const genderLabels = { male: 'Mężczyzna', female: 'Kobieta', other: 'Inna' } as const;
-const levelLabels = { beginner: 'Początkujący', intermediate: 'Średniozaaw.', advanced: 'Zaawansowany' } as const;
+const genderLabels = { male: t('Mężczyzna'), female: t('Kobieta'), other: t('Inna') } as const;
+const levelLabels = { beginner: t('Początkujący'), intermediate: t('Średniozaaw.'), advanced: t('Zaawansowany') } as const;
 
 /**
  * Left pane on tablets and the unfolded Fold: the gym poster stays put while
@@ -21,13 +22,13 @@ export function OnboardingPoster({ data, step }: { data: OnboardingState; step: 
   const age = ageFromIso(data.dateOfBirth);
   const [scheme] = useColorScheme();
   const rows = [
-    { label: 'Imię', value: data.name.trim() },
-    { label: 'Płeć', value: data.gender ? genderLabels[data.gender] : '' },
-    { label: 'Wiek', value: age !== null ? `${age} ${pluralForm(age, 'rok', 'lata', 'lat')}` : '' },
-    { label: 'Wzrost', value: data.height ? `${data.height} cm` : '' },
-    { label: 'Waga', value: data.weight ? `${data.weight.toLocaleString('pl-PL')} kg` : '' },
-    { label: 'Poziom', value: data.trainingLevel ? levelLabels[data.trainingLevel] : '' },
-    { label: 'Barwy', value: colorSchemeDef(scheme).label },
+    { label: t('Imię'), value: data.name.trim() },
+    { label: t('Płeć'), value: data.gender ? genderLabels[data.gender] : '' },
+    { label: t('Wiek'), value: age !== null ? `${age} ${pluralForm(age, 'rok', 'lata', 'lat')}` : '' },
+    { label: t('Wzrost'), value: data.height ? `${data.height} cm` : '' },
+    { label: t('Waga'), value: data.weight ? `${formatNumber(data.weight)} kg` : '' },
+    { label: t('Poziom'), value: data.trainingLevel ? levelLabels[data.trainingLevel] : '' },
+    { label: t('Barwy'), value: colorSchemeDef(scheme).label },
   ];
 
   return (
@@ -50,8 +51,8 @@ export function OnboardingPoster({ data, step }: { data: OnboardingState; step: 
 
       <div className="relative mt-auto px-6">
         <h2 className="font-display text-[3.5rem] font-bold uppercase leading-[0.86]">
-          <RevealText text="Ustawmy" />
-          <RevealText text="Twój profil" delay={0.08} className="text-primary" />
+          <RevealText text={t('Ustawmy')} />
+          <RevealText text={t('Twój profil')} delay={0.08} className="text-primary" />
         </h2>
       </div>
 

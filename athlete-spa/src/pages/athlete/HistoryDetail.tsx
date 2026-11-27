@@ -2,8 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { format, differenceInMinutes } from 'date-fns';
-import { pl } from 'date-fns/locale';
+import { differenceInMinutes } from 'date-fns';
 import {
   Activity,
   Aperture,
@@ -42,10 +41,10 @@ import { ShareWorkoutDialog } from '@/components/workout/ShareWorkoutDialog';
 import type { WorkoutShareData } from '@/lib/workout-share-image';
 import { SetTypeBadge } from '@/components/workout/SetTypeModal';
 import { rpeToRir } from '@/components/workout/RpeSelector';
-import { seriesLabel, exercisesLabel } from '@/components/schedule/WorkoutExerciseList';
 import { useHeaderTitle } from '@/contexts/HeaderTitleContext';
 import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { formatDate, localeTag, plural, pluralForm, t, tv } from '@/i18n';
 
 /**
  * Calculates estimated 1 Rep Max using the Epley formula:
@@ -138,7 +137,7 @@ export default function HistoryDetailPage() {
       });
 
       exerciseVolumes.push({
-        name: exercise?.name || 'Ćwiczenie',
+        name: exercise?.name || t('Ćwiczenie'),
         volume: exVol,
         sets: series.sets?.length || 0,
       });
@@ -206,10 +205,14 @@ export default function HistoryDetailPage() {
 
   const handleShare = async () => {
     if (!workoutLog) return;
-    const dateFormatted = workoutLog.endTime
-      ? format(new Date(workoutLog.endTime), 'd MMMM yyyy', { locale: pl })
-      : '';
-    const shareText = `Ukończony trening: ${workoutLog.workoutName}\nData: ${dateFormatted}\nTonaż: ${(stats?.totalVolume || 0).toLocaleString('pl-PL')} kg | Serie: ${stats?.totalSets || 0} | Czas: ${formatDuration(stats?.duration)}`;
+    const dateFormatted = workoutLog.endTime ? formatDate(new Date(workoutLog.endTime), 'd MMMM yyyy') : '';
+    const shareText = t('Ukończony trening: {name}\nData: {date}\nTonaż: {volume} kg | Serie: {sets} | Czas: {duration}', {
+      name: workoutLog.workoutName,
+      date: dateFormatted,
+      volume: (stats?.totalVolume || 0).toLocaleString(localeTag()),
+      sets: stats?.totalSets || 0,
+      duration: formatDuration(stats?.duration),
+    });
 
     if (navigator.share) {
       try {
@@ -227,13 +230,13 @@ export default function HistoryDetailPage() {
     try {
       await navigator.clipboard.writeText(`${shareText}\n${window.location.href}`);
       toast({
-        title: 'Skopiowano podsumowanie',
-        description: 'Tekst podsumowania treningu trafił do schowka.',
+        title: t('Skopiowano podsumowanie'),
+        description: t('Tekst podsumowania treningu trafił do schowka.'),
       });
     } catch {
       toast({
-        title: 'Błąd',
-        description: 'Nie udało się skopiować linku do schowka.',
+        title: t('Błąd'),
+        description: t('Nie udało się skopiować linku do schowka.'),
         variant: 'destructive',
       });
     }
@@ -253,11 +256,13 @@ export default function HistoryDetailPage() {
     setIsSavingTemplate(true);
     try {
       const template: Omit<Workout, 'id'> = {
-        name: `${workoutLog.workoutName} (z historii)`,
+        name: t('{name} (z historii)', { name: workoutLog.workoutName }),
         level: TrainingLevel.Intermediate,
         durationMinutes: stats?.duration || 60,
         ownerId: user.uid,
-        description: `Szablon utworzony z treningu ukończonego ${workoutLog.endTime ? format(new Date(workoutLog.endTime), 'd.MM.yyyy') : ''}`,
+        description: t('Szablon utworzony z treningu ukończonego {date}', {
+          date: workoutLog.endTime ? formatDate(new Date(workoutLog.endTime), 'd.MM.yyyy') : '',
+        }),
         exerciseSeries: workoutLog.exercises.map((ex) => ({
           exercise: ex.exercise,
           tempo: ex.tempo || '2-0-2-0',
@@ -277,15 +282,15 @@ export default function HistoryDetailPage() {
 
       const result = await createDoc('workouts', template);
       toast({
-        title: 'Zapisano szablon',
-        description: `Utworzono nowy trening "${template.name}" na liście Twoich treningów.`,
+        title: t('Zapisano szablon'),
+        description: t('Utworzono nowy trening "{name}" na liście Twoich treningów.', { name: template.name }),
       });
       navigate(`/athlete/workouts/${result.id}`);
     } catch (err) {
       console.error('Error creating workout template:', err);
       toast({
-        title: 'Błąd',
-        description: 'Nie udało się zapisać szablonu.',
+        title: t('Błąd'),
+        description: t('Nie udało się zapisać szablonu.'),
         variant: 'destructive',
       });
     } finally {
@@ -318,10 +323,10 @@ export default function HistoryDetailPage() {
         <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-secondary">
           <Dumbbell className="h-8 w-8 text-muted-foreground" />
         </span>
-        <h2 className="mt-4 font-headline text-2xl font-bold">Nie znaleziono sesji</h2>
-        <p className="mb-6 mt-1 text-muted-foreground">Nie można załadować podsumowania treningu lub zostało ono usunięte.</p>
+        <h2 className="mt-4 font-headline text-2xl font-bold">{t('Nie znaleziono sesji')}</h2>
+        <p className="mb-6 mt-1 text-muted-foreground">{t('Nie można załadować podsumowania treningu lub zostało ono usunięte.')}</p>
         <Button className="px-6" onClick={() => navigate('/athlete/history')}>
-          Wróć do historii
+          {t('Wróć do historii')}
         </Button>
       </div>
     );
@@ -339,7 +344,7 @@ export default function HistoryDetailPage() {
         <div className="flex items-stretch gap-3">
           <div className="flex min-w-0 flex-1 flex-col">
             <p className="flex items-center gap-1.5 text-[13px] font-semibold text-volt">
-              <CheckCircle2 className="h-4 w-4" /> Ukończono
+              <CheckCircle2 className="h-4 w-4" /> {t('Ukończono')}
             </p>
             <h1
               className={cn(
@@ -352,7 +357,7 @@ export default function HistoryDetailPage() {
 
             {completedDate && (
               <p className="mt-2 text-sm capitalize text-muted-foreground">
-                {format(completedDate, 'EEEE, d MMMM yyyy · HH:mm', { locale: pl })}
+                {formatDate(completedDate, 'EEEE, d MMMM yyyy · HH:mm')}
               </p>
             )}
             {workoutLog.gymName && (
@@ -362,10 +367,10 @@ export default function HistoryDetailPage() {
             )}
 
             <div className="-ml-2.5 mt-auto flex pt-2">
-              <Button onClick={handleShare} variant="ghost" size="icon" aria-label="Udostępnij trening">
+              <Button onClick={handleShare} variant="ghost" size="icon" aria-label={t('Udostępnij trening')}>
                 <Share2 className="h-4 w-4" />
               </Button>
-              <Button onClick={handleSaveAsTemplate} disabled={isSavingTemplate} variant="ghost" size="icon" aria-label="Zapisz jako szablon treningu">
+              <Button onClick={handleSaveAsTemplate} disabled={isSavingTemplate} variant="ghost" size="icon" aria-label={t('Zapisz jako szablon treningu')}>
                 <Copy className="h-4 w-4" />
               </Button>
             </div>
@@ -377,12 +382,12 @@ export default function HistoryDetailPage() {
               <button
                 type="button"
                 onClick={() => setIsPhotoOpen(true)}
-                aria-label="Powiększ zdjęcie"
+                aria-label={t('Powiększ zdjęcie')}
                 className="absolute inset-0 block"
               >
                 <img
                   src={photoUrl}
-                  alt={`Zdjęcie z treningu ${workoutLog.workoutName}`}
+                  alt={t('Zdjęcie z treningu {name}', { name: workoutLog.workoutName })}
                   className="absolute inset-0 h-full w-full object-cover"
                   loading="lazy"
                 />
@@ -390,17 +395,17 @@ export default function HistoryDetailPage() {
               <button
                 type="button"
                 onClick={() => setIsStoryOpen(true)}
-                aria-label="Udostępnij zdjęcie jako Story na Instagramie"
+                aria-label={t('Udostępnij zdjęcie jako Story na Instagramie')}
                 className="absolute inset-x-2 bottom-2 flex h-9 items-center justify-center gap-1.5 rounded-full bg-black/60 text-xs font-semibold text-white backdrop-blur-md transition-transform active:scale-95"
               >
-                <Aperture className="h-3.5 w-3.5" /> Story
+                <Aperture className="h-3.5 w-3.5" /> {t('Story')}
               </button>
             </div>
           )}
         </div>
 
         <Button variant="secondary" className="mt-3 w-full gap-2" onClick={() => setIsSummaryOpen(true)}>
-          <Sparkles className="h-4 w-4" /> Zobacz podsumowanie
+          <Sparkles className="h-4 w-4" /> {t('Zobacz podsumowanie')}
         </Button>
       </section>
 
@@ -409,51 +414,57 @@ export default function HistoryDetailPage() {
         {/* Total Volume */}
         <div className="rounded-2xl bg-card p-4">
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold text-muted-foreground">Tonaż</span>
+            <span className="text-xs font-semibold text-muted-foreground">{t('Tonaż')}</span>
             <Flame className="h-4 w-4" />
           </div>
           <p className="mt-2 font-display text-[2.25rem] font-bold leading-none tabular-nums">
-            {(stats?.totalVolume || 0).toLocaleString('pl-PL')}
+            {(stats?.totalVolume || 0).toLocaleString(localeTag())}
             <span className="ml-1 font-body text-sm font-semibold text-muted-foreground">kg</span>
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            {stats?.weightSetsCount || 0} {seriesLabel(stats?.weightSetsCount || 0)} siłowych
+            {t('{count} {sets} siłowych', {
+              count: stats?.weightSetsCount || 0,
+              sets: pluralForm(stats?.weightSetsCount || 0, 'seria', 'serie', 'serii'),
+            })}
           </p>
         </div>
 
         {/* Duration */}
         <div className="rounded-2xl bg-card p-4">
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold text-muted-foreground">Czas</span>
+            <span className="text-xs font-semibold text-muted-foreground">{t('Czas')}</span>
             <Clock className="h-4 w-4" />
           </div>
           <p className="mt-2 font-display text-[2.25rem] font-bold leading-none tabular-nums">
             {formatDuration(stats?.duration)}
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            {stats?.density ? `${stats.density} kg/min` : 'Łączny czas sesji'}
+            {stats?.density ? `${stats.density} kg/min` : t('Łączny czas sesji')}
           </p>
         </div>
 
         {/* Exercises & Sets */}
         <div className="rounded-2xl bg-card p-4">
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold text-muted-foreground">Ćwiczenia</span>
+            <span className="text-xs font-semibold text-muted-foreground">{t('Ćwiczenia')}</span>
             <Dumbbell className="h-4 w-4" />
           </div>
           <p className="mt-2 font-display text-[2.25rem] font-bold leading-none tabular-nums">
             {workoutLog.exercises.length}
-            <span className="ml-1 font-body text-sm font-semibold text-muted-foreground">ćw.</span>
+            <span className="ml-1 font-body text-sm font-semibold text-muted-foreground">{t('ćw.')}</span>
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            {stats?.totalSets || 0} {seriesLabel(stats?.totalSets || 0)} ({stats?.totalReps || 0} powt.)
+            {t('{sets} ({reps} powt.)', {
+              sets: plural(stats?.totalSets || 0, 'seria', 'serie', 'serii'),
+              reps: stats?.totalReps || 0,
+            })}
           </p>
         </div>
 
         {/* Max Weight / Intensity */}
         <div className="rounded-2xl bg-card p-4">
           <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold text-muted-foreground">Szczyt</span>
+            <span className="text-xs font-semibold text-muted-foreground">{t('Szczyt')}</span>
             {stats?.maxWeight && stats.maxWeight > 0 ? (
               <TrendingUp className="h-4 w-4" />
             ) : (
@@ -474,10 +485,10 @@ export default function HistoryDetailPage() {
           </p>
           <p className="mt-1 text-xs text-muted-foreground">
             {stats?.peakEstimated1RM && stats.peakEstimated1RM > 0
-              ? `Est. 1RM: ~${stats.peakEstimated1RM} kg`
+              ? t('Szac. 1RM: ~{weight} kg', { weight: stats.peakEstimated1RM })
               : stats?.avgRpe
-                ? `Średnie RPE: ${stats.avgRpe}`
-                : 'Maks. obciążenie'}
+                ? t('Średnie RPE: {rpe}', { rpe: stats.avgRpe })
+                : t('Maks. obciążenie')}
           </p>
         </div>
       </section>
@@ -491,7 +502,7 @@ export default function HistoryDetailPage() {
           multiplier={workoutLog.rewards.multiplier}
           weekStreak={workoutLog.rewards.weekStreak}
           chest={workoutLog.rewards.chest}
-          effort={workoutLog.rewards.volumeKg ? `${workoutLog.rewards.volumeKg.toLocaleString('pl-PL')} kg tonażu` : undefined}
+          effort={workoutLog.rewards.volumeKg ? t('{volume} kg tonażu', { volume: workoutLog.rewards.volumeKg.toLocaleString(localeTag()) }) : undefined}
         />
       )}
 
@@ -504,11 +515,12 @@ export default function HistoryDetailPage() {
             </span>
             <div>
               <div className="flex items-center gap-1.5">
-                <h3 className="text-[15px] font-bold">Nowy rekord życiowy</h3>
+                <h3 className="text-[15px] font-bold">{t('Nowy rekord życiowy')}</h3>
               </div>
               <p className="text-xs text-muted-foreground">
-                Świetna forma! W tym treningu pobiłeś {workoutLog.newRecords.length}{' '}
-                {workoutLog.newRecords.length === 1 ? 'rekord' : 'rekordy'}.
+                {t('Świetna forma! W tym treningu pobiłeś {records}.', {
+                  records: plural(workoutLog.newRecords.length, 'rekord', 'rekordy', 'rekordów'),
+                })}
               </p>
             </div>
           </div>
@@ -522,14 +534,17 @@ export default function HistoryDetailPage() {
                 <div className="min-w-0">
                   <p className="truncate text-sm font-bold text-foreground">{record.exerciseName}</p>
                   <p className="text-xs text-food font-semibold">
-                    {record.type === 'max_weight' && 'Maksymalny ciężar'}
-                    {record.type === 'max_reps' && 'Maksymalna liczba powtórzeń'}
-                    {record.type === 'max_duration' && 'Czas maksymalny'}
+                    {record.type === 'max_weight' && t('Maksymalny ciężar')}
+                    {record.type === 'max_reps' && t('Maksymalna liczba powtórzeń')}
+                    {record.type === 'max_duration' && t('Czas maksymalny')}
                   </p>
                 </div>
                 <Badge className="shrink-0 bg-food/20 text-food font-mono text-xs font-bold border-food/30">
-                  {record.type === 'max_weight' && `${record.value} kg @ ${record.reps} powt.`}
-                  {record.type === 'max_reps' && `${record.value} powt.`}
+                  {record.type === 'max_weight' &&
+                    (record.reps === undefined
+                      ? `${record.value} kg`
+                      : t('{value} kg @ {count} powt.', { value: record.value, count: record.reps }))}
+                  {record.type === 'max_reps' && t('{count} powt.', { count: record.value })}
                   {record.type === 'max_duration' && `${record.value} s`}
                 </Badge>
               </div>
@@ -543,10 +558,10 @@ export default function HistoryDetailPage() {
         <section className="rounded-2xl border border-border/70 bg-card/70 p-5">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-semibold text-muted-foreground">
-              Zaangażowane partie mięśniowe
+              {t('Zaangażowane partie mięśniowe')}
             </h3>
             <span className="text-xs text-muted-foreground">
-              {stats.muscleGroups.length} {stats.muscleGroups.length === 1 ? 'partia' : 'partie'}
+              {plural(stats.muscleGroups.length, 'partia', 'partie', 'partii')}
             </span>
           </div>
 
@@ -560,7 +575,7 @@ export default function HistoryDetailPage() {
                   key={mg.name}
                   style={{ width: `${mg.percent}%` }}
                   className={cn(color, 'transition-all')}
-                  title={`${mg.name}: ${mg.percent}% (${mg.count} serii)`}
+                  title={`${tv(mg.name)}: ${mg.percent}% (${plural(mg.count, 'seria', 'serie', 'serii')})`}
                 />
               );
             })}
@@ -577,9 +592,9 @@ export default function HistoryDetailPage() {
                   className="flex items-center gap-1.5 rounded-full border border-border/60 bg-secondary/50 px-3 py-1 text-xs"
                 >
                   <span className={cn('h-2 w-2 rounded-full', dot)} />
-                  <span className="font-medium text-foreground">{mg.name}</span>
+                  <span className="font-medium text-foreground">{tv(mg.name)}</span>
                   <span className="text-muted-foreground">
-                    · {mg.count} {seriesLabel(mg.count)} ({mg.percent}%)
+                    · {plural(mg.count, 'seria', 'serie', 'serii')} ({mg.percent}%)
                   </span>
                 </div>
               );
@@ -592,10 +607,10 @@ export default function HistoryDetailPage() {
       <section className="space-y-4">
         <div className="flex items-center justify-between px-1">
           <h2 className="text-xs font-semibold text-muted-foreground">
-            Ćwiczenia · {exercisesLabel(workoutLog.exercises.length)}
+            {t('Ćwiczenia')} · {workoutLog.exercises.length}
           </h2>
           <span className="text-xs text-muted-foreground">
-            Łącznie {stats?.totalSets || 0} {seriesLabel(stats?.totalSets || 0)}
+            {t('Łącznie {sets}', { sets: plural(stats?.totalSets || 0, 'seria', 'serie', 'serii') })}
           </span>
         </div>
 
@@ -640,18 +655,18 @@ export default function HistoryDetailPage() {
 
                     <div className="min-w-0">
                       <h4 className="truncate font-semibold text-foreground text-sm">
-                        {exercise?.name || 'Nieznane ćwiczenie'}
+                        {exercise?.name || t('Nieznane ćwiczenie')}
                       </h4>
                       <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                         <Badge variant="outline" className="h-5 px-1.5 text-[11px] gap-1">
                           {exType === 'weight' && <Dumbbell className="h-2.5 w-2.5" />}
                           {exType === 'reps' && <Repeat className="h-2.5 w-2.5" />}
                           {exType === 'duration' && <Timer className="h-2.5 w-2.5" />}
-                          {exType === 'weight' ? 'Ciężar' : exType === 'reps' ? 'Powt.' : 'Czas'}
+                          {exType === 'weight' ? t('Ciężar') : exType === 'reps' ? t('Powt.') : t('Czas')}
                         </Badge>
                         {series.tempo && (
                           <span className="font-mono text-[11px] text-muted-foreground bg-secondary px-1.5 py-0.5 rounded-sm">
-                            Tempo {series.tempo}
+                            {t('Tempo {tempo}', { tempo: series.tempo })}
                           </span>
                         )}
                       </div>
@@ -662,13 +677,13 @@ export default function HistoryDetailPage() {
                     {exVolume > 0 && (
                       <div className="text-right">
                         <p className="font-mono text-sm font-bold tabular-nums text-foreground">
-                          {exVolume.toLocaleString('pl-PL')} kg
+                          {exVolume.toLocaleString(localeTag())} kg
                         </p>
-                        <p className="text-xs text-muted-foreground">Objętość</p>
+                        <p className="text-xs text-muted-foreground">{t('Objętość')}</p>
                       </div>
                     )}
                     <Badge variant="secondary" className="h-6 text-xs font-semibold px-2.5">
-                      {sets.length} {seriesLabel(sets.length)}
+                      {plural(sets.length, 'seria', 'serie', 'serii')}
                     </Badge>
                   </div>
                 </div>
@@ -702,9 +717,10 @@ export default function HistoryDetailPage() {
                           {/* 1RM chip */}
                           {est1RM && (
                             <span
-                              title="Szacowane 1RM wg wzoru Epleya"
+                              title={t('Szacowane 1RM wg wzoru Epleya')}
                               className="hidden items-center rounded-md bg-secondary/60 px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground"
                             >
+                              {/* i18n-ignore */}
                               ~{est1RM} kg 1RM
                             </span>
                           )}
@@ -722,7 +738,7 @@ export default function HistoryDetailPage() {
                           {/* Rest time */}
                           {set.restTimeSeconds && set.restTimeSeconds > 0 ? (
                             <span className="hidden text-[11px] text-muted-foreground">
-                              {set.restTimeSeconds}s pauzy
+                              {t('{seconds}s pauzy', { seconds: set.restTimeSeconds })}
                             </span>
                           ) : null}
 
@@ -737,7 +753,7 @@ export default function HistoryDetailPage() {
                                 <span className="text-foreground">{set.reps || 0}</span>
                               </>
                             ) : (
-                              `${set.reps || 0} powt.`
+                              t('{count} powt.', { count: set.reps || 0 })
                             )}
                           </div>
                         </div>
@@ -756,7 +772,7 @@ export default function HistoryDetailPage() {
         <section className="rounded-2xl border border-primary/30 bg-primary/5 p-5">
           <div className="flex items-center gap-2 text-primary font-semibold text-sm">
             <MessageSquare className="h-4 w-4" />
-            <span>Komentarz od Twojego Trenera</span>
+            <span>{t('Komentarz od Twojego Trenera')}</span>
           </div>
           <div className="mt-3 rounded-2xl bg-background/80 p-4 border border-border/60">
             <p className="italic text-foreground text-sm leading-relaxed">
@@ -779,7 +795,7 @@ export default function HistoryDetailPage() {
             className="flex-1 h-12 gap-2 rounded-xl text-sm font-bold"
           >
             <RotateCcw className="h-4 w-4" />
-            Powtórz ten trening
+            {t('Powtórz ten trening')}
           </Button>
 
           <Button
@@ -789,8 +805,8 @@ export default function HistoryDetailPage() {
             className="h-12 gap-2 rounded-xl text-sm font-medium border-border/70"
           >
             <Copy className="h-4 w-4" />
-            <span className="sr-only">Zapisz jako szablon</span>
-            <span >Szablon</span>
+            <span className="sr-only">{t('Zapisz jako szablon')}</span>
+            <span >{t('Szablon')}</span>
           </Button>
         </div>
       </section>
@@ -814,13 +830,13 @@ export default function HistoryDetailPage() {
       {/* Photo Lightbox Dialog */}
       <Dialog open={isPhotoOpen} onOpenChange={setIsPhotoOpen}>
         <DialogContent className="max-w-3xl overflow-hidden p-0 border-border/60 bg-black/95">
-          <DialogTitle className="sr-only">Zdjęcie z treningu {workoutLog.workoutName}</DialogTitle>
-          <DialogDescription className="sr-only">Podgląd pełnoekranowy zdjęcia z treningu</DialogDescription>
+          <DialogTitle className="sr-only">{t('Zdjęcie z treningu {name}', { name: workoutLog.workoutName })}</DialogTitle>
+          <DialogDescription className="sr-only">{t('Podgląd pełnoekranowy zdjęcia z treningu')}</DialogDescription>
           {photoUrl && (
             <div className="relative flex max-h-[85vh] w-full items-center justify-center p-2">
               <img
                 src={photoUrl}
-                alt={`Zdjęcie z treningu ${workoutLog.workoutName}`}
+                alt={t('Zdjęcie z treningu {name}', { name: workoutLog.workoutName })}
                 className="max-h-[80vh] w-auto max-w-full rounded-lg object-contain"
               />
             </div>

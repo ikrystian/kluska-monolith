@@ -9,6 +9,7 @@ import {
     MACROS,
     formatGrams,
     formatKcal,
+    isServingsUnit,
     productId,
     relogBody,
     type DiaryEntry,
@@ -19,7 +20,7 @@ import {
     type ReadyMeal,
     type RecentFood,
 } from '@/lib/nutrition';
-import { pluralForm } from '@/lib/plural';
+import { formatNumber, plural, pluralForm, t } from '@/i18n';
 import { ReadyMealCarousel, ReadyMealDetail, ReadyMealList, ReadyMealRow, useDebounced, useReadyMeals } from '@/components/nutrition/ReadyMeals';
 import {
     BudgetLine,
@@ -62,25 +63,25 @@ type View = 'home' | 'dishes' | 'scan' | 'manual';
 type SelectedProduct = FoodProduct & { entrySource: 'search' | 'barcode' | 'manual'; initialAmount?: number };
 
 const VIEW_TITLES: Record<View, string> = {
-    home: 'Dodaj jedzenie',
-    dishes: 'Gotowe dania',
-    scan: 'Skanuj kod kreskowy',
-    manual: 'Szybki wpis',
+    home: t('Dodaj jedzenie'),
+    dishes: t('Gotowe dania'),
+    scan: t('Skanuj kod kreskowy'),
+    manual: t('Szybki wpis'),
 };
 
 /** The three other ways in, shown as one row of equal tiles under the search field. */
 const SHORTCUTS = [
-    { view: 'scan', icon: ScanBarcode, label: 'Skanuj kod' },
-    { view: 'dishes', icon: ChefHat, label: 'Gotowe dania' },
-    { view: 'manual', icon: Zap, label: 'Szybki wpis' },
+    { view: 'scan', icon: ScanBarcode, label: t('Skanuj kod') },
+    { view: 'dishes', icon: ChefHat, label: t('Gotowe dania') },
+    { view: 'manual', icon: Zap, label: t('Szybki wpis') },
 ] as const;
 
-/** "Zwykle na …" — the meal in the accusative. */
-const MEAL_ACCUSATIVE: Record<MealType, string> = {
-    Breakfast: 'śniadanie',
-    Lunch: 'obiad',
-    Dinner: 'kolację',
-    Snack: 'przekąskę',
+/** "Zwykle na …" — one whole label per meal, so every language can inflect the meal name. */
+const USUAL_LABELS: Record<MealType, string> = {
+    Breakfast: t('Zwykle na śniadanie'),
+    Lunch: t('Zwykle na obiad'),
+    Dinner: t('Zwykle na kolację'),
+    Snack: t('Zwykle na przekąskę'),
 };
 
 /**
@@ -117,7 +118,10 @@ async function localProductsFetcher(url: string): Promise<FoodProduct[]> {
     return data.products ?? [];
 }
 
-const formatAmount = (food: { amount: number; unit: string }) => `${food.amount.toLocaleString('pl-PL')} ${food.unit}`;
+// Servings are stored under a Polish plural form; show the one that fits the amount (a fraction takes the genitive plural).
+const unitLabel = (food: { amount: number; unit: string }) =>
+    isServingsUnit(food.unit) ? pluralForm(Number.isInteger(food.amount) ? food.amount : 5, 'porcja', 'porcje', 'porcji') : food.unit;
+const formatAmount = (food: { amount: number; unit: string }) => `${formatNumber(food.amount)} ${unitLabel(food)}`;
 const macroLine = (food: { protein: number; carbs: number; fat: number }) => MACROS.map((macro) => `${macro.short} ${formatGrams(Math.round(food[macro.key]))}`).join(' · ');
 const productMacros = (product: FoodProduct) => MACROS.map((macro) => `${macro.short} ${formatGrams(product[macro.key])}`).join(' · ');
 const isDish = (food: RecentFood) => food.source === 'meal' || food.source === 'recipe';
@@ -224,7 +228,7 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
             setResults(data.products ?? []);
         } catch {
             setSearchedQuery('');
-            toast.error('Nie udało się wyszukać produktów. Spróbuj ponownie.');
+            toast.error(t('Nie udało się wyszukać produktów. Spróbuj ponownie.'));
         } finally {
             setIsSearching(false);
         }
@@ -245,7 +249,7 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
             setCounts((current) => new Map(current).set(key, (current.get(key) ?? 0) + 1));
             afterAdd(data.entry, false);
         } catch {
-            toast.error('Nie udało się dodać. Spróbuj ponownie.');
+            toast.error(t('Nie udało się dodać. Spróbuj ponownie.'));
         } finally {
             setBusyKey(null);
         }
@@ -280,7 +284,7 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
         });
     };
 
-    const subTitle = selected ? 'Ile zjedzone?' : selectedMeal ? 'Ile porcji?' : VIEW_TITLES[view];
+    const subTitle = selected ? t('Ile zjedzone?') : selectedMeal ? t('Ile porcji?') : VIEW_TITLES[view];
     const goBack = () => {
         if (selected) setSelected(null);
         else if (selectedMeal) setSelectedMeal(null);
@@ -306,7 +310,7 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
         <form onSubmit={handleWebSearch} className="relative">
             <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground" />
             <Input
-                placeholder={view === 'dishes' ? 'Szukaj dania, np. pierogi' : 'Szukaj produktu lub dania'}
+                placeholder={view === 'dishes' ? t('Szukaj dania, np. pierogi') : t('Szukaj produktu lub dania')}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 className="h-12 rounded-2xl border-transparent bg-secondary/60 pl-11 pr-11 text-[15px]"
@@ -320,7 +324,7 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
                         setQuery('');
                         setResults(null);
                     }}
-                    aria-label="Wyczyść"
+                    aria-label={t('Wyczyść')}
                     className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-muted-foreground active:bg-secondary"
                 >
                     <X className="h-4 w-4" />
@@ -423,7 +427,7 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
                             ) : (
                                 <StartScreen
                                     usual={usualFoods}
-                                    usualLabel={`Zwykle na ${MEAL_ACCUSATIVE[mealType]}`}
+                                    usualLabel={USUAL_LABELS[mealType]}
                                     frequent={frequentFoods}
                                     quick={quick}
                                     onOpenRecent={openRecent}
@@ -440,10 +444,10 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
                         <Button className="h-12 w-full justify-between rounded-2xl px-4 text-[15px]" onClick={() => onOpenChange(false)}>
                             <span className="flex min-w-0 items-center gap-2">
                                 <Check className="h-4 w-4 shrink-0" />
-                                <span className="truncate">Gotowe</span>
+                                <span className="truncate">{t('Gotowe')}</span>
                             </span>
                             <span className="shrink-0 text-[13px] font-medium tabular-nums opacity-85">
-                                {session.count} {pluralForm(session.count, 'wpis', 'wpisy', 'wpisów')} · {formatKcal(session.calories)} kcal
+                                {t('{entries} · {kcal} kcal', { entries: plural(session.count, 'wpis', 'wpisy', 'wpisów'), kcal: formatKcal(session.calories) })}
                             </span>
                         </Button>
                     </div>
@@ -464,7 +468,7 @@ function RecentRow({ food, quick, onOpen }: { food: RecentFood; quick: QuickAdd;
             detail={`${formatAmount(food)} · ${macroLine(food)}`}
             calories={food.calories}
             onClick={() => onOpen(food)}
-            trailing={<QuickAddButton label={`Dodaj ponownie: ${food.name}`} busy={quick.busyKey === key} count={quick.counts.get(key) ?? 0} onClick={() => quick.relog(food)} />}
+            trailing={<QuickAddButton label={t('Dodaj ponownie: {name}', { name: food.name })} busy={quick.busyKey === key} count={quick.counts.get(key) ?? 0} onClick={() => quick.relog(food)} />}
         />
     );
 }
@@ -472,7 +476,7 @@ function RecentRow({ food, quick, onOpen }: { food: RecentFood; quick: QuickAdd;
 /** "+" of a dish row: logs one serving without opening the portion view. */
 function MealQuickAdd({ meal, quick }: { meal: ReadyMeal; quick: QuickAdd }) {
     const key = mealKey(meal);
-    return <QuickAddButton label={`Dodaj 1 porcję: ${meal.name}`} busy={quick.busyKey === key} count={quick.counts.get(key) ?? 0} onClick={() => quick.addMeal(meal)} />;
+    return <QuickAddButton label={t('Dodaj 1 porcję: {name}', { name: meal.name })} busy={quick.busyKey === key} count={quick.counts.get(key) ?? 0} onClick={() => quick.addMeal(meal)} />;
 }
 
 /* ───────────────────────── Start screen ───────────────────────── */
@@ -524,7 +528,7 @@ function StartScreen({
 
             {frequent.length > 0 && (
                 <section className="space-y-2">
-                    <SectionLabel>{usual.length > 0 ? 'Inne często dodawane' : 'Często dodawane'}</SectionLabel>
+                    <SectionLabel>{usual.length > 0 ? t('Inne często dodawane') : t('Często dodawane')}</SectionLabel>
                     <FoodList>
                         {shownFrequent?.map((food) => (
                             <RecentRow key={food.name} food={food} quick={quick} onOpen={onOpenRecent} />
@@ -536,7 +540,7 @@ function StartScreen({
                             onClick={() => setShowAll(true)}
                             className="flex w-full items-center justify-center gap-1 rounded-xl py-1.5 text-[13px] font-semibold text-muted-foreground active:bg-secondary/60"
                         >
-                            Pokaż więcej ({frequent.length - FREQUENT_PREVIEW}) <ChevronDown className="h-4 w-4" />
+                            {t('Pokaż więcej ({count})', { count: frequent.length - FREQUENT_PREVIEW })} <ChevronDown className="h-4 w-4" />
                         </button>
                     )}
                 </section>
@@ -545,7 +549,7 @@ function StartScreen({
             {known === 0 && (
                 <div className="flex items-center gap-3 rounded-2xl border border-dashed px-4 py-3.5 text-[13px] text-muted-foreground">
                     <History className="h-5 w-5 shrink-0" />
-                    Tu pojawią się produkty, które jesz najczęściej — dodasz je jednym tapnięciem.
+                    {t('Tu pojawią się produkty, które jesz najczęściej — dodasz je jednym tapnięciem.')}
                 </div>
             )}
 
@@ -554,11 +558,11 @@ function StartScreen({
                     <SectionLabel
                         action={
                             <button type="button" onClick={onShowDishes} className="flex items-center text-xs font-semibold text-volt">
-                                Wszystkie <ChevronRight className="h-3.5 w-3.5" />
+                                {t('Wszystkie')} <ChevronRight className="h-3.5 w-3.5" />
                             </button>
                         }
                     >
-                        Gotowe dania
+                        {t('Gotowe dania')}
                     </SectionLabel>
                     <ReadyMealCarousel meals={pickVaried(popular, 10)} onSelect={onSelectMeal} />
                 </section>
@@ -624,7 +628,7 @@ function SearchResults({
         <div className="space-y-5">
             {history.length > 0 && (
                 <section className="space-y-2">
-                    <SectionLabel>Twoje</SectionLabel>
+                    <SectionLabel>{t('Twoje')}</SectionLabel>
                     <FoodList>
                         {history.slice(0, 4).map((food) => (
                             <RecentRow key={food.name} food={food} quick={quick} onOpen={onOpenRecent} />
@@ -639,12 +643,12 @@ function SearchResults({
                         action={
                             dishes.length > 3 && (
                                 <button type="button" onClick={onShowAllDishes} className="flex items-center text-xs font-semibold text-volt">
-                                    Wszystkie ({dishes.length}) <ChevronRight className="h-3.5 w-3.5" />
+                                    {t('Wszystkie ({count})', { count: dishes.length })} <ChevronRight className="h-3.5 w-3.5" />
                                 </button>
                             )
                         }
                     >
-                        Dania · na porcję
+                        {t('Dania · na porcję')}
                     </SectionLabel>
                     <FoodList>
                         {dishes.slice(0, 3).map((meal) => (
@@ -655,7 +659,7 @@ function SearchResults({
             )}
 
             <section className="space-y-2">
-                <SectionLabel>Produkty · na 100 g</SectionLabel>
+                <SectionLabel>{t('Produkty · na 100 g')}</SectionLabel>
 
                 {products.length > 0 && (
                     <FoodList>
@@ -675,7 +679,7 @@ function SearchResults({
                     <div className="space-y-2">
                         <p className="flex items-center gap-2 text-[13px] text-muted-foreground">
                             <Sparkles className="h-4 w-4 animate-pulse text-volt" />
-                            Szukam w internecie…
+                            {t('Szukam w internecie…')}
                         </p>
                         <Skeleton className="h-[120px] w-full rounded-2xl" />
                     </div>
@@ -684,11 +688,11 @@ function SearchResults({
                 ) : webSearched ? (
                     <div className="rounded-2xl bg-secondary/40 px-4 py-4 text-center">
                         <p className="text-[13px] text-muted-foreground">
-                            {products.length === 0 ? `Nie znaleziono produktów dla „${query}".` : 'Nie ma tu tego, czego szukasz?'}
+                            {products.length === 0 ? t('Nie znaleziono produktów dla „{query}".', { query }) : t('Nie ma tu tego, czego szukasz?')}
                         </p>
                         <Button variant="secondary" size="sm" className="mt-2.5 rounded-full" onClick={onManual}>
                             <PencilLine className="mr-1.5 h-4 w-4" />
-                            Wpisz kalorie ręcznie
+                            {t('Wpisz kalorie ręcznie')}
                         </Button>
                     </div>
                 ) : (
@@ -705,9 +709,9 @@ function SearchResults({
                         </span>
                         <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm font-semibold">
-                                {products.length === 0 ? `Szukaj „${query}" w internecie` : 'Nie ma na liście? Szukaj w internecie'}
+                                {products.length === 0 ? t('Szukaj „{query}" w internecie', { query }) : t('Nie ma na liście? Szukaj w internecie')}
                             </span>
-                            <span className="block truncate text-xs text-muted-foreground">Sprawdzimy wartości odżywcze · kilka sekund</span>
+                            <span className="block truncate text-xs text-muted-foreground">{t('Sprawdzimy wartości odżywcze · kilka sekund')}</span>
                         </span>
                         <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
                     </button>
@@ -771,7 +775,7 @@ function ProductDetail({
 
     const handleSave = async () => {
         if (!Number.isFinite(grams) || grams <= 0 || grams > 5000) {
-            toast.error('Podaj ilość od 1 do 5000 g.');
+            toast.error(t('Podaj ilość od 1 do 5000 g.'));
             return;
         }
         const name =
@@ -798,7 +802,7 @@ function ProductDetail({
             if (!response.ok) throw new Error('Request failed');
             onSaved((await response.json()).entry);
         } catch {
-            toast.error('Nie udało się zapisać wpisu. Spróbuj ponownie.');
+            toast.error(t('Nie udało się zapisać wpisu. Spróbuj ponownie.'));
         } finally {
             setIsSaving(false);
         }
@@ -825,7 +829,7 @@ function ProductDetail({
             <div className="mt-auto pt-1">
                 <Button className="h-12 w-full rounded-2xl text-[15px]" onClick={handleSave} disabled={isSaving || grams <= 0}>
                     {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
-                    Dodaj · {added.calories} kcal
+                    {t('Dodaj · {kcal} kcal', { kcal: added.calories })}
                 </Button>
             </div>
         </div>
@@ -846,12 +850,12 @@ function ScanView({ onFound }: { onFound: (product: FoodProduct) => void }) {
             const response = await apiFetch(`/api/athlete/nutrition/barcode?code=${encodeURIComponent(code)}`);
             const data = await response.json().catch(() => ({}));
             if (!response.ok || !data.product) {
-                setError(data.error ?? 'Nie znaleziono produktu dla tego kodu. Spróbuj wyszukać po nazwie.');
+                setError(data.error ?? t('Nie znaleziono produktu dla tego kodu. Spróbuj wyszukać po nazwie.'));
                 return;
             }
             onFound(data.product);
         } catch {
-            setError('Nie udało się rozpoznać kodu. Sprawdź połączenie z internetem.');
+            setError(t('Nie udało się rozpoznać kodu. Sprawdź połączenie z internetem.'));
         } finally {
             setIsResolving(false);
         }
@@ -863,7 +867,7 @@ function ScanView({ onFound }: { onFound: (product: FoodProduct) => void }) {
         // Spaces/dashes are common when copying the number from packaging — the API expects bare digits
         const digits = manualCode.replace(/\D/g, '');
         if (digits.length < 8 || digits.length > 14) {
-            setError('Kod kreskowy składa się z 8–14 cyfr (najczęściej 13). Sprawdź numer pod kodem na opakowaniu.');
+            setError(t('Kod kreskowy składa się z 8–14 cyfr (najczęściej 13). Sprawdź numer pod kodem na opakowaniu.'));
             return;
         }
         void resolve(digits);
@@ -886,31 +890,31 @@ function ScanView({ onFound }: { onFound: (product: FoodProduct) => void }) {
             {isResolving ? (
                 <p className="flex items-center justify-center gap-2 py-1 text-sm text-muted-foreground">
                     <Sparkles className="h-4 w-4 animate-pulse text-volt" />
-                    Rozpoznaję produkt…
+                    {t('Rozpoznaję produkt…')}
                 </p>
             ) : error ? (
                 <p className="rounded-2xl bg-destructive/10 px-3 py-2.5 text-center text-sm text-destructive">{error}</p>
             ) : (
-                <p className="text-center text-sm text-muted-foreground">Nakieruj aparat na kod kreskowy lub QR produktu.</p>
+                <p className="text-center text-sm text-muted-foreground">{t('Nakieruj aparat na kod kreskowy lub QR produktu.')}</p>
             )}
 
             <form onSubmit={handleManualSubmit} className="space-y-2 rounded-2xl bg-secondary/40 p-3">
                 <Label htmlFor="manual-barcode" className="text-xs text-muted-foreground">
-                    Lub wpisz numer spod kodu
+                    {t('Lub wpisz numer spod kodu')}
                 </Label>
                 <div className="flex gap-2">
                     <Input
                         id="manual-barcode"
                         inputMode="numeric"
                         autoComplete="off"
-                        placeholder="np. 5901234123457"
+                        placeholder={t('np. 5901234123457')}
                         maxLength={20}
                         value={manualCode}
                         onChange={(event) => setManualCode(event.target.value)}
                         className="rounded-xl bg-background/60"
                     />
                     <Button type="submit" className="shrink-0 rounded-xl" disabled={isResolving || manualCode.replace(/\D/g, '').length < 8}>
-                        {isResolving ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Szukaj'}
+                        {isResolving ? <Loader2 className="h-4 w-4 animate-spin" /> : t('Szukaj')}
                     </Button>
                 </div>
             </form>
@@ -981,7 +985,7 @@ function QuickEntry({
             if (!response.ok) throw new Error('Request failed');
             onSaved((await response.json()).entry);
         } catch {
-            toast.error('Nie udało się zapisać wpisu. Sprawdź wartości i spróbuj ponownie.');
+            toast.error(t('Nie udało się zapisać wpisu. Sprawdź wartości i spróbuj ponownie.'));
         } finally {
             setIsSaving(false);
         }
@@ -989,7 +993,7 @@ function QuickEntry({
 
     const fields = [
         ...MACROS.map((macro) => ({ key: macro.key, label: macro.label, color: macro.color as string | undefined })),
-        { key: 'grams' as const, label: 'Waga', color: undefined },
+        { key: 'grams' as const, label: t('Waga'), color: undefined },
     ];
 
     return (
@@ -1004,7 +1008,7 @@ function QuickEntry({
                         value={calories}
                         onChange={(event) => setCalories(event.target.value.replace(/\D/g, ''))}
                         placeholder="0"
-                        aria-label="Kalorie"
+                        aria-label={t('Kalorie')}
                         style={{ width: `${Math.max(1, calories.length) + 0.5}ch` }}
                         className="bg-transparent text-center font-display text-[3.25rem] font-bold leading-none tabular-nums outline-none placeholder:text-muted-foreground/40"
                     />
@@ -1028,13 +1032,13 @@ function QuickEntry({
                 value={name}
                 onChange={(event) => setName(event.target.value)}
                 maxLength={120}
-                placeholder="Nazwa (opcjonalnie), np. obiad na mieście"
-                aria-label="Nazwa"
+                placeholder={t('Nazwa (opcjonalnie), np. obiad na mieście')}
+                aria-label={t('Nazwa')}
                 className="h-12 rounded-2xl border-transparent bg-secondary/60 text-[15px]"
             />
 
             <div>
-                <p className="eyebrow mb-1.5">Opcjonalnie · makro i waga porcji (g)</p>
+                <p className="eyebrow mb-1.5">{t('Opcjonalnie · makro i waga porcji (g)')}</p>
                 <div className="grid grid-cols-4 gap-2">
                     {fields.map((field) => (
                         <label key={field.key} className="block min-w-0 rounded-xl bg-secondary/60 px-2.5 py-2">
@@ -1049,7 +1053,7 @@ function QuickEntry({
                                 value={details[field.key]}
                                 onChange={(event) => setDetails((current) => ({ ...current, [field.key]: clean(event.target.value) }))}
                                 placeholder="–"
-                                aria-label={`${field.label} w gramach`}
+                                aria-label={t('{field} w gramach', { field: field.label })}
                                 className="w-full min-w-0 bg-transparent font-display text-xl font-bold tabular-nums outline-none placeholder:text-muted-foreground/40"
                             />
                         </label>
@@ -1059,7 +1063,7 @@ function QuickEntry({
 
             <Button type="submit" className="h-12 w-full rounded-2xl text-[15px]" disabled={!valid || isSaving}>
                 {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
-                Dodaj{kcal > 0 ? ` · ${formatKcal(kcal)} kcal` : ''}
+                {kcal > 0 ? t('Dodaj · {kcal} kcal', { kcal: formatKcal(kcal) }) : t('Dodaj')}
             </Button>
         </form>
     );

@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Save } from 'lucide-react';
+import { t } from '@/i18n';
 
 interface UnsavedChangesDialogProps {
     open: boolean;
@@ -29,19 +30,19 @@ export function UnsavedChangesDialog({
         <AlertDialog open={open} onOpenChange={(val) => !val && onCancel()}>
             <AlertDialogContent>
                 <AlertDialogHeader>
-                    <AlertDialogTitle>Niezapisane zmiany</AlertDialogTitle>
+                    <AlertDialogTitle>{t('Niezapisane zmiany')}</AlertDialogTitle>
                     <AlertDialogDescription>
-                        Masz niezapisane zmiany w formularzu. Co chcesz zrobić?
+                        {t('Masz niezapisane zmiany w formularzu. Co chcesz zrobić?')}
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter className="flex-col gap-2">
-                    <AlertDialogCancel onClick={onCancel}>Wróć do edycji</AlertDialogCancel>
+                    <AlertDialogCancel onClick={onCancel}>{t('Wróć do edycji')}</AlertDialogCancel>
                     <Button variant="secondary" onClick={onSaveDraft}>
                         <Save className="h-4 w-4 mr-2" />
-                        Zapisz jako szkic
+                        {t('Zapisz jako szkic')}
                     </Button>
                     <Button variant="destructive" onClick={onConfirm}>
-                        Odrzuć zmiany
+                        {t('Odrzuć zmiany')}
                     </Button>
                 </AlertDialogFooter>
             </AlertDialogContent>

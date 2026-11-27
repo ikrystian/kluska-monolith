@@ -10,6 +10,7 @@ import { AuthField, AuthShell, PasswordToggle } from '@/components/auth/AuthShel
 import { ResendVerification } from '@/components/auth/ResendVerification';
 import { Checkbox } from '@/components/ui/checkbox';
 import { cn } from '@/lib/utils';
+import { t, tx } from '@/i18n';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD = 6;
@@ -27,11 +28,11 @@ function passwordScore(password: string) {
 }
 
 const STRENGTH = [
-  { label: 'Za krótkie', color: 'bg-destructive' },
-  { label: 'Słabe', color: 'bg-destructive' },
-  { label: 'Może być', color: 'bg-chart-5' },
-  { label: 'Dobre', color: 'bg-volt' },
-  { label: 'Mocne', color: 'bg-volt' },
+  { label: t('Za krótkie'), color: 'bg-destructive' },
+  { label: t('Słabe'), color: 'bg-destructive' },
+  { label: t('Może być'), color: 'bg-chart-5' },
+  { label: t('Dobre'), color: 'bg-volt' },
+  { label: t('Mocne'), color: 'bg-volt' },
 ];
 
 function PasswordStrength({ password }: { password: string }) {
@@ -48,8 +49,8 @@ function PasswordStrength({ password }: { password: string }) {
           />
         ))}
       </div>
-      <span className="w-20 text-right font-medium" aria-live="polite">
-        {password ? label : `Min. ${MIN_PASSWORD} znaków`}
+      <span className="w-28 text-right font-medium" aria-live="polite">
+        {password ? label : t('Min. {count} znaków', { count: MIN_PASSWORD })}
       </span>
     </div>
   );
@@ -84,10 +85,10 @@ export default function RegisterPage() {
     e.preventDefault();
 
     const nextErrors: FieldErrors = {};
-    if (!name.trim()) nextErrors.name = 'Podaj swoje imię.';
-    if (!EMAIL_RE.test(email.trim())) nextErrors.email = 'Podaj poprawny adres e-mail.';
-    if (password.length < MIN_PASSWORD) nextErrors.password = `Hasło musi mieć co najmniej ${MIN_PASSWORD} znaków.`;
-    if (!acceptTerms) nextErrors.terms = 'Musisz zaakceptować regulamin, aby założyć konto.';
+    if (!name.trim()) nextErrors.name = t('Podaj swoje imię.');
+    if (!EMAIL_RE.test(email.trim())) nextErrors.email = t('Podaj poprawny adres e-mail.');
+    if (password.length < MIN_PASSWORD) nextErrors.password = t('Hasło musi mieć co najmniej {count} znaków.', { count: MIN_PASSWORD });
+    if (!acceptTerms) nextErrors.terms = t('Musisz zaakceptować regulamin, aby założyć konto.');
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
 
@@ -106,7 +107,7 @@ export default function RegisterPage() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || 'Registration failed');
+        throw new Error(data.error || t('Rejestracja nie powiodła się.'));
       }
 
       // A brand-new account's first login goes through the intro wizard. A
@@ -119,10 +120,10 @@ export default function RegisterPage() {
       // A guest keeps its current device session in the meantime.
       setRegisteredEmail(data.user.email);
     } catch (error: any) {
-      const errorMessage = error.message || 'Wystąpił nieznany błąd. Spróbuj ponownie.';
+      const errorMessage = error.message || t('Wystąpił nieznany błąd. Spróbuj ponownie.');
 
       toast({
-        title: 'Błąd rejestracji',
+        title: t('Błąd rejestracji'),
         description: errorMessage,
         variant: 'destructive',
       });
@@ -136,16 +137,16 @@ export default function RegisterPage() {
       <AuthShell
         mode="register"
         hideTabs
-        title="Sprawdź"
-        accent="skrzynkę"
-        subtitle={`Wysłaliśmy link aktywacyjny na ${registeredEmail}. Kliknij go, aby aktywować konto.`}
+        title={t('Sprawdź')}
+        accent={t('skrzynkę')}
+        subtitle={t('Wysłaliśmy link aktywacyjny na {email}. Kliknij go, aby aktywować konto.', { email: registeredEmail })}
         footer={
           <p className="text-center text-sm text-muted-foreground">
             <Link
               to={isGuestUpgrade ? '/athlete/dashboard' : '/login'}
               className="font-semibold text-primary underline-offset-4 hover:underline"
             >
-              {isGuestUpgrade ? 'Wróć do aplikacji' : 'Przejdź do logowania'}
+              {isGuestUpgrade ? t('Wróć do aplikacji') : t('Przejdź do logowania')}
             </Link>
           </p>
         }
@@ -155,8 +156,8 @@ export default function RegisterPage() {
             <MailCheck className="mt-0.5 h-4 w-4 shrink-0 text-volt" />
             <span>
               {isGuestUpgrade
-                ? 'Do czasu potwierdzenia korzystasz dalej z aplikacji jako gość — Twoje dane są bezpieczne. Po aktywacji zaloguj się nowym kontem.'
-                : 'Logowanie będzie możliwe dopiero po aktywacji konta. Nie widzisz wiadomości? Sprawdź folder spam.'}
+                ? t('Do czasu potwierdzenia korzystasz dalej z aplikacji jako gość — Twoje dane są bezpieczne. Po aktywacji zaloguj się nowym kontem.')
+                : t('Logowanie będzie możliwe dopiero po aktywacji konta. Nie widzisz wiadomości? Sprawdź folder spam.')}
             </span>
           </div>
           <ResendVerification email={registeredEmail} />
@@ -169,18 +170,18 @@ export default function RegisterPage() {
     <AuthShell
       mode="register"
       hideTabs={isGuestUpgrade}
-      title={isGuestUpgrade ? 'Zachowaj' : 'Zacznij'}
-      accent={isGuestUpgrade ? 'swoje postępy' : 'swoją grę'}
+      title={isGuestUpgrade ? t('Zachowaj') : t('Zacznij')}
+      accent={isGuestUpgrade ? t('swoje postępy') : t('swoją grę')}
       subtitle={
         isGuestUpgrade
-          ? 'Treningi, pomiary i nawyki z trybu gościa zostają z Tobą. Konto tylko je zabezpiecza i daje dostęp z każdego urządzenia.'
-          : 'Załóż konto w kilka sekund i rozpocznij podróż fitness z Leniwą Kluską.'
+          ? t('Treningi, pomiary i nawyki z trybu gościa zostają z Tobą. Konto tylko je zabezpiecza i daje dostęp z każdego urządzenia.')
+          : t('Załóż konto w kilka sekund i rozpocznij podróż fitness z Leniwą Kluską.')
       }
       footer={
         isGuestUpgrade ? (
           <p className="text-center text-sm text-muted-foreground">
             <Link to="/athlete/dashboard" className="font-semibold text-primary underline-offset-4 hover:underline">
-              Wróć do aplikacji
+              {t('Wróć do aplikacji')}
             </Link>
           </p>
         ) : undefined
@@ -189,17 +190,17 @@ export default function RegisterPage() {
       {isGuestUpgrade && (
         <div className="mb-5 flex items-start gap-3 rounded-2xl bg-[hsl(var(--volt)/0.12)] p-3.5 text-sm">
           <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-volt" />
-          <span>Nic nie stracisz — przeniesiemy wszystkie dane z tego urządzenia na Twoje konto.</span>
+          <span>{t('Nic nie stracisz — przeniesiemy wszystkie dane z tego urządzenia na Twoje konto.')}</span>
         </div>
       )}
 
       <form onSubmit={handleRegister} noValidate className="space-y-4">
         <AuthField
           id="name"
-          label="Imię i nazwisko"
+          label={t('Imię i nazwisko')}
           icon={User}
           autoComplete="name"
-          placeholder="Jan Kowalski"
+          placeholder={t('Jan Kowalski')}
           value={name}
           onChange={(e) => {
             setName(e.target.value);
@@ -210,13 +211,13 @@ export default function RegisterPage() {
         />
         <AuthField
           id="email"
-          label="Email"
+          label={t('Email')}
           icon={Mail}
           type="email"
           inputMode="email"
           autoComplete="email"
           autoCapitalize="none"
-          placeholder="twoj@email.com"
+          placeholder={t('twoj@email.com')}
           value={email}
           onChange={(e) => {
             setEmail(e.target.value);
@@ -227,7 +228,7 @@ export default function RegisterPage() {
         />
         <AuthField
           id="password"
-          label="Hasło"
+          label={t('Hasło')}
           icon={Lock}
           type={showPassword ? 'text' : 'password'}
           autoComplete="new-password"
@@ -257,25 +258,28 @@ export default function RegisterPage() {
               className="mt-0.5"
             />
             <label htmlFor="acceptTerms" className="cursor-pointer text-sm leading-snug text-muted-foreground">
-              Akceptuję{' '}
-              <a
-                href={`${getApiBaseUrl()}/regulamin`}
-                target="_blank"
-                rel="noreferrer"
-                className="font-semibold text-primary underline-offset-4 hover:underline"
-              >
-                regulamin
-              </a>{' '}
-              i zapoznałem(-am) się z{' '}
-              <a
-                href={`${getApiBaseUrl()}/polityka-prywatnosci`}
-                target="_blank"
-                rel="noreferrer"
-                className="font-semibold text-primary underline-offset-4 hover:underline"
-              >
-                polityką prywatności
-              </a>
-              .
+              {tx('Akceptuję <terms>regulamin</terms> i zapoznałem(-am) się z <privacy>polityką prywatności</privacy>.', {
+                terms: (children) => (
+                  <a
+                    href={`${getApiBaseUrl()}/regulamin`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-primary underline-offset-4 hover:underline"
+                  >
+                    {children}
+                  </a>
+                ),
+                privacy: (children) => (
+                  <a
+                    href={`${getApiBaseUrl()}/polityka-prywatnosci`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-primary underline-offset-4 hover:underline"
+                  >
+                    {children}
+                  </a>
+                ),
+              })}
             </label>
           </div>
           {errors.terms && <p className="text-xs font-medium text-destructive">{errors.terms}</p>}
@@ -285,11 +289,11 @@ export default function RegisterPage() {
           {isLoading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
-              Zapisywanie...
+              {t('Zapisywanie...')}
             </>
           ) : (
             <>
-              {isGuestUpgrade ? 'Zabezpiecz konto' : 'Załóż konto'}
+              {isGuestUpgrade ? t('Zabezpiecz konto') : t('Załóż konto')}
               <ArrowRight className="h-4 w-4" />
             </>
           )}

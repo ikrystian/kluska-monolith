@@ -1,6 +1,7 @@
 // Types for the shared ExercisesListView component
 import { Exercise, MuscleGroup, MuscleGroupName, WorkoutLog } from '@/lib/types';
 import type { ExerciseLibraryFilters } from '@/hooks/useExerciseLibrary';
+import { t } from '@/i18n';
 
 export type ExercisesRole = 'athlete' | 'trainer' | 'admin';
 
@@ -93,8 +94,8 @@ export const roleDefaults: Record<ExercisesRole, Partial<ExercisesListViewProps>
     canDelete: true, // Only own exercises
     showProgress: true,
     showOwnerBadge: false,
-    title: 'Biblioteka Ćwiczeń',
-    emptyMessage: 'Nie znaleziono żadnych ćwiczeń. Dodaj swoje pierwsze ćwiczenie, aby zacząć.',
+    title: t('Biblioteka Ćwiczeń'),
+    emptyMessage: t('Nie znaleziono żadnych ćwiczeń. Dodaj swoje pierwsze ćwiczenie, aby zacząć.'),
   },
   trainer: {
     canCreate: true,
@@ -102,8 +103,8 @@ export const roleDefaults: Record<ExercisesRole, Partial<ExercisesListViewProps>
     canDelete: true,
     showProgress: false,
     showOwnerBadge: false,
-    title: 'Biblioteka Ćwiczeń',
-    emptyMessage: 'Nie znaleziono żadnych ćwiczeń. Dodaj swoje pierwsze ćwiczenie, aby zacząć.',
+    title: t('Biblioteka Ćwiczeń'),
+    emptyMessage: t('Nie znaleziono żadnych ćwiczeń. Dodaj swoje pierwsze ćwiczenie, aby zacząć.'),
   },
   admin: {
     canCreate: true,
@@ -112,7 +113,7 @@ export const roleDefaults: Record<ExercisesRole, Partial<ExercisesListViewProps>
     showProgress: false,
     showOwnerBadge: true,
     showBulkDelete: true,
-    title: 'Wszystkie Ćwiczenia',
-    emptyMessage: 'Brak ćwiczeń spełniających kryteria.',
+    title: t('Wszystkie Ćwiczenia'),
+    emptyMessage: t('Brak ćwiczeń spełniających kryteria.'),
   },
 };

@@ -1,4 +1,5 @@
 import { haversine, type GeoPoint } from '@/lib/geo';
+import { t, tc } from '@/i18n';
 
 /* ---------- Formatting ---------- */
 
@@ -118,52 +119,55 @@ export interface PaceZone {
 export const PACE_ZONES: PaceZone[] = [
   {
     id: 'recovery',
-    name: 'Regeneracja',
-    description:
-      'Bardzo lekki bieg. Zwykle przed lub po ciężkim treningu. W tym tempie truchta się też w przerwach między mocniejszymi odcinkami.',
+    name: t('Regeneracja'),
+    description: t(
+      'Bardzo lekki bieg. Zwykle przed lub po ciężkim treningu. W tym tempie truchta się też w przerwach między mocniejszymi odcinkami.'
+    ),
     color: paceColor(0),
     minFactor: 1.29,
     maxFactor: null,
   },
   {
     id: 'endurance',
-    name: 'Wytrzymałość',
-    description:
-      'Komfortowy bieg, tzw. tempo konwersacyjne. Zwykle stanowi większość kilometrów biegacza.',
+    name: t('Wytrzymałość'),
+    description: t('Komfortowy bieg, tzw. tempo konwersacyjne. Zwykle stanowi większość kilometrów biegacza.'),
     color: paceColor(0.2),
     minFactor: 1.14,
     maxFactor: 1.29,
   },
   {
     id: 'tempo',
-    name: 'Tempo',
-    description: 'Intensywność zbliżona do tempa maratońskiego lub żwawego biegu.',
+    name: tc('strefa tempa', 'Tempo'),
+    description: t('Intensywność zbliżona do tempa maratońskiego lub żwawego biegu.'),
     color: paceColor(0.4),
     minFactor: 1.06,
     maxFactor: 1.14,
   },
   {
     id: 'threshold',
-    name: 'Próg',
-    description:
-      'Tempo do utrzymania przez ok. 60 minut z pewnym trudem. Biegane ciągle lub w dłuższych interwałach.',
+    name: t('Próg'),
+    description: t(
+      'Tempo do utrzymania przez ok. 60 minut z pewnym trudem. Biegane ciągle lub w dłuższych interwałach.'
+    ),
     color: paceColor(0.6),
     minFactor: 0.99,
     maxFactor: 1.06,
   },
   {
     id: 'vo2max',
+    // i18n-ignore: the same term in every language
     name: 'VO2 Max',
-    description:
-      'Tempo, przy którym osiągasz maksymalny pobór tlenu. Ze względu na intensywność zwykle biegane w interwałach.',
+    description: t(
+      'Tempo, przy którym osiągasz maksymalny pobór tlenu. Ze względu na intensywność zwykle biegane w interwałach.'
+    ),
     color: paceColor(0.8),
     minFactor: 0.9,
     maxFactor: 0.99,
   },
   {
     id: 'anaerobic',
-    name: 'Beztlenowa',
-    description: 'Ekstremalnie mocne tempo — krótkie interwały lub dłuższe próby na czas.',
+    name: t('Beztlenowa'),
+    description: t('Ekstremalnie mocne tempo — krótkie interwały lub dłuższe próby na czas.'),
     color: paceColor(1),
     minFactor: null,
     maxFactor: 0.9,

@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { PushNotifications } from '@capacitor/push-notifications';
 import { apiFetch } from '@/lib/api-client';
+import { t } from '@/i18n';
 
 const VAPID_PUBLIC_KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY;
 const NATIVE_TOKEN_KEY = 'athlete-spa:native-push-token';
@@ -12,7 +13,7 @@ async function ensureNativePushChannel(): Promise<void> {
   if (Capacitor.getPlatform() !== 'android') return;
   await PushNotifications.createChannel({
     id: NATIVE_PUSH_CHANNEL_ID,
-    name: 'Powiadomienia',
+    name: t('Powiadomienia'),
     importance: 4,
     visibility: 1,
   });

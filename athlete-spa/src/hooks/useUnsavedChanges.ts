@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { t } from '@/i18n';
 
 export function useUnsavedChanges(hasChanges: boolean, message?: string) {
-    const defaultMessage = 'Masz niezapisane zmiany. Czy na pewno chcesz opuścić stronę?';
+    const defaultMessage = t('Masz niezapisane zmiany. Czy na pewno chcesz opuścić stronę?');
     const { pathname } = useLocation();
 
     useEffect(() => {

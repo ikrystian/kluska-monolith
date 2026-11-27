@@ -60,31 +60,31 @@ import {
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { formatDistanceToNow } from 'date-fns';
-import { pl } from 'date-fns/locale';
+import { dateLocale, plural, t } from '@/i18n';
 
 // --- SCHEMA ---
 const workoutSetSchema = z.object({
     type: z.nativeEnum(SetType),
     reps: z.coerce.number()
-        .min(0, 'Minimum 0 powtórzeń')
-        .max(100, 'Maksymalnie 100 powtórzeń')
+        .min(0, t('Minimum 0 powtórzeń'))
+        .max(100, t('Maksymalnie 100 powtórzeń'))
         .optional(),
     weight: z.coerce.number()
-        .min(0, 'Ciężar nie może być ujemny')
-        .max(500, 'Maksymalnie 500 kg')
+        .min(0, t('Ciężar nie może być ujemny'))
+        .max(500, t('Maksymalnie 500 kg'))
         .optional(),
     weightUnit: z.enum(['kg', 'rpe']).optional(),
     rpe: z.coerce.number()
-        .min(1, 'RPE minimum 1')
-        .max(10, 'RPE maksimum 10')
+        .min(1, t('RPE minimum 1'))
+        .max(10, t('RPE maksimum 10'))
         .optional(),
     duration: z.coerce.number()
-        .min(0, 'Minimum 0 sekund')
-        .max(3600, 'Maksymalnie 1 godzina')
+        .min(0, t('Minimum 0 sekund'))
+        .max(3600, t('Maksymalnie 1 godzina'))
         .optional(),
     restTimeSeconds: z.coerce.number()
-        .min(0, 'Przerwa nie może być ujemna')
-        .max(600, 'Maksymalnie 10 minut przerwy'),
+        .min(0, t('Przerwa nie może być ujemna'))
+        .max(600, t('Maksymalnie 10 minut przerwy')),
 }).refine(data => {
     // If weightUnit is 'rpe', ensure rpe is provided
     if (data.weightUnit === 'rpe' && !data.rpe) {
@@ -96,34 +96,34 @@ const workoutSetSchema = z.object({
     }
     return true;
 }, {
-    message: 'Podaj wartość dla wybranej jednostki (kg lub RPE)',
+    message: t('Podaj wartość dla wybranej jednostki (kg lub RPE)'),
 });
 
 const exerciseSeriesSchema = z.object({
-    exerciseId: z.string().min(1, 'Wybierz ćwiczenie'),
-    tempo: z.string().max(20, 'Tempo zbyt długie').optional(),
-    tip: z.string().max(100, 'Wskazówka zbyt długa').optional(),
-    sets: z.array(workoutSetSchema).min(1, 'Dodaj przynajmniej jedną serię'),
+    exerciseId: z.string().min(1, t('Wybierz ćwiczenie')),
+    tempo: z.string().max(20, t('Tempo zbyt długie')).optional(),
+    tip: z.string().max(100, t('Wskazówka zbyt długa')).optional(),
+    sets: z.array(workoutSetSchema).min(1, t('Dodaj przynajmniej jedną serię')),
 });
 
 const workoutSchema = z.object({
     name: z.string()
-        .min(3, 'Nazwa musi mieć minimum 3 znaki')
-        .max(100, 'Nazwa może mieć maksymalnie 100 znaków'),
+        .min(3, t('Nazwa musi mieć minimum 3 znaki'))
+        .max(100, t('Nazwa może mieć maksymalnie 100 znaków')),
     description: z.string()
-        .max(500, 'Opis może mieć maksymalnie 500 znaków')
+        .max(500, t('Opis może mieć maksymalnie 500 znaków'))
         .optional(),
     imageUrl: z.string()
-        .url('Nieprawidłowy format URL')
+        .url(t('Nieprawidłowy format URL'))
         .optional()
         .or(z.literal('')),
     level: z.nativeEnum(TrainingLevel),
     durationMinutes: z.coerce.number()
-        .min(5, 'Minimalny czas to 5 minut')
-        .max(300, 'Maksymalny czas to 300 minut'),
+        .min(5, t('Minimalny czas to 5 minut'))
+        .max(300, t('Maksymalny czas to 300 minut')),
     exerciseSeries: z.array(exerciseSeriesSchema)
-        .min(1, 'Dodaj przynajmniej jedno ćwiczenie')
-        .max(20, 'Maksymalnie 20 ćwiczeń w treningu'),
+        .min(1, t('Dodaj przynajmniej jedno ćwiczenie'))
+        .max(20, t('Maksymalnie 20 ćwiczeń w treningu')),
     status: z.enum(['draft', 'published']).default('draft'),
 });
 
@@ -141,18 +141,10 @@ interface ConfirmState {
 }
 
 const LEVEL_OPTIONS: { value: TrainingLevel; label: string }[] = [
-    { value: TrainingLevel.Beginner, label: 'Początkujący' },
-    { value: TrainingLevel.Intermediate, label: 'Średni' },
-    { value: TrainingLevel.Advanced, label: 'Zaawansowany' },
+    { value: TrainingLevel.Beginner, label: t('Początkujący') },
+    { value: TrainingLevel.Intermediate, label: t('Średni') },
+    { value: TrainingLevel.Advanced, label: t('Zaawansowany') },
 ];
-
-function formatSeriesCount(n: number) {
-    if (n === 1) return '1 seria';
-    const mod10 = n % 10;
-    const mod100 = n % 100;
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return `${n} serie`;
-    return `${n} serii`;
-}
 
 const NO_EXERCISES: Exercise[] = [];
 
@@ -193,7 +185,7 @@ export function CreateWorkout({ onSuccess, redirectPath }: CreateWorkoutProps) {
         if (draft) {
             if (!form.formState.isDirty) {
                 form.reset(draft.data);
-                toast({ title: 'Przywrócono szkic', description: 'Twoja ostatnia praca została przywrócona.' });
+                toast({ title: t('Przywrócono szkic'), description: t('Twoja ostatnia praca została przywrócona.') });
             }
         }
     }, [draft, form, toast]);
@@ -271,7 +263,7 @@ export function CreateWorkout({ onSuccess, redirectPath }: CreateWorkoutProps) {
             exerciseSeries: [],
             status: 'draft',
         });
-        toast({ title: 'Szkic odrzucony', description: 'Formularz został wyczyszczony.' });
+        toast({ title: t('Szkic odrzucony'), description: t('Formularz został wyczyszczony.') });
         setShowUnsavedDialog(false);
     };
 
@@ -308,18 +300,18 @@ export function CreateWorkout({ onSuccess, redirectPath }: CreateWorkoutProps) {
 
             if (status === 'published') {
                 clearDraft(); // Clear local draft on successful publish
-                toast({ title: 'Sukces', description: 'Trening został opublikowany.' });
+                toast({ title: t('Sukces'), description: t('Trening został opublikowany.') });
                 if (onSuccess) onSuccess();
                 if (redirectPath) navigate(redirectPath);
             } else {
-                toast({ title: 'Zapisano szkic', description: 'Trening został zapisany jako szkic.' });
+                toast({ title: t('Zapisano szkic'), description: t('Trening został zapisany jako szkic.') });
             }
 
         } catch (error) {
             console.error(error);
             toast({
-                title: 'Błąd',
-                description: 'Nie udało się zapisać treningu.',
+                title: t('Błąd'),
+                description: t('Nie udało się zapisać treningu.'),
                 variant: 'destructive'
             });
         }
@@ -344,8 +336,8 @@ export function CreateWorkout({ onSuccess, redirectPath }: CreateWorkoutProps) {
         const rootMessage = (errors.exerciseSeries as { message?: string } | undefined)?.message
             ?? (errors.exerciseSeries as { root?: { message?: string } } | undefined)?.root?.message;
         toast({
-            title: 'Uzupełnij formularz',
-            description: rootMessage ?? 'Popraw zaznaczone pola przed utworzeniem treningu.',
+            title: t('Uzupełnij formularz'),
+            description: rootMessage ?? t('Popraw zaznaczone pola przed utworzeniem treningu.'),
             variant: 'destructive',
         });
     };
@@ -373,8 +365,8 @@ export function CreateWorkout({ onSuccess, redirectPath }: CreateWorkoutProps) {
 
     const handleRemoveExercise = (index: number) => {
         setConfirm({
-            title: 'Usunąć ćwiczenie?',
-            description: 'Stracisz wszystkie serie dodane do tego ćwiczenia.',
+            title: t('Usunąć ćwiczenie?'),
+            description: t('Stracisz wszystkie serie dodane do tego ćwiczenia.'),
             onConfirm: () => {
                 removeExercise(index);
                 if (openExerciseIndex === index) {
@@ -411,10 +403,10 @@ export function CreateWorkout({ onSuccess, redirectPath }: CreateWorkoutProps) {
                         )}
                         <span className="truncate">
                             {isCreating
-                                ? 'Zapisywanie…'
+                                ? t('Zapisywanie…')
                                 : lastAutoSave
-                                    ? `Autozapis ${formatDistanceToNow(lastAutoSave, { addSuffix: true, locale: pl })}`
-                                    : 'Przywrócono szkic'}
+                                    ? t('Autozapis {time}', { time: formatDistanceToNow(lastAutoSave, { addSuffix: true, locale: dateLocale() }) })
+                                    : t('Przywrócono szkic')}
                         </span>
                     </div>
                     <Button
@@ -424,31 +416,31 @@ export function CreateWorkout({ onSuccess, redirectPath }: CreateWorkoutProps) {
                         className="h-8 shrink-0 px-2 text-xs text-destructive hover:text-destructive"
                         onClick={handleDiscardDraft}
                     >
-                        Odrzuć szkic
+                        {t('Odrzuć szkic')}
                     </Button>
                 </div>
             )}
 
             <Card>
                 <CardHeader className="pb-3">
-                    <CardTitle className="text-base">Szczegóły treningu</CardTitle>
+                    <CardTitle className="text-base">{t('Szczegóły treningu')}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                     <FormFieldWithValidation
-                        label="Nazwa treningu"
+                        label={t('Nazwa treningu')}
                         error={form.formState.errors.name?.message}
                         touched={form.formState.touchedFields.name}
                         required
                     >
                         <Input
                             {...form.register('name')}
-                            placeholder="np. Full Body A"
+                            placeholder={t('np. Full Body A')}
                             className="h-11 text-base"
                         />
                     </FormFieldWithValidation>
 
                     <FormFieldWithValidation
-                        label="Poziom"
+                        label={t('Poziom')}
                         error={form.formState.errors.level?.message}
                         touched={form.formState.touchedFields.level}
                         required
@@ -476,7 +468,7 @@ export function CreateWorkout({ onSuccess, redirectPath }: CreateWorkoutProps) {
                         <Timer className="h-5 w-5 shrink-0 text-muted-foreground" />
                         <div className="min-w-0">
                             <p className="text-sm font-semibold tabular-nums">≈ {durationMinutes} min</p>
-                            <p className="text-xs text-muted-foreground">Szacowany czas — liczony automatycznie z serii i przerw</p>
+                            <p className="text-xs text-muted-foreground">{t('Szacowany czas — liczony automatycznie z serii i przerw')}</p>
                         </div>
                     </div>
 
@@ -487,20 +479,20 @@ export function CreateWorkout({ onSuccess, redirectPath }: CreateWorkoutProps) {
                                 variant="ghost"
                                 className="h-10 w-full justify-between px-2 text-sm font-normal text-muted-foreground"
                             >
-                                Opis i zdjęcie (opcjonalne)
+                                {t('Opis i zdjęcie (opcjonalne)')}
                                 <ChevronDown className={cn('h-4 w-4 transition-transform', extrasOpen && 'rotate-180')} />
                             </Button>
                         </CollapsibleTrigger>
                         <CollapsibleContent className="space-y-4 pt-2">
                             <FormFieldWithValidation
-                                label="Opis"
+                                label={t('Opis')}
                                 error={form.formState.errors.description?.message}
                                 touched={form.formState.touchedFields.description}
                             >
-                                <Textarea {...form.register('description')} placeholder="Krótki opis treningu..." className="text-base" />
+                                <Textarea {...form.register('description')} placeholder={t('Krótki opis treningu...')} className="text-base" />
                             </FormFieldWithValidation>
                             <FormFieldWithValidation
-                                label="URL obrazka"
+                                label={t('URL obrazka')}
                                 error={form.formState.errors.imageUrl?.message}
                                 touched={form.formState.touchedFields.imageUrl}
                             >
@@ -513,7 +505,7 @@ export function CreateWorkout({ onSuccess, redirectPath }: CreateWorkoutProps) {
 
             <div className="space-y-3">
                 <h2 className="px-1 text-xs font-semibold text-muted-foreground">
-                    Ćwiczenia{exerciseFields.length > 0 && ` (${exerciseFields.length})`}
+                    {t('Ćwiczenia')}{exerciseFields.length > 0 && ` (${exerciseFields.length})`}
                 </h2>
 
                 {exerciseFields.length === 0 ? (
@@ -523,14 +515,14 @@ export function CreateWorkout({ onSuccess, redirectPath }: CreateWorkoutProps) {
                                 <Dumbbell className="h-6 w-6 text-primary" />
                             </div>
                             <div>
-                                <p className="font-semibold">Brak ćwiczeń</p>
-                                <p className="text-sm text-muted-foreground">Dodaj pierwsze ćwiczenie, aby ułożyć trening.</p>
+                                <p className="font-semibold">{t('Brak ćwiczeń')}</p>
+                                <p className="text-sm text-muted-foreground">{t('Dodaj pierwsze ćwiczenie, aby ułożyć trening.')}</p>
                             </div>
                             <AddExerciseSheet
                                 onAddExercise={handleAddExercise}
                                 trigger={
                                     <Button type="button" className="h-12 w-full max-w-xs text-base">
-                                        <Plus className="mr-2 h-5 w-5" /> Dodaj ćwiczenie
+                                        <Plus className="mr-2 h-5 w-5" /> {t('Dodaj ćwiczenie')}
                                     </Button>
                                 }
                             />
@@ -565,7 +557,7 @@ export function CreateWorkout({ onSuccess, redirectPath }: CreateWorkoutProps) {
                                     variant="outline"
                                     className="h-12 w-full border-dashed text-base"
                                 >
-                                    <Plus className="mr-2 h-5 w-5" /> Dodaj ćwiczenie
+                                    <Plus className="mr-2 h-5 w-5" /> {t('Dodaj ćwiczenie')}
                                 </Button>
                             }
                         />
@@ -578,20 +570,20 @@ export function CreateWorkout({ onSuccess, redirectPath }: CreateWorkoutProps) {
                     <div className="grid grid-cols-3 divide-x divide-border/60 rounded-xl bg-secondary/40 py-2.5 text-center">
                         <div>
                             <p className="text-lg font-bold tabular-nums">{exerciseFields.length}</p>
-                            <p className="text-xs text-muted-foreground">Ćwiczenia</p>
+                            <p className="text-xs text-muted-foreground">{t('Ćwiczenia')}</p>
                         </div>
                         <div>
                             <p className="text-lg font-bold tabular-nums">{totalSets}</p>
-                            <p className="text-xs text-muted-foreground">Serie</p>
+                            <p className="text-xs text-muted-foreground">{t('Serie')}</p>
                         </div>
                         <div>
                             <p className="text-lg font-bold tabular-nums">≈{durationMinutes}</p>
-                            <p className="text-xs text-muted-foreground">Minut</p>
+                            <p className="text-xs text-muted-foreground">{t('Minut')}</p>
                         </div>
                     </div>
                     <Button type="submit" size="lg" disabled={isCreating} className="h-12 w-full text-base font-semibold">
                         {isCreating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Utwórz trening
+                        {t('Utwórz trening')}
                     </Button>
                     <Button
                         type="button"
@@ -600,7 +592,7 @@ export function CreateWorkout({ onSuccess, redirectPath }: CreateWorkoutProps) {
                         onClick={handleSaveDraft}
                         className="h-11 w-full"
                     >
-                        <Save className="mr-2 h-4 w-4" /> Zapisz jako szkic
+                        <Save className="mr-2 h-4 w-4" /> {t('Zapisz jako szkic')}
                     </Button>
                 </CardContent>
             </Card>
@@ -619,7 +611,7 @@ export function CreateWorkout({ onSuccess, redirectPath }: CreateWorkoutProps) {
                         <AlertDialogDescription>{confirm?.description}</AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel>Anuluj</AlertDialogCancel>
+                        <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
                         <AlertDialogAction
                             className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                             onClick={() => {
@@ -627,7 +619,7 @@ export function CreateWorkout({ onSuccess, redirectPath }: CreateWorkoutProps) {
                                 setConfirm(null);
                             }}
                         >
-                            Usuń
+                            {t('Usuń')}
                         </AlertDialogAction>
                     </AlertDialogFooter>
                 </AlertDialogContent>
@@ -680,7 +672,7 @@ function ExerciseSeriesItem({
     const exerciseError = form.formState.errors.exerciseSeries?.[index]?.exerciseId?.message;
     const setsErrors = form.formState.errors.exerciseSeries?.[index]?.sets;
     const setsErrorMessage: string | undefined = setsErrors?.message ?? setsErrors?.root?.message
-        ?? (setsErrors ? 'Sprawdź wartości serii.' : undefined);
+        ?? (setsErrors ? t('Sprawdź wartości serii.') : undefined);
 
 
     const handleChangeWeightUnit = (unit: 'kg' | 'rpe') => {
@@ -727,8 +719,8 @@ function ExerciseSeriesItem({
 
     const handleClearSets = () => {
         onConfirmRequest({
-            title: 'Usunąć wszystkie serie?',
-            description: 'Wszystkie serie tego ćwiczenia zostaną usunięte.',
+            title: t('Usunąć wszystkie serie?'),
+            description: t('Wszystkie serie tego ćwiczenia zostaną usunięte.'),
             onConfirm: () => removeSet(),
         });
     };
@@ -745,7 +737,7 @@ function ExerciseSeriesItem({
             duration: 0 // Default
         }));
         appendSet(newSets);
-        toast({ title: 'Szablon zastosowany', description: `Zastosowano szablon: ${template.name}` });
+        toast({ title: t('Szablon zastosowany'), description: t('Zastosowano szablon: {name}', { name: template.name }) });
     };
 
     // Column layout shared by the header labels row and every set row.
@@ -764,10 +756,10 @@ function ExerciseSeriesItem({
                             </span>
                             <span className="min-w-0 flex-1">
                                 <span className={cn('block truncate text-base font-semibold', !selectedExercise && 'text-muted-foreground')}>
-                                    {selectedExercise ? selectedExercise.name : 'Wybierz ćwiczenie'}
+                                    {selectedExercise ? selectedExercise.name : t('Wybierz ćwiczenie')}
                                 </span>
                                 <span className="block text-xs text-muted-foreground">
-                                    {formatSeriesCount(setFields.length)}
+                                    {plural(setFields.length, 'seria', 'serie', 'serii')}
                                 </span>
                             </span>
                             <ChevronDown className={cn('h-5 w-5 shrink-0 text-muted-foreground transition-transform', isOpen && 'rotate-180')} />
@@ -775,20 +767,20 @@ function ExerciseSeriesItem({
                     </CollapsibleTrigger>
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                            <Button type="button" variant="ghost" size="icon" className="h-10 w-10 shrink-0" aria-label="Opcje ćwiczenia">
+                            <Button type="button" variant="ghost" size="icon" className="h-10 w-10 shrink-0" aria-label={t('Opcje ćwiczenia')}>
                                 <MoreVertical className="h-5 w-5" />
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                             <DropdownMenuItem disabled={isFirst} onClick={() => move(index, index - 1)}>
-                                <ArrowUp className="mr-2 h-4 w-4" /> Przesuń w górę
+                                <ArrowUp className="mr-2 h-4 w-4" /> {t('Przesuń w górę')}
                             </DropdownMenuItem>
                             <DropdownMenuItem disabled={isLast} onClick={() => move(index, index + 1)}>
-                                <ArrowDown className="mr-2 h-4 w-4" /> Przesuń w dół
+                                <ArrowDown className="mr-2 h-4 w-4" /> {t('Przesuń w dół')}
                             </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem className="text-destructive focus:text-destructive" onClick={() => remove(index)}>
-                                <Trash2 className="mr-2 h-4 w-4" /> Usuń ćwiczenie
+                                <Trash2 className="mr-2 h-4 w-4" /> {t('Usuń ćwiczenie')}
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
@@ -803,7 +795,7 @@ function ExerciseSeriesItem({
                                     }
                                     form.setValue(`exerciseSeries.${index}.exerciseId`, newExerciseId, { shouldValidate: true, shouldDirty: true });
                                 }}
-                                title="Zmień ćwiczenie"
+                                title={t('Zmień ćwiczenie')}
                                 trigger={
                                     <Button
                                         type="button"
@@ -815,7 +807,7 @@ function ExerciseSeriesItem({
                                         )}
                                     >
                                         <span className="truncate">
-                                            {selectedExercise ? selectedExercise.name : 'Wybierz ćwiczenie…'}
+                                            {selectedExercise ? selectedExercise.name : t('Wybierz ćwiczenie…')}
                                         </span>
                                         <Search className="ml-2 h-5 w-5 shrink-0 opacity-60" />
                                     </Button>
@@ -826,7 +818,7 @@ function ExerciseSeriesItem({
 
                         {selectedExerciseId && exerciseType === 'weight' && (
                             <div className="flex items-center justify-between">
-                                <Label className="text-xs font-semibold text-muted-foreground">Obciążenie</Label>
+                                <Label className="text-xs font-semibold text-muted-foreground">{t('Obciążenie')}</Label>
                                 <div className="grid grid-cols-2 gap-1 rounded-lg bg-secondary/60 p-0.5">
                                     {(['kg', 'rpe'] as const).map((unit) => (
                                         <button
@@ -851,20 +843,21 @@ function ExerciseSeriesItem({
                             <div className="space-y-1.5">
                                 <div className={cn('grid items-center gap-1.5 px-0.5', gridColsClass)}>
                                     <span className="text-center text-xs font-semibold text-muted-foreground">#</span>
-                                    <span className="text-center text-xs font-semibold text-muted-foreground">Typ</span>
+                                    <span className="text-center text-xs font-semibold text-muted-foreground">{t('Typ')}</span>
                                     {exerciseType === 'weight' ? (
                                         <>
                                             <span className="text-center text-xs font-semibold text-muted-foreground">
+                                                {/* i18n-ignore */}
                                                 {weightUnit === 'kg' ? 'Kg' : 'RPE'}
                                             </span>
-                                            <span className="text-center text-xs font-semibold text-muted-foreground">Powt.</span>
+                                            <span className="text-center text-xs font-semibold text-muted-foreground">{t('Powt.')}</span>
                                         </>
                                     ) : exerciseType === 'reps' ? (
-                                        <span className="text-center text-xs font-semibold text-muted-foreground">Powt.</span>
+                                        <span className="text-center text-xs font-semibold text-muted-foreground">{t('Powt.')}</span>
                                     ) : (
-                                        <span className="text-center text-xs font-semibold text-muted-foreground">Czas (s)</span>
+                                        <span className="text-center text-xs font-semibold text-muted-foreground">{t('Czas (s)')}</span>
                                     )}
-                                    <span className="text-center text-xs font-semibold text-muted-foreground">Przerwa (s)</span>
+                                    <span className="text-center text-xs font-semibold text-muted-foreground">{t('Przerwa (s)')}</span>
                                 </div>
 
                                 <AnimatePresence initial={false}>
@@ -888,7 +881,7 @@ function ExerciseSeriesItem({
                                                                 type="button"
                                                                 variant="outline"
                                                                 size="icon"
-                                                                aria-label={`Typ serii: ${typeConfig.name}. Dotknij, aby zmienić lub usunąć serię.`}
+                                                                aria-label={t('Typ serii: {name}. Dotknij, aby zmienić lub usunąć serię.', { name: typeConfig.name })}
                                                                 className={cn(
                                                                     'h-11 w-11 rounded-lg',
                                                                     typeConfig.bgColorClass,
@@ -980,7 +973,7 @@ function ExerciseSeriesItem({
                                         className="h-11 flex-1 rounded-lg"
                                         onClick={() => handleAddSet(SetType.WorkingSet)}
                                     >
-                                        <Plus className="mr-1.5 h-4 w-4" /> Dodaj serię
+                                        <Plus className="mr-1.5 h-4 w-4" /> {t('Dodaj serię')}
                                     </Button>
                                     <DropdownMenu>
                                         <DropdownMenuTrigger asChild>
@@ -989,20 +982,20 @@ function ExerciseSeriesItem({
                                                 variant="secondary"
                                                 size="icon"
                                                 className="h-11 w-11 rounded-lg"
-                                                aria-label="Więcej opcji serii"
+                                                aria-label={t('Więcej opcji serii')}
                                             >
                                                 <MoreVertical className="h-5 w-5" />
                                             </Button>
                                         </DropdownMenuTrigger>
                                         <DropdownMenuContent align="end" className="w-64">
                                             <DropdownMenuItem onClick={() => handleAddSet(SetType.WarmUpSet)}>
-                                                <Flame className="mr-2 h-4 w-4" /> Dodaj rozgrzewkę
+                                                <Flame className="mr-2 h-4 w-4" /> {t('Dodaj rozgrzewkę')}
                                             </DropdownMenuItem>
                                             <DropdownMenuItem disabled={setFields.length === 0} onClick={handleDuplicateLastSet}>
-                                                <Copy className="mr-2 h-4 w-4" /> Duplikuj ostatnią serię
+                                                <Copy className="mr-2 h-4 w-4" /> {t('Duplikuj ostatnią serię')}
                                             </DropdownMenuItem>
                                             <DropdownMenuSeparator />
-                                            <DropdownMenuLabel className="text-xs text-muted-foreground">Szablony serii</DropdownMenuLabel>
+                                            <DropdownMenuLabel className="text-xs text-muted-foreground">{t('Szablony serii')}</DropdownMenuLabel>
                                             {SET_TEMPLATES.map((template) => (
                                                 <DropdownMenuItem
                                                     key={template.id}
@@ -1019,7 +1012,7 @@ function ExerciseSeriesItem({
                                                 className="text-destructive focus:text-destructive"
                                                 onClick={handleClearSets}
                                             >
-                                                <Trash2 className="mr-2 h-4 w-4" /> Usuń wszystkie serie
+                                                <Trash2 className="mr-2 h-4 w-4" /> {t('Usuń wszystkie serie')}
                                             </DropdownMenuItem>
                                         </DropdownMenuContent>
                                     </DropdownMenu>
@@ -1036,14 +1029,14 @@ function ExerciseSeriesItem({
                                         className="h-9 w-full justify-between px-2 text-sm font-normal text-muted-foreground"
                                     >
                                         <span className="flex items-center gap-2">
-                                            <NotebookPen className="h-4 w-4" /> Tempo i wskazówka
+                                            <NotebookPen className="h-4 w-4" /> {t('Tempo i wskazówka')}
                                         </span>
                                         <ChevronDown className={cn('h-4 w-4 transition-transform', notesOpen && 'rotate-180')} />
                                     </Button>
                                 </CollapsibleTrigger>
                                 <CollapsibleContent className="space-y-3 pt-2">
                                     <FormFieldWithValidation
-                                        label="Tempo (np. 3-0-1-0)"
+                                        label={t('Tempo (np. 3-0-1-0)')}
                                         error={form.formState.errors.exerciseSeries?.[index]?.tempo?.message}
                                         touched={form.formState.touchedFields.exerciseSeries?.[index]?.tempo}
                                     >
@@ -1054,13 +1047,13 @@ function ExerciseSeriesItem({
                                         />
                                     </FormFieldWithValidation>
                                     <FormFieldWithValidation
-                                        label="Wskazówka (Tip)"
+                                        label={t('Wskazówka (Tip)')}
                                         error={form.formState.errors.exerciseSeries?.[index]?.tip?.message}
                                         touched={form.formState.touchedFields.exerciseSeries?.[index]?.tip}
                                     >
                                         <Input
                                             {...form.register(`exerciseSeries.${index}.tip`)}
-                                            placeholder="Wskazówki dla ćwiczącego..."
+                                            placeholder={t('Wskazówki dla ćwiczącego...')}
                                             className="h-11 text-base"
                                         />
                                     </FormFieldWithValidation>

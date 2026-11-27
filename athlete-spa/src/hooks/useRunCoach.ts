@@ -10,6 +10,7 @@ import {
   type CoachAdvice,
   type NativeCoachConfig,
 } from '@/lib/run-tracking';
+import { t } from '@/i18n';
 import type { RunStatus } from './useRunTracker';
 
 export const COACH_PATH = '/api/athlete/running/coach';
@@ -28,10 +29,10 @@ export interface CoachTestResult {
 }
 
 function coachErrorMessage(status: number): string {
-  if (status === 429) return 'Odczekaj 20 s między zapytaniami do trenera.';
-  if (status === 401) return 'Sesja wygasła — zaloguj się ponownie.';
-  if (status === 0) return 'Brak połączenia z serwerem.';
-  return `Serwer trenera zwrócił błąd ${status}.`;
+  if (status === 429) return t('Odczekaj 20 s między zapytaniami do trenera.');
+  if (status === 401) return t('Sesja wygasła — zaloguj się ponownie.');
+  if (status === 0) return t('Brak połączenia z serwerem.');
+  return t('Serwer trenera zwrócił błąd {status}.', { status });
 }
 
 export interface CoachUpdate {
@@ -55,6 +56,7 @@ function speak(text: string) {
   try {
     if (!('speechSynthesis' in window)) return;
     const utterance = new SpeechSynthesisUtterance(text);
+    // i18n-ignore: the line is the server's Polish coach text, so it has to be read with a Polish voice.
     utterance.lang = 'pl-PL';
     window.speechSynthesis.speak(utterance);
   } catch {
@@ -241,7 +243,7 @@ export function useRunCoach(
    */
   const runTest = useCallback(async (): Promise<CoachTestResult> => {
     const token = getStoredToken();
-    if (!goal) return { ok: false, km: 0, played: false, message: 'Brak celu biegu.' };
+    if (!goal) return { ok: false, km: 0, played: false, message: t('Brak celu biegu.') };
     if (!token) return { ok: false, km: 0, played: false, message: coachErrorMessage(401) };
 
     const km = (testKmRef.current % sampleKmCount(goal)) + 1;

@@ -5,6 +5,7 @@ import type { OnboardingState } from '@/hooks/useOnboarding';
 import { colorSchemeDef, useColorScheme } from '@/lib/color-scheme';
 import { pluralForm } from '@/lib/plural';
 import { cn } from '@/lib/utils';
+import { formatDecimal, t, tc } from '@/i18n';
 import { CountUp, EASE, RevealText, Rise } from '../motion';
 import { ageFromIso } from './BirthDateStep';
 import { LevelBars } from './TrainingLevelStep';
@@ -14,8 +15,8 @@ interface SummaryStepProps {
   onEdit: (step: number) => void;
 }
 
-const genderLabels = { male: 'Mężczyzna', female: 'Kobieta', other: 'Inna' } as const;
-const levelLabels = { beginner: 'Początkujący', intermediate: 'Średniozaawansowany', advanced: 'Zaawansowany' } as const;
+const genderLabels = { male: t('Mężczyzna'), female: t('Kobieta'), other: t('Inna') } as const;
+const levelLabels = { beginner: t('Początkujący'), intermediate: t('Średniozaawansowany'), advanced: t('Zaawansowany') } as const;
 const levelBars = { beginner: 1, intermediate: 2, advanced: 3 } as const;
 
 /** Sparks flying out of the badge — the one loud moment of the whole flow. */
@@ -94,7 +95,7 @@ function Stat({
       type="button"
       onClick={onEdit}
       whileTap={{ scale: 0.95 }}
-      aria-label={`${label}: ${value ?? '–'} ${unit}. Zmień`}
+      aria-label={t('{label}: {value} {unit}. Zmień', { label, value: value ?? '–', unit })}
       className="onb-card min-w-0 rounded-2xl px-3 py-3.5 text-left"
     >
       <span className="eyebrow block">{label}</span>
@@ -111,7 +112,7 @@ function Row({ label, value, onEdit, children }: { label: string; value: string;
     <button
       type="button"
       onClick={onEdit}
-      aria-label={`${label}: ${value}. Zmień`}
+      aria-label={t('{label}: {value}. Zmień', { label, value })}
       className="row-tap flex w-full items-center gap-3 px-4 py-3.5 text-left"
     >
       <span className="eyebrow w-14 shrink-0">{label}</span>
@@ -134,46 +135,46 @@ export function SummaryStep({ data, onEdit }: SummaryStepProps) {
         <DoneBadge />
         <Rise className="mt-5 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-volt">
           <span className="h-px w-5 bg-volt" aria-hidden />
-          Profil gotowy
+          {t('Profil gotowy')}
         </Rise>
         <h1 className="mt-2.5 font-display text-[3.25rem] font-bold uppercase leading-[0.9]">
-          <RevealText text={firstName ? `Gotowe, ${firstName}!` : 'Gotowe!'} delay={0.15} />
+          <RevealText text={firstName ? t('Gotowe, {name}!', { name: firstName }) : tc('profil', 'Gotowe!')} delay={0.15} />
         </h1>
         <Rise className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
-          Rzuć okiem, czy wszystko się zgadza. Dotknij pola, żeby coś poprawić.
+          {t('Rzuć okiem, czy wszystko się zgadza. Dotknij pola, żeby coś poprawić.')}
         </Rise>
       </div>
 
       <Rise className="grid grid-cols-3 gap-2.5">
-        <Stat label="Wiek" value={age} unit={age !== null ? pluralForm(age, 'rok', 'lata', 'lat') : 'lat'} delay={0.35} onEdit={() => onEdit(3)} />
-        <Stat label="Wzrost" value={data.height} unit="cm" delay={0.43} onEdit={() => onEdit(4)} />
-        <Stat label="Waga" value={data.weight} decimals={data.weight && data.weight % 1 ? 1 : 0} unit="kg" delay={0.51} onEdit={() => onEdit(5)} />
+        <Stat label={t('Wiek')} value={age} unit={pluralForm(age ?? 0, 'rok', 'lata', 'lat')} delay={0.35} onEdit={() => onEdit(3)} />
+        <Stat label={t('Wzrost')} value={data.height} unit="cm" delay={0.43} onEdit={() => onEdit(4)} />
+        <Stat label={t('Waga')} value={data.weight} decimals={data.weight && data.weight % 1 ? 1 : 0} unit="kg" delay={0.51} onEdit={() => onEdit(5)} />
       </Rise>
 
       <Rise className="onb-card @container mt-2.5 divide-y divide-border overflow-hidden rounded-2xl">
-        <Row label="Imię" value={data.name || '–'} onEdit={() => onEdit(1)} />
-        <Row label="Płeć" value={data.gender ? genderLabels[data.gender] : '–'} onEdit={() => onEdit(2)} />
-        <Row label="Poziom" value={data.trainingLevel ? levelLabels[data.trainingLevel] : '–'} onEdit={() => onEdit(6)}>
+        <Row label={t('Imię')} value={data.name || '–'} onEdit={() => onEdit(1)} />
+        <Row label={tc('krótka etykieta', 'Płeć')} value={data.gender ? genderLabels[data.gender] : '–'} onEdit={() => onEdit(2)} />
+        <Row label={t('Poziom')} value={data.trainingLevel ? levelLabels[data.trainingLevel] : '–'} onEdit={() => onEdit(6)}>
           {data.trainingLevel && <LevelBars count={levelBars[data.trainingLevel]} active className="h-5 shrink-0 @max-xs:hidden" />}
         </Row>
-        <Row label="Barwy" value={colorSchemeDef(scheme).label} onEdit={() => onEdit(7)}>
+        <Row label={t('Barwy')} value={colorSchemeDef(scheme).label} onEdit={() => onEdit(7)}>
           <SchemeDots className="text-xl" />
         </Row>
       </Rise>
 
       {bmi !== null && age !== null && (
         <Rise className="mt-2.5 rounded-2xl bg-lime/15 p-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-volt">Już coś o Tobie wiemy</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-volt">{t('Już coś o Tobie wiemy')}</p>
           <div className="mt-2.5 flex gap-5">
             <span className="flex items-center gap-2 text-sm">
               <Activity className="h-4 w-4 text-volt" aria-hidden />
               <span className="text-muted-foreground">BMI</span>
-              <span className="font-semibold">{bmi.toLocaleString('pl-PL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</span>
+              <span className="font-semibold">{formatDecimal(bmi, 1)}</span>
             </span>
             <span className="flex items-center gap-2 text-sm">
               <HeartPulse className="h-4 w-4 text-volt" aria-hidden />
-              <span className="text-muted-foreground">Tętno maks.</span>
-              <span className="font-semibold">ok. {220 - age}</span>
+              <span className="text-muted-foreground">{t('Tętno maks.')}</span>
+              <span className="font-semibold">{t('ok. {bpm}', { bpm: 220 - age })}</span>
             </span>
           </div>
         </Rise>

@@ -11,6 +11,7 @@ import { FriendsFeed } from '@/components/social/FriendsFeed';
 import { DiscoverGrid } from '@/components/social/DiscoverGrid';
 import { PeopleTab } from '@/components/social/PeopleTab';
 import { AdSlot } from '@/components/ads/AdSlot';
+import { t } from '@/i18n';
 
 const SOCIAL_TABS = ['feed', 'discover', 'people'] as const;
 type SocialTab = (typeof SOCIAL_TABS)[number];
@@ -77,7 +78,7 @@ export default function AthleteSocialPage() {
       <div className="flex min-h-[50vh] items-center justify-center">
         <div className="flex flex-col items-center gap-2">
           <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-          <p className="text-muted-foreground">Ładowanie...</p>
+          <p className="text-muted-foreground">{t('Ładowanie...')}</p>
         </div>
       </div>
     );
@@ -95,14 +96,14 @@ export default function AthleteSocialPage() {
     <div className="page">
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList data-tour="social-tabs" className="grid w-full grid-cols-3">
-          <TabsTrigger value="feed">Znajomi</TabsTrigger>
-          <TabsTrigger value="discover">Odkrywaj</TabsTrigger>
+          <TabsTrigger value="feed">{t('Znajomi')}</TabsTrigger>
+          <TabsTrigger value="discover">{t('Odkrywaj')}</TabsTrigger>
           <TabsTrigger value="people" className="gap-1.5">
-            Ludzie
+            {t('Ludzie')}
             {incomingCount > 0 && (
               <span
                 className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-xs font-bold tabular-nums text-primary-foreground"
-                aria-label={`Nowe zaproszenia: ${incomingCount}`}
+                aria-label={t('Nowe zaproszenia: {count}', { count: incomingCount })}
               >
                 {incomingCount}
               </span>

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { endOfDay, format, parseISO, startOfDay, startOfMonth, startOfYear, subDays } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
+import { formatDate, t, tc } from '@/i18n';
 
 /* ---------- Date range ---------- */
 
@@ -19,11 +19,11 @@ export interface SummaryRange {
 }
 
 const PRESETS: { id: Exclude<RangePreset, 'custom'>; label: string }[] = [
-  { id: '7d', label: 'Ostatnie 7 dni' },
-  { id: '30d', label: 'Ostatnie 30 dni' },
-  { id: 'month', label: 'Ten miesiąc' },
-  { id: 'year', label: 'Ten rok' },
-  { id: 'all', label: 'Cały czas' },
+  { id: '7d', label: t('Ostatnie 7 dni') },
+  { id: '30d', label: t('Ostatnie 30 dni') },
+  { id: 'month', label: t('Ten miesiąc') },
+  { id: 'year', label: t('Ten rok') },
+  { id: 'all', label: t('Cały czas') },
 ];
 
 export function presetRange(preset: Exclude<RangePreset, 'custom'>): SummaryRange {
@@ -46,8 +46,8 @@ export function presetRange(preset: Exclude<RangePreset, 'custom'>): SummaryRang
 export function rangeLabel(range: SummaryRange): string {
   const preset = PRESETS.find(p => p.id === range.preset);
   if (preset) return preset.label;
-  const fmt = (d: Date) => format(d, 'd MMM yyyy', { locale: pl });
-  return range.from ? `${fmt(range.from)} – ${fmt(range.to)}` : `do ${fmt(range.to)}`;
+  const fmt = (d: Date) => formatDate(d, 'd MMM yyyy');
+  return range.from ? `${fmt(range.from)} – ${fmt(range.to)}` : t('do {date}', { date: fmt(range.to) });
 }
 
 const toInputValue = (d: Date | null) => (d ? format(d, 'yyyy-MM-dd') : '');
@@ -85,9 +85,9 @@ export function SummaryRangeDialog({
   const error =
     preset === 'custom'
       ? !fromInput || !toInput
-        ? 'Wybierz datę początkową i końcową.'
+        ? t('Wybierz datę początkową i końcową.')
         : fromInput > toInput
-          ? 'Data początkowa nie może być późniejsza niż końcowa.'
+          ? t('Data początkowa nie może być późniejsza niż końcowa.')
           : null
       : null;
 
@@ -105,8 +105,8 @@ export function SummaryRangeDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-[calc(100vw-2rem)] rounded-2xl">
         <DialogHeader>
-          <DialogTitle>Zakres podsumowania</DialogTitle>
-          <DialogDescription>Wybierz gotowy okres albo ustaw własne daty.</DialogDescription>
+          <DialogTitle>{t('Zakres podsumowania')}</DialogTitle>
+          <DialogDescription>{t('Wybierz gotowy okres albo ustaw własne daty.')}</DialogDescription>
         </DialogHeader>
 
         <div className="grid grid-cols-2 gap-2">
@@ -124,10 +124,10 @@ export function SummaryRangeDialog({
         </div>
 
         <div className="space-y-3 rounded-2xl border border-border/60 p-3">
-          <p className="text-xs font-semibold text-muted-foreground">Własny zakres</p>
+          <p className="text-xs font-semibold text-muted-foreground">{t('Własny zakres')}</p>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="summary-from">Od</Label>
+              <Label htmlFor="summary-from">{tc('zakres dat', 'Od')}</Label>
               <Input
                 id="summary-from"
                 type="date"
@@ -140,7 +140,7 @@ export function SummaryRangeDialog({
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="summary-to">Do</Label>
+              <Label htmlFor="summary-to">{tc('zakres dat', 'Do')}</Label>
               <Input
                 id="summary-to"
                 type="date"
@@ -158,10 +158,10 @@ export function SummaryRangeDialog({
 
         <DialogFooter className="gap-2">
           <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            Anuluj
+            {t('Anuluj')}
           </Button>
           <Button type="button" onClick={apply} disabled={!!error}>
-            Zastosuj
+            {t('Zastosuj')}
           </Button>
         </DialogFooter>
       </DialogContent>

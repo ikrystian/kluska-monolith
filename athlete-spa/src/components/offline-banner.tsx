@@ -2,15 +2,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { CloudOff, UploadCloud } from 'lucide-react';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { usePendingMutations } from '@/hooks/usePendingMutations';
-
-/** Polish needs the count to agree with the noun. */
-function pendingLabel(count: number): string {
-  if (count === 1) return '1 zmiana czeka na wysłanie';
-  const lastTwo = count % 100;
-  const last = count % 10;
-  const usesFewForm = last >= 2 && last <= 4 && !(lastTwo >= 12 && lastTwo <= 14);
-  return `${count} ${usesFewForm ? 'zmiany czekają' : 'zmian czeka'} na wysłanie`;
-}
+import { plural, t } from '@/i18n';
 
 /**
  * Strip under the header reporting connectivity and unsent work.
@@ -26,6 +18,8 @@ export function OfflineBanner() {
 
   // Once back online with nothing queued there is nothing left to report.
   const visible = !isOnline || pending > 0;
+  // The verb agrees with the count too, so the whole phrase is the plural form.
+  const pendingText = plural(pending, 'zmiana czeka na wysłanie', 'zmiany czekają na wysłanie', 'zmian czeka na wysłanie');
 
   return (
     <AnimatePresence initial={false}>
@@ -50,10 +44,10 @@ export function OfflineBanner() {
             )}
             <p className="text-xs font-semibold leading-tight">
               {isOnline
-                ? `Synchronizacja — ${pendingLabel(pending)}`
+                ? t('Synchronizacja — {pending}', { pending: pendingText })
                 : pending > 0
-                  ? `Brak połączenia — ${pendingLabel(pending)}`
-                  : 'Brak połączenia — widzisz ostatnio zapisane dane'}
+                  ? t('Brak połączenia — {pending}', { pending: pendingText })
+                  : t('Brak połączenia — widzisz ostatnio zapisane dane')}
             </p>
           </div>
         </motion.div>

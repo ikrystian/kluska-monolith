@@ -15,6 +15,7 @@ import { SettingsTab } from '@/components/profile/SettingsTab';
 import { useUser } from '@/lib/db-hooks';
 import { useAuth } from '@/contexts/AuthContext';
 import { haptic } from '@/lib/haptics';
+import { t } from '@/i18n';
 
 export default function SettingsPage() {
   const { user } = useUser();
@@ -43,15 +44,15 @@ export default function SettingsPage() {
       <AlertDialog open={guestLogoutOpen} onOpenChange={setGuestLogoutOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Wylogować konto gościa?</AlertDialogTitle>
+            <AlertDialogTitle>{t('Wylogować konto gościa?')}</AlertDialogTitle>
             <AlertDialogDescription>
-              Twoje dane są przypisane do tego urządzenia. Po wylogowaniu stracisz do nich dostęp. Załóż konto, aby je zachować.
+              {t('Twoje dane są przypisane do tego urządzenia. Po wylogowaniu stracisz do nich dostęp. Załóż konto, aby je zachować.')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Anuluj</AlertDialogCancel>
+            <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
             <AlertDialogAction onClick={doLogout} className={buttonVariants({ variant: 'destructive' })}>
-              Rozumiem, wyloguj mnie
+              {t('Rozumiem, wyloguj mnie')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

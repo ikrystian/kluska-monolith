@@ -1,5 +1,6 @@
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
+import { t } from '@/i18n';
 
 /** The usable end of the RPE scale; below 6 the reading stops being reliable. */
 export const RPE_VALUES = [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10] as const;
@@ -7,9 +8,9 @@ export const RPE_VALUES = [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10] as const;
 /** Reps left in reserve, which is how most athletes actually judge a set. */
 export function rpeToRir(rpe: number): string {
   const rir = 10 - rpe;
-  if (rir <= 0) return 'do upadku';
-  if (rir === 0.5) return '~0 powt. zapasu';
-  return `${rir} powt. zapasu`;
+  if (rir <= 0) return t('do upadku');
+  if (rir === 0.5) return t('~0 powt. zapasu');
+  return t('{count} powt. zapasu', { count: rir });
 }
 
 /**
@@ -46,7 +47,7 @@ export function RpeSelector({
         <span className="text-xs font-semibold text-muted-foreground">
           RPE
         </span>
-        <span className="text-[11px] text-muted-foreground">jak ciężka była seria?</span>
+        <span className="text-[11px] text-muted-foreground">{t('jak ciężka była seria?')}</span>
       </div>
       <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5">
         {RPE_VALUES.map(rpe => (

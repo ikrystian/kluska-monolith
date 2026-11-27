@@ -28,7 +28,9 @@ import com.google.android.gms.location.LocationRequest;
 import com.google.android.gms.location.LocationResult;
 import com.google.android.gms.location.LocationServices;
 import com.google.android.gms.location.Priority;
+import com.athlete.spa.R;
 import com.athlete.spa.cueaudio.CuePlayer;
+import com.athlete.spa.locale.AppLocale;
 import com.athlete.spa.widget.SessionWidgetProvider;
 
 import java.util.Locale;
@@ -196,11 +198,15 @@ public class RunTrackingService extends Service {
     }
 
     private Notification buildNotification() {
+        Context localized = AppLocale.localized(this);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationManager manager = getSystemService(NotificationManager.class);
-            if (manager.getNotificationChannel(CHANNEL_ID) == null) {
+            String channelName = localized.getString(R.string.notification_channel_run);
+            NotificationChannel existing = manager.getNotificationChannel(CHANNEL_ID);
+            // Creating a channel again only renames it, so it follows the app's language.
+            if (existing == null || !channelName.contentEquals(existing.getName())) {
                 NotificationChannel channel = new NotificationChannel(
-                    CHANNEL_ID, "Rejestrowanie biegu", NotificationManager.IMPORTANCE_LOW);
+                    CHANNEL_ID, channelName, NotificationManager.IMPORTANCE_LOW);
                 channel.setShowBadge(false);
                 channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
                 manager.createNotificationChannel(channel);
@@ -222,8 +228,8 @@ public class RunTrackingService extends Service {
         NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
             // A system glyph: adaptive launcher icons can't be used as small icons on Android 8.0.
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
-            .setContentTitle(running ? "Bieg trwa" : "Bieg wstrzymany")
-            .setContentText(formatStats(distance, durationMs))
+            .setContentTitle(localized.getString(running ? R.string.notification_run_active : R.string.notification_run_paused))
+            .setContentText(formatStats(this, distance, durationMs))
             .setOngoing(true)
             .setSilent(true)
             .setOnlyAlertOnce(true)
@@ -231,7 +237,7 @@ public class RunTrackingService extends Service {
             .setCategory(NotificationCompat.CATEGORY_WORKOUT)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .setContentIntent(contentIntent)
-            .addAction(0, running ? "Pauza" : "Wznów", toggleIntent(this, running));
+            .addAction(0, localized.getString(running ? R.string.run_pause : R.string.run_resume), toggleIntent(this, running));
 
         if (running) {
             builder.setUsesChronometer(true).setShowWhen(true).setWhen(System.currentTimeMillis() - durationMs);
@@ -241,9 +247,9 @@ public class RunTrackingService extends Service {
         return builder.build();
     }
 
-    private static String formatStats(double distanceM, long durationMs) {
+    private static String formatStats(Context context, double distanceM, long durationMs) {
         double km = distanceM / 1000;
-        StringBuilder text = new StringBuilder(String.format(Locale.forLanguageTag("pl"), "%.2f km", km));
+        StringBuilder text = new StringBuilder(String.format(AppLocale.locale(context), "%.2f km", km));
         if (km > 0.05) {
             long paceS = Math.round(durationMs / 1000.0 / km);
             text.append(String.format(Locale.ROOT, " · %d:%02d /km", paceS / 60, paceS % 60));

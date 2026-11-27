@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
+import { t } from '@/i18n';
 
 interface SurveyQuestion {
   id: string;
@@ -67,9 +68,9 @@ export default function AthleteSurveyPage() {
   if (!survey) {
     return (
       <div className="page py-20 text-center">
-        <h2 className="font-headline text-2xl font-bold">Nie znaleziono ankiety</h2>
-        <p className="mb-6 mt-1 text-muted-foreground">Ta ankieta nie istnieje albo nie jest przypisana do Ciebie.</p>
-        <Button asChild><Link to="/athlete/dashboard">Wróć do pulpitu</Link></Button>
+        <h2 className="font-headline text-2xl font-bold">{t('Nie znaleziono ankiety')}</h2>
+        <p className="mb-6 mt-1 text-muted-foreground">{t('Ta ankieta nie istnieje albo nie jest przypisana do Ciebie.')}</p>
+        <Button asChild><Link to="/athlete/dashboard">{t('Wróć do pulpitu')}</Link></Button>
       </div>
     );
   }
@@ -91,8 +92,8 @@ export default function AthleteSurveyPage() {
       refetch();
     } catch (error) {
       toast({
-        title: 'Nie udało się wysłać ankiety',
-        description: error instanceof Error ? error.message : 'Spróbuj ponownie.',
+        title: t('Nie udało się wysłać ankiety'),
+        description: error instanceof Error ? error.message : t('Spróbuj ponownie.'),
         variant: 'destructive',
       });
     }
@@ -102,7 +103,7 @@ export default function AthleteSurveyPage() {
     <div className="page space-y-5 pb-24">
 
       <header>
-        <p className="text-xs font-semibold text-primary">Ankieta od trenera · {survey.trainerName}</p>
+        <p className="text-xs font-semibold text-primary">{t('Ankieta od trenera · {name}', { name: survey.trainerName })}</p>
         <h1 className="mt-1 font-headline text-3xl font-bold leading-tight tracking-tight">{survey.title}</h1>
         {survey.description && <p className="mt-2 text-sm text-muted-foreground">{survey.description}</p>}
       </header>
@@ -112,12 +113,12 @@ export default function AthleteSurveyPage() {
           <span className="grid h-14 w-14 place-items-center rounded-full bg-volt/15 text-volt">
             <CheckCircle2 className="h-7 w-7" />
           </span>
-          <p className="mt-4 font-headline text-xl font-bold">Dziękujemy za odpowiedzi!</p>
-          <p className="mt-1 text-sm text-muted-foreground">{survey.trainerName} dostanie Twoje odpowiedzi.</p>
+          <p className="mt-4 font-headline text-xl font-bold">{t('Dziękujemy za odpowiedzi!')}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{t('{name} dostanie Twoje odpowiedzi.', { name: survey.trainerName })}</p>
         </div>
       ) : closed ? (
         <div className="rounded-2xl border border-dashed border-border/70 px-6 py-10 text-center text-sm text-muted-foreground">
-          Ta ankieta jest już zamknięta.
+          {t('Ta ankieta jest już zamknięta.')}
         </div>
       ) : (
         <form
@@ -139,7 +140,7 @@ export default function AthleteSurveyPage() {
                   value={answers[question.id] ?? ''}
                   onChange={e => setAnswers(prev => ({ ...prev, [question.id]: e.target.value }))}
                   rows={3}
-                  placeholder="Twoja odpowiedź"
+                  placeholder={t('Twoja odpowiedź')}
                   disabled={saving}
                 />
               ) : (
@@ -181,11 +182,11 @@ export default function AthleteSurveyPage() {
 
           <div className="sticky bottom-[calc(var(--app-bottom,0px)+0.75rem)]">
             <Button type="submit" size="lg" className="h-12 w-full" disabled={missingRequired.length > 0 || saving}>
-              {saving ? 'Wysyłanie…' : 'Wyślij odpowiedzi'}
+              {saving ? t('Wysyłanie…') : t('Wyślij odpowiedzi')}
             </Button>
             {missingRequired.length > 0 && (
               <p className="mt-2 text-center text-xs text-muted-foreground">
-                Odpowiedz na pytania oznaczone gwiazdką.
+                {t('Odpowiedz na pytania oznaczone gwiazdką.')}
               </p>
             )}
           </div>

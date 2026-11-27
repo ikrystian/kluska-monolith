@@ -1,12 +1,14 @@
+import { formatNumber, t, tc } from '@/i18n';
+
 export type MealType = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snack';
 
 export const MEAL_TYPES: MealType[] = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
 
 export const MEAL_TYPE_LABELS: Record<MealType, string> = {
-    Breakfast: 'Śniadanie',
-    Lunch: 'Obiad',
-    Dinner: 'Kolacja',
-    Snack: 'Przekąska',
+    Breakfast: t('Śniadanie'),
+    Lunch: t('Obiad'),
+    Dinner: t('Kolacja'),
+    Snack: t('Przekąska'),
 };
 
 /** Product with nutrition per 100 g, as returned by the nutrition API. */
@@ -65,15 +67,15 @@ export interface DiaryDaySummary extends DiaryTotals {
 
 /** The three macros in display order, with the series colours shared with the diet plan charts. */
 export const MACROS = [
-    { key: 'protein', label: 'Białko', short: 'B', goalKey: 'dailyProtein', kcalPerGram: 4, color: 'hsl(var(--chart-1))' },
-    { key: 'carbs', label: 'Węgle', short: 'W', goalKey: 'dailyCarbs', kcalPerGram: 4, color: 'hsl(var(--chart-2))' },
-    { key: 'fat', label: 'Tłuszcz', short: 'T', goalKey: 'dailyFat', kcalPerGram: 9, color: 'hsl(var(--chart-4))' },
+    { key: 'protein', label: t('Białko'), short: tc('białko (skrót)', 'B'), goalKey: 'dailyProtein', kcalPerGram: 4, color: 'hsl(var(--chart-1))' },
+    { key: 'carbs', label: t('Węgle'), short: tc('węglowodany (skrót)', 'W'), goalKey: 'dailyCarbs', kcalPerGram: 4, color: 'hsl(var(--chart-2))' },
+    { key: 'fat', label: t('Tłuszcz'), short: tc('tłuszcz (skrót)', 'T'), goalKey: 'dailyFat', kcalPerGram: 9, color: 'hsl(var(--chart-4))' },
 ] as const;
 
-export const formatKcal = (value: number) => Math.round(value).toLocaleString('pl-PL');
+export const formatKcal = (value: number) => formatNumber(Math.round(value));
 
 /** Macro grams without a trailing ",0": 12, 3,5. */
-export const formatGrams = (value: number) => (Math.round(value * 10) / 10).toLocaleString('pl-PL', { maximumFractionDigits: value >= 100 ? 0 : 1 });
+export const formatGrams = (value: number) => formatNumber(Math.round(value * 10) / 10, { maximumFractionDigits: value >= 100 ? 0 : 1 });
 
 /** Entries counted in servings carry one of the Polish plural forms as their unit. */
 export function isServingsUnit(unit: string | undefined): boolean {
@@ -139,17 +141,17 @@ export type DishCategory =
     | 'salad' | 'vegetarian' | 'snack' | 'dessert' | 'other';
 
 export const DISH_CATEGORIES: { value: DishCategory; label: string }[] = [
-    { value: 'breakfast', label: 'Śniadania' },
-    { value: 'soup', label: 'Zupy' },
-    { value: 'polish', label: 'Kuchnia polska' },
-    { value: 'meat', label: 'Dania mięsne' },
-    { value: 'fish', label: 'Ryby' },
-    { value: 'pasta', label: 'Makarony i ryż' },
-    { value: 'salad', label: 'Sałatki' },
-    { value: 'vegetarian', label: 'Wegetariańskie' },
-    { value: 'snack', label: 'Przekąski' },
-    { value: 'dessert', label: 'Desery' },
-    { value: 'other', label: 'Inne' },
+    { value: 'breakfast', label: t('Śniadania') },
+    { value: 'soup', label: t('Zupy') },
+    { value: 'polish', label: t('Kuchnia polska') },
+    { value: 'meat', label: t('Dania mięsne') },
+    { value: 'fish', label: t('Ryby') },
+    { value: 'pasta', label: t('Makarony i ryż') },
+    { value: 'salad', label: t('Sałatki') },
+    { value: 'vegetarian', label: t('Wegetariańskie') },
+    { value: 'snack', label: t('Przekąski') },
+    { value: 'dessert', label: t('Desery') },
+    { value: 'other', label: t('Inne') },
 ];
 
 /** Ready-made dish with macros for one serving, as returned by /api/athlete/nutrition/meals. */
@@ -257,9 +259,9 @@ export type MacroTargets = Pick<DiaryGoal, 'dailyProtein' | 'dailyCarbs' | 'dail
 
 /** Ready-made macro splits as a share of daily calories (protein / carbs / fat). */
 export const MACRO_SPLITS = [
-    { id: 'balanced', label: 'Zbilansowany', hint: '25 / 45 / 30', protein: 0.25, carbs: 0.45, fat: 0.3 },
-    { id: 'protein', label: 'Więcej białka', hint: '35 / 35 / 30', protein: 0.35, carbs: 0.35, fat: 0.3 },
-    { id: 'lowcarb', label: 'Mniej węgli', hint: '30 / 25 / 45', protein: 0.3, carbs: 0.25, fat: 0.45 },
+    { id: 'balanced', label: t('Zbilansowany'), hint: '25 / 45 / 30', protein: 0.25, carbs: 0.45, fat: 0.3 },
+    { id: 'protein', label: t('Więcej białka'), hint: '35 / 35 / 30', protein: 0.35, carbs: 0.35, fat: 0.3 },
+    { id: 'lowcarb', label: t('Mniej węgli'), hint: '30 / 25 / 45', protein: 0.3, carbs: 0.25, fat: 0.45 },
 ] as const;
 
 export type MacroSplitId = (typeof MACRO_SPLITS)[number]['id'];
@@ -284,16 +286,16 @@ export function matchSplit(calories: number, targets: MacroTargets): MacroSplitI
 export const macroCalories = (targets: MacroTargets) => targets.dailyProtein * 4 + targets.dailyCarbs * 4 + targets.dailyFat * 9;
 
 export const ACTIVITY_LEVELS = [
-    { id: 'low', label: 'Mała', hint: 'praca siedząca, 0–1 trening', factor: 1.3 },
-    { id: 'medium', label: 'Średnia', hint: '2–3 treningi w tygodniu', factor: 1.5 },
-    { id: 'high', label: 'Duża', hint: '4–5 treningów w tygodniu', factor: 1.7 },
-    { id: 'veryHigh', label: 'Bardzo duża', hint: 'praca fizyczna lub 6+ treningów', factor: 1.9 },
+    { id: 'low', label: t('Mała'), hint: t('praca siedząca, 0–1 trening'), factor: 1.3 },
+    { id: 'medium', label: t('Średnia'), hint: t('2–3 treningi w tygodniu'), factor: 1.5 },
+    { id: 'high', label: t('Duża'), hint: t('4–5 treningów w tygodniu'), factor: 1.7 },
+    { id: 'veryHigh', label: t('Bardzo duża'), hint: t('praca fizyczna lub 6+ treningów'), factor: 1.9 },
 ] as const;
 
 export const GOAL_DIRECTIONS = [
-    { id: 'cut', label: 'Redukcja', hint: '−15%', factor: 0.85 },
-    { id: 'keep', label: 'Utrzymanie', hint: 'bez zmian', factor: 1 },
-    { id: 'bulk', label: 'Masa', hint: '+10%', factor: 1.1 },
+    { id: 'cut', label: t('Redukcja'), hint: '−15%', factor: 0.85 },
+    { id: 'keep', label: t('Utrzymanie'), hint: t('bez zmian'), factor: 1 },
+    { id: 'bulk', label: t('Masa'), hint: '+10%', factor: 1.1 },
 ] as const;
 
 export interface EnergyProfile {

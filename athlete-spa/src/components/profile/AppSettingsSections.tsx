@@ -3,7 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
 import { Camera as CameraPlugin } from '@capacitor/camera';
 import { useTheme } from 'next-themes';
-import { Bell, CalendarClock, Camera, Lightbulb, MapPin, Monitor, Moon, Palette, RotateCcw, Sun, SwatchBook, TimerOff, TrendingUp, Vibrate, Volume2, VolumeX, type LucideIcon } from 'lucide-react';
+import { Bell, CalendarClock, Camera, Languages, Lightbulb, MapPin, Monitor, Moon, Palette, RotateCcw, Sun, SwatchBook, TimerOff, TrendingUp, Vibrate, Volume2, VolumeX, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { ColorSchemePicker } from '@/components/color-scheme-picker';
@@ -36,15 +36,17 @@ import { isNativeCueAudioAvailable, playVibrationCue } from '@/lib/cue-audio';
 import { useDoc, useUser } from '@/lib/db-hooks';
 import type { UserProfile } from '@/models/types';
 import { areToursEnabled, saveTourPrefs } from '@/lib/tours/storage';
+import { getLanguage, LANGUAGES, setLanguage, t, tc, type Language } from '@/i18n';
 import { SettingsGroup, SettingsRow, tint } from './profile-ui';
 
 const THEME_OPTIONS = [
-  { id: 'light', label: 'Jasny', icon: Sun },
-  { id: 'dark', label: 'Ciemny', icon: Moon },
-  { id: 'system', label: 'System', icon: Monitor },
+  { id: 'light', label: t('Jasny'), icon: Sun },
+  { id: 'dark', label: t('Ciemny'), icon: Moon },
+  { id: 'system', label: t('System'), icon: Monitor },
 ] as const;
 
 const C = {
+  language: 'hsl(var(--chart-2))',
   theme: 'hsl(var(--chart-4))',
   scheme: 'hsl(var(--primary))',
   haptics: 'hsl(var(--primary))',
@@ -99,7 +101,7 @@ function ChoicePicker<T extends string>({
   title: string;
   description?: string;
   ariaLabel: string;
-  options: readonly { id: T; label: string; icon: LucideIcon }[];
+  options: readonly { id: T; label: string; icon?: LucideIcon }[];
   value: T;
   onChange: (next: T) => void;
 }) {
@@ -126,7 +128,7 @@ function ChoicePicker<T extends string>({
                 active ? 'bg-card text-foreground' : 'text-muted-foreground hover:text-foreground'
               )}
             >
-              <Icon className="h-3.5 w-3.5" />
+              {Icon && <Icon className="h-3.5 w-3.5" />}
               {label}
             </button>
           );
@@ -136,14 +138,36 @@ function ChoicePicker<T extends string>({
   );
 }
 
+/**
+ * App language. The names are each language's own, so the row is readable
+ * whatever language the app is in; picking one restarts the app in it.
+ */
+function LanguagePicker() {
+  return (
+    <ChoicePicker<Language>
+      icon={Languages}
+      color={C.language}
+      title={t('Język')}
+      description={t('Po zmianie aplikacja uruchomi się ponownie.')}
+      ariaLabel={t('Język aplikacji')}
+      options={LANGUAGES}
+      value={getLanguage()}
+      onChange={(next) => {
+        haptic('tap');
+        setLanguage(next);
+      }}
+    />
+  );
+}
+
 function ThemePicker() {
   const { theme, setTheme } = useTheme();
   return (
     <ChoicePicker
       icon={Palette}
       color={C.theme}
-      title="Motyw"
-      ariaLabel="Motyw aplikacji"
+      title={t('Motyw')}
+      ariaLabel={t('Motyw aplikacji')}
       options={THEME_OPTIONS}
       value={(theme ?? 'system') as (typeof THEME_OPTIONS)[number]['id']}
       onChange={setTheme}
@@ -155,16 +179,16 @@ function ThemePicker() {
 function ColorSchemeRow() {
   return (
     <div className="px-4 py-3.5">
-      <PickerHeader icon={SwatchBook} color={C.scheme} title="Barwy" description="Kolor przycisków i postępów." />
+      <PickerHeader icon={SwatchBook} color={C.scheme} title={t('Barwy')} description={t('Kolor przycisków i postępów.')} />
       <ColorSchemePicker />
     </div>
   );
 }
 
 const REST_CUE_OPTIONS = [
-  { id: 'sound', label: 'Dźwięk', icon: Volume2 },
-  { id: 'vibration', label: 'Wibracje', icon: Vibrate },
-  { id: 'none', label: 'Brak', icon: VolumeX },
+  { id: 'sound', label: t('Dźwięk'), icon: Volume2 },
+  { id: 'vibration', label: t('Wibracje'), icon: Vibrate },
+  { id: 'none', label: tc('sygnał końca przerwy', 'Brak'), icon: VolumeX },
 ] as const satisfies readonly { id: RestCue; label: string; icon: LucideIcon }[];
 
 export function AppSettingsSections() {
@@ -228,10 +252,10 @@ export function AppSettingsSections() {
     if (!checked) {
       // An app can't revoke its own OS permission — point the user to system settings
       toast({
-        title: 'Wyłączanie dostępu do aparatu',
+        title: t('Wyłączanie dostępu do aparatu'),
         description: Capacitor.isNativePlatform()
-          ? 'Cofnij uprawnienie aparatu w ustawieniach systemowych: Aplikacje → LeniwaKluska → Uprawnienia.'
-          : 'Cofnij uprawnienie aparatu w ustawieniach przeglądarki (ikona kłódki/ustawień strony przy pasku adresu).',
+          ? t('Cofnij uprawnienie aparatu w ustawieniach systemowych: Aplikacje → LeniwaKluska → Uprawnienia.')
+          : t('Cofnij uprawnienie aparatu w ustawieniach przeglądarki (ikona kłódki/ustawień strony przy pasku adresu).'),
       });
       return;
     }
@@ -243,8 +267,8 @@ export function AppSettingsSections() {
         setCameraOn(granted);
         if (!granted) {
           toast({
-            title: 'Brak dostępu do aparatu',
-            description: 'Włącz uprawnienie aparatu dla aplikacji w ustawieniach systemowych, aby skanować kody produktów.',
+            title: t('Brak dostępu do aparatu'),
+            description: t('Włącz uprawnienie aparatu dla aplikacji w ustawieniach systemowych, aby skanować kody produktów.'),
             variant: 'destructive',
           });
         }
@@ -259,8 +283,8 @@ export function AppSettingsSections() {
     } catch {
       setCameraOn(false);
       toast({
-        title: 'Błąd!',
-        description: 'Nie udało się poprosić o dostęp do aparatu.',
+        title: t('Błąd!'),
+        description: t('Nie udało się poprosić o dostęp do aparatu.'),
         variant: 'destructive',
       });
     } finally {
@@ -282,8 +306,8 @@ export function AppSettingsSections() {
       setLocationSharingEnabled(granted);
       if (!granted) {
         toast({
-          title: 'Brak dostępu do lokalizacji',
-          description: 'Włącz uprawnienie lokalizacji dla aplikacji w ustawieniach systemowych, aby śledzić trasy biegowe GPS.',
+          title: t('Brak dostępu do lokalizacji'),
+          description: t('Włącz uprawnienie lokalizacji dla aplikacji w ustawieniach systemowych, aby śledzić trasy biegowe GPS.'),
           variant: 'destructive',
         });
       }
@@ -291,8 +315,8 @@ export function AppSettingsSections() {
       setLocationSharingOn(false);
       setLocationSharingEnabled(false);
       toast({
-        title: 'Błąd!',
-        description: 'Nie udało się poprosić o dostęp do lokalizacji.',
+        title: t('Błąd!'),
+        description: t('Nie udało się poprosić o dostęp do lokalizacji.'),
         variant: 'destructive',
       });
     } finally {
@@ -310,8 +334,8 @@ export function AppSettingsSections() {
     }
     if (!pushSupported) {
       toast({
-        title: 'Niedostępne',
-        description: 'Ta przeglądarka/urządzenie nie obsługuje powiadomień.',
+        title: t('Niedostępne'),
+        description: t('Ta przeglądarka/urządzenie nie obsługuje powiadomień.'),
         variant: 'destructive',
       });
       return;
@@ -328,8 +352,8 @@ export function AppSettingsSections() {
         setPushNotificationsEnabled(subscribed);
         if (!subscribed) {
           toast({
-            title: 'Brak zgody na powiadomienia',
-            description: 'Włącz powiadomienia dla aplikacji w ustawieniach systemowych telefonu.',
+            title: t('Brak zgody na powiadomienia'),
+            description: t('Włącz powiadomienia dla aplikacji w ustawieniach systemowych telefonu.'),
             variant: 'destructive',
           });
         }
@@ -346,8 +370,8 @@ export function AppSettingsSections() {
         setPushOn(false);
         setPushNotificationsEnabled(false);
         toast({
-          title: 'Brak zgody na powiadomienia',
-          description: 'Włącz powiadomienia dla aplikacji w ustawieniach systemowych.',
+          title: t('Brak zgody na powiadomienia'),
+          description: t('Włącz powiadomienia dla aplikacji w ustawieniach systemowych.'),
           variant: 'destructive',
         });
         return;
@@ -359,13 +383,13 @@ export function AppSettingsSections() {
       setPushNotificationsEnabled(subscribed);
       if (!subscribed) {
         toast({
-          title: 'Nie udało się aktywować powiadomień',
+          title: t('Nie udało się aktywować powiadomień'),
           description:
             result === 'unsupported'
-              ? 'Ta przeglądarka nie obsługuje subskrypcji push.'
+              ? t('Ta przeglądarka nie obsługuje subskrypcji push.')
               : result === 'not-configured'
-                ? 'Powiadomienia push nie są jeszcze skonfigurowane na serwerze.'
-                : 'Nie udało się połączyć z usługą powiadomień. Spróbuj ponownie za chwilę.',
+                ? t('Powiadomienia push nie są jeszcze skonfigurowane na serwerze.')
+                : t('Nie udało się połączyć z usługą powiadomień. Spróbuj ponownie za chwilę.'),
           variant: 'destructive',
         });
       }
@@ -377,15 +401,16 @@ export function AppSettingsSections() {
 
   return (
     <>
-      <SettingsGroup title="Aplikacja">
+      <SettingsGroup title={t('Aplikacja')}>
+        <LanguagePicker />
         <ThemePicker />
         <ColorSchemeRow />
         <ChoicePicker
           icon={TimerOff}
           color={C.sound}
-          title="Koniec przerwy"
-          description="Sygnał po odpoczynku między seriami."
-          ariaLabel="Sygnał końca przerwy"
+          title={t('Koniec przerwy')}
+          description={t('Sygnał po odpoczynku między seriami.')}
+          ariaLabel={t('Sygnał końca przerwy')}
           options={REST_CUE_OPTIONS.filter((o) => o.id !== 'vibration' || restVibrationSupported)}
           value={restCue}
           onChange={(next) => {
@@ -400,8 +425,8 @@ export function AppSettingsSections() {
             icon={Vibrate}
             color={C.haptics}
             htmlFor="haptics"
-            title="Wibracje"
-            description="Przy zatwierdzaniu serii i końcu przerwy."
+            title={t('Wibracje')}
+            description={t('Przy zatwierdzaniu serii i końcu przerwy.')}
             control={
               <Switch
                 id="haptics"
@@ -418,13 +443,16 @@ export function AppSettingsSections() {
       </SettingsGroup>
 
       {uid && (
-        <SettingsGroup title="Samouczek" footer="Krótkie wskazówki przy pierwszym wejściu na ekran. Każdą możesz pominąć.">
+        <SettingsGroup
+          title={t('Samouczek')}
+          footer={t('Krótkie wskazówki przy pierwszym wejściu na ekran. Każdą możesz pominąć.')}
+        >
           <SettingsRow
             icon={Lightbulb}
             color={C.tours}
             htmlFor="screen-tours"
-            title="Wskazówki na nowych ekranach"
-            description="Pokazuj, co gdzie jest, gdy otwierasz ekran pierwszy raz."
+            title={t('Wskazówki na nowych ekranach')}
+            description={t('Pokazuj, co gdzie jest, gdy otwierasz ekran pierwszy raz.')}
             control={
               <Switch
                 id="screen-tours"
@@ -438,8 +466,8 @@ export function AppSettingsSections() {
           <SettingsRow
             icon={RotateCcw}
             color={C.tours}
-            title="Pokaż wskazówki od nowa"
-            description="Każdy ekran przedstawi się jeszcze raz."
+            title={t('Pokaż wskazówki od nowa')}
+            description={t('Każdy ekran przedstawi się jeszcze raz.')}
             control={
               <Button
                 variant="secondary"
@@ -448,23 +476,26 @@ export function AppSettingsSections() {
                 onClick={() => {
                   void saveTourPrefs(uid, current => ({ ...current, seenTours: {}, toursDisabled: false }));
                   haptic('tap');
-                  toast({ title: 'Wskazówki włączone od nowa', description: 'Zobaczysz je przy kolejnym wejściu na każdy ekran.' });
+                  toast({
+                    title: t('Wskazówki włączone od nowa'),
+                    description: t('Zobaczysz je przy kolejnym wejściu na każdy ekran.'),
+                  });
                 }}
               >
-                Przywróć
+                {t('Przywróć')}
               </Button>
             }
           />
         </SettingsGroup>
       )}
 
-      <SettingsGroup title="Powiadomienia">
+      <SettingsGroup title={t('Powiadomienia')}>
         <SettingsRow
           icon={Bell}
           color={C.notify}
           htmlFor="push-notifications"
-          title="Powiadomienia push"
-          description={pushSupported ? 'Zezwól aplikacji na wysyłanie powiadomień.' : 'Niedostępne na tym urządzeniu.'}
+          title={t('Powiadomienia push')}
+          description={pushSupported ? t('Zezwól aplikacji na wysyłanie powiadomień.') : t('Niedostępne na tym urządzeniu.')}
           disabled={!pushSupported}
           control={
             <Switch id="push-notifications" checked={pushOn} disabled={!pushSupported} onCheckedChange={handlePushToggle} />
@@ -474,8 +505,8 @@ export function AppSettingsSections() {
           icon={CalendarClock}
           color={C.notify}
           htmlFor="workout-reminders"
-          title="Przypomnienia o treningu"
-          description="Przed zaplanowanymi treningami."
+          title={t('Przypomnienia o treningu')}
+          description={t('Przed zaplanowanymi treningami.')}
           disabled={!pushOn}
           control={
             <Switch
@@ -494,8 +525,8 @@ export function AppSettingsSections() {
           icon={TrendingUp}
           color={C.notify}
           htmlFor="weekly-summary"
-          title="Tygodniowe podsumowanie"
-          description="Twoje postępy raz w tygodniu."
+          title={t('Tygodniowe podsumowanie')}
+          description={t('Twoje postępy raz w tygodniu.')}
           disabled={!pushOn}
           control={
             <Switch
@@ -512,13 +543,13 @@ export function AppSettingsSections() {
         />
       </SettingsGroup>
 
-      <SettingsGroup title="Uprawnienia">
+      <SettingsGroup title={t('Uprawnienia')}>
         <SettingsRow
           icon={MapPin}
           color={C.location}
           htmlFor="location-sharing"
-          title="Lokalizacja GPS"
-          description="Do śledzenia tras biegowych na żywo."
+          title={t('Lokalizacja GPS')}
+          description={t('Do śledzenia tras biegowych na żywo.')}
           control={
             <Switch
               id="location-sharing"
@@ -532,8 +563,8 @@ export function AppSettingsSections() {
           icon={Camera}
           color={C.camera}
           htmlFor="camera-access"
-          title="Aparat"
-          description="Do skanowania kodów produktów w dzienniku kalorii."
+          title={t('Aparat')}
+          description={t('Do skanowania kodów produktów w dzienniku kalorii.')}
           control={
             <Switch id="camera-access" checked={cameraOn} disabled={isRequestingCamera} onCheckedChange={handleCameraToggle} />
           }

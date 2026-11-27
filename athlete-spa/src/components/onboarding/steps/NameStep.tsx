@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { Label } from '@/components/ui/label';
 import { Rise, Swap } from '../motion';
+import { t } from '@/i18n';
 
 interface NameStepProps {
   value: string;
@@ -24,7 +25,7 @@ export function NameStep({ value, onChange, onSubmit }: NameStepProps) {
     >
       <Rise>
         <Label htmlFor="onboarding-name" className="sr-only">
-          Imię
+          {t('Imię')}
         </Label>
         <div className="relative">
           <input
@@ -34,7 +35,7 @@ export function NameStep({ value, onChange, onSubmit }: NameStepProps) {
             autoComplete="given-name"
             autoCapitalize="words"
             enterKeyHint="next"
-            placeholder="Twoje imię"
+            placeholder={t('Twoje imię')}
             value={value}
             onChange={(e) => onChange(e.target.value)}
             aria-invalid={tooShort}
@@ -60,11 +61,11 @@ export function NameStep({ value, onChange, onSubmit }: NameStepProps) {
       <Rise className="mt-3 min-h-[1.5rem] text-sm">
         <Swap id={tooShort ? 'short' : valid ? 'ok' : 'hint'}>
           {tooShort ? (
-            <p className="font-medium text-destructive">Imię musi mieć co najmniej 2 znaki</p>
+            <p className="font-medium text-destructive">{t('Imię musi mieć co najmniej 2 znaki')}</p>
           ) : valid ? (
-            <p className="font-medium text-volt">Miło Cię poznać, {firstName}!</p>
+            <p className="font-medium text-volt">{t('Miło Cię poznać, {name}!', { name: firstName })}</p>
           ) : (
-            <p className="text-muted-foreground">Wystarczy samo imię albo ksywka.</p>
+            <p className="text-muted-foreground">{t('Wystarczy samo imię albo ksywka.')}</p>
           )}
         </Swap>
       </Rise>

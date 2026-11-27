@@ -1,16 +1,17 @@
 import { differenceInHours } from 'date-fns';
 import type { WorkoutLog } from '@/lib/types';
+import { t } from '@/i18n';
 
 export type MuscleAreaId = 'chest' | 'back' | 'shoulders' | 'arms' | 'legs' | 'core';
 
 /** How the app's many muscle names map onto what an athlete actually plans around. */
 export const MUSCLE_AREAS: { id: MuscleAreaId; label: string; muscles: string[] }[] = [
-  { id: 'chest', label: 'Klatka', muscles: ['Klatka piersiowa'] },
-  { id: 'back', label: 'Plecy', muscles: ['Plecy', 'Kaptury', 'Dolny odcinek pleców'] },
-  { id: 'shoulders', label: 'Barki', muscles: ['Barki', 'Tylne aktony barków'] },
-  { id: 'arms', label: 'Ramiona', muscles: ['Biceps', 'Triceps', 'Przedramiona'] },
-  { id: 'legs', label: 'Nogi', muscles: ['Czworogłowe uda', 'Dwugłowe uda', 'Pośladki', 'Łydki', 'Przywodziciele', 'Odwodziciele', 'Biodra', 'Piszczele'] },
-  { id: 'core', label: 'Brzuch', muscles: ['Brzuch'] },
+  { id: 'chest', label: t('Klatka'), muscles: ['Klatka piersiowa'] },
+  { id: 'back', label: t('Plecy'), muscles: ['Plecy', 'Kaptury', 'Dolny odcinek pleców'] },
+  { id: 'shoulders', label: t('Barki'), muscles: ['Barki', 'Tylne aktony barków'] },
+  { id: 'arms', label: t('Ramiona'), muscles: ['Biceps', 'Triceps', 'Przedramiona'] },
+  { id: 'legs', label: t('Nogi'), muscles: ['Czworogłowe uda', 'Dwugłowe uda', 'Pośladki', 'Łydki', 'Przywodziciele', 'Odwodziciele', 'Biodra', 'Piszczele'] },
+  { id: 'core', label: t('Brzuch'), muscles: ['Brzuch'] },
 ];
 
 /** A muscle group is usually ready to train hard again after about three days. */

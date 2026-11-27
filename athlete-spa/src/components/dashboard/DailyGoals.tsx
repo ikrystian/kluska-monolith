@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import type { ReactNode } from 'react';
 import { Beef, Check, ChevronRight, Dumbbell, Flame, ListChecks, Target, Utensils, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { pluralForm } from '@/lib/plural';
+import { plural, t } from '@/i18n';
 import trainingBg from '@/assets/goals/training.webp';
 import caloriesBg from '@/assets/goals/calories.webp';
 import mealsBg from '@/assets/goals/meals.webp';
@@ -139,16 +139,16 @@ export function DailyGoals({ goals }: { goals: DailyGoal[] }) {
     <section className={cn('rounded-2xl bg-card p-4', allDone && 'ring-1 ring-inset ring-volt/40')}>
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-[15px] font-semibold">Cele dnia</h2>
+          <h2 className="text-[15px] font-semibold">{t('Cele dnia')}</h2>
           <p className={cn('mt-0.5 truncate text-xs', allDone ? 'font-semibold text-volt' : 'text-muted-foreground')}>
             {allDone
-              ? 'Komplet. Dobra robota!'
+              ? t('Komplet. Dobra robota!')
               : doneCount === 0
-                ? `${left} ${pluralForm(left, 'cel', 'cele', 'celów')} na dziś`
-                : `Jeszcze ${left} ${pluralForm(left, 'cel', 'cele', 'celów')} do zamknięcia dnia`}
+                ? t('{goals} na dziś', { goals: plural(left, 'cel', 'cele', 'celów') })
+                : t('Jeszcze {goals} do zamknięcia dnia', { goals: plural(left, 'cel', 'cele', 'celów') })}
           </p>
         </div>
-        <p className="shrink-0 font-display leading-none tabular-nums" aria-label={`${doneCount} z ${goals.length} zaliczone`}>
+        <p className="shrink-0 font-display leading-none tabular-nums" aria-label={t('{done} z {total} zaliczone', { done: doneCount, total: goals.length })}>
           <span className={cn('text-[2rem] font-bold', allDone && 'text-volt')}>{doneCount}</span>
           <span className="text-lg font-semibold text-muted-foreground">/{goals.length}</span>
         </p>
@@ -169,7 +169,7 @@ export function DailyGoals({ goals }: { goals: DailyGoal[] }) {
         })}
       </div>
 
-      <ul className="mt-3 grid grid-cols-2 gap-2 goals-for-today" aria-label="Cele na dziś">
+      <ul className="mt-3 grid grid-cols-2 gap-2 goals-for-today" aria-label={t('Cele na dziś')}>
         {goals.map((goal, index) => {
           const done = isDone(goal);
           const wide = hasWideTile && index === 0;
@@ -188,7 +188,7 @@ export function DailyGoals({ goals }: { goals: DailyGoal[] }) {
                 style={background ? {
                   backgroundImage: `linear-gradient(to right, hsl(var(--card) / 0.94), hsl(var(--card) / 0.35)), url(${background})`,
                 } : undefined}
-                aria-label={`${goal.label}: ${goal.hint}${done ? ', zaliczone' : ''}`}
+                aria-label={done ? t('{label}: {hint}, zaliczone', { label: goal.label, hint: goal.hint }) : t('{label}: {hint}', { label: goal.label, hint: goal.hint })}
               >
                 <span className="flex items-center justify-between gap-2">
                   <GoalRing progress={goal.progress} tone={goal.tone} done={done}>

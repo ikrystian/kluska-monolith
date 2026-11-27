@@ -24,6 +24,7 @@ import { SectionLabel } from '@/components/nutrition/FoodParts';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { t, tc, tx } from '@/i18n';
 
 const MIN_KCAL = 800;
 const MAX_KCAL = 10000;
@@ -163,11 +164,11 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
             if (!response.ok) throw new Error('Request failed');
             const data = await response.json();
             haptic('success');
-            toast.success('Cel dzienny zapisany.');
+            toast.success(t('Cel dzienny zapisany.'));
             onSaved(data.goal ?? { dailyCalories: calories, ...macros, setByTrainer: false });
             onClose();
         } catch {
-            toast.error('Nie udało się zapisać celu. Spróbuj ponownie.');
+            toast.error(t('Nie udało się zapisać celu. Spróbuj ponownie.'));
         } finally {
             setIsSaving(false);
         }
@@ -176,20 +177,20 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
     return (
         <div className="space-y-5">
             <SheetHeader>
-                <SheetTitle>Dzienny cel</SheetTitle>
-                <SheetDescription>Kalorie i makroskładniki, do których porównujemy każdy dzień.</SheetDescription>
+                <SheetTitle>{t('Dzienny cel')}</SheetTitle>
+                <SheetDescription>{t('Kalorie i makroskładniki, do których porównujemy każdy dzień.')}</SheetDescription>
             </SheetHeader>
 
             {goal?.setByTrainer && (
                 <p className="flex items-start gap-2.5 rounded-2xl bg-secondary/50 px-3 py-2.5 text-[13px] text-muted-foreground">
                     <UserRound className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                    Obecny cel ustawił Twój trener. Zapisanie zmian zastąpi go Twoim własnym.
+                    {t('Obecny cel ustawił Twój trener. Zapisanie zmian zastąpi go Twoim własnym.')}
                 </p>
             )}
 
             <div className="rounded-2xl bg-secondary/40 p-3">
                 <div className="flex items-center gap-3">
-                    <Button type="button" variant="secondary" size="icon" className="rounded-full bg-background/70" onClick={() => applyCalories(calories - 50)} aria-label="Mniej o 50 kcal">
+                    <Button type="button" variant="secondary" size="icon" className="rounded-full bg-background/70" onClick={() => applyCalories(calories - 50)} aria-label={t('Mniej o 50 kcal')}>
                         <Minus className="h-4 w-4" />
                     </Button>
                     <label className="flex min-w-0 flex-1 items-baseline justify-center gap-1.5">
@@ -201,20 +202,20 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
                             onChange={(event) => typeCalories(event.target.value.replace(/\D/g, ''))}
                             onBlur={() => applyCalories(toNumber(caloriesText) || calories)}
                             onFocus={(event) => event.target.select()}
-                            aria-label="Kalorie dziennie"
+                            aria-label={t('Kalorie dziennie')}
                             style={{ width: `${Math.max(3, caloriesText.length) + 0.5}ch` }}
                             className="bg-transparent text-center font-display text-[2.75rem] font-bold leading-none tabular-nums outline-none"
                         />
                         <span className="text-sm font-medium text-muted-foreground">kcal</span>
                     </label>
-                    <Button type="button" variant="secondary" size="icon" className="rounded-full bg-background/70" onClick={() => applyCalories(calories + 50)} aria-label="Więcej o 50 kcal">
+                    <Button type="button" variant="secondary" size="icon" className="rounded-full bg-background/70" onClick={() => applyCalories(calories + 50)} aria-label={t('Więcej o 50 kcal')}>
                         <Plus className="h-4 w-4" />
                     </Button>
                 </div>
             </div>
 
             <section className="space-y-2.5">
-                <SectionLabel>Podział makro · białko / węgle / tłuszcz</SectionLabel>
+                <SectionLabel>{t('Podział makro · białko / węgle / tłuszcz')}</SectionLabel>
                 <div className="grid grid-cols-3 gap-2">
                     {MACRO_SPLITS.map((option) => (
                         <Chip
@@ -246,8 +247,11 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
                     ))}
                 </div>
                 <p className={cn('text-xs tabular-nums', macroDrift > 0.08 ? 'text-destructive' : 'text-muted-foreground')}>
-                    Makro daje razem {formatKcal(macroKcal)} kcal
-                    {macroDrift > 0.08 ? ` — to ${macroKcal > calories ? 'więcej' : 'mniej'} niż cel ${formatKcal(calories)} kcal.` : '.'}
+                    {macroDrift > 0.08
+                        ? macroKcal > calories
+                            ? t('Makro daje razem {kcal} kcal — to więcej niż cel {goal} kcal.', { kcal: formatKcal(macroKcal), goal: formatKcal(calories) })
+                            : t('Makro daje razem {kcal} kcal — to mniej niż cel {goal} kcal.', { kcal: formatKcal(macroKcal), goal: formatKcal(calories) })
+                        : t('Makro daje razem {kcal} kcal.', { kcal: formatKcal(macroKcal) })}
                 </p>
             </section>
 
@@ -262,8 +266,8 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
                         <Calculator className="h-[18px] w-[18px]" />
                     </span>
                     <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-semibold">Nie wiesz, ile wpisać?</span>
-                        <span className="block truncate text-xs text-muted-foreground">Policzymy zapotrzebowanie z Twoich danych</span>
+                        <span className="block text-sm font-semibold">{t('Nie wiesz, ile wpisać?')}</span>
+                        <span className="block truncate text-xs text-muted-foreground">{t('Policzymy zapotrzebowanie z Twoich danych')}</span>
                     </span>
                     <ChevronDown className={cn('h-4 w-4 shrink-0 text-muted-foreground transition-transform', calculatorOpen && 'rotate-180')} />
                 </button>
@@ -272,19 +276,19 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
                     <div className="space-y-3 px-3 pb-3">
                         <div className="grid grid-cols-2 gap-2">
                             <Chip active={gender === 'female'} onClick={() => setGender('female')} inset>
-                                <span className="block text-center text-[13px] font-semibold">Kobieta</span>
+                                <span className="block text-center text-[13px] font-semibold">{t('Kobieta')}</span>
                             </Chip>
                             <Chip active={gender === 'male'} onClick={() => setGender('male')} inset>
-                                <span className="block text-center text-[13px] font-semibold">Mężczyzna</span>
+                                <span className="block text-center text-[13px] font-semibold">{t('Mężczyzna')}</span>
                             </Chip>
                         </div>
                         <div className="grid grid-cols-3 gap-2">
-                            <NumberField label="Wiek" unit="lat" value={age} onChange={setAge} />
-                            <NumberField label="Wzrost" unit="cm" value={height} onChange={setHeight} />
-                            <NumberField label="Waga" unit="kg" value={weight} onChange={setWeight} />
+                            <NumberField label={t('Wiek')} unit={tc('wiek w latach', 'lat')} value={age} onChange={setAge} />
+                            <NumberField label={t('Wzrost')} unit="cm" value={height} onChange={setHeight} />
+                            <NumberField label={t('Waga')} unit="kg" value={weight} onChange={setWeight} />
                         </div>
                         <div>
-                            <p className="eyebrow mb-1.5">Aktywność</p>
+                            <p className="eyebrow mb-1.5">{t('Aktywność')}</p>
                             <div className="grid grid-cols-2 gap-2">
                                 {ACTIVITY_LEVELS.map((level) => (
                                     <Chip key={level.id} active={activity === level.id} onClick={() => setActivity(level.id)} inset>
@@ -294,7 +298,7 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
                             </div>
                         </div>
                         <div>
-                            <p className="eyebrow mb-1.5">Kierunek</p>
+                            <p className="eyebrow mb-1.5">{t('Kierunek')}</p>
                             <div className="grid grid-cols-3 gap-2">
                                 {GOAL_DIRECTIONS.map((option) => (
                                     <Chip key={option.id} active={direction === option.id} onClick={() => setDirection(option.id)} inset>
@@ -305,13 +309,12 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
                         </div>
                         <div className="flex items-center gap-3 rounded-xl bg-background/60 px-3 py-2.5">
                             <p className="min-w-0 flex-1 text-xs text-muted-foreground">
-                                {estimate ? (
-                                    <>
-                                        Szacunek: <span className="font-display text-xl font-bold tabular-nums text-foreground">{formatKcal(estimate)}</span> kcal dziennie
-                                    </>
-                                ) : (
-                                    'Uzupełnij płeć, wiek, wzrost i wagę, żeby zobaczyć szacunek.'
-                                )}
+                                {estimate
+                                    ? tx('Szacunek: <b>{kcal}</b> kcal dziennie', {
+                                          kcal: formatKcal(estimate),
+                                          b: (children) => <span className="font-display text-xl font-bold tabular-nums text-foreground">{children}</span>,
+                                      })
+                                    : t('Uzupełnij płeć, wiek, wzrost i wagę, żeby zobaczyć szacunek.')}
                             </p>
                             <Button
                                 type="button"
@@ -327,11 +330,11 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
                                     applyCalories(estimate, nextSplit);
                                 }}
                             >
-                                Użyj
+                                {t('Użyj')}
                             </Button>
                         </div>
                         <p className="text-[11px] leading-snug text-muted-foreground">
-                            Wzór Mifflina–St Jeora — to punkt wyjścia, nie zalecenie. Obserwuj wagę przez 2–3 tygodnie i skoryguj cel.
+                            {t('Wzór Mifflina–St Jeora — to punkt wyjścia, nie zalecenie. Obserwuj wagę przez 2–3 tygodnie i skoryguj cel.')}
                         </p>
                     </div>
                 )}
@@ -339,7 +342,7 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
 
             <Button type="button" className="h-12 w-full rounded-2xl text-[15px]" onClick={handleSave} disabled={isSaving}>
                 {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Zapisz cel · {formatKcal(calories)} kcal
+                {t('Zapisz cel · {kcal} kcal', { kcal: formatKcal(calories) })}
             </Button>
         </div>
     );

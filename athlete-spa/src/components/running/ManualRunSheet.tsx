@@ -14,21 +14,22 @@ import { useCreateDoc, useUser } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { haptic } from '@/lib/haptics';
 import { formatPace } from './running-format';
+import { t } from '@/i18n';
 
 const runSchema = z
   .object({
-    date: z.string().min(1, 'Podaj datę.'),
-    distance: z.coerce.number().positive('Dystans musi być liczbą dodatnią.'),
+    date: z.string().min(1, t('Podaj datę.')),
+    distance: z.coerce.number().positive(t('Dystans musi być liczbą dodatnią.')),
     hours: z.coerce.number().int().min(0).max(48),
-    minutes: z.coerce.number().int().min(0).max(59, 'Max 59.'),
-    seconds: z.coerce.number().int().min(0).max(59, 'Max 59.'),
+    minutes: z.coerce.number().int().min(0).max(59, t('Max 59.')),
+    seconds: z.coerce.number().int().min(0).max(59, t('Max 59.')),
     notes: z.string().optional(),
   })
   .refine(v => v.hours * 3600 + v.minutes * 60 + v.seconds > 0, {
-    message: 'Podaj czas biegu.',
+    message: t('Podaj czas biegu.'),
     path: ['minutes'],
   })
-  .refine(v => new Date(v.date) <= new Date(), { message: 'Data nie może być z przyszłości.', path: ['date'] });
+  .refine(v => new Date(v.date) <= new Date(), { message: t('Data nie może być z przyszłości.'), path: ['date'] });
 
 type RunFormInput = z.input<typeof runSchema>;
 type RunFormValues = z.output<typeof runSchema>;
@@ -81,14 +82,14 @@ export function ManualRunSheet({
         ownerId: user.uid,
       });
       haptic('success');
-      toast({ title: 'Bieg zapisany', description: 'Dodano go do Twojej historii.' });
+      toast({ title: t('Bieg zapisany'), description: t('Dodano go do Twojej historii.') });
       onOpenChange(false);
       onSaved();
       if (saved?.id && !saved.__offline) navigate(`/athlete/running/${saved.id}`);
     } catch (error) {
       console.error('Error saving run:', error);
       haptic('warning');
-      toast({ title: 'Błąd', description: 'Nie udało się zapisać biegu.', variant: 'destructive' });
+      toast({ title: t('Błąd'), description: t('Nie udało się zapisać biegu.'), variant: 'destructive' });
     }
   };
 
@@ -123,8 +124,8 @@ export function ManualRunSheet({
         className="mx-auto max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5"
       >
         <SheetHeader className="mb-4 text-left">
-          <SheetTitle className="font-headline text-xl">Dodaj bieg ręcznie</SheetTitle>
-          <SheetDescription>Dla biegów z zegarka lub bieżni, bez nagrywania trasy.</SheetDescription>
+          <SheetTitle className="font-headline text-xl">{t('Dodaj bieg ręcznie')}</SheetTitle>
+          <SheetDescription>{t('Dla biegów z zegarka lub bieżni, bez nagrywania trasy.')}</SheetDescription>
         </SheetHeader>
 
         <Form {...form}>
@@ -134,14 +135,14 @@ export function ManualRunSheet({
               name="distance"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Dystans</FormLabel>
+                  <FormLabel>{t('Dystans')}</FormLabel>
                   <div className="relative">
                     <FormControl>
                       <Input
                         type="number"
                         inputMode="decimal"
                         step="0.01"
-                        placeholder="5,00"
+                        placeholder={t('5,00')}
                         className="h-14 rounded-xl pr-12 font-display text-4xl font-bold tabular-nums"
                         {...field}
                         value={(field.value as number | undefined) ?? ''}
@@ -157,11 +158,11 @@ export function ManualRunSheet({
             />
 
             <div className="space-y-2">
-              <FormLabel>Czas</FormLabel>
+              <FormLabel>{t('Czas')}</FormLabel>
               <div className="grid grid-cols-3 gap-2">
-                {timeField('hours', 'godz', '0')}
+                {timeField('hours', t('godz'), '0')}
                 {timeField('minutes', 'min', '25')}
-                {timeField('seconds', 'sek', '0')}
+                {timeField('seconds', t('sek'), '0')}
               </div>
               {(form.formState.errors.minutes || form.formState.errors.seconds) && (
                 <p className="text-sm font-medium text-destructive">
@@ -171,7 +172,7 @@ export function ManualRunSheet({
             </div>
 
             <div className="flex items-center justify-between rounded-2xl bg-secondary/60 px-4 py-3">
-              <span className="text-sm text-muted-foreground">Średnie tempo</span>
+              <span className="text-sm text-muted-foreground">{t('Średnie tempo')}</span>
               <span className="font-display text-2xl font-bold tabular-nums">{formatPace(previewPace)}</span>
             </div>
 
@@ -180,7 +181,7 @@ export function ManualRunSheet({
               name="date"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Kiedy</FormLabel>
+                  <FormLabel>{t('Kiedy')}</FormLabel>
                   <FormControl>
                     <Input type="datetime-local" max={nowLocal()} className="h-12 rounded-xl" {...field} />
                   </FormControl>
@@ -194,9 +195,9 @@ export function ManualRunSheet({
               name="notes"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Notatki (opcjonalnie)</FormLabel>
+                  <FormLabel>{t('Notatki (opcjonalnie)')}</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="Jak się czułeś/aś? Jaka była pogoda?" className="rounded-xl" {...field} />
+                    <Textarea placeholder={t('Jak się czułeś/aś? Jaka była pogoda?')} className="rounded-xl" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -205,7 +206,7 @@ export function ManualRunSheet({
 
             <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={isLoading}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Zapisz bieg
+              {t('Zapisz bieg')}
             </Button>
           </form>
         </Form>

@@ -1,11 +1,14 @@
 import { CopyPlus, Loader2, Plus } from 'lucide-react';
 
-import { MACROS, MEAL_TYPE_LABELS, formatGrams, formatKcal, sumTotals, type DiaryEntry, type MealType } from '@/lib/nutrition';
-import { pluralForm } from '@/lib/plural';
+import { MACROS, MEAL_TYPE_LABELS, formatGrams, formatKcal, isServingsUnit, sumTotals, type DiaryEntry, type MealType } from '@/lib/nutrition';
+import { formatNumber, plural, pluralForm, t } from '@/i18n';
 import { MEAL_TYPE_ICONS } from '@/components/nutrition/FoodParts';
 import { cn } from '@/lib/utils';
 
-const formatAmount = (entry: DiaryEntry) => `${entry.amount.toLocaleString('pl-PL', { maximumFractionDigits: 2 })} ${entry.unit}`;
+// Servings are stored under a Polish plural form; show the one that fits the amount (a fraction takes the genitive plural).
+const unitLabel = (entry: DiaryEntry) =>
+    isServingsUnit(entry.unit) ? pluralForm(Number.isInteger(entry.amount) ? entry.amount : 5, 'porcja', 'porcje', 'porcji') : entry.unit;
+const formatAmount = (entry: DiaryEntry) => `${formatNumber(entry.amount, { maximumFractionDigits: 2 })} ${unitLabel(entry)}`;
 const macroLine = (totals: { protein: number; carbs: number; fat: number }) =>
     MACROS.map((macro) => `${macro.short} ${formatGrams(totals[macro.key])}`).join(' · ');
 
@@ -33,7 +36,7 @@ export function MealSection({ type, entries, highlighted, onAdd, onOpenEntry, pr
     return (
         <section data-tour="nutrition-meal" className="overflow-hidden rounded-2xl bg-card">
             <div className="flex items-center gap-3 py-2.5 pl-3.5 pr-2.5">
-                <button type="button" onClick={onAdd} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={`Dodaj do: ${MEAL_TYPE_LABELS[type]}`}>
+                <button type="button" onClick={onAdd} className="flex min-w-0 flex-1 items-center gap-3 text-left" aria-label={t('Dodaj do: {meal}', { meal: MEAL_TYPE_LABELS[type] })}>
                     <span className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary', hasEntries ? 'text-food' : 'text-muted-foreground')}>
                         <Icon className="h-5 w-5" />
                     </span>
@@ -45,7 +48,7 @@ export function MealSection({ type, entries, highlighted, onAdd, onOpenEntry, pr
                             )}
                         </span>
                         <span className="block truncate text-xs tabular-nums text-muted-foreground">
-                            {hasEntries ? macroLine({ protein: Math.round(totals.protein), carbs: Math.round(totals.carbs), fat: Math.round(totals.fat) }) : 'Nic jeszcze nie dodano'}
+                            {hasEntries ? macroLine({ protein: Math.round(totals.protein), carbs: Math.round(totals.carbs), fat: Math.round(totals.fat) }) : t('Nic jeszcze nie dodano')}
                         </span>
                     </span>
                 </button>
@@ -70,7 +73,7 @@ export function MealSection({ type, entries, highlighted, onAdd, onOpenEntry, pr
                             <button
                                 type="button"
                                 onClick={() => onOpenEntry(entry)}
-                                aria-label={`Edytuj: ${entry.name}`}
+                                aria-label={t('Edytuj: {name}', { name: entry.name })}
                                 className="row-tap flex w-full items-center gap-3 px-4 py-2.5 text-left"
                             >
                                 <span className="min-w-0 flex-1">
@@ -101,7 +104,7 @@ export function MealSection({ type, entries, highlighted, onAdd, onOpenEntry, pr
                         <span className="block truncate text-xs tabular-nums text-muted-foreground">
                             {previous.length === 1
                                 ? previous[0].name
-                                : `${previous.length} ${pluralForm(previous.length, 'produkt', 'produkty', 'produktów')}: ${previous.map((entry) => entry.name).join(', ')}`}
+                                : `${plural(previous.length, 'produkt', 'produkty', 'produktów')}: ${previous.map((entry) => entry.name).join(', ')}`}
                         </span>
                     </span>
                     <span className="shrink-0 text-[13px] font-semibold tabular-nums text-muted-foreground">{formatKcal(previousTotals.calories)} kcal</span>

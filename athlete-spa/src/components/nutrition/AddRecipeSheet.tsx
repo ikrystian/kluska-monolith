@@ -10,6 +10,7 @@ import { haptic } from '@/lib/haptics';
 import { MEAL_TYPE_LABELS, mealForNow, todayISO, type DiaryResponse, type MealType } from '@/lib/nutrition';
 import type { Article } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { t, tx } from '@/i18n';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,18 +18,18 @@ import { hasRecipeNutrition } from '@/components/knowledge/knowledge-utils';
 import { GoalImpact, MacroSummary, MealTypePicker, SectionLabel, ServingsStepper, formatServings } from './FoodParts';
 
 const DAY_OPTIONS = [
-    { offset: -1, label: 'Wczoraj' },
-    { offset: 0, label: 'Dziś' },
-    { offset: 1, label: 'Jutro' },
+    { offset: -1, label: t('Wczoraj') },
+    { offset: 0, label: t('Dziś') },
+    { offset: 1, label: t('Jutro') },
 ] as const;
 
 type ManualKey = 'calories' | 'protein' | 'carbs' | 'fat';
 
 const MANUAL_FIELDS: { key: ManualKey; label: string; unit: string }[] = [
-    { key: 'calories', label: 'Kalorie', unit: 'kcal' },
-    { key: 'protein', label: 'Białko', unit: 'g' },
-    { key: 'carbs', label: 'Węgle', unit: 'g' },
-    { key: 'fat', label: 'Tłuszcz', unit: 'g' },
+    { key: 'calories', label: t('Kalorie'), unit: 'kcal' },
+    { key: 'protein', label: t('Białko'), unit: 'g' },
+    { key: 'carbs', label: t('Węgle'), unit: 'g' },
+    { key: 'fat', label: t('Tłuszcz'), unit: 'g' },
 ];
 
 const EMPTY_MANUAL: Record<ManualKey, string> = { calories: '', protein: '', carbs: '', fat: '' };
@@ -111,7 +112,7 @@ export function AddRecipeSheet({ article, open, onOpenChange }: AddRecipeSheetPr
             setSaved({ date, label: `${MEAL_TYPE_LABELS[mealType]} · ${day} · ${added.calories} kcal` });
         } catch {
             haptic('warning');
-            toast.error('Nie udało się dodać dania. Spróbuj ponownie.');
+            toast.error(t('Nie udało się dodać dania. Spróbuj ponownie.'));
         } finally {
             setIsSaving(false);
         }
@@ -125,7 +126,7 @@ export function AddRecipeSheet({ article, open, onOpenChange }: AddRecipeSheetPr
                         <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-volt/15 text-volt">
                             <Check className="h-8 w-8" strokeWidth={2.5} />
                         </span>
-                        <SheetTitle className="mt-4 font-headline text-2xl">Dodano do jadłospisu</SheetTitle>
+                        <SheetTitle className="mt-4 font-headline text-2xl">{t('Dodano do jadłospisu')}</SheetTitle>
                         <SheetDescription className="mx-auto mt-1 max-w-[18rem]">
                             <span className="font-medium text-foreground">{recipeDishName(article)}</span>
                             <br />
@@ -133,12 +134,12 @@ export function AddRecipeSheet({ article, open, onOpenChange }: AddRecipeSheetPr
                         </SheetDescription>
                         <div className="mt-6 grid grid-cols-2 gap-2">
                             <Button variant="secondary" className="h-12 rounded-2xl" onClick={() => onOpenChange(false)}>
-                                Gotowe
+                                {t('Gotowe')}
                             </Button>
                             <Button asChild className="h-12 rounded-2xl">
                                 <Link to={`/athlete/nutrition?date=${saved.date}`}>
                                     <NotebookPen className="mr-2 h-4 w-4" />
-                                    Dzienniczek
+                                    {t('Dzienniczek')}
                                 </Link>
                             </Button>
                         </div>
@@ -146,7 +147,7 @@ export function AddRecipeSheet({ article, open, onOpenChange }: AddRecipeSheetPr
                 ) : (
                     <>
                         <SheetHeader className="mb-5">
-                            <SheetTitle className="font-headline text-2xl">Dodaj do jadłospisu</SheetTitle>
+                            <SheetTitle className="font-headline text-2xl">{t('Dodaj do jadłospisu')}</SheetTitle>
                             <SheetDescription className="flex items-center gap-1.5">
                                 <ChefHat className="h-4 w-4 shrink-0 text-food" />
                                 <span className="truncate">{recipeDishName(article)}</span>
@@ -155,8 +156,8 @@ export function AddRecipeSheet({ article, open, onOpenChange }: AddRecipeSheetPr
 
                         <div className="space-y-4">
                             <div className="space-y-2">
-                                <SectionLabel>Kiedy</SectionLabel>
-                                <div className="grid grid-cols-3 gap-1 rounded-2xl bg-secondary/60 p-1" role="radiogroup" aria-label="Dzień">
+                                <SectionLabel>{t('Kiedy')}</SectionLabel>
+                                <div className="grid grid-cols-3 gap-1 rounded-2xl bg-secondary/60 p-1" role="radiogroup" aria-label={t('Dzień')}>
                                     {DAY_OPTIONS.map((option) => (
                                         <button
                                             key={option.offset}
@@ -176,14 +177,16 @@ export function AddRecipeSheet({ article, open, onOpenChange }: AddRecipeSheetPr
                             </div>
 
                             <div className="space-y-2">
-                                <SectionLabel>Posiłek</SectionLabel>
+                                <SectionLabel>{t('Posiłek')}</SectionLabel>
                                 <MealTypePicker value={mealType} onChange={setMealType} />
                             </div>
 
                             {!hasNutrition && (
                                 <div className="space-y-2 rounded-2xl border border-dashed p-3">
                                     <p className="text-xs text-muted-foreground">
-                                        Autor nie podał wartości odżywczych. Wpisz swój szacunek na <span className="font-semibold text-foreground">1 porcję</span>.
+                                        {tx('Autor nie podał wartości odżywczych. Wpisz swój szacunek na <b>1 porcję</b>.', {
+                                            b: (children) => <span className="font-semibold text-foreground">{children}</span>,
+                                        })}
                                     </p>
                                     <div className="grid grid-cols-4 gap-2">
                                         {MANUAL_FIELDS.map((field) => (
@@ -197,7 +200,7 @@ export function AddRecipeSheet({ article, open, onOpenChange }: AddRecipeSheetPr
                                                     value={manual[field.key]}
                                                     onChange={(event) => setManual((current) => ({ ...current, [field.key]: event.target.value }))}
                                                     className={cn('h-11 rounded-xl px-2 text-center tabular-nums', field.key === 'calories' && 'border-food/60')}
-                                                    aria-label={`${field.label} na porcję`}
+                                                    aria-label={t('{field} na porcję', { field: field.label })}
                                                 />
                                             </label>
                                         ))}
@@ -208,7 +211,7 @@ export function AddRecipeSheet({ article, open, onOpenChange }: AddRecipeSheetPr
                             <ServingsStepper
                                 value={servings}
                                 onChange={setServings}
-                                detail={recipe && recipe.servings > 1 ? `przepis na ${recipe.servings}` : undefined}
+                                detail={recipe && recipe.servings > 1 ? t('przepis na {servings}', { servings: recipe.servings }) : undefined}
                             />
 
                             <MacroSummary {...added} />
@@ -217,8 +220,8 @@ export function AddRecipeSheet({ article, open, onOpenChange }: AddRecipeSheetPr
                             <Button className="h-12 w-full rounded-2xl text-[15px]" onClick={handleSave} disabled={!canSave}>
                                 {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
                                 {perServing.calories > 0
-                                    ? `Dodaj ${formatServings(servings)} × · ${added.calories} kcal`
-                                    : 'Wpisz kalorie na porcję'}
+                                    ? t('Dodaj {servings} × · {kcal} kcal', { servings: formatServings(servings), kcal: added.calories })
+                                    : t('Wpisz kalorie na porcję')}
                             </Button>
                         </div>
                     </>

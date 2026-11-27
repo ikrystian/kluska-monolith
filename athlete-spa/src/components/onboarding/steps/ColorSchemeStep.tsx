@@ -3,6 +3,7 @@ import { Check } from 'lucide-react';
 import { SchemeArt, SchemeDotsChip } from '@/components/color-scheme-picker';
 import { COLOR_SCHEMES, useColorScheme } from '@/lib/color-scheme';
 import { haptic } from '@/lib/haptics';
+import { t } from '@/i18n';
 import { Rise } from '../motion';
 
 /**
@@ -14,7 +15,7 @@ import { Rise } from '../motion';
 export function ColorSchemeStep() {
   const [scheme, setScheme] = useColorScheme();
   return (
-    <div role="radiogroup" aria-label="Kolory aplikacji" className="grid grid-cols-2 gap-3">
+    <div role="radiogroup" aria-label={t('Kolory aplikacji')} className="grid grid-cols-2 gap-3">
       {COLOR_SCHEMES.map(({ id, label, hint }) => {
         const selected = scheme === id;
         return (

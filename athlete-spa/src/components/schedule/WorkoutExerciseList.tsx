@@ -5,6 +5,7 @@ import { Dumbbell, Repeat, Timer } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { getSetTypeConfig } from '@/lib/set-type-config';
 import type { ExerciseSeries, PlannedWorkout, WorkoutSet } from '@/lib/types';
+import { localeTag, pluralForm, t, tv } from '@/i18n';
 
 type ExerciseKind = 'weight' | 'reps' | 'duration';
 
@@ -19,22 +20,14 @@ function exerciseKind(series: ExerciseSeries): ExerciseKind {
     return type === 'reps' || type === 'duration' ? type : 'weight';
 }
 
-function plural(count: number, one: string, few: string, many: string): string {
-    if (count === 1) return one;
-    const mod10 = count % 10;
-    const mod100 = count % 100;
-    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 10 || mod100 >= 20)) return few;
-    return many;
-}
-
-/** Polish plural for "seria / serie / serii". */
+/** Plural for "seria / serie / serii" in the active language. */
 export function seriesLabel(count: number): string {
-    return plural(count, 'seria', 'serie', 'serii');
+    return pluralForm(count, 'seria', 'serie', 'serii');
 }
 
-/** Polish plural for "ćwiczenie / ćwiczenia / ćwiczeń". */
+/** Plural for "ćwiczenie / ćwiczenia / ćwiczeń" in the active language. */
 export function exercisesLabel(count: number): string {
-    return plural(count, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń');
+    return pluralForm(count, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń');
 }
 
 /** Compact per-set readout, e.g. "80 × 8", "45 s", "12". */
@@ -110,7 +103,7 @@ function EmptyExercises({ text }: { text: string }) {
 /** Ćwiczenia z ukończonego treningu (pełne dane serii). */
 export function LoggedExerciseList({ exercises, scroll = true }: { exercises: ExerciseSeries[] | undefined; scroll?: boolean }) {
     if (!exercises || exercises.length === 0) {
-        return <EmptyExercises text="Ten trening nie ma zapisanych ćwiczeń." />;
+        return <EmptyExercises text={t('Ten trening nie ma zapisanych ćwiczeń.')} />;
     }
 
     const legendTypes = new Map<string, ReturnType<typeof getSetTypeConfig>>();
@@ -127,7 +120,7 @@ export function LoggedExerciseList({ exercises, scroll = true }: { exercises: Ex
                     const sets = series.sets ?? [];
                     const Icon = KIND_ICON[kind];
                     const muscles = series.exercise?.mainMuscleGroups
-                        ?.map(mg => mg.name)
+                        ?.map(mg => tv(mg.name))
                         .filter(Boolean)
                         .join(', ');
                     const volume = kind === 'weight'
@@ -138,7 +131,7 @@ export function LoggedExerciseList({ exercises, scroll = true }: { exercises: Ex
                         <ExerciseRow
                             key={i}
                             index={i + 1}
-                            name={series.exercise?.name || 'Nieznane ćwiczenie'}
+                            name={series.exercise?.name || t('Nieznane ćwiczenie')}
                             meta={[muscles, `${sets.length} ${seriesLabel(sets.length)}`]
                                 .filter(Boolean)
                                 .join(' · ')}
@@ -146,7 +139,7 @@ export function LoggedExerciseList({ exercises, scroll = true }: { exercises: Ex
                                 volume > 0 ? (
                                     <>
                                         <p className="font-mono text-sm font-bold tabular-nums">
-                                            {volume.toLocaleString('pl-PL')}
+                                            {volume.toLocaleString(localeTag())}
                                         </p>
                                         <p className="text-xs text-muted-foreground">kg</p>
                                     </>
@@ -201,7 +194,7 @@ export function LoggedExerciseList({ exercises, scroll = true }: { exercises: Ex
 /** Ćwiczenia z zaplanowanego treningu (dane w formie tekstowej). */
 export function PlannedExerciseList({ exercises, scroll = true }: { exercises: PlannedWorkout['exercises'] | undefined; scroll?: boolean }) {
     if (!exercises || exercises.length === 0) {
-        return <EmptyExercises text="Ten plan nie zawiera jeszcze ćwiczeń." />;
+        return <EmptyExercises text={t('Ten plan nie zawiera jeszcze ćwiczeń.')} />;
     }
 
     return (
@@ -214,15 +207,15 @@ export function PlannedExerciseList({ exercises, scroll = true }: { exercises: P
                         : ex.duration
                             ? ex.duration
                             : ex.reps
-                                ? `${ex.reps} powt.`
+                                ? t('{count} powt.', { count: ex.reps })
                                 : null;
 
                 return (
                     <ExerciseRow
                         key={i}
                         index={i + 1}
-                        name={ex.name || 'Ćwiczenie'}
-                        meta={ex.rest ? `Przerwa ${ex.rest}` : undefined}
+                        name={ex.name || t('Ćwiczenie')}
+                        meta={ex.rest ? t('Przerwa {rest}', { rest: ex.rest }) : undefined}
                         trailing={
                             primary ? (
                                 <p className="font-mono text-sm font-bold tabular-nums">{primary}</p>

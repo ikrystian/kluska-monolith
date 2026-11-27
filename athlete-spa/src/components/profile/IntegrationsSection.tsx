@@ -9,6 +9,7 @@ import { Switch } from '@/components/ui/switch';
 import { apiFetch, getApiBaseUrl, getStoredToken } from '@/lib/api-client';
 import { isSpotifyWidgetEnabled, setSpotifyWidgetEnabled } from '@/lib/app-permissions';
 import { useToast } from '@/hooks/use-toast';
+import { t } from '@/i18n';
 import { SettingsGroup, SettingsRow } from './profile-ui';
 
 const STRAVA_COLOR = '#FC4C02';
@@ -51,14 +52,14 @@ async function closeBrowserSheet() {
 function failureMessage(label: string, reason: string | null): string {
   switch (reason) {
     case 'access_denied':
-      return `Anulowano łączenie z ${label}.`;
+      return t('Anulowano łączenie z {label}.', { label });
     case 'unauthorized':
-      return 'Sesja wygasła — zaloguj się ponownie i spróbuj jeszcze raz.';
+      return t('Sesja wygasła — zaloguj się ponownie i spróbuj jeszcze raz.');
     case 'expired':
     case 'invalid_state':
-      return 'Łączenie trwało zbyt długo. Spróbuj ponownie.';
+      return t('Łączenie trwało zbyt długo. Spróbuj ponownie.');
     default:
-      return `Nie udało się połączyć z ${label}.`;
+      return t('Nie udało się połączyć z {label}.', { label });
   }
 }
 
@@ -122,9 +123,9 @@ export function IntegrationsSection({
     if (result === 'connected') {
       if (integration === 'strava') void onStravaChangedRef.current();
       else void refetchSpotifyStatus();
-      toast({ title: 'Sukces!', description: `Połączono z kontem ${label}.` });
+      toast({ title: t('Sukces!'), description: t('Połączono z kontem {label}.', { label }) });
     } else {
-      toast({ title: 'Błąd!', description: failureMessage(label, reason), variant: 'destructive' });
+      toast({ title: t('Błąd!'), description: failureMessage(label, reason), variant: 'destructive' });
     }
 
     setSearchParams(
@@ -163,9 +164,9 @@ export function IntegrationsSection({
         setSpotifyWidgetOn(false);
         setSpotifyWidgetEnabled(false);
       }
-      toast({ title: 'Sukces!', description: `${label} — konto odłączone.` });
+      toast({ title: t('Sukces!'), description: t('{label} — konto odłączone.', { label }) });
     } catch {
-      toast({ title: 'Błąd!', description: `Nie udało się odłączyć ${label}.`, variant: 'destructive' });
+      toast({ title: t('Błąd!'), description: t('Nie udało się odłączyć {label}.', { label }), variant: 'destructive' });
     } finally {
       setDisconnecting(null);
     }
@@ -184,7 +185,7 @@ export function IntegrationsSection({
           onClick={() => handleDisconnect(provider)}
         >
           {disconnecting === provider && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
-          Odłącz
+          {t('Odłącz')}
         </Button>
       );
     }
@@ -196,13 +197,16 @@ export function IntegrationsSection({
         style={{ backgroundColor: color }}
         onClick={() => openConnect(provider)}
       >
-        Połącz
+        {t('Połącz')}
       </Button>
     );
   };
 
   return (
-    <SettingsGroup title="Integracje" footer="Strava importuje Twoje biegi automatycznie, a Spotify pozwala sterować muzyką podczas treningu.">
+    <SettingsGroup
+      title={t('Integracje')}
+      footer={t('Strava importuje Twoje biegi automatycznie, a Spotify pozwala sterować muzyką podczas treningu.')}
+    >
       <SettingsRow
         icon={Activity}
         color={STRAVA_COLOR}
@@ -210,7 +214,7 @@ export function IntegrationsSection({
         description={
           <ConnectionStatus
             connected={isStravaConnected}
-            text={isStravaConnected ? 'Połączono · biegi są synchronizowane' : 'Nie połączono'}
+            text={isStravaConnected ? t('Połączono · biegi są synchronizowane') : t('Nie połączono')}
           />
         }
         control={renderControl('strava', isStravaConnected, isProfileLoading, STRAVA_COLOR)}
@@ -222,7 +226,7 @@ export function IntegrationsSection({
         description={
           <ConnectionStatus
             connected={isSpotifyConnected}
-            text={isSpotifyConnected ? 'Połączono · sterowanie muzyką' : 'Nie połączono'}
+            text={isSpotifyConnected ? t('Połączono · sterowanie muzyką') : t('Nie połączono')}
           />
         }
         control={renderControl('spotify', isSpotifyConnected, isSpotifyStatusLoading, SPOTIFY_COLOR)}
@@ -232,8 +236,8 @@ export function IntegrationsSection({
           icon={LayoutPanelTop}
           color={SPOTIFY_COLOR}
           htmlFor="spotify-widget"
-          title="Widget podczas treningu"
-          description="Kontrolki odtwarzania na ekranie treningu."
+          title={t('Widget podczas treningu')}
+          description={t('Kontrolki odtwarzania na ekranie treningu.')}
           control={
             <Switch
               id="spotify-widget"

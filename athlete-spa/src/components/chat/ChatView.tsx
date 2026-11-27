@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { TrainerAvatar } from '@/components/trainers/TrainerAvatar';
 import { haptic } from '@/lib/haptics';
+import { t, tx } from '@/i18n';
 
 interface ChatViewProps {
   /** The other participant — never the signed-in user. */
@@ -65,7 +66,7 @@ export function ChatView({
             size="icon"
             className="h-10 w-10 shrink-0 rounded-full active:scale-90"
             onClick={handleBack}
-            aria-label="Wróć do listy rozmów"
+            aria-label={t('Wróć do listy rozmów')}
           >
             <ChevronLeft className="h-6 w-6" />
           </Button>
@@ -78,7 +79,7 @@ export function ChatView({
               {isTrainer && <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-volt" />}
             </div>
             <p className="truncate text-[11px] font-medium text-muted-foreground">
-              {isTrainer ? 'Trener personalny' : contact.role === 'admin' ? 'Zespół Leniwej Kluski' : 'Sportowiec'}
+              {isTrainer ? t('Trener personalny') : contact.role === 'admin' ? t('Zespół Leniwej Kluski') : t('Sportowiec')}
             </p>
           </div>
         </div>
@@ -93,7 +94,7 @@ export function ChatView({
             >
               <Link to={`/athlete/trainers/${contact.id}`} onClick={() => haptic('tap')}>
                 <User className="h-3.5 w-3.5 text-primary" />
-                <span>Profil</span>
+                <span>{t('Profil')}</span>
               </Link>
             </Button>
           )}
@@ -101,7 +102,7 @@ export function ChatView({
           {onDelete && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full" aria-label="Więcej opcji">
+                <Button variant="ghost" size="icon" className="h-10 w-10 rounded-full" aria-label={t('Więcej opcji')}>
                   <MoreVertical className="h-5 w-5" />
                 </Button>
               </DropdownMenuTrigger>
@@ -110,7 +111,7 @@ export function ChatView({
                   className="text-destructive focus:text-destructive"
                   onSelect={() => setConfirmDelete(true)}
                 >
-                  <Trash2 className="mr-2 h-4 w-4" /> Usuń rozmowę
+                  <Trash2 className="mr-2 h-4 w-4" /> {t('Usuń rozmowę')}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -133,19 +134,21 @@ export function ChatView({
         <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
           <AlertDialogContent className="rounded-3xl p-6">
             <AlertDialogHeader>
-              <AlertDialogTitle className="font-display text-xl font-bold uppercase">Usunąć tę rozmowę?</AlertDialogTitle>
+              <AlertDialogTitle className="font-display text-xl font-bold uppercase">{t('Usunąć tę rozmowę?')}</AlertDialogTitle>
               <AlertDialogDescription className="text-xs text-muted-foreground">
-                Wszystkie wiadomości z <span className="font-bold text-foreground">{contact.name}</span> zostaną trwale
-                usunięte — także po drugiej stronie.
+                {tx('Wszystkie wiadomości z <b>{name}</b> zostaną trwale usunięte — także po drugiej stronie.', {
+                  name: contact.name,
+                  b: children => <span className="font-bold text-foreground">{children}</span>,
+                })}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter className="mt-4">
-              <AlertDialogCancel className="rounded-xl">Anuluj</AlertDialogCancel>
+              <AlertDialogCancel className="rounded-xl">{t('Anuluj')}</AlertDialogCancel>
               <AlertDialogAction
                 className="rounded-xl bg-destructive text-destructive-foreground"
                 onClick={() => void onDelete()}
               >
-                Usuń rozmowę
+                {t('Usuń rozmowę')}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

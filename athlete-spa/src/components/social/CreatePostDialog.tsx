@@ -19,9 +19,10 @@ import { useToast } from '@/hooks/use-toast';
 import { uploadClientFiles } from '@/lib/upload';
 import { useCreateDoc, useUser } from '@/lib/db-hooks';
 import { useUserProfile } from '@/contexts/UserProfileContext';
+import { t } from '@/i18n';
 
 const createPostSchema = z.object({
-  description: z.string().max(500, 'Description must be at most 500 characters'),
+  description: z.string().max(500, t('Opis może mieć maksymalnie 500 znaków')),
 });
 
 type CreatePostFormValues = z.infer<typeof createPostSchema>;
@@ -54,8 +55,8 @@ export function CreatePostDialog({ open, onOpenChange, onSuccess }: CreatePostDi
       // Validate file type
       if (!file.type.startsWith('image/')) {
         toast({
-          title: 'Invalid file type',
-          description: 'Please select an image file.',
+          title: t('Nieprawidłowy typ pliku'),
+          description: t('Wybierz plik graficzny.'),
           variant: 'destructive',
         });
         return;
@@ -64,8 +65,8 @@ export function CreatePostDialog({ open, onOpenChange, onSuccess }: CreatePostDi
       // Validate file size (4MB limit)
       if (file.size > 4 * 1024 * 1024) {
         toast({
-          title: 'File too large',
-          description: 'Please select an image smaller than 4MB.',
+          title: t('Plik jest za duży'),
+          description: t('Wybierz obraz mniejszy niż 4 MB.'),
           variant: 'destructive',
         });
         return;
@@ -112,8 +113,8 @@ export function CreatePostDialog({ open, onOpenChange, onSuccess }: CreatePostDi
       });
 
       toast({
-        title: 'Success!',
-        description: 'Your post has been created.',
+        title: t('Sukces!'),
+        description: t('Twój post został utworzony.'),
       });
 
       // Reset form
@@ -124,8 +125,8 @@ export function CreatePostDialog({ open, onOpenChange, onSuccess }: CreatePostDi
     } catch (error) {
       console.error('Error creating post:', error);
       toast({
-        title: 'Error',
-        description: 'Failed to create post. Please try again.',
+        title: t('Błąd'),
+        description: t('Nie udało się utworzyć posta. Spróbuj ponownie.'),
         variant: 'destructive',
       });
     } finally {
@@ -145,9 +146,9 @@ export function CreatePostDialog({ open, onOpenChange, onSuccess }: CreatePostDi
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent >
         <DialogHeader>
-          <DialogTitle>Create New Post</DialogTitle>
+          <DialogTitle>{t('Utwórz nowy post')}</DialogTitle>
           <DialogDescription>
-            Share your fitness moment with the community.
+            {t('Podziel się chwilą z treningu ze społecznością.')}
           </DialogDescription>
         </DialogHeader>
 
@@ -167,10 +168,10 @@ export function CreatePostDialog({ open, onOpenChange, onSuccess }: CreatePostDi
                   <label htmlFor="image-upload" className="cursor-pointer">
                     <Upload className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
                     <p className="text-sm text-muted-foreground">
-                      Click to upload an image
+                      {t('Kliknij, aby dodać zdjęcie')}
                     </p>
                     <p className="text-xs text-muted-foreground mt-1">
-                      PNG, JPG up to 4MB
+                      {t('PNG, JPG do 4 MB')}
                     </p>
                   </label>
                 </div>
@@ -178,7 +179,7 @@ export function CreatePostDialog({ open, onOpenChange, onSuccess }: CreatePostDi
                 <div className="relative">
                   <img
                     src={previewUrl}
-                    alt="Preview"
+                    alt={t('Podgląd')}
                     className="w-full h-48 object-cover rounded-lg"
                   />
                   <Button
@@ -202,7 +203,7 @@ export function CreatePostDialog({ open, onOpenChange, onSuccess }: CreatePostDi
                 <FormItem>
                   <FormControl>
                     <Textarea
-                      placeholder="Write a caption..."
+                      placeholder={t('Napisz opis...')}
                       className="resize-none"
                       rows={3}
                       {...field}
@@ -224,14 +225,14 @@ export function CreatePostDialog({ open, onOpenChange, onSuccess }: CreatePostDi
                 onClick={() => handleOpenChange(false)}
                 disabled={isUploading}
               >
-                Cancel
+                {t('Anuluj')}
               </Button>
               <Button
                 type="submit"
                 disabled={!selectedFile || isUploading}
               >
                 {isUploading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isUploading ? 'Creating...' : 'Create Post'}
+                {isUploading ? t('Tworzenie...') : t('Utwórz post')}
               </Button>
             </div>
           </form>

@@ -1,20 +1,20 @@
 import { Link } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { Bike, Dumbbell, Footprints, MessageSquareText, Activity, UserPlus, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useFriends, useFriendsActivity, type FriendActivityItem } from '@/lib/friends';
 import { SocialAvatar, socialName } from './SocialAvatar';
+import { dateLocale, formatDecimal, plural, t } from '@/i18n';
 
 const STRAVA_SPORTS: Record<string, { label: string; icon: LucideIcon }> = {
-  Run: { label: 'Bieg', icon: Footprints },
-  TrailRun: { label: 'Bieg terenowy', icon: Footprints },
-  Walk: { label: 'Spacer', icon: Footprints },
-  Hike: { label: 'Wędrówka', icon: Footprints },
-  Ride: { label: 'Jazda na rowerze', icon: Bike },
-  VirtualRide: { label: 'Jazda na rowerze', icon: Bike },
-  Swim: { label: 'Pływanie', icon: Activity },
+  Run: { label: t('Bieg'), icon: Footprints },
+  TrailRun: { label: t('Bieg terenowy'), icon: Footprints },
+  Walk: { label: t('Spacer'), icon: Footprints },
+  Hike: { label: t('Wędrówka'), icon: Footprints },
+  Ride: { label: t('Jazda na rowerze'), icon: Bike },
+  VirtualRide: { label: t('Jazda na rowerze'), icon: Bike },
+  Swim: { label: t('Pływanie'), icon: Activity },
 };
 
 function formatDuration(minutes?: number): string | null {
@@ -25,46 +25,38 @@ function formatDuration(minutes?: number): string | null {
 }
 
 function describe(item: FriendActivityItem): { icon: LucideIcon; label: string; meta: string[] } {
-  const distance = item.distanceKm ? `${item.distanceKm.toFixed(1)} km` : null;
+  const distance = item.distanceKm ? `${formatDecimal(item.distanceKm, 1)} km` : null;
   const duration = formatDuration(item.durationMin);
 
   switch (item.type) {
     case 'workout':
       return {
         icon: Dumbbell,
-        label: `Trening: ${item.title}`,
-        meta: [duration, item.exerciseCount ? `${item.exerciseCount} ćw.` : null].filter(Boolean) as string[],
+        label: t('Trening: {title}', { title: item.title }),
+        meta: [duration, item.exerciseCount ? t('{count} ćw.', { count: item.exerciseCount }) : null].filter(Boolean) as string[],
       };
     case 'run':
       return {
         icon: Footprints,
-        label: item.title === 'Bieg' ? 'Bieg' : `Bieg: ${item.title}`,
+        label: item.title === 'Bieg' ? t('Bieg') : t('Bieg: {title}', { title: item.title }),
         meta: [distance, duration].filter(Boolean) as string[],
       };
     case 'strava': {
-      const sport = (item.sport && STRAVA_SPORTS[item.sport]) || { label: item.sport || 'Aktywność', icon: Activity };
+      const sport = (item.sport && STRAVA_SPORTS[item.sport]) || { label: item.sport || t('Aktywność'), icon: Activity };
       return {
         icon: sport.icon,
-        label: `${sport.label}: ${item.title}`,
+        label: t('{sport}: {title}', { sport: sport.label, title: item.title }),
         meta: [distance, duration, 'Strava'].filter(Boolean) as string[],
       };
     }
     case 'status':
-      return { icon: MessageSquareText, label: `„${item.text}”`, meta: [] };
+      return { icon: MessageSquareText, label: t('„{text}”', { text: item.text ?? '' }), meta: [] };
   }
-}
-
-function invitesLabel(count: number): string {
-  if (count === 1) return '1 zaproszenie';
-  const lastDigit = count % 10;
-  const lastTwo = count % 100;
-  if (lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14)) return `${count} zaproszenia`;
-  return `${count} zaproszeń`;
 }
 
 function timeAgo(date: string): string {
   try {
-    return formatDistanceToNow(new Date(date), { addSuffix: true, locale: pl });
+    return formatDistanceToNow(new Date(date), { addSuffix: true, locale: dateLocale() });
   } catch {
     return '';
   }
@@ -118,15 +110,17 @@ export function FriendsActivityFeed({ limit = 5 }: { limit?: number }) {
         </span>
         <p className="text-sm text-muted-foreground">
           {hasFriends
-            ? 'Twoi znajomi nie mieli ostatnio żadnej aktywności.'
+            ? t('Twoi znajomi nie mieli ostatnio żadnej aktywności.')
             : pendingInvites > 0
-              ? `Masz ${invitesLabel(pendingInvites)} do znajomych.`
-              : 'Dodaj znajomych, aby widzieć tutaj ich treningi i biegi.'}
+              ? t('Masz {invites} do znajomych.', {
+                  invites: plural(pendingInvites, 'zaproszenie', 'zaproszenia', 'zaproszeń'),
+                })
+              : t('Dodaj znajomych, aby widzieć tutaj ich treningi i biegi.')}
         </p>
         {!hasFriends && (
           <Button variant="outline" size="sm" className="mt-3" asChild>
             <Link to="/athlete/social?tab=people">
-              {pendingInvites > 0 ? 'Zobacz zaproszenia' : 'Znajdź znajomych'}
+              {pendingInvites > 0 ? t('Zobacz zaproszenia') : t('Znajdź znajomych')}
             </Link>
           </Button>
         )}

@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 import { formatPaceS, type AdvancedGoal } from '@/lib/advanced-goal';
 import type { CoachUpdate } from '@/hooks/useRunCoach';
 import type { CoachAdvice } from '@/lib/run-tracking';
+import { t } from '@/i18n';
 
 const STATUS_STYLE: Record<CoachAdvice['status'], string> = {
   ahead: 'bg-volt text-volt-foreground',
@@ -13,21 +14,21 @@ const STATUS_STYLE: Record<CoachAdvice['status'], string> = {
 };
 
 function statusLabel(advice: CoachAdvice, goal: AdvancedGoal, km: number): string {
-  if (advice.goalCompleted && advice.status !== 'achieved') return 'Dystans zaliczony';
+  if (advice.goalCompleted && advice.status !== 'achieved') return t('Dystans zaliczony');
   switch (advice.status) {
     case 'ahead':
       // For an even-pace plan (or the first half of a negative split) faster isn't better.
       return goal.kind === 'steady_pace' || (goal.kind === 'negative_split' && km <= goal.distanceKm / 2)
-        ? 'Za szybko'
-        : 'Przed planem';
+        ? t('Za szybko')
+        : t('Przed planem');
     case 'on_track':
-      return 'W planie';
+      return t('W planie');
     case 'behind':
-      return 'Za planem';
+      return t('Za planem');
     case 'at_risk':
-      return 'Cel zagrożony';
+      return t('Cel zagrożony');
     case 'achieved':
-      return 'Cel osiągnięty';
+      return t('Cel osiągnięty');
   }
 }
 
@@ -40,9 +41,9 @@ function deltaLabel(advice: CoachAdvice, goal: AdvancedGoal): string | null {
     (goal.kind === 'negative_split' && goal.targetTimeS != null);
   if (!hasPlan || advice.deltaVsPlanS == null) return null;
   const abs = Math.abs(Math.round(advice.deltaVsPlanS));
-  if (abs < 3) return 'równo z planem';
+  if (abs < 3) return t('równo z planem');
   const amount = abs >= 60 ? `${Math.floor(abs / 60)} min ${abs % 60} s` : `${abs} s`;
-  return `${amount} ${advice.deltaVsPlanS > 0 ? 'za planem' : 'przed planem'}`;
+  return advice.deltaVsPlanS > 0 ? t('{amount} za planem', { amount }) : t('{amount} przed planem', { amount });
 }
 
 interface CoachBannerProps {
@@ -65,18 +66,18 @@ export function CoachBanner({ goal, latest, pendingKm }: CoachBannerProps) {
               {statusLabel(advice, goal, latest.km)}
             </span>
             <span className="text-xs font-semibold text-white/70">
-              Km {latest.km}
+              {t('Km {km}', { km: latest.km })}
               {deltaLabel(advice, goal) && ` · ${deltaLabel(advice, goal)}`}
             </span>
           </div>
           <div className="flex items-baseline gap-3 text-sm font-semibold tabular-nums">
             <span>
-              <span className="text-white/60">Ostatni km </span>
+              <span className="text-white/60">{t('Ostatni km')} </span>
               {formatPaceS(advice.currentPaceSPerKm)}
             </span>
             {advice.nextKmTargetSplitS != null && !advice.goalCompleted && (
               <span>
-                <span className="text-white/60">Następny </span>
+                <span className="text-white/60">{t('Następny')} </span>
                 {formatPaceS(advice.nextKmTargetSplitS)}/km
               </span>
             )}
@@ -87,7 +88,7 @@ export function CoachBanner({ goal, latest, pendingKm }: CoachBannerProps) {
       {pendingKm != null && (
         <p className="flex items-center gap-1.5 text-xs font-semibold text-white/70">
           <AudioLines className="h-3.5 w-3.5 animate-pulse" />
-          Trener analizuje {pendingKm}. km…
+          {t('Trener analizuje {km}. km…', { km: pendingKm })}
         </p>
       )}
     </div>

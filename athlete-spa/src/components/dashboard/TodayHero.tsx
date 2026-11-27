@@ -6,6 +6,7 @@ import { exercisesLabel, setsLabel } from '@/lib/plural';
 import { cn } from '@/lib/utils';
 import { useDoc } from '@/lib/db-hooks';
 import type { PlannedWorkout, Workout, WorkoutLog } from '@/lib/types';
+import { localeTag, t } from '@/i18n';
 
 const volumeOf = (log: WorkoutLog) =>
   log.exercises.reduce(
@@ -35,11 +36,11 @@ export function TodayHero({ active, planned, doneToday, lastWorkout }: TodayHero
     const done = setCountOf(active);
     return (
       <section className="rounded-2xl bg-primary p-4 text-primary-foreground">
-        <p className="text-[13px] font-semibold opacity-80">Trening w toku · {done}/{total} serii</p>
+        <p className="text-[13px] font-semibold opacity-80">{t('Trening w toku · {done}/{total} serii', { done, total })}</p>
         <h2 className="mt-1 line-clamp-2 font-display text-[3.25rem] font-bold uppercase leading-[0.95]">{active.workoutName}</h2>
         <Button asChild className="mt-4 w-full bg-primary-foreground text-primary active:bg-primary-foreground/85">
           <Link to={`/athlete/log?logId=${active.id}`}>
-            <Play className="fill-current" /> Wróć do treningu
+            <Play className="fill-current" /> {t('Wróć do treningu')}
           </Link>
         </Button>
       </section>
@@ -65,7 +66,7 @@ export function TodayHero({ active, planned, doneToday, lastWorkout }: TodayHero
         )}
         <div className="relative">
         <p className="flex items-center gap-1.5 text-[13px] font-semibold opacity-80">
-          <Check className="h-4 w-4" strokeWidth={3} /> Dzisiejszy trening zrobiony
+          <Check className="h-4 w-4" strokeWidth={3} /> {t('Dzisiejszy trening zrobiony')}
         </p>
         <div className="mt-1 flex items-end justify-between gap-3">
           <h2 className="line-clamp-2 min-w-0 font-display text-[2.75rem] font-bold uppercase leading-[0.95]">{doneToday.workoutName}</h2>
@@ -73,7 +74,7 @@ export function TodayHero({ active, planned, doneToday, lastWorkout }: TodayHero
         </div>
         <p className="mt-2 text-sm font-medium opacity-75">
           {doneToday.duration ? `${doneToday.duration} min · ` : ''}
-          {setsLabel(setCountOf(doneToday))} · {Math.round(volumeOf(doneToday)).toLocaleString('pl-PL')} kg
+          {setsLabel(setCountOf(doneToday))} · {Math.round(volumeOf(doneToday)).toLocaleString(localeTag())} kg
         </p>
         </div>
       </Link>
@@ -84,21 +85,22 @@ export function TodayHero({ active, planned, doneToday, lastWorkout }: TodayHero
     const workoutId = (planned as PlannedWithTemplate).workoutId;
     return (
       <section className="rounded-2xl bg-primary p-4 text-primary-foreground">
-        <p className="text-[13px] font-semibold opacity-80">Dziś o {format(new Date(planned.date), 'HH:mm')}</p>
+        <p className="text-[13px] font-semibold opacity-80">{t('Dziś o {time}', { time: format(new Date(planned.date), 'HH:mm') })}</p>
         <h2 className="mt-1 line-clamp-2 font-display text-[3.25rem] font-bold uppercase leading-[0.95]">{planned.workoutName}</h2>
         <p className="mt-1.5 line-clamp-1 text-sm font-medium opacity-80">
-          {exercisesLabel(planned.exercises.length)}
-          {planned.exercises[0]?.name ? ` · zaczynasz od: ${planned.exercises[0].name}` : ''}
+          {planned.exercises[0]?.name
+            ? t('{exercises} · zaczynasz od: {name}', { exercises: exercisesLabel(planned.exercises.length), name: planned.exercises[0].name })
+            : exercisesLabel(planned.exercises.length)}
         </p>
         <div className="mt-4 flex gap-2">
           <Button asChild className="flex-1 bg-primary-foreground text-primary active:bg-primary-foreground/85">
             <Link to={workoutId ? `/athlete/log?workoutId=${workoutId}` : '/athlete/log'}>
-              <Play className="fill-current" /> Zacznij trening
+              <Play className="fill-current" /> {t('Zacznij trening')}
             </Link>
           </Button>
           {workoutId && (
             <Button asChild variant="ghost" className="bg-black/10 px-4 text-primary-foreground active:bg-black/20 active:text-primary-foreground">
-              <Link to={`/athlete/workouts/${workoutId}`}>Podgląd</Link>
+              <Link to={`/athlete/workouts/${workoutId}`}>{t('Podgląd')}</Link>
             </Button>
           )}
         </div>
@@ -109,17 +111,17 @@ export function TodayHero({ active, planned, doneToday, lastWorkout }: TodayHero
   const repeatHref = lastWorkout?.sourceWorkoutId ? `/athlete/log?workoutId=${lastWorkout.sourceWorkoutId}` : '/athlete/log';
   return (
     <section className="rounded-2xl bg-card p-4">
-      <p className="mt-1.5 text-sm text-muted-foreground">Odpocznij albo wejdź na salę. Wybór należy do Ciebie.</p>
+      <p className="mt-1.5 text-sm text-muted-foreground">{t('Odpocznij albo wejdź na salę. Wybór należy do Ciebie.')}</p>
       <div className="mt-4 flex gap-2">
         <Button asChild className="min-w-0 flex-1">
           <Link to={repeatHref}>
             {lastWorkout ? <RotateCcw /> : <Play className="fill-current" />}
-            <span className="truncate">{lastWorkout ? `Powtórz ${lastWorkout.workoutName}` : 'Zacznij trening'}</span>
+            <span className="truncate">{lastWorkout ? t('Powtórz {name}', { name: lastWorkout.workoutName }) : t('Zacznij trening')}</span>
           </Link>
         </Button>
         <Button asChild variant="secondary" className="px-4">
           <Link to="/athlete/running">
-            <Footprints /> Bieg
+            <Footprints /> {t('Bieg')}
           </Link>
         </Button>
       </div>

@@ -1,12 +1,105 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Leniwa Kluska</string>
-    <string name="title_activity_main">LeniwaKluska</string>
-    <string name="package_name">leniwakluska.com</string>
-    <string name="custom_url_scheme">eniwakluska.com</string>
+    <!-- Polish is the source language; values-en and values-de translate everything but the entries marked translatable="false". The native texts follow the language chosen in the app (AppLocale), not the phone's. -->
+    <string name="app_name" translatable="false">Leniwa Kluska</string>
+    <string name="title_activity_main" translatable="false">LeniwaKluska</string>
+    <string name="package_name" translatable="false">leniwakluska.com</string>
+    <string name="custom_url_scheme" translatable="false">eniwakluska.com</string>
     <!-- Facebook App ID of the Meta app registered for this app. Instagram asks for it when sharing to Stories (InstagramShare plugin); leave empty to omit it. -->
-    <string name="instagram_source_application"></string>
+    <string name="instagram_source_application" translatable="false"></string>
+
+    <!-- Widget picker (the launcher shows these in the phone's language) -->
     <string name="widget_description">Trening lub bieg w toku z odliczaniem przerwy, a poza nim ostatnie 7 dni, seria dni i najbliższy zaplanowany trening.</string>
     <string name="pet_widget_label">Zwierzak</string>
     <string name="pet_widget_description">Twój zwierzak na ekranie głównym: nastrój, sytość, radość i forma. Pogłaszcz go bez otwierania aplikacji.</string>
+
+    <!-- Session widget -->
+    <string name="widget_workout">Trening</string>
+    <string name="widget_run">Bieg</string>
+    <string name="widget_start">Start</string>
+    <string name="widget_open">Otwórz</string>
+    <string name="widget_skip">Pomiń</string>
+    <string name="widget_finish">Zakończ</string>
+    <string name="widget_complete_set">Seria ✓</string>
+    <string name="widget_rest">Przerwa</string>
+    <string name="widget_pace_placeholder">Tempo: --:--</string>
+    <string name="widget_last_7_days">Ostatnie 7 dni</string>
+    <string name="widget_stats_empty">Otwórz aplikację, aby zobaczyć statystyki</string>
+    <string name="widget_stats_detail">%1$d min aktywności · %2$d kg</string>
+    <string name="widget_up_next">Następny trening</string>
+    <string name="widget_nothing_planned">Nic nie zaplanowano</string>
+    <string name="widget_today">Dziś</string>
+    <string name="widget_tomorrow">Jutro</string>
+    <!-- Weekday, day of the month, month: "Pt 7.11" -->
+    <string name="widget_date">%1$s %2$d.%3$02d</string>
+    <!-- Sunday first, as Calendar.DAY_OF_WEEK counts -->
+    <string-array name="widget_weekdays_short">
+        <item>Nd</item>
+        <item>Pn</item>
+        <item>Wt</item>
+        <item>Śr</item>
+        <item>Cz</item>
+        <item>Pt</item>
+        <item>Sb</item>
+    </string-array>
+    <plurals name="widget_workouts_count">
+        <item quantity="one">%1$d trening</item>
+        <item quantity="few">%1$d treningi</item>
+        <item quantity="many">%1$d treningów</item>
+        <item quantity="other">%1$d treningu</item>
+    </plurals>
+    <plurals name="widget_exercises_count">
+        <item quantity="one">%1$d ćwiczenie</item>
+        <item quantity="few">%1$d ćwiczenia</item>
+        <item quantity="many">%1$d ćwiczeń</item>
+        <item quantity="other">%1$d ćwiczenia</item>
+    </plurals>
+    <plurals name="widget_streak_days">
+        <item quantity="one">🔥 %1$d dzień</item>
+        <item quantity="few">🔥 %1$d dni</item>
+        <item quantity="many">🔥 %1$d dni</item>
+        <item quantity="other">🔥 %1$d dnia</item>
+    </plurals>
+
+    <!-- Pet widget -->
+    <string name="pet_widget_stroke">Pogłaszcz</string>
+    <string name="pet_adopt_title">Adoptuj zwierzaka</string>
+    <string name="pet_adopt_text">Adoptuj towarzysza treningów — rośnie razem z Twoją formą.</string>
+    <string name="pet_bar_hunger">Sytość</string>
+    <string name="pet_bar_joy">Radość</string>
+    <string name="pet_bar_form">Forma</string>
+    <string name="pet_mood_energetic">Pełen energii</string>
+    <string name="pet_mood_hungry">Głodny</string>
+    <string name="pet_mood_sad">Smutny</string>
+    <string name="pet_mood_lazy">Rozleniwiony</string>
+    <string name="pet_mood_sleepy">Senny</string>
+    <string name="pet_mood_happy">Zadowolony</string>
+    <!-- Mood, stage, level -->
+    <string name="pet_sub_stage">%1$s · %2$s · poz. %3$d</string>
+    <string name="pet_line_stroked">Mrrr… jak miło!</string>
+    <string name="pet_line_chest">🎁 Skrzynia czeka na otwarcie</string>
+    <string name="pet_line_sleepy">Zzz… obudź mnie, jak pójdziemy poćwiczyć.</string>
+    <string name="pet_line_hungry">Burczy mi w brzuszku. Masz coś dobrego?</string>
+    <string name="pet_line_lazy_workout">Trochę się zasiedziałem. Ruszamy się?</string>
+    <string name="pet_line_workout">Idziemy potrenować?</string>
+    <string name="pet_line_play">Pobawisz się ze mną?</string>
+    <string name="pet_line_energetic">Ale mam dziś moc!</string>
+    <string name="pet_line_content">Dobrze mi tu z Tobą.</string>
+    <string name="pet_action_chest">Otwórz skrzynię</string>
+    <string name="pet_action_feed">Nakarm</string>
+    <string name="pet_action_workout">Zacznij trening</string>
+    <string name="pet_action_play">Pobaw się</string>
+    <string name="pet_action_visit">Odwiedź pokój</string>
+
+    <!-- Pause and resume a run: the widget's button and the notification's action -->
+    <string name="run_pause">Pauza</string>
+    <string name="run_resume">Wznów</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_run">Rejestrowanie biegu</string>
+    <string name="notification_run_active">Bieg trwa</string>
+    <string name="notification_run_paused">Bieg wstrzymany</string>
+    <string name="notification_channel_cues">Sygnały dźwiękowe</string>
+    <string name="notification_cues_title">Odliczanie trwa</string>
+    <string name="notification_cues_text">Sygnał zagra o czasie, także przy zablokowanym ekranie.</string>
 </resources>

@@ -31,6 +31,7 @@ import {
   type AdvancedGoalKind,
   type AdvancedGoalTarget,
 } from '@/lib/advanced-goal';
+import { t } from '@/i18n';
 
 const KIND_ICONS: Record<AdvancedGoalKind, LucideIcon> = {
   distance_time: Timer,
@@ -107,7 +108,7 @@ function Stepper({
       <div className="flex items-center gap-1">
         <button
           type="button"
-          aria-label={`${label}: mniej`}
+          aria-label={t('{label}: mniej', { label })}
           onClick={onDecrement}
           disabled={!canDecrement}
           className="grid h-9 w-9 place-items-center rounded-xl bg-secondary transition-transform active:scale-90 disabled:opacity-40"
@@ -119,7 +120,7 @@ function Stepper({
         </span>
         <button
           type="button"
-          aria-label={`${label}: więcej`}
+          aria-label={t('{label}: więcej', { label })}
           onClick={onIncrement}
           disabled={!canIncrement}
           className="grid h-9 w-9 place-items-center rounded-xl bg-secondary transition-transform active:scale-90 disabled:opacity-40"
@@ -135,10 +136,10 @@ function Stepper({
 function DistancePicker({ value, onChange }: { value: number; onChange: (km: number) => void }) {
   return (
     <div className="space-y-2">
-      <SectionLabel>Dystans</SectionLabel>
+      <SectionLabel>{t('Dystans')}</SectionLabel>
       <ChipRow options={DISTANCE_PRESETS_KM} value={value} onChange={onChange} format={(km) => `${formatGoalKm(km)} km`} />
       <Stepper
-        label="Dystans (km)"
+        label={t('Dystans (km)')}
         value={formatGoalKm(value)}
         onDecrement={() => onChange(clamp(roundTo(value - DISTANCE_STEP_KM, DISTANCE_STEP_KM), DISTANCE_MIN_KM, DISTANCE_MAX_KM))}
         onIncrement={() => onChange(clamp(roundTo(value + DISTANCE_STEP_KM, DISTANCE_STEP_KM), DISTANCE_MIN_KM, DISTANCE_MAX_KM))}
@@ -183,7 +184,7 @@ function TimeAndPace({
   return (
     <div className="space-y-2">
       <Stepper
-        label="Czas"
+        label={t('Czas')}
         value={formatDurationS(timeS)}
         onDecrement={() => onTimeChange(clamp(roundTo(timeS - TIME_STEP_S, TIME_STEP_S), minTime, maxTime))}
         onIncrement={() => onTimeChange(clamp(roundTo(timeS + TIME_STEP_S, TIME_STEP_S), minTime, maxTime))}
@@ -191,7 +192,7 @@ function TimeAndPace({
         canIncrement={timeS < maxTime}
       />
       <PaceStepper
-        label="Tempo (/km)"
+        label={t('Tempo (/km)')}
         value={pace}
         onChange={(nextPace) => onTimeChange(Math.round(nextPace * distanceKm))}
       />
@@ -242,18 +243,24 @@ export function AdvancedGoalBuilder({ onStart }: AdvancedGoalBuilderProps) {
   const summaryDetail = (() => {
     switch (target.kind) {
       case 'distance_time':
-        return `Średnie tempo ${formatPaceS(targetPaceOf(target) ?? 0)}/km przez cały dystans.`;
+        return t('Średnie tempo {pace}/km przez cały dystans.', { pace: formatPaceS(targetPaceOf(target) ?? 0) });
       case 'steady_pace':
         return target.targetPaceSPerKm
-          ? `Każdy kilometr jak najbliżej ${formatPaceS(target.targetPaceSPerKm)}/km.`
-          : 'Trener pilnuje, żeby kolejne kilometry nie odjeżdżały od Twojej średniej.';
+          ? t('Każdy kilometr jak najbliżej {pace}/km.', { pace: formatPaceS(target.targetPaceSPerKm) })
+          : t('Trener pilnuje, żeby kolejne kilometry nie odjeżdżały od Twojej średniej.');
       case 'negative_split': {
-        if (!target.targetTimeS) return 'Druga połowa dystansu szybciej niż pierwsza.';
+        if (!target.targetTimeS) return t('Druga połowa dystansu szybciej niż pierwsza.');
         const pace = target.targetTimeS / target.distanceKm;
-        return `Pierwsza połowa ok. ${formatPaceS(pace * 1.015)}/km, druga ok. ${formatPaceS(pace * 0.985)}/km.`;
+        return t('Pierwsza połowa ok. {first}/km, druga ok. {second}/km.', {
+          first: formatPaceS(pace * 1.015),
+          second: formatPaceS(pace * 0.985),
+        });
       }
       case 'progressive':
-        return `Start ${formatPaceS(target.startPaceSPerKm)}/km, ostatni km ${formatPaceS(progressiveFinalPace(target))}/km.`;
+        return t('Start {start}/km, ostatni km {end}/km.', {
+          start: formatPaceS(target.startPaceSPerKm),
+          end: formatPaceS(progressiveFinalPace(target)),
+        });
     }
   })();
 
@@ -288,7 +295,7 @@ export function AdvancedGoalBuilder({ onStart }: AdvancedGoalBuilderProps) {
         <>
           <DistancePicker value={distanceKm} onChange={changeDistance} />
           <div className="space-y-2">
-            <SectionLabel>Czas docelowy</SectionLabel>
+            <SectionLabel>{t('Czas docelowy')}</SectionLabel>
             <TimeAndPace distanceKm={distanceKm} timeS={timeS} onTimeChange={setTimeS} />
           </div>
         </>
@@ -297,7 +304,7 @@ export function AdvancedGoalBuilder({ onStart }: AdvancedGoalBuilderProps) {
       {kind === 'steady_pace' && (
         <>
           <div className="space-y-2">
-            <SectionLabel>Czas biegu</SectionLabel>
+            <SectionLabel>{t('Czas biegu')}</SectionLabel>
             <ChipRow
               options={DURATION_PRESETS_MIN}
               value={durationMin}
@@ -306,14 +313,14 @@ export function AdvancedGoalBuilder({ onStart }: AdvancedGoalBuilderProps) {
             />
           </div>
           <div className="space-y-2">
-            <SectionLabel>Tempo</SectionLabel>
+            <SectionLabel>{t('Tempo')}</SectionLabel>
             <ChipRow
               options={['free', 'set']}
               value={steadyPaceS == null ? 'free' : 'set'}
               onChange={(mode) => setSteadyPaceS(mode === 'free' ? null : DEFAULT_PACE_S)}
-              format={(mode) => (mode === 'free' ? 'Moje tempo' : 'Ustaw tempo')}
+              format={(mode) => (mode === 'free' ? t('Moje tempo') : t('Ustaw tempo'))}
             />
-            {steadyPaceS != null && <PaceStepper label="Tempo (/km)" value={steadyPaceS} onChange={setSteadyPaceS} />}
+            {steadyPaceS != null && <PaceStepper label={t('Tempo (/km)')} value={steadyPaceS} onChange={setSteadyPaceS} />}
           </div>
         </>
       )}
@@ -323,8 +330,8 @@ export function AdvancedGoalBuilder({ onStart }: AdvancedGoalBuilderProps) {
           <DistancePicker value={distanceKm} onChange={changeDistance} />
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <SectionLabel>Cel czasowy</SectionLabel>
-              <Switch checked={negativeTimed} onCheckedChange={setNegativeTimed} aria-label="Cel czasowy" />
+              <SectionLabel>{t('Cel czasowy')}</SectionLabel>
+              <Switch checked={negativeTimed} onCheckedChange={setNegativeTimed} aria-label={t('Cel czasowy')} />
             </div>
             {negativeTimed && <TimeAndPace distanceKm={distanceKm} timeS={timeS} onTimeChange={setTimeS} />}
           </div>
@@ -335,11 +342,11 @@ export function AdvancedGoalBuilder({ onStart }: AdvancedGoalBuilderProps) {
         <>
           <DistancePicker value={distanceKm} onChange={changeDistance} />
           <div className="space-y-2">
-            <SectionLabel>Tempo startowe</SectionLabel>
-            <PaceStepper label="Pierwszy km (/km)" value={startPaceS} onChange={setStartPaceS} />
+            <SectionLabel>{t('Tempo startowe')}</SectionLabel>
+            <PaceStepper label={t('Pierwszy km (/km)')} value={startPaceS} onChange={setStartPaceS} />
           </div>
           <div className="space-y-2">
-            <SectionLabel>Przyspieszenie co kilometr</SectionLabel>
+            <SectionLabel>{t('Przyspieszenie co kilometr')}</SectionLabel>
             <ChipRow options={STEP_PRESETS_S} value={stepS} onChange={setStepS} format={(s) => `−${s} s`} />
           </div>
         </>
@@ -355,14 +362,14 @@ export function AdvancedGoalBuilder({ onStart }: AdvancedGoalBuilderProps) {
           <AudioLines className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="font-semibold">Trener głosowy AI</p>
-          <p className="text-sm text-muted-foreground">Co 1 km: postęp, tempo na kolejny km i wskazówki</p>
+          <p className="font-semibold">{t('Trener głosowy AI')}</p>
+          <p className="text-sm text-muted-foreground">{t('Co 1 km: postęp, tempo na kolejny km i wskazówki')}</p>
         </div>
-        <Switch checked={voiceCoach} onCheckedChange={setVoiceCoach} aria-label="Trener głosowy AI" />
+        <Switch checked={voiceCoach} onCheckedChange={setVoiceCoach} aria-label={t('Trener głosowy AI')} />
       </label>
 
       <Button className="w-full rounded-xl" size="lg" onClick={() => onStart({ ...target, voiceCoach })}>
-        Rozpocznij bieg
+        {t('Rozpocznij bieg')}
       </Button>
     </div>
   );

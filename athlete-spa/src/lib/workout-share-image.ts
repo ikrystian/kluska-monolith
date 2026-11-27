@@ -1,6 +1,5 @@
-import { format } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { pluralForm } from '@/lib/plural';
+import { formatDate, localeTag, t } from '@/i18n';
 import {
   COLORS,
   FONT_BODY,
@@ -92,16 +91,18 @@ function compactDuration(minutes: number): string {
 
 function buildTiles({ totalVolume, totalReps, totalSets, exerciseCount, durationMinutes }: WorkoutShareStats): StatTile[] {
   const tiles: StatTile[] = [];
-  if (totalVolume > 0) tiles.push({ value: Math.round(totalVolume).toLocaleString('pl-PL'), label: 'TONAŻ (KG)' });
-  else if (totalReps > 0) tiles.push({ value: totalReps.toLocaleString('pl-PL'), label: 'POWTÓRZENIA' });
-  if (durationMinutes && durationMinutes > 0) tiles.push({ value: compactDuration(durationMinutes), label: 'CZAS' });
-  if (totalSets > 0) tiles.push({ value: String(totalSets), label: 'SERIE' });
-  if (exerciseCount > 0) tiles.push({ value: String(exerciseCount), label: 'ĆWICZENIA' });
+  if (totalVolume > 0) tiles.push({ value: Math.round(totalVolume).toLocaleString(localeTag()), label: t('TONAŻ (KG)') });
+  else if (totalReps > 0) tiles.push({ value: totalReps.toLocaleString(localeTag()), label: t('POWTÓRZENIA') });
+  if (durationMinutes && durationMinutes > 0) tiles.push({ value: compactDuration(durationMinutes), label: t('CZAS') });
+  if (totalSets > 0) tiles.push({ value: String(totalSets), label: t('SERIE') });
+  if (exerciseCount > 0) tiles.push({ value: String(exerciseCount), label: t('ĆWICZENIA') });
   return tiles;
 }
 
+/** "NOWY REKORD" for a single record, "2 NOWE REKORDY" / "5 NOWYCH REKORDÓW" otherwise. */
 function recordsLabel(count: number): string {
-  return pluralForm(count, 'NOWY REKORD', `${count} NOWE REKORDY`, `${count} NOWYCH REKORDÓW`);
+  const label = pluralForm(count, 'NOWY REKORD', 'NOWE REKORDY', 'NOWYCH REKORDÓW');
+  return count === 1 ? label : `${count} ${label}`;
 }
 
 /** Shorter wording for when the full one would run past the content margin. */
@@ -211,7 +212,7 @@ export async function renderWorkoutShareImage(photoUrl: string, workout: Workout
     ctx.fillStyle = COLORS.volt;
     ctx.font = `700 30px ${FONT_HEADLINE}`;
     setLetterSpacing(ctx, 8);
-    const label = 'TRENING UKOŃCZONY';
+    const label = t('TRENING UKOŃCZONY');
     ctx.fillText(label, CONTENT_X, labelY);
 
     if (workout.recordsCount > 0) {
@@ -236,7 +237,7 @@ export async function renderWorkoutShareImage(photoUrl: string, workout: Workout
 
     // Date and gym
     const meta = [
-      workout.completedAt ? format(workout.completedAt, 'd MMMM yyyy', { locale: pl }) : null,
+      workout.completedAt ? formatDate(workout.completedAt, 'd MMMM yyyy') : null,
       workout.gymName || null,
     ]
       .filter(Boolean)

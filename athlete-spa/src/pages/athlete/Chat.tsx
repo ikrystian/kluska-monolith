@@ -11,11 +11,12 @@ import { ChatView } from '@/components/chat/ChatView';
 import { NewConversationDialog } from '@/components/chat/NewConversationDialog';
 import { useChat } from '@/components/chat/hooks/useChat';
 import { Button } from '@/components/ui/button';
+import { t } from '@/i18n';
 
 const CHAT_PATH = '/athlete/chat';
 
 function toContact(profile: UserProfile): ChatContact {
-  return { id: profile.id, name: profile.name || 'Użytkownik', avatarUrl: profile.avatarUrl, role: profile.role };
+  return { id: profile.id, name: profile.name || t('Użytkownik'), avatarUrl: profile.avatarUrl, role: profile.role };
 }
 
 function CenteredLoader({ label }: { label: string }) {
@@ -35,10 +36,10 @@ function ChatNotFound({ title, onBack }: { title: string; onBack: () => void }) 
       </span>
       <h2 className="font-display text-xl font-bold uppercase tracking-tight text-foreground">{title}</h2>
       <p className="max-w-xs text-xs text-muted-foreground">
-        Mogła zostać usunięta albo link jest nieaktualny.
+        {t('Mogła zostać usunięta albo link jest nieaktualny.')}
       </p>
       <Button variant="outline" className="rounded-xl" onClick={onBack}>
-        Wróć do wiadomości
+        {t('Wróć do wiadomości')}
       </Button>
     </div>
   );
@@ -107,7 +108,7 @@ export default function AthleteChatPage() {
   // A link to yourself (e.g. a trainer opening their own "Napisz" button).
   useEffect(() => {
     if (!isSelfLink) return;
-    toast('To Twoje konto — wybierz innego rozmówcę.', { id: 'chat-self' });
+    toast(t('To Twoje konto — wybierz innego rozmówcę.'), { id: 'chat-self' });
     navigate(CHAT_PATH, { replace: true });
   }, [isSelfLink, navigate]);
 
@@ -141,7 +142,7 @@ export default function AthleteChatPage() {
         const conversation = await startConversation(userId, text);
         openConversation(conversation.id, { replace: true });
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : 'Nie udało się rozpocząć rozmowy.', { id: 'chat-send' });
+        toast.error(error instanceof Error ? error.message : t('Nie udało się rozpocząć rozmowy.'), { id: 'chat-send' });
         throw error;
       } finally {
         starting.current = false;
@@ -169,7 +170,7 @@ export default function AthleteChatPage() {
         await deleteConversation(conversationId);
         navigate(CHAT_PATH, { replace: true });
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : 'Nie udało się usunąć rozmowy.');
+        toast.error(error instanceof Error ? error.message : t('Nie udało się usunąć rozmowy.'));
       }
     },
     [deleteConversation, navigate]
@@ -180,7 +181,7 @@ export default function AthleteChatPage() {
 
   if (selectedId) {
     if (!conversations) {
-      content = <CenteredLoader label="Wczytywanie rozmowy…" />;
+      content = <CenteredLoader label={t('Wczytywanie rozmowy…')} />;
     } else if (selectedConversation) {
       content = (
         <ChatView
@@ -195,11 +196,11 @@ export default function AthleteChatPage() {
         />
       );
     } else {
-      content = <ChatNotFound title="Nie znaleziono rozmowy" onBack={backToList} />;
+      content = <ChatNotFound title={t('Nie znaleziono rozmowy')} onBack={backToList} />;
     }
   } else if (draftUserId) {
     if (!conversations || existingForDraft || (needsDraftProfile && draftProfileLoading)) {
-      content = <CenteredLoader label="Otwieranie rozmowy…" />;
+      content = <CenteredLoader label={t('Otwieranie rozmowy…')} />;
     } else if (draftContact) {
       content = (
         <ChatView
@@ -213,7 +214,7 @@ export default function AthleteChatPage() {
         />
       );
     } else {
-      content = <ChatNotFound title="Nie znaleziono użytkownika" onBack={backToList} />;
+      content = <ChatNotFound title={t('Nie znaleziono użytkownika')} onBack={backToList} />;
     }
   } else {
     content = (

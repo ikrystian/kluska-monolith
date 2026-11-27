@@ -2,6 +2,7 @@ import { Component, type ErrorInfo, type ReactNode } from 'react';
 import { TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/section';
+import { t } from '@/i18n';
 
 /**
  * Keeps one broken screen from blanking the whole app: the tab bar stays, so
@@ -26,9 +27,9 @@ export class ScreenErrorBoundary extends Component<{ children: ReactNode }, { ha
       <div className="page">
         <EmptyState
           icon={TriangleAlert}
-          title="Coś poszło nie tak"
-          description="Ten ekran się nie załadował. Twoje dane są bezpieczne."
-          action={<Button size="sm" variant="secondary" onClick={() => window.location.reload()}>Odśwież</Button>}
+          title={t('Coś poszło nie tak')}
+          description={t('Ten ekran się nie załadował. Twoje dane są bezpieczne.')}
+          action={<Button size="sm" variant="secondary" onClick={() => window.location.reload()}>{t('Odśwież')}</Button>}
         />
       </div>
     );

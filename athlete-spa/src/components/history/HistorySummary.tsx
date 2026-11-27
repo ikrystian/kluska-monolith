@@ -4,9 +4,19 @@ import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatKm } from '@/components/running/running-format';
 import { pluralForm } from '@/lib/plural';
+import { localeTag, t, tc } from '@/i18n';
 import { lastFourWeeks, rollingWindows, totalsOf, type CalendarDay, type HistoryItem } from './history-model';
 
-const WEEKDAYS = ['P', 'W', 'Ś', 'C', 'P', 'S', 'N'];
+// Monday first; the one-letter forms repeat in Polish (P, S), so each day gets its own context.
+const WEEKDAYS = [
+  tc('poniedziałek', 'P'),
+  tc('wtorek', 'W'),
+  tc('środa', 'Ś'),
+  tc('czwartek', 'C'),
+  tc('piątek', 'P'),
+  tc('sobota', 'S'),
+  tc('niedziela', 'N'),
+];
 
 /** Lime for a gym day, blue for a run; a day with both is lime with a blue corner dot. */
 function dayClasses(day: CalendarDay): string {
@@ -56,9 +66,9 @@ export function HistorySummary({ items, isLoading }: { items: HistoryItem[]; isL
   const sessions = totals.workouts + totals.runs;
 
   return (
-    <section className="rounded-2xl bg-card p-4" aria-label="Ostatnie 30 dni">
+    <section className="rounded-2xl bg-card p-4" aria-label={t('Ostatnie 30 dni')}>
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xs font-semibold text-muted-foreground">Ostatnie 30 dni</h2>
+        <h2 className="text-xs font-semibold text-muted-foreground">{t('Ostatnie 30 dni')}</h2>
         {delta !== 0 && (
           <span
             className={cn(
@@ -68,7 +78,7 @@ export function HistorySummary({ items, isLoading }: { items: HistoryItem[]; isL
           >
             {delta > 0 ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}
             {delta > 0 ? '+' : '−'}
-            {Math.abs(delta)} vs poprzednie
+            {t('{count} vs poprzednie', { count: Math.abs(delta) })}
           </span>
         )}
       </div>
@@ -78,12 +88,12 @@ export function HistorySummary({ items, isLoading }: { items: HistoryItem[]; isL
           value={String(sessions)}
           label={pluralForm(sessions, 'sesja', 'sesje', 'sesji')}
         />
-        <Stat value={Math.round(totals.volume).toLocaleString('pl-PL')} unit="kg" label="objętość" />
-        <Stat value={formatKm(totals.km, 1)} unit="km" label="biegi" />
+        <Stat value={Math.round(totals.volume).toLocaleString(localeTag())} unit="kg" label={t('objętość')} />
+        <Stat value={formatKm(totals.km, 1)} unit="km" label={t('biegi')} />
       </div>
 
       <div className="mt-4 border-t border-border/60 pt-3">
-        <div className="grid grid-cols-7 gap-1.5" role="img" aria-label="Dni z aktywnością w ostatnich czterech tygodniach">
+        <div className="grid grid-cols-7 gap-1.5" role="img" aria-label={t('Dni z aktywnością w ostatnich czterech tygodniach')}>
           {WEEKDAYS.map((label, i) => (
             <span key={i} className="text-center text-[10px] font-semibold text-muted-foreground/70">
               {label}
@@ -112,11 +122,11 @@ export function HistorySummary({ items, isLoading }: { items: HistoryItem[]; isL
         <div className="mt-3 flex items-center gap-4 text-xs font-medium text-muted-foreground">
           <span className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-sm bg-lime" />
-            Siłownia
+            {t('Siłownia')}
           </span>
           <span className="flex items-center gap-1.5">
             <span className="h-2.5 w-2.5 rounded-sm bg-run" />
-            Bieg
+            {t('Bieg')}
           </span>
         </div>
       </div>

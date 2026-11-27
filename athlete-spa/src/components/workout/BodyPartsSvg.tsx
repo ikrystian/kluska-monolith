@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { cn } from '@/lib/utils';
 import type { MuscleAreaId, AreaReadiness } from '@/lib/muscle-areas';
+import { t, tc } from '@/i18n';
 
 export function getReadinessColor(ready: number): {
   fill: string;
@@ -17,7 +18,7 @@ export function getReadinessColor(ready: number): {
       twBg: 'bg-volt/15',
       twBorder: 'border-volt/40',
       dotColor: 'bg-volt',
-      statusLabel: 'Gotowe',
+      statusLabel: tc('gotowość mięśnia', 'Gotowe'),
     };
   }
   if (ready >= 0.5) {
@@ -27,7 +28,7 @@ export function getReadinessColor(ready: number): {
       twBg: 'bg-food/15',
       twBorder: 'border-food/40',
       dotColor: 'bg-food',
-      statusLabel: 'Regeneracja',
+      statusLabel: tc('status mięśnia', 'Regeneracja'),
     };
   }
   return {
@@ -36,7 +37,7 @@ export function getReadinessColor(ready: number): {
     twBg: 'bg-primary/15',
     twBorder: 'border-primary/40',
     dotColor: 'bg-primary',
-    statusLabel: 'Zmęczone',
+    statusLabel: t('Zmęczone'),
   };
 }
 
@@ -86,7 +87,7 @@ export function BodyAnatomySvg({
         id={`muscle-group-${id}`}
         tabIndex={0}
         role="button"
-        aria-label={`${label} - ${Math.round((areaMap.get(id)?.ready ?? 1) * 100)}% regeneracji`}
+        aria-label={t('{label} - {percent}% regeneracji', { label, percent: Math.round((areaMap.get(id)?.ready ?? 1) * 100) })}
         aria-pressed={selected}
         onClick={e => {
           e.stopPropagation();
@@ -115,7 +116,7 @@ export function BodyAnatomySvg({
       viewBox="0 0 250 216"
       className={cn('w-full select-none', className)}
       role="img"
-      aria-label="Mapa regeneracji mięśniowej"
+      aria-label={t('Mapa regeneracji mięśniowej')}
     >
       <defs>
         <filter id={`${filterId}-glow`} x="-20%" y="-20%" width="140%" height="140%">
@@ -131,7 +132,7 @@ export function BodyAnatomySvg({
 
       {/* FRONT FIGURE */}
       <g transform="translate(15, 6)">
-        <text x="50" y="206" className="body-caption">PRZÓD</text>
+        <text x="50" y="206" className="body-caption">{t('PRZÓD')}</text>
 
         {/* Base joints / silhouette */}
         <ellipse cx="50" cy="18" rx="8.5" ry="11.5" className="body-joint" />
@@ -145,7 +146,7 @@ export function BodyAnatomySvg({
         <path d="M65 185 C66 190 70 194 74 196 C68 197 59 197 58 193 C58 189 58 185 58 185 Z" className="body-joint" />
 
         {/* Shoulders (Barki - Front deltoids) */}
-        {renderMuscleGroup('shoulders', 'Barki', (
+        {renderMuscleGroup('shoulders', t('Barki'), (
           <>
             <path d="M35 37 C29 39 22 43 21 51 C20 56 23 61 26 63 C29 61 31 57 32 51 C33 45 35 40 35 37 Z" className="muscle-path" />
             <path d="M65 37 C71 39 78 43 79 51 C80 56 77 61 74 63 C71 61 69 57 68 51 C67 45 65 40 65 37 Z" className="muscle-path" />
@@ -153,7 +154,7 @@ export function BodyAnatomySvg({
         ))}
 
         {/* Chest (Klatka) */}
-        {renderMuscleGroup('chest', 'Klatka', (
+        {renderMuscleGroup('chest', t('Klatka'), (
           <>
             <path d="M48.5 39 L36 39 C34 44 33 53 34 59 C36 66 43 68 48.5 67 Z" className="muscle-path" />
             <path d="M51.5 39 L64 39 C66 44 67 53 66 59 C64 66 57 68 51.5 67 Z" className="muscle-path" />
@@ -161,7 +162,7 @@ export function BodyAnatomySvg({
         ))}
 
         {/* Arms (Ramiona - Biceps & Forearms front) */}
-        {renderMuscleGroup('arms', 'Ramiona', (
+        {renderMuscleGroup('arms', t('Ramiona'), (
           <>
             <path d="M24 64 C22 66 21 73 22 80 C23 83 26 84 28 83 C30 78 30 71 28 64 Z" className="muscle-path" />
             <path d="M76 64 C78 66 79 73 78 80 C77 83 74 84 72 83 C70 78 70 71 72 64 Z" className="muscle-path" />
@@ -171,7 +172,7 @@ export function BodyAnatomySvg({
         ))}
 
         {/* Core (Brzuch - Abs & Obliques) */}
-        {renderMuscleGroup('core', 'Brzuch', (
+        {renderMuscleGroup('core', t('Brzuch'), (
           <>
             <path d="M48.5 69 L40 69 C39 72 39 76 40 79 L48.5 79 Z" className="muscle-path" />
             <path d="M51.5 69 L60 69 C61 72 61 76 60 79 L51.5 79 Z" className="muscle-path" />
@@ -185,7 +186,7 @@ export function BodyAnatomySvg({
         ))}
 
         {/* Legs (Nogi - Quads & Calves front) */}
-        {renderMuscleGroup('legs', 'Nogi', (
+        {renderMuscleGroup('legs', t('Nogi'), (
           <>
             <path d="M48 104 L36 103 C33 107 30 118 31 130 C32 139 34 144 36 146 L45 146 C47 141 48 123 48 104 Z" className="muscle-path" />
             <path d="M52 104 L64 103 C67 107 70 118 69 130 C68 139 66 144 64 146 L55 146 C53 141 52 123 52 104 Z" className="muscle-path" />
@@ -197,7 +198,7 @@ export function BodyAnatomySvg({
 
       {/* BACK FIGURE */}
       <g transform="translate(130, 6)">
-        <text x="50" y="206" className="body-caption">TYŁ</text>
+        <text x="50" y="206" className="body-caption">{t('TYŁ')}</text>
 
         {/* Base joints / silhouette */}
         <ellipse cx="50" cy="18" rx="8.5" ry="11.5" className="body-joint" />
@@ -210,7 +211,7 @@ export function BodyAnatomySvg({
         <path d="M65 185 C66 190 70 194 74 196 C68 197 59 197 58 193 C58 189 58 185 58 185 Z" className="body-joint" />
 
         {/* Back (Plecy - Trapezius, Lats, Lower back) */}
-        {renderMuscleGroup('back', 'Plecy', (
+        {renderMuscleGroup('back', t('Plecy'), (
           <>
             <path d="M50 31 L42 35 C38 39 36 43 36 46 C41 51 46 55 50 60 C54 55 59 51 64 46 C64 43 62 39 58 35 Z" className="muscle-path" />
             <path d="M35 47 C33 52 31 61 33 73 C35 79 38 85 42 89 L48.5 89 L48.5 61 C45 57 40 52 35 47 Z" className="muscle-path" />
@@ -220,7 +221,7 @@ export function BodyAnatomySvg({
         ))}
 
         {/* Shoulders (Barki - Rear deltoids) */}
-        {renderMuscleGroup('shoulders', 'Barki', (
+        {renderMuscleGroup('shoulders', t('Barki'), (
           <>
             <path d="M35 37 C29 39 22 43 21 51 C20 56 23 61 26 63 C29 61 31 57 32 51 C33 45 35 40 35 37 Z" className="muscle-path" />
             <path d="M65 37 C71 39 78 43 79 51 C80 56 77 61 74 63 C71 61 69 57 68 51 C67 45 65 40 65 37 Z" className="muscle-path" />
@@ -228,7 +229,7 @@ export function BodyAnatomySvg({
         ))}
 
         {/* Arms (Ramiona - Triceps & Forearms back) */}
-        {renderMuscleGroup('arms', 'Ramiona', (
+        {renderMuscleGroup('arms', t('Ramiona'), (
           <>
             <path d="M24 64 C22 66 21 73 22 80 C23 83 26 84 28 83 C30 78 30 71 28 64 Z" className="muscle-path" />
             <path d="M76 64 C78 66 79 73 78 80 C77 83 74 84 72 83 C70 78 70 71 72 64 Z" className="muscle-path" />
@@ -238,7 +239,7 @@ export function BodyAnatomySvg({
         ))}
 
         {/* Legs (Nogi - Glutes, Hamstrings, Calves back) */}
-        {renderMuscleGroup('legs', 'Nogi', (
+        {renderMuscleGroup('legs', t('Nogi'), (
           <>
             <path d="M48.5 103 L36 102 C32 106 31 114 33 122 C36 126 42 127 48.5 125 Z" className="muscle-path" />
             <path d="M51.5 103 L64 102 C68 106 69 114 67 122 C64 126 58 127 51.5 125 Z" className="muscle-path" />

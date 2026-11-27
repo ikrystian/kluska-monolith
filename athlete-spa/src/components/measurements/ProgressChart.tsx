@@ -1,23 +1,23 @@
 import { useMemo, useState } from 'react';
-import { format, subDays } from 'date-fns';
-import { pl } from 'date-fns/locale';
+import { subDays } from 'date-fns';
 import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
 import { LineChart as LineChartIcon } from 'lucide-react';
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
 import { cn } from '@/lib/utils';
 import type { BodyMeasurement } from '@/lib/types';
+import { formatDate, formatDecimal, inSentence, t } from '@/i18n';
 import { METRICS, formatDelta, metricOf, seriesOf, type MetricKey } from './measurement-utils';
 
 const RANGES = [
-  { id: '30', label: '30 dni', days: 30 },
-  { id: '90', label: '3 mies.', days: 90 },
-  { id: '365', label: 'Rok', days: 365 },
-  { id: 'all', label: 'Całość', days: null },
+  { id: '30', label: t('30 dni'), days: 30 },
+  { id: '90', label: t('3 mies.'), days: 90 },
+  { id: '365', label: t('Rok'), days: 365 },
+  { id: 'all', label: t('Całość'), days: null },
 ] as const;
 
 type RangeId = (typeof RANGES)[number]['id'];
 
-const config = { value: { label: 'Wartość', color: 'hsl(var(--primary))' } } satisfies ChartConfig;
+const config = { value: { label: t('Wartość'), color: 'hsl(var(--primary))' } } satisfies ChartConfig;
 
 interface TooltipProps {
   active?: boolean;
@@ -32,7 +32,7 @@ function ChartTip({ active, payload, unit }: TooltipProps) {
     <div className="rounded-xl border border-border/60 bg-popover px-3 py-2">
       <p className="text-xs text-muted-foreground">{fullDate}</p>
       <p className="font-display text-xl font-bold tabular-nums">
-        {value.toFixed(1)} <span className="text-xs font-medium text-muted-foreground">{unit}</span>
+        {formatDecimal(value, 1)} <span className="text-xs font-medium text-muted-foreground">{unit}</span>
       </p>
     </div>
   );
@@ -59,23 +59,24 @@ export function ProgressChart({ measurements, metric, onMetricChange }: Progress
       .filter(p => !since || p.date >= since)
       .map(p => ({
         value: p.value,
-        label: format(p.date, 'd MMM', { locale: pl }),
-        fullDate: format(p.date, 'd MMMM yyyy', { locale: pl }),
+        label: formatDate(p.date, 'd MMM'),
+        fullDate: formatDate(p.date, 'd MMMM yyyy'),
       }));
   }, [measurements, metric, range]);
 
   const start = data[0]?.value;
   const now = data[data.length - 1]?.value;
   const gradientId = `fill-${metric}`;
+  const metricName = inSentence(label);
 
   return (
     <section className="rounded-2xl bg-card p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold text-primary">Trend</p>
+          <p className="text-xs font-semibold text-primary">{t('Trend')}</p>
           <h2 className="font-headline text-2xl font-bold tracking-tight">{label}</h2>
         </div>
-        <div className="flex rounded-full bg-secondary p-1" role="group" aria-label="Zakres czasu">
+        <div className="flex rounded-full bg-secondary p-1" role="group" aria-label={t('Zakres czasu')}>
           {RANGES.map(r => (
             <button
               key={r.id}
@@ -116,8 +117,8 @@ export function ProgressChart({ measurements, metric, onMetricChange }: Progress
         <div className="grid h-56 place-items-center text-center text-muted-foreground">
           <div>
             <LineChartIcon className="mx-auto h-8 w-8" />
-            <p className="mt-2 text-sm font-medium">Za mało danych w tym zakresie</p>
-            <p className="text-xs">Potrzebne są co najmniej dwa pomiary: {label.toLowerCase()}.</p>
+            <p className="mt-2 text-sm font-medium">{t('Za mało danych w tym zakresie')}</p>
+            <p className="text-xs">{t('Potrzebne są co najmniej dwa pomiary: {metric}.', { metric: metricName })}</p>
           </div>
         </div>
       ) : (
@@ -154,9 +155,9 @@ export function ProgressChart({ measurements, metric, onMetricChange }: Progress
 
           <dl className="mt-3 grid grid-cols-3 divide-x divide-border/60 rounded-2xl bg-secondary/50 py-3 text-center">
             {[
-              ['Start', `${start.toFixed(1)} ${unit}`],
-              ['Teraz', `${now.toFixed(1)} ${unit}`],
-              ['Zmiana', formatDelta(now - start, unit)],
+              [t('Start'), `${formatDecimal(start, 1)} ${unit}`],
+              [t('Teraz'), `${formatDecimal(now, 1)} ${unit}`],
+              [t('Zmiana'), formatDelta(now - start, unit)],
             ].map(([k, v]) => (
               <div key={k} className="flex flex-col-reverse px-2">
                 <dt className="text-xs font-semibold text-muted-foreground">{k}</dt>

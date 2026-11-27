@@ -9,6 +9,7 @@ import { ExerciseType } from '@/lib/set-type-config';
 import { cn } from '@/lib/utils';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { ExercisePreviewCard } from './ExercisePreviewCard';
+import { t, tv } from '@/i18n';
 
 interface ExerciseSelectorProps {
     exercises: Exercise[];
@@ -17,10 +18,10 @@ interface ExerciseSelectorProps {
 }
 
 const TYPE_FILTERS: { value: ExerciseType | 'all'; label: string }[] = [
-    { value: 'all', label: 'Wszystkie' },
-    { value: 'weight', label: 'Ciężar' },
-    { value: 'reps', label: 'Powtórzenia' },
-    { value: 'duration', label: 'Czas' },
+    { value: 'all', label: t('Wszystkie') },
+    { value: 'weight', label: t('Ciężar') },
+    { value: 'reps', label: t('Powtórzenia') },
+    { value: 'duration', label: t('Czas') },
 ];
 
 function FilterChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
@@ -69,7 +70,7 @@ export function ExerciseSelector({ exercises, selectedId, onSelect }: ExerciseSe
             <div className="relative">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                    placeholder="Szukaj ćwiczenia..."
+                    placeholder={t('Szukaj ćwiczenia...')}
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     inputMode="search"
@@ -88,11 +89,11 @@ export function ExerciseSelector({ exercises, selectedId, onSelect }: ExerciseSe
             {availableMuscles.length > 0 && (
                 <div className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-0.5">
                     <FilterChip active={filterMuscle === 'all'} onClick={() => setFilterMuscle('all')}>
-                        Wszystkie grupy
+                        {t('Wszystkie grupy')}
                     </FilterChip>
                     {availableMuscles.map(mg => (
                         <FilterChip key={mg} active={filterMuscle === mg} onClick={() => setFilterMuscle(mg)}>
-                            {mg}
+                            {tv(mg)}
                         </FilterChip>
                     ))}
                 </div>
@@ -103,7 +104,7 @@ export function ExerciseSelector({ exercises, selectedId, onSelect }: ExerciseSe
                     {filteredExercises.length === 0 ? (
                         <div className="flex flex-col items-center gap-2 p-8 text-center text-muted-foreground">
                             <Dumbbell className="h-6 w-6" />
-                            <p className="text-sm">Brak wyników — zmień filtry lub wyszukiwanie.</p>
+                            <p className="text-sm">{t('Brak wyników — zmień filtry lub wyszukiwanie.')}</p>
                         </div>
                     ) : (
                         filteredExercises.map(exercise => {
@@ -144,7 +145,7 @@ export function ExerciseSelector({ exercises, selectedId, onSelect }: ExerciseSe
                                         <div className="mt-0.5 flex flex-wrap gap-1">
                                             {exercise.mainMuscleGroups?.slice(0, 2).map(mg => (
                                                 <Badge key={mg.name} variant="secondary" className="h-4 px-1 py-0 text-[11px]">
-                                                    {mg.name}
+                                                    {tv(mg.name)}
                                                 </Badge>
                                             ))}
                                         </div>
@@ -155,7 +156,7 @@ export function ExerciseSelector({ exercises, selectedId, onSelect }: ExerciseSe
                                         variant="ghost"
                                         size="icon"
                                         className="h-10 w-10 shrink-0 text-muted-foreground"
-                                        aria-label={`Podgląd: ${exercise.name}`}
+                                        aria-label={t('Podgląd: {name}', { name: exercise.name })}
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             setPreviewExercise(exercise);

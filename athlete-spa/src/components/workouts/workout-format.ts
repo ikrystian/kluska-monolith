@@ -1,10 +1,11 @@
 import { Dumbbell, Repeat, Timer, type LucideIcon } from 'lucide-react';
 import { TrainingLevel, type ExerciseSeries } from '@/lib/types';
+import { plural, t } from '@/i18n';
 
 export const LEVEL_LABEL: Record<string, string> = {
-  [TrainingLevel.Beginner]: 'Początkujący',
-  [TrainingLevel.Intermediate]: 'Średni',
-  [TrainingLevel.Advanced]: 'Zaawansowany',
+  [TrainingLevel.Beginner]: t('Początkujący'),
+  [TrainingLevel.Intermediate]: t('Średni'),
+  [TrainingLevel.Advanced]: t('Zaawansowany'),
 };
 
 /** Accent colour per level, as an hsl/hex string usable with `tint()`. */
@@ -19,8 +20,7 @@ export const levelColor = (level: string) => LEVEL_COLOR[level] ?? 'hsl(var(--mu
 
 /** Polish plural: 1 ćwiczenie, 2–4 ćwiczenia, 5+ ćwiczeń. */
 export function exerciseCount(n: number) {
-  const word = n === 1 ? 'ćwiczenie' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'ćwiczenia' : 'ćwiczeń';
-  return `${n} ${word}`;
+  return plural(n, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń');
 }
 
 export function totalSets(series: ExerciseSeries[] | undefined) {
@@ -28,9 +28,9 @@ export function totalSets(series: ExerciseSeries[] | undefined) {
 }
 
 const EXERCISE_TYPE: Record<'weight' | 'reps' | 'duration', { label: string; icon: LucideIcon }> = {
-  weight: { label: 'Na ciężar', icon: Dumbbell },
-  reps: { label: 'Na powtórzenia', icon: Repeat },
-  duration: { label: 'Na czas', icon: Timer },
+  weight: { label: t('Na ciężar'), icon: Dumbbell },
+  reps: { label: t('Na powtórzenia'), icon: Repeat },
+  duration: { label: t('Na czas'), icon: Timer },
 };
 
 export const exerciseTypeInfo = (type: ExerciseSeries['exercise']['type']) => EXERCISE_TYPE[type ?? 'weight'];
@@ -50,7 +50,7 @@ export function seriesTarget(series: ExerciseSeries) {
     return { sets: sets.length, value: range(d), unit: 's' };
   }
   const reps = sets.map(s => s.reps).filter((v): v is number => v !== undefined);
-  return { sets: sets.length, value: range(reps), unit: 'powt.' };
+  return { sets: sets.length, value: range(reps), unit: t('powt.') };
 }
 
 /** Heaviest planned weight in kg, if any set is weight-based. */

@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { t } from '@/i18n';
 import type { Goal } from '@/lib/types';
 import { renderGoalShareImage } from '@/lib/goal-share-image';
 import { blobToBase64, SHARE_SIZES, type ShareFormat } from '@/lib/share-canvas';
@@ -25,8 +26,8 @@ import {
 } from '@/lib/instagram-share';
 
 const FORMAT_OPTIONS: { id: ShareFormat; label: string; ratio: string }[] = [
-  { id: 'story', label: 'Story', ratio: '9:16' },
-  { id: 'post', label: 'Post', ratio: '4:5' },
+  { id: 'story', label: t('Story'), ratio: '9:16' },
+  { id: 'post', label: t('Post'), ratio: '4:5' },
 ];
 
 interface ShareGoalDialogProps {
@@ -72,7 +73,7 @@ export function ShareGoalDialog({ goal, onClose }: ShareGoalDialogProps) {
       .catch(error => {
         if (cancelled) return;
         console.error('Error rendering share image:', error);
-        toast({ title: 'Błąd', description: 'Nie udało się przygotować obrazka.', variant: 'destructive' });
+        toast({ title: t('Błąd'), description: t('Nie udało się przygotować obrazka.'), variant: 'destructive' });
       })
       .finally(() => {
         if (!cancelled) setIsRendering(false);
@@ -98,11 +99,11 @@ export function ShareGoalDialog({ goal, onClose }: ShareGoalDialogProps) {
       const code = instagramShareErrorCode(error);
       console.error('Error sharing to Instagram:', error);
       toast({
-        title: code === 'NOT_INSTALLED' ? 'Brak Instagrama' : 'Nie udało się udostępnić',
+        title: code === 'NOT_INSTALLED' ? t('Brak Instagrama') : t('Nie udało się udostępnić'),
         description:
           code === 'NOT_INSTALLED'
-            ? 'Zainstaluj aplikację Instagram, aby udostępnić cel.'
-            : 'Instagram nie przyjął obrazka. Spróbuj ponownie.',
+            ? t('Zainstaluj aplikację Instagram, aby udostępnić cel.')
+            : t('Instagram nie przyjął obrazka. Spróbuj ponownie.'),
         variant: 'destructive',
       });
     } finally {
@@ -117,11 +118,11 @@ export function ShareGoalDialog({ goal, onClose }: ShareGoalDialogProps) {
     <Dialog open={!!goal} onOpenChange={open => { if (!open && !isSharing) onClose(); }}>
       <DialogContent >
         <DialogHeader>
-          <DialogTitle className="font-headline">Udostępnij cel</DialogTitle>
-          <DialogDescription>Wybierz, czy wrzucić go na Instagram jako relację, czy post.</DialogDescription>
+          <DialogTitle className="font-headline">{t('Udostępnij cel')}</DialogTitle>
+          <DialogDescription>{t('Wybierz, czy wrzucić go na Instagram jako relację, czy post.')}</DialogDescription>
         </DialogHeader>
 
-        <div role="radiogroup" aria-label="Format udostępniania" className="grid grid-cols-2 gap-1 rounded-full bg-secondary/70 p-1">
+        <div role="radiogroup" aria-label={t('Format udostępniania')} className="grid grid-cols-2 gap-1 rounded-full bg-secondary/70 p-1">
           {FORMAT_OPTIONS.map(({ id, label, ratio }) => {
             const active = shareFormat === id;
             return (
@@ -147,7 +148,7 @@ export function ShareGoalDialog({ goal, onClose }: ShareGoalDialogProps) {
           {previewUrl && !isRendering ? (
             <img
               src={previewUrl}
-              alt={`Podgląd: ${goal?.title ?? 'cel'}`}
+              alt={t('Podgląd: {title}', { title: goal?.title ?? t('cel') })}
               className="h-full w-full rounded-xl border border-border/60 object-contain"
             />
           ) : (
@@ -157,19 +158,19 @@ export function ShareGoalDialog({ goal, onClose }: ShareGoalDialogProps) {
 
         {!nativeAvailable ? (
           <p className="text-center text-xs text-muted-foreground">
-            Udostępnianie na Instagramie działa w aplikacji mobilnej na Androidzie.
+            {t('Udostępnianie na Instagramie działa w aplikacji mobilnej na Androidzie.')}
           </p>
         ) : installed === false ? (
-          <p className="text-center text-xs text-muted-foreground">Nie znaleziono aplikacji Instagram na tym urządzeniu.</p>
+          <p className="text-center text-xs text-muted-foreground">{t('Nie znaleziono aplikacji Instagram na tym urządzeniu.')}</p>
         ) : null}
 
         <DialogFooter className="gap-2">
           <Button type="button" variant="secondary" onClick={onClose} disabled={isSharing}>
-            Anuluj
+            {t('Anuluj')}
           </Button>
           <Button type="button" onClick={handleShare} disabled={!canShare || isSharing}>
             {isSharing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Share2 className="mr-2 h-4 w-4" />}
-            Udostępnij
+            {t('Udostępnij')}
           </Button>
         </DialogFooter>
       </DialogContent>

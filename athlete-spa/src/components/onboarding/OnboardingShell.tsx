@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { t, tx } from '@/i18n';
 import { EASE, RevealText, Rise, RollingNumber } from './motion';
 
 interface SegmentedProgressProps {
@@ -24,7 +25,7 @@ export function SegmentedProgress({ step, total }: SegmentedProgressProps) {
       aria-valuemin={0}
       aria-valuemax={total}
       aria-valuenow={Math.min(step - 1, total)}
-      aria-label="Postęp konfiguracji profilu"
+      aria-label={t('Postęp konfiguracji profilu')}
     >
       {Array.from({ length: total }).map((_, i) => {
         const done = i < step - 1;
@@ -97,7 +98,7 @@ export function OnboardingShell({
           <motion.button
             type="button"
             onClick={onBack}
-            aria-label="Wstecz"
+            aria-label={t('Wstecz')}
             whileTap={{ scale: 0.86, x: -3 }}
             className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-foreground active:bg-secondary"
           >
@@ -110,7 +111,7 @@ export function OnboardingShell({
               onClick={onSkip}
               className="h-11 shrink-0 rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors active:bg-secondary active:text-foreground"
             >
-              Pomiń
+              {t('Pomiń')}
             </button>
           ) : (
             <span className="w-11 shrink-0" aria-hidden />
@@ -193,7 +194,7 @@ export function StepHeading({
       <Rise className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
         <span className="h-px w-5 bg-primary" aria-hidden />
         <span>
-          Pytanie <RollingNumber value={String(step)} /> z {total}
+          {tx('Pytanie {step} z {total}', { step: <RollingNumber value={String(step)} />, total })}
         </span>
       </Rise>
       <h1 className="mt-2.5 font-display text-[2.875rem] font-bold uppercase leading-[0.92]">

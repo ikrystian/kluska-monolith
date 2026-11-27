@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { NumberDial } from '../NumberDial';
 import { Rise, RollingNumber, Swap } from '../motion';
 import { cn } from '@/lib/utils';
+import { formatDecimal, t } from '@/i18n';
 
 interface WeightStepProps {
   value: number | null;
@@ -13,10 +14,10 @@ interface WeightStepProps {
 const BMI_MIN = 15;
 const BMI_MAX = 40;
 const BANDS = [
-  { upTo: 18.5, label: 'Niedowaga', bar: 'bg-run', text: 'text-run' },
-  { upTo: 25, label: 'Waga prawidłowa', bar: 'bg-volt', text: 'text-volt' },
-  { upTo: 30, label: 'Nadwaga', bar: 'bg-food', text: 'text-food' },
-  { upTo: BMI_MAX, label: 'Otyłość', bar: 'bg-destructive', text: 'text-destructive' },
+  { upTo: 18.5, label: t('Niedowaga'), bar: 'bg-run', text: 'text-run' },
+  { upTo: 25, label: t('Waga prawidłowa'), bar: 'bg-volt', text: 'text-volt' },
+  { upTo: 30, label: t('Nadwaga'), bar: 'bg-food', text: 'text-food' },
+  { upTo: BMI_MAX, label: t('Otyłość'), bar: 'bg-destructive', text: 'text-destructive' },
 ];
 
 export function WeightStep({ value, height, onChange }: WeightStepProps) {
@@ -34,7 +35,7 @@ export function WeightStep({ value, height, onChange }: WeightStepProps) {
   return (
     <div className="space-y-3">
       <Rise>
-        <NumberDial value={weight} onChange={onChange} min={30} max={200} step={0.5} decimals={1} unit="kg" label="wagę" />
+        <NumberDial value={weight} onChange={onChange} min={30} max={200} step={0.5} decimals={1} unit="kg" label={t('wagę')} />
       </Rise>
 
       {bmi !== null && band && (
@@ -43,7 +44,7 @@ export function WeightStep({ value, height, onChange }: WeightStepProps) {
             <div>
               <span className="eyebrow block">BMI</span>
               <RollingNumber
-                value={bmi.toLocaleString('pl-PL', { maximumFractionDigits: 1, minimumFractionDigits: 1 })}
+                value={formatDecimal(bmi, 1)}
                 className="num mt-1 text-[2.25rem]"
               />
             </div>
@@ -74,7 +75,9 @@ export function WeightStep({ value, height, onChange }: WeightStepProps) {
               <span className="block h-5 w-5 -translate-x-1/2 rounded-full border-[3px] border-card bg-foreground shadow-md" />
             </motion.div>
           </div>
-          <p className="mt-3.5 text-xs text-muted-foreground">To tylko orientacyjny wskaźnik — nie uwzględnia masy mięśniowej.</p>
+          <p className="mt-3.5 text-xs text-muted-foreground">
+            {t('To tylko orientacyjny wskaźnik — nie uwzględnia masy mięśniowej.')}
+          </p>
         </Rise>
       )}
     </div>

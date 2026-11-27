@@ -9,7 +9,6 @@ import { haptic } from '@/lib/haptics';
 import { useFrozenDuringTransition } from '@/lib/page-transition';
 import {
     MEAL_TYPES,
-    MEAL_TYPE_LABELS,
     formatKcal,
     mealForNow,
     restoreBody,
@@ -23,7 +22,7 @@ import {
     type DiaryResponse,
     type MealType,
 } from '@/lib/nutrition';
-import { pluralForm } from '@/lib/plural';
+import { plural, t } from '@/i18n';
 import { EmptyState } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AddFoodDialog } from '@/components/nutrition/AddFoodDialog';
@@ -48,6 +47,20 @@ async function summaryFetcher(url: string): Promise<DiaryDaySummary[]> {
 }
 
 const EMPTY_TOTALS = { calories: 0, protein: 0, carbs: 0, fat: 0 };
+
+/** "Skopiowano: śniadanie (300 kcal)." — one sentence per meal, so every language can inflect the meal name. */
+function copiedMealMessage(type: MealType, kcal: string): string {
+    switch (type) {
+        case 'Breakfast':
+            return t('Skopiowano: śniadanie ({kcal} kcal).', { kcal });
+        case 'Lunch':
+            return t('Skopiowano: obiad ({kcal} kcal).', { kcal });
+        case 'Dinner':
+            return t('Skopiowano: kolacja ({kcal} kcal).', { kcal });
+        case 'Snack':
+            return t('Skopiowano: przekąska ({kcal} kcal).', { kcal });
+    }
+}
 
 export default function NutritionPage() {
     const [searchParams, setSearchParams] = useSearchParams();
@@ -96,7 +109,13 @@ export default function NutritionPage() {
     const dayIsEmpty = (diary?.entries.length ?? 0) === 0;
     const previousEntries = previousDay?.entries ?? [];
     // "The day before" in the words the athlete would use for the open day.
-    const previousName = isToday ? 'wczoraj' : date === todayISO(1) ? 'dzisiaj' : 'dzień wcześniej';
+    const isDayBeforeToday = date === todayISO(1);
+    const copyQuestion = isToday
+        ? t('Jesz podobnie jak wczoraj?')
+        : isDayBeforeToday
+          ? t('Jesz podobnie jak dzisiaj?')
+          : t('Jesz podobnie jak dzień wcześniej?');
+    const copyLabel = isToday ? t('Jak wczoraj') : isDayBeforeToday ? t('Jak dzisiaj') : t('Jak dzień wcześniej');
 
     // The open day's own totals are fresher than the weekly summary, which reloads after each write.
     const stripDays = useMemo(() => {
@@ -128,9 +147,9 @@ export default function NutritionPage() {
                 body: JSON.stringify(restoreBody(entry)),
             });
             if (!response.ok) throw new Error('Request failed');
-            toast.success(`Przywrócono „${entry.name}".`);
+            toast.success(t('Przywrócono „{name}".', { name: entry.name }));
         } catch {
-            toast.error('Nie udało się przywrócić wpisu.');
+            toast.error(t('Nie udało się przywrócić wpisu.'));
         }
     };
 
@@ -141,25 +160,25 @@ export default function NutritionPage() {
             const response = await apiFetch(`/api/athlete/nutrition/diary/${entry.id}`, { method: 'DELETE' });
             if (!response.ok) throw new Error('Request failed');
             toast(
-                (t) => (
+                (toastItem) => (
                     <span className="flex min-w-0 items-center gap-3">
-                        <span className="min-w-0 flex-1 truncate">Usunięto „{entry.name}"</span>
+                        <span className="min-w-0 flex-1 truncate">{t('Usunięto „{name}"', { name: entry.name })}</span>
                         <button
                             type="button"
                             onClick={() => {
-                                toast.dismiss(t.id);
+                                toast.dismiss(toastItem.id);
                                 void restoreEntry(entry);
                             }}
                             className="-my-1 shrink-0 rounded-lg px-2 py-1 font-semibold text-primary active:bg-secondary"
                         >
-                            Cofnij
+                            {t('Cofnij')}
                         </button>
                     </span>
                 ),
                 { duration: 6000 }
             );
         } catch {
-            toast.error('Nie udało się usunąć wpisu.');
+            toast.error(t('Nie udało się usunąć wpisu.'));
             void mutate();
         }
     };
@@ -180,11 +199,11 @@ export default function NutritionPage() {
             haptic('success');
             toast.success(
                 mealType
-                    ? `Skopiowano: ${MEAL_TYPE_LABELS[mealType].toLowerCase()} (${formatKcal(sumTotals(copied).calories)} kcal).`
-                    : `Skopiowano ${copied.length} ${pluralForm(copied.length, 'wpis', 'wpisy', 'wpisów')}.`
+                    ? copiedMealMessage(mealType, formatKcal(sumTotals(copied).calories))
+                    : t('Skopiowano {entries}.', { entries: plural(copied.length, 'wpis', 'wpisy', 'wpisów') })
             );
         } catch {
-            toast.error('Nie udało się skopiować. Spróbuj ponownie.');
+            toast.error(t('Nie udało się skopiować. Spróbuj ponownie.'));
         } finally {
             setCopying(null);
         }
@@ -202,7 +221,7 @@ export default function NutritionPage() {
                     <Skeleton className="h-[60px] w-full rounded-2xl" />
                 </>
             ) : error && !diary ? (
-                <EmptyState title="Nie udało się pobrać dzienniczka" description="Spróbuj ponownie później." />
+                <EmptyState title={t('Nie udało się pobrać dzienniczka')} description={t('Spróbuj ponownie później.')} />
             ) : (
                 <div className={cn('space-y-4 transition-opacity duration-150', showingOtherDay && 'pointer-events-none opacity-40')}>
                     <DayBalance totals={totals} goal={goal} onEditGoal={() => setGoalOpen(true)} />
@@ -218,10 +237,12 @@ export default function NutritionPage() {
                                 {copying === 'all' ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <CopyPlus className="h-[18px] w-[18px]" />}
                             </span>
                             <span className="min-w-0 flex-1">
-                                <span className="block text-sm font-semibold">Jesz podobnie jak {previousName}?</span>
+                                <span className="block text-sm font-semibold">{copyQuestion}</span>
                                 <span className="block truncate text-xs tabular-nums text-muted-foreground">
-                                    Skopiuj cały dzień · {previousEntries.length} {pluralForm(previousEntries.length, 'wpis', 'wpisy', 'wpisów')} ·{' '}
-                                    {formatKcal(sumTotals(previousEntries).calories)} kcal
+                                    {t('Skopiuj cały dzień · {entries} · {kcal} kcal', {
+                                        entries: plural(previousEntries.length, 'wpis', 'wpisy', 'wpisów'),
+                                        kcal: formatKcal(sumTotals(previousEntries).calories),
+                                    })}
                                 </span>
                             </span>
                         </button>
@@ -236,7 +257,7 @@ export default function NutritionPage() {
                             onAdd={() => openAddDialog(type)}
                             onOpenEntry={setEditing}
                             previous={showingOtherDay ? undefined : previousByMeal.get(type)}
-                            previousLabel={`Jak ${previousName}`}
+                            previousLabel={copyLabel}
                             onCopyPrevious={() => handleCopy(type)}
                             isCopying={copying === type}
                         />

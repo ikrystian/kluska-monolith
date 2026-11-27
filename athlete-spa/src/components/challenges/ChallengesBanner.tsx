@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { ChevronRight, Footprints } from 'lucide-react';
 import { useUser } from '@/lib/db-hooks';
 import { SocialAvatar, socialName } from '@/components/social/SocialAvatar';
-import { pluralPl } from '@/components/social/social-format';
+import { plural, t } from '@/i18n';
 import { challengeBucket, challengeSides, useChallenges } from '@/lib/challenges';
 
 /**
@@ -32,9 +32,11 @@ export function ChallengesBanner() {
         </div>
         <p className="min-w-0 flex-1 text-sm">
           <span className="font-semibold text-volt">
-            {invites.length} {pluralPl(invites.length, 'wyzwanie biegowe', 'wyzwania biegowe', 'wyzwań biegowych')}
+            {plural(invites.length, 'wyzwanie biegowe', 'wyzwania biegowe', 'wyzwań biegowych')}
           </span>
-          <span className="block truncate text-xs text-muted-foreground">od {from.map(socialName).join(', ')}</span>
+          <span className="block truncate text-xs text-muted-foreground">
+            {t('od {names}', { names: from.map(socialName).join(', ') })}
+          </span>
         </p>
         <ChevronRight className="h-4 w-4 shrink-0 text-volt" />
       </Link>
@@ -47,11 +49,11 @@ export function ChallengesBanner() {
         <Footprints className="h-[18px] w-[18px]" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold leading-tight">Wyzwania biegowe</span>
+        <span className="block text-sm font-semibold leading-tight">{t('Wyzwania biegowe')}</span>
         <span className="block truncate text-xs text-muted-foreground">
           {races.length > 0
-            ? `${races.length} ${pluralPl(races.length, 'trwający wyścig', 'trwające wyścigi', 'trwających wyścigów')}`
-            : 'Rzuć znajomemu wyzwanie na kilometry'}
+            ? plural(races.length, 'trwający wyścig', 'trwające wyścigi', 'trwających wyścigów')
+            : t('Rzuć znajomemu wyzwanie na kilometry')}
         </span>
       </span>
       <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />

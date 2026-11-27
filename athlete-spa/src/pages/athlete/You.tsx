@@ -7,6 +7,7 @@ import { useUpdateDoc, useUser } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { TourAnchor } from '@/components/tour/TourAnchor';
+import { t } from '@/i18n';
 
 // Editors (react-image-crop, zod form, gyms list) only load when the athlete opens them.
 const AvatarUploadDialog = lazy(() =>
@@ -51,7 +52,7 @@ export default function YouPage() {
       await updateDoc('users', user.uid, { ...userProfile, avatarUrl: url });
       handleProfileSaved();
     } catch {
-      toast({ title: 'Błąd!', description: 'Nie udało się zapisać avatara.', variant: 'destructive' });
+      toast({ title: t('Błąd!'), description: t('Nie udało się zapisać avatara.'), variant: 'destructive' });
     }
   };
 

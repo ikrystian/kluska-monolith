@@ -10,18 +10,11 @@ import { useNotifications, type Notification } from '@/lib/hooks/useNotification
 import { NotificationItem } from './NotificationItem';
 import { useUser } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
+import { plural, t } from '@/i18n';
 
 type Filter = 'all' | 'unread';
 
-/** 1 nowe · 2–4 nowe · 5+ nowych (12–14 też „nowych”). */
-function unreadLabel(count: number): string {
-    const lastTwo = count % 100;
-    const last = count % 10;
-    const few = last >= 2 && last <= 4 && !(lastTwo >= 12 && lastTwo <= 14);
-    return `${count} ${count === 1 || few ? 'nowe' : 'nowych'}`;
-}
-
-const GROUPS = ['Dziś', 'Wczoraj', 'Ostatnie 7 dni', 'Wcześniej'] as const;
+const GROUPS = [t('Dziś'), t('Wczoraj'), t('Ostatnie 7 dni'), t('Wcześniej')] as const;
 
 function groupByDay(notifications: Notification[]) {
     const now = new Date();
@@ -97,13 +90,15 @@ export function NotificationBell() {
     };
 
     const badge = unreadCount > 99 ? '99+' : unreadCount;
+    // 1 nowe · 2–4 nowe · 5+ nowych (12–14 też „nowych”).
+    const unreadText = plural(unreadCount, 'nowe', 'nowe', 'nowych');
 
     return (
         <>
             <button
                 type="button"
                 onClick={() => handleOpenChange(true)}
-                aria-label={unreadCount > 0 ? `Powiadomienia: ${unreadLabel(unreadCount)}` : 'Powiadomienia'}
+                aria-label={unreadCount > 0 ? t('Powiadomienia: {unread}', { unread: unreadText }) : t('Powiadomienia')}
                 className="relative grid h-11 w-11 place-items-center rounded-full transition-transform active:scale-90 active:bg-secondary"
             >
                 <Bell className="h-[22px] w-[22px]" />
@@ -117,18 +112,18 @@ export function NotificationBell() {
             <Sheet open={open} onOpenChange={handleOpenChange}>
                 <SheetContent side="bottom" className="flex h-[82dvh] flex-col gap-0 overflow-hidden px-0 pb-0">
                     <SheetHeader className="px-5">
-                        <SheetTitle>Powiadomienia</SheetTitle>
+                        <SheetTitle>{t('Powiadomienia')}</SheetTitle>
                         <SheetDescription>
-                            {unreadCount > 0 ? unreadLabel(unreadCount) : 'Wszystko przeczytane'}
+                            {unreadCount > 0 ? unreadText : t('Wszystko przeczytane')}
                         </SheetDescription>
                     </SheetHeader>
 
                     <div className="mt-4 flex items-center justify-between gap-3 border-b border-border px-5 pb-3">
-                        <div role="tablist" aria-label="Filtr powiadomień" className="flex rounded-full bg-secondary p-1">
+                        <div role="tablist" aria-label={t('Filtr powiadomień')} className="flex rounded-full bg-secondary p-1">
                             {(
                                 [
-                                    ['all', 'Wszystkie'],
-                                    ['unread', 'Nowe'],
+                                    ['all', t('Wszystkie')],
+                                    ['unread', t('Nowe')],
                                 ] as const
                             ).map(([value, label]) => (
                                 <button
@@ -166,14 +161,14 @@ export function NotificationBell() {
                                 className="pressable-sm -mr-2 flex h-10 items-center gap-1.5 rounded-full px-2 text-[13px] font-semibold text-primary"
                             >
                                 <CheckCheck className="h-4 w-4" />
-                                Oznacz wszystkie
+                                {t('Oznacz wszystkie')}
                             </button>
                         )}
                     </div>
 
                     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[calc(1rem+env(safe-area-inset-bottom))]">
                         {isLoading && notifications.length === 0 ? (
-                            <div aria-busy="true" aria-label="Ładowanie powiadomień" className="pt-2">
+                            <div aria-busy="true" aria-label={t('Ładowanie powiadomień')} className="pt-2">
                                 {[0, 1, 2, 3, 4].map((row) => (
                                     <div key={row} className="flex gap-3 px-5 py-3">
                                         <Skeleton className="h-10 w-10 shrink-0 rounded-xl" />
@@ -187,22 +182,22 @@ export function NotificationBell() {
                         ) : hasError && notifications.length === 0 ? (
                             <EmptyState
                                 icon={WifiOff}
-                                title="Nie udało się pobrać powiadomień"
-                                hint="Sprawdź połączenie i spróbuj jeszcze raz."
-                                action={{ label: 'Spróbuj ponownie', onClick: refetch }}
+                                title={t('Nie udało się pobrać powiadomień')}
+                                hint={t('Sprawdź połączenie i spróbuj jeszcze raz.')}
+                                action={{ label: t('Spróbuj ponownie'), onClick: refetch }}
                             />
                         ) : notifications.length === 0 ? (
                             <EmptyState
                                 icon={BellOff}
-                                title="Brak powiadomień"
-                                hint="Damy znać, gdy wydarzy się coś, co warto zobaczyć."
+                                title={t('Brak powiadomień')}
+                                hint={t('Damy znać, gdy wydarzy się coś, co warto zobaczyć.')}
                             />
                         ) : visible.length === 0 ? (
                             <EmptyState
                                 icon={CheckCheck}
-                                title="Wszystko przeczytane"
-                                hint="Nie masz żadnych nowych powiadomień."
-                                action={{ label: 'Pokaż wszystkie', onClick: () => setFilter('all') }}
+                                title={t('Wszystko przeczytane')}
+                                hint={t('Nie masz żadnych nowych powiadomień.')}
+                                action={{ label: t('Pokaż wszystkie'), onClick: () => setFilter('all') }}
                             />
                         ) : (
                             <>
@@ -234,7 +229,7 @@ export function NotificationBell() {
                                             className="pressable-sm flex h-11 w-full items-center justify-center gap-2 rounded-full bg-secondary text-sm font-semibold disabled:opacity-60"
                                         >
                                             {isLoadingMore && <Loader2 className="h-4 w-4 animate-spin" />}
-                                            Pokaż starsze
+                                            {t('Pokaż starsze')}
                                         </button>
                                     </div>
                                 )}
@@ -248,7 +243,7 @@ export function NotificationBell() {
                                 className="mx-auto mt-4 flex h-10 w-fit items-center gap-1.5 px-3 text-[13px] font-medium text-muted-foreground"
                             >
                                 <Settings2 className="h-4 w-4" />
-                                Ustawienia powiadomień
+                                {t('Ustawienia powiadomień')}
                             </Link>
                         )}
                     </div>

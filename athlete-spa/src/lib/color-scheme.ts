@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { t } from '@/i18n';
 
 /**
  * Colour scheme: the athlete's choice of the app's two accents — the action
@@ -29,38 +30,38 @@ interface ColorSchemeDef {
 export const COLOR_SCHEMES = [
   {
     id: 'zar',
-    label: 'Żar',
-    hint: 'Pomarańcz i limonka',
+    label: t('Żar'),
+    hint: t('Pomarańcz i limonka'),
     hex: { dark: { primary: '#ff6929', result: '#c5f23a' }, light: { primary: '#e64c0a', result: '#65a30d' } },
   },
   {
     id: 'zmierzch',
-    label: 'Zmierzch',
-    hint: 'Kobalt i morela',
+    label: t('Zmierzch'),
+    hint: t('Kobalt i morela'),
     hex: { dark: { primary: '#5c9aff', result: '#ffa66b' }, light: { primary: '#1659e9', result: '#a63c07' } },
   },
   {
     id: 'zorza',
-    label: 'Zorza',
-    hint: 'Fiolet i turkus',
+    label: t('Zorza'),
+    hint: t('Fiolet i turkus'),
     hex: { dark: { primary: '#b780ff', result: '#28e2c9' }, light: { primary: '#7c31dd', result: '#00756d' } },
   },
   {
     id: 'malina',
-    label: 'Malina',
-    hint: 'Malina i mięta',
+    label: t('Malina'),
+    hint: t('Malina i mięta'),
     hex: { dark: { primary: '#ff57a0', result: '#3ce294' }, light: { primary: '#ca1664', result: '#007546' } },
   },
   {
     id: 'cytrus',
-    label: 'Cytrus',
-    hint: 'Szmaragd i cytryna',
+    label: t('Cytrus'),
+    hint: t('Szmaragd i cytryna'),
     hex: { dark: { primary: '#21ca86', result: '#ffee2e' }, light: { primary: '#097b55', result: '#856a00' } },
   },
   {
     id: 'kreda',
-    label: 'Kreda',
-    hint: 'Kreda i limonka',
+    label: t('Kreda'),
+    hint: t('Kreda i limonka'),
     hex: { dark: { primary: '#f5f2eb', result: '#c5f23a' }, light: { primary: '#1f2228', result: '#65a30d' } },
   },
 ] as const satisfies readonly ColorSchemeDef[];

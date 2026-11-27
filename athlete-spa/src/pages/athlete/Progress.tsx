@@ -2,8 +2,6 @@
 
 import useSWR from 'swr';
 import { useMemo, useState } from 'react';
-import { format } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import {
     LineChart,
     Line,
@@ -37,6 +35,7 @@ import { useUser, jsonFetcher } from '@/lib/db-hooks';
 import { TourAnchor } from '@/components/tour/TourAnchor';
 import { SectionHeader } from '@/components/ui/section';
 import { cn } from '@/lib/utils';
+import { formatDate, formatDecimal, formatNumber, t, tc } from '@/i18n';
 import { useEffect } from 'react';
 
 interface VolumeTrend {
@@ -122,21 +121,21 @@ const StatCard = ({
 );
 
 const periods = [
-    { value: '7d', label: '7 dni' },
-    { value: '30d', label: '30 dni' },
-    { value: '90d', label: '3 miesiące' },
-    { value: '1y', label: 'Rok' },
-    { value: 'all', label: 'Wszystko' },
+    { value: '7d', label: t('7 dni') },
+    { value: '30d', label: t('30 dni') },
+    { value: '90d', label: t('3 miesiące') },
+    { value: '1y', label: t('Rok') },
+    { value: 'all', label: t('Wszystko') },
 ];
 
 const circumferenceLabels: Record<string, string> = {
-    biceps: 'Biceps',
-    chest: 'Klatka',
-    waist: 'Talia',
-    hips: 'Biodra',
-    thigh: 'Udo',
-    calf: 'Łydka',
-    neck: 'Szyja',
+    biceps: t('Biceps'),
+    chest: t('Klatka'),
+    waist: t('Talia'),
+    hips: tc('obwód', 'Biodra'),
+    thigh: t('Udo'),
+    calf: t('Łydka'),
+    neck: t('Szyja'),
 };
 
 export default function ProgressPage() {
@@ -159,21 +158,21 @@ export default function ProgressPage() {
 
     const volumeChartConfig = {
         volume: {
-            label: 'Objętość (kg)',
+            label: t('Objętość (kg)'),
             color: 'hsl(var(--chart-1))',
         },
     };
 
     const oneRMChartConfig = {
         estimated1RM: {
-            label: 'Szacowane 1RM',
+            label: t('Szacowane 1RM'),
             color: 'hsl(var(--chart-1))',
         },
     };
 
     const weightChartConfig = {
         weight: {
-            label: 'Waga (kg)',
+            label: t('Waga (kg)'),
             color: 'hsl(var(--chart-1))',
         },
     };
@@ -182,8 +181,8 @@ export default function ProgressPage() {
         if (!data?.volumeTrends) return [];
         return data.volumeTrends.map(v => ({
             ...v,
-            formattedDate: format(new Date(v.date), 'd MMM', { locale: pl }),
-            formattedDateFull: format(new Date(v.date), 'd MMMM yyyy', { locale: pl }),
+            formattedDate: formatDate(new Date(v.date), 'd MMM'),
+            formattedDateFull: formatDate(new Date(v.date), 'd MMMM yyyy'),
         }));
     }, [data?.volumeTrends]);
 
@@ -192,8 +191,8 @@ export default function ProgressPage() {
         const exerciseData = data.estimatedOneRM[selectedExercise] || [];
         return exerciseData.map(e => ({
             ...e,
-            formattedDate: format(new Date(e.date), 'd MMM', { locale: pl }),
-            formattedDateFull: format(new Date(e.date), 'd MMMM yyyy', { locale: pl }),
+            formattedDate: formatDate(new Date(e.date), 'd MMM'),
+            formattedDateFull: formatDate(new Date(e.date), 'd MMMM yyyy'),
         }));
     }, [data?.estimatedOneRM, selectedExercise]);
 
@@ -201,8 +200,8 @@ export default function ProgressPage() {
         if (!data?.bodyWeight) return [];
         return data.bodyWeight.map(w => ({
             ...w,
-            formattedDate: format(new Date(w.date), 'd MMM', { locale: pl }),
-            formattedDateFull: format(new Date(w.date), 'd MMMM yyyy', { locale: pl }),
+            formattedDate: formatDate(new Date(w.date), 'd MMM'),
+            formattedDateFull: formatDate(new Date(w.date), 'd MMMM yyyy'),
         }));
     }, [data?.bodyWeight]);
 
@@ -210,8 +209,8 @@ export default function ProgressPage() {
         if (!data?.circumferences) return [];
         return data.circumferences.map(c => ({
             ...c,
-            formattedDate: format(new Date(c.date), 'd MMM', { locale: pl }),
-            formattedDateFull: format(new Date(c.date), 'd MMMM yyyy', { locale: pl }),
+            formattedDate: formatDate(new Date(c.date), 'd MMM'),
+            formattedDateFull: formatDate(new Date(c.date), 'd MMMM yyyy'),
         }));
     }, [data?.circumferences]);
 
@@ -227,19 +226,20 @@ export default function ProgressPage() {
     }, [data?.estimatedOneRM]);
 
     const combinedLoading = isUserLoading || isLoading;
+    const latestWeight = data?.bodyWeight?.at(-1)?.weight;
 
     const NoDataMessage = ({ message }: { message: string }) => (
         <div className="flex h-56 flex-col items-center justify-center text-center">
             <BarChart3 className="mb-2 h-6 w-6 text-muted-foreground" />
             <p className="text-sm font-medium">{message}</p>
-            <p className="text-xs text-muted-foreground">Dodaj więcej treningów, aby zobaczyć wykresy.</p>
+            <p className="text-xs text-muted-foreground">{t('Dodaj więcej treningów, aby zobaczyć wykresy.')}</p>
         </div>
     );
 
     return (
         <div className="page space-y-4">
             <TourAnchor name="progress-period">
-                <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4" role="tablist" aria-label="Okres">
+                <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4" role="tablist" aria-label={t('Okres')}>
                     {periods.map(p => (
                         <button
                             key={p.value}
@@ -261,28 +261,28 @@ export default function ProgressPage() {
             {/* Summary Cards */}
             <div data-tour="progress-summary" className="grid grid-cols-2 gap-2.5">
                 <StatCard
-                    title="Objętość"
-                    value={data?.summary?.totalVolume?.toLocaleString('pl-PL') || '0'}
+                    title={t('Objętość')}
+                    value={formatNumber(data?.summary?.totalVolume ?? 0)}
                     unit="kg"
                     icon={Dumbbell}
                     trend={data?.summary?.volumeChange}
                     isLoading={combinedLoading}
                 />
                 <StatCard
-                    title="Treningi"
+                    title={t('Treningi')}
                     value={data?.summary?.workoutCount || 0}
                     icon={Activity}
                     isLoading={combinedLoading}
                 />
                 <StatCard
-                    title="Obecna waga"
-                    value={data?.bodyWeight?.at(-1)?.weight?.toLocaleString('pl-PL', { minimumFractionDigits: 1 }) || '-'}
+                    title={t('Obecna waga')}
+                    value={latestWeight != null ? formatNumber(latestWeight, { minimumFractionDigits: 1 }) : '-'}
                     unit="kg"
                     icon={Weight}
                     isLoading={combinedLoading}
                 />
                 <StatCard
-                    title="Top ćwiczenie"
+                    title={t('Top ćwiczenie')}
                     value={data?.summary?.topExercises?.[0]?.name || '-'}
                     icon={TrendingUp}
                     isLoading={combinedLoading}
@@ -292,18 +292,18 @@ export default function ProgressPage() {
             {/* Charts */}
             <Tabs defaultValue="volume">
                 <TabsList data-tour="progress-charts" className="grid w-full grid-cols-4">
-                    <TabsTrigger value="volume">Objętość</TabsTrigger>
-                    <TabsTrigger value="strength">Siła</TabsTrigger>
-                    <TabsTrigger value="weight">Waga</TabsTrigger>
-                    <TabsTrigger value="circumferences">Obwody</TabsTrigger>
+                    <TabsTrigger value="volume">{t('Objętość')}</TabsTrigger>
+                    <TabsTrigger value="strength">{t('Siła')}</TabsTrigger>
+                    <TabsTrigger value="weight">{t('Waga')}</TabsTrigger>
+                    <TabsTrigger value="circumferences">{t('Obwody')}</TabsTrigger>
                 </TabsList>
 
                 {/* Volume Tab */}
                 <TabsContent value="volume">
                     <Card>
                         <CardHeader>
-                            <CardTitle>Trendy objętości treningowej</CardTitle>
-                            <CardDescription>Całkowity tonaż (kg) w poszczególnych dniach</CardDescription>
+                            <CardTitle>{t('Trendy objętości treningowej')}</CardTitle>
+                            <CardDescription>{t('Całkowity tonaż (kg) w poszczególnych dniach')}</CardDescription>
                         </CardHeader>
                         <CardContent>
                             {combinedLoading ? (
@@ -311,7 +311,7 @@ export default function ProgressPage() {
                                     <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
                                 </div>
                             ) : formattedVolumeData.length < 2 ? (
-                                <NoDataMessage message="Za mało danych do wyświetlenia wykresu objętości." />
+                                <NoDataMessage message={t('Za mało danych do wyświetlenia wykresu objętości.')} />
                             ) : (
                                 <ChartContainer config={volumeChartConfig} className="min-h-[240px] w-full">
                                     <AreaChart data={formattedVolumeData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
@@ -340,9 +340,9 @@ export default function ProgressPage() {
                                                     formatter={(value, name, props) => (
                                                         <div className="flex flex-col">
                                                             <span className="font-medium">{props.payload.formattedDateFull}</span>
-                                                            <span>Objętość: {Number(value).toLocaleString('pl-PL')} kg</span>
+                                                            <span>{t('Objętość: {value} kg', { value: formatNumber(Number(value)) })}</span>
                                                             <span className="text-muted-foreground text-sm">
-                                                                Treningi: {props.payload.workoutCount}
+                                                                {t('Treningi: {count}', { count: props.payload.workoutCount })}
                                                             </span>
                                                         </div>
                                                     )}
@@ -368,13 +368,13 @@ export default function ProgressPage() {
                     <Card>
                         <CardHeader className="flex flex-col gap-3">
                             <div>
-                                <CardTitle>Szacowane 1RM w czasie</CardTitle>
-                                <CardDescription>Postęp siły wg formuły Brzycki</CardDescription>
+                                <CardTitle>{t('Szacowane 1RM w czasie')}</CardTitle>
+                                <CardDescription>{t('Postęp siły wg formuły Brzycki')}</CardDescription>
                             </div>
                             {exerciseOptions.length > 0 && (
                                 <Select value={selectedExercise || ''} onValueChange={setSelectedExercise}>
                                     <SelectTrigger className="h-10 w-full rounded-full px-4">
-                                        <SelectValue placeholder="Wybierz ćwiczenie" />
+                                        <SelectValue placeholder={t('Wybierz ćwiczenie')} />
                                     </SelectTrigger>
                                     <SelectContent>
                                         {exerciseOptions.map(ex => (
@@ -392,7 +392,7 @@ export default function ProgressPage() {
                                     <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
                                 </div>
                             ) : formattedOneRMData.length < 2 ? (
-                                <NoDataMessage message="Za mało danych do wyświetlenia wykresu 1RM." />
+                                <NoDataMessage message={t('Za mało danych do wyświetlenia wykresu 1RM.')} />
                             ) : (
                                 <ChartContainer config={oneRMChartConfig} className="min-h-[240px] w-full">
                                     <LineChart data={formattedOneRMData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
@@ -415,9 +415,12 @@ export default function ProgressPage() {
                                                     formatter={(value, name, props) => (
                                                         <div className="flex flex-col">
                                                             <span className="font-medium">{props.payload.formattedDateFull}</span>
-                                                            <span>Szacowane 1RM: {Number(value).toFixed(1)} kg</span>
+                                                            <span>{t('Szacowane 1RM: {value} kg', { value: formatDecimal(Number(value), 1) })}</span>
                                                             <span className="text-muted-foreground text-sm">
-                                                                Wykonane: {props.payload.weight}kg × {props.payload.reps} powt.
+                                                                {t('Wykonane: {weight}kg × {reps} powt.', {
+                                                                    weight: props.payload.weight,
+                                                                    reps: props.payload.reps,
+                                                                })}
                                                             </span>
                                                         </div>
                                                     )}
@@ -443,8 +446,8 @@ export default function ProgressPage() {
                 <TabsContent value="weight">
                     <Card>
                         <CardHeader>
-                            <CardTitle>Waga ciała w czasie</CardTitle>
-                            <CardDescription>Historia pomiarów wagi</CardDescription>
+                            <CardTitle>{t('Waga ciała w czasie')}</CardTitle>
+                            <CardDescription>{t('Historia pomiarów wagi')}</CardDescription>
                         </CardHeader>
                         <CardContent>
                             {combinedLoading ? (
@@ -452,7 +455,7 @@ export default function ProgressPage() {
                                     <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
                                 </div>
                             ) : formattedWeightData.length < 2 ? (
-                                <NoDataMessage message="Za mało danych do wyświetlenia wykresu wagi." />
+                                <NoDataMessage message={t('Za mało danych do wyświetlenia wykresu wagi.')} />
                             ) : (
                                 <ChartContainer config={weightChartConfig} className="min-h-[240px] w-full">
                                     <LineChart data={formattedWeightData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
@@ -468,7 +471,7 @@ export default function ProgressPage() {
                                             axisLine={false}
                                             tickMargin={8}
                                             domain={['dataMin - 2', 'dataMax + 2']}
-                                            tickFormatter={(value) => value.toFixed(1)}
+                                            tickFormatter={(value) => formatDecimal(value, 1)}
                                         />
                                         <Tooltip
                                             content={
@@ -476,7 +479,7 @@ export default function ProgressPage() {
                                                     formatter={(value, name, props) => (
                                                         <div className="flex flex-col">
                                                             <span className="font-medium">{props.payload.formattedDateFull}</span>
-                                                            <span>Waga: {Number(value).toFixed(1)} kg</span>
+                                                            <span>{t('Waga: {value} kg', { value: formatDecimal(Number(value), 1) })}</span>
                                                         </div>
                                                     )}
                                                 />
@@ -501,8 +504,8 @@ export default function ProgressPage() {
                 <TabsContent value="circumferences">
                     <Card>
                         <CardHeader>
-                            <CardTitle>Obwody ciała w czasie</CardTitle>
-                            <CardDescription>Każda partia na osobnym mini-wykresie</CardDescription>
+                            <CardTitle>{t('Obwody ciała w czasie')}</CardTitle>
+                            <CardDescription>{t('Każda partia na osobnym mini-wykresie')}</CardDescription>
                             <div className="flex flex-wrap gap-2 pt-2">
                                 {Object.entries(circumferenceLabels).map(([key, label]) => (
                                     <Button
@@ -528,9 +531,9 @@ export default function ProgressPage() {
                                     <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
                                 </div>
                             ) : formattedCircumferencesData.length < 2 ? (
-                                <NoDataMessage message="Za mało danych do wyświetlenia wykresu obwodów." />
+                                <NoDataMessage message={t('Za mało danych do wyświetlenia wykresu obwodów.')} />
                             ) : selectedCircumferences.length === 0 ? (
-                                <p className="py-10 text-center text-sm text-muted-foreground">Wybierz partie ciała powyżej.</p>
+                                <p className="py-10 text-center text-sm text-muted-foreground">{t('Wybierz partie ciała powyżej.')}</p>
                             ) : (
                                 <div className="grid gap-3">
                                     {selectedCircumferences.map(key => {
@@ -549,12 +552,12 @@ export default function ProgressPage() {
                                                     </p>
                                                     {delta != null && delta !== 0 && (
                                                         <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-bold tabular-nums text-foreground">
-                                                            {delta > 0 ? '+' : ''}{delta.toFixed(1)} cm
+                                                            {delta > 0 ? '+' : ''}{formatDecimal(delta, 1)} cm
                                                         </span>
                                                     )}
                                                 </div>
                                                 <p className="mt-1 font-display text-3xl font-bold tabular-nums">
-                                                    {latest != null ? latest.toFixed(1) : '–'}
+                                                    {latest != null ? formatDecimal(latest, 1) : '–'}
                                                     <span className="ml-1 text-sm font-semibold text-muted-foreground">cm</span>
                                                 </p>
                                                 {series.length >= 2 ? (
@@ -574,7 +577,7 @@ export default function ProgressPage() {
                                                                         active && payload?.length ? (
                                                                             <div className="rounded-lg border border-border/60 bg-popover px-2.5 py-1.5 text-xs">
                                                                                 <p className="font-medium">{(payload[0].payload as any).formattedDateFull}</p>
-                                                                                <p className="tabular-nums text-muted-foreground">{Number(payload[0].value).toFixed(1)} cm</p>
+                                                                                <p className="tabular-nums text-muted-foreground">{formatDecimal(Number(payload[0].value), 1)} cm</p>
                                                                             </div>
                                                                         ) : null
                                                                     }
@@ -590,7 +593,7 @@ export default function ProgressPage() {
                                                         </ResponsiveContainer>
                                                     </div>
                                                 ) : (
-                                                    <p className="mt-2 text-xs text-muted-foreground">Za mało pomiarów</p>
+                                                    <p className="mt-2 text-xs text-muted-foreground">{t('Za mało pomiarów')}</p>
                                                 )}
                                             </div>
                                         );
@@ -605,7 +608,7 @@ export default function ProgressPage() {
             {/* Top Exercises */}
             {data?.summary?.topExercises && data.summary.topExercises.length > 0 && (
                 <section>
-                    <SectionHeader title="Najwięcej objętości" />
+                    <SectionHeader title={t('Najwięcej objętości')} />
                     <div className="divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
                         {data.summary.topExercises.map((exercise, index) => (
                             <div key={exercise.name} className="flex items-center gap-3 px-3.5 py-2.5">
@@ -619,7 +622,7 @@ export default function ProgressPage() {
                                         />
                                     </div>
                                 </div>
-                                <span className="shrink-0 text-[13px] tabular-nums text-muted-foreground">{exercise.volume.toLocaleString('pl-PL')} kg</span>
+                                <span className="shrink-0 text-[13px] tabular-nums text-muted-foreground">{formatNumber(exercise.volume)} kg</span>
                             </div>
                         ))}
                     </div>

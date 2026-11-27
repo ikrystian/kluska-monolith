@@ -25,7 +25,8 @@ import {
   SocialLinks,
   TestimonialsSection,
 } from '@/components/trainers/TrainerProfileSections';
-import { AVAILABILITY, MODE_LABEL, RESPONSE_LABEL, plural, publishedCard } from '@/components/trainers/trainer-meta';
+import { AVAILABILITY, MODE_LABEL, RESPONSE_LABEL, publishedCard } from '@/components/trainers/trainer-meta';
+import { pluralForm, t } from '@/i18n';
 
 const SHELL = 'page pb-24';
 
@@ -99,10 +100,10 @@ export default function AthleteTrainerDetailPage() {
         <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-secondary">
           <Users className="h-6 w-6 text-muted-foreground" />
         </span>
-        <h2 className="mt-4 font-headline text-2xl font-bold">Nie znaleziono trenera</h2>
-        <p className="mb-6 mt-1 text-muted-foreground">Ten profil nie istnieje lub nie jest profilem trenera.</p>
+        <h2 className="mt-4 font-headline text-2xl font-bold">{t('Nie znaleziono trenera')}</h2>
+        <p className="mb-6 mt-1 text-muted-foreground">{t('Ten profil nie istnieje lub nie jest profilem trenera.')}</p>
         <Button  onClick={() => navigate('/athlete/trainers')}>
-          Wszyscy trenerzy
+          {t('Wszyscy trenerzy')}
         </Button>
       </div>
     );
@@ -124,16 +125,16 @@ export default function AthleteTrainerDetailPage() {
 
   const facts: Fact[] = [];
   if (stats && stats.athletesCount > 0) {
-    facts.push({ value: String(stats.athletesCount), label: plural(stats.athletesCount, 'podopieczny', 'podopieczni', 'podopiecznych') });
+    facts.push({ value: String(stats.athletesCount), label: pluralForm(stats.athletesCount, 'podopieczny', 'podopieczni', 'podopiecznych') });
   }
   if (card?.experienceYears) {
-    facts.push({ value: String(card.experienceYears), label: plural(card.experienceYears, 'rok doświadczenia', 'lata doświadczenia', 'lat doświadczenia') });
+    facts.push({ value: String(card.experienceYears), label: pluralForm(card.experienceYears, 'rok doświadczenia', 'lata doświadczenia', 'lat doświadczenia') });
   }
   if (stats && stats.plansCount > 0) {
-    facts.push({ value: String(stats.plansCount), label: plural(stats.plansCount, 'plan treningowy', 'plany treningowe', 'planów treningowych') });
+    facts.push({ value: String(stats.plansCount), label: pluralForm(stats.plansCount, 'plan treningowy', 'plany treningowe', 'planów treningowych') });
   }
   if (card?.responseTime) {
-    facts.push({ value: RESPONSE_LABEL[card.responseTime], label: 'czas odpowiedzi' });
+    facts.push({ value: RESPONSE_LABEL[card.responseTime], label: t('czas odpowiedzi') });
   }
 
   const chips = [
@@ -168,11 +169,11 @@ export default function AthleteTrainerDetailPage() {
 
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">
-              Trener osobisty
+              {t('Trener osobisty')}
             </span>
             {isMine && (
               <span className="inline-flex items-center gap-1 rounded-full bg-volt/15 px-3 py-1 text-xs font-semibold text-volt">
-                <UserCheck className="h-3 w-3" /> Twój trener
+                <UserCheck className="h-3 w-3" /> {t('Twój trener')}
               </span>
             )}
           </div>
@@ -214,7 +215,7 @@ export default function AthleteTrainerDetailPage() {
           {!!card?.certifications?.length && <CertificationsSection items={card.certifications} />}
 
           {!!card?.gallery?.length && (
-            <Section eyebrow="Z treningów" title="Galeria">
+            <Section eyebrow={t('Z treningów')} title={t('Galeria')}>
               <TrainerGallery images={card.gallery} trainerName={trainer.name} />
             </Section>
           )}
@@ -229,9 +230,9 @@ export default function AthleteTrainerDetailPage() {
             <Reveal>
               <div className="rounded-2xl border border-dashed border-border/80 p-6 text-center">
                 <MessageSquare className="mx-auto h-6 w-6 text-muted-foreground" />
-                <p className="mt-2 font-headline text-lg font-bold">Profil w trakcie uzupełniania</p>
+                <p className="mt-2 font-headline text-lg font-bold">{t('Profil w trakcie uzupełniania')}</p>
                 <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
-                  Ten trener nie dodał jeszcze szczegółów. Napisz do niego, aby dowiedzieć się, jak wygląda współpraca.
+                  {t('Ten trener nie dodał jeszcze szczegółów. Napisz do niego, aby dowiedzieć się, jak wygląda współpraca.')}
                 </p>
               </div>
             </Reveal>
@@ -245,9 +246,9 @@ export default function AthleteTrainerDetailPage() {
           {!isMine && (
             <Reveal >
               <div className="bg-primary text-primary-foreground relative overflow-hidden rounded-2xl p-6 text-center">
-                <p className="font-display text-3xl font-bold uppercase leading-tight">Gotowy na zmianę?</p>
+                <p className="font-display text-3xl font-bold uppercase leading-tight">{t('Gotowy na zmianę?')}</p>
                 <p className="mx-auto mt-2 max-w-xs text-sm text-primary-foreground/85">
-                  Napisz do trenera — odpowie i dobierze plan do Twoich celów.
+                  {t('Napisz do trenera — odpowie i dobierze plan do Twoich celów.')}
                 </p>
                 <Button
                   variant="secondary"
@@ -255,7 +256,7 @@ export default function AthleteTrainerDetailPage() {
                   onClick={() => openInquiry()}
                   className="relative z-10 mt-4 h-12 rounded-full px-7 text-base"
                 >
-                  {pending ? 'Zapytanie wysłane' : card?.ctaText || 'Wyślij zapytanie'}
+                  {pending ? t('Zapytanie wysłane') : card?.ctaText || t('Wyślij zapytanie')}
                 </Button>
               </div>
             </Reveal>

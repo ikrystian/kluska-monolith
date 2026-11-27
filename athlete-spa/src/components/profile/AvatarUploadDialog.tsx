@@ -15,6 +15,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { apiFetch } from '@/lib/api-client';
 import { useToast } from '@/hooks/use-toast';
+import { t } from '@/i18n';
 
 interface AvatarUploadDialogProps {
     open: boolean;
@@ -141,8 +142,8 @@ export function AvatarUploadDialog({
         if (!croppedFile) {
             setIsProcessing(false);
             toast({
-                title: 'Błąd',
-                description: 'Nie udało się przetworzyć obrazu.',
+                title: t('Błąd'),
+                description: t('Nie udało się przetworzyć obrazu.'),
                 variant: 'destructive',
             });
             return;
@@ -160,7 +161,7 @@ export function AvatarUploadDialog({
 
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({}));
-                throw new Error(errorData.error || 'Nie udało się przesłać pliku.');
+                throw new Error(errorData.error || t('Nie udało się przesłać pliku.'));
             }
 
             const data = await response.json();
@@ -169,13 +170,13 @@ export function AvatarUploadDialog({
             onUploadComplete(avatarUrl);
             handleClose();
             toast({
-                title: 'Sukces!',
-                description: 'Twój avatar został zaktualizowany.',
+                title: t('Sukces!'),
+                description: t('Twój avatar został zaktualizowany.'),
             });
         } catch (error: any) {
             toast({
-                title: 'Błąd przesyłania',
-                description: error.message || 'Nie udało się przesłać zdjęcia profilowego.',
+                title: t('Błąd przesyłania'),
+                description: error.message || t('Nie udało się przesłać zdjęcia profilowego.'),
                 variant: 'destructive',
             });
         } finally {
@@ -190,9 +191,9 @@ export function AvatarUploadDialog({
         <Dialog open={open} onOpenChange={handleClose}>
             <DialogContent >
                 <DialogHeader>
-                    <DialogTitle className="font-headline">Zmień zdjęcie profilowe</DialogTitle>
+                    <DialogTitle className="font-headline">{t('Zmień zdjęcie profilowe')}</DialogTitle>
                     <DialogDescription>
-                        Wybierz i przytnij zdjęcie do odpowiedniego rozmiaru.
+                        {t('Wybierz i przytnij zdjęcie do odpowiedniego rozmiaru.')}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -203,7 +204,7 @@ export function AvatarUploadDialog({
                                 <div className="relative h-32 w-32 rounded-full overflow-hidden border-2 border-muted">
                                     <img
                                         src={currentAvatarUrl}
-                                        alt="Aktualny avatar"
+                                        alt={t('Aktualny avatar')}
                                         className="h-full w-full object-cover"
                                     />
                                 </div>
@@ -214,7 +215,7 @@ export function AvatarUploadDialog({
                                 className="w-full"
                             >
                                 <Upload className="mr-2 h-4 w-4" />
-                                Wybierz zdjęcie
+                                {t('Wybierz zdjęcie')}
                             </Button>
                             <input
                                 type="file"
@@ -237,7 +238,7 @@ export function AvatarUploadDialog({
                                 >
                                     <img
                                         ref={imgRef}
-                                        alt="Zdjęcie do przycięcia"
+                                        alt={t('Zdjęcie do przycięcia')}
                                         src={imgSrc}
                                         onLoad={onImageLoad}
                                         className="max-w-full"
@@ -254,7 +255,7 @@ export function AvatarUploadDialog({
                                 }}
                             >
                                 <X className="mr-2 h-4 w-4" />
-                                Wybierz inne zdjęcie
+                                {t('Wybierz inne zdjęcie')}
                             </Button>
                         </div>
                     )}
@@ -262,7 +263,7 @@ export function AvatarUploadDialog({
 
                 <DialogFooter className="gap-2">
                     <Button variant="secondary" onClick={handleClose} disabled={isLoading}>
-                        Anuluj
+                        {t('Anuluj')}
                     </Button>
                     <Button
                         onClick={handleUpload}
@@ -270,7 +271,7 @@ export function AvatarUploadDialog({
                     >
                         {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                         <Camera className="mr-2 h-4 w-4" />
-                        Zapisz avatar
+                        {t('Zapisz avatar')}
                     </Button>
                 </DialogFooter>
             </DialogContent>

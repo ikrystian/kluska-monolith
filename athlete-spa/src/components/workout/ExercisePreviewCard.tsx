@@ -4,6 +4,7 @@ import { Label } from '@/components/ui/label';
 import { X, Plus } from 'lucide-react';
 import { Exercise } from '@/lib/types';
 import { resolveMediaUrl } from '@/lib/api-client';
+import { t, tv } from '@/i18n';
 
 interface ExercisePreviewCardProps {
     exercise: Exercise;
@@ -29,7 +30,7 @@ export function ExercisePreviewCard({ exercise, onClose, onSelect }: ExercisePre
             <div className="space-y-4 p-4">
                 <div className="flex items-start justify-between gap-2">
                     <h3 className="text-lg font-bold leading-tight">{exercise.name}</h3>
-                    <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0 -mr-1 -mt-1" onClick={onClose} aria-label="Zamknij podgląd">
+                    <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0 -mr-1 -mt-1" onClick={onClose} aria-label={t('Zamknij podgląd')}>
                         <X className="h-4 w-4" />
                     </Button>
                 </div>
@@ -37,20 +38,20 @@ export function ExercisePreviewCard({ exercise, onClose, onSelect }: ExercisePre
                 <div className="space-y-3">
                     {(exercise.mainMuscleGroups?.length ?? 0) > 0 && (
                         <div>
-                            <Label className="text-xs text-muted-foreground">Główne mięśnie</Label>
+                            <Label className="text-xs text-muted-foreground">{t('Główne mięśnie')}</Label>
                             <div className="mt-1 flex flex-wrap gap-1">
                                 {exercise.mainMuscleGroups?.map(mg => (
-                                    <Badge key={mg.name}>{mg.name}</Badge>
+                                    <Badge key={mg.name}>{tv(mg.name)}</Badge>
                                 ))}
                             </div>
                         </div>
                     )}
                     {(exercise.secondaryMuscleGroups?.length ?? 0) > 0 && (
                         <div>
-                            <Label className="text-xs text-muted-foreground">Pomocnicze mięśnie</Label>
+                            <Label className="text-xs text-muted-foreground">{t('Pomocnicze mięśnie')}</Label>
                             <div className="mt-1 flex flex-wrap gap-1">
                                 {exercise.secondaryMuscleGroups?.map(mg => (
-                                    <Badge key={mg.name} variant="outline">{mg.name}</Badge>
+                                    <Badge key={mg.name} variant="outline">{tv(mg.name)}</Badge>
                                 ))}
                             </div>
                         </div>
@@ -59,14 +60,14 @@ export function ExercisePreviewCard({ exercise, onClose, onSelect }: ExercisePre
 
                 {exercise.instructions && (
                     <div>
-                        <Label className="text-xs text-muted-foreground">Instrukcje</Label>
+                        <Label className="text-xs text-muted-foreground">{t('Instrukcje')}</Label>
                         <p className="mt-1 text-sm">{exercise.instructions}</p>
                     </div>
                 )}
 
                 <Button onClick={onSelect} className="h-12 w-full text-base">
                     <Plus className="mr-2 h-5 w-5" />
-                    Dodaj do treningu
+                    {t('Dodaj do treningu')}
                 </Button>
             </div>
         </div>

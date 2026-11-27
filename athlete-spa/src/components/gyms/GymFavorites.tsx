@@ -1,6 +1,7 @@
 import useSWR from 'swr';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { jsonFetcher } from '@/lib/db-hooks';
+import { t } from '@/i18n';
 
 /** Avatars of athletes who listed this gym among their favourites. */
 export function GymFavorites({ gymId }: { gymId: string }) {
@@ -15,7 +16,7 @@ export function GymFavorites({ gymId }: { gymId: string }) {
 
   return (
     <div>
-      <p className="mb-1.5 text-xs font-semibold text-muted-foreground">Trenują tutaj</p>
+      <p className="mb-1.5 text-xs font-semibold text-muted-foreground">{t('Trenują tutaj')}</p>
       <div className="flex -space-x-2 overflow-hidden">
         {favorites.slice(0, 8).map(user => (
           <div key={user._id} className="inline-block h-7 w-7 rounded-full ring-2 ring-card" title={user.name}>

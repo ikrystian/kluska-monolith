@@ -23,6 +23,14 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { AnimatePresence, motion, cardItemMotion } from '@/components/motion';
+import { plural, t } from '@/i18n';
+
+// The enum values are stored data; this is only what the user reads.
+const LEVEL_LABELS: Record<TrainingLevel, string> = {
+  [TrainingLevel.Beginner]: t('Początkujący'),
+  [TrainingLevel.Intermediate]: t('Średniozaawansowany'),
+  [TrainingLevel.Advanced]: t('Zaawansowany'),
+};
 
 export default function AthleteTemplatesPage() {
   const { user } = useUser();
@@ -63,11 +71,11 @@ export default function AthleteTemplatesPage() {
   const handleCreateWorkout = async (data: Workout) => {
     try {
       await createDoc('workouts', { ...data, ownerId: user?.uid });
-      toast({ title: 'Sukces', description: 'Trening utworzony.' });
+      toast({ title: t('Sukces'), description: t('Trening utworzony.') });
       setView('list');
       refetchWorkouts();
     } catch (e) {
-      toast({ title: 'Błąd', description: 'Nie udało się utworzyć treningu.', variant: 'destructive' });
+      toast({ title: t('Błąd'), description: t('Nie udało się utworzyć treningu.'), variant: 'destructive' });
     }
   };
 
@@ -75,22 +83,22 @@ export default function AthleteTemplatesPage() {
     if (!editingItem) return;
     try {
       await updateDoc('workouts', editingItem.id, data);
-      toast({ title: 'Sukces', description: 'Trening zaktualizowany.' });
+      toast({ title: t('Sukces'), description: t('Trening zaktualizowany.') });
       setView('list');
       setEditingItem(null);
       refetchWorkouts();
     } catch (e) {
-      toast({ title: 'Błąd', description: 'Nie udało się zaktualizować treningu.', variant: 'destructive' });
+      toast({ title: t('Błąd'), description: t('Nie udało się zaktualizować treningu.'), variant: 'destructive' });
     }
   };
 
   const handleDeleteWorkout = async (id: string) => {
     try {
       await deleteDoc('workouts', id);
-      toast({ title: 'Sukces', description: 'Trening usunięty.' });
+      toast({ title: t('Sukces'), description: t('Trening usunięty.') });
       refetchWorkouts();
     } catch (e) {
-      toast({ title: 'Błąd', description: 'Nie udało się usunąć treningu.', variant: 'destructive' });
+      toast({ title: t('Błąd'), description: t('Nie udało się usunąć treningu.'), variant: 'destructive' });
     }
   };
 
@@ -98,11 +106,11 @@ export default function AthleteTemplatesPage() {
     try {
       // When athlete creates a plan, they are the trainerId
       await createDoc('workoutPlans', { ...data, trainerId: user?.uid });
-      toast({ title: 'Sukces', description: 'Plan utworzony.' });
+      toast({ title: t('Sukces'), description: t('Plan utworzony.') });
       setView('list');
       refetchMyPlans();
     } catch (e) {
-      toast({ title: 'Błąd', description: 'Nie udało się utworzyć planu.', variant: 'destructive' });
+      toast({ title: t('Błąd'), description: t('Nie udało się utworzyć planu.'), variant: 'destructive' });
     }
   };
 
@@ -110,30 +118,30 @@ export default function AthleteTemplatesPage() {
     if (!editingItem) return;
     try {
       await updateDoc('workoutPlans', editingItem.id, data);
-      toast({ title: 'Sukces', description: 'Plan zaktualizowany.' });
+      toast({ title: t('Sukces'), description: t('Plan zaktualizowany.') });
       setView('list');
       setEditingItem(null);
       refetchMyPlans();
     } catch (e) {
-      toast({ title: 'Błąd', description: 'Nie udało się zaktualizować planu.', variant: 'destructive' });
+      toast({ title: t('Błąd'), description: t('Nie udało się zaktualizować planu.'), variant: 'destructive' });
     }
   };
 
   const handleDeletePlan = async (id: string) => {
     try {
       await deleteDoc('workoutPlans', id);
-      toast({ title: 'Sukces', description: 'Plan usunięty.' });
+      toast({ title: t('Sukces'), description: t('Plan usunięty.') });
       refetchMyPlans();
     } catch (e) {
-      toast({ title: 'Błąd', description: 'Nie udało się usunąć planu.', variant: 'destructive' });
+      toast({ title: t('Błąd'), description: t('Nie udało się usunąć planu.'), variant: 'destructive' });
     }
   };
 
   if (view === 'new-workout') {
     return (
       <div className="page">
-        <Button variant="ghost" onClick={() => setView('list')} className="mb-4">&larr; Powrót</Button>
-        <h1 className="text-2xl font-bold mb-6">Nowy Trening</h1>
+        <Button variant="ghost" onClick={() => setView('list')} className="mb-4">{t('← Powrót')}</Button>
+        <h1 className="text-2xl font-bold mb-6">{t('Nowy Trening')}</h1>
         <WorkoutForm onSubmit={handleCreateWorkout} />
       </div>
     )
@@ -142,8 +150,8 @@ export default function AthleteTemplatesPage() {
   if (view === 'edit-workout') {
     return (
       <div className="page">
-        <Button variant="ghost" onClick={() => { setView('list'); setEditingItem(null); }} className="mb-4">&larr; Powrót</Button>
-        <h1 className="text-2xl font-bold mb-6">Edytuj Trening</h1>
+        <Button variant="ghost" onClick={() => { setView('list'); setEditingItem(null); }} className="mb-4">{t('← Powrót')}</Button>
+        <h1 className="text-2xl font-bold mb-6">{t('Edytuj Trening')}</h1>
         <WorkoutForm initialData={editingItem} onSubmit={handleUpdateWorkout} />
       </div>
     )
@@ -152,8 +160,8 @@ export default function AthleteTemplatesPage() {
   if (view === 'new-plan') {
     return (
       <div className="page">
-        <Button variant="ghost" onClick={() => setView('list')} className="mb-4">&larr; Powrót</Button>
-        <h1 className="text-2xl font-bold mb-6">Nowy Plan Treningowy</h1>
+        <Button variant="ghost" onClick={() => setView('list')} className="mb-4">{t('← Powrót')}</Button>
+        <h1 className="text-2xl font-bold mb-6">{t('Nowy Plan Treningowy')}</h1>
         <PlanForm onSubmit={handleCreatePlan} />
       </div>
     )
@@ -162,8 +170,8 @@ export default function AthleteTemplatesPage() {
   if (view === 'edit-plan') {
     return (
       <div className="page">
-        <Button variant="ghost" onClick={() => { setView('list'); setEditingItem(null); }} className="mb-4">&larr; Powrót</Button>
-        <h1 className="text-2xl font-bold mb-6">Edytuj Plan Treningowy</h1>
+        <Button variant="ghost" onClick={() => { setView('list'); setEditingItem(null); }} className="mb-4">{t('← Powrót')}</Button>
+        <h1 className="text-2xl font-bold mb-6">{t('Edytuj Plan Treningowy')}</h1>
         <PlanForm initialData={editingItem} onSubmit={handleUpdatePlan} />
       </div>
     )
@@ -173,25 +181,25 @@ export default function AthleteTemplatesPage() {
     <div className="page">
       <div className="flex flex-col justify-between items-start mb-8 gap-4">
         <div>
-          <h2 className="text-lg font-bold">Baza treningowa</h2>
-          <p className="text-muted-foreground">Zarządzaj swoimi treningami i planami treningowymi.</p>
+          <h2 className="text-lg font-bold">{t('Baza treningowa')}</h2>
+          <p className="text-muted-foreground">{t('Zarządzaj swoimi treningami i planami treningowymi.')}</p>
         </div>
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-2 mb-8">
-          <TabsTrigger value="workouts">Treningi (Jednostki)</TabsTrigger>
-          <TabsTrigger value="plans">Plany Treningowe (Harmonogramy)</TabsTrigger>
+          <TabsTrigger value="workouts">{t('Treningi (Jednostki)')}</TabsTrigger>
+          <TabsTrigger value="plans">{t('Plany Treningowe (Harmonogramy)')}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="workouts">
           <div className="flex justify-end mb-4">
             <Button onClick={() => setView('new-workout')}>
-              <PlusCircle className="mr-2 h-4 w-4" /> Nowy Trening
+              <PlusCircle className="mr-2 h-4 w-4" /> {t('Nowy Trening')}
             </Button>
           </div>
           <div className="grid gap-4">
-            {workoutsLoading ? <p>Ładowanie...</p> : (
+            {workoutsLoading ? <p>{t('Ładowanie...')}</p> : (
               <AnimatePresence initial={false}>
                 {workouts?.map(workout => (
                   <motion.div key={workout.id} {...cardItemMotion}>
@@ -199,9 +207,9 @@ export default function AthleteTemplatesPage() {
                 <CardHeader>
                   <CardTitle className="flex justify-between items-start">
                     <span>{workout.name}</span>
-                    <Badge variant="outline">{workout.level}</Badge>
+                    <Badge variant="outline">{LEVEL_LABELS[workout.level] ?? workout.level}</Badge>
                   </CardTitle>
-                  <CardDescription>{workout.durationMinutes} min • {workout.exerciseSeries.length} ćwiczeń</CardDescription>
+                  <CardDescription>{workout.durationMinutes} min • {plural(workout.exerciseSeries.length, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="flex justify-end gap-2">
@@ -216,12 +224,12 @@ export default function AthleteTemplatesPage() {
                       </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>
-                          <AlertDialogTitle>Usuń trening</AlertDialogTitle>
-                          <AlertDialogDescription>Czy na pewno chcesz usunąć ten trening?</AlertDialogDescription>
+                          <AlertDialogTitle>{t('Usuń trening')}</AlertDialogTitle>
+                          <AlertDialogDescription>{t('Czy na pewno chcesz usunąć ten trening?')}</AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                          <AlertDialogCancel>Anuluj</AlertDialogCancel>
-                          <AlertDialogAction onClick={() => handleDeleteWorkout(workout.id)}>Usuń</AlertDialogAction>
+                          <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
+                          <AlertDialogAction onClick={() => handleDeleteWorkout(workout.id)}>{t('Usuń')}</AlertDialogAction>
                         </AlertDialogFooter>
                       </AlertDialogContent>
                     </AlertDialog>
@@ -235,7 +243,7 @@ export default function AthleteTemplatesPage() {
             {!workoutsLoading && workouts?.length === 0 && (
               <div className="col-span-full text-center py-12 text-muted-foreground border-2 border-dashed rounded-lg">
                 <Dumbbell className="mx-auto h-12 w-12 mb-4" />
-                <p>Brak własnych treningów. Stwórz pierwszy trening!</p>
+                <p>{t('Brak własnych treningów. Stwórz pierwszy trening!')}</p>
               </div>
             )}
           </div>
@@ -244,11 +252,11 @@ export default function AthleteTemplatesPage() {
         <TabsContent value="plans">
           <div className="flex justify-end mb-4">
             <Button onClick={() => setView('new-plan')}>
-              <PlusCircle className="mr-2 h-4 w-4" /> Nowy Plan
+              <PlusCircle className="mr-2 h-4 w-4" /> {t('Nowy Plan')}
             </Button>
           </div>
           <div className="grid gap-4">
-            {(myPlansLoading || assignedPlansLoading) ? <p>Ładowanie...</p> : (
+            {(myPlansLoading || assignedPlansLoading) ? <p>{t('Ładowanie...')}</p> : (
               <AnimatePresence initial={false}>
                 {allPlans?.map(plan => {
                   const isMyPlan = plan.trainerId === user?.uid;
@@ -259,11 +267,11 @@ export default function AthleteTemplatesPage() {
                         <CardTitle className="flex justify-between items-start">
                           <span>{plan.name}</span>
                           <div className="flex gap-2">
-                            <Badge variant="outline">{plan.level}</Badge>
-                            {!isMyPlan && <Badge variant="secondary">Od trenera</Badge>}
+                            <Badge variant="outline">{LEVEL_LABELS[plan.level] ?? plan.level}</Badge>
+                            {!isMyPlan && <Badge variant="secondary">{t('Od trenera')}</Badge>}
                           </div>
                         </CardTitle>
-                        <CardDescription>{plan.stages.length} etapów</CardDescription>
+                        <CardDescription>{plural(plan.stages.length, 'etap', 'etapy', 'etapów')}</CardDescription>
                       </CardHeader>
                       <CardContent>
                         <div className="flex justify-end gap-2">
@@ -280,12 +288,12 @@ export default function AthleteTemplatesPage() {
                                 </AlertDialogTrigger>
                                 <AlertDialogContent>
                                   <AlertDialogHeader>
-                                    <AlertDialogTitle>Usuń plan</AlertDialogTitle>
-                                    <AlertDialogDescription>Czy na pewno chcesz usunąć ten plan?</AlertDialogDescription>
+                                    <AlertDialogTitle>{t('Usuń plan')}</AlertDialogTitle>
+                                    <AlertDialogDescription>{t('Czy na pewno chcesz usunąć ten plan?')}</AlertDialogDescription>
                                   </AlertDialogHeader>
                                   <AlertDialogFooter>
-                                    <AlertDialogCancel>Anuluj</AlertDialogCancel>
-                                    <AlertDialogAction onClick={() => handleDeletePlan(plan.id)}>Usuń</AlertDialogAction>
+                                    <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
+                                    <AlertDialogAction onClick={() => handleDeletePlan(plan.id)}>{t('Usuń')}</AlertDialogAction>
                                   </AlertDialogFooter>
                                 </AlertDialogContent>
                               </AlertDialog>
@@ -302,7 +310,7 @@ export default function AthleteTemplatesPage() {
             {(!myPlansLoading && !assignedPlansLoading) && allPlans?.length === 0 && (
               <div className="col-span-full text-center py-12 text-muted-foreground border-2 border-dashed rounded-lg">
                 <Calendar className="mx-auto h-12 w-12 mb-4" />
-                <p>Brak planów treningowych.</p>
+                <p>{t('Brak planów treningowych.')}</p>
               </div>
             )}
           </div>

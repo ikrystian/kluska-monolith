@@ -17,6 +17,7 @@ import {
 } from '@/lib/challenges';
 import { ChallengeCard } from '@/components/challenges/ChallengeCard';
 import { ChallengeSheet } from '@/components/challenges/ChallengeSheet';
+import { plural, t, tc } from '@/i18n';
 
 const HISTORY_PREVIEW = 5;
 
@@ -85,8 +86,8 @@ export default function ChallengesPage() {
           className="flex min-w-0 items-center justify-between gap-3 rounded-2xl bg-lime p-4 text-left text-lime-foreground transition-transform active:scale-[0.98]"
         >
           <span className="min-w-0">
-            <span className="block text-[13px] font-semibold opacity-75">Wyścig ze znajomym</span>
-            <span className="mt-0.5 block font-display text-[2.25rem] font-bold uppercase leading-none">Wyzwij</span>
+            <span className="block text-[13px] font-semibold opacity-75">{t('Wyścig ze znajomym')}</span>
+            <span className="mt-0.5 block font-display text-[2.25rem] font-bold uppercase leading-none">{t('Wyzwij')}</span>
           </span>
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-lime-foreground text-lime">
             <Plus className="h-5 w-5" />
@@ -95,7 +96,11 @@ export default function ChallengesPage() {
         <div
           className="flex w-[6.5rem] flex-col justify-center rounded-2xl bg-card px-3 text-center"
           data-tour="challenges-record"
-          aria-label={`Bilans: ${record.win} wygranych, ${record.draw} remisów, ${record.loss} przegranych`}
+          aria-label={t('Bilans: {wins}, {draws}, {losses}', {
+            wins: plural(record.win, 'wygrana', 'wygrane', 'wygranych'),
+            draws: plural(record.draw, 'remis', 'remisy', 'remisów'),
+            losses: plural(record.loss, 'przegrana', 'przegrane', 'przegranych'),
+          })}
         >
           <Trophy className="mx-auto h-4 w-4 text-food" />
           <p className="mt-1 font-display text-[1.75rem] font-bold leading-none tabular-nums">
@@ -105,17 +110,17 @@ export default function ChallengesPage() {
             <span className="text-muted-foreground">–</span>
             {record.loss}
           </p>
-          <p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">W – R – P</p>
+          <p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{t('W – R – P')}</p>
         </div>
       </section>
 
       {error && !challenges ? (
         <EmptyState
           icon={Footprints}
-          title="Nie udało się wczytać wyzwań"
+          title={t('Nie udało się wczytać wyzwań')}
           action={
             <Button size="sm" variant="outline" onClick={() => mutate()}>
-              Spróbuj ponownie
+              {t('Spróbuj ponownie')}
             </Button>
           }
         />
@@ -128,22 +133,22 @@ export default function ChallengesPage() {
       ) : total === 0 ? (
         <EmptyState
           icon={Footprints}
-          title="Żadnych wyzwań… jeszcze"
+          title={t('Żadnych wyzwań… jeszcze')}
           description={
             hasFriends
-              ? 'Wybierz znajomego, dystans i termin. Kto pierwszy dobiegnie do celu, ten wygrywa — i zgarnia FitCoiny.'
-              : 'Wyzwania wysyła się znajomym. Dodaj kogoś, z kim chcesz się ścigać.'
+              ? t('Wybierz znajomego, dystans i termin. Kto pierwszy dobiegnie do celu, ten wygrywa — i zgarnia FitCoiny.')
+              : t('Wyzwania wysyła się znajomym. Dodaj kogoś, z kim chcesz się ścigać.')
           }
           action={
             hasFriends ? (
               <Button size="sm" onClick={() => openSheet()}>
-                Rzuć pierwsze wyzwanie
+                {t('Rzuć pierwsze wyzwanie')}
               </Button>
             ) : (
               <Button asChild size="sm">
                 <Link to="/athlete/social?tab=people">
                   <UserPlus />
-                  Znajdź znajomych
+                  {t('Znajdź znajomych')}
                 </Link>
               </Button>
             )
@@ -151,31 +156,31 @@ export default function ChallengesPage() {
         />
       ) : (
         <>
-          <Group title="Zaproszenia" items={groups.invite} accent>
+          <Group title={tc('wyzwania', 'Zaproszenia')} items={groups.invite} accent>
             {groups.invite.map(card)}
           </Group>
-          <Group title="Trwające" items={groups.active}>
+          <Group title={t('Trwające')} items={groups.active}>
             {groups.active.map(card)}
           </Group>
-          <Group title="Czekają na odpowiedź" items={groups.sent}>
+          <Group title={t('Czekają na odpowiedź')} items={groups.sent}>
             {groups.sent.map(card)}
           </Group>
-          <Group title="Historia" items={groups.history}>
+          <Group title={t('Historia')} items={groups.history}>
             {history.map(card)}
           </Group>
           {!showAllHistory && groups.history.length > HISTORY_PREVIEW && (
             <Button variant="ghost" className="-mt-2 w-full" onClick={() => setShowAllHistory(true)}>
-              Pokaż całą historię ({groups.history.length})
+              {t('Pokaż całą historię ({count})', { count: groups.history.length })}
             </Button>
           )}
         </>
       )}
 
       <section className="rounded-2xl bg-card/60 p-4 text-xs leading-relaxed text-muted-foreground">
-        <p className="mb-1 text-sm font-semibold text-foreground">Zasady</p>
-        Wyścig startuje, gdy znajomy przyjmie wyzwanie. Liczą się biegi zapisane w aplikacji i zsynchronizowane ze
-        Stravy (ten sam bieg z obu źródeł liczy się raz). Wygrywa ten, kto pierwszy przebiegnie zadany dystans. Jeśli do
-        terminu nikt nie dobiegnie do celu, wygrywa ten, kto przebiegł więcej. Zwycięzca dostaje FitCoiny.
+        <p className="mb-1 text-sm font-semibold text-foreground">{t('Zasady')}</p>
+        {t(
+          'Wyścig startuje, gdy znajomy przyjmie wyzwanie. Liczą się biegi zapisane w aplikacji i zsynchronizowane ze Stravy (ten sam bieg z obu źródeł liczy się raz). Wygrywa ten, kto pierwszy przebiegnie zadany dystans. Jeśli do terminu nikt nie dobiegnie do celu, wygrywa ten, kto przebiegł więcej. Zwycięzca dostaje FitCoiny.'
+        )}
       </section>
 
       <ChallengeSheet

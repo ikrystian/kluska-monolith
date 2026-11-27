@@ -3,6 +3,7 @@ import { Check } from 'lucide-react';
 import type { TrainingLevelType } from '@/models/types/user';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
+import { t } from '@/i18n';
 import { Rise } from '../motion';
 
 interface TrainingLevelStepProps {
@@ -11,9 +12,14 @@ interface TrainingLevelStepProps {
 }
 
 const levels: { value: TrainingLevelType; label: string; description: string; bars: number }[] = [
-  { value: 'beginner', label: 'Początkujący', description: 'Zaczynam albo ćwiczę od niedawna', bars: 1 },
-  { value: 'intermediate', label: 'Średniozaawansowany', description: 'Trenuję regularnie od kilku miesięcy, znam technikę', bars: 2 },
-  { value: 'advanced', label: 'Zaawansowany', description: 'Trenuję od lat, znam różne metody i periodyzację', bars: 3 },
+  { value: 'beginner', label: t('Początkujący'), description: t('Zaczynam albo ćwiczę od niedawna'), bars: 1 },
+  {
+    value: 'intermediate',
+    label: t('Średniozaawansowany'),
+    description: t('Trenuję regularnie od kilku miesięcy, znam technikę'),
+    bars: 2,
+  },
+  { value: 'advanced', label: t('Zaawansowany'), description: t('Trenuję od lat, znam różne metody i periodyzację'), bars: 3 },
 ];
 
 /** Three rising bars — reads as "level" at a glance, like a signal meter. */
@@ -40,7 +46,7 @@ export function LevelBars({ count, active, className }: { count: number; active:
 
 export function TrainingLevelStep({ value, onChange }: TrainingLevelStepProps) {
   return (
-    <div role="radiogroup" aria-label="Poziom zaawansowania" className="space-y-3">
+    <div role="radiogroup" aria-label={t('Poziom zaawansowania')} className="space-y-3">
       {levels.map((level) => {
         const selected = value === level.value;
         return (
@@ -76,7 +82,7 @@ export function TrainingLevelStep({ value, onChange }: TrainingLevelStepProps) {
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span className="font-display text-[1.375rem] font-bold uppercase leading-none">{level.label}</span>
                   {level.value === 'beginner' && (
-                    <span className="rounded-full bg-lime px-2 py-0.5 text-[11px] font-semibold text-lime-foreground">Najczęstszy</span>
+                    <span className="rounded-full bg-lime px-2 py-0.5 text-[11px] font-semibold text-lime-foreground">{t('Najczęstszy')}</span>
                   )}
                 </span>
                 <span className="mt-1 block text-sm leading-snug text-muted-foreground">{level.description}</span>

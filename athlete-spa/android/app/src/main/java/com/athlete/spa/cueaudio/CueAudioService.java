@@ -5,12 +5,16 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.os.Build;
 import android.os.IBinder;
 
 import androidx.core.app.NotificationCompat;
+
+import com.athlete.spa.R;
+import com.athlete.spa.locale.AppLocale;
 
 /**
  * Keeps the process running while a cue is scheduled (a rest countdown with
@@ -47,11 +51,15 @@ public class CueAudioService extends Service {
     }
 
     private Notification buildNotification() {
+        Context localized = AppLocale.localized(this);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationManager manager = getSystemService(NotificationManager.class);
-            if (manager.getNotificationChannel(CHANNEL_ID) == null) {
+            String channelName = localized.getString(R.string.notification_channel_cues);
+            NotificationChannel existing = manager.getNotificationChannel(CHANNEL_ID);
+            // Creating a channel again only renames it, so it follows the app's language.
+            if (existing == null || !channelName.contentEquals(existing.getName())) {
                 NotificationChannel channel = new NotificationChannel(
-                    CHANNEL_ID, "Sygnały dźwiękowe", NotificationManager.IMPORTANCE_LOW);
+                    CHANNEL_ID, channelName, NotificationManager.IMPORTANCE_LOW);
                 channel.setShowBadge(false);
                 manager.createNotificationChannel(channel);
             }
@@ -67,8 +75,8 @@ public class CueAudioService extends Service {
         return new NotificationCompat.Builder(this, CHANNEL_ID)
             // A system glyph: adaptive launcher icons can't be used as small icons on Android 8.0.
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle("Odliczanie trwa")
-            .setContentText("Sygnał zagra o czasie, także przy zablokowanym ekranie.")
+            .setContentTitle(localized.getString(R.string.notification_cues_title))
+            .setContentText(localized.getString(R.string.notification_cues_text))
             .setOngoing(true)
             .setSilent(true)
             .setCategory(NotificationCompat.CATEGORY_STOPWATCH)

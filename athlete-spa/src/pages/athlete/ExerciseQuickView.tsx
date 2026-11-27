@@ -11,6 +11,7 @@ import { isOfflineVideoUrl } from '@/lib/offline-media';
 import { useDoc } from '@/lib/db-hooks';
 import { haptic } from '@/lib/haptics';
 import type { Exercise } from '@/lib/types';
+import { t, tv } from '@/i18n';
 
 const isVideoFileUrl = (url: string | undefined) =>
   !!url && (isOfflineVideoUrl(url) || /\.(mp4|webm)(\?|#|$)/i.test(url));
@@ -44,9 +45,9 @@ export default function ExerciseQuickViewPage() {
   if (!exercise) {
     return (
       <div className="page space-y-4 text-center">
-        <p className="text-muted-foreground">Nie znaleziono tego ćwiczenia.</p>
+        <p className="text-muted-foreground">{t('Nie znaleziono tego ćwiczenia.')}</p>
         <Button variant="outline" onClick={() => navigate('/athlete/exercises')}>
-          Biblioteka ćwiczeń
+          {t('Biblioteka ćwiczeń')}
         </Button>
       </div>
     );
@@ -70,12 +71,12 @@ export default function ExerciseQuickViewPage() {
       </div>
 
       <div className="space-y-3">
-        <p className="text-xs font-semibold text-muted-foreground">Ćwiczenie z maszyny</p>
+        <p className="text-xs font-semibold text-muted-foreground">{t('Ćwiczenie z maszyny')}</p>
         <h1 className="font-display text-5xl font-bold uppercase leading-tight">{exercise.name}</h1>
         <div className="flex flex-wrap gap-2">
           {exercise.mainMuscleGroups?.map(mg => (
             <Badge key={mg.name} variant="default">
-              {mg.name}
+              {tv(mg.name)}
             </Badge>
           ))}
         </div>
@@ -89,7 +90,7 @@ export default function ExerciseQuickViewPage() {
             onClick={() => navigate(`/athlete/log?addExercise=${exercise.id}`)}
           >
             <Plus className="h-4 w-4" />
-            Rozpocznij trening z tym ćwiczeniem
+            {t('Rozpocznij trening z tym ćwiczeniem')}
           </Button>
         )}
         <Button
@@ -98,14 +99,14 @@ export default function ExerciseQuickViewPage() {
           className="w-full rounded-full"
           onClick={() => navigate('/athlete/exercises')}
         >
-          Więcej w bibliotece
+          {t('Więcej w bibliotece')}
         </Button>
       </div>
 
       {steps && (
         <section className="space-y-2 rounded-2xl bg-card p-5">
           <h2 className="flex items-center gap-2 font-semibold">
-            <Dumbbell className="h-4 w-4 text-primary" /> Instrukcje
+            <Dumbbell className="h-4 w-4 text-primary" /> {t('Instrukcje')}
           </h2>
           <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{steps}</p>
         </section>

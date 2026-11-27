@@ -2,8 +2,6 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { format } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { BookOpen, Check, ChefHat, Clock, Plus, Share2, Users } from 'lucide-react';
 import { useCollection, useDoc } from '@/lib/db-hooks';
 import type { Article, ArticleCategory } from '@/lib/types';
@@ -25,6 +23,7 @@ import {
 import { AddRecipeSheet } from '@/components/nutrition/AddRecipeSheet';
 import { MEAL_TYPE_LABELS } from '@/lib/nutrition';
 import { plural } from '@/lib/plural';
+import { formatDate, inSentence, t, tx } from '@/i18n';
 import { AdSlot } from '@/components/ads/AdSlot';
 
 const BASE_PATH = '/athlete/knowledge-zone';
@@ -107,11 +106,11 @@ export default function ArticlePage() {
         await navigator.share({ title: article.title, url });
       } else {
         await navigator.clipboard.writeText(url);
-        toast({ title: 'Skopiowano link do artykułu' });
+        toast({ title: t('Skopiowano link do artykułu') });
       }
     } catch (err) {
       if ((err as Error)?.name !== 'AbortError') {
-        toast({ title: 'Nie udało się udostępnić', variant: 'destructive' });
+        toast({ title: t('Nie udało się udostępnić'), variant: 'destructive' });
       }
     }
   };
@@ -141,10 +140,10 @@ export default function ArticlePage() {
         <span className="mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-secondary text-primary">
           <BookOpen className="h-8 w-8" />
         </span>
-        <h1 className="font-headline text-2xl font-bold">Nie znaleziono artykułu</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Mógł zostać usunięty lub przeniesiony do szkiców.</p>
+        <h1 className="font-headline text-2xl font-bold">{t('Nie znaleziono artykułu')}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{t('Mógł zostać usunięty lub przeniesiony do szkiców.')}</p>
         <Button asChild className="mt-6">
-          <Link to={BASE_PATH}>Wróć do Strefy Wiedzy</Link>
+          <Link to={BASE_PATH}>{t('Wróć do Strefy Wiedzy')}</Link>
         </Button>
       </div>
     );
@@ -167,7 +166,7 @@ export default function ArticlePage() {
         className="fixed inset-x-0 top-0 z-50 h-[calc(env(safe-area-inset-top)+3px)] origin-left bg-primary transition-transform duration-100 ease-out"
         style={{ transform: `scaleX(${progress})` }}
         role="progressbar"
-        aria-label="Postęp czytania"
+        aria-label={t('Postęp czytania')}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(progress * 100)}
@@ -188,7 +187,7 @@ export default function ArticlePage() {
             type="button"
             onClick={share}
             className="grid h-10 w-10 place-items-center rounded-full bg-black/35 text-white backdrop-blur-md transition-colors hover:bg-black/50"
-            aria-label="Udostępnij"
+            aria-label={t('Udostępnij')}
           >
             <Share2 className="h-[18px] w-[18px]" />
           </button>
@@ -215,11 +214,11 @@ export default function ArticlePage() {
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{article.authorName}</p>
               <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-                <time dateTime={published.toISOString()}>{format(published, 'd MMMM yyyy', { locale: pl })}</time>
+                <time dateTime={published.toISOString()}>{formatDate(published, 'd MMMM yyyy')}</time>
                 <span aria-hidden>·</span>
                 <span className="flex items-center gap-1">
                   <Clock className="h-3 w-3" />
-                  {minutes} min czytania
+                  {t('{minutes} min czytania', { minutes })}
                 </span>
               </p>
             </div>
@@ -242,8 +241,8 @@ export default function ArticlePage() {
               <ChefHat className="h-5 w-5" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold">Ugotowane? Zapisz w jadłospisie</span>
-              <span className="block text-xs text-muted-foreground">Wybierz posiłek, a kalorie trafią do dzienniczka</span>
+              <span className="block text-sm font-semibold">{t('Ugotowane? Zapisz w jadłospisie')}</span>
+              <span className="block text-xs text-muted-foreground">{t('Wybierz posiłek, a kalorie trafią do dzienniczka')}</span>
             </span>
             <Plus className="h-5 w-5 shrink-0 text-food" />
           </button>
@@ -254,19 +253,19 @@ export default function ArticlePage() {
               <Check className="h-5 w-5" />
             </span>
             <div>
-              <p className="text-sm font-semibold">Przeczytane</p>
+              <p className="text-sm font-semibold">{t('Przeczytane')}</p>
               <p className="text-xs text-muted-foreground">
                 {editedAt
-                  ? `Zaktualizowano ${format(editedAt, 'd MMM yyyy', { locale: pl })}`
+                  ? t('Zaktualizowano {date}', { date: formatDate(editedAt, 'd MMM yyyy') })
                   : articles
-                    ? `${readCount} z ${articles.length} w Strefie Wiedzy`
-                    : 'Dzięki za lekturę'}
+                    ? t('{count} z {total} w Strefie Wiedzy', { count: readCount, total: articles.length })
+                    : t('Dzięki za lekturę')}
               </p>
             </div>
           </div>
           <Button size="sm" variant="outline" className="shrink-0 gap-1.5" onClick={share}>
             <Share2 className="h-4 w-4" />
-            Udostępnij
+            {t('Udostępnij')}
           </Button>
         </footer>
       </div>
@@ -274,9 +273,9 @@ export default function ArticlePage() {
       {related.length > 0 && (
         <section className="mx-auto mt-12 max-w-4xl px-5">
           <div className="mb-3 flex items-end justify-between px-1">
-            <h2 className="font-headline text-xl font-bold tracking-tight">Czytaj dalej</h2>
+            <h2 className="font-headline text-xl font-bold tracking-tight">{t('Czytaj dalej')}</h2>
             <Link to={BASE_PATH} className="text-sm font-semibold text-primary hover:underline">
-              Wszystkie
+              {t('Wszystkie')}
             </Link>
           </div>
           <div className="grid gap-3">
@@ -304,18 +303,18 @@ function RecipeCard({ article, onAdd }: { article: Article; onAdd: () => void })
   const hasNutrition = hasRecipeNutrition(article);
   const macros = recipe
     ? [
-        { label: 'Białko', value: recipe.protein },
-        { label: 'Węgle', value: recipe.carbs },
-        { label: 'Tłuszcz', value: recipe.fat },
+        { label: t('Białko'), value: recipe.protein },
+        { label: t('Węgle'), value: recipe.carbs },
+        { label: t('Tłuszcz'), value: recipe.fat },
       ]
     : [];
 
   return (
-    <section className="mt-6 rounded-2xl bg-card p-4" aria-label="Wartości odżywcze">
+    <section className="mt-6 rounded-2xl bg-card p-4" aria-label={t('Wartości odżywcze')}>
       <div className="flex items-center justify-between gap-3">
         <p className="flex items-center gap-2 text-[15px] font-semibold">
           <ChefHat className="h-4 w-4 text-food" />
-          {hasNutrition ? 'Na 1 porcję' : 'Przepis'}
+          {hasNutrition ? t('Na 1 porcję') : t('Przepis')}
         </p>
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
           {recipe?.prepMinutes ? (
@@ -350,17 +349,20 @@ function RecipeCard({ article, onAdd }: { article: Article; onAdd: () => void })
         </div>
       ) : (
         <p className="mt-2 text-sm text-muted-foreground">
-          Autor nie podał makroskładników — przy dodawaniu wpiszesz własny szacunek na porcję.
+          {t('Autor nie podał makroskładników — przy dodawaniu wpiszesz własny szacunek na porcję.')}
         </p>
       )}
 
       <Button className="mt-4 h-12 w-full rounded-2xl text-[15px]" onClick={onAdd}>
         <Plus className="mr-2 h-4 w-4" />
-        Dodaj do jadłospisu
+        {t('Dodaj do jadłospisu')}
       </Button>
       {recipe?.mealType && (
         <p className="mt-2 text-center text-xs text-muted-foreground">
-          Najlepiej pasuje na: <span className="font-semibold text-foreground">{MEAL_TYPE_LABELS[recipe.mealType].toLowerCase()}</span>
+          {tx('Najlepiej pasuje na: <b>{meal}</b>', {
+            meal: inSentence(MEAL_TYPE_LABELS[recipe.mealType]),
+            b: children => <span className="font-semibold text-foreground">{children}</span>,
+          })}
         </p>
       )}
     </section>

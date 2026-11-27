@@ -13,6 +13,7 @@ import {
   useChallenges,
   type ChallengeView,
 } from '@/lib/challenges';
+import { t } from '@/i18n';
 import { ChallengeCard } from './ChallengeCard';
 import { LEAD_TONE_CLASS, RaceBars, leadLine, timeLeftLabel } from './challenge-ui';
 
@@ -24,7 +25,7 @@ const MAX_SHOWN = 3;
  * are none, so the screen it sits on stays quiet for people who don't race.
  */
 export function ActiveChallenges({
-  title = 'Wyzwania biegowe',
+  title = t('Wyzwania biegowe'),
   emptyFallback = null,
 }: {
   title?: string;
@@ -80,7 +81,7 @@ function RaceRow({ challenge, myId }: { challenge: ChallengeView; myId: string }
           <SocialAvatar user={sides.opponent.user} className="h-9 w-9" />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-[15px] font-semibold leading-tight">
-              vs {socialName(sides.opponent.user)}
+              {t('vs {name}', { name: socialName(sides.opponent.user) })}
             </span>
             <span className={cn('block truncate text-xs font-semibold', LEAD_TONE_CLASS[lead.tone])}>{lead.text}</span>
           </span>

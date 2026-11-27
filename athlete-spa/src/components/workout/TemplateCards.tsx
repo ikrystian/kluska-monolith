@@ -5,6 +5,7 @@ import type { Exercise, ExerciseSeries, Workout, WorkoutLog, WorkoutSet } from '
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { exercisesLabel } from '@/lib/plural';
+import { t, tv, plural, pluralForm } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { useUser, useDoc } from '@/lib/db-hooks';
 import { useFavoriteExercises } from '@/hooks/useFavoriteExercises';
@@ -39,7 +40,7 @@ const summarizeSets = (sets: WorkoutSet[] | undefined): string | null => {
     const max = Math.max(...durations);
     detail = ` × ${min === max ? `${min}s` : `${min}-${max}s`}`;
   }
-  return `${count} ${count === 1 ? 'seria' : 'serii'}${detail}`;
+  return `${plural(count, 'seria', 'serie', 'serii')}${detail}`;
 };
 
 const normalizeExercise = (exerciseInput: any): Exercise | null => {
@@ -82,16 +83,16 @@ export function WorkoutExercisesPreview({
   }, [latestExercise, internalSelectedExercise]);
 
   if (!exerciseSeries || exerciseSeries.length === 0) {
-    return <p className="rounded-2xl bg-secondary/60 p-4 text-center text-sm text-muted-foreground">Ten trening nie ma jeszcze żadnych ćwiczeń.</p>;
+    return <p className="rounded-2xl bg-secondary/60 p-4 text-center text-sm text-muted-foreground">{t('Ten trening nie ma jeszcze żadnych ćwiczeń.')}</p>;
   }
 
   return (
     <>
       <ol className="divide-y divide-border/50">
         {exerciseSeries.map((series, i) => {
-          const rawExercise = series.exercise || ((series as any).exerciseId ? { id: (series as any).exerciseId, name: 'Ćwiczenie' } : null);
+          const rawExercise = series.exercise || ((series as any).exerciseId ? { id: (series as any).exerciseId, name: t('Ćwiczenie') } : null);
           const exercise = normalizeExercise(rawExercise);
-          const muscles = exercise?.mainMuscleGroups?.map(mg => mg.name).filter(Boolean).join(', ');
+          const muscles = exercise?.mainMuscleGroups?.map(mg => tv(mg.name)).filter(Boolean).join(', ');
           const summary = summarizeSets(series.sets);
           const meta = [summary, muscles].filter(Boolean).join(' · ');
           return (
@@ -107,9 +108,9 @@ export function WorkoutExercisesPreview({
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[15px] font-semibold leading-tight transition-colors group-hover:text-primary">
-                    {exercise?.name || 'Nieznane ćwiczenie'}
+                    {exercise?.name || t('Nieznane ćwiczenie')}
                   </p>
-                  <p className="truncate text-xs text-muted-foreground">{meta || 'Ogólnorozwojowe'}</p>
+                  <p className="truncate text-xs text-muted-foreground">{meta || t('Ogólnorozwojowe')}</p>
                 </div>
                 <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/40 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
               </button>
@@ -180,7 +181,7 @@ function Stat({ icon: Icon, value, label }: { icon: typeof Clock3; value: ReactN
 export function TemplatePreviewSheet({ template, trigger, onStart, lastSession }: { template: Workout; trigger: ReactNode; onStart: () => void; lastSession?: WorkoutLog | null }) {
   const areas = templateAreaLabels(template.exerciseSeries);
   const sets = totalSetCount(template.exerciseSeries);
-  const description = template.description || (areas.length ? areas.join(' · ') : 'Trening ogólnorozwojowy');
+  const description = template.description || (areas.length ? areas.join(' · ') : t('Trening ogólnorozwojowy'));
 
   return (
     <Sheet>
@@ -194,13 +195,13 @@ export function TemplatePreviewSheet({ template, trigger, onStart, lastSession }
           <SheetTitle className="mt-2 font-display text-[2.25rem] font-bold uppercase leading-[0.95]">{template.name}</SheetTitle>
           <SheetDescription className="mt-1 line-clamp-2">{description}</SheetDescription>
           <div className="mt-3 grid grid-cols-3 gap-2">
-            <Stat icon={Clock3} value={template.durationMinutes || '–'} label="minut" />
-            <Stat icon={ListOrdered} value={template.exerciseSeries?.length ?? 0} label="ćwiczeń" />
-            <Stat icon={Layers} value={sets} label="serii" />
+            <Stat icon={Clock3} value={template.durationMinutes || '–'} label={pluralForm(template.durationMinutes || 0, 'minuta', 'minuty', 'minut')} />
+            <Stat icon={ListOrdered} value={template.exerciseSeries?.length ?? 0} label={pluralForm(template.exerciseSeries?.length ?? 0, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')} />
+            <Stat icon={Layers} value={sets} label={pluralForm(sets, 'seria', 'serie', 'serii')} />
           </div>
           {lastSession && (
             <p className="mt-2.5 text-xs text-muted-foreground">
-              Ostatnio robiony {relativeDay(new Date(lastSession.endTime))}
+              {t('Ostatnio robiony {day}', { day: relativeDay(new Date(lastSession.endTime)) })}
             </p>
           )}
         </div>
@@ -209,11 +210,11 @@ export function TemplatePreviewSheet({ template, trigger, onStart, lastSession }
         </div>
         <div className="flex shrink-0 gap-2 px-5 pt-3">
           <Button asChild variant="secondary" size="lg" className="px-5">
-            <Link to={`/athlete/workouts/${template.id}`}>Szczegóły</Link>
+            <Link to={`/athlete/workouts/${template.id}`}>{t('Szczegóły')}</Link>
           </Button>
           <SheetClose asChild>
             <Button onClick={onStart} size="lg" className="flex-1" disabled={(template.exerciseSeries?.length ?? 0) === 0}>
-              <Play className="fill-current" /> Rozpocznij
+              <Play className="fill-current" /> {t('Rozpocznij')}
             </Button>
           </SheetClose>
         </div>
@@ -235,7 +236,7 @@ export function FeaturedTemplate({ template, reason, onStart, lastSession }: { t
       </TemplateCover>
       <div className="absolute left-3.5 top-3.5 flex items-center gap-1.5">
         <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.06em] text-primary-foreground">
-          <Sparkles className="h-3 w-3" /> Na dziś
+          <Sparkles className="h-3 w-3" /> {t('Na dziś')}
         </span>
         <FocusBadge workout={template} className="py-1" />
       </div>
@@ -245,11 +246,11 @@ export function FeaturedTemplate({ template, reason, onStart, lastSession }: { t
         <p className="mt-1.5 truncate text-[13px] text-white/75">
           {template.durationMinutes ? `${template.durationMinutes} min · ` : ''}
           {exercisesLabel(count)}
-          {sets > 0 ? ` · ${sets} serii` : ''}
+          {sets > 0 ? ` · ${plural(sets, 'seria', 'serie', 'serii')}` : ''}
         </p>
         <div className="mt-3 flex gap-2">
           <Button onClick={onStart} className="flex-1">
-            <Play className="fill-current" /> Rozpocznij
+            <Play className="fill-current" /> {t('Rozpocznij')}
           </Button>
           <TemplatePreviewSheet
             template={template}
@@ -257,7 +258,7 @@ export function FeaturedTemplate({ template, reason, onStart, lastSession }: { t
             lastSession={lastSession}
             trigger={
               <Button variant="secondary" className="bg-white/15 px-4 text-white backdrop-blur-md active:bg-white/25">
-                Podgląd
+                {t('Podgląd')}
               </Button>
             }
           />
@@ -283,7 +284,7 @@ export function TemplateTile({ template, logs, onStart }: { template: Workout; l
           <TemplateCover workout={template} className="aspect-[16/9] w-full">
             <FocusBadge workout={template} className="absolute left-2 top-2" />
             {isOwn && (
-              <span className="absolute right-2 top-2 rounded-full bg-white/90 px-2 py-[3px] text-[10px] font-bold uppercase tracking-[0.08em] text-black">Mój</span>
+              <span className="absolute right-2 top-2 rounded-full bg-white/90 px-2 py-[3px] text-[10px] font-bold uppercase tracking-[0.08em] text-black">{t('Mój')}</span>
             )}
             {template.durationMinutes > 0 && (
               <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-[3px] text-[11px] font-semibold tabular-nums text-white backdrop-blur-sm">
@@ -295,7 +296,7 @@ export function TemplateTile({ template, logs, onStart }: { template: Workout; l
             <span className="line-clamp-2 font-display text-[1.3125rem] font-bold uppercase leading-[1.02]">{template.name}</span>
             <span className="mt-auto block pt-1 text-xs text-muted-foreground">{exercisesLabel(count)}</span>
             <span className="block truncate text-[11px] font-semibold text-muted-foreground/80">
-              {last ? `Ostatnio ${relativeDay(new Date(last.endTime))}` : 'Jeszcze nie robiony'}
+              {last ? t('Ostatnio {day}', { day: relativeDay(new Date(last.endTime)) }) : t('Jeszcze nie robiony')}
             </span>
           </span>
         </button>
@@ -314,8 +315,8 @@ export function NewTemplateTile() {
       <span className="grid h-11 w-11 place-items-center rounded-full bg-secondary text-foreground">
         <Plus className="h-5 w-5" />
       </span>
-      <span className="font-display text-xl font-bold uppercase leading-none text-foreground">Nowy szablon</span>
-      <span className="text-xs">Zapisz swój stały trening</span>
+      <span className="font-display text-xl font-bold uppercase leading-none text-foreground">{t('Nowy szablon')}</span>
+      <span className="text-xs">{t('Zapisz swój stały trening')}</span>
     </Link>
   );
 }

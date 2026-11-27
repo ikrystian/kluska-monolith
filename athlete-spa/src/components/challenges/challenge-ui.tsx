@@ -1,11 +1,9 @@
 import type { ReactNode } from 'react';
-import { format } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { motion } from 'framer-motion';
 import { Flag, Trophy } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { SocialAvatar, socialName } from '@/components/social/SocialAvatar';
-import { pluralPl } from '@/components/social/social-format';
+import { formatDate, plural, t } from '@/i18n';
 import {
   formatChallengeKm,
   type ChallengeResult,
@@ -24,25 +22,25 @@ const HOUR_MS = 60 * 60 * 1000;
 /** "12 dni", "1 dzień", "5 h" — what is left until `endDate`. */
 export function timeLeftLabel(endDate: string, now: Date = new Date()): string {
   const ms = new Date(endDate).getTime() - now.getTime();
-  if (ms <= 0) return 'Koniec';
+  if (ms <= 0) return t('Koniec');
   const days = Math.floor(ms / DAY_MS);
-  if (days >= 1) return `${days} ${pluralPl(days, 'dzień', 'dni', 'dni')}`;
+  if (days >= 1) return plural(days, 'dzień', 'dni', 'dni');
   return `${Math.max(1, Math.ceil(ms / HOUR_MS))} h`;
 }
 
 export function deadlineLabel(endDate: string, pattern = 'd MMMM'): string {
-  return format(new Date(endDate), pattern, { locale: pl });
+  return formatDate(new Date(endDate), pattern);
 }
 
 /** Who leads and by how much, from the viewer's side. */
 export function leadLine(sides: ChallengeSides): { text: string; tone: 'ahead' | 'behind' | 'even' } {
   const diff = sides.me.km - sides.opponent.km;
   if (Math.abs(diff) < 0.01) {
-    return { text: sides.me.km === 0 ? 'Czekamy na pierwszy bieg' : 'Łeb w łeb', tone: 'even' };
+    return { text: sides.me.km === 0 ? t('Czekamy na pierwszy bieg') : t('Łeb w łeb'), tone: 'even' };
   }
   return diff > 0
-    ? { text: `Prowadzisz o ${formatChallengeKm(diff)} km`, tone: 'ahead' }
-    : { text: `Tracisz ${formatChallengeKm(-diff)} km`, tone: 'behind' };
+    ? { text: t('Prowadzisz o {km} km', { km: formatChallengeKm(diff) }), tone: 'ahead' }
+    : { text: t('Tracisz {km} km', { km: formatChallengeKm(-diff) }), tone: 'behind' };
 }
 
 export const LEAD_TONE_CLASS = {
@@ -54,7 +52,7 @@ export const LEAD_TONE_CLASS = {
 /** Two thin progress bars, "Ty" over the opponent — for cards and rows. */
 export function RaceBars({ sides, targetKm, className }: { sides: ChallengeSides; targetKm: number; className?: string }) {
   const lanes = [
-    { key: 'me', label: 'Ty', km: sides.me.km, color: ME_COLOR },
+    { key: 'me', label: t('Ty'), km: sides.me.km, color: ME_COLOR },
     { key: 'opponent', label: socialName(sides.opponent.user), km: sides.opponent.km, color: OPPONENT_COLOR },
   ];
   return (
@@ -73,7 +71,11 @@ export function RaceBars({ sides, targetKm, className }: { sides: ChallengeSides
             <div
               className="h-2 overflow-hidden rounded-full bg-secondary"
               role="progressbar"
-              aria-label={`${lane.label}: ${formatChallengeKm(lane.km)} z ${formatChallengeKm(targetKm)} km`}
+              aria-label={t('{name}: {done} z {total} km', {
+                name: lane.label,
+                done: formatChallengeKm(lane.km),
+                total: formatChallengeKm(targetKm),
+              })}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(pct)}
@@ -97,7 +99,7 @@ export function RaceBars({ sides, targetKm, className }: { sides: ChallengeSides
  */
 export function RaceTrack({ sides, targetKm, live = false }: { sides: ChallengeSides; targetKm: number; live?: boolean }) {
   const lanes = [
-    { key: 'me', side: sides.me, color: ME_COLOR, label: 'Ty' },
+    { key: 'me', side: sides.me, color: ME_COLOR, label: t('Ty') },
     { key: 'opponent', side: sides.opponent, color: OPPONENT_COLOR, label: socialName(sides.opponent.user) },
   ];
   return (
@@ -124,7 +126,11 @@ export function RaceTrack({ sides, targetKm, live = false }: { sides: ChallengeS
               key={lane.key}
               className="relative h-11"
               role="progressbar"
-              aria-label={`${lane.label}: ${formatChallengeKm(lane.side.km)} z ${formatChallengeKm(targetKm)} km`}
+              aria-label={t('{name}: {done} z {total} km', {
+                name: lane.label,
+                done: formatChallengeKm(lane.side.km),
+                total: formatChallengeKm(targetKm),
+              })}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(pct)}
@@ -179,9 +185,9 @@ export function RaceTrack({ sides, targetKm, live = false }: { sides: ChallengeS
 
 export function ResultBadge({ result, className }: { result: ChallengeResult; className?: string }) {
   const view = {
-    win: { label: 'Wygrana', className: 'bg-food/15 text-food', icon: true },
-    loss: { label: 'Przegrana', className: 'bg-secondary text-muted-foreground', icon: false },
-    draw: { label: 'Remis', className: 'bg-secondary text-foreground', icon: false },
+    win: { label: t('Wygrana'), className: 'bg-food/15 text-food', icon: true },
+    loss: { label: t('Przegrana'), className: 'bg-secondary text-muted-foreground', icon: false },
+    draw: { label: t('Remis'), className: 'bg-secondary text-foreground', icon: false },
   }[result];
   return (
     <span

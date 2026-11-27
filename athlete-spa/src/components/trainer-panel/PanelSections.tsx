@@ -1,12 +1,11 @@
 import type { ReactNode } from 'react';
-import { format } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { AlertTriangle, CalendarDays, Dumbbell, Inbox, Layers, Users, type LucideIcon } from 'lucide-react';
 import type { TrainerRequest } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
+import { formatDate, t, tv } from '@/i18n';
 import type { AthleteRow, AthleteTone, PanelSession, PanelStats } from './panel-data';
 
 const TONE_DOT: Record<AthleteTone, string> = {
@@ -55,18 +54,18 @@ interface StatTile {
 
 function buildStatTiles(stats: PanelStats): StatTile[] {
   return [
-    { label: 'Podopieczni', value: stats.athletes, hint: 'przypisanych', icon: Users, color: 'hsl(var(--primary))' },
-    { label: 'Zapytania', value: stats.pendingRequests, hint: 'czekają na decyzję', icon: Inbox, color: 'hsl(var(--social))' },
-    { label: 'Sesje', value: stats.sessionsThisWeek, hint: 'w tym tygodniu', icon: CalendarDays, color: 'hsl(var(--primary))' },
-    { label: 'Treningi', value: stats.workoutsLastWeek, hint: 'w ostatnich 7 dniach', icon: Dumbbell, color: 'hsl(var(--volt))' },
-    { label: 'Bez aktywności', value: stats.inactive, hint: 'bez treningu 7+ dni', icon: AlertTriangle, color: 'hsl(var(--food))' },
-    { label: 'Plany', value: stats.activePlans, hint: 'przypisane sportowcom', icon: Layers, color: 'hsl(var(--social))' },
+    { label: t('Podopieczni'), value: stats.athletes, hint: t('przypisanych'), icon: Users, color: 'hsl(var(--primary))' },
+    { label: t('Zapytania'), value: stats.pendingRequests, hint: t('czekają na decyzję'), icon: Inbox, color: 'hsl(var(--social))' },
+    { label: t('Sesje'), value: stats.sessionsThisWeek, hint: t('w tym tygodniu'), icon: CalendarDays, color: 'hsl(var(--primary))' },
+    { label: t('Treningi'), value: stats.workoutsLastWeek, hint: t('w ostatnich 7 dniach'), icon: Dumbbell, color: 'hsl(var(--volt))' },
+    { label: t('Bez aktywności'), value: stats.inactive, hint: t('bez treningu 7+ dni'), icon: AlertTriangle, color: 'hsl(var(--food))' },
+    { label: t('Plany'), value: stats.activePlans, hint: t('przypisane sportowcom'), icon: Layers, color: 'hsl(var(--social))' },
   ];
 }
 
 export function PanelStatsGrid({ stats }: { stats: PanelStats }) {
   return (
-    <section aria-label="Statystyki" className="grid grid-cols-2 gap-3 md:grid-cols-3">
+    <section aria-label={t('Statystyki')} className="grid grid-cols-2 gap-3 md:grid-cols-3">
       {buildStatTiles(stats).map(tile => (
         <div key={tile.label} className="rounded-2xl bg-card p-4">
           <span
@@ -97,9 +96,9 @@ export function InquiriesSection({
 }) {
   return (
     <section aria-labelledby="panel-inquiries">
-      <SectionHeader id="panel-inquiries" title="Zapytania o współpracę" count={requests.length} />
+      <SectionHeader id="panel-inquiries" title={t('Zapytania o współpracę')} count={requests.length} />
       {requests.length === 0 ? (
-        <EmptyNote>Brak nowych zapytań. Pełna wizytówka zachęca sportowców do kontaktu.</EmptyNote>
+        <EmptyNote>{t('Brak nowych zapytań. Pełna wizytówka zachęca sportowców do kontaktu.')}</EmptyNote>
       ) : (
         <ul className="space-y-2.5">
           {requests.map(request => (
@@ -107,16 +106,16 @@ export function InquiriesSection({
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate text-[15px] font-semibold">{request.athleteName}</p>
-                  {request.goal && <p className="text-xs font-semibold text-primary">{request.goal}</p>}
+                  {request.goal && <p className="text-xs font-semibold text-primary">{tv(request.goal)}</p>}
                 </div>
                 <span className="shrink-0 text-xs text-muted-foreground">
-                  {format(new Date(request.createdAt), 'd MMM', { locale: pl })}
+                  {formatDate(new Date(request.createdAt), 'd MMM')}
                 </span>
               </div>
               {request.message && <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">{request.message}</p>}
               <div className="mt-3 flex gap-2">
                 <Button size="sm" className="flex-1" disabled={busyId === request.id} onClick={() => onAccept(request)}>
-                  Przyjmij
+                  {t('Przyjmij')}
                 </Button>
                 <Button
                   size="sm"
@@ -125,7 +124,7 @@ export function InquiriesSection({
                   disabled={busyId === request.id}
                   onClick={() => onReject(request)}
                 >
-                  Odrzuć
+                  {t('Odrzuć')}
                 </Button>
               </div>
             </li>
@@ -139,9 +138,9 @@ export function InquiriesSection({
 export function SchedulePreview({ sessions }: { sessions: PanelSession[] }) {
   return (
     <section aria-labelledby="panel-schedule">
-      <SectionHeader id="panel-schedule" title="Harmonogram · najbliższe 7 dni" count={sessions.length} />
+      <SectionHeader id="panel-schedule" title={t('Harmonogram · najbliższe 7 dni')} count={sessions.length} />
       {sessions.length === 0 ? (
-        <EmptyNote>Brak zaplanowanych sesji w najbliższym tygodniu.</EmptyNote>
+        <EmptyNote>{t('Brak zaplanowanych sesji w najbliższym tygodniu.')}</EmptyNote>
       ) : (
         <ul className="divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
           {sessions.map(session => {
@@ -149,13 +148,13 @@ export function SchedulePreview({ sessions }: { sessions: PanelSession[] }) {
             return (
               <li key={session.id} className="flex items-center gap-3 px-3.5 py-3">
                 <div className="w-12 shrink-0 text-center">
-                  <p className="text-[11px] font-semibold uppercase text-muted-foreground">{format(at, 'EEE', { locale: pl })}</p>
-                  <p className="font-display text-2xl font-bold leading-none">{format(at, 'd')}</p>
+                  <p className="text-[11px] font-semibold uppercase text-muted-foreground">{formatDate(at, 'EEE')}</p>
+                  <p className="font-display text-2xl font-bold leading-none">{formatDate(at, 'd')}</p>
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[15px] font-semibold">{session.title}</p>
                   <p className="truncate text-xs text-muted-foreground">
-                    {format(at, 'HH:mm')} · {session.athleteName}
+                    {formatDate(at, 'HH:mm')} · {session.athleteName}
                     {session.location && ` · ${session.location}`}
                   </p>
                 </div>
@@ -172,9 +171,9 @@ export function SchedulePreview({ sessions }: { sessions: PanelSession[] }) {
 export function AthletesSection({ rows }: { rows: AthleteRow[] }) {
   return (
     <section aria-labelledby="panel-athletes">
-      <SectionHeader id="panel-athletes" title="Przegląd podopiecznych" count={rows.length} />
+      <SectionHeader id="panel-athletes" title={t('Przegląd podopiecznych')} count={rows.length} />
       {rows.length === 0 ? (
-        <EmptyNote>Nie masz jeszcze podopiecznych. Gdy przyjmiesz zapytanie, sportowiec pojawi się tutaj.</EmptyNote>
+        <EmptyNote>{t('Nie masz jeszcze podopiecznych. Gdy przyjmiesz zapytanie, sportowiec pojawi się tutaj.')}</EmptyNote>
       ) : (
         <ul className="divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
           {rows.map(row => (
@@ -191,13 +190,13 @@ export function AthletesSection({ rows }: { rows: AthleteRow[] }) {
                 </p>
                 {row.nextSession && (
                   <p className="truncate text-xs text-muted-foreground">
-                    Następna sesja: {format(new Date(row.nextSession.date), 'EEE d MMM, HH:mm', { locale: pl })}
+                    {t('Następna sesja: {date}', { date: formatDate(new Date(row.nextSession.date), 'EEE d MMM, HH:mm') })}
                   </p>
                 )}
               </div>
               <span className="shrink-0 text-right text-xs text-muted-foreground">
-                {row.lastWorkoutAt ? format(row.lastWorkoutAt, 'd MMM', { locale: pl }) : '–'}
-                <span className="block text-[11px]">ostatni trening</span>
+                {row.lastWorkoutAt ? formatDate(row.lastWorkoutAt, 'd MMM') : '–'}
+                <span className="block text-[11px]">{t('ostatni trening')}</span>
               </span>
             </li>
           ))}

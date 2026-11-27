@@ -71,10 +71,11 @@
             android:visibility="gone">
 
             <TextView
+                android:id="@+id/widget_rest_label"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Przerwa"
+                android:text="@string/widget_rest"
                 android:textColor="@color/widget_text_muted"
                 android:textSize="13sp" />
 
@@ -162,10 +163,11 @@
             android:orientation="horizontal">
 
             <TextView
+                android:id="@+id/widget_stats_title"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Ostatnie 7 dni"
+                android:text="@string/widget_last_7_days"
                 android:textColor="@color/widget_text_muted"
                 android:textSize="13sp" />
 
@@ -186,7 +188,7 @@
             android:layout_marginTop="2dp"
             android:ellipsize="end"
             android:maxLines="1"
-            android:text="Otwórz aplikację, aby zobaczyć statystyki"
+            android:text="@string/widget_stats_empty"
             android:textColor="@color/widget_text"
             android:textSize="16sp"
             android:textStyle="bold" />
@@ -230,7 +232,7 @@
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="Następny trening"
+                    android:text="@string/widget_up_next"
                     android:textColor="@color/widget_text_muted"
                     android:textSize="11sp" />
 
@@ -240,7 +242,7 @@
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="Nic nie zaplanowano"
+                    android:text="@string/widget_nothing_planned"
                     android:textColor="@color/widget_text"
                     android:textSize="13sp"
                     android:textStyle="bold" />
@@ -255,7 +257,7 @@
                 android:gravity="center"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
-                android:text="Trening"
+                android:text="@string/widget_workout"
                 android:textColor="@color/widget_text"
                 android:textSize="13sp"
                 android:textStyle="bold" />
@@ -269,7 +271,7 @@
                 android:gravity="center"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
-                android:text="Bieg"
+                android:text="@string/widget_run"
                 android:textColor="@color/widget_text"
                 android:textSize="13sp" />
         </LinearLayout>

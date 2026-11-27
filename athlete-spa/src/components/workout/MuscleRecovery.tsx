@@ -1,12 +1,12 @@
 import { useState, useMemo } from 'react';
-import { format, formatDistanceToNow } from 'date-fns';
-import { pl } from 'date-fns/locale';
+import { formatDistanceToNow } from 'date-fns';
 import { PersonStanding, LayoutGrid, X, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { WorkoutLog } from '@/lib/types';
 import { areaReadiness, MUSCLE_AREAS, RECOVERY_HOURS, type MuscleAreaId } from '@/lib/muscle-areas';
 import { BodyAnatomySvg, MuscleAreaIcon, getReadinessColor } from './BodyPartsSvg';
 import { haptic } from '@/lib/haptics';
+import { dateLocale, formatDate, inSentence, t, tc, tv } from '@/i18n';
 
 const VIEW_STORAGE_KEY = 'athlete-spa:muscle-recovery-view';
 
@@ -30,7 +30,9 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
 
   if (logs.length === 0) return null;
 
-  const fresh = areas.filter(area => area.ready >= 1).map(area => area.label.toLowerCase());
+  const fresh = areas
+    .filter(area => area.ready >= 1)
+    .map(area => inSentence(area.label));
   const selectedArea = areas.find(a => a.id === selectedId) ?? null;
   const areaDef = MUSCLE_AREAS.find(a => a.id === selectedId);
 
@@ -55,7 +57,7 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <h2 className="text-[15px] font-semibold tracking-tight">Regeneracja</h2>
+            <h2 className="text-[15px] font-semibold tracking-tight">{t('Regeneracja')}</h2>
             {fresh.length === areas.length && (
               <span className="inline-flex items-center gap-0.5 rounded-full bg-volt/15 px-1.5 py-0.5 text-[10px] font-bold text-volt">
                 <Sparkles className="h-2.5 w-2.5" />
@@ -65,8 +67,8 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
           </div>
           <p className="mt-0.5 min-w-0 truncate text-[13px] text-muted-foreground">
             {fresh.length > 0
-              ? `Gotowe: ${fresh.slice(0, 3).join(', ')}${fresh.length > 3 ? ` +${fresh.length - 3}` : ''}`
-              : 'Wszystko jeszcze odpoczywa'}
+              ? t('Gotowe: {areas}', { areas: `${fresh.slice(0, 3).join(', ')}${fresh.length > 3 ? ` +${fresh.length - 3}` : ''}` })
+              : t('Wszystko jeszcze odpoczywa')}
           </p>
         </div>
 
@@ -75,8 +77,8 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
           <button
             type="button"
             onClick={() => handleToggleView('body')}
-            aria-label="Widok sylwetki SVG"
-            title="Widok sylwetki"
+            aria-label={t('Widok sylwetki SVG')}
+            title={t('Widok sylwetki')}
             className={cn(
               'flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold transition-all duration-200',
               viewMode === 'body'
@@ -85,13 +87,13 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
             )}
           >
             <PersonStanding className="h-3.5 w-3.5" />
-            <span className="hidden xs:inline">Sylwetka</span>
+            <span className="hidden xs:inline">{t('Sylwetka')}</span>
           </button>
           <button
             type="button"
             onClick={() => handleToggleView('parts')}
-            aria-label="Widok partii SVG"
-            title="Widok partii"
+            aria-label={t('Widok partii SVG')}
+            title={t('Widok partii')}
             className={cn(
               'flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-semibold transition-all duration-200',
               viewMode === 'parts'
@@ -100,7 +102,7 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
             )}
           >
             <LayoutGrid className="h-3.5 w-3.5" />
-            <span className="hidden xs:inline">Partie</span>
+            <span className="hidden xs:inline">{t('Partie')}</span>
           </button>
         </div>
       </div>
@@ -153,15 +155,15 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
           <div className="flex items-center justify-center gap-3 pt-0.5 text-[11px] text-muted-foreground">
             <span className="flex items-center gap-1">
               <span className="h-2 w-2 rounded-full bg-volt" />
-              <span>Gotowe</span>
+              <span>{tc('gotowość mięśnia', 'Gotowe')}</span>
             </span>
             <span className="flex items-center gap-1">
               <span className="h-2 w-2 rounded-full bg-food" />
-              <span>Regeneracja</span>
+              <span>{tc('status mięśnia', 'Regeneracja')}</span>
             </span>
             <span className="flex items-center gap-1">
               <span className="h-2 w-2 rounded-full bg-primary" />
-              <span>Zmęczone</span>
+              <span>{t('Zmęczone')}</span>
             </span>
           </div>
         </div>
@@ -179,7 +181,7 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
                 <button
                   type="button"
                   onClick={() => handleSelectArea(area.id)}
-                  aria-label={`${area.label}: ${Math.round(area.ready * 100)}% regeneracji`}
+                  aria-label={t('{area}: {percent}% regeneracji', { area: area.label, percent: Math.round(area.ready * 100) })}
                   className={cn(
                     'group relative flex w-full flex-col items-center justify-between rounded-xl border p-1.5 text-center transition-all duration-200 active:scale-[0.96]',
                     isSelected
@@ -238,7 +240,7 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
               </div>
               {areaDef?.muscles && (
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  Partia obejmuje: {areaDef.muscles.join(', ')}
+                  {t('Partia obejmuje: {muscles}', { muscles: areaDef.muscles.map(muscle => tv(muscle)).join(', ') })}
                 </p>
               )}
             </div>
@@ -248,7 +250,7 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
                 haptic('tap');
                 setSelectedId(null);
               }}
-              aria-label="Zamknij podgląd partii"
+              aria-label={t('Zamknij podgląd partii')}
               className="rounded-lg p-1 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             >
               <X className="h-4 w-4" />
@@ -270,13 +272,16 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
           <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-muted-foreground">
             <span>
               {selectedArea.lastDate
-                ? `Ostatni trening: ${formatDistanceToNow(selectedArea.lastDate, { addSuffix: true, locale: pl })} (${format(selectedArea.lastDate, 'd MMM, HH:mm', { locale: pl })})`
-                : 'Brak treningu w ostatnich 72h'}
+                ? t('Ostatni trening: {when} ({date})', {
+                    when: formatDistanceToNow(selectedArea.lastDate, { addSuffix: true, locale: dateLocale() }),
+                    date: formatDate(selectedArea.lastDate, 'd MMM, HH:mm'),
+                  })
+                : t('Brak treningu w ostatnich 72h')}
             </span>
             <span className="font-medium text-foreground">
               {selectedArea.ready >= 1
-                ? 'W pełni gotowa do mocnego wysiłku'
-                : `Pozostało ok. ${Math.max(1, Math.round(RECOVERY_HOURS - selectedArea.hours))}h regeneracji`}
+                ? t('W pełni gotowa do mocnego wysiłku')
+                : t('Pozostało ok. {hours}h regeneracji', { hours: Math.max(1, Math.round(RECOVERY_HOURS - selectedArea.hours)) })}
             </span>
           </div>
         </div>

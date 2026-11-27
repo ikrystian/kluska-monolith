@@ -3,6 +3,7 @@ import toast from 'react-hot-toast';
 import { Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { haptic } from '@/lib/haptics';
+import { t } from '@/i18n';
 
 const MAX_LENGTH = 4000;
 
@@ -24,7 +25,7 @@ export function MessageInput({ onSendMessage }: MessageInputProps) {
     inputRef.current?.focus();
     onSendMessage(clean).catch(error => {
       setMessage(current => current || clean);
-      toast.error(error instanceof Error ? error.message : 'Nie udało się wysłać wiadomości.', { id: 'chat-send' });
+      toast.error(error instanceof Error ? error.message : t('Nie udało się wysłać wiadomości.'), { id: 'chat-send' });
     });
   };
 
@@ -36,7 +37,7 @@ export function MessageInput({ onSendMessage }: MessageInputProps) {
           type="text"
           value={message}
           onChange={e => setMessage(e.target.value)}
-          placeholder="Napisz wiadomość…"
+          placeholder={t('Napisz wiadomość…')}
           autoComplete="off"
           enterKeyHint="send"
           maxLength={MAX_LENGTH}
@@ -46,7 +47,7 @@ export function MessageInput({ onSendMessage }: MessageInputProps) {
           type="submit"
           size="icon"
           disabled={!message.trim()}
-          aria-label="Wyślij wiadomość"
+          aria-label={t('Wyślij wiadomość')}
           className="h-11 w-11 shrink-0 rounded-2xl transition-transform active:scale-90"
         >
           <Send className="h-4 w-4" />

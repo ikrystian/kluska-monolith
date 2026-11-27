@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ChevronRight, Flame, Sparkles, Target, TrendingUp } from 'lucide-react';
-import { pluralForm } from '@/lib/plural';
+import { plural, t } from '@/i18n';
 import type { RewardSummary } from '@/hooks/useRewards';
 import { rarityOf, rewardIcon, tint } from './reward-meta';
 
@@ -30,10 +30,10 @@ export function WorkoutRewards({ rewards }: { rewards: RewardSummary }) {
           +{rewards.xp}
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="text-[15px] font-bold">Zdobyte w tym treningu</h3>
+          <h3 className="text-[15px] font-bold">{t('Zdobyte w tym treningu')}</h3>
           <p className="text-xs text-muted-foreground">
-            {rewards.xp} XP · poziom {rewards.level}
-            {records > 0 && ` · ${records} ${pluralForm(records, 'rekord', 'rekordy', 'rekordów')}`}
+            {t('{xp} XP · poziom {level}', { xp: rewards.xp, level: rewards.level })}
+            {records > 0 && ` · ${plural(records, 'rekord', 'rekordy', 'rekordów')}`}
           </p>
         </div>
       </div>
@@ -43,16 +43,16 @@ export function WorkoutRewards({ rewards }: { rewards: RewardSummary }) {
           <Line
             icon={TrendingUp}
             color="hsl(var(--volt))"
-            title={`Awans na poziom ${rewards.levelUp.to}`}
-            detail={`Z poziomu ${rewards.levelUp.from}`}
+            title={t('Awans na poziom {level}', { level: rewards.levelUp.to })}
+            detail={t('Z poziomu {level}', { level: rewards.levelUp.from })}
           />
         )}
         {rewards.streakDays > 1 && (
           <Line
             icon={Flame}
             color="hsl(var(--primary))"
-            title={`Seria: ${rewards.streakDays} ${pluralForm(rewards.streakDays, 'dzień', 'dni', 'dni')} z rzędu`}
-            detail={rewards.streakBonus > 0 ? 'Kamień milowy serii' : undefined}
+            title={t('Seria: {days} z rzędu', { days: plural(rewards.streakDays, 'dzień', 'dni', 'dni') })}
+            detail={rewards.streakBonus > 0 ? t('Kamień milowy serii') : undefined}
             xp={rewards.streakBonus || undefined}
           />
         )}
@@ -67,10 +67,10 @@ export function WorkoutRewards({ rewards }: { rewards: RewardSummary }) {
           />
         ))}
         {rewards.goalsCompleted.map(goal => (
-          <Line key={goal.id} icon={Target} color="hsl(var(--volt))" title={`Cel osiągnięty: ${goal.title}`} xp={goal.points || undefined} />
+          <Line key={goal.id} icon={Target} color="hsl(var(--volt))" title={t('Cel osiągnięty: {title}', { title: goal.title })} xp={goal.points || undefined} />
         ))}
         {rewards.quests.map(quest => (
-          <Line key={quest.id} icon={Sparkles} color="hsl(var(--food))" title={quest.title} detail="Wyzwanie tygodnia" xp={quest.xp} />
+          <Line key={quest.id} icon={Sparkles} color="hsl(var(--food))" title={quest.title} detail={t('Wyzwanie tygodnia')} xp={quest.xp} />
         ))}
       </ul>
 
@@ -78,7 +78,7 @@ export function WorkoutRewards({ rewards }: { rewards: RewardSummary }) {
         to="/athlete/goals"
         className="row-tap -mx-1 mt-2 flex items-center justify-between rounded-xl px-1 py-2 text-sm font-medium text-muted-foreground"
       >
-        Cele i osiągnięcia
+        {t('Cele i osiągnięcia')}
         <ChevronRight className="h-4 w-4 shrink-0" />
       </Link>
     </section>

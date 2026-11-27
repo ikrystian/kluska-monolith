@@ -18,6 +18,7 @@ import { type PersonalRecord, type WorkoutSet, type Exercise } from '@/lib/types
 import { type NewRecord } from '@/hooks/usePersonalRecords';
 import { type ExerciseType } from '@/lib/set-type-config';
 import { cn } from '@/lib/utils';
+import { t, plural, pluralForm, formatNumber } from '@/i18n';
 
 interface ExerciseData {
   exercise: Exercise;
@@ -109,7 +110,7 @@ export function WorkoutSummaryStats({
           performances.push({
             exerciseName: exercise.name,
             type: exerciseType,
-            value: `${maxReps} powtórzeń`,
+            value: plural(maxReps, 'powtórzenie', 'powtórzenia', 'powtórzeń'),
             icon: <Repeat className="h-4 w-4" />,
           });
         }
@@ -119,7 +120,7 @@ export function WorkoutSummaryStats({
           performances.push({
             exerciseName: exercise.name,
             type: exerciseType,
-            value: `${maxDuration} sekund`,
+            value: plural(maxDuration, 'sekunda', 'sekundy', 'sekund'),
             icon: <Timer className="h-4 w-4" />,
           });
         }
@@ -137,7 +138,7 @@ export function WorkoutSummaryStats({
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-lg">
               <Trophy className="h-5 w-5 text-food" />
-              Nowe Rekordy Osobiste!
+              {t('Nowe Rekordy Osobiste!')}
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -156,12 +157,12 @@ export function WorkoutSummaryStats({
                   <div className="flex items-center gap-2">
                     <Badge variant="secondary" className="bg-food/20 text-food">
                       {record.type === 'max_weight' && `${record.value} kg`}
-                      {record.type === 'max_reps' && `${record.value} powt.`}
-                      {record.type === 'max_duration' && `${record.value} sek.`}
+                      {record.type === 'max_reps' && t('{count} powt.', { count: record.value })}
+                      {record.type === 'max_duration' && t('{count} sek.', { count: record.value })}
                     </Badge>
                     {record.previousValue && (
                       <span className="text-xs text-muted-foreground">
-                        (poprzednio: {record.previousValue})
+                        {t('(poprzednio: {value})', { value: record.previousValue })}
                       </span>
                     )}
                   </div>
@@ -178,7 +179,7 @@ export function WorkoutSummaryStats({
           <CardContent className="p-4 text-center">
             <Clock className="h-5 w-5 mx-auto mb-1 text-muted-foreground" />
             <p className="text-2xl font-bold">{duration}</p>
-            <p className="text-xs text-muted-foreground">minut</p>
+            <p className="text-xs text-muted-foreground">{pluralForm(duration, 'minuta', 'minuty', 'minut')}</p>
           </CardContent>
         </Card>
 
@@ -186,7 +187,7 @@ export function WorkoutSummaryStats({
           <CardContent className="p-4 text-center">
             <Dumbbell className="h-5 w-5 mx-auto mb-1 text-muted-foreground" />
             <p className="text-2xl font-bold">{stats.exerciseCount}</p>
-            <p className="text-xs text-muted-foreground">ćwiczeń</p>
+            <p className="text-xs text-muted-foreground">{pluralForm(stats.exerciseCount, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}</p>
           </CardContent>
         </Card>
 
@@ -194,7 +195,7 @@ export function WorkoutSummaryStats({
           <CardContent className="p-4 text-center">
             <Target className="h-5 w-5 mx-auto mb-1 text-muted-foreground" />
             <p className="text-2xl font-bold">{stats.completedSets}/{stats.totalSets}</p>
-            <p className="text-xs text-muted-foreground">serii</p>
+            <p className="text-xs text-muted-foreground">{t('serii')}</p>
           </CardContent>
         </Card>
 
@@ -202,7 +203,7 @@ export function WorkoutSummaryStats({
           <CardContent className="p-4 text-center">
             <TrendingUp className="h-5 w-5 mx-auto mb-1 text-muted-foreground" />
             <p className="text-2xl font-bold">{stats.completionRate}%</p>
-            <p className="text-xs text-muted-foreground">ukończono</p>
+            <p className="text-xs text-muted-foreground">{t('ukończono')}</p>
           </CardContent>
         </Card>
       </div>
@@ -217,8 +218,8 @@ export function WorkoutSummaryStats({
                   <Activity className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold">{stats.totalVolume.toLocaleString('pl-PL')} kg</p>
-                  <p className="text-xs text-muted-foreground">Całkowita objętość</p>
+                  <p className="text-2xl font-bold">{formatNumber(stats.totalVolume)} kg</p>
+                  <p className="text-xs text-muted-foreground">{t('Całkowita objętość')}</p>
                 </div>
               </div>
             </CardContent>
@@ -234,7 +235,7 @@ export function WorkoutSummaryStats({
                 </div>
                 <div>
                   <p className="text-2xl font-bold">{stats.totalReps}</p>
-                  <p className="text-xs text-muted-foreground">Łączne powtórzenia</p>
+                  <p className="text-xs text-muted-foreground">{t('Łączne powtórzenia')}</p>
                 </div>
               </div>
             </CardContent>
@@ -250,7 +251,7 @@ export function WorkoutSummaryStats({
                 </div>
                 <div>
                   <p className="text-2xl font-bold">{Math.floor(stats.totalDuration / 60)}:{(stats.totalDuration % 60).toString().padStart(2, '0')}</p>
-                  <p className="text-xs text-muted-foreground">Łączny czas ćwiczeń</p>
+                  <p className="text-xs text-muted-foreground">{t('Łączny czas ćwiczeń')}</p>
                 </div>
               </div>
             </CardContent>
@@ -264,7 +265,7 @@ export function WorkoutSummaryStats({
           <CardHeader className="pb-2">
             <CardTitle className="flex items-center gap-2 text-lg">
               <Flame className="h-5 w-5 text-primary" />
-              Najlepsze wyniki w tym treningu
+              {t('Najlepsze wyniki w tym treningu')}
             </CardTitle>
           </CardHeader>
           <CardContent>

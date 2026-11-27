@@ -5,6 +5,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Trophy, X, Sparkles } from 'lucide-react';
 import { haptic } from '@/lib/haptics';
+import { plural, t } from '@/i18n';
 
 export interface AchievementUnlock {
   achievementId: string;
@@ -70,7 +71,7 @@ export function AchievementNotification({ achievement, onClose }: AchievementNot
               <div className="flex items-center gap-2 mb-1">
                 <Sparkles className="h-4 w-4 text-food" />
                 <span className="text-sm font-medium text-food">
-                  Nowe Osiągnięcie!
+                  {t('Nowe Osiągnięcie!')}
                 </span>
               </div>
               <h4 className="font-bold">{achievement.name}</h4>
@@ -79,7 +80,7 @@ export function AchievementNotification({ achievement, onClose }: AchievementNot
               </p>
               {achievement.pointsAwarded > 0 && (
                 <p className="text-sm font-medium text-volt mt-1">
-                  +{achievement.pointsAwarded} punktów
+                  +{plural(achievement.pointsAwarded, 'punkt', 'punkty', 'punktów')}
                 </p>
               )}
             </div>

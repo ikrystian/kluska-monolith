@@ -44,20 +44,21 @@ import {
   X,
 } from 'lucide-react';
 import { ExerciseFormData, ExerciseFormProps } from './types';
+import { t } from '@/i18n';
 
 const exerciseSchema = z.object({
-  name: z.string().min(1, 'Nazwa jest wymagana.'),
-  mainMuscleGroups: z.array(z.string()).min(1, 'Przynajmniej jedna główna grupa mięśniowa jest wymagana.'),
+  name: z.string().min(1, t('Nazwa jest wymagana.')),
+  mainMuscleGroups: z.array(z.string()).min(1, t('Przynajmniej jedna główna grupa mięśniowa jest wymagana.')),
   secondaryMuscleGroups: z.array(z.string()).optional(),
   instructions: z.string().optional(),
   mediaUrl: z
     .string()
     .refine(
       (value) => value === '' || /^(https?:\/\/|\/)/.test(value),
-      'Nieprawidłowy URL multimediów.',
+      t('Nieprawidłowy URL multimediów.'),
     )
     .optional(),
-  type: z.enum(['weight', 'duration', 'reps'], { required_error: "Typ ćwiczenia jest wymagany." }).optional(),
+  type: z.enum(['weight', 'duration', 'reps'], { required_error: t('Typ ćwiczenia jest wymagany.') }).optional(),
   description: z.string().optional(),
 });
 
@@ -174,8 +175,8 @@ export function ExerciseFormDialog({
     const exerciseName = form.getValues('name');
     if (!exerciseName) {
       toast({
-        title: "Błąd",
-        description: "Wprowadź najpierw nazwę ćwiczenia.",
+        title: t('Błąd'),
+        description: t('Wprowadź najpierw nazwę ćwiczenia.'),
         variant: "destructive"
       });
       return;
@@ -184,11 +185,11 @@ export function ExerciseFormDialog({
       const imageUrl = await generateAiImage(exerciseName);
       setUploadedImageUrl(imageUrl);
       form.setValue('mediaUrl', imageUrl);
-      toast({ title: "Sukces!", description: "Obrazek został wygenerowany." });
+      toast({ title: t('Sukces!'), description: t('Obrazek został wygenerowany.') });
     } catch (error) {
       toast({
-        title: "Błąd",
-        description: "Nie udało się wygenerować obrazka.",
+        title: t('Błąd'),
+        description: t('Nie udało się wygenerować obrazka.'),
         variant: "destructive"
       });
     }
@@ -206,10 +207,10 @@ export function ExerciseFormDialog({
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="font-headline">
-            {isEditMode ? 'Edytuj Ćwiczenie' : 'Dodaj Nowe Ćwiczenie'}
+            {isEditMode ? t('Edytuj Ćwiczenie') : t('Dodaj Nowe Ćwiczenie')}
           </DialogTitle>
           <DialogDescription>
-            {isEditMode ? 'Zaktualizuj szczegóły tego ćwiczenia.' : 'Wprowadź szczegóły nowego ćwiczenia.'}
+            {isEditMode ? t('Zaktualizuj szczegóły tego ćwiczenia.') : t('Wprowadź szczegóły nowego ćwiczenia.')}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -219,7 +220,7 @@ export function ExerciseFormDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Nazwa</FormLabel>
+                  <FormLabel>{t('Nazwa')}</FormLabel>
                   <FormControl><Input {...field} disabled={isSubmitting} /></FormControl>
                   <FormMessage />
                 </FormItem>
@@ -231,13 +232,13 @@ export function ExerciseFormDialog({
               name="mainMuscleGroups"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Główne grupy mięśniowe</FormLabel>
+                  <FormLabel>{t('Główne grupy mięśniowe')}</FormLabel>
                   <FormControl>
                     <MultiSelect
                       selected={field.value}
                       options={muscleGroupOptions}
                       onChange={field.onChange}
-                      placeholder="Wybierz grupy mięśniowe"
+                      placeholder={t('Wybierz grupy mięśniowe')}
                     />
                   </FormControl>
                   <FormMessage />
@@ -250,13 +251,13 @@ export function ExerciseFormDialog({
               name="secondaryMuscleGroups"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Poboczne grupy mięśniowe</FormLabel>
+                  <FormLabel>{t('Poboczne grupy mięśniowe')}</FormLabel>
                   <FormControl>
                     <MultiSelect
                       selected={field.value || []}
                       options={muscleGroupOptions}
                       onChange={field.onChange}
-                      placeholder="Wybierz poboczne grupy"
+                      placeholder={t('Wybierz poboczne grupy')}
                     />
                   </FormControl>
                   <FormMessage />
@@ -269,9 +270,9 @@ export function ExerciseFormDialog({
               name="type"
               render={({ field }) => (
                 <FormItem className="space-y-3">
-                  <FormLabel>Typ ćwiczenia</FormLabel>
+                  <FormLabel>{t('Typ ćwiczenia')}</FormLabel>
                   <FormDescription className="text-xs">
-                    Wybierz jak mierzone będą serie tego ćwiczenia
+                    {t('Wybierz jak mierzone będą serie tego ćwiczenia')}
                   </FormDescription>
                   <FormControl>
                     <div className="grid grid-cols-1 gap-3">
@@ -293,11 +294,11 @@ export function ExerciseFormDialog({
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between">
-                            <span className="font-medium">Na ciężar (kg)</span>
+                            <span className="font-medium">{t('Na ciężar (kg)')}</span>
                             {field.value === 'weight' && <Check className="h-4 w-4 text-primary" />}
                           </div>
                           <p className="text-xs text-muted-foreground mt-0.5">
-                            Ćwiczenia z obciążeniem - np. wyciskanie sztangi, przysiady ze sztangą
+                            {t('Ćwiczenia z obciążeniem - np. wyciskanie sztangi, przysiady ze sztangą')}
                           </p>
                         </div>
                       </div>
@@ -320,11 +321,11 @@ export function ExerciseFormDialog({
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between">
-                            <span className="font-medium">Na powtórzenia</span>
+                            <span className="font-medium">{t('Na powtórzenia')}</span>
                             {field.value === 'reps' && <Check className="h-4 w-4 text-primary" />}
                           </div>
                           <p className="text-xs text-muted-foreground mt-0.5">
-                            Ćwiczenia z masą ciała - np. podciąganie, pompki, dipy
+                            {t('Ćwiczenia z masą ciała - np. podciąganie, pompki, dipy')}
                           </p>
                         </div>
                       </div>
@@ -347,11 +348,11 @@ export function ExerciseFormDialog({
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between">
-                            <span className="font-medium">Na czas</span>
+                            <span className="font-medium">{t('Na czas')}</span>
                             {field.value === 'duration' && <Check className="h-4 w-4 text-primary" />}
                           </div>
                           <p className="text-xs text-muted-foreground mt-0.5">
-                            Ćwiczenia czasowe - np. plank, izometria, rozciąganie
+                            {t('Ćwiczenia czasowe - np. plank, izometria, rozciąganie')}
                           </p>
                         </div>
                       </div>
@@ -367,7 +368,7 @@ export function ExerciseFormDialog({
               name="instructions"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Instrukcje</FormLabel>
+                  <FormLabel>{t('Instrukcje')}</FormLabel>
                   <FormControl><Textarea {...field} disabled={isSubmitting} /></FormControl>
                   <FormMessage />
                 </FormItem>
@@ -377,14 +378,14 @@ export function ExerciseFormDialog({
             {/* Image Selection Section */}
             {showImageUpload && (
               <FormItem>
-                <FormLabel>Obrazek ćwiczenia</FormLabel>
+                <FormLabel>{t('Obrazek ćwiczenia')}</FormLabel>
 
                 {/* Image Preview */}
                 {uploadedImageUrl && (
                   <div className="relative w-full h-40 mb-3 rounded-lg overflow-hidden bg-muted">
                     <img
                       src={resolveMediaUrl(uploadedImageUrl)}
-                      alt="Podgląd obrazka"
+                      alt={t('Podgląd obrazka')}
                       className="absolute inset-0 w-full h-full object-cover"
                     />
                     <Button
@@ -403,14 +404,15 @@ export function ExerciseFormDialog({
                   <TabsList className="grid w-full grid-cols-3">
                     <TabsTrigger value="upload" className="text-xs">
                       <Upload className="h-3 w-3 mr-1" />
-                      Prześlij
+                      {t('Prześlij')}
                     </TabsTrigger>
                     <TabsTrigger value="ai" className="text-xs">
                       <Sparkles className="h-3 w-3 mr-1" />
-                      Generuj AI
+                      {t('Generuj AI')}
                     </TabsTrigger>
                     <TabsTrigger value="url" className="text-xs">
                       <Link className="h-3 w-3 mr-1" />
+                      {/* i18n-ignore */}
                       URL
                     </TabsTrigger>
                   </TabsList>
@@ -418,32 +420,32 @@ export function ExerciseFormDialog({
                   <TabsContent value="upload" className="mt-3">
                     <LocalUploadButton
                       accept="image/*,image/gif"
-                      label="Prześlij obrazek lub GIF"
+                      label={t('Prześlij obrazek lub GIF')}
                       disabled={isSubmitting}
                       onComplete={(files) => {
                         if (files.length > 0) {
                           setUploadedImageUrl(files[0].url);
                           form.setValue('mediaUrl', files[0].url);
-                          toast({ title: "Sukces!", description: "Obrazek został przesłany." });
+                          toast({ title: t('Sukces!'), description: t('Obrazek został przesłany.') });
                         }
                       }}
                       onError={(error) => {
                         toast({
-                          title: "Błąd",
-                          description: `Nie udało się przesłać obrazka: ${error.message}`,
+                          title: t('Błąd'),
+                          description: t('Nie udało się przesłać obrazka: {error}', { error: error.message }),
                           variant: "destructive"
                         });
                       }}
                     />
                     <p className="mt-2 text-xs text-muted-foreground">
-                      Obrazek lub GIF, maks. 128 MB.
+                      {t('Obrazek lub GIF, maks. 128 MB.')}
                     </p>
                   </TabsContent>
 
                   <TabsContent value="ai" className="mt-3">
                     <div className="space-y-2">
                       <p className="text-xs text-muted-foreground">
-                        Wygeneruj obrazek na podstawie nazwy ćwiczenia używając AI.
+                        {t('Wygeneruj obrazek na podstawie nazwy ćwiczenia używając AI.')}
                       </p>
                       <Button
                         type="button"
@@ -455,12 +457,12 @@ export function ExerciseFormDialog({
                         {isGeneratingImage ? (
                           <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Generowanie...
+                            {t('Generowanie...')}
                           </>
                         ) : (
                           <>
                             <Sparkles className="mr-2 h-4 w-4" />
-                            Wygeneruj obrazek
+                            {t('Wygeneruj obrazek')}
                           </>
                         )}
                       </Button>
@@ -485,7 +487,7 @@ export function ExerciseFormDialog({
                             />
                           </FormControl>
                           <FormDescription className="text-xs">
-                            Wprowadź URL do zdjęcia lub wideo
+                            {t('Wprowadź URL do zdjęcia lub wideo')}
                           </FormDescription>
                           <FormMessage />
                         </FormItem>
@@ -498,11 +500,11 @@ export function ExerciseFormDialog({
 
             <DialogFooter className="pt-4 gap-2 flex flex-row-reverse">
               <DialogClose asChild>
-                <Button type="button" variant="secondary" disabled={isSubmitting}>Anuluj</Button>
+                <Button type="button" variant="secondary" disabled={isSubmitting}>{t('Anuluj')}</Button>
               </DialogClose>
               <Button type="submit" disabled={isSubmitting}>
                 {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isEditMode ? 'Zapisz zmiany' : 'Dodaj ćwiczenie'}
+                {isEditMode ? t('Zapisz zmiany') : t('Dodaj ćwiczenie')}
               </Button>
             </DialogFooter>
           </form>

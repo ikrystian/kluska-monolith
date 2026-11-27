@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { Heart, MoreVertical, Edit, Trash2 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -19,6 +18,7 @@ import { SocialPost } from '@/lib/types';
 import { placeholderImages } from '@/lib/placeholder-images';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { resolveStoredImageUrl } from '@/lib/upload';
+import { dateLocale, t } from '@/i18n';
 
 interface PostCardProps {
   post: SocialPost;
@@ -40,8 +40,8 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
   const handleLike = async () => {
     if (!user) {
       toast({
-        title: 'Wymagane logowanie',
-        description: 'Zaloguj się, aby polubić post.',
+        title: t('Wymagane logowanie'),
+        description: t('Zaloguj się, aby polubić post.'),
         variant: 'destructive',
       });
       return;
@@ -52,8 +52,8 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
       await onLike(post.id);
     } catch (error) {
       toast({
-        title: 'Błąd',
-        description: 'Nie udało się polubić posta.',
+        title: t('Błąd'),
+        description: t('Nie udało się polubić posta.'),
         variant: 'destructive',
       });
     } finally {
@@ -81,10 +81,10 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
     try {
       return formatDistanceToNow(new Date(date), {
         addSuffix: true,
-        locale: pl
+        locale: dateLocale()
       });
     } catch {
-      return 'niedawno';
+      return t('niedawno');
     }
   };
 
@@ -116,7 +116,7 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
         {(isAuthor || isAdmin) && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 text-muted-foreground" aria-label="Opcje posta">
+              <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 text-muted-foreground" aria-label={t('Opcje posta')}>
                 <MoreVertical className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -124,12 +124,12 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
               {isAuthor && (
                 <DropdownMenuItem onClick={handleEdit}>
                   <Edit className="mr-2 h-4 w-4" />
-                  Edytuj
+                  {t('Edytuj')}
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem onClick={handleDelete} className="text-destructive focus:text-destructive">
                 <Trash2 className="mr-2 h-4 w-4" />
-                Usuń
+                {t('Usuń')}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -146,7 +146,7 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
         <div className="overflow-hidden rounded-2xl bg-secondary">
           <img
             src={resolveMediaUrl(resolveStoredImageUrl(post.imageUrl))}
-            alt={post.description ? `Zdjęcie: ${post.description}` : 'Zdjęcie z treningu'}
+            alt={post.description ? t('Zdjęcie: {description}', { description: post.description }) : t('Zdjęcie z treningu')}
             className="block max-h-[32rem] w-full object-cover"
             loading="lazy"
           />
@@ -160,7 +160,7 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
           onClick={handleLike}
           disabled={isLiking}
           aria-pressed={isLiked}
-          aria-label={isLiked ? 'Cofnij polubienie' : 'Polub'}
+          aria-label={isLiked ? t('Cofnij polubienie') : t('Polub')}
           className={cn(
             'flex h-10 items-center gap-2 rounded-full px-3.5 text-sm font-semibold transition-all active:scale-90 disabled:opacity-60',
             isLiked ? 'bg-primary/12 text-primary' : 'text-muted-foreground hover:bg-secondary hover:text-foreground'

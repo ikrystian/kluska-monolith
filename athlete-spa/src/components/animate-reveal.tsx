@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Sparkles } from 'lucide-react';
+import { t } from '@/i18n';
 
 /**
  * When the URL contains `?de=true`, hides every `.toAnimate` element (via CSS
@@ -23,7 +24,7 @@ export function AnimateReveal() {
   return (
     <button
       type="button"
-      aria-label="Odtwórz animację"
+      aria-label={t('Odtwórz animację')}
       onClick={() => {
         setRevealed(true);
         document.documentElement.classList.add('de-revealed');

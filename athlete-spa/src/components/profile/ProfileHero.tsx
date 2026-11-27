@@ -12,12 +12,13 @@ import { placeholderImages } from '@/lib/placeholder-images';
 import { haptic } from '@/lib/haptics';
 import { pluralForm } from '@/lib/plural';
 import { fmtNumber } from '@/components/dashboard/summary-visuals';
+import { t } from '@/i18n';
 import { tint } from './profile-ui';
 
 const ROLE_LABELS: Record<string, string> = {
-  athlete: 'Sportowiec',
-  trainer: 'Trener',
-  admin: 'Administrator',
+  athlete: t('Sportowiec'),
+  trainer: t('Trener'),
+  admin: t('Administrator'),
 };
 
 const getInitials = (name: string | null | undefined) =>
@@ -87,7 +88,7 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
     { href: userProfile?.socialLinks?.twitter, icon: Twitter, label: 'Twitter / X' },
   ].filter((l): l is { href: string; icon: typeof Instagram; label: string } => Boolean(l.href));
 
-  const role = user?.isGuest ? 'Gość' : ROLE_LABELS[userProfile?.role ?? ''] ?? 'Sportowiec';
+  const role = user?.isGuest ? t('Gość') : ROLE_LABELS[userProfile?.role ?? ''] ?? t('Sportowiec');
   const statsPending = statsLoading && !stats;
 
   return (
@@ -103,7 +104,7 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
         <div className="relative flex items-center gap-4">
           <div className="relative shrink-0">
             <Avatar className="h-[84px] w-[84px] rounded-[1.5rem]">
-              {avatarSrc && <AvatarImage src={avatarSrc} alt="Awatar użytkownika" className="object-cover" />}
+              {avatarSrc && <AvatarImage src={avatarSrc} alt={t('Awatar użytkownika')} className="object-cover" />}
               <AvatarFallback className="rounded-[1.5rem] bg-secondary font-display text-3xl font-bold">
                 {isLoading ? '' : getInitials(userProfile?.name)}
               </AvatarFallback>
@@ -111,7 +112,7 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
             <button
               type="button"
               onClick={onEditAvatar}
-              aria-label="Zmień zdjęcie profilowe"
+              aria-label={t('Zmień zdjęcie profilowe')}
               className="absolute -bottom-1.5 -right-1.5 grid h-8 w-8 place-items-center rounded-full bg-secondary text-foreground ring-4 ring-card transition-transform active:scale-90"
             >
               <Camera className="h-4 w-4" />
@@ -134,7 +135,7 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
               </p>
             )}
             <p className="mt-1.5 flex items-baseline gap-2">
-              <span className="num text-[2.75rem] uppercase">Poziom</span>
+              <span className="num text-[2.75rem] uppercase">{t('Poziom')}</span>
               <span className="num text-[2.75rem] text-volt">{statsPending ? '–' : level}</span>
             </p>
           </div>
@@ -143,7 +144,7 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
         <Link
           to="/athlete/gamification"
           onClick={() => haptic('tap')}
-          aria-label={`Poziom ${level}. Do następnego brakuje ${xpLeft} XP`}
+          aria-label={t('Poziom {level}. Do następnego brakuje {xp} XP', { level, xp: xpLeft })}
           className="pressable-lg relative mt-4 block"
         >
           <div className="h-2.5 overflow-hidden rounded-full bg-foreground/10">
@@ -157,7 +158,7 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
               {statsPending ? ' ' : `${fmtNumber(stats?.currentXP ?? 0)} / ${fmtNumber(stats?.xpForNextLevel ?? 0)} XP`}
             </span>
             <span className="flex items-center gap-0.5 font-semibold">
-              {statsPending ? ' ' : `${fmtNumber(xpLeft)} XP do poziomu ${level + 1}`}
+              {statsPending ? ' ' : t('{xp} XP do poziomu {level}', { xp: fmtNumber(xpLeft), level: level + 1 })}
               <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
             </span>
           </div>
@@ -171,7 +172,7 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
             className="pressable inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full bg-secondary px-4 text-sm font-semibold disabled:opacity-50"
           >
             <Pencil className="h-3.5 w-3.5" />
-            Edytuj profil
+            {t('Edytuj profil')}
           </button>
           {socialLinks.map(({ href, icon: Icon, label }) => (
             <a
@@ -189,7 +190,7 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
       </div>
 
       <div className="grid grid-cols-3 gap-2.5">
-        <StatTile icon={Flame} color="hsl(var(--primary))" value={streak} label={`${pluralForm(streak, 'dzień', 'dni', 'dni')} serii`} isLoading={statsPending} />
+        <StatTile icon={Flame} color="hsl(var(--primary))" value={streak} label={pluralForm(streak, 'dzień serii', 'dni serii', 'dni serii')} isLoading={statsPending} />
         <StatTile icon={Coins} color="hsl(var(--food))" value={stats?.currentFitCoins ?? 0} label="FitCoins" isLoading={statsPending} />
         <StatTile icon={Medal} color="hsl(var(--social))" value={badges} label={pluralForm(badges, 'odznaka', 'odznaki', 'odznak')} isLoading={statsPending} />
       </div>

@@ -8,6 +8,7 @@ import { AuthError, useAuth } from '@/contexts/AuthContext';
 import { getRememberMePreference } from '@/lib/api-client';
 import { ResendVerification } from '@/components/auth/ResendVerification';
 import { AuthField, AuthShell, PasswordToggle } from '@/components/auth/AuthShell';
+import { t, tx } from '@/i18n';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -29,8 +30,8 @@ export default function LoginPage() {
     e.preventDefault();
 
     const nextErrors: typeof errors = {};
-    if (!EMAIL_RE.test(email.trim())) nextErrors.email = 'Podaj poprawny adres e-mail.';
-    if (!password) nextErrors.password = 'Wpisz hasło.';
+    if (!EMAIL_RE.test(email.trim())) nextErrors.email = t('Podaj poprawny adres e-mail.');
+    if (!password) nextErrors.password = t('Wpisz hasło.');
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length) return;
 
@@ -41,8 +42,8 @@ export default function LoginPage() {
 
       if (user.role === 'admin') {
         toast({
-          title: 'Brak dostępu',
-          description: 'Ten panel jest przeznaczony dla kont sportowców i trenerów.',
+          title: t('Brak dostępu'),
+          description: t('Ten panel jest przeznaczony dla kont sportowców i trenerów.'),
           variant: 'destructive',
         });
         return;
@@ -55,8 +56,8 @@ export default function LoginPage() {
         return;
       }
       toast({
-        title: 'Błąd logowania',
-        description: error.message || 'Nieprawidłowy adres e-mail lub hasło.',
+        title: t('Błąd logowania'),
+        description: error.message || t('Nieprawidłowy adres e-mail lub hasło.'),
         variant: 'destructive',
       });
     } finally {
@@ -71,8 +72,8 @@ export default function LoginPage() {
       navigate('/athlete/dashboard');
     } catch (error: any) {
       toast({
-        title: 'Błąd trybu gościa',
-        description: error.message || 'Nie udało się uruchomić trybu gościa. Spróbuj ponownie.',
+        title: t('Błąd trybu gościa'),
+        description: error.message || t('Nie udało się uruchomić trybu gościa. Spróbuj ponownie.'),
         variant: 'destructive',
       });
     } finally {
@@ -84,14 +85,14 @@ export default function LoginPage() {
     <>
       <AuthShell
         mode="login"
-        title="Ćwicz"
-        accent="mądrzej."
+        title={t('Ćwicz')}
+        accent={t('mądrzej.')}
         subtitle=""
         footer={
           <div className="space-y-3">
             <div className="flex items-center gap-3 text-xs font-semibold text-muted-foreground">
               <span className="h-px flex-1 bg-border" />
-              lub
+              {t('lub')}
               <span className="h-px flex-1 bg-border" />
             </div>
             <button
@@ -105,10 +106,10 @@ export default function LoginPage() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[15px] font-semibold leading-tight">
-                  {isGuestLoading ? 'Uruchamianie...' : 'Kontynuuj bez konta'}
+                  {isGuestLoading ? t('Uruchamianie...') : t('Kontynuuj bez konta')}
                 </span>
                 <span className="mt-0.5 block text-xs text-muted-foreground">
-                  Dane zostaną na tym urządzeniu — konto założysz później.
+                  {t('Dane zostaną na tym urządzeniu — konto założysz później.')}
                 </span>
               </span>
               <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -121,13 +122,13 @@ export default function LoginPage() {
         <form onSubmit={handleLogin} noValidate className="space-y-4">
           <AuthField
             id="email"
-            label="Email"
+            label={t('Email')}
             icon={Mail}
             type="email"
             inputMode="email"
             autoComplete="email"
             autoCapitalize="none"
-            placeholder="twoj@email.com"
+            placeholder={t('twoj@email.com')}
             value={email}
             onChange={(e) => {
               setEmail(e.target.value);
@@ -138,7 +139,7 @@ export default function LoginPage() {
           />
           <AuthField
             id="password"
-            label="Hasło"
+            label={t('Hasło')}
             icon={Lock}
             type={showPassword ? 'text' : 'password'}
             autoComplete="current-password"
@@ -160,18 +161,20 @@ export default function LoginPage() {
                 onCheckedChange={(checked) => setRememberMe(checked === true)}
                 disabled={isBusy}
               />
-              Zapamiętaj mnie
+              {t('Zapamiętaj mnie')}
             </label>
             <Link to="/forgot-password" className="text-sm font-medium text-muted-foreground">
-              Nie pamiętasz hasła?
+              {t('Nie pamiętasz hasła?')}
             </Link>
           </div>
 
           {unverifiedEmail && (
             <div className="space-y-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-3.5 text-sm" role="alert">
               <p>
-                Konto <strong>{unverifiedEmail}</strong> nie zostało jeszcze aktywowane. Kliknij link aktywacyjny z
-                wiadomości e-mail (sprawdź też spam).
+                {tx(
+                  'Konto <b>{email}</b> nie zostało jeszcze aktywowane. Kliknij link aktywacyjny z wiadomości e-mail (sprawdź też spam).',
+                  { email: unverifiedEmail, b: (children) => <strong>{children}</strong> },
+                )}
               </p>
               <ResendVerification key={unverifiedEmail} email={unverifiedEmail} />
             </div>
@@ -181,11 +184,11 @@ export default function LoginPage() {
             {isLoading ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />
-                Logowanie...
+                {t('Logowanie...')}
               </>
             ) : (
               <>
-                Zaloguj się
+                {t('Zaloguj się')}
                 <ArrowRight className="h-4 w-4" />
               </>
             )}

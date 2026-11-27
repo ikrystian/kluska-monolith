@@ -6,6 +6,7 @@ import { Pause, Play, Timer, ArrowRight, Trophy, Flame, Dumbbell } from 'lucide-
 import { useRestTimer } from '@/hooks/useRestTimer';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
+import { t, tc } from '@/i18n';
 
 export interface RestTimerSlideProps {
   restTimeSeconds: number;
@@ -101,12 +102,12 @@ export function RestTimerSlide({
       <div className="text-center pt-1">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary/80 text-xs font-semibold text-muted-foreground">
           <Timer className="h-3.5 w-3.5 text-primary" />
-          <span>{isWorkoutEnd ? 'Trening zakończony!' : 'Przerwa między seriami'}</span>
+          <span>{isWorkoutEnd ? t('Trening zakończony!') : t('Przerwa między seriami')}</span>
         </div>
         <p className="mt-1 text-xs text-muted-foreground">
           {isWorkoutEnd
-            ? 'Zaliczyłeś wszystkie serie dzisiejszego treningu!'
-            : 'Zregeneruj siły, napij się wody i przygotuj do kolejnej serii'}
+            ? t('Zaliczyłeś wszystkie serie dzisiejszego treningu!')
+            : t('Zregeneruj siły, napij się wody i przygotuj do kolejnej serii')}
         </p>
       </div>
 
@@ -152,9 +153,9 @@ export function RestTimerSlide({
               <div className="flex flex-col items-center">
                 <Trophy className="h-12 w-12 text-volt animate-bounce mb-1" />
                 <span className="font-display text-4xl font-bold uppercase tracking-wide text-foreground">
-                  Gotowe!
+                  {t('Gotowe!')}
                 </span>
-                <span className="text-xs font-semibold text-volt mt-1">100% zrobione</span>
+                <span className="text-xs font-semibold text-volt mt-1">{t('100% zrobione')}</span>
               </div>
             ) : (
               <>
@@ -164,12 +165,12 @@ export function RestTimerSlide({
                 <span className="text-xs font-semibold mt-1">
                   {isComplete ? (
                     <span className="text-volt font-bold flex items-center gap-1">
-                      <Flame className="h-3.5 w-3.5" /> Gotowy do serii!
+                      <Flame className="h-3.5 w-3.5" /> {t('Gotowy do serii!')}
                     </span>
                   ) : isRunning ? (
-                    <span className="text-muted-foreground">Odpoczynek</span>
+                    <span className="text-muted-foreground">{t('Odpoczynek')}</span>
                   ) : (
-                    <span className="text-amber-500 font-bold">Pauza</span>
+                    <span className="text-amber-500 font-bold">{tc('stan licznika', 'Pauza')}</span>
                   )}
                 </span>
               </>
@@ -197,7 +198,7 @@ export function RestTimerSlide({
               className="h-11 w-11 rounded-2xl shrink-0 shadow-xs active:scale-90"
               onClick={handlePauseResume}
               disabled={isComplete}
-              aria-label={isRunning ? 'Pauza' : 'Wznów'}
+              aria-label={isRunning ? t('Pauza') : t('Wznów')}
             >
               {isRunning ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5 fill-current ml-0.5" />}
             </Button>
@@ -232,11 +233,12 @@ export function RestTimerSlide({
             <div className="flex items-center justify-between gap-2 mb-1">
               <span className="text-[11px] font-bold tracking-wider uppercase text-muted-foreground flex items-center gap-1">
                 <Dumbbell className="h-3.5 w-3.5 text-primary" />
-                {nextSetInfo.isNewExercise ? 'Następne ćwiczenie' : 'Następna seria'}
+                {nextSetInfo.isNewExercise ? t('Następne ćwiczenie') : t('Następna seria')}
               </span>
               <span className="text-xs font-semibold text-primary tabular-nums">
-                Seria {nextSetInfo.setNumber}
-                {nextSetInfo.totalSetsInExercise ? `/${nextSetInfo.totalSetsInExercise}` : ''}
+                {nextSetInfo.totalSetsInExercise
+                  ? t('Seria {number}/{total}', { number: nextSetInfo.setNumber, total: nextSetInfo.totalSetsInExercise })
+                  : t('Seria {number}', { number: nextSetInfo.setNumber })}
               </span>
             </div>
             <p className="font-display text-base font-bold uppercase tracking-tight text-foreground truncate">
@@ -253,7 +255,7 @@ export function RestTimerSlide({
               )}
               {nextSetInfo.targetReps !== undefined && nextSetInfo.targetReps > 0 && (
                 <span className="font-semibold text-foreground tabular-nums">
-                  {nextSetInfo.targetReps} powt.
+                  {t('{count} powt.', { count: nextSetInfo.targetReps })}
                 </span>
               )}
               {nextSetInfo.targetDuration !== undefined && nextSetInfo.targetDuration > 0 && (
@@ -266,10 +268,10 @@ export function RestTimerSlide({
         ) : (
           <div className="rounded-2xl border border-volt/30 bg-volt/10 p-3.5 text-center">
             <p className="font-semibold text-sm text-volt">
-              Wszystkie zaplanowane ćwiczenia ukończone!
+              {t('Wszystkie zaplanowane ćwiczenia ukończone!')}
             </p>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Możesz teraz przejść do podsumowania i zapisać sesję.
+              {t('Możesz teraz przejść do podsumowania i zapisać sesję.')}
             </p>
           </div>
         )}
@@ -287,7 +289,7 @@ export function RestTimerSlide({
           >
             <span className="flex items-center gap-2">
               <Trophy className="h-5 w-5" />
-              Zakończ i podsumuj trening
+              {t('Zakończ i podsumuj trening')}
             </span>
           </Button>
         ) : (
@@ -299,7 +301,7 @@ export function RestTimerSlide({
             onClick={handleSkip}
           >
             <span className="flex items-center gap-2">
-              Zacznij kolejną serię
+              {t('Zacznij kolejną serię')}
               <ArrowRight className="h-5 w-5" />
             </span>
           </Button>

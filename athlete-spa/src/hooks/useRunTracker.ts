@@ -10,6 +10,7 @@ import {
   type NativeRunCue,
   type NativeRunSnapshot,
 } from '@/lib/run-tracking';
+import { t } from '@/i18n';
 
 export type TrackPoint = GeoPoint;
 
@@ -184,8 +185,8 @@ export function useRunTracker() {
     setState(prev => ({
       ...prev,
       error: /denied|permission/i.test(message)
-        ? 'Brak zgody na dostęp do lokalizacji.'
-        : 'Nie udało się ustalić pozycji. Sprawdź GPS.',
+        ? t('Brak zgody na dostęp do lokalizacji.')
+        : t('Nie udało się ustalić pozycji. Sprawdź GPS.'),
     }));
   }, []);
 
@@ -222,7 +223,7 @@ export function useRunTracker() {
     if (!Capacitor.isNativePlatform()) return true;
     const permission = await Geolocation.requestPermissions();
     if (permission.location === 'denied') {
-      setState(prev => ({ ...prev, error: 'Brak zgody na dostęp do lokalizacji.' }));
+      setState(prev => ({ ...prev, error: t('Brak zgody na dostęp do lokalizacji.') }));
       return false;
     }
     return true;

@@ -3,6 +3,7 @@ import { invalidateMatching } from '@/lib/cache-invalidation';
 import { clearOfflineMedia, setOfflineMedia } from '@/lib/offline-media';
 import { SETUP_GROUPS } from '@/components/shared/exercises/setup';
 import type { Exercise } from '@/lib/types';
+import { t } from '@/i18n';
 
 /**
  * Offline exercise library ("Pobierz dane" in the profile settings).
@@ -428,7 +429,7 @@ export async function downloadOfflineExercises({ withAnimations }: { withAnimati
 
     const sort = encodeURIComponent(JSON.stringify({ name: 1, _id: 1 }));
     const res = await apiFetchRemote(`/api/db/exercises?sort=${sort}`, { signal });
-    if (!res.ok) throw new Error(`Serwer odpowiedział ${res.status}`);
+    if (!res.ok) throw new Error(t('Serwer odpowiedział {status}', { status: res.status }));
     const docs = ((await res.json()) as { data?: Exercise[] }).data ?? [];
 
     const wanted = new Set(docs.flatMap((ex) => mediaUrlsOf(ex, withAnimations)));
@@ -501,10 +502,10 @@ export async function downloadOfflineExercises({ withAnimations }: { withAnimati
       error: signal.aborted
         ? null
         : err instanceof TypeError
-          ? 'Brak połączenia z serwerem.'
+          ? t('Brak połączenia z serwerem.')
           : err instanceof Error
             ? err.message
-            : 'Nie udało się pobrać danych.',
+            : t('Nie udało się pobrać danych.'),
     });
   } finally {
     controller = null;

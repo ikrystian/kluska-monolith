@@ -13,6 +13,7 @@ import type { Article, ArticleCategory, UserProfile } from '@/lib/types';
 import { ArticleRow, FeaturedArticleCard } from '@/components/knowledge/ArticleCards';
 import { UNCATEGORIZED, categoryColor, stripHtml, useReadArticles } from '@/components/knowledge/knowledge-utils';
 import { AdSlot } from '@/components/ads/AdSlot';
+import { plural, t, tv } from '@/i18n';
 
 const ALL = 'all';
 
@@ -91,20 +92,23 @@ export function KnowledgeZoneView({
   const [featured, ...rest] = visibleArticles;
   const listArticles = isSearching ? visibleArticles : rest;
   const colorOf = (article: Article) => categoryColor(article.category || UNCATEGORIZED, orderedCategories);
+  const articlesLabel = plural(articles?.length ?? 0, 'artykuł', 'artykuły', 'artykułów');
 
   return (
     <div className="page">
       <header className="mb-5 flex items-start justify-between gap-3">
         <p className="text-sm text-muted-foreground">
           {isLoading
-            ? 'Ładowanie artykułów…'
-            : `${pluralizeArticles(articles?.length ?? 0)}${readCount > 0 ? ` · przeczytane: ${readCount}` : ''}`}
+            ? t('Ładowanie artykułów…')
+            : readCount > 0
+              ? t('{articles} · przeczytane: {count}', { articles: articlesLabel, count: readCount })
+              : articlesLabel}
         </p>
         {canManage && (
           <Button asChild size="sm" variant="outline" className="shrink-0 gap-1.5">
             <Link to={manageHref}>
               <Pencil className="h-4 w-4" />
-              <span className="sr-only">Zarządzaj</span>
+              <span className="sr-only">{t('Zarządzaj')}</span>
             </Link>
           </Button>
         )}
@@ -119,8 +123,8 @@ export function KnowledgeZoneView({
             type="search"
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder="Szukaj artykułów…"
-            aria-label="Szukaj artykułów"
+            placeholder={t('Szukaj artykułów…')}
+            aria-label={t('Szukaj artykułów')}
             className="h-11 rounded-full border-border/60 bg-card pl-10 pr-10 [&::-webkit-search-cancel-button]:hidden"
           />
           {query && (
@@ -128,7 +132,7 @@ export function KnowledgeZoneView({
               type="button"
               onClick={() => setQuery('')}
               className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-secondary"
-              aria-label="Wyczyść wyszukiwanie"
+              aria-label={t('Wyczyść wyszukiwanie')}
             >
               <X className="h-4 w-4" />
             </button>
@@ -136,7 +140,7 @@ export function KnowledgeZoneView({
         </div>
 
         {(isLoading || chips.length > 1) && (
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Kategorie">
+          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label={t('Kategorie')}>
             {isLoading
               ? Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-9 w-24 shrink-0 rounded-full" />)
               : [ALL, ...chips].map(name => {
@@ -159,7 +163,7 @@ export function KnowledgeZoneView({
                       {name !== ALL && (
                         <span className="h-2 w-2 rounded-full" style={{ backgroundColor: categoryColor(name, orderedCategories) }} />
                       )}
-                      {name === ALL ? 'Wszystkie' : name}
+                      {name === ALL ? t('Wszystkie') : tv(name)}
                       <span className={cn('text-xs tabular-nums', active ? 'text-background/60' : 'text-muted-foreground')}>
                         {count}
                       </span>
@@ -173,10 +177,10 @@ export function KnowledgeZoneView({
       {error ? (
         <EmptyState
           icon={BookOpen}
-          text="Nie udało się załadować artykułów."
+          text={t('Nie udało się załadować artykułów.')}
           action={
             <Button size="sm" variant="outline" className="mt-4" onClick={() => refetch()}>
-              Spróbuj ponownie
+              {t('Spróbuj ponownie')}
             </Button>
           }
         />
@@ -190,11 +194,11 @@ export function KnowledgeZoneView({
           </div>
         </div>
       ) : !articles?.length ? (
-        <EmptyState icon={BookOpen} text="Brak artykułów w strefie wiedzy. Wkrótce pojawią się tu porady trenerów." />
+        <EmptyState icon={BookOpen} text={t('Brak artykułów w strefie wiedzy. Wkrótce pojawią się tu porady trenerów.')} />
       ) : !visibleArticles.length ? (
         <EmptyState
           icon={SearchX}
-          text={isSearching ? `Brak wyników dla „${query.trim()}”.` : 'Brak artykułów w tej kategorii.'}
+          text={isSearching ? t('Brak wyników dla „{query}”.', { query: query.trim() }) : t('Brak artykułów w tej kategorii.')}
           action={
             <Button
               size="sm"
@@ -205,7 +209,7 @@ export function KnowledgeZoneView({
                 selectCategory(ALL);
               }}
             >
-              Pokaż wszystkie
+              {t('Pokaż wszystkie')}
             </Button>
           }
         />
@@ -223,7 +227,7 @@ export function KnowledgeZoneView({
           {listArticles.length > 0 && (
             <section>
               <h2 className="mb-3 px-1 text-xs font-semibold text-muted-foreground">
-                {isSearching ? `Wyniki · ${listArticles.length}` : 'Więcej artykułów'}
+                {isSearching ? t('Wyniki · {count}', { count: listArticles.length }) : t('Więcej artykułów')}
               </h2>
               <div className="grid gap-3">
                 {listArticles.map(article => (
@@ -242,14 +246,6 @@ export function KnowledgeZoneView({
       )}
     </div>
   );
-}
-
-function pluralizeArticles(n: number): string {
-  if (n === 1) return '1 artykuł';
-  const lastTwo = n % 100;
-  const last = n % 10;
-  const few = last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14);
-  return `${n} ${few ? 'artykuły' : 'artykułów'}`;
 }
 
 function EmptyState({

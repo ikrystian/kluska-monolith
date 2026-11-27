@@ -18,14 +18,15 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { useCreateDoc, useUser, useCollection } from '@/lib/db-hooks';
+import { t } from '@/i18n';
 
 const nicknameSchema = z.object({
   nickname: z
     .string()
-    .min(3, 'Nickname musi mieć co najmniej 3 znaki')
-    .max(20, 'Nickname może mieć maksymalnie 20 znaków')
-    .regex(/^[a-zA-Z0-9_]+$/, 'Nickname może zawierać tylko litery, cyfry i podkreślenia'),
-  bio: z.string().max(160, 'Bio może mieć maksymalnie 160 znaków').optional(),
+    .min(3, t('Nickname musi mieć co najmniej 3 znaki'))
+    .max(20, t('Nickname może mieć maksymalnie 20 znaków'))
+    .regex(/^[a-zA-Z0-9_]+$/, t('Nickname może zawierać tylko litery, cyfry i podkreślenia')),
+  bio: z.string().max(160, t('Bio może mieć maksymalnie 160 znaków')).optional(),
 });
 
 type NicknameFormValues = z.infer<typeof nicknameSchema>;
@@ -91,16 +92,16 @@ export function NicknameSetup({ onComplete }: NicknameSetupProps) {
       });
 
       toast({
-        title: 'Sukces!',
-        description: 'Twój profil społecznościowy został utworzony.',
+        title: t('Sukces!'),
+        description: t('Twój profil społecznościowy został utworzony.'),
       });
 
       onComplete();
     } catch (error) {
       console.error('Error creating social profile:', error);
       toast({
-        title: 'Błąd',
-        description: 'Nie udało się utworzyć profilu. Spróbuj ponownie.',
+        title: t('Błąd'),
+        description: t('Nie udało się utworzyć profilu. Spróbuj ponownie.'),
         variant: 'destructive',
       });
     }
@@ -110,9 +111,9 @@ export function NicknameSetup({ onComplete }: NicknameSetupProps) {
     <div className="flex min-h-[60vh] items-center justify-center">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-headline">Witaj w Social Wall!</CardTitle>
+          <CardTitle className="text-2xl font-headline">{t('Witaj w Social Wall!')}</CardTitle>
           <CardDescription>
-            Wybierz swój unikalny nickname, aby dołączyć do społeczności fitness.
+            {t('Wybierz swój unikalny nickname, aby dołączyć do społeczności fitness.')}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -123,12 +124,12 @@ export function NicknameSetup({ onComplete }: NicknameSetupProps) {
                 name="nickname"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Nickname</FormLabel>
+                    <FormLabel>{t('Nickname')}</FormLabel>
                     <FormControl>
                       <div className="relative">
                         <AtSign className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
-                          placeholder="twoj_nickname"
+                          placeholder={t('twoj_nickname')}
                           className="pl-10 pr-10"
                           {...field}
                           onChange={(e) => {
@@ -148,10 +149,10 @@ export function NicknameSetup({ onComplete }: NicknameSetupProps) {
                       </div>
                     </FormControl>
                     {isAvailable === true && (
-                      <p className="text-sm text-volt">Nickname jest dostępny!</p>
+                      <p className="text-sm text-volt">{t('Nickname jest dostępny!')}</p>
                     )}
                     {isAvailable === false && (
-                      <p className="text-sm text-destructive">Ten nickname jest już zajęty.</p>
+                      <p className="text-sm text-destructive">{t('Ten nickname jest już zajęty.')}</p>
                     )}
                     <FormMessage />
                   </FormItem>
@@ -163,10 +164,10 @@ export function NicknameSetup({ onComplete }: NicknameSetupProps) {
                 name="bio"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Bio (opcjonalne)</FormLabel>
+                    <FormLabel>{t('Bio (opcjonalne)')}</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="Napisz coś o sobie..."
+                        placeholder={t('Napisz coś o sobie...')}
                         className="resize-none"
                         rows={3}
                         {...field}
@@ -186,7 +187,7 @@ export function NicknameSetup({ onComplete }: NicknameSetupProps) {
                 disabled={!isAvailable || isCreating}
               >
                 {isCreating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isCreating ? 'Tworzenie profilu...' : 'Kontynuuj'}
+                {isCreating ? t('Tworzenie profilu...') : t('Kontynuuj')}
               </Button>
             </form>
           </Form>

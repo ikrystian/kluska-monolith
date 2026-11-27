@@ -6,6 +6,7 @@ import { DayPicker } from "react-day-picker"
 
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
+import { dateLocale } from "@/i18n"
 
 export type CalendarProps = React.ComponentProps<typeof DayPicker>
 
@@ -18,6 +19,7 @@ function Calendar({
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
+      locale={dateLocale()}
       className={cn("p-3", className)}
       classNames={{
         months: "flex flex-col space-y-4",

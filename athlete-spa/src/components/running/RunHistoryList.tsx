@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { ChevronRight, Heart, Mountain, ThumbsUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { RouteThumbnail } from './RouteThumbnail';
 import { formatClock, formatKm, formatPace, runTitle, type RunActivity } from './running-format';
+import { formatDate, t } from '@/i18n';
 
 const PAGE_SIZE = 20;
 export const STRAVA_COLOR = '#FC4C02';
@@ -30,7 +30,7 @@ function RunRow({ run }: { run: RunActivity }) {
           )}
         </div>
         <p className="mt-0.5 truncate text-xs text-muted-foreground">
-          {format(run.date, "EEEE, d MMM · HH:mm", { locale: pl })}
+          {formatDate(run.date, 'EEEE, d MMM · HH:mm')}
           {run.notes && !run.title ? ` · ${run.notes}` : ''}
         </p>
         <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-xs tabular-nums text-muted-foreground">
@@ -87,7 +87,7 @@ export function RunHistoryList({ runs }: { runs: RunActivity[] }) {
     const byMonth = new Map<string, { label: string; runs: RunActivity[] }>();
     for (const run of visible) {
       const key = format(run.date, 'yyyy-MM');
-      if (!byMonth.has(key)) byMonth.set(key, { label: format(run.date, 'LLLL yyyy', { locale: pl }), runs: [] });
+      if (!byMonth.has(key)) byMonth.set(key, { label: formatDate(run.date, 'LLLL yyyy'), runs: [] });
       byMonth.get(key)!.runs.push(run);
     }
     return [...byMonth.values()];
@@ -97,7 +97,7 @@ export function RunHistoryList({ runs }: { runs: RunActivity[] }) {
   const monthTotals = useMemo(() => {
     const totals = new Map<string, number>();
     for (const run of runs) {
-      const key = format(run.date, 'LLLL yyyy', { locale: pl });
+      const key = formatDate(run.date, 'LLLL yyyy');
       totals.set(key, (totals.get(key) ?? 0) + run.distanceKm);
     }
     return totals;
@@ -122,7 +122,7 @@ export function RunHistoryList({ runs }: { runs: RunActivity[] }) {
       ))}
       {runs.length > limit && (
         <Button variant="outline" className="w-full" onClick={() => setLimit(l => l + PAGE_SIZE)}>
-          Pokaż starsze ({runs.length - limit})
+          {t('Pokaż starsze ({count})', { count: runs.length - limit })}
         </Button>
       )}
     </div>

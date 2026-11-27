@@ -7,6 +7,7 @@ import { useUserProfile } from '@/contexts/UserProfileContext';
 import { getScreenTitle, isRootPath, keepsChromeVisible } from '@/lib/athlete-nav';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
+import { t } from '@/i18n';
 
 export function AppHeader() {
   const { pathname, search, state } = useLocation();
@@ -54,7 +55,7 @@ export function AppHeader() {
           <button
             type="button"
             onClick={goBack}
-            aria-label="Wstecz"
+            aria-label={t('Wstecz')}
             className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-foreground transition-transform active:scale-90 active:bg-secondary"
           >
             <ChevronLeft className="h-6 w-6" />
@@ -75,7 +76,7 @@ export function AppHeader() {
           <Link
             to={isSettings ? '/athlete/you' : '/athlete/settings'}
             onClick={() => haptic('tap')}
-            aria-label={isSettings ? 'Wróć do profilu' : 'Ustawienia'}
+            aria-label={isSettings ? t('Wróć do profilu') : t('Ustawienia')}
             className={cn(
               'relative grid h-11 w-11 place-items-center rounded-full transition-transform active:scale-90 active:bg-secondary',
               isSettings ? 'text-primary bg-secondary' : 'text-foreground'

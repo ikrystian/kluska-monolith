@@ -29,15 +29,17 @@ import { Plus, Trash2, GripVertical, Loader2 } from 'lucide-react';
 import { noteExercises, useExercisesByIds } from '@/hooks/useExercisesByIds';
 import { AddExerciseSheet } from '@/components/workout/AddExerciseSheet';
 import { cn } from '@/lib/utils';
+import { getSetTypeConfig } from '@/lib/set-type-config';
+import { t } from '@/i18n';
 
 const workoutSchema = z.object({
-    name: z.string().min(1, 'Nazwa jest wymagana.'),
-    level: z.nativeEnum(TrainingLevel, { required_error: 'Poziom jest wymagany.' }),
-    durationMinutes: z.coerce.number().min(1, 'Czas trwania musi być większy od 0.'),
+    name: z.string().min(1, t('Nazwa jest wymagana.')),
+    level: z.nativeEnum(TrainingLevel, { required_error: t('Poziom jest wymagany.') }),
+    durationMinutes: z.coerce.number().min(1, t('Czas trwania musi być większy od 0.')),
     description: z.string().optional(),
     exerciseSeries: z.array(z.object({
-        exerciseId: z.string().min(1, 'Ćwiczenie jest wymagane.'), // We store ID in form, map to object on submit
-        tempo: z.string().min(1, 'Tempo jest wymagane (np. 3-0-1-0).'),
+        exerciseId: z.string().min(1, t('Ćwiczenie jest wymagane.')), // We store ID in form, map to object on submit
+        tempo: z.string().min(1, t('Tempo jest wymagane (np. 3-0-1-0).')),
         tip: z.string().optional(),
         sets: z.array(z.object({
             number: z.coerce.number(),
@@ -45,11 +47,18 @@ const workoutSchema = z.object({
             reps: z.coerce.number().min(0),
             weight: z.coerce.number().min(0),
             restTimeSeconds: z.coerce.number().min(0),
-        })).min(1, 'Przynajmniej jedna seria jest wymagana.'),
-    })).min(1, 'Przynajmniej jedno ćwiczenie jest wymagane.'),
+        })).min(1, t('Przynajmniej jedna seria jest wymagana.')),
+    })).min(1, t('Przynajmniej jedno ćwiczenie jest wymagane.')),
 });
 
 type WorkoutFormValues = z.infer<typeof workoutSchema>;
+
+// The enum values are stored data; this is only what the user reads.
+const LEVEL_LABELS: Record<TrainingLevel, string> = {
+    [TrainingLevel.Beginner]: t('Początkujący'),
+    [TrainingLevel.Intermediate]: t('Średniozaawansowany'),
+    [TrainingLevel.Advanced]: t('Zaawansowany'),
+};
 
 interface WorkoutFormProps {
     initialData?: Workout;
@@ -100,7 +109,7 @@ export function WorkoutForm({ initialData, onSubmit, isLoading }: WorkoutFormPro
             if (!exercise) {
                 // Not loaded (e.g. offline) — say so instead of failing silently.
                 form.setError(`exerciseSeries.${index}.exerciseId`, {
-                    message: 'Nie udało się wczytać tego ćwiczenia. Wybierz je ponownie.',
+                    message: t('Nie udało się wczytać tego ćwiczenia. Wybierz je ponownie.'),
                 });
                 return;
             }
@@ -130,7 +139,7 @@ export function WorkoutForm({ initialData, onSubmit, isLoading }: WorkoutFormPro
             <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-8">
                 <Card>
                     <CardHeader>
-                        <CardTitle>Szczegóły Treningu</CardTitle>
+                        <CardTitle>{t('Szczegóły Treningu')}</CardTitle>
                     </CardHeader>
                     <CardContent className="grid gap-4">
                         <FormField
@@ -138,7 +147,7 @@ export function WorkoutForm({ initialData, onSubmit, isLoading }: WorkoutFormPro
                             name="name"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Nazwa Treningu</FormLabel>
+                                    <FormLabel>{t('Nazwa Treningu')}</FormLabel>
                                     <FormControl><Input {...field} disabled={isLoading} /></FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -149,16 +158,16 @@ export function WorkoutForm({ initialData, onSubmit, isLoading }: WorkoutFormPro
                             name="level"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Poziom</FormLabel>
+                                    <FormLabel>{t('Poziom')}</FormLabel>
                                     <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading}>
                                         <FormControl>
                                             <SelectTrigger>
-                                                <SelectValue placeholder="Wybierz poziom" />
+                                                <SelectValue placeholder={t('Wybierz poziom')} />
                                             </SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
                                             {Object.values(TrainingLevel).map((level) => (
-                                                <SelectItem key={level} value={level}>{level}</SelectItem>
+                                                <SelectItem key={level} value={level}>{LEVEL_LABELS[level]}</SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
@@ -171,7 +180,7 @@ export function WorkoutForm({ initialData, onSubmit, isLoading }: WorkoutFormPro
                             name="durationMinutes"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Czas trwania (min)</FormLabel>
+                                    <FormLabel>{t('Czas trwania (min)')}</FormLabel>
                                     <FormControl><Input type="number" {...field} disabled={isLoading} /></FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -182,7 +191,7 @@ export function WorkoutForm({ initialData, onSubmit, isLoading }: WorkoutFormPro
                             name="description"
                             render={({ field }) => (
                                 <FormItem >
-                                    <FormLabel>Opis (opcjonalny)</FormLabel>
+                                    <FormLabel>{t('Opis (opcjonalny)')}</FormLabel>
                                     <FormControl><Textarea {...field} disabled={isLoading} /></FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -193,9 +202,9 @@ export function WorkoutForm({ initialData, onSubmit, isLoading }: WorkoutFormPro
 
                 <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                        <h2 className="text-xl font-semibold">Seria Ćwiczeń</h2>
+                        <h2 className="text-xl font-semibold">{t('Seria Ćwiczeń')}</h2>
                         <Button type="button" onClick={() => appendSeries({ exerciseId: '', tempo: '3-0-1-0', tip: '', sets: [{ number: 1, type: SetType.WorkingSet, reps: 10, weight: 0, restTimeSeconds: 60 }] })} variant="outline">
-                            <Plus className="mr-2 h-4 w-4" /> Dodaj Ćwiczenie
+                            <Plus className="mr-2 h-4 w-4" /> {t('Dodaj Ćwiczenie')}
                         </Button>
                     </div>
 
@@ -215,7 +224,7 @@ export function WorkoutForm({ initialData, onSubmit, isLoading }: WorkoutFormPro
                 <div className="flex justify-end">
                     <Button type="submit" size="lg" disabled={isLoading}>
                         {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Zapisz Trening
+                        {t('Zapisz Trening')}
                     </Button>
                 </div>
             </form>
@@ -232,7 +241,7 @@ function ExerciseSeriesItem({ index, form, removeSeries, exercises, onExercisePi
     return (
         <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-base font-medium">Ćwiczenie #{index + 1}</CardTitle>
+                <CardTitle className="text-base font-medium">{t('Ćwiczenie #{number}', { number: index + 1 })}</CardTitle>
                 <Button type="button" variant="ghost" size="sm" onClick={() => removeSeries(index)} disabled={isLoading}>
                     <Trash2 className="h-4 w-4 text-destructive" />
                 </Button>
@@ -244,10 +253,10 @@ function ExerciseSeriesItem({ index, form, removeSeries, exercises, onExercisePi
                         name={`exerciseSeries.${index}.exerciseId`}
                         render={({ field }) => (
                             <FormItem className="flex flex-col">
-                                <FormLabel>Ćwiczenie</FormLabel>
+                                <FormLabel>{t('Ćwiczenie')}</FormLabel>
                                 {/* The library sheet searches and pages on the server, 30 at a time. */}
                                 <AddExerciseSheet
-                                    title="Wybierz ćwiczenie"
+                                    title={t('Wybierz ćwiczenie')}
                                     onAddExercise={(exerciseId, exercise) => {
                                         if (exercise) onExercisePicked(exercise);
                                         form.setValue(`exerciseSeries.${index}.exerciseId`, exerciseId, {
@@ -268,8 +277,8 @@ function ExerciseSeriesItem({ index, form, removeSeries, exercises, onExercisePi
                                             >
                                                 <span className="truncate">
                                                     {field.value
-                                                        ? exercises.find((exercise: Exercise) => exercise.id === field.value)?.name ?? 'Ładowanie…'
-                                                        : "Wybierz ćwiczenie"}
+                                                        ? exercises.find((exercise: Exercise) => exercise.id === field.value)?.name ?? t('Ładowanie…')
+                                                        : t('Wybierz ćwiczenie')}
                                                 </span>
                                                 <GripVertical className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                             </Button>
@@ -285,7 +294,7 @@ function ExerciseSeriesItem({ index, form, removeSeries, exercises, onExercisePi
                         name={`exerciseSeries.${index}.tempo`}
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Tempo</FormLabel>
+                                <FormLabel>{t('Tempo')}</FormLabel>
                                 <FormControl><Input {...field} placeholder="3-0-1-0" disabled={isLoading} /></FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -296,7 +305,7 @@ function ExerciseSeriesItem({ index, form, removeSeries, exercises, onExercisePi
                         name={`exerciseSeries.${index}.tip`}
                         render={({ field }) => (
                             <FormItem >
-                                <FormLabel>Wskazówka (opcjonalna)</FormLabel>
+                                <FormLabel>{t('Wskazówka (opcjonalna)')}</FormLabel>
                                 <FormControl><Input {...field} disabled={isLoading} /></FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -308,9 +317,9 @@ function ExerciseSeriesItem({ index, form, removeSeries, exercises, onExercisePi
 
                 <div className="space-y-2">
                     <div className="flex items-center justify-between">
-                        <h4 className="text-sm font-medium">Serie</h4>
+                        <h4 className="text-sm font-medium">{t('Serie')}</h4>
                         <Button type="button" variant="outline" size="sm" onClick={() => appendSet({ number: setFields.length + 1, type: SetType.WorkingSet, reps: 10, weight: 0, restTimeSeconds: 60 })} disabled={isLoading}>
-                            <Plus className="mr-2 h-3 w-3" /> Dodaj Serię
+                            <Plus className="mr-2 h-3 w-3" /> {t('Dodaj Serię')}
                         </Button>
                     </div>
                     <div className="space-y-2">
@@ -322,7 +331,7 @@ function ExerciseSeriesItem({ index, form, removeSeries, exercises, onExercisePi
                                         name={`exerciseSeries.${index}.sets.${setIndex}.type`}
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel className="text-xs">Typ</FormLabel>
+                                                <FormLabel className="text-xs">{t('Typ')}</FormLabel>
                                                 <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading}>
                                                     <FormControl>
                                                         <SelectTrigger className="h-8 text-xs">
@@ -331,7 +340,7 @@ function ExerciseSeriesItem({ index, form, removeSeries, exercises, onExercisePi
                                                     </FormControl>
                                                     <SelectContent>
                                                         {Object.values(SetType).map((type) => (
-                                                            <SelectItem key={type} value={type} className="text-xs">{type}</SelectItem>
+                                                            <SelectItem key={type} value={type} className="text-xs">{getSetTypeConfig(type).shortName}</SelectItem>
                                                         ))}
                                                     </SelectContent>
                                                 </Select>
@@ -345,7 +354,7 @@ function ExerciseSeriesItem({ index, form, removeSeries, exercises, onExercisePi
                                         name={`exerciseSeries.${index}.sets.${setIndex}.reps`}
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel className="text-xs">Powt.</FormLabel>
+                                                <FormLabel className="text-xs">{t('Powt.')}</FormLabel>
                                                 <FormControl><Input type="number" className="h-8 text-xs" {...field} disabled={isLoading} /></FormControl>
                                             </FormItem>
                                         )}
@@ -357,6 +366,7 @@ function ExerciseSeriesItem({ index, form, removeSeries, exercises, onExercisePi
                                         name={`exerciseSeries.${index}.sets.${setIndex}.weight`}
                                         render={({ field }) => (
                                             <FormItem>
+                                                {/* i18n-ignore */}
                                                 <FormLabel className="text-xs">Kg</FormLabel>
                                                 <FormControl><Input type="number" className="h-8 text-xs" {...field} disabled={isLoading} /></FormControl>
                                             </FormItem>
@@ -369,7 +379,7 @@ function ExerciseSeriesItem({ index, form, removeSeries, exercises, onExercisePi
                                         name={`exerciseSeries.${index}.sets.${setIndex}.restTimeSeconds`}
                                         render={({ field }) => (
                                             <FormItem>
-                                                <FormLabel className="text-xs">Przerwa (s)</FormLabel>
+                                                <FormLabel className="text-xs">{t('Przerwa (s)')}</FormLabel>
                                                 <FormControl><Input type="number" className="h-8 text-xs" {...field} disabled={isLoading} /></FormControl>
                                             </FormItem>
                                         )}

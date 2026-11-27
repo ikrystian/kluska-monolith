@@ -15,6 +15,7 @@ import { ScheduleWorkoutDialog } from '@/components/workouts/ScheduleWorkoutDial
 import {
     exerciseCount, exerciseTypeInfo, levelColor, levelLabel, seriesTarget, topWeight, totalSets,
 } from '@/components/workouts/workout-format';
+import { plural, t, tv } from '@/i18n';
 
 export default function WorkoutDetailsPage() {
     const params = useParams<{ id: string }>();
@@ -41,7 +42,7 @@ export default function WorkoutDetailsPage() {
             // Create a copy of the workout for the user
             const workoutCopy: Omit<Workout, 'id'> = {
                 ...workout,
-                name: `${workout.name} (kopia)`,
+                name: t('{name} (kopia)', { name: workout.name }),
                 ownerId: user.uid,
                 sourceWorkoutId: workout.id, // Track the original workout
                 createdAt: new Date().toISOString(),
@@ -52,15 +53,15 @@ export default function WorkoutDetailsPage() {
 
             const result = await createDoc('workouts', workoutCopy);
             toast({
-                title: 'Sukces',
-                description: 'Utworzono kopię treningu',
+                title: t('Sukces'),
+                description: t('Utworzono kopię treningu'),
             });
             navigate(`/athlete/workouts/${result.id}/edit`);
         } catch (error) {
             console.error('Error copying workout:', error);
             toast({
-                title: 'Błąd',
-                description: 'Nie udało się skopiować treningu',
+                title: t('Błąd'),
+                description: t('Nie udało się skopiować treningu'),
                 variant: 'destructive',
             });
         } finally {
@@ -85,9 +86,9 @@ export default function WorkoutDetailsPage() {
                 <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-secondary">
                     <Dumbbell className="h-6 w-6 text-muted-foreground" />
                 </span>
-                <h2 className="mt-4 font-headline text-2xl font-bold">Nie znaleziono treningu</h2>
-                <p className="mb-6 mt-1 text-muted-foreground">Trening o podanym ID nie istnieje lub został usunięty.</p>
-                <Button  onClick={() => navigate(-1)}>Wróć</Button>
+                <h2 className="mt-4 font-headline text-2xl font-bold">{t('Nie znaleziono treningu')}</h2>
+                <p className="mb-6 mt-1 text-muted-foreground">{t('Trening o podanym ID nie istnieje lub został usunięty.')}</p>
+                <Button  onClick={() => navigate(-1)}>{t('Wróć')}</Button>
             </div>
         );
     }
@@ -104,18 +105,22 @@ export default function WorkoutDetailsPage() {
                 <div className="p-4">
                     <p className="text-[13px] font-semibold opacity-80">
                         {levelLabel(workout.level)}
-                        {isPublic ? ' · Publiczny' : ''}
+                        {isPublic ? ` · ${t('Publiczny')}` : ''}
                     </p>
                     <h1 className="mt-1 line-clamp-2 font-display text-[3.25rem] font-bold uppercase leading-[0.95]">{workout.name}</h1>
                     <p className="mt-1.5 text-sm font-medium opacity-80">
-                        {workout.durationMinutes} min · {workout.exerciseSeries.length} ćw. · {sets} serii
+                        {t('{minutes} min · {exercises} ćw. · {sets}', {
+                            minutes: workout.durationMinutes,
+                            exercises: workout.exerciseSeries.length,
+                            sets: plural(sets, 'seria', 'serie', 'serii'),
+                        })}
                     </p>
                     <Button
                         onClick={() => navigate(hasActiveWorkout ? `/athlete/log?logId=${activeWorkout?.id}` : `/athlete/log?workoutId=${id}`)}
                         className="mt-4 w-full bg-primary-foreground text-primary active:bg-primary-foreground/85"
                     >
                         <Play className="fill-current" />
-                        {hasActiveWorkout ? 'Wróć do treningu w toku' : 'Rozpocznij trening'}
+                        {hasActiveWorkout ? t('Wróć do treningu w toku') : t('Rozpocznij trening')}
                     </Button>
                 </div>
             </section>
@@ -128,7 +133,7 @@ export default function WorkoutDetailsPage() {
                         className="h-11"
                         onClick={() => setIsScheduleOpen(true)}
                     >
-                        <Calendar className="h-4 w-4" /> Zaplanuj
+                        <Calendar className="h-4 w-4" /> {t('Zaplanuj')}
                     </Button>
                     {canEdit ? (
                         <Button
@@ -136,7 +141,7 @@ export default function WorkoutDetailsPage() {
                             className="h-11"
                             onClick={() => navigate(`/athlete/workouts/${id}/edit`)}
                         >
-                            <Edit className="h-4 w-4" /> Edytuj
+                            <Edit className="h-4 w-4" /> {t('Edytuj')}
                         </Button>
                     ) : (
                         <Button
@@ -146,7 +151,7 @@ export default function WorkoutDetailsPage() {
                             disabled={isCopying || !user}
                         >
                             <Copy className="h-4 w-4" />
-                            {isCopying ? 'Kopiowanie…' : 'Kopiuj i edytuj'}
+                            {isCopying ? t('Kopiowanie…') : t('Kopiuj i edytuj')}
                         </Button>
                     )}
                 </div>
@@ -156,7 +161,7 @@ export default function WorkoutDetailsPage() {
 
             {workout.description && (
                 <section>
-                    <h2 className="mb-2 px-1 text-xs font-semibold text-muted-foreground">Opis</h2>
+                    <h2 className="mb-2 px-1 text-xs font-semibold text-muted-foreground">{t('Opis')}</h2>
                     <p className="rounded-2xl bg-card p-4 text-sm leading-relaxed text-muted-foreground">
                         {workout.description}
                     </p>
@@ -166,7 +171,7 @@ export default function WorkoutDetailsPage() {
             {/* Exercises */}
             <section>
                 <h2 className="mb-2 px-1 text-xs font-semibold text-muted-foreground">
-                    Plan · {exerciseCount(workout.exerciseSeries.length)}
+                    {t('Plan · {exercises}', { exercises: exerciseCount(workout.exerciseSeries.length) })}
                 </h2>
                 <ol className="space-y-3">
                     {workout.exerciseSeries.map((series, index) => (
@@ -202,7 +207,7 @@ function ExerciseRow({ series, index, color }: { series: ExerciseSeries; index: 
     const weight = topWeight(series);
     const { icon: TypeIcon, label: typeLabel } = exerciseTypeInfo(exercise.type);
     const media = exercise.mediaUrl || exercise.image;
-    const muscles = exercise.mainMuscleGroups?.map(mg => mg.name).join(', ');
+    const muscles = exercise.mainMuscleGroups?.map(mg => tv(mg.name)).join(', ');
     const isDuration = exercise.type === 'duration';
 
     return (
@@ -234,7 +239,7 @@ function ExerciseRow({ series, index, color }: { series: ExerciseSeries; index: 
                             {target.sets} × {target.value}
                             {isDuration ? ' s' : ''}
                         </span>
-                        {weight !== null && <span className="text-muted-foreground">do {weight} kg</span>}
+                        {weight !== null && <span className="text-muted-foreground">{t('do {weight} kg', { weight })}</span>}
                         {series.tempo && (
                             <span className="inline-flex items-center gap-0.5 text-muted-foreground">
                                 <Flame className="h-3 w-3" /> {series.tempo}
@@ -254,9 +259,9 @@ function ExerciseRow({ series, index, color }: { series: ExerciseSeries; index: 
                     <div className="overflow-hidden rounded-xl bg-card text-sm">
                         <div className="grid grid-cols-[2rem_1fr_1fr_1fr] gap-2 border-b border-border/60 px-3 py-1.5 text-xs font-semibold text-muted-foreground">
                             <span>#</span>
-                            <span>{isDuration ? 'Czas' : 'Powt.'}</span>
-                            <span>{exercise.type === 'weight' || !exercise.type ? 'Ciężar' : ''}</span>
-                            <span className="text-right">Przerwa</span>
+                            <span>{isDuration ? t('Czas') : t('Powt.')}</span>
+                            <span>{exercise.type === 'weight' || !exercise.type ? t('Ciężar') : ''}</span>
+                            <span className="text-right">{t('Przerwa')}</span>
                         </div>
                         {series.sets.map((set, i) => (
                             <div

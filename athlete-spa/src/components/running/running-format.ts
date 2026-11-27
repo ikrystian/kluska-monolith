@@ -1,5 +1,6 @@
 import type { RunningSession, StravaActivity } from '@/lib/types';
 import { formatPaceSec } from '@/lib/run-pace';
+import { formatNumber, t } from '@/i18n';
 
 /** Manual/tracked sessions and Strava activities normalised to km and minutes. */
 export interface RunActivity {
@@ -82,16 +83,16 @@ export function formatHours(minutes: number): string {
 }
 
 export function formatKm(km: number, digits = 2): string {
-  return km.toLocaleString('pl-PL', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  return formatNumber(km, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
 const TIME_OF_DAY: [number, string][] = [
-  [5, 'Nocny'],
-  [11, 'Poranny'],
-  [14, 'Południowy'],
-  [18, 'Popołudniowy'],
-  [22, 'Wieczorny'],
-  [24, 'Nocny'],
+  [5, t('Nocny bieg')],
+  [11, t('Poranny bieg')],
+  [14, t('Południowy bieg')],
+  [18, t('Popołudniowy bieg')],
+  [22, t('Wieczorny bieg')],
+  [24, t('Nocny bieg')],
 ];
 
 /** Strava name, else the training, else e.g. "Poranny bieg". */
@@ -99,8 +100,7 @@ export function runTitle(run: RunActivity): string {
   if (run.title) return run.title;
   if (run.programName) return run.programName;
   const hour = run.date.getHours();
-  const label = TIME_OF_DAY.find(([until]) => hour < until)?.[1] ?? 'Nocny';
-  return `${label} bieg`;
+  return TIME_OF_DAY.find(([until]) => hour < until)?.[1] ?? t('Nocny bieg');
 }
 
 /** Resolves the saved or display name for a running session doc. */
@@ -111,9 +111,8 @@ export function getRunningSessionName(session: Partial<RunningSession> & { name?
     const d = new Date(session.date);
     if (!isNaN(d.getTime())) {
       const hour = d.getHours();
-      const label = TIME_OF_DAY.find(([until]) => hour < until)?.[1] ?? 'Nocny';
-      return `${label} bieg`;
+      return TIME_OF_DAY.find(([until]) => hour < until)?.[1] ?? t('Nocny bieg');
     }
   }
-  return 'Bieg';
+  return t('Bieg');
 }

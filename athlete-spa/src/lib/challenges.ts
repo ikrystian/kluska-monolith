@@ -5,6 +5,7 @@ import { apiFetch } from '@/lib/api-client';
 import { swrFetcher } from '@/lib/db-hooks';
 import { toast } from '@/hooks/use-toast';
 import { haptic } from '@/lib/haptics';
+import { localeTag, t } from '@/i18n';
 import type { Challenge } from '@/lib/types';
 import type { SocialUserSummary } from '@/lib/friends';
 
@@ -68,7 +69,7 @@ function resolveUser(
 ): SocialUserSummary {
   return {
     userId: user?.userId || userId || '',
-    displayName: user?.displayName || name || 'Zawodnik',
+    displayName: user?.displayName || name || t('Zawodnik'),
     nickname: user?.nickname,
     avatarUrl: user?.avatarUrl || avatarUrl,
     location: user?.location,
@@ -111,13 +112,13 @@ export function challengeResult(c: Challenge, myId: string): ChallengeResult | n
 }
 
 export const CLOSED_LABELS: Record<string, string> = {
-  declined: 'Odrzucone',
-  cancelled: 'Wycofane',
-  expired: 'Wygasło',
+  declined: t('Odrzucone'),
+  cancelled: t('Wycofane'),
+  expired: t('Wygasło'),
 };
 
 export function formatChallengeKm(km: number): string {
-  return km.toLocaleString('pl-PL', { maximumFractionDigits: km >= 100 ? 0 : 1 });
+  return km.toLocaleString(localeTag(), { maximumFractionDigits: km >= 100 ? 0 : 1 });
 }
 
 /**
@@ -144,10 +145,10 @@ export interface NewChallenge {
 export type ChallengeAction = 'accept' | 'decline' | 'cancel' | 'forfeit';
 
 const ACTION_TOASTS: Record<ChallengeAction, { title: string; description?: string }> = {
-  accept: { title: 'Wyzwanie przyjęte! 🏁', description: 'Liczą się biegi od teraz. Powodzenia!' },
-  decline: { title: 'Wyzwanie odrzucone' },
-  cancel: { title: 'Wyzwanie wycofane' },
-  forfeit: { title: 'Poddano wyzwanie', description: 'Następnym razem pójdzie lepiej.' },
+  accept: { title: t('Wyzwanie przyjęte! 🏁'), description: t('Liczą się biegi od teraz. Powodzenia!') },
+  decline: { title: t('Wyzwanie odrzucone') },
+  cancel: { title: t('Wyzwanie wycofane') },
+  forfeit: { title: t('Poddano wyzwanie'), description: t('Następnym razem pójdzie lepiej.') },
 };
 
 async function errorMessage(response: Response): Promise<string> {
@@ -157,7 +158,7 @@ async function errorMessage(response: Response): Promise<string> {
   } catch {
     /* not JSON */
   }
-  return 'Nie udało się wykonać akcji. Spróbuj ponownie.';
+  return t('Nie udało się wykonać akcji. Spróbuj ponownie.');
 }
 
 /** Create / answer / withdraw / give up. Every write revalidates the cached challenge lists (apiFetch). */
@@ -177,8 +178,8 @@ export function useChallengeActions() {
       } catch (error) {
         haptic('warning');
         toast({
-          title: 'Błąd',
-          description: error instanceof Error ? error.message : 'Nie udało się wykonać akcji.',
+          title: t('Błąd'),
+          description: error instanceof Error ? error.message : t('Nie udało się wykonać akcji.'),
           variant: 'destructive',
         });
         return null;
@@ -204,7 +205,7 @@ export function useChallengeActions() {
               message: input.message?.trim() || undefined,
             }),
           }),
-        { title: 'Wyzwanie wysłane! 🏃', description: `${friendName} dostanie powiadomienie.` }
+        { title: t('Wyzwanie wysłane! 🏃'), description: t('{name} dostanie powiadomienie.', { name: friendName }) }
       ),
     [run]
   );

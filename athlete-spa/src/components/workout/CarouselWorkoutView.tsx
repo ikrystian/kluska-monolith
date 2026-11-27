@@ -26,6 +26,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
+import { t } from '@/i18n';
 
 // Form values schema
 interface LogFormValues {
@@ -139,7 +140,7 @@ export function CarouselWorkoutView({
   const validateSet = useCallback(
     (exerciseIndex: number, setIndex: number): { valid: boolean; error?: string } => {
       const set = exerciseSeries[exerciseIndex]?.sets[setIndex];
-      if (!set) return { valid: false, error: 'Seria nie istnieje' };
+      if (!set) return { valid: false, error: t('Seria nie istnieje') };
 
       const exerciseId = exerciseSeries[exerciseIndex]?.exerciseId;
       const exerciseDetails = allExercises?.find((ex) => ex.id === exerciseId);
@@ -147,7 +148,7 @@ export function CarouselWorkoutView({
 
       if (exerciseType === 'weight') {
         if (!set.reps || set.reps <= 0) {
-          return { valid: false, error: 'Uzupełnij liczbę powtórzeń (większą od 0)' };
+          return { valid: false, error: t('Uzupełnij liczbę powtórzeń (większą od 0)') };
         }
         if (
           set.weight === undefined ||
@@ -155,15 +156,15 @@ export function CarouselWorkoutView({
           (set.weight as any) === '' ||
           isNaN(Number(set.weight))
         ) {
-          return { valid: false, error: 'Uzupełnij ciężar (0 dla masy ciała)' };
+          return { valid: false, error: t('Uzupełnij ciężar (0 dla masy ciała)') };
         }
       } else if (exerciseType === 'reps') {
         if (!set.reps || set.reps <= 0) {
-          return { valid: false, error: 'Uzupełnij liczbę powtórzeń (większą od 0)' };
+          return { valid: false, error: t('Uzupełnij liczbę powtórzeń (większą od 0)') };
         }
       } else if (exerciseType === 'duration') {
         if (!set.duration || set.duration <= 0) {
-          return { valid: false, error: 'Uzupełnij czas trwania (większy od 0)' };
+          return { valid: false, error: t('Uzupełnij czas trwania (większy od 0)') };
         }
       }
 
@@ -208,7 +209,7 @@ export function CarouselWorkoutView({
 
           if (!validation.valid) {
             isValidatingRef.current = true;
-            setValidationError(validation.error || 'Uzupełnij wymagane pola');
+            setValidationError(validation.error || t('Uzupełnij wymagane pola'));
             setValidationSlideIndex(previousIndex);
 
             setTimeout(() => {
@@ -249,7 +250,7 @@ export function CarouselWorkoutView({
           const nextExerciseDetails = getCurrentExerciseDetails(nextExerciseIndex);
           const nextSet = exerciseSeries[nextExerciseIndex]?.sets[0];
           return {
-            exerciseName: nextExerciseDetails?.name || 'Następne ćwiczenie',
+            exerciseName: nextExerciseDetails?.name || t('Następne ćwiczenie'),
             setNumber: 1,
             totalSetsInExercise: exerciseSeries[nextExerciseIndex]?.sets.length,
             isNewExercise: true,
@@ -266,7 +267,7 @@ export function CarouselWorkoutView({
       const exerciseDetails = getCurrentExerciseDetails(exerciseIndex);
       const nextSet = currentExercise.sets[setIndex + 1];
       return {
-        exerciseName: exerciseDetails?.name || 'Ćwiczenie',
+        exerciseName: exerciseDetails?.name || t('Ćwiczenie'),
         setNumber: setIndex + 2,
         totalSetsInExercise: currentExercise.sets.length,
         isNewExercise: false,
@@ -289,7 +290,7 @@ export function CarouselWorkoutView({
       const validation = validateSet(currentSlideData.exerciseIndex, currentSlideData.setIndex);
 
       if (!validation.valid) {
-        setValidationError(validation.error || 'Uzupełnij wymagane pola');
+        setValidationError(validation.error || t('Uzupełnij wymagane pola'));
         setValidationSlideIndex(currentSlideIndex);
         haptic('warning');
         return;
@@ -373,8 +374,8 @@ export function CarouselWorkoutView({
       form.setValue(`exerciseSeries.${exerciseIndex}.sets`, [...currentSets, newSet]);
       haptic('tap');
       toast({
-        title: 'Dodano serię',
-        description: `Seria ${currentSets.length + 1} została dodana do ćwiczenia.`,
+        title: t('Dodano serię'),
+        description: t('Seria {number} została dodana do ćwiczenia.', { number: currentSets.length + 1 }),
       });
     },
     [form]
@@ -386,8 +387,8 @@ export function CarouselWorkoutView({
       const currentSets = form.getValues(`exerciseSeries.${exerciseIndex}.sets`) || [];
       if (currentSets.length <= 1) {
         toast({
-          title: 'Nie można usunąć',
-          description: 'Ćwiczenie musi mieć przynajmniej jedną serię.',
+          title: t('Nie można usunąć'),
+          description: t('Ćwiczenie musi mieć przynajmniej jedną serię.'),
           variant: 'destructive',
         });
         return;
@@ -398,8 +399,8 @@ export function CarouselWorkoutView({
       form.setValue(`exerciseSeries.${exerciseIndex}.sets`, updated);
       haptic('tap');
       toast({
-        title: 'Usunięto serię',
-        description: `Seria ${setIndex + 1} została usunięta.`,
+        title: t('Usunięto serię'),
+        description: t('Seria {number} została usunięta.', { number: setIndex + 1 }),
       });
     },
     [form]
@@ -452,9 +453,9 @@ export function CarouselWorkoutView({
   if (slides.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center h-64 text-center px-4">
-        <p className="text-base font-semibold text-foreground">Brak ćwiczeń w treningu</p>
+        <p className="text-base font-semibold text-foreground">{t('Brak ćwiczeń w treningu')}</p>
         <p className="text-sm text-muted-foreground mt-1">
-          Dodaj ćwiczenie, aby rozpocząć rejestrację serii.
+          {t('Dodaj ćwiczenie, aby rozpocząć rejestrację serii.')}
         </p>
         {onAddExercise && (
           <div className="mt-4">
@@ -468,7 +469,7 @@ export function CarouselWorkoutView({
   // Prepare overview exercises data
   const overviewExercises = exerciseSeries.map((ex, idx) => ({
     exerciseId: ex.exerciseId,
-    name: getCurrentExerciseDetails(idx)?.name || `Ćwiczenie ${idx + 1}`,
+    name: getCurrentExerciseDetails(idx)?.name || t('Ćwiczenie {number}', { number: idx + 1 }),
     sets: ex.sets || [],
   }));
 
@@ -505,7 +506,7 @@ export function CarouselWorkoutView({
               >
                 <span>{idx + 1}.</span>
                 <span className="max-w-[7.5rem] truncate">
-                  {exDetails?.name || `Ćw. ${idx + 1}`}
+                  {exDetails?.name || t('Ćw. {number}', { number: idx + 1 })}
                 </span>
                 {isCompleted ? (
                   <Check className="h-3 w-3 text-volt stroke-[2.5]" />
@@ -525,7 +526,7 @@ export function CarouselWorkoutView({
               trigger={
                 <button
                   type="button"
-                  aria-label="Dodaj kolejne ćwiczenie"
+                  aria-label={t('Dodaj kolejne ćwiczenie')}
                   className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-full border border-dashed border-border/80 bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors active:scale-95"
                 >
                   <Plus className="h-4 w-4" />
@@ -574,7 +575,7 @@ export function CarouselWorkoutView({
                       <SetInfoSlide
                         exerciseName={
                           exerciseDetails?.name ||
-                          (isLoadingExercises ? 'Ładowanie...' : 'Ćwiczenie')
+                          (isLoadingExercises ? t('Ładowanie...') : t('Ćwiczenie'))
                         }
                         exerciseDetails={exerciseDetails}
                         setIndex={slide.setIndex}
@@ -660,7 +661,7 @@ export function CarouselWorkoutView({
               haptic('tap');
               api?.scrollPrev();
             }}
-            aria-label="Poprzedni slajd"
+            aria-label={t('Poprzedni slajd')}
             className="h-11 w-11 shrink-0 rounded-2xl shadow-xs"
           >
             <ChevronLeft className="h-5 w-5" />
@@ -678,11 +679,16 @@ export function CarouselWorkoutView({
             <ListOrdered className="h-4 w-4 text-primary shrink-0" />
             <span className="text-xs font-bold truncate tabular-nums">
               {currentSlide?.type === 'rest-timer'
-                ? 'Przerwa'
-                : `Ćw. ${currentExerciseIndex + 1}/${exerciseSeries.length} · S. ${currentSetIndex + 1}/${activeExerciseData?.sets.length || 0}`}
+                ? t('Przerwa')
+                : t('Ćw. {exercise}/{exercises} · S. {set}/{sets}', {
+                    exercise: currentExerciseIndex + 1,
+                    exercises: exerciseSeries.length,
+                    set: currentSetIndex + 1,
+                    sets: activeExerciseData?.sets.length || 0,
+                  })}
             </span>
             <span className="text-[11px] text-muted-foreground font-medium hidden sm:inline">
-              · Przegląd
+              {t('· Przegląd')}
             </span>
           </button>
 
@@ -696,7 +702,7 @@ export function CarouselWorkoutView({
               haptic('tap');
               handleNavigateNext();
             }}
-            aria-label="Następny slajd"
+            aria-label={t('Następny slajd')}
             className="h-11 w-11 shrink-0 rounded-2xl shadow-xs"
           >
             <ChevronRight className="h-5 w-5" />
@@ -732,7 +738,7 @@ export function CarouselWorkoutView({
                         ? 'w-1.5 bg-muted-foreground/40'
                         : 'w-1 bg-muted/70'
                 )}
-                aria-label={`Przejdź do slajdu ${index + 1}`}
+                aria-label={t('Przejdź do slajdu {number}', { number: index + 1 })}
               />
             );
           })}

@@ -1,15 +1,8 @@
-/** Polish needs three noun forms: 1 seria, 2 serie, 5 serii. */
-export function pluralForm(count: number, one: string, few: string, many: string): string {
-  if (count === 1) return one;
-  const lastDigit = count % 10;
-  const lastTwo = count % 100;
-  return lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14) ? few : many;
-}
+import { plural } from '@/i18n';
 
-/** `5 ćwiczeń`, `2 ćwiczenia`, `1 ćwiczenie`. */
-export function plural(count: number, one: string, few: string, many: string): string {
-  return `${count} ${pluralForm(count, one, few, many)}`;
-}
+// The counting itself lives in `@/i18n` (it has to follow the app language);
+// this module keeps the ready-made labels the screens share.
+export { plural, pluralForm } from '@/i18n';
 
 export const exercisesLabel = (count: number) => plural(count, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń');
 export const setsLabel = (count: number) => plural(count, 'seria', 'serie', 'serii');

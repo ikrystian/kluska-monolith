@@ -33,6 +33,7 @@ import {
   Timer,
 } from 'lucide-react';
 import { ExerciseCardProps } from './types';
+import { t, tv } from '@/i18n';
 
 export function ExerciseCard({
   exercise,
@@ -58,12 +59,12 @@ export function ExerciseCard({
 
   const getOwnerBadge = (ownerId: string | undefined) => {
     if (ownerId === 'public' || !ownerId) {
-      return <Badge variant="secondary" className="text-[11px]">Publiczne</Badge>;
+      return <Badge variant="secondary" className="text-[11px]">{t('Publiczne')}</Badge>;
     }
     if (ownerId === userId) {
-      return <Badge variant="outline" className="text-[11px]">Własne</Badge>;
+      return <Badge variant="outline" className="text-[11px]">{t('Własne')}</Badge>;
     }
-    return <Badge variant="outline" className="text-[11px]">Użytkownika</Badge>;
+    return <Badge variant="outline" className="text-[11px]">{t('Użytkownika')}</Badge>;
   };
 
   return (
@@ -73,7 +74,7 @@ export function ExerciseCard({
           isVideoUrl(resolveMediaUrl(exercise.mediaUrl || exercise.image)) ? (
             <div className="relative w-full h-full bg-black flex items-center justify-center">
               <PlayCircle className="h-12 w-12 text-white opacity-80" />
-              <span className="absolute bottom-2 right-2 text-xs text-white bg-black/50 px-1 rounded">Wideo</span>
+              <span className="absolute bottom-2 right-2 text-xs text-white bg-black/50 px-1 rounded">{t('Wideo')}</span>
             </div>
           ) : (
             <img
@@ -102,14 +103,14 @@ export function ExerciseCard({
                 {canEditThis && (
                   <DropdownMenuItem onClick={() => onEdit(exercise)}>
                     <Edit className="mr-2 h-4 w-4" />
-                    <span>Edytuj</span>
+                    <span>{t('Edytuj')}</span>
                   </DropdownMenuItem>
                 )}
                 {canDeleteThis && (
                   <AlertDialogTrigger asChild>
                     <DropdownMenuItem onSelect={(e) => e.preventDefault()} onClick={() => onDelete(exercise)}>
                       <Trash2 className="mr-2 h-4 w-4 text-destructive" />
-                      <span className="text-destructive">Usuń</span>
+                      <span className="text-destructive">{t('Usuń')}</span>
                     </DropdownMenuItem>
                   </AlertDialogTrigger>
                 )}
@@ -119,10 +120,10 @@ export function ExerciseCard({
         </div>
         <div className="flex flex-wrap gap-1 pt-1">
           {exercise.mainMuscleGroups?.map((mg, idx) => (
-            <Badge key={idx} variant="secondary" className="text-[11px]">{mg.name}</Badge>
+            <Badge key={idx} variant="secondary" className="text-[11px]">{tv(mg.name)}</Badge>
           ))}
           {!exercise.mainMuscleGroups?.length && exercise.muscleGroup && (
-            <Badge variant="secondary" className="text-[11px]">{exercise.muscleGroup}</Badge>
+            <Badge variant="secondary" className="text-[11px]">{tv(exercise.muscleGroup)}</Badge>
           )}
           {/* Exercise type badge */}
           {exercise.type && (
@@ -130,11 +131,11 @@ export function ExerciseCard({
               {exercise.type === 'weight' && <Dumbbell className="h-2.5 w-2.5" />}
               {exercise.type === 'reps' && <Repeat className="h-2.5 w-2.5" />}
               {exercise.type === 'duration' && <Timer className="h-2.5 w-2.5" />}
-              {exercise.type === 'weight' ? 'Ciężar' : exercise.type === 'reps' ? 'Powt.' : 'Czas'}
+              {exercise.type === 'weight' ? t('Ciężar') : exercise.type === 'reps' ? t('Powt.') : t('Czas')}
             </Badge>
           )}
           {showOwnerBadge && getOwnerBadge(exercise.ownerId)}
-          {!showOwnerBadge && isOwner && <Badge variant="outline" className="text-[11px]">Własne</Badge>}
+          {!showOwnerBadge && isOwner && <Badge variant="outline" className="text-[11px]">{t('Własne')}</Badge>}
         </div>
       </CardHeader>
       <CardContent className="flex-grow">
@@ -146,7 +147,7 @@ export function ExerciseCard({
         <CardFooter>
           <Button variant="ghost" className="w-full" onClick={() => onShowProgress(exercise)}>
             <ChartIcon className="mr-2 h-4 w-4" />
-            Zobacz Postęp
+            {t('Zobacz Postęp')}
           </Button>
         </CardFooter>
       )}

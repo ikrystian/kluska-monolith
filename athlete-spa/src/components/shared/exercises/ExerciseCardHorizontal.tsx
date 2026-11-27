@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { ChevronRight } from 'lucide-react';
 import { motion } from '@/components/motion';
 import { ExerciseCardProps } from './types';
+import { t, tv } from '@/i18n';
 import {
   ExerciseActionsMenu,
   ExerciseThumb,
@@ -52,7 +53,7 @@ export function ExerciseCardHorizontal({
       <div className="min-w-0 flex-1 py-1">
         <h3 className=" text-sm font-semibold">{exercise.name}</h3>
         <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
-          {muscles.length ? muscles.join(' · ') : 'Brak partii'}
+          {muscles.length ? muscles.map((name) => tv(name)).join(' · ') : t('Brak partii')}
         </p>
         <div className="mt-1.5 flex items-center gap-1.5">
           {typeMeta && (

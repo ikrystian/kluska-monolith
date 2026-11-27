@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { format } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { ArrowDownRight, ArrowUpRight, Camera, Eye, Trash2 } from 'lucide-react';
 import {
   AlertDialog,
@@ -16,6 +15,7 @@ import { Button } from '@/components/ui/button';
 import { ImageLightbox } from '@/components/shared/ImageLightbox';
 import { resolveMediaUrl } from '@/lib/api-client';
 import type { BodyMeasurement } from '@/lib/types';
+import { formatDate, formatDecimal, t } from '@/i18n';
 import { CIRCUMFERENCES, formatDelta, metricValue, monthLabel } from './measurement-utils';
 
 const PAGE = 10;
@@ -49,8 +49,8 @@ export function MeasurementHistory({ measurements, onDelete }: MeasurementHistor
   return (
     <section>
       <div className="mb-3 px-1">
-        <p className="text-xs font-semibold text-primary">Dziennik</p>
-        <h2 className="font-headline text-2xl font-bold tracking-tight">Historia pomiarów</h2>
+        <p className="text-xs font-semibold text-primary">{t('Dziennik')}</p>
+        <h2 className="font-headline text-2xl font-bold tracking-tight">{t('Historia pomiarów')}</h2>
       </div>
 
       <div className="space-y-6">
@@ -67,14 +67,14 @@ export function MeasurementHistory({ measurements, onDelete }: MeasurementHistor
                     <div className="w-12 shrink-0 text-center">
                       <p className="font-display text-4xl font-bold leading-none tabular-nums">{format(date, 'd')}</p>
                       <p className="mt-1 text-xs font-semibold text-muted-foreground">
-                        {format(date, 'LLL', { locale: pl })}
+                        {formatDate(date, 'LLL')}
                       </p>
                     </div>
 
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         <p className="font-display text-2xl font-bold tabular-nums">
-                          {entry.weight.toFixed(1)} <span className="text-sm font-medium text-muted-foreground">kg</span>
+                          {formatDecimal(entry.weight, 1)} <span className="text-sm font-medium text-muted-foreground">kg</span>
                         </p>
                         {delta !== null && delta !== 0 && (
                           <span className="inline-flex items-center gap-0.5 rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold tabular-nums text-muted-foreground">
@@ -89,7 +89,7 @@ export function MeasurementHistory({ measurements, onDelete }: MeasurementHistor
                           {circs.map(({ m, v }) => (
                             <li key={m.key} className="rounded-lg bg-secondary/70 px-2 py-1 text-xs tabular-nums">
                               <span className="text-muted-foreground">{m.label} </span>
-                              <span className="font-semibold">{v!.toFixed(1)}</span>
+                              <span className="font-semibold">{formatDecimal(v!, 1)}</span>
                             </li>
                           ))}
                         </ul>
@@ -102,7 +102,7 @@ export function MeasurementHistory({ measurements, onDelete }: MeasurementHistor
                               key={url}
                               type="button"
                               onClick={() => setViewer({ photos, index: i })}
-                              aria-label={`Zobacz zdjęcie ${i + 1} z ${photos.length}`}
+                              aria-label={t('Zobacz zdjęcie {index} z {total}', { index: i + 1, total: photos.length })}
                               className="h-16 w-12 shrink-0 overflow-hidden rounded-lg border border-border/60 transition-transform active:scale-95"
                             >
                               <img src={resolveMediaUrl(url)} alt="" loading="lazy" className="h-full w-full object-cover" />
@@ -115,12 +115,12 @@ export function MeasurementHistory({ measurements, onDelete }: MeasurementHistor
                         <span className="flex items-center gap-3">
                           {entry.sharedWithTrainer && (
                             <span className="inline-flex items-center gap-1">
-                              <Eye className="h-3.5 w-3.5" /> Widoczne dla trenera
+                              <Eye className="h-3.5 w-3.5" /> {t('Widoczne dla trenera')}
                             </span>
                           )}
                           {photos.length === 0 && (
                             <span className="inline-flex items-center gap-1 opacity-60">
-                              <Camera className="h-3.5 w-3.5" /> Bez zdjęć
+                              <Camera className="h-3.5 w-3.5" /> {t('Bez zdjęć')}
                             </span>
                           )}
                         </span>
@@ -128,7 +128,7 @@ export function MeasurementHistory({ measurements, onDelete }: MeasurementHistor
                           variant="ghost"
                           size="icon"
                           className="-mr-2 h-8 w-8 text-muted-foreground hover:text-destructive"
-                          aria-label={`Usuń pomiar z ${format(date, 'd MMMM yyyy', { locale: pl })}`}
+                          aria-label={t('Usuń pomiar z {date}', { date: formatDate(date, 'd MMMM yyyy') })}
                           onClick={() => setPendingDelete(entry)}
                         >
                           <Trash2 className="h-4 w-4" />
@@ -145,7 +145,7 @@ export function MeasurementHistory({ measurements, onDelete }: MeasurementHistor
 
       {visible < measurements.length && (
         <Button variant="outline" className="mt-5 w-full" onClick={() => setVisible(v => v + PAGE)}>
-          Pokaż starsze ({measurements.length - visible})
+          {t('Pokaż starsze ({count})', { count: measurements.length - visible })}
         </Button>
       )}
 
@@ -153,26 +153,29 @@ export function MeasurementHistory({ measurements, onDelete }: MeasurementHistor
         images={viewer?.photos ?? []}
         index={viewer?.index ?? null}
         onIndexChange={i => setViewer(v => (v && i !== null ? { ...v, index: i } : null))}
-        title="Zdjęcia pomiaru"
+        title={t('Zdjęcia pomiaru')}
       />
 
       <AlertDialog open={!!pendingDelete} onOpenChange={o => !o && setPendingDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Usunąć ten pomiar?</AlertDialogTitle>
+            <AlertDialogTitle>{t('Usunąć ten pomiar?')}</AlertDialogTitle>
             <AlertDialogDescription>
-              {pendingDelete && `Pomiar z ${format(new Date(pendingDelete.date), 'd MMMM yyyy', { locale: pl })} zniknie z historii i wykresów. Tej operacji nie można cofnąć.`}
+              {pendingDelete &&
+                t('Pomiar z {date} zniknie z historii i wykresów. Tej operacji nie można cofnąć.', {
+                  date: formatDate(new Date(pendingDelete.date), 'd MMMM yyyy'),
+                })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Anuluj</AlertDialogCancel>
+            <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => {
                 if (pendingDelete) void onDelete(pendingDelete);
                 setPendingDelete(null);
               }}
             >
-              Usuń
+              {t('Usuń')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

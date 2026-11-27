@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import useSWR from 'swr';
 import { apiFetch } from '@/lib/api-client';
 import { jsonFetcher } from '@/lib/db-hooks';
+import { t } from '@/i18n';
 
 /**
  * Dane ekranu „Cele i nagrody”. Kształty odpowiadają backendowi
@@ -182,7 +183,7 @@ async function send<T>(path: string, method: string, body?: unknown): Promise<T>
   });
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new Error(payload?.error || 'Coś poszło nie tak. Spróbuj ponownie.');
+    throw new Error(payload?.error || t('Coś poszło nie tak. Spróbuj ponownie.'));
   }
   return payload as T;
 }

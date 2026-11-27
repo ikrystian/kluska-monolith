@@ -16,7 +16,6 @@ import {
   Waves,
   type LucideIcon,
 } from 'lucide-react';
-import { pl } from 'date-fns/locale';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -38,7 +37,8 @@ import {
 } from '@/lib/friends';
 import { ChallengesBanner } from '@/components/challenges/ChallengesBanner';
 import { SocialAvatar, socialName } from './SocialAvatar';
-import { dayLabel, formatDuration, pluralPl, timeAgo } from './social-format';
+import { dayLabel, formatDuration, timeAgo } from './social-format';
+import { formatDate, localeTag, plural, t } from '@/i18n';
 import { TourAnchor } from '@/components/tour/TourAnchor';
 
 const MAX_STATUS_LENGTH = 280;
@@ -116,7 +116,7 @@ export function FriendsFeed({ onProfileClick, onOpenPeople }: FriendsFeedProps) 
           </div>
           <p className="min-w-0 flex-1 text-sm">
             <span className="font-semibold text-primary">
-              {incoming.length} {pluralPl(incoming.length, 'nowe zaproszenie', 'nowe zaproszenia', 'nowych zaproszeń')}
+              {plural(incoming.length, 'nowe zaproszenie', 'nowe zaproszenia', 'nowych zaproszeń')}
             </span>
             <span className="block truncate text-xs text-muted-foreground">
               {incoming.map(i => socialName(i.user)).join(', ')}
@@ -135,7 +135,7 @@ export function FriendsFeed({ onProfileClick, onOpenPeople }: FriendsFeedProps) 
       {hasError ? (
         <EmptyCard
           icon={Activity}
-          text="Nie udało się wczytać aktywności znajomych."
+          text={t('Nie udało się wczytać aktywności znajomych.')}
           action={
             <Button
               size="sm"
@@ -147,7 +147,7 @@ export function FriendsFeed({ onProfileClick, onOpenPeople }: FriendsFeedProps) 
                 void refetchGoals();
               }}
             >
-              Spróbuj ponownie
+              {t('Spróbuj ponownie')}
             </Button>
           }
         />
@@ -161,16 +161,19 @@ export function FriendsFeed({ onProfileClick, onOpenPeople }: FriendsFeedProps) 
         friends.length === 0 ? (
           <EmptyCard
             icon={Users}
-            title="Trenuj w towarzystwie"
-            text="Dodaj znajomych, aby widzieć tutaj ich treningi, biegi, cele i statusy."
+            title={t('Trenuj w towarzystwie')}
+            text={t('Dodaj znajomych, aby widzieć tutaj ich treningi, biegi, cele i statusy.')}
             action={
               <Button size="sm"  onClick={onOpenPeople}>
-                Znajdź znajomych
+                {t('Znajdź znajomych')}
               </Button>
             }
           />
         ) : (
-          <EmptyCard icon={Activity} text="Twoi znajomi nie mieli ostatnio żadnej aktywności. Napisz pierwszy status!" />
+          <EmptyCard
+            icon={Activity}
+            text={t('Twoi znajomi nie mieli ostatnio żadnej aktywności. Napisz pierwszy status!')}
+          />
         )
       ) : (
         <div className="space-y-6">
@@ -193,7 +196,7 @@ export function FriendsFeed({ onProfileClick, onOpenPeople }: FriendsFeedProps) 
               </ul>
             </section>
           ))}
-          <p className="pb-2 text-center text-xs text-muted-foreground">Pokazujemy aktywność z ostatnich 14 dni</p>
+          <p className="pb-2 text-center text-xs text-muted-foreground">{t('Pokazujemy aktywność z ostatnich 14 dni')}</p>
         </div>
       )}
     </div>
@@ -237,7 +240,7 @@ function FriendsStrip({
   onAdd: () => void;
 }) {
   return (
-    <ul className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4 pb-1" aria-label="Twoi znajomi">
+    <ul className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4 pb-1" aria-label={t('Twoi znajomi')}>
       <li className="shrink-0">
         <button
           type="button"
@@ -247,7 +250,7 @@ function FriendsStrip({
           <span className="grid h-[3.875rem] w-[3.875rem] place-items-center rounded-full border-2 border-dashed border-primary/50 text-primary">
             <Plus className="h-6 w-6" />
           </span>
-          <span className="text-xs font-medium text-muted-foreground">Dodaj</span>
+          <span className="text-xs font-medium text-muted-foreground">{t('Dodaj')}</span>
         </button>
       </li>
       {isLoading
@@ -263,7 +266,7 @@ function FriendsStrip({
                 disabled={!friend.nickname}
                 onClick={() => onProfileClick(friend.userId)}
                 className="flex w-16 flex-col items-center gap-1.5 transition-transform enabled:active:scale-95"
-                aria-label={`Profil ${socialName(friend)}`}
+                aria-label={t('Profil {name}', { name: socialName(friend) })}
               >
                 <span className="rounded-full bg-primary p-[2px]">
                   <span className="block rounded-full border-[3px] border-background">
@@ -279,13 +282,13 @@ function FriendsStrip({
 }
 
 const STRAVA_SPORTS: Record<string, { label: string; icon: LucideIcon }> = {
-  Run: { label: 'Bieg', icon: Footprints },
-  TrailRun: { label: 'Bieg terenowy', icon: Footprints },
-  Walk: { label: 'Spacer', icon: Footprints },
-  Hike: { label: 'Wędrówka', icon: Footprints },
-  Ride: { label: 'Rower', icon: Bike },
-  VirtualRide: { label: 'Rower', icon: Bike },
-  Swim: { label: 'Pływanie', icon: Waves },
+  Run: { label: t('Bieg'), icon: Footprints },
+  TrailRun: { label: t('Bieg terenowy'), icon: Footprints },
+  Walk: { label: t('Spacer'), icon: Footprints },
+  Hike: { label: t('Wędrówka'), icon: Footprints },
+  Ride: { label: t('Rower'), icon: Bike },
+  VirtualRide: { label: t('Rower'), icon: Bike },
+  Swim: { label: t('Pływanie'), icon: Waves },
 };
 
 function activityView(item: FriendActivityItem): {
@@ -296,7 +299,7 @@ function activityView(item: FriendActivityItem): {
   stats: { label: string; value: string }[];
 } {
   const duration = formatDuration(item.durationMin);
-  const distance = item.distanceKm ? item.distanceKm.toLocaleString('pl-PL', { maximumFractionDigits: 2 }) + ' km' : null;
+  const distance = item.distanceKm ? item.distanceKm.toLocaleString(localeTag(), { maximumFractionDigits: 2 }) + ' km' : null;
   const pace =
     item.distanceKm && item.durationMin
       ? (() => {
@@ -311,27 +314,30 @@ function activityView(item: FriendActivityItem): {
       return {
         icon: Dumbbell,
         color: 'hsl(var(--primary))',
-        kind: 'Trening siłowy',
+        kind: t('Trening siłowy'),
         title: item.title,
-        stats: [...stat('Czas', duration), ...stat('Ćwiczenia', item.exerciseCount ? String(item.exerciseCount) : null)],
+        stats: [
+          ...stat(t('Czas'), duration),
+          ...stat(t('Ćwiczenia'), item.exerciseCount ? String(item.exerciseCount) : null),
+        ],
       };
     case 'run':
       return {
         icon: Footprints,
         color: 'hsl(var(--volt))',
-        kind: 'Bieg',
+        kind: t('Bieg'),
         title: item.title,
-        stats: [...stat('Dystans', distance), ...stat('Tempo', pace), ...stat('Czas', duration)],
+        stats: [...stat(t('Dystans'), distance), ...stat(t('Tempo'), pace), ...stat(t('Czas'), duration)],
       };
     case 'strava':
     default: {
-      const sport = (item.sport && STRAVA_SPORTS[item.sport]) || { label: item.sport || 'Aktywność', icon: Activity };
+      const sport = (item.sport && STRAVA_SPORTS[item.sport]) || { label: item.sport || t('Aktywność'), icon: Activity };
       return {
         icon: sport.icon,
         color: STRAVA_COLOR,
         kind: `${sport.label} · Strava`,
         title: item.title,
-        stats: [...stat('Dystans', distance), ...stat('Czas', duration)],
+        stats: [...stat(t('Dystans'), distance), ...stat(t('Czas'), duration)],
       };
     }
   }
@@ -420,8 +426,11 @@ function GoalCard({ goal, onProfileClick }: { goal: FriendGoalPost; onProfileCli
   const completed = progress >= 100;
   const color = completed ? 'hsl(var(--volt))' : 'hsl(var(--chart-4))';
   const stats = [
-    { label: 'Postęp', value: `${goal.current.toLocaleString('pl-PL')} / ${goal.target.toLocaleString('pl-PL')} ${goal.unit}` },
-    ...(goal.deadline ? [{ label: 'Termin', value: format(new Date(goal.deadline), 'd MMM yyyy', { locale: pl }) }] : []),
+    {
+      label: t('Postęp'),
+      value: `${goal.current.toLocaleString(localeTag())} / ${goal.target.toLocaleString(localeTag())} ${goal.unit}`,
+    },
+    ...(goal.deadline ? [{ label: t('Termin'), value: formatDate(new Date(goal.deadline), 'd MMM yyyy') }] : []),
   ];
 
   return (
@@ -442,10 +451,10 @@ function GoalCard({ goal, onProfileClick }: { goal: FriendGoalPost; onProfileCli
           }
         />
         <p className="mt-3 text-xs font-semibold" style={{ color }}>
-          {completed ? 'Cel osiągnięty' : 'Nowy cel'}
+          {completed ? t('Cel osiągnięty') : t('Nowy cel')}
         </p>
         <h4 className="mt-0.5 font-headline text-lg font-bold leading-snug tracking-tight">{goal.title}</h4>
-        <Progress value={progress} className="mt-3 h-2" aria-label={`${goal.title}: ${Math.round(progress)}% ukończono`} />
+        <Progress value={progress} className="mt-3 h-2" aria-label={t('{title}: {percent}% ukończono', { title: goal.title, percent: Math.round(progress) })} />
       </div>
       <dl
         className={cn(
@@ -479,7 +488,7 @@ function StatusCard({ status, onProfileClick }: { status: FriendStatusPost; onPr
       await Promise.all([mutate(SOCIAL_KEYS.statuses), mutate(SOCIAL_KEYS.activity)]);
     } catch (error) {
       console.error('Failed to delete status:', error);
-      toast({ title: 'Błąd', description: 'Nie udało się usunąć statusu.', variant: 'destructive' });
+      toast({ title: t('Błąd'), description: t('Nie udało się usunąć statusu.'), variant: 'destructive' });
       setIsDeleting(false);
     }
   };
@@ -490,7 +499,7 @@ function StatusCard({ status, onProfileClick }: { status: FriendStatusPost; onPr
         user={status.author}
         date={status.createdAt}
         onProfileClick={onProfileClick}
-        badge={isOwn ? ' · Ty' : undefined}
+        badge={isOwn ? ` · ${t('Ty')}` : undefined}
         trailing={
           canDelete && (
             <Button
@@ -498,7 +507,7 @@ function StatusCard({ status, onProfileClick }: { status: FriendStatusPost; onPr
               variant="ghost"
               className="h-8 w-8 shrink-0 text-muted-foreground"
               disabled={isDeleting}
-              aria-label="Usuń status"
+              aria-label={t('Usuń status')}
               onClick={handleDelete}
             >
               {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
@@ -535,8 +544,8 @@ function StatusComposer() {
     } catch (error) {
       console.error('Failed to post status:', error);
       toast({
-        title: 'Błąd',
-        description: 'Nie udało się opublikować statusu. Spróbuj ponownie.',
+        title: t('Błąd'),
+        description: t('Nie udało się opublikować statusu. Spróbuj ponownie.'),
         variant: 'destructive',
       });
     } finally {
@@ -550,7 +559,7 @@ function StatusComposer() {
       className="rounded-2xl bg-card p-3 transition-colors focus-within:border-primary/40"
     >
       <label htmlFor="friends-status" className="sr-only">
-        Twój status
+        {t('Twój status')}
       </label>
       <Textarea
         id="friends-status"
@@ -558,7 +567,7 @@ function StatusComposer() {
         onChange={e => setText(e.target.value)}
         maxLength={MAX_STATUS_LENGTH}
         rows={text ? 3 : 1}
-        placeholder="Jak poszedł trening? Napisz znajomym…"
+        placeholder={t('Jak poszedł trening? Napisz znajomym…')}
         className="min-h-0 resize-none border-0 bg-transparent px-2 py-2 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
       />
       {text && (
@@ -568,7 +577,7 @@ function StatusComposer() {
           </span>
           <Button type="submit" size="sm" disabled={!trimmed || isPosting} className="gap-1.5 px-4">
             {isPosting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-            Opublikuj
+            {t('Opublikuj')}
           </Button>
         </div>
       )}

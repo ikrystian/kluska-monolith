@@ -6,6 +6,7 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/
 import { Button } from '@/components/ui/button';
 import { Copy, Dumbbell, Edit, LineChart as ChartIcon, Target } from 'lucide-react';
 import { FavoriteButton, exerciseTypeMeta, getMainMuscleNames, isVideoUrl, useCopyExerciseId } from './ExerciseCardParts';
+import { t, tv } from '@/i18n';
 
 interface ExerciseDetailDialogProps {
     exercise: Exercise | null;
@@ -112,27 +113,27 @@ export function ExerciseDetailBody({ exercise }: { exercise: Exercise }) {
                         <div className="space-y-2.5">
                             {mainMuscles.length > 0 && (
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <span className="w-full text-xs text-muted-foreground">Główne</span>
+                                    <span className="w-full text-xs text-muted-foreground">{t('Główne')}</span>
                                     {mainMuscles.map((name) => (
                                         <span
                                             key={name}
                                             className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground"
                                         >
                                             <Target className="h-3 w-3" />
-                                            {name}
+                                            {tv(name)}
                                         </span>
                                     ))}
                                 </div>
                             )}
                             {secondaryMuscles.length > 0 && (
                                 <div className="flex flex-wrap items-center gap-2">
-                                    <span className="w-full text-xs text-muted-foreground">Pomocnicze</span>
+                                    <span className="w-full text-xs text-muted-foreground">{t('Pomocnicze')}</span>
                                     {secondaryMuscles.map((name) => (
                                         <span
                                             key={name}
                                             className="rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground"
                                         >
-                                            {name}
+                                            {tv(name)}
                                         </span>
                                     ))}
                                 </div>
@@ -147,8 +148,8 @@ export function ExerciseDetailBody({ exercise }: { exercise: Exercise }) {
                         <dl className="divide-y divide-border/60 overflow-hidden rounded-2xl border bg-card">
                             {setup.map((item, idx) => (
                                 <div key={idx} className="flex flex-col gap-0.5 px-4 py-2.5 text-sm">
-                                    <dt className="font-medium text-muted-foreground">{item.group}</dt>
-                                    <dd className="min-w-0 whitespace-pre-wrap break-words">{item.value}</dd>
+                                    <dt className="font-medium text-muted-foreground">{tv(item.group)}</dt>
+                                    <dd className="min-w-0 whitespace-pre-wrap break-words">{tv(item.value)}</dd>
                                 </div>
                             ))}
                         </dl>
@@ -171,18 +172,19 @@ export function ExerciseDetailBody({ exercise }: { exercise: Exercise }) {
                     </ol>
                 ) : (
                     <p className="whitespace-pre-wrap rounded-2xl bg-muted/60 p-4 text-sm leading-relaxed text-muted-foreground">
-                        {instructions || 'Brak instrukcji dla tego ćwiczenia.'}
+                        {instructions || t('Brak instrukcji dla tego ćwiczenia.')}
                     </p>
                 )}
             </section>
 
             {/* ID — do wyszukiwania i przekazywania konkretnego ćwiczenia */}
             <section className="flex items-center gap-2 rounded-2xl border bg-card py-1.5 pl-4 pr-1.5 text-xs">
+                {/* i18n-ignore */}
                 <span className="font-medium text-muted-foreground">ID</span>
                 <code className="min-w-0 flex-1 select-all truncate font-mono">{exercise.id}</code>
                 <Button type="button" variant="ghost" size="sm" className="h-8" onClick={() => void copyId(exercise)}>
                     <Copy className="mr-1.5 h-3.5 w-3.5" />
-                    Kopiuj
+                    {t('Kopiuj')}
                 </Button>
             </section>
         </div>
@@ -222,7 +224,7 @@ export function ExerciseDetailDialog({
                     />
                 )}
             </div>
-            <SheetDescription className="sr-only">Szczegółowe informacje o ćwiczeniu</SheetDescription>
+            <SheetDescription className="sr-only">{t('Szczegółowe informacje o ćwiczeniu')}</SheetDescription>
         </div>
     );
 
@@ -231,13 +233,13 @@ export function ExerciseDetailDialog({
             {onEdit && (
                 <Button variant="outline" className="flex-1" onClick={() => onEdit(exercise)}>
                     <Edit className="mr-2 h-4 w-4" />
-                    Edytuj
+                    {t('Edytuj')}
                 </Button>
             )}
             {onShowProgress && (
                 <Button className="flex-1" onClick={() => onShowProgress(exercise)}>
                     <ChartIcon className="mr-2 h-4 w-4" />
-                    Zobacz postęp
+                    {t('Zobacz postęp')}
                 </Button>
             )}
         </div>

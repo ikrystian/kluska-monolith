@@ -9,6 +9,7 @@ import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
 import type { Exercise } from '@/lib/types';
 import type { GoalInput, GoalMetric, GoalView } from '@/hooks/useRewards';
+import { formatNumber, t, tv } from '@/i18n';
 import { GOAL_TEMPLATES, templateFor, tint } from '@/components/rewards/reward-meta';
 
 /** Przyjmuje „82,5” tak samo jak „82.5” — polska klawiatura daje przecinek. */
@@ -62,7 +63,7 @@ function ExercisePicker({ selectedId, onSelect }: { selectedId?: string; onSelec
     <div>
       <div className="relative">
         <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input value={search} onChange={event => setSearch(event.target.value)} placeholder="Szukaj ćwiczenia" className="pl-9" />
+        <Input value={search} onChange={event => setSearch(event.target.value)} placeholder={t('Szukaj ćwiczenia')} className="pl-9" />
       </div>
       <ul className="mt-2 max-h-52 overflow-y-auto rounded-xl bg-secondary/50">
         {isLoading && !exercises ? (
@@ -70,7 +71,7 @@ function ExercisePicker({ selectedId, onSelect }: { selectedId?: string; onSelec
             <Loader2 className="h-4 w-4 animate-spin" />
           </li>
         ) : matches.length === 0 ? (
-          <li className="p-4 text-center text-sm text-muted-foreground">Brak ćwiczeń o takiej nazwie.</li>
+          <li className="p-4 text-center text-sm text-muted-foreground">{t('Brak ćwiczeń o takiej nazwie.')}</li>
         ) : (
           matches.map(exercise => (
             <li key={exercise.id}>
@@ -123,7 +124,7 @@ export function GoalFormSheet({ open, onOpenChange, goal, onCreate, onUpdate }: 
     setSaving(false);
     if (goal) {
       setMetric(goal.metric);
-      setTarget(String(goal.target).replace('.', ','));
+      setTarget(formatNumber(goal.target, { useGrouping: false, maximumFractionDigits: 20 }));
       setUnit(goal.unit);
       setTitle(goal.title);
       setTitleTouched(true);
@@ -152,11 +153,11 @@ export function GoalFormSheet({ open, onOpenChange, goal, onCreate, onUpdate }: 
     if (!template || !metric) return;
 
     const targetValue = parseNumber(target);
-    if (targetValue === null || targetValue <= 0) return setError('Podaj wartość docelową większą od zera.');
-    if (!shownTitle.trim()) return setError('Nazwij swój cel.');
-    if (metric === 'exercise_max_weight' && !exercise) return setError('Wybierz ćwiczenie.');
-    if (metric === 'manual' && !unit.trim()) return setError('Podaj jednostkę, np. kg, km, razy.');
-    if (deadline && !editing && deadline < todayValue()) return setError('Termin nie może być w przeszłości.');
+    if (targetValue === null || targetValue <= 0) return setError(t('Podaj wartość docelową większą od zera.'));
+    if (!shownTitle.trim()) return setError(t('Nazwij swój cel.'));
+    if (metric === 'exercise_max_weight' && !exercise) return setError(t('Wybierz ćwiczenie.'));
+    if (metric === 'manual' && !unit.trim()) return setError(t('Podaj jednostkę, np. kg, km, razy.'));
+    if (deadline && !editing && deadline < todayValue()) return setError(t('Termin nie może być w przeszłości.'));
 
     const currentValue = parseNumber(current);
     setError(null);
@@ -185,7 +186,7 @@ export function GoalFormSheet({ open, onOpenChange, goal, onCreate, onUpdate }: 
       onOpenChange(false);
     } catch (cause) {
       haptic('warning');
-      setError(cause instanceof Error ? cause.message : 'Nie udało się zapisać celu.');
+      setError(cause instanceof Error ? cause.message : t('Nie udało się zapisać celu.'));
     } finally {
       setSaving(false);
     }
@@ -195,9 +196,9 @@ export function GoalFormSheet({ open, onOpenChange, goal, onCreate, onUpdate }: 
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="bottom">
         <SheetHeader>
-          <SheetTitle>{editing ? 'Edytuj cel' : template ? template.label : 'Nowy cel'}</SheetTitle>
+          <SheetTitle>{editing ? t('Edytuj cel') : template ? template.label : t('Nowy cel')}</SheetTitle>
           <SheetDescription>
-            {template ? template.hint : 'Wybierz, co chcesz osiągnąć. Większość celów liczy się sama z Twoich treningów.'}
+            {template ? template.hint : t('Wybierz, co chcesz osiągnąć. Większość celów liczy się sama z Twoich treningów.')}
           </SheetDescription>
         </SheetHeader>
 
@@ -241,12 +242,12 @@ export function GoalFormSheet({ open, onOpenChange, goal, onCreate, onUpdate }: 
                 onClick={() => setMetric(null)}
                 className="-ml-1 flex min-h-9 items-center gap-0.5 text-sm font-medium text-muted-foreground"
               >
-                <ChevronLeft className="h-4 w-4" /> Inny rodzaj celu
+                <ChevronLeft className="h-4 w-4" /> {t('Inny rodzaj celu')}
               </button>
             )}
 
             {metric === 'exercise_max_weight' && !editing && (
-              <Field label="Ćwiczenie">
+              <Field label={t('Ćwiczenie')}>
                 <ExercisePicker selectedId={exercise?.id} onSelect={picked => setExercise({ id: picked.id, name: picked.name })} />
               </Field>
             )}
@@ -263,37 +264,37 @@ export function GoalFormSheet({ open, onOpenChange, goal, onCreate, onUpdate }: 
                   />
                   {template.unit && (
                     <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
-                      {template.unit}
+                      {tv(template.unit)}
                     </span>
                   )}
                 </div>
               </Field>
               {metric === 'manual' && (
-                <Field label="Jednostka">
+                <Field label={t('Jednostka')}>
                   <Input value={unit} onChange={event => setUnit(event.target.value)} placeholder="kg" maxLength={20} />
                 </Field>
               )}
             </div>
 
             {metric === 'manual' && !editing && (
-              <Field label="Gdzie jesteś teraz?" hint="Zostaw puste, jeśli zaczynasz od zera.">
+              <Field label={t('Gdzie jesteś teraz?')} hint={t('Zostaw puste, jeśli zaczynasz od zera.')}>
                 <Input inputMode="decimal" value={current} onChange={event => setCurrent(event.target.value)} placeholder="0" />
               </Field>
             )}
 
-            <Field label="Nazwa celu">
+            <Field label={t('Nazwa celu')}>
               <Input
                 value={shownTitle}
                 onChange={event => {
                   setTitleTouched(true);
                   setTitle(event.target.value);
                 }}
-                placeholder="np. Przysiad 100 kg"
+                placeholder={t('np. Przysiad 100 kg')}
                 maxLength={120}
               />
             </Field>
 
-            <Field label="Termin" hint="Opcjonalny. Z terminem zobaczysz, czy trzymasz tempo.">
+            <Field label={t('Termin')} hint={t('Opcjonalny. Z terminem zobaczysz, czy trzymasz tempo.')}>
               <Input type="date" value={deadline} min={editing ? undefined : todayValue()} onChange={event => setDeadline(event.target.value)} />
             </Field>
 
@@ -305,7 +306,7 @@ export function GoalFormSheet({ open, onOpenChange, goal, onCreate, onUpdate }: 
 
             <Button type="submit" className="w-full" disabled={saving}>
               {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {editing ? 'Zapisz zmiany' : 'Ustaw cel'}
+              {editing ? t('Zapisz zmiany') : t('Ustaw cel')}
             </Button>
           </form>
         )}
@@ -328,7 +329,7 @@ export function GoalProgressSheet({ goal, onClose, onSave }: ProgressSheetProps)
 
   useEffect(() => {
     if (goal) {
-      setValue(String(goal.current).replace('.', ','));
+      setValue(formatNumber(goal.current, { useGrouping: false, maximumFractionDigits: 20 }));
       setError(null);
     }
   }, [goal]);
@@ -336,14 +337,14 @@ export function GoalProgressSheet({ goal, onClose, onSave }: ProgressSheetProps)
   const submit = async () => {
     if (!goal) return;
     const parsed = parseNumber(value);
-    if (parsed === null || parsed < 0) return setError('Podaj liczbę.');
+    if (parsed === null || parsed < 0) return setError(t('Podaj liczbę.'));
     setSaving(true);
     try {
       await onSave(goal, parsed);
       haptic('success');
       onClose();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Nie udało się zapisać postępu.');
+      setError(cause instanceof Error ? cause.message : t('Nie udało się zapisać postępu.'));
     } finally {
       setSaving(false);
     }
@@ -360,9 +361,9 @@ export function GoalProgressSheet({ goal, onClose, onSave }: ProgressSheetProps)
             }}
           >
             <SheetHeader>
-              <SheetTitle>Zaktualizuj postęp</SheetTitle>
+              <SheetTitle>{t('Zaktualizuj postęp')}</SheetTitle>
               <SheetDescription>
-                {goal.title} · cel: {goal.target.toLocaleString('pl-PL')} {goal.unit}
+                {t('{title} · cel: {target} {unit}', { title: goal.title, target: formatNumber(goal.target), unit: tv(goal.unit) })}
               </SheetDescription>
             </SheetHeader>
             <div className="relative mt-4">
@@ -371,10 +372,10 @@ export function GoalProgressSheet({ goal, onClose, onSave }: ProgressSheetProps)
                 inputMode="decimal"
                 value={value}
                 onChange={event => setValue(event.target.value)}
-                aria-label="Aktualna wartość"
+                aria-label={t('Aktualna wartość')}
                 className="h-14 pr-20 font-display text-2xl font-bold tabular-nums"
               />
-              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">{goal.unit}</span>
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">{tv(goal.unit)}</span>
             </div>
             {error && (
               <p role="alert" className="mt-2 text-sm text-destructive">
@@ -383,7 +384,7 @@ export function GoalProgressSheet({ goal, onClose, onSave }: ProgressSheetProps)
             )}
             <Button type="submit" className="mt-4 w-full" disabled={saving}>
               {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Zapisz
+              {t('Zapisz')}
             </Button>
           </form>
         )}

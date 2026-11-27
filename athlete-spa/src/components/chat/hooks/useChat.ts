@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useUser } from '@/lib/db-hooks';
 import { useConversations } from './useConversations';
 import { useMessages } from './useMessages';
+import { t } from '@/i18n';
 
 /**
  * Chat state for the page: the conversation list, the open conversation
@@ -41,7 +42,7 @@ export function useChat(selectedId: string | null) {
 
     const sendMessage = useCallback(
         async (text: string) => {
-            if (!openId || !me) throw new Error('Brak rozmowy');
+            if (!openId || !me) throw new Error(t('Brak rozmowy'));
             const saved = await send(text, me);
             await patchList(items =>
                 items.map(c =>

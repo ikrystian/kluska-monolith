@@ -2,7 +2,6 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { format, addDays, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, getMonth, getYear } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import {
     Dialog,
@@ -17,6 +16,7 @@ import { useCreateDoc, useUser } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { Workout } from '@/lib/types';
 import { cn } from '@/lib/utils';
+import { formatDate, t } from '@/i18n';
 
 interface ScheduleWorkoutDialogProps {
     workout: Workout;
@@ -112,15 +112,15 @@ export function ScheduleWorkoutDialog({
             await createDoc('plannedWorkouts', plannedWorkout);
 
             toast({
-                title: 'Sukces',
-                description: 'Trening został zaplanowany',
+                title: t('Sukces'),
+                description: t('Trening został zaplanowany'),
             });
             onOpenChange(false);
         } catch (error) {
             console.error('Error scheduling workout:', error);
             toast({
-                title: 'Błąd',
-                description: 'Nie udało się zaplanować treningu',
+                title: t('Błąd'),
+                description: t('Nie udało się zaplanować treningu'),
                 variant: 'destructive',
             });
         }
@@ -134,7 +134,7 @@ export function ScheduleWorkoutDialog({
 
     // Helper to format day name (e.g., "PON")
     const formatDayName = (date: Date) => {
-        const dayName = format(date, 'EEE', { locale: pl });
+        const dayName = formatDate(date, 'EEE');
         return dayName.toUpperCase().replace('.', '');
     };
 
@@ -143,16 +143,16 @@ export function ScheduleWorkoutDialog({
             <DialogContent className=" p-0 overflow-hidden gap-0">
                 <div className="p-6 pb-0">
                     <DialogHeader className="mb-2">
-                        <DialogTitle className="text-2xl font-bold ">Zaplanuj trening</DialogTitle>
+                        <DialogTitle className="text-2xl font-bold ">{t('Zaplanuj trening')}</DialogTitle>
                         <DialogDescription className="text-muted-foreground">
-                            Wybierz czas, aby zaplanować trening
+                            {t('Wybierz czas, aby zaplanować trening')}
                         </DialogDescription>
                     </DialogHeader>
 
                     {/* Month Navigation */}
                     <div className="flex items-center justify-between mt-6 mb-4">
                         <h3 className="text-xl font-semibold  capitalize">
-                            {format(currentMonthDate, 'MMMM', { locale: pl })}
+                            {formatDate(currentMonthDate, 'MMMM')}
                         </h3>
                         <div className="flex gap-2">
                             <Button
@@ -261,7 +261,7 @@ export function ScheduleWorkoutDialog({
                         disabled={!selectedDate || isLoading}
                         className="w-full h-12 text-lg font-semibold  text-black rounded-xl"
                     >
-                        {isLoading ? 'Planowanie...' : 'Zaplanuj trening'}
+                        {isLoading ? t('Planowanie...') : t('Zaplanuj trening')}
                     </Button>
                 </div>
             </DialogContent>

@@ -1,5 +1,6 @@
 import { apiFetch } from '@/lib/api-client';
 import type { Conversation, Message } from './types';
+import { t } from '@/i18n';
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
     let response: Response;
@@ -9,11 +10,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
             headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
         });
     } catch {
-        throw new Error('Brak połączenia z internetem. Spróbuj ponownie.');
+        throw new Error(t('Brak połączenia z internetem. Spróbuj ponownie.'));
     }
     const body = await response.json().catch(() => null);
     if (!response.ok) {
-        throw new Error(body?.error || 'Coś poszło nie tak. Spróbuj ponownie.');
+        throw new Error(body?.error || t('Coś poszło nie tak. Spróbuj ponownie.'));
     }
     return body?.data as T;
 }

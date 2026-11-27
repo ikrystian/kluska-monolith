@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { useOnboarding, type OnboardingStep } from '@/hooks/useOnboarding';
 import { useIsTablet } from '@/hooks/useIsTablet';
 import { haptic } from '@/lib/haptics';
+import { t } from '@/i18n';
 import { OnboardingBackdrop } from './OnboardingBackdrop';
 import { OnboardingPoster } from './OnboardingPoster';
 import { OnboardingShell, StepHeading } from './OnboardingShell';
@@ -28,42 +29,42 @@ interface OnboardingWizardProps {
 /** Copy per question: the title asks, `why` says what we do with the answer. */
 const STEP_COPY: Record<Exclude<OnboardingStep, 'welcome'>, { title: string; subtitle?: string; why?: string }> = {
   name: {
-    title: 'Jak masz na imię?',
-    subtitle: 'Tak będziemy się do Ciebie zwracać w aplikacji.',
+    title: t('Jak masz na imię?'),
+    subtitle: t('Tak będziemy się do Ciebie zwracać w aplikacji.'),
   },
   gender: {
-    title: 'Twoja płeć',
-    subtitle: 'Wybierz opcję, która do Ciebie pasuje.',
-    why: 'Płeć wpływa na wyliczenie zapotrzebowania kalorycznego i norm siłowych.',
+    title: t('Twoja płeć'),
+    subtitle: t('Wybierz opcję, która do Ciebie pasuje.'),
+    why: t('Płeć wpływa na wyliczenie zapotrzebowania kalorycznego i norm siłowych.'),
   },
   birthDate: {
-    title: 'Data urodzenia',
-    subtitle: 'Wiek zmienia tętno maksymalne i strefy treningowe.',
-    why: 'Data nie jest widoczna dla innych użytkowników.',
+    title: t('Data urodzenia'),
+    subtitle: t('Wiek zmienia tętno maksymalne i strefy treningowe.'),
+    why: t('Data nie jest widoczna dla innych użytkowników.'),
   },
   height: {
-    title: 'Ile masz wzrostu?',
-    subtitle: 'Ustawiliśmy typową wartość — popraw ją na swoją.',
-    why: 'Wzrost razem z wagą daje BMI i dokładniejsze kalorie.',
+    title: t('Ile masz wzrostu?'),
+    subtitle: t('Ustawiliśmy typową wartość — popraw ją na swoją.'),
+    why: t('Wzrost razem z wagą daje BMI i dokładniejsze kalorie.'),
   },
   weight: {
-    title: 'Ile ważysz?',
-    subtitle: 'Wystarczy z grubsza — później zapiszesz dokładne pomiary.',
-    why: 'Na tej podstawie liczymy kalorie, makro i siłę względem masy ciała.',
+    title: t('Ile ważysz?'),
+    subtitle: t('Wystarczy z grubsza — później zapiszesz dokładne pomiary.'),
+    why: t('Na tej podstawie liczymy kalorie, makro i siłę względem masy ciała.'),
   },
   trainingLevel: {
-    title: 'Twoje doświadczenie',
-    subtitle: 'Bez spiny — poziom zmienisz w każdej chwili.',
-    why: 'Dobierzemy objętość treningu i tempo progresji obciążeń.',
+    title: t('Twoje doświadczenie'),
+    subtitle: t('Bez spiny — poziom zmienisz w każdej chwili.'),
+    why: t('Dobierzemy objętość treningu i tempo progresji obciążeń.'),
   },
   colorScheme: {
-    title: 'Twoje barwy',
-    subtitle: 'Kolor przycisków i postępów w całej aplikacji.',
-    why: 'Barwy zmienisz w każdej chwili w ustawieniach.',
+    title: t('Twoje barwy'),
+    subtitle: t('Kolor przycisków i postępów w całej aplikacji.'),
+    why: t('Barwy zmienisz w każdej chwili w ustawieniach.'),
   },
   summary: {
-    title: 'Wszystko się zgadza?',
-    subtitle: 'Dotknij kafelka, żeby coś poprawić.',
+    title: t('Wszystko się zgadza?'),
+    subtitle: t('Dotknij kafelka, żeby coś poprawić.'),
   },
 };
 
@@ -144,11 +145,11 @@ export function OnboardingWizard({ initialName = '' }: OnboardingWizardProps) {
       {isSubmitting ? (
         <>
           <Loader2 className="animate-spin" />
-          Zapisywanie…
+          {t('Zapisywanie…')}
         </>
       ) : (
         <>
-          Zaczynamy trenować
+          {t('Zaczynamy trenować')}
           <ArrowRight className="onb-cta__arrow" />
         </>
       )}
@@ -164,11 +165,11 @@ export function OnboardingWizard({ initialName = '' }: OnboardingWizardProps) {
         {isEditingFromSummary ? (
           <>
             <Check />
-            Zapisz zmianę
+            {t('Zapisz zmianę')}
           </>
         ) : (
           <>
-            Dalej
+            {t('Dalej')}
             <ArrowRight className="onb-cta__arrow" />
           </>
         )}

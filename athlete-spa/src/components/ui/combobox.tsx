@@ -4,6 +4,7 @@ import * as React from "react"
 import { Check, ChevronsUpDown } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { t } from "@/i18n"
 import { Button } from "@/components/ui/button"
 import {
   Command,
@@ -39,9 +40,9 @@ export function Combobox({
   options,
   value,
   onSelect,
-  placeholder = "Wybierz opcję...",
-  searchPlaceholder = "Szukaj...",
-  emptyText = "Nie znaleziono.",
+  placeholder = t("Wybierz opcję..."),
+  searchPlaceholder = t("Szukaj..."),
+  emptyText = t("Nie znaleziono."),
   className,
   disabled = false,
 }: ComboboxProps) {

@@ -2,6 +2,7 @@ import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import { animate, motion, useMotionValue, useReducedMotion, type MotionStyle } from 'framer-motion';
 import { Minus, Plus } from 'lucide-react';
 import { haptic } from '@/lib/haptics';
+import { localeTag, t } from '@/i18n';
 import { RollingNumber } from './motion';
 
 interface NumberDialProps {
@@ -138,8 +139,8 @@ export function NumberDial({
     move();
   };
 
-  const readout = value.toLocaleString('pl-PL', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
-  const stepLabel = step.toLocaleString('pl-PL');
+  const readout = value.toLocaleString(localeTag(), { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  const stepLabel = step.toLocaleString(localeTag());
   const labels = Array.from({ length: Math.floor(count / majorEvery) + 1 }, (_, i) => i * majorEvery);
 
   const stepperClass =
@@ -191,11 +192,11 @@ export function NumberDial({
       </div>
 
       <div className="mt-2 flex gap-2.5">
-        <motion.button type="button" aria-label={`Zmniejsz ${label}`} disabled={value <= min} {...stepperProps(-1)}>
+        <motion.button type="button" aria-label={t('Zmniejsz {label}', { label })} disabled={value <= min} {...stepperProps(-1)}>
           <Minus className="h-4 w-4" />
           {stepLabel} {unit}
         </motion.button>
-        <motion.button type="button" aria-label={`Zwiększ ${label}`} disabled={value >= max} {...stepperProps(1)}>
+        <motion.button type="button" aria-label={t('Zwiększ {label}', { label })} disabled={value >= max} {...stepperProps(1)}>
           <Plus className="h-4 w-4" />
           {stepLabel} {unit}
         </motion.button>

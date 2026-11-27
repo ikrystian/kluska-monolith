@@ -13,12 +13,12 @@ import {
   addWeeks,
   addYears,
 } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
 import { Globe2 } from 'lucide-react';
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { formatDate, localeTag, pluralForm, t } from '@/i18n';
 
 /* ---------- Constants & colour identity ---------- */
 
@@ -37,7 +37,7 @@ export const SUMMARY_COLORS = {
 /* ---------- Formatting ---------- */
 
 export const fmtNumber = (value: number, maxFractionDigits = 0) =>
-  value.toLocaleString('pl-PL', { maximumFractionDigits: maxFractionDigits, minimumFractionDigits: 0 });
+  value.toLocaleString(localeTag(), { maximumFractionDigits: maxFractionDigits, minimumFractionDigits: 0 });
 
 /** Enough decimals that small-but-nonzero values don't collapse to 0. */
 function fmtSmart(value: number): string {
@@ -46,19 +46,6 @@ function fmtSmart(value: number): string {
   if (value >= 1) return fmtNumber(value, 1);
   if (value >= 0.1) return fmtNumber(value, 2);
   return fmtNumber(value, 3);
-}
-
-/**
- * Polish plural form. Fractions always take the genitive singular
- * ("2,5 czołgu"); integers follow the 1 / 2–4 / 5+ rule.
- */
-export function pluralPl(n: number, forms: { one: string; few: string; many: string; fraction: string }): string {
-  if (!Number.isInteger(n)) return forms.fraction;
-  if (n === 1) return forms.one;
-  const lastDigit = n % 10;
-  const lastTwo = n % 100;
-  if (lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14)) return forms.few;
-  return forms.many;
 }
 
 /* ---------- Count-up animation ---------- */
@@ -137,16 +124,19 @@ export function EquatorCard({ km, isLoading }: { km: number; isLoading: boolean 
   const fraction = km / EQUATOR_KM;
   const laps = Math.floor(fraction * 100) / 100;
 
+  // Fractions of a lap take the genitive singular in Polish ("1,25 okrążenia równika"), so they get their own text.
   const headline =
     fraction >= 1
-      ? `${fmtNumber(laps, 2)} ${pluralPl(laps, { one: 'okrążenie', few: 'okrążenia', many: 'okrążeń', fraction: 'okrążenia' })} równika`
-      : `${fmtSmart(fraction * 100)}% długości równika`;
+      ? Number.isInteger(laps)
+        ? `${fmtNumber(laps, 2)} ${pluralForm(laps, 'okrążenie równika', 'okrążenia równika', 'okrążeń równika')}`
+        : t('{count} okrążenia równika', { count: fmtNumber(laps, 2) })
+      : t('{percent}% długości równika', { percent: fmtSmart(fraction * 100) });
 
   return (
     <div className="flex items-center gap-4 rounded-2xl bg-card p-4">
       <EquatorGlobe fraction={fraction} />
       <div className="min-w-0">
-        <p className="text-xs font-semibold text-muted-foreground">Dookoła świata</p>
+        <p className="text-xs font-semibold text-muted-foreground">{t('Dookoła świata')}</p>
         {isLoading ? (
           <Skeleton className="mt-2 h-7 w-40" />
         ) : (
@@ -155,8 +145,8 @@ export function EquatorCard({ km, isLoading }: { km: number; isLoading: boolean 
         <p className="mt-1.5 flex items-center gap-1 text-xs text-muted-foreground">
           <Globe2 className="h-3 w-3" />
           {fraction >= 1
-            ? `${fmtNumber(km, 0)} km przy ${fmtNumber(EQUATOR_KM)} km obwodu`
-            : `zostało ${fmtNumber(Math.max(0, EQUATOR_KM - km), 0)} km do pełnego okrążenia`}
+            ? t('{km} km przy {total} km obwodu', { km: fmtNumber(km, 0), total: fmtNumber(EQUATOR_KM) })
+            : t('zostało {km} km do pełnego okrążenia', { km: fmtNumber(Math.max(0, EQUATOR_KM - km), 0) })}
         </p>
       </div>
     </div>
@@ -214,16 +204,17 @@ export function TankCard({ tons, isLoading }: { tons: number; isLoading: boolean
 
   return (
     <div className="rounded-2xl bg-card p-4">
-      <p className="text-xs font-semibold text-muted-foreground">Ciężka artyleria</p>
+      <p className="text-xs font-semibold text-muted-foreground">{t('Ciężka artyleria')}</p>
       {isLoading ? (
         <Skeleton className="mt-2 h-7 w-40" />
       ) : (
         <p className="mt-1.5 font-headline text-xl font-bold leading-tight tracking-tight">
-          {isTiny ? '< 0,1' : fmtNumber(shown, 1)}{' '}
-          {isTiny ? 'czołgu' : pluralPl(shown, { one: 'czołg', few: 'czołgi', many: 'czołgów', fraction: 'czołgu' })} T-55
+          {isTiny || !Number.isInteger(shown)
+            ? t('{count} czołgu T-55', { count: isTiny ? `< ${fmtNumber(0.1, 1)}` : fmtNumber(shown, 1) })
+            : `${fmtNumber(shown, 1)} ${pluralForm(shown, 'czołg T-55', 'czołgi T-55', 'czołgów T-55')}`}
         </p>
       )}
-      <div className="mt-3 flex flex-wrap items-center gap-x-1 gap-y-1.5" role="img" aria-label={`${fmtNumber(count, 1)} czołgu T-55`}>
+      <div className="mt-3 flex flex-wrap items-center gap-x-1 gap-y-1.5" role="img" aria-label={t('{count} czołgu T-55', { count: fmtNumber(count, 1) })}>
         {iconFills.map((f, i) => (
           <TankIcon key={i} fill={f} />
         ))}
@@ -232,7 +223,7 @@ export function TankCard({ tons, isLoading }: { tons: number; isLoading: boolean
         )}
       </div>
       <p className="mt-2 text-xs text-muted-foreground">
-        {fmtNumber(tons, 1)} t podniesione · 1 T-55 waży ok. {T55_TONS} t
+        {t('{tons} t podniesione · 1 T-55 waży ok. {weight} t', { tons: fmtNumber(tons, 1), weight: T55_TONS })}
       </p>
     </div>
   );
@@ -252,14 +243,14 @@ export function TimeSplit({
   const total = strengthMinutes + runMinutes;
   if (total <= 0) return null;
   const parts = [
-    { label: 'Siłownia', minutes: strengthMinutes, color: SUMMARY_COLORS.strength },
-    { label: 'Bieganie', minutes: runMinutes, color: SUMMARY_COLORS.running },
+    { label: t('Siłownia'), minutes: strengthMinutes, color: SUMMARY_COLORS.strength },
+    { label: t('Bieganie'), minutes: runMinutes, color: SUMMARY_COLORS.running },
   ].filter(p => p.minutes > 0);
 
   return (
     <div className="rounded-2xl bg-card p-4">
       <div className="flex items-baseline justify-between gap-2">
-        <p className="text-xs font-semibold text-muted-foreground">Czas aktywności</p>
+        <p className="text-xs font-semibold text-muted-foreground">{t('Czas aktywności')}</p>
         <p className="font-display text-2xl font-bold tabular-nums">{formatMinutes(total)}</p>
       </div>
       <div className="mt-3 flex h-3 gap-0.5 overflow-hidden rounded-full">
@@ -302,32 +293,32 @@ const GRANULARITY = {
   day: {
     start: (d: Date) => startOfDay(d),
     next: (d: Date) => addDays(d, 1),
-    tick: (d: Date) => format(d, 'd.MM'),
-    full: (d: Date) => format(d, 'EEEE, d MMMM yyyy', { locale: pl }),
-    noun: 'dzień',
+    tick: (d: Date) => formatDate(d, 'd.MM'),
+    full: (d: Date) => formatDate(d, 'EEEE, d MMMM yyyy'),
+    noun: t('dzień'),
   },
   week: {
     start: (d: Date) => startOfWeek(d, { weekStartsOn: 1 }),
     next: (d: Date) => addWeeks(d, 1),
-    tick: (d: Date) => format(d, 'd MMM', { locale: pl }),
+    tick: (d: Date) => formatDate(d, 'd MMM'),
     full: (d: Date) =>
-      `${format(d, 'd MMM', { locale: pl })} – ${format(endOfWeek(d, { weekStartsOn: 1 }), 'd MMM yyyy', { locale: pl })}`,
-    noun: 'tydzień',
+      `${formatDate(d, 'd MMM')} – ${formatDate(endOfWeek(d, { weekStartsOn: 1 }), 'd MMM yyyy')}`,
+    noun: t('tydzień'),
   },
   month: {
     start: (d: Date) => startOfMonth(d),
     next: (d: Date) => addMonths(d, 1),
     // January carries the year so multi-year ranges stay unambiguous
-    tick: (d: Date) => format(d, d.getMonth() === 0 ? 'LLL yy' : 'LLL', { locale: pl }),
-    full: (d: Date) => format(d, 'LLLL yyyy', { locale: pl }),
-    noun: 'miesiąc',
+    tick: (d: Date) => formatDate(d, d.getMonth() === 0 ? 'LLL yy' : 'LLL'),
+    full: (d: Date) => formatDate(d, 'LLLL yyyy'),
+    noun: t('miesiąc'),
   },
   year: {
     start: (d: Date) => startOfYear(d),
     next: (d: Date) => addYears(d, 1),
     tick: (d: Date) => format(d, 'yyyy'),
     full: (d: Date) => format(d, 'yyyy'),
-    noun: 'rok',
+    noun: t('rok'),
   },
 } satisfies Record<Granularity, unknown>;
 
@@ -339,9 +330,9 @@ function pickGranularity(from: Date, to: Date): Granularity {
 }
 
 const METRICS = {
-  km: { label: 'Kilometry', unit: 'km', color: SUMMARY_COLORS.running, digits: 1 },
-  tons: { label: 'Tony', unit: 't', color: SUMMARY_COLORS.strength, digits: 1 },
-  sessions: { label: 'Treningi', unit: '', color: SUMMARY_COLORS.workouts, digits: 0 },
+  km: { label: t('Kilometry'), unit: 'km', color: SUMMARY_COLORS.running, digits: 1 },
+  tons: { label: t('Tony'), unit: 't', color: SUMMARY_COLORS.strength, digits: 1 },
+  sessions: { label: t('Treningi'), unit: '', color: SUMMARY_COLORS.workouts, digits: 0 },
 } as const;
 
 type MetricId = keyof typeof METRICS;
@@ -365,7 +356,7 @@ function TrendTooltip({ active, payload, metric }: { active?: boolean; payload?:
       <p className="mt-1 flex items-center gap-1.5">
         <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: m.color }} />
         <span className="tabular-nums">
-          {fmtNumber(bucket[metric], m.digits)} {m.unit || pluralPl(bucket.sessions, { one: 'trening', few: 'treningi', many: 'treningów', fraction: 'treningu' })}
+          {fmtNumber(bucket[metric], m.digits)} {m.unit || pluralForm(bucket.sessions, 'trening', 'treningi', 'treningów')}
         </span>
       </p>
     </div>
@@ -416,10 +407,10 @@ export function ActivityTrend({
     <div className="rounded-2xl bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-xs font-semibold text-muted-foreground">Aktywność w czasie</p>
-          <p className="text-xs text-muted-foreground">{m.label} na {GRANULARITY[granularity].noun}</p>
+          <p className="text-xs font-semibold text-muted-foreground">{t('Aktywność w czasie')}</p>
+          <p className="text-xs text-muted-foreground">{t('{metric} na {period}', { metric: m.label, period: GRANULARITY[granularity].noun })}</p>
         </div>
-        <div className="flex rounded-full bg-muted p-1" role="tablist" aria-label="Miara na wykresie">
+        <div className="flex rounded-full bg-muted p-1" role="tablist" aria-label={t('Miara na wykresie')}>
           {(Object.keys(METRICS) as MetricId[]).map(id => (
             <button
               key={id}
@@ -442,7 +433,7 @@ export function ActivityTrend({
         <Skeleton className="mt-4 h-48 w-full rounded-2xl" />
       ) : !hasData ? (
         <div className="mt-4 grid h-48 place-items-center rounded-2xl border border-dashed border-border text-sm text-muted-foreground">
-          Brak danych w tym okresie
+          {t('Brak danych w tym okresie')}
         </div>
       ) : (
         <ChartContainer config={config} className="mt-4 aspect-auto h-48 w-full">

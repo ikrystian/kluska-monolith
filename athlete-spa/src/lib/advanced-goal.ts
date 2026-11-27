@@ -1,3 +1,5 @@
+import { formatDecimal, formatNumber, t } from '@/i18n';
+
 /**
  * Advanced run goals — "10 km in 50 min", "40 min at an even pace" — that the
  * athlete composes from preset options in StartRunDialog. During such a run
@@ -32,10 +34,10 @@ export const PACE_STEP_S = 5;
 export const DEFAULT_PACE_S = 330;
 
 export const GOAL_KIND_META: Record<AdvancedGoalKind, { title: string; example: string }> = {
-  distance_time: { title: 'Dystans w czasie', example: 'np. 10 km w 50 min' },
-  steady_pace: { title: 'Równe tempo', example: 'np. 40 min równo' },
-  negative_split: { title: 'Negatywny split', example: 'druga połowa szybciej' },
-  progressive: { title: 'Bieg progresywny', example: 'każdy km szybciej' },
+  distance_time: { title: t('Dystans w czasie'), example: t('np. 10 km w 50 min') },
+  steady_pace: { title: t('Równe tempo'), example: t('np. 40 min równo') },
+  negative_split: { title: t('Negatywny split'), example: t('druga połowa szybciej') },
+  progressive: { title: t('Bieg progresywny'), example: t('każdy km szybciej') },
 };
 
 // ---- Formatting ----
@@ -57,7 +59,7 @@ export function formatDurationS(totalSeconds: number): string {
 }
 
 export function formatGoalKm(km: number): string {
-  return km.toLocaleString('pl-PL', { maximumFractionDigits: 1 });
+  return formatNumber(km, { maximumFractionDigits: 1 });
 }
 
 /** Average pace the goal asks for, when it defines one. */
@@ -87,17 +89,28 @@ export function progressiveFinalPace(goal: Extract<AdvancedGoalTarget, { kind: '
 export function describeGoal(goal: AdvancedGoalTarget): string {
   switch (goal.kind) {
     case 'distance_time':
-      return `${formatGoalKm(goal.distanceKm)} km w ${formatDurationS(goal.targetTimeS)} · ${formatPaceS(goal.targetTimeS / goal.distanceKm)}/km`;
+      return t('{distance} km w {time} · {pace}/km', {
+        distance: formatGoalKm(goal.distanceKm),
+        time: formatDurationS(goal.targetTimeS),
+        pace: formatPaceS(goal.targetTimeS / goal.distanceKm),
+      });
     case 'steady_pace':
       return goal.targetPaceSPerKm
-        ? `${goal.durationMin} min równo · ${formatPaceS(goal.targetPaceSPerKm)}/km`
-        : `${goal.durationMin} min równym tempem`;
+        ? t('{minutes} min równo · {pace}/km', { minutes: goal.durationMin, pace: formatPaceS(goal.targetPaceSPerKm) })
+        : t('{minutes} min równym tempem', { minutes: goal.durationMin });
     case 'negative_split':
       return goal.targetTimeS
-        ? `${formatGoalKm(goal.distanceKm)} km negatywnym splitem · ${formatDurationS(goal.targetTimeS)}`
-        : `${formatGoalKm(goal.distanceKm)} km negatywnym splitem`;
+        ? t('{distance} km negatywnym splitem · {time}', {
+            distance: formatGoalKm(goal.distanceKm),
+            time: formatDurationS(goal.targetTimeS),
+          })
+        : t('{distance} km negatywnym splitem', { distance: formatGoalKm(goal.distanceKm) });
     case 'progressive':
-      return `${formatGoalKm(goal.distanceKm)} km progresywnie · ${formatPaceS(goal.startPaceSPerKm)} → ${formatPaceS(progressiveFinalPace(goal))}/km`;
+      return t('{distance} km progresywnie · {start} → {end}/km', {
+        distance: formatGoalKm(goal.distanceKm),
+        start: formatPaceS(goal.startPaceSPerKm),
+        end: formatPaceS(progressiveFinalPace(goal)),
+      });
   }
 }
 
@@ -109,10 +122,10 @@ export function goalProgressFraction(goal: AdvancedGoalTarget, distanceM: number
 
 export function goalRemainingLabel(goal: AdvancedGoalTarget, distanceM: number, durationS: number): string {
   if (goal.kind === 'steady_pace') {
-    return `${formatDurationS(Math.max(goal.durationMin * 60 - durationS, 0))} do celu`;
+    return t('{time} do celu', { time: formatDurationS(Math.max(goal.durationMin * 60 - durationS, 0)) });
   }
   const remaining = Math.max(goal.distanceKm - distanceM / 1000, 0);
-  return `${remaining.toFixed(2)} km do celu`;
+  return t('{distance} km do celu', { distance: formatDecimal(remaining, 2) });
 }
 
 // ---- Validation, URL and persistence ----

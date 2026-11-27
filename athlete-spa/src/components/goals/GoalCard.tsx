@@ -1,35 +1,44 @@
-import { format } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { Check, MoreVertical, Pencil, Plus, Share2, Sparkles, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
-import { pluralForm } from '@/lib/plural';
+import { formatDate, plural, t, tv } from '@/i18n';
 import type { GoalView } from '@/hooks/useRewards';
 import { ProgressRing } from '@/components/rewards/ProgressRing';
 import { formatNumber, templateFor, tint } from '@/components/rewards/reward-meta';
 
-const days = (count: number) => `${count} ${pluralForm(count, 'dzień', 'dni', 'dni')}`;
-
 /** Jedno zdanie o tym, jak cel stoi względem terminu. */
 function paceLine(goal: GoalView): { text: string; tone: 'muted' | 'good' | 'warn' | 'bad' } {
   const { status, daysLeft, projectedDate } = goal.pace;
-  const projected = projectedDate ? format(new Date(projectedDate), 'd MMM', { locale: pl }) : null;
-  const left = daysLeft === null ? null : daysLeft === 0 ? 'termin dziś' : `zostało ${days(daysLeft)}`;
+  const projected = projectedDate ? formatDate(new Date(projectedDate), 'd MMM') : null;
+  const left =
+    daysLeft === null
+      ? ''
+      : daysLeft === 0
+        ? t('termin dziś')
+        : t('zostało {days}', { days: plural(daysLeft, 'dzień', 'dni', 'dni') });
 
   switch (status) {
     case 'done':
-      return { text: 'Cel osiągnięty', tone: 'good' };
+      return { text: t('Cel osiągnięty'), tone: 'good' };
     case 'overdue':
-      return { text: `${days(Math.abs(daysLeft ?? 0))} po terminie`, tone: 'bad' };
+      return { text: t('{days} po terminie', { days: plural(Math.abs(daysLeft ?? 0), 'dzień', 'dni', 'dni') }), tone: 'bad' };
     case 'on_track':
-      return { text: `W tempie · ${left}`, tone: 'good' };
+      return { text: t('W tempie · {left}', { left }), tone: 'good' };
     case 'behind':
-      return { text: `Za wolno · ${left}${projected ? ` · w tym tempie ${projected}` : ''}`, tone: 'warn' };
+      return {
+        text: projected
+          ? t('Za wolno · {left} · w tym tempie {date}', { left, date: projected })
+          : t('Za wolno · {left}', { left }),
+        tone: 'warn',
+      };
     case 'not_started':
-      return { text: `Jeszcze nie ruszył · ${left}`, tone: 'muted' };
+      return { text: t('Jeszcze nie ruszył · {left}', { left }), tone: 'muted' };
     default:
-      return { text: projected ? `Bez terminu · w tym tempie ${projected}` : 'Bez terminu', tone: 'muted' };
+      return {
+        text: projected ? t('Bez terminu · w tym tempie {date}', { date: projected }) : t('Bez terminu'),
+        tone: 'muted',
+      };
   }
 }
 
@@ -77,7 +86,7 @@ export function GoalCard({ goal, busy, onUpdateProgress, onComplete, onEdit, onS
             </span>
             <span className="truncate">{template.label}</span>
             {goal.auto && (
-              <span className="shrink-0 whitespace-nowrap rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-semibold">auto</span>
+              <span className="shrink-0 whitespace-nowrap rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-semibold">{t('auto')}</span>
             )}
           </p>
           <h3 className="mt-1 text-[15px] font-semibold leading-snug">{goal.title}</h3>
@@ -85,7 +94,7 @@ export function GoalCard({ goal, busy, onUpdateProgress, onComplete, onEdit, onS
             {formatNumber(goal.current)}
             <span className="font-body text-sm font-medium text-muted-foreground">
               {' '}
-              / {formatNumber(goal.target)} {goal.unit}
+              / {formatNumber(goal.target)} {tv(goal.unit)}
             </span>
           </p>
         </div>
@@ -94,7 +103,7 @@ export function GoalCard({ goal, busy, onUpdateProgress, onComplete, onEdit, onS
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              aria-label={`Opcje celu ${goal.title}`}
+              aria-label={t('Opcje celu {title}', { title: goal.title })}
               className="-mr-2 -mt-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground active:bg-secondary"
             >
               <MoreVertical className="h-4 w-4" />
@@ -102,13 +111,13 @@ export function GoalCard({ goal, busy, onUpdateProgress, onComplete, onEdit, onS
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={() => onEdit(goal)}>
-              <Pencil className="mr-2 h-4 w-4" /> Edytuj
+              <Pencil className="mr-2 h-4 w-4" /> {t('Edytuj')}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => onShare(goal)}>
-              <Share2 className="mr-2 h-4 w-4" /> Udostępnij
+              <Share2 className="mr-2 h-4 w-4" /> {t('Udostępnij')}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => onDelete(goal)} className="text-destructive focus:text-destructive">
-              <Trash2 className="mr-2 h-4 w-4" /> Usuń
+              <Trash2 className="mr-2 h-4 w-4" /> {t('Usuń')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -118,12 +127,12 @@ export function GoalCard({ goal, busy, onUpdateProgress, onComplete, onEdit, onS
         <p className={cn('min-w-0 text-xs font-medium', TONE[pace.tone])}>{pace.text}</p>
         {goal.reached ? (
           <Button size="sm" className="shrink-0" disabled={busy} onClick={() => onComplete(goal)}>
-            <Sparkles className="mr-1.5 h-4 w-4" /> Odbierz nagrodę
+            <Sparkles className="mr-1.5 h-4 w-4" /> {t('Odbierz nagrodę')}
           </Button>
         ) : (
           !goal.auto && (
             <Button size="sm" variant="secondary" className="shrink-0" onClick={() => onUpdateProgress(goal)}>
-              <Plus className="mr-1 h-4 w-4" /> Postęp
+              <Plus className="mr-1 h-4 w-4" /> {t('Postęp')}
             </Button>
           )
         )}

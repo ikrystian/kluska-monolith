@@ -9,8 +9,6 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Separator } from '@/components/ui/separator';
 import { Activity, Calendar, Clock, Route, TrendingUp, Heart, Mountain, Zap, Trophy, User } from 'lucide-react';
-import { format } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import * as polyline from 'polyline-encoded';
 import {
   buildKmSegments,
@@ -22,6 +20,7 @@ import {
 import { useThresholdPace } from '@/hooks/useThresholdPace';
 import { PaceDistribution } from '@/components/running/PaceDistribution';
 import { useHeaderTitle } from '@/contexts/HeaderTitleContext';
+import { formatDate, formatDecimal, plural, t } from '@/i18n';
 
 // Mapbox GL + its CSS only load when an activity that actually has a route is opened.
 const RouteMap = lazy(() =>
@@ -112,14 +111,14 @@ export default function RunDetailStravaPage() {
       try {
         const response = await apiFetch(`/api/strava/activity/${activityId}`);
         if (!response.ok) {
-          throw new Error(`Failed to fetch activity details: ${response.status}`);
+          throw new Error(t('Nie udało się pobrać szczegółów aktywności: {status}', { status: response.status }));
         }
         const data = await response.json();
         setActivity(data.data);
         setStreams(data.streams ?? null);
       } catch (err) {
         console.error('Error fetching activity:', err);
-        setError(err instanceof Error ? err.message : 'Unknown error');
+        setError(err instanceof Error ? err.message : t('Nieznany błąd'));
       } finally {
         setIsLoading(false);
       }
@@ -170,13 +169,13 @@ export default function RunDetailStravaPage() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Activity className="h-5 w-5 text-[#FC4C02]" />
-            {isLoading ? 'Ładowanie...' : activity?.name || 'Szczegóły aktywności'}
+            {isLoading ? t('Ładowanie...') : activity?.name || t('Szczegóły aktywności')}
           </CardTitle>
         </CardHeader>
         <CardContent>
           {error && (
             <div className="rounded-lg bg-destructive/10 p-4 text-destructive">
-              <p className="font-medium">Błąd podczas ładowania</p>
+              <p className="font-medium">{t('Błąd podczas ładowania')}</p>
               <p className="text-sm">{error}</p>
             </div>
           )}
@@ -195,7 +194,7 @@ export default function RunDetailStravaPage() {
                 </Badge>
                 <span className="text-sm text-muted-foreground">
                   <Calendar className="inline h-4 w-4 mr-1" />
-                  {format(new Date(activity.start_date), 'EEEE, d MMMM yyyy, HH:mm', { locale: pl })}
+                  {formatDate(new Date(activity.start_date), 'EEEE, d MMMM yyyy, HH:mm')}
                 </span>
               </div>
 
@@ -215,15 +214,15 @@ export default function RunDetailStravaPage() {
                 <div className="rounded-lg border p-4">
                   <div className="flex items-center gap-2 text-muted-foreground mb-1">
                     <Route className="h-4 w-4" />
-                    <span className="text-xs">Dystans</span>
+                    <span className="text-xs">{t('Dystans')}</span>
                   </div>
-                  <p className="text-2xl font-bold">{(activity.distance / 1000).toFixed(2)} km</p>
+                  <p className="text-2xl font-bold">{formatDecimal(activity.distance / 1000, 2)} km</p>
                 </div>
 
                 <div className="rounded-lg border p-4">
                   <div className="flex items-center gap-2 text-muted-foreground mb-1">
                     <Clock className="h-4 w-4" />
-                    <span className="text-xs">Czas ruchu</span>
+                    <span className="text-xs">{t('Czas ruchu')}</span>
                   </div>
                   <p className="text-2xl font-bold">{formatTime(activity.moving_time)}</p>
                 </div>
@@ -231,7 +230,7 @@ export default function RunDetailStravaPage() {
                 <div className="rounded-lg border p-4">
                   <div className="flex items-center gap-2 text-muted-foreground mb-1">
                     <TrendingUp className="h-4 w-4" />
-                    <span className="text-xs">Średnie tempo</span>
+                    <span className="text-xs">{t('Średnie tempo')}</span>
                   </div>
                   <p className="text-2xl font-bold">{formatPace(activity.average_speed || 0)}</p>
                 </div>
@@ -239,7 +238,7 @@ export default function RunDetailStravaPage() {
                 <div className="rounded-lg border p-4">
                   <div className="flex items-center gap-2 text-muted-foreground mb-1">
                     <Mountain className="h-4 w-4" />
-                    <span className="text-xs">Przewyższenie</span>
+                    <span className="text-xs">{t('Przewyższenie')}</span>
                   </div>
                   <p className="text-2xl font-bold">{Math.round(activity.total_elevation_gain || 0)} m</p>
                 </div>
@@ -253,7 +252,7 @@ export default function RunDetailStravaPage() {
                       <div className="flex items-center gap-3">
                         <Heart className="h-5 w-5 text-destructive" />
                         <div>
-                          <p className="text-xs text-muted-foreground">Puls średni</p>
+                          <p className="text-xs text-muted-foreground">{t('Puls średni')}</p>
                           <p className="font-semibold">{Math.round(activity.average_heartrate)} bpm</p>
                         </div>
                       </div>
@@ -263,7 +262,7 @@ export default function RunDetailStravaPage() {
                       <div className="flex items-center gap-3">
                         <Heart className="h-5 w-5 text-destructive" />
                         <div>
-                          <p className="text-xs text-muted-foreground">Puls maks.</p>
+                          <p className="text-xs text-muted-foreground">{t('Puls maks.')}</p>
                           <p className="font-semibold">{Math.round(activity.max_heartrate)} bpm</p>
                         </div>
                       </div>
@@ -273,7 +272,7 @@ export default function RunDetailStravaPage() {
                       <div className="flex items-center gap-3">
                         <Zap className="h-5 w-5 text-primary" />
                         <div>
-                          <p className="text-xs text-muted-foreground">Kalorie</p>
+                          <p className="text-xs text-muted-foreground">{t('Kalorie')}</p>
                           <p className="font-semibold">{activity.calories} kcal</p>
                         </div>
                       </div>
@@ -283,7 +282,7 @@ export default function RunDetailStravaPage() {
                       <div className="flex items-center gap-3">
                         <TrendingUp className="h-5 w-5 text-volt" />
                         <div>
-                          <p className="text-xs text-muted-foreground">Maks. tempo</p>
+                          <p className="text-xs text-muted-foreground">{t('Maks. tempo')}</p>
                           <p className="font-semibold">{formatPace(activity.max_speed)}</p>
                         </div>
                       </div>
@@ -293,7 +292,8 @@ export default function RunDetailStravaPage() {
                       <div className="flex items-center gap-3">
                         <Activity className="h-5 w-5 text-run" />
                         <div>
-                          <p className="text-xs text-muted-foreground">Kadencja</p>
+                          <p className="text-xs text-muted-foreground">{t('Kadencja')}</p>
+                          {/* i18n-ignore */}
                           <p className="font-semibold">{Math.round(activity.average_cadence)} spm</p>
                         </div>
                       </div>
@@ -309,18 +309,18 @@ export default function RunDetailStravaPage() {
                     {activity.kudos_count !== undefined && activity.kudos_count > 0 && (
                       <div className="flex items-center gap-2">
                         <Trophy className="h-4 w-4 text-food" />
-                        <span className="text-sm">{activity.kudos_count} polubień</span>
+                        <span className="text-sm">{plural(activity.kudos_count, 'polubienie', 'polubienia', 'polubień')}</span>
                       </div>
                     )}
                     {activity.comment_count !== undefined && activity.comment_count > 0 && (
                       <div className="flex items-center gap-2">
-                        <span className="text-sm">💬 {activity.comment_count} komentarzy</span>
+                        <span className="text-sm">💬 {plural(activity.comment_count, 'komentarz', 'komentarze', 'komentarzy')}</span>
                       </div>
                     )}
                     {activity.athlete_count !== undefined && activity.athlete_count > 1 && (
                       <div className="flex items-center gap-2">
                         <User className="h-4 w-4" />
-                        <span className="text-sm">{activity.athlete_count} uczestników</span>
+                        <span className="text-sm">{plural(activity.athlete_count, 'uczestnik', 'uczestników', 'uczestników')}</span>
                       </div>
                     )}
                   </div>
@@ -343,7 +343,7 @@ export default function RunDetailStravaPage() {
                 <>
                   <Separator />
                   <div>
-                    <h3 className="font-semibold mb-3">Podziały na kilometry</h3>
+                    <h3 className="font-semibold mb-3">{t('Podziały na kilometry')}</h3>
                     <div className="space-y-2">
                       {activity.splits_metric.map((split, index) => (
                         <div
@@ -351,7 +351,7 @@ export default function RunDetailStravaPage() {
                           className="flex items-center justify-between text-sm border-l-4 border-[#FC4C02] pl-3 py-1"
                           style={kmSegments[index] ? { borderLeftColor: kmSegments[index].color } : undefined}
                         >
-                          <span className="font-medium">Km {split.split}</span>
+                          <span className="font-medium">{t('Km {km}', { km: split.split })}</span>
                           <div className="flex gap-6">
                             <span>{formatTime(split.elapsed_time)}</span>
                             <span className="text-muted-foreground">{formatPace(split.average_speed)}</span>
@@ -373,7 +373,7 @@ export default function RunDetailStravaPage() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 text-sm text-[#FC4C02] hover:underline"
                 >
-                  Zobacz na Strava
+                  {t('Zobacz na Strava')}
                   <Activity className="h-4 w-4" />
                 </a>
               </div>

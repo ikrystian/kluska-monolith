@@ -5,6 +5,7 @@ import { apiFetch } from '@/lib/api-client';
 import { useDoc, useUser } from '@/lib/db-hooks';
 import { haptic } from '@/lib/haptics';
 import type { UserProfile } from '@/lib/types';
+import { t } from '@/i18n';
 
 const EMPTY: string[] = [];
 
@@ -52,7 +53,7 @@ export function useFavoriteExercises() {
       } catch {
         latestRef.current = previous;
         void mutate(key, withFavorites(previous), { revalidate: false });
-        toast({ title: 'Nie udało się zapisać ulubionych', variant: 'destructive' });
+        toast({ title: t('Nie udało się zapisać ulubionych'), variant: 'destructive' });
       }
     },
     [user?.uid, mutate, toast]

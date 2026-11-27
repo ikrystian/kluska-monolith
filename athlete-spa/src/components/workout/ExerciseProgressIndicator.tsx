@@ -3,6 +3,7 @@
 import { differenceInCalendarDays } from 'date-fns';
 import { ArrowUp, ArrowDown, Minus } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { t, plural } from '@/i18n';
 
 export interface ProgressComparisonProps {
     currentWeight?: number;
@@ -46,7 +47,7 @@ export function ExerciseProgressIndicator({
             // Just show previous value as hint
             return (
                 <span className="text-[11px] text-muted-foreground">
-                    poprz: {previous}{unit}
+                    {t('poprz: {value}', { value: `${previous}${unit}` })}
                 </span>
             );
         }
@@ -86,7 +87,7 @@ export function ExerciseProgressIndicator({
                     </>
                 )}
                 {exerciseType === 'reps' && previousReps !== undefined && (
-                    renderIndicator(currentReps, previousReps, ' powt.')
+                    renderIndicator(currentReps, previousReps, ` ${t('powt.')}`)
                 )}
                 {exerciseType === 'duration' && previousDuration !== undefined && (
                     renderIndicator(currentDuration, previousDuration, 's')
@@ -114,7 +115,7 @@ export function ExerciseProgressIndicator({
             )}
             {exerciseType === 'reps' && previousReps !== undefined && (
                 <div className="flex flex-col items-center">
-                    {renderIndicator(currentReps, previousReps, ' powt.')}
+                    {renderIndicator(currentReps, previousReps, ` ${t('powt.')}`)}
                 </div>
             )}
             {exerciseType === 'duration' && previousDuration !== undefined && (
@@ -137,22 +138,22 @@ export interface ExerciseHistoryBadgeProps {
 export function ExerciseHistoryBadge({ lastWorkoutDate, lastWorkoutName }: ExerciseHistoryBadgeProps) {
     const daysAgo = differenceInCalendarDays(new Date(), lastWorkoutDate);
 
-    let timeText: string;
+    let text: string;
     if (daysAgo === 0) {
-        timeText = 'dzisiaj';
+        text = t('Ostatnio dzisiaj');
     } else if (daysAgo === 1) {
-        timeText = 'wczoraj';
+        text = t('Ostatnio wczoraj');
     } else if (daysAgo < 7) {
-        timeText = `${daysAgo} dni temu`;
+        text = t('Ostatnio {ago}', { ago: plural(daysAgo, 'dzień temu', 'dni temu', 'dni temu') });
     } else if (daysAgo < 30) {
         const weeks = Math.floor(daysAgo / 7);
-        timeText = `${weeks} ${weeks === 1 ? 'tydzień' : 'tygodni'} temu`;
+        text = t('Ostatnio {ago}', { ago: plural(weeks, 'tydzień temu', 'tygodnie temu', 'tygodni temu') });
     } else {
         const months = Math.floor(daysAgo / 30);
-        timeText = `${months} ${months === 1 ? 'miesiąc' : 'miesięcy'} temu`;
+        text = t('Ostatnio {ago}', { ago: plural(months, 'miesiąc temu', 'miesiące temu', 'miesięcy temu') });
     }
 
     return (
-        <span>Ostatnio {timeText}</span>
+        <span>{text}</span>
     );
 }

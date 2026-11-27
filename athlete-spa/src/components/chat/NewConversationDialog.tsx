@@ -15,6 +15,7 @@ import type { UserProfile } from '@/lib/chat/types';
 import { LEAD_TRAINER_ID } from '@/lib/chat/constants';
 import { TrainerAvatar } from '@/components/trainers/TrainerAvatar';
 import { haptic } from '@/lib/haptics';
+import { t } from '@/i18n';
 
 interface NewConversationDialogProps {
   potentialContacts: UserProfile[];
@@ -60,17 +61,17 @@ export function NewConversationDialog({
         ) : (
           <Button size="sm" className="h-9 gap-1.5 rounded-full px-3.5 text-xs font-semibold shadow-sm">
             <Plus className="h-4 w-4" />
-            <span>Nowa rozmowa</span>
+            <span>{t('Nowa rozmowa')}</span>
           </Button>
         )}
       </DialogTrigger>
       <DialogContent className="max-w-md rounded-3xl p-5 sm:p-6">
         <DialogHeader className="text-left space-y-1">
           <DialogTitle className="font-display text-2xl font-bold uppercase tracking-tight">
-            Nowa wiadomość
+            {t('Nowa wiadomość')}
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
-            Wybierz trenera, z którym chcesz rozpocząć bezpośrednią rozmowę.
+            {t('Wybierz trenera, z którym chcesz rozpocząć bezpośrednią rozmowę.')}
           </DialogDescription>
         </DialogHeader>
 
@@ -81,7 +82,7 @@ export function NewConversationDialog({
             <Input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Szukaj trenera po nazwisku…"
+              placeholder={t('Szukaj trenera po nazwisku…')}
               className="h-10 rounded-xl pl-9 text-xs"
             />
           </div>
@@ -125,12 +126,12 @@ export function NewConversationDialog({
                         <p className="truncate text-sm font-bold text-foreground">{contact.name}</p>
                         {isLead && (
                           <span className="inline-flex items-center gap-0.5 rounded-full bg-primary/20 px-1.5 py-0.2 text-[10px] font-bold text-primary">
-                            <Sparkles className="h-2.5 w-2.5" /> Polecany
+                            <Sparkles className="h-2.5 w-2.5" /> {t('Polecany')}
                           </span>
                         )}
                       </div>
                       <p className="truncate text-xs text-muted-foreground">
-                        {contact.role === 'trainer' ? 'Trener personalny' : 'Sportowiec'}
+                        {contact.role === 'trainer' ? t('Trener personalny') : t('Sportowiec')}
                       </p>
                     </div>
                   </div>
@@ -139,7 +140,7 @@ export function NewConversationDialog({
                     {isSubmitting ? (
                       <Loader2 className="h-4 w-4 animate-spin text-primary" />
                     ) : (
-                      <span className="text-xs font-semibold text-primary">Rozpocznij</span>
+                      <span className="text-xs font-semibold text-primary">{t('Rozpocznij')}</span>
                     )}
                   </div>
                 </button>
@@ -147,7 +148,7 @@ export function NewConversationDialog({
             })
           ) : (
             <div className="py-8 text-center text-xs text-muted-foreground">
-              Nie znaleziono kontaktów do rozpoczęcia rozmowy.
+              {t('Nie znaleziono kontaktów do rozpoczęcia rozmowy.')}
             </div>
           )}
         </div>

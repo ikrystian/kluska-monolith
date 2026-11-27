@@ -9,11 +9,12 @@ import { GarmentArt } from '@/components/shop/GarmentArt';
 import { CATEGORY_LABEL, PRODUCTS, formatPrice, type Product, type ProductCategory } from '@/lib/shop';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
+import { t } from '@/i18n';
 
 type Filter = 'all' | ProductCategory;
 
 const FILTERS: { value: Filter; label: string }[] = [
-  { value: 'all', label: 'Wszystko' },
+  { value: 'all', label: t('Wszystko') },
   { value: 'hoodie', label: CATEGORY_LABEL.hoodie },
   { value: 'tee', label: CATEGORY_LABEL.tee },
 ];
@@ -116,7 +117,7 @@ function ProductSheet({ product, onClose }: { product: Product; onClose: () => v
                 <button
                   key={index}
                   type="button"
-                  aria-label={`Zdjęcie ${index + 1}`}
+                  aria-label={t('Zdjęcie {index}', { index: index + 1 })}
                   onClick={() => {
                     haptic('tap');
                     setPhotoIndex(index);
@@ -143,7 +144,7 @@ function ProductSheet({ product, onClose }: { product: Product; onClose: () => v
 
         <div>
           <p className={cn('text-sm font-semibold', product.colors.length > 1 && 'mb-2.5')}>
-            Kolor: <span className="font-normal text-muted-foreground">{color.name.toLowerCase()}</span>
+            {t('Kolor:')} <span className="font-normal text-muted-foreground">{color.name.toLowerCase()}</span>
           </p>
           {product.colors.length > 1 && (
             <ColorDots
@@ -158,7 +159,7 @@ function ProductSheet({ product, onClose }: { product: Product; onClose: () => v
         </div>
 
         <div>
-          <p className="mb-2.5 text-sm font-semibold">Rozmiar</p>
+          <p className="mb-2.5 text-sm font-semibold">{t('Rozmiar')}</p>
           <div className="flex flex-wrap gap-2">
             {product.sizes.map(option => (
               <button
@@ -191,12 +192,12 @@ function ProductSheet({ product, onClose }: { product: Product; onClose: () => v
 
         {product.url ? (
           <Button className="w-full" size="lg" onClick={() => openStore(product.url!)}>
-            Kup w sklepie
+            {t('Kup w sklepie')}
             <ExternalLink />
           </Button>
         ) : (
           <Button className="w-full" size="lg" disabled>
-            Wkrótce w sprzedaży
+            {t('Wkrótce w sprzedaży')}
           </Button>
         )}
       </SheetContent>
@@ -222,12 +223,12 @@ export default function ShopPage() {
   return (
     <div className="page space-y-4">
       <section className="rounded-2xl bg-lime p-4 text-lime-foreground">
-        <p className="text-[13px] font-semibold opacity-75">Merch leniwakluska</p>
-        <p className="mt-0.5 font-display text-[2.25rem] font-bold uppercase leading-none">Noś swoją formę</p>
-        <p className="mt-2 text-sm font-medium opacity-80">Bluzy i koszulki na trening i po nim.</p>
+        <p className="text-[13px] font-semibold opacity-75">{t('Merch leniwakluska')}</p>
+        <p className="mt-0.5 font-display text-[2.25rem] font-bold uppercase leading-none">{t('Noś swoją formę')}</p>
+        <p className="mt-2 text-sm font-medium opacity-80">{t('Bluzy i koszulki na trening i po nim.')}</p>
       </section>
 
-      <div className="flex gap-2" role="tablist" aria-label="Kategoria">
+      <div className="flex gap-2" role="tablist" aria-label={t('Kategoria')}>
         {FILTERS.map(option => (
           <button
             key={option.value}

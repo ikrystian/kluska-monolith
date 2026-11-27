@@ -79,6 +79,7 @@ Zmienne `VITE_*` trafiają do paczki JS, więc nie umieszczaj tu żadnych sekret
 | `npm run preview` | Podgląd zbudowanej wersji |
 | `npm run typecheck` | `tsc --noEmit -p tsconfig.app.json` (patrz uwaga niżej) |
 | `npm run lint` | `eslint .` (patrz uwaga niżej) |
+| `npm run i18n:check` | Sprawdza, czy każdy tekst z kodu ma tłumaczenie EN i DE; z `--unwrapped` wypisuje teksty poza `t()` |
 | `npm run generate:icons` | Generuje ikony Androida z `assets/` (wymaga ImageMagick) |
 | `npm run generate:assets` | To samo + ekrany splash |
 | `npm run cap:sync` | `npx cap sync`: kopiuje `dist/` i wtyczki do projektu Androida |
@@ -111,7 +112,28 @@ Aplikacja jest tylko mobilna: na większym ekranie renderuje się w kolumnie tel
 
 ### Routing
 
-Aplikacja używa `HashRouter` (adresy `/#/athlete/dashboard`), bo działa tak samo w przeglądarce, PWA i WebView Capacitora, bez konfiguracji serwera. Stare linki ścieżkowe (zakładki, zainstalowane PWA, powiadomienia push) `main.tsx` przepisuje na hash. Domyślna trasa to `/athlete/dashboard`, a nieznane adresy wracają na nią.
+Aplikacja używa `HashRouter` (adresy `/#/athlete/dashboard`), bo działa tak samo w przeglądarce, PWA i WebView Capacitora, bez konfiguracji serwera. Stare linki ścieżkowe (zakładki, zainstalowane PWA, powiadomienia push) `bootstrap.tsx` przepisuje na hash. Domyślna trasa to `/athlete/dashboard`, a nieznane adresy wracają na nią.
+
+### Języki (i18n)
+
+Aplikacja działa po polsku, angielsku i niemiecku (`src/i18n/`). Polski jest językiem źródłowym: tekst zostaje w kodzie i jest jednocześnie kluczem tłumaczenia, więc brakujące tłumaczenie pokazuje polski tekst zamiast klucza.
+
+```tsx
+t('Zapisz')                                        // 'Save' / 'Speichern'
+t('Dodano {name} do planu', { name })              // wartości w klamrach
+plural(count, 'trening', 'treningi', 'treningów')  // '5 workouts'
+tx('Masz <b>{count}</b> nowych', { count, b: (c) => <b>{c}</b> })  // zdanie z JSX w środku
+tc('zakres dat', 'Od')                             // ten sam polski tekst, inne znaczenie
+tv(exercise.mainMuscleGroup)                       // polska wartość z bazy (partie mięśni, kategorie)
+formatDate(date, 'd MMMM'), formatDecimal(72.5, 1) // daty i liczby w zapisie danego języka
+```
+
+- Tłumaczenia leżą w `src/i18n/locales/en.json` i `de.json` (`"polski tekst": "tłumaczenie"`, liczba mnoga jako `"jeden|kilka|wiele": "one|other"`). Każdy język to osobna paczka, ładowana tylko gdy jest wybrany.
+- `main.tsx` najpierw ładuje słownik, a dopiero potem resztę aplikacji (`bootstrap.tsx`), a zmiana języka przeładowuje aplikację. Dzięki temu `t()` to zwykła funkcja: działa wszędzie, także w stałych na poziomie modułu i poza Reactem. `main.tsx` nie może importować niczego, co woła `t()`.
+- Język wybiera się w Ustawieniach i na ekranie logowania; przy pierwszym uruchomieniu bierze się z języka urządzenia (inne niż pl/en/de → angielski). Wybór zostaje na urządzeniu (`localStorage`).
+- Widżety i powiadomienia Androida rysuje kod natywny: język dostają przez wtyczkę `AppLocale`, a teksty mają w `android/app/src/main/res/values*/strings.xml`.
+- Nie tłumaczymy danych z serwera (nazwy ćwiczeń i treningów, artykuły, osiągnięcia, komunikaty błędów API) ani wartości, które są identyfikatorami (enumy, wartości filtrów, klucze).
+- Po dodaniu tekstu uruchom `npm run i18n:check`: wypisze brakujące tłumaczenia, a z `--unwrapped` teksty, które omijają `t()`.
 
 ### Wydajność
 
@@ -175,7 +197,9 @@ Dobrze wiedzieć:
 ```
 athlete-spa/
 ├── src/
-│   ├── main.tsx              HashRouter + migracja starych linków
+│   ├── main.tsx              ładuje słownik języka, potem bootstrap.tsx
+│   ├── bootstrap.tsx         HashRouter + migracja starych linków
+│   ├── i18n/                 t(), plural(), formatDate() + locales/en.json, de.json
 │   ├── App.tsx               SWR, motyw, AuthProvider, definicje tras
 │   ├── pages/                Login, Register, ForgotPassword + pages/athlete/* (jeden plik = jeden ekran)
 │   ├── components/           ui/ (prymitywy), layouts/, workout/, running/, nutrition/, social/,
@@ -188,7 +212,7 @@ athlete-spa/
 │   └── globals.css           motyw i tokeny Tailwinda
 ├── public/                   manifest PWA, service worker, ikony, og-image
 ├── assets/                   źródła ikon i splashy Androida
-├── scripts/                  generate-android-icons.sh oraz narzędzia do bazy ćwiczeń (Python)
+├── scripts/                  generate-android-icons.sh, i18n-check.mjs oraz narzędzia do bazy ćwiczeń (Python)
 ├── android/                  projekt Capacitor + własne wtyczki Java
 ├── capacitor.config.ts
 ├── vite.config.ts
@@ -201,4 +225,4 @@ athlete-spa/
 - Do komunikacji z backendem używaj `apiFetch` lub hooków z `src/lib/db-hooks.tsx`, nigdy gołego `fetch`. Inaczej pominiesz token, obsługę 401 i kolejkę offline.
 - Cache SWR unieważnia się sam: każdy udany zapis (nie-GET) przez `apiFetch` odświeża widoczne klucze i wyrzuca nieużywane (`src/lib/cache-invalidation.ts`). Ręcznie niczego nie trzeba wywoływać.
 - Kod specyficzny dla Androida chroń sprawdzeniem `Capacitor.isNativePlatform()` lub funkcjami `is…Available()` z odpowiednich modułów `lib/`.
-- Interfejs jest w całości po polsku i domyślnie ciemny (`next-themes`, `defaultTheme="dark"`).
+- Teksty interfejsu pisz po polsku wewnątrz `t()` i dopisuj tłumaczenia do `en.json` i `de.json` (patrz „Języki”). Interfejs jest domyślnie ciemny (`next-themes`, `defaultTheme="dark"`).

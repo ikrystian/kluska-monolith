@@ -2,6 +2,7 @@ import React from 'react';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { Check } from 'lucide-react';
+import { t } from '@/i18n';
 
 interface FormProgressIndicatorProps {
     steps: {
@@ -18,7 +19,7 @@ export function FormProgressIndicator({ steps }: FormProgressIndicatorProps) {
     return (
         <div className="space-y-2 mb-6">
             <div className="flex justify-between text-sm">
-                <span>Postęp formularza</span>
+                <span>{t('Postęp formularza')}</span>
                 <span className="text-muted-foreground">{completedCount}/{steps.length}</span>
             </div>
             <Progress value={progress} className="h-2" />

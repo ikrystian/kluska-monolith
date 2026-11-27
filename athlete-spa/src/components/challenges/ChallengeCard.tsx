@@ -3,6 +3,7 @@ import { Check, ChevronRight, Clock, Loader2, Quote, RotateCcw, X } from 'lucide
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { SocialAvatar, socialName } from '@/components/social/SocialAvatar';
+import { plural, t } from '@/i18n';
 import {
   CLOSED_LABELS,
   challengeBucket,
@@ -42,20 +43,24 @@ export function ChallengeCard({ challenge, myId, onRematch }: ChallengeCardProps
   const target = formatChallengeKm(challenge.targetKm);
 
   const header = {
-    invite: { title: opponentName, subtitle: 'rzuca Ci wyzwanie', trailing: <Pill className="bg-primary text-primary-foreground">Nowe</Pill> },
+    invite: {
+      title: opponentName,
+      subtitle: t('rzuca Ci wyzwanie'),
+      trailing: <Pill className="bg-primary text-primary-foreground">{t('Nowe')}</Pill>,
+    },
     sent: {
-      title: `vs ${opponentName}`,
-      subtitle: 'Czeka na odpowiedź',
+      title: t('vs {name}', { name: opponentName }),
+      subtitle: t('Czeka na odpowiedź'),
       trailing: (
         <Pill className="text-muted-foreground">
           <Clock className="h-3.5 w-3.5" />
-          Wysłane
+          {t('Wysłane')}
         </Pill>
       ),
     },
     active: {
-      title: `vs ${opponentName}`,
-      subtitle: `Cel ${target} km · do ${deadlineLabel(challenge.endDate)}`,
+      title: t('vs {name}', { name: opponentName }),
+      subtitle: t('Cel {target} km · do {date}', { target, date: deadlineLabel(challenge.endDate) }),
       trailing: (
         <Pill>
           <Clock className="h-3.5 w-3.5" />
@@ -64,12 +69,12 @@ export function ChallengeCard({ challenge, myId, onRematch }: ChallengeCardProps
       ),
     },
     finished: {
-      title: `vs ${opponentName}`,
+      title: t('vs {name}', { name: opponentName }),
       subtitle: `${target} km · ${deadlineLabel(challenge.completedAt ?? challenge.endDate, 'd MMM yyyy')}`,
       trailing: result && <ResultBadge result={result} />,
     },
     closed: {
-      title: `vs ${opponentName}`,
+      title: t('vs {name}', { name: opponentName }),
       subtitle: `${target} km · ${CLOSED_LABELS[challenge.status] ?? ''}`,
       trailing: null,
     },
@@ -82,7 +87,7 @@ export function ChallengeCard({ challenge, myId, onRematch }: ChallengeCardProps
       <Link
         to={challengeHref(challenge.id)}
         className="block p-4 transition-colors active:bg-secondary/40"
-        aria-label={`${header.title}: szczegóły wyzwania`}
+        aria-label={t('{title}: szczegóły wyzwania', { title: header.title })}
       >
         <div className="flex items-center gap-3">
           <SocialAvatar user={opponent} className={cn('h-11 w-11', bucket === 'closed' && 'grayscale')} />
@@ -96,15 +101,17 @@ export function ChallengeCard({ challenge, myId, onRematch }: ChallengeCardProps
 
         {(bucket === 'invite' || bucket === 'sent') && (
           <div className="mt-3.5">
-            <p className="text-xs font-semibold text-muted-foreground">Kto pierwszy przebiegnie</p>
+            <p className="text-xs font-semibold text-muted-foreground">{t('Kto pierwszy przebiegnie')}</p>
             <div className="mt-0.5 flex items-end justify-between gap-3">
               <p className="font-display text-5xl font-bold leading-none tabular-nums">
                 {target}
                 <span className="ml-1 font-body text-base font-semibold text-muted-foreground">km</span>
               </p>
               <p className="pb-1 text-right text-xs text-muted-foreground">
-                do {deadlineLabel(challenge.endDate)}
-                <span className="block font-semibold text-foreground">zostało {timeLeftLabel(challenge.endDate)}</span>
+                {t('do {date}', { date: deadlineLabel(challenge.endDate) })}
+                <span className="block font-semibold text-foreground">
+                  {t('zostało {time}', { time: timeLeftLabel(challenge.endDate) })}
+                </span>
               </p>
             </div>
             {challenge.message && (
@@ -132,10 +139,12 @@ export function ChallengeCard({ challenge, myId, onRematch }: ChallengeCardProps
               <span className="ml-1 font-body text-sm font-semibold text-muted-foreground">km</span>
             </p>
             {result === 'win' && challenge.rewardPoints ? (
-              <span className="pb-0.5 text-xs font-bold text-food">+{challenge.rewardPoints} FitCoinów</span>
+              <span className="pb-0.5 text-xs font-bold text-food">
+                +{plural(challenge.rewardPoints, 'FitCoin', 'FitCoiny', 'FitCoinów')}
+              </span>
             ) : challenge.outcome === 'forfeit' ? (
               <span className="pb-0.5 text-xs text-muted-foreground">
-                {result === 'win' ? 'Rywal się poddał' : 'Poddano'}
+                {result === 'win' ? t('Rywal się poddał') : t('Poddano')}
               </span>
             ) : null}
           </div>
@@ -151,7 +160,7 @@ export function ChallengeCard({ challenge, myId, onRematch }: ChallengeCardProps
             onClick={() => respond(challenge.id, 'accept')}
           >
             {isPending(challenge.id, 'accept') ? <Loader2 className="animate-spin" /> : <Check />}
-            Przyjmuję
+            {t('Przyjmuję')}
           </Button>
           <Button
             size="sm"
@@ -161,7 +170,7 @@ export function ChallengeCard({ challenge, myId, onRematch }: ChallengeCardProps
             onClick={() => respond(challenge.id, 'decline')}
           >
             {isPending(challenge.id, 'decline') ? <Loader2 className="animate-spin" /> : <X />}
-            Odrzuć
+            {t('Odrzuć')}
           </Button>
         </div>
       )}
@@ -176,7 +185,7 @@ export function ChallengeCard({ challenge, myId, onRematch }: ChallengeCardProps
             onClick={() => respond(challenge.id, 'cancel')}
           >
             {busy ? <Loader2 className="animate-spin" /> : <X />}
-            Wycofaj wyzwanie
+            {t('Wycofaj wyzwanie')}
           </Button>
         </div>
       )}
@@ -190,7 +199,7 @@ export function ChallengeCard({ challenge, myId, onRematch }: ChallengeCardProps
             onClick={() => onRematch(opponent.userId, challenge.targetKm)}
           >
             <RotateCcw />
-            {result === 'loss' ? 'Rewanż' : 'Jeszcze raz'}
+            {result === 'loss' ? t('Rewanż') : t('Jeszcze raz')}
           </Button>
         </div>
       )}

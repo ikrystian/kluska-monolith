@@ -8,6 +8,7 @@ import { isServingsUnit, type DiaryEntry, type DiaryGoal, type DiaryTotals, type
 import { GoalImpact, GramsStepper, MacroSummary, MealTypePicker, ServingsStepper } from '@/components/nutrition/FoodParts';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
+import { t } from '@/i18n';
 
 interface EntrySheetProps {
     /** The entry being edited; `null` keeps the sheet closed. */
@@ -61,7 +62,7 @@ function EntryEditor({ entry, onSaved, onDelete, onClose, goal, totals }: Omit<E
             return;
         }
         if (!valid) {
-            toast.error(servings ? 'Podaj liczbę porcji od 0,25 do 10.' : 'Podaj ilość od 1 do 5000 g.');
+            toast.error(servings ? t('Podaj liczbę porcji od 0,25 do 10.') : t('Podaj ilość od 1 do 5000 g.'));
             return;
         }
         setIsSaving(true);
@@ -77,7 +78,7 @@ function EntryEditor({ entry, onSaved, onDelete, onClose, goal, totals }: Omit<E
             onSaved(data.entry ?? { ...entry, ...scaled, amount, mealType });
             onClose();
         } catch {
-            toast.error('Nie udało się zapisać zmian. Spróbuj ponownie.');
+            toast.error(t('Nie udało się zapisać zmian. Spróbuj ponownie.'));
         } finally {
             setIsSaving(false);
         }
@@ -87,7 +88,7 @@ function EntryEditor({ entry, onSaved, onDelete, onClose, goal, totals }: Omit<E
         <div className="space-y-4">
             <SheetHeader>
                 <SheetTitle className="line-clamp-2 text-lg">{entry.name}</SheetTitle>
-                <SheetDescription>Zmień ilość albo przenieś do innego posiłku.</SheetDescription>
+                <SheetDescription>{t('Zmień ilość albo przenieś do innego posiłku.')}</SheetDescription>
             </SheetHeader>
 
             <MealTypePicker value={mealType} onChange={setMealType} />
@@ -114,11 +115,11 @@ function EntryEditor({ entry, onSaved, onDelete, onClose, goal, totals }: Omit<E
                     disabled={isSaving}
                 >
                     <Trash2 className="mr-2 h-4 w-4" />
-                    Usuń
+                    {t('Usuń')}
                 </Button>
                 <Button type="button" className="h-12 min-w-0 flex-1 rounded-2xl text-[15px]" onClick={handleSave} disabled={isSaving || !valid}>
                     {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    {changed ? `Zapisz · ${scaled.calories} kcal` : 'Gotowe'}
+                    {changed ? t('Zapisz · {kcal} kcal', { kcal: scaled.calories }) : t('Gotowe')}
                 </Button>
             </div>
         </div>

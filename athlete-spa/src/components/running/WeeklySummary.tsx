@@ -14,24 +14,24 @@ import {
   subWeeks,
   subYears,
 } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { TrendingDown, TrendingUp } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { formatHours, formatKm, type RunActivity } from './running-format';
+import { formatDate, plural, t } from '@/i18n';
 
 type Period = 'week' | 'month' | 'year';
 
 const PERIOD_OPTIONS: { id: Period; label: string }[] = [
-  { id: 'week', label: 'Tydzień' },
-  { id: 'month', label: 'Miesiąc' },
-  { id: 'year', label: 'Rok' },
+  { id: 'week', label: t('Tydzień') },
+  { id: 'month', label: t('Miesiąc') },
+  { id: 'year', label: t('Rok') },
 ];
 
-const PERIOD_TEXT: Record<Period, { title: string; previous: string }> = {
-  week: { title: 'Ten tydzień', previous: 'poprzedni tydzień' },
-  month: { title: 'Ten miesiąc', previous: 'poprzedni miesiąc' },
-  year: { title: 'Ten rok', previous: 'poprzedni rok' },
+const PERIOD_TEXT: Record<Period, { title: string; previous: string; chart: string }> = {
+  week: { title: t('Ten tydzień'), previous: t('poprzedni tydzień'), chart: t('Kilometry: ten tydzień') },
+  month: { title: t('Ten miesiąc'), previous: t('poprzedni miesiąc'), chart: t('Kilometry: ten miesiąc') },
+  year: { title: t('Ten rok'), previous: t('poprzedni rok'), chart: t('Kilometry: ten rok') },
 };
 
 interface Bucket {
@@ -47,7 +47,7 @@ function buildPeriod(period: Period, now: Date): { from: Date; to: Date; prevFro
     const from = startOfWeek(now, { weekStartsOn: 1 });
     const buckets = Array.from({ length: 7 }, (_, i) => {
       const start = addDays(from, i);
-      return { start, end: addDays(start, 1), label: format(start, 'EEEEE', { locale: pl }), current: isToday(start) };
+      return { start, end: addDays(start, 1), label: formatDate(start, 'EEEEE'), current: isToday(start) };
     });
     return { from, to: addDays(from, 7), prevFrom: subWeeks(from, 1), buckets };
   }
@@ -65,7 +65,7 @@ function buildPeriod(period: Period, now: Date): { from: Date; to: Date; prevFro
   const from = startOfYear(now);
   const buckets = Array.from({ length: 12 }, (_, i) => {
     const start = addMonths(from, i);
-    return { start, end: addMonths(start, 1), label: format(start, 'LLL', { locale: pl }), current: isSameMonth(start, now) };
+    return { start, end: addMonths(start, 1), label: formatDate(start, 'LLL'), current: isSameMonth(start, now) };
   });
   return { from, to: addYears(from, 1), prevFrom: subYears(from, 1), buckets };
 }
@@ -100,7 +100,7 @@ export function WeeklySummary({ runs, isLoading }: { runs: RunActivity[]; isLoad
 
   return (
     <section className="rounded-2xl bg-card p-5">
-      <div role="group" aria-label="Zakres podsumowania" className="inline-flex rounded-full bg-secondary p-1">
+      <div role="group" aria-label={t('Zakres podsumowania')} className="inline-flex rounded-full bg-secondary p-1">
         {PERIOD_OPTIONS.map(option => (
           <button
             key={option.id}
@@ -129,7 +129,7 @@ export function WeeklySummary({ runs, isLoading }: { runs: RunActivity[]; isLoad
             </p>
           )}
           <p className="mt-2 text-xs text-muted-foreground">
-            {summary.count} {summary.count === 1 ? 'bieg' : summary.count >= 2 && summary.count <= 4 ? 'biegi' : 'biegów'}
+            {plural(summary.count, 'bieg', 'biegi', 'biegów')}
             {summary.minutes > 0 && ` · ${formatHours(summary.minutes)}`}
           </p>
         </div>
@@ -139,7 +139,7 @@ export function WeeklySummary({ runs, isLoading }: { runs: RunActivity[]; isLoad
               'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold tabular-nums',
               delta >= 0 ? 'bg-volt/15 text-volt' : 'bg-secondary text-muted-foreground'
             )}
-            title={`W porównaniu z: ${text.previous}`}
+            title={t('W porównaniu z: {period}', { period: text.previous })}
           >
             {delta >= 0 ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}
             {delta >= 0 ? '+' : '−'}
@@ -152,7 +152,7 @@ export function WeeklySummary({ runs, isLoading }: { runs: RunActivity[]; isLoad
         className={cn('mt-5 grid h-28 items-end', isWeek ? 'gap-2' : 'gap-1')}
         style={{ gridTemplateColumns: `repeat(${summary.bars.length}, minmax(0, 1fr))` }}
         role="img"
-        aria-label={`Kilometry: ${text.title.toLowerCase()}`}
+        aria-label={text.chart}
       >
         {summary.bars.map(bar => (
           <div key={bar.start.toISOString()} className="flex h-full min-w-0 flex-col items-center justify-end gap-1.5">

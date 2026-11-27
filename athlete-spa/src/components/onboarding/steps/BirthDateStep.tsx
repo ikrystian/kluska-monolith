@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Cake, ChevronDown, HeartPulse } from 'lucide-react';
 import { pluralForm } from '@/lib/plural';
 import { cn } from '@/lib/utils';
+import { t, tx } from '@/i18n';
 import { Rise, RollingNumber } from '../motion';
 
 interface BirthDateStepProps {
@@ -11,8 +12,8 @@ interface BirthDateStepProps {
 }
 
 const MONTHS = [
-  'Styczeń', 'Luty', 'Marzec', 'Kwiecień', 'Maj', 'Czerwiec',
-  'Lipiec', 'Sierpień', 'Wrzesień', 'Październik', 'Listopad', 'Grudzień',
+  t('Styczeń'), t('Luty'), t('Marzec'), t('Kwiecień'), t('Maj'), t('Czerwiec'),
+  t('Lipiec'), t('Sierpień'), t('Wrzesień'), t('Październik'), t('Listopad'), t('Grudzień'),
 ];
 
 const pad = (n: number) => String(n).padStart(2, '0');
@@ -99,21 +100,21 @@ export function BirthDateStep({ value, onChange }: BirthDateStepProps) {
     <div>
       <Rise className="flex gap-2">
         <DateSelect
-          label="Dzień"
+          label={t('Dzień')}
           value={day}
           onChange={(v) => update(v, month, year)}
           options={Array.from({ length: 31 }, (_, i) => ({ value: String(i + 1), label: String(i + 1) }))}
           className="w-16 shrink-0"
         />
         <DateSelect
-          label="Miesiąc"
+          label={t('Miesiąc')}
           value={month}
           onChange={(v) => update(day, v, year)}
           options={MONTHS.map((label, i) => ({ value: String(i + 1), label }))}
           className="min-w-0 flex-1"
         />
         <DateSelect
-          label="Rok"
+          label={t('Rok')}
           value={year}
           onChange={(v) => update(day, month, v)}
           options={Array.from({ length: 88 }, (_, i) => {
@@ -145,8 +146,10 @@ export function BirthDateStep({ value, onChange }: BirthDateStepProps) {
                   <HeartPulse className="h-5 w-5" />
                 </span>
                 <p className="text-sm leading-snug text-muted-foreground">
-                  Szacowane tętno maksymalne:{' '}
-                  <span className="font-semibold text-foreground">ok. {220 - age} ud./min</span>. Od niego liczymy strefy.
+                  {tx('Szacowane tętno maksymalne: <b>ok. {bpm} ud./min</b>. Od niego liczymy strefy.', {
+                    bpm: 220 - age,
+                    b: (children) => <span className="font-semibold text-foreground">{children}</span>,
+                  })}
                 </p>
               </div>
             </motion.div>
@@ -159,7 +162,7 @@ export function BirthDateStep({ value, onChange }: BirthDateStepProps) {
               transition={{ duration: 0.35 }}
               className="text-sm font-medium text-destructive"
             >
-              {impossibleDate ? 'Taka data nie istnieje — sprawdź dzień.' : 'Wiek musi być między 13 a 100 lat.'}
+              {impossibleDate ? t('Taka data nie istnieje — sprawdź dzień.') : t('Wiek musi być między 13 a 100 lat.')}
             </motion.p>
           ) : (
             <motion.div
@@ -170,7 +173,7 @@ export function BirthDateStep({ value, onChange }: BirthDateStepProps) {
               className="flex items-center gap-3 rounded-3xl border border-dashed border-border px-5 py-6 text-sm text-muted-foreground"
             >
               <Cake className="h-5 w-5 shrink-0 text-primary" aria-hidden />
-              Wybierz dzień, miesiąc i rok — wiek policzymy sami.
+              {t('Wybierz dzień, miesiąc i rok — wiek policzymy sami.')}
             </motion.div>
           )}
         </AnimatePresence>

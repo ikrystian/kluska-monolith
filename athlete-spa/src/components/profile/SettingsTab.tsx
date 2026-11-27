@@ -1,6 +1,7 @@
 import { LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useUserProfile } from '@/contexts/UserProfileContext';
+import { t } from '@/i18n';
 import { IntegrationsSection } from './IntegrationsSection';
 import { AppSettingsSections } from './AppSettingsSections';
 import { OfflineDataSection } from './OfflineDataSection';
@@ -28,7 +29,7 @@ export function SettingsTab({ onLogout }: { onLogout: () => void }) {
         className="w-full border-destructive/30 text-destructive active:text-destructive"
       >
         <LogOut className="mr-2 h-4 w-4" />
-        Wyloguj się
+        {t('Wyloguj się')}
       </Button>
     </div>
   );

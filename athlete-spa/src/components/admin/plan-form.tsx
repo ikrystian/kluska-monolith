@@ -28,20 +28,28 @@ import { Separator } from '@/components/ui/separator';
 import { Plus, Trash2, Loader2, Calendar } from 'lucide-react';
 import { useCollection } from '@/lib/db-hooks';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { t, tc } from '@/i18n';
 
 const planSchema = z.object({
-    name: z.string().min(1, 'Nazwa jest wymagana.'),
-    level: z.nativeEnum(TrainingLevel, { required_error: 'Poziom jest wymagany.' }),
+    name: z.string().min(1, t('Nazwa jest wymagana.')),
+    level: z.nativeEnum(TrainingLevel, { required_error: t('Poziom jest wymagany.') }),
     description: z.string().optional(),
     stages: z.array(z.object({
-        name: z.string().min(1, 'Nazwa etapu jest wymagana.'),
+        name: z.string().min(1, t('Nazwa etapu jest wymagana.')),
         weeks: z.array(z.object({
             days: z.array(z.string()).length(7), // storing workout IDs or 'Rest Day'
-        })).min(1, 'Przynajmniej jeden tydzień jest wymagany.'),
-    })).min(1, 'Przynajmniej jeden etap jest wymagany.'),
+        })).min(1, t('Przynajmniej jeden tydzień jest wymagany.')),
+    })).min(1, t('Przynajmniej jeden etap jest wymagany.')),
 });
 
 type PlanFormValues = z.infer<typeof planSchema>;
+
+// The enum values are stored data; this is only what the user reads.
+const LEVEL_LABELS: Record<TrainingLevel, string> = {
+    [TrainingLevel.Beginner]: t('Początkujący'),
+    [TrainingLevel.Intermediate]: t('Średniozaawansowany'),
+    [TrainingLevel.Advanced]: t('Zaawansowany'),
+};
 
 interface PlanFormProps {
     initialData?: TrainingPlan;
@@ -63,7 +71,7 @@ export function PlanForm({ initialData, onSubmit, isLoading }: PlanFormProps) {
                 weeks: stage.weeks.map(week => ({
                     days: week.days.map(day => (typeof day === 'string' ? day : day.id)),
                 })),
-            })) || [{ name: 'Etap 1', weeks: [{ days: Array(7).fill('Rest Day') }] }],
+            })) || [{ name: t('Etap {n}', { n: 1 }), weeks: [{ days: Array(7).fill('Rest Day') }] }],
         },
     });
 
@@ -101,14 +109,14 @@ export function PlanForm({ initialData, onSubmit, isLoading }: PlanFormProps) {
         await onSubmit(planData);
     };
 
-    const daysOfWeek = ['Poniedziałek', 'Wtorek', 'Środa', 'Czwartek', 'Piątek', 'Sobota', 'Niedziela'];
+    const daysOfWeek = [t('Poniedziałek'), t('Wtorek'), t('Środa'), t('Czwartek'), t('Piątek'), t('Sobota'), t('Niedziela')];
 
     return (
         <Form {...form}>
             <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-8">
                 <Card>
                     <CardHeader>
-                        <CardTitle>Szczegóły Planu</CardTitle>
+                        <CardTitle>{t('Szczegóły Planu')}</CardTitle>
                     </CardHeader>
                     <CardContent className="grid gap-4">
                         <FormField
@@ -116,7 +124,7 @@ export function PlanForm({ initialData, onSubmit, isLoading }: PlanFormProps) {
                             name="name"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Nazwa Planu</FormLabel>
+                                    <FormLabel>{t('Nazwa Planu')}</FormLabel>
                                     <FormControl><Input {...field} disabled={isLoading} /></FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -127,16 +135,16 @@ export function PlanForm({ initialData, onSubmit, isLoading }: PlanFormProps) {
                             name="level"
                             render={({ field }) => (
                                 <FormItem>
-                                    <FormLabel>Poziom</FormLabel>
+                                    <FormLabel>{t('Poziom')}</FormLabel>
                                     <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading}>
                                         <FormControl>
                                             <SelectTrigger>
-                                                <SelectValue placeholder="Wybierz poziom" />
+                                                <SelectValue placeholder={t('Wybierz poziom')} />
                                             </SelectTrigger>
                                         </FormControl>
                                         <SelectContent>
                                             {Object.values(TrainingLevel).map((level) => (
-                                                <SelectItem key={level} value={level}>{level}</SelectItem>
+                                                <SelectItem key={level} value={level}>{LEVEL_LABELS[level]}</SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
@@ -149,7 +157,7 @@ export function PlanForm({ initialData, onSubmit, isLoading }: PlanFormProps) {
                             name="description"
                             render={({ field }) => (
                                 <FormItem >
-                                    <FormLabel>Opis (opcjonalny)</FormLabel>
+                                    <FormLabel>{t('Opis (opcjonalny)')}</FormLabel>
                                     <FormControl><Textarea {...field} disabled={isLoading} /></FormControl>
                                     <FormMessage />
                                 </FormItem>
@@ -160,9 +168,9 @@ export function PlanForm({ initialData, onSubmit, isLoading }: PlanFormProps) {
 
                 <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                        <h2 className="text-xl font-semibold">Etapy Treningowe</h2>
-                        <Button type="button" onClick={() => appendStage({ name: `Etap ${stageFields.length + 1}`, weeks: [{ days: Array(7).fill('Rest Day') }] })} variant="outline">
-                            <Plus className="mr-2 h-4 w-4" /> Dodaj Etap
+                        <h2 className="text-xl font-semibold">{t('Etapy Treningowe')}</h2>
+                        <Button type="button" onClick={() => appendStage({ name: t('Etap {n}', { n: stageFields.length + 1 }), weeks: [{ days: Array(7).fill('Rest Day') }] })} variant="outline">
+                            <Plus className="mr-2 h-4 w-4" /> {t('Dodaj Etap')}
                         </Button>
                     </div>
 
@@ -175,7 +183,7 @@ export function PlanForm({ initialData, onSubmit, isLoading }: PlanFormProps) {
                                         name={`stages.${stageIndex}.name`}
                                         render={({ field }) => (
                                             <FormItem className="flex-grow">
-                                                <FormControl><Input {...field} placeholder="Nazwa etapu" className="font-semibold text-lg" disabled={isLoading} /></FormControl>
+                                                <FormControl><Input {...field} placeholder={t('Nazwa etapu')} className="font-semibold text-lg" disabled={isLoading} /></FormControl>
                                                 <FormMessage />
                                             </FormItem>
                                         )}
@@ -201,7 +209,7 @@ export function PlanForm({ initialData, onSubmit, isLoading }: PlanFormProps) {
                 <div className="flex justify-end">
                     <Button type="submit" size="lg" disabled={isLoading}>
                         {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Zapisz Plan
+                        {t('Zapisz Plan')}
                     </Button>
                 </div>
             </form>
@@ -218,22 +226,22 @@ function StageWeeks({ stageIndex, form, workouts, daysOfWeek, isLoading }: any) 
     return (
         <div className="space-y-4">
             <div className="flex items-center justify-between">
-                <h4 className="text-sm font-medium text-muted-foreground">Tygodnie w tym etapie</h4>
+                <h4 className="text-sm font-medium text-muted-foreground">{t('Tygodnie w tym etapie')}</h4>
                 <Button type="button" variant="secondary" size="sm" onClick={() => appendWeek({ days: Array(7).fill('Rest Day') })} disabled={isLoading}>
-                    <Plus className="mr-2 h-3 w-3" /> Dodaj Tydzień
+                    <Plus className="mr-2 h-3 w-3" /> {t('Dodaj Tydzień')}
                 </Button>
             </div>
             <Tabs defaultValue="week-0" className="w-full">
                 <TabsList className="w-full justify-start overflow-x-auto">
                     {weekFields.map((_, index) => (
-                        <TabsTrigger key={index} value={`week-${index}`}>Tydzień {index + 1}</TabsTrigger>
+                        <TabsTrigger key={index} value={`week-${index}`}>{t('Tydzień {n}', { n: index + 1 })}</TabsTrigger>
                     ))}
                 </TabsList>
                 {weekFields.map((weekField, weekIndex) => (
                     <TabsContent key={weekField.id} value={`week-${weekIndex}`} className="space-y-4 mt-4">
                         <div className="flex justify-end">
                             <Button type="button" variant="ghost" size="sm" onClick={() => removeWeek(weekIndex)} disabled={weekFields.length === 1 || isLoading} className="text-destructive">
-                                <Trash2 className="mr-2 h-3 w-3" /> Usuń Tydzień
+                                <Trash2 className="mr-2 h-3 w-3" /> {t('Usuń Tydzień')}
                             </Button>
                         </div>
                         <div className="grid grid-cols-1 gap-4">
@@ -254,11 +262,11 @@ function StageWeeks({ stageIndex, form, workouts, daysOfWeek, isLoading }: any) 
                                                     <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading}>
                                                         <FormControl>
                                                             <SelectTrigger>
-                                                                <SelectValue placeholder="Wybierz trening" />
+                                                                <SelectValue placeholder={t('Wybierz trening')} />
                                                             </SelectTrigger>
                                                         </FormControl>
                                                         <SelectContent>
-                                                            <SelectItem value="Rest Day">Rest Day</SelectItem>
+                                                            <SelectItem value="Rest Day">{tc('dzień w planie', 'Odpoczynek')}</SelectItem>
                                                             {workouts.map((workout: Workout) => (
                                                                 <SelectItem key={workout.id} value={workout.id}>{workout.name}</SelectItem>
                                                             ))}

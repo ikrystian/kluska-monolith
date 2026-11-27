@@ -18,8 +18,9 @@ import { useDoc, useUser } from '@/lib/db-hooks';
 import { cn } from '@/lib/utils';
 import { MuscleGroupName } from '@/lib/types';
 import type { Exercise, UserProfile } from '@/lib/types';
+import { t, tv } from '@/i18n';
 
-const muscleGroupOptions = Object.values(MuscleGroupName).map(name => ({ label: name, value: name }));
+const muscleGroupOptions = Object.values(MuscleGroupName).map(name => ({ label: tv(name), value: name }));
 
 const noop = () => undefined;
 
@@ -47,8 +48,8 @@ export function AddExerciseSheet({
   trigger,
   open: controlledOpen,
   onOpenChange: controlledOnOpenChange,
-  title = 'Wybierz ćwiczenie',
-  description = 'Ulubione na górze, potem najpopularniejsze.',
+  title = t('Wybierz ćwiczenie'),
+  description = t('Ulubione na górze, potem najpopularniejsze.'),
 }: AddExerciseSheetProps) {
   const { user } = useUser();
   const { data: userProfile, isLoading: isProfileLoading } = useDoc<UserProfile>('users', user?.uid || null);
@@ -167,7 +168,7 @@ export function AddExerciseSheet({
       return viewMode === 'grid' ? (
         <div className="flex h-full flex-col gap-1">
           <div className={cn('min-h-0 flex-1 rounded-[18px] p-0.5', matching ? 'bg-primary' : 'bg-primary/30')}>{card}</div>
-          <p className="truncate px-1 text-[11px] text-muted-foreground">Wariant: {parent.name}</p>
+          <p className="truncate px-1 text-[11px] text-muted-foreground">{t('Wariant: {name}', { name: parent.name })}</p>
         </div>
       ) : (
         <div className="relative pl-6">
@@ -212,8 +213,8 @@ export function AddExerciseSheet({
         trigger ? <SheetTrigger asChild>{trigger}</SheetTrigger> : null
       ) : (
         <SheetTrigger asChild>
-          <Button type="button" variant="secondary" className="h-11 shrink-0 gap-1.5 px-3 text-sm" aria-label="Dodaj ćwiczenie">
-            <Plus className="h-5 w-5" /> Ćwiczenie
+          <Button type="button" variant="secondary" className="h-11 shrink-0 gap-1.5 px-3 text-sm" aria-label={t('Dodaj ćwiczenie')}>
+            <Plus className="h-5 w-5" /> {t('Ćwiczenie')}
           </Button>
         </SheetTrigger>
       )}
@@ -271,7 +272,7 @@ export function AddExerciseSheet({
           empty={
             <div className="flex flex-col items-center gap-2 p-8 text-center text-muted-foreground">
               <Dumbbell className="h-6 w-6" />
-              <p className="text-sm">Brak wyników — zmień filtry lub wyszukiwanie.</p>
+              <p className="text-sm">{t('Brak wyników — zmień filtry lub wyszukiwanie.')}</p>
             </div>
           }
           wrapCard={wrapCard}

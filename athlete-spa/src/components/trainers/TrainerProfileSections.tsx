@@ -6,6 +6,7 @@ import { Facebook, Instagram, Twitter } from '@/components/ui/social-icons';
 import { tint } from '@/components/profile/profile-ui';
 import { cn } from '@/lib/utils';
 import type { TrainerCard, UserProfile } from '@/lib/types';
+import { t } from '@/i18n';
 
 /** Fades a block in as it scrolls into view; a no-op for people who prefer reduced motion. */
 export function Reveal({ children, className }: { children: ReactNode; className?: string }) {
@@ -43,7 +44,7 @@ const SCROLLER =
 export function Achievements({ items }: { items: string[] }) {
   return (
     <Reveal>
-      <ul className={SCROLLER} aria-label="Osiągnięcia">
+      <ul className={SCROLLER} aria-label={t('Osiągnięcia')}>
         {items.map(item => (
           <li
             key={item}
@@ -67,7 +68,7 @@ export function AboutSection({ bio, specializations }: { bio?: string; specializ
   const long = !!bio && bio.length > CLAMP_AT;
 
   return (
-    <Section eyebrow="Poznaj trenera" title="O trenerze">
+    <Section eyebrow={t('Poznaj trenera')} title={t('O trenerze')}>
       {bio && (
         <div>
           <p className={cn('whitespace-pre-line text-[15px] leading-relaxed text-foreground/90', long && !expanded && 'line-clamp-5')}>
@@ -80,14 +81,14 @@ export function AboutSection({ bio, specializations }: { bio?: string; specializ
               className="mt-2 text-sm font-bold text-primary"
               aria-expanded={expanded}
             >
-              {expanded ? 'Pokaż mniej' : 'Czytaj więcej'}
+              {expanded ? t('Pokaż mniej') : t('Czytaj więcej')}
             </button>
           )}
         </div>
       )}
       {!!specializations?.length && (
         <div className={cn(bio && 'mt-5')}>
-          <p className="mb-2 text-xs font-semibold text-muted-foreground">Specjalizacje</p>
+          <p className="mb-2 text-xs font-semibold text-muted-foreground">{t('Specjalizacje')}</p>
           <ul className="flex flex-wrap gap-2">
             {specializations.map(s => (
               <li key={s} className="rounded-full bg-card px-3.5 py-1.5 text-sm font-semibold">
@@ -111,7 +112,7 @@ export function ServicesSection({
   onInquire: (title: string) => void;
 }) {
   return (
-    <Section eyebrow="Współpraca" title="Oferta i pakiety">
+    <Section eyebrow={t('Współpraca')} title={t('Oferta i pakiety')}>
       <div className="grid gap-3">
         {services.map(s => (
           <article
@@ -123,7 +124,7 @@ export function ServicesSection({
           >
             {s.highlighted && (
               <span className="absolute -top-2.5 left-5 rounded-full bg-primary px-3 py-0.5 text-xs font-semibold text-primary-foreground">
-                Polecany
+                {t('Polecany')}
               </span>
             )}
             <h3 className="font-headline text-lg font-bold leading-tight">{s.title}</h3>
@@ -135,7 +136,7 @@ export function ServicesSection({
                 onClick={() => onInquire(s.title)}
                 className="mt-4 inline-flex items-center gap-1 self-start text-sm font-bold text-foreground transition-colors hover:text-primary"
               >
-                Zapytaj o ofertę <ArrowRight className="h-4 w-4" />
+                {t('Zapytaj o ofertę')} <ArrowRight className="h-4 w-4" />
               </button>
             )}
           </article>
@@ -147,7 +148,7 @@ export function ServicesSection({
 
 export function CertificationsSection({ items }: { items: NonNullable<TrainerCard['certifications']> }) {
   return (
-    <Section eyebrow="Kwalifikacje" title="Certyfikaty i uprawnienia">
+    <Section eyebrow={t('Kwalifikacje')} title={t('Certyfikaty i uprawnienia')}>
       <ul className="grid gap-2">
         {items.map(c => (
           <li
@@ -171,7 +172,7 @@ export function CertificationsSection({ items }: { items: NonNullable<TrainerCar
 
 export function TestimonialsSection({ items }: { items: NonNullable<TrainerCard['testimonials']> }) {
   return (
-    <Section eyebrow="Zaufali mi" title="Opinie podopiecznych">
+    <Section eyebrow={t('Zaufali mi')} title={t('Opinie podopiecznych')}>
       <ul className={SCROLLER}>
         {items.map(t => (
           <li
@@ -195,7 +196,7 @@ export function TestimonialsSection({ items }: { items: NonNullable<TrainerCard[
 
 export function FaqSection({ items }: { items: NonNullable<TrainerCard['faq']> }) {
   return (
-    <Section eyebrow="Pytania" title="Najczęściej zadawane pytania">
+    <Section eyebrow={t('Pytania')} title={t('Najczęściej zadawane pytania')}>
       <Accordion
         type="single"
         collapsible
@@ -215,14 +216,14 @@ export function FaqSection({ items }: { items: NonNullable<TrainerCard['faq']> }
 }
 
 const STEPS = [
-  ['Wyślij zapytanie', 'Opisz cel, doświadczenie i dostępność — to zajmie minutę.'],
-  ['Ustalcie szczegóły', 'Trener odpisze w czacie i zaproponuje formę współpracy.'],
-  ['Trenuj z planem', 'Dostajesz program, wykonujesz treningi, a trener koryguje plan.'],
+  [t('Wyślij zapytanie'), t('Opisz cel, doświadczenie i dostępność — to zajmie minutę.')],
+  [t('Ustalcie szczegóły'), t('Trener odpisze w czacie i zaproponuje formę współpracy.')],
+  [t('Trenuj z planem'), t('Dostajesz program, wykonujesz treningi, a trener koryguje plan.')],
 ];
 
 export function HowItWorks() {
   return (
-    <Section eyebrow="Jak to działa" title="Od zapytania do pierwszego treningu">
+    <Section eyebrow={t('Jak to działa')} title={t('Od zapytania do pierwszego treningu')}>
       <ol className="space-y-2.5">
         {STEPS.map(([title, text], i) => (
           <li key={title} className="flex items-start gap-4 rounded-2xl bg-card p-4">
@@ -245,7 +246,7 @@ type SocialIcon = ComponentType<SVGProps<SVGSVGElement>>;
 const SOCIALS: { key: 'instagram' | 'facebook' | 'twitter'; label: string; icon: SocialIcon; color: string }[] = [
   { key: 'instagram', label: 'Instagram', icon: Instagram, color: '#E4405F' },
   { key: 'facebook', label: 'Facebook', icon: Facebook, color: '#1877F2' },
-  { key: 'twitter', label: 'X / Twitter', icon: Twitter, color: 'hsl(var(--foreground))' },
+  { key: 'twitter', label: 'X / Twitter', icon: Twitter, color: 'hsl(var(--foreground))' }, // i18n-ignore (brand name)
 ];
 
 export function SocialLinks({ links }: { links: UserProfile['socialLinks'] }) {
@@ -253,7 +254,7 @@ export function SocialLinks({ links }: { links: UserProfile['socialLinks'] }) {
   if (available.length === 0) return null;
 
   return (
-    <Section eyebrow="W sieci" title="Śledź trenera">
+    <Section eyebrow={t('W sieci')} title={t('Śledź trenera')}>
       <div className="flex flex-wrap gap-2">
         {available.map(({ key, label, icon: Icon, color }) => (
           <a

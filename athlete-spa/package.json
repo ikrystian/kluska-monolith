@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json",
     "lint": "eslint .",
+    "i18n:check": "node scripts/i18n-check.mjs",
     "generate:icons": "bash scripts/generate-android-icons.sh",
     "generate:assets": "bash scripts/generate-android-icons.sh --with-splash",
     "cap:sync": "npx cap sync",

@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
 import { formatPaceSec, paceDistribution, parsePaceSec, zoneRangeLabel, type PaceSample } from '@/lib/run-pace';
+import { t } from '@/i18n';
 
 function formatDuration(totalSeconds: number) {
   const s = Math.round(totalSeconds);
@@ -16,9 +17,9 @@ function formatDuration(totalSeconds: number) {
 }
 
 const SOURCE_LABEL = {
-  custom: 'ustawione przez Ciebie',
-  estimated: 'szacowane z Twojego najszybszego biegu',
-  fallback: 'szacowane z tego biegu',
+  custom: t('ustawione przez Ciebie'),
+  estimated: t('szacowane z Twojego najszybszego biegu'),
+  fallback: t('szacowane z tego biegu'),
 } as const;
 
 interface PaceDistributionProps {
@@ -46,26 +47,29 @@ export function PaceDistribution({ samples, thresholdSecPerKm, thresholdSource, 
     <div>
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h3 className="font-semibold">Rozkład tempa</h3>
+          <h3 className="font-semibold">{t('Rozkład tempa')}</h3>
           <p className="text-xs text-muted-foreground">
-            Tempo progowe {formatPaceSec(thresholdSecPerKm)}/km · {SOURCE_LABEL[thresholdSource]}
+            {t('Tempo progowe {pace}/km · {source}', {
+              pace: formatPaceSec(thresholdSecPerKm),
+              source: SOURCE_LABEL[thresholdSource],
+            })}
           </p>
         </div>
         <Popover open={editorOpen} onOpenChange={openEditor}>
           <PopoverTrigger asChild>
             <Button variant="outline" size="sm" className="gap-1.5">
               <Pencil className="h-3.5 w-3.5" />
-              Tempo progowe
+              {t('Tempo progowe')}
             </Button>
           </PopoverTrigger>
           <PopoverContent align="end" className="w-64 space-y-3">
             <div>
-              <p className="text-sm font-semibold">Tempo progowe</p>
-              <p className="text-xs text-muted-foreground">Tempo, które utrzymasz przez ok. 60 minut (min:s na km).</p>
+              <p className="text-sm font-semibold">{t('Tempo progowe')}</p>
+              <p className="text-xs text-muted-foreground">{t('Tempo, które utrzymasz przez ok. 60 minut (min:s na km).')}</p>
             </div>
             <Input
               inputMode="numeric"
-              placeholder="np. 5:00"
+              placeholder={t('np. 5:00')}
               value={draft}
               onChange={e => setDraft(e.target.value)}
               aria-invalid={draft !== '' && parsedDraft === null}
@@ -79,7 +83,7 @@ export function PaceDistribution({ samples, thresholdSecPerKm, thresholdSource, 
                   setEditorOpen(false);
                 }}
               >
-                Szacuj automatycznie
+                {t('Szacuj automatycznie')}
               </Button>
               <Button
                 size="sm"
@@ -89,7 +93,7 @@ export function PaceDistribution({ samples, thresholdSecPerKm, thresholdSource, 
                   setEditorOpen(false);
                 }}
               >
-                Zapisz
+                {t('Zapisz')}
               </Button>
             </div>
           </PopoverContent>
@@ -97,7 +101,7 @@ export function PaceDistribution({ samples, thresholdSecPerKm, thresholdSource, 
       </div>
 
       {/* Bars */}
-      <div className="flex h-44 items-end gap-2 rounded-lg border p-3 pb-0" role="img" aria-label="Czas w strefach tempa">
+      <div className="flex h-44 items-end gap-2 rounded-lg border p-3 pb-0" role="img" aria-label={t('Czas w strefach tempa')}>
         {buckets.map(({ zone, pct }) => (
           <div key={zone.id} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
             <span className="text-xs font-semibold tabular-nums">{Math.round(pct)}%</span>
@@ -135,7 +139,7 @@ export function PaceDistribution({ samples, thresholdSecPerKm, thresholdSource, 
 
       <Collapsible className="mt-2">
         <CollapsibleTrigger className="group flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground">
-          Co oznaczają strefy?
+          {t('Co oznaczają strefy?')}
           <ChevronDown className="h-3.5 w-3.5 transition-transform group-data-[state=open]:rotate-180" />
         </CollapsibleTrigger>
         <CollapsibleContent className="mt-2 space-y-2">

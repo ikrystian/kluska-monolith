@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { isWorkoutRemindersEnabled } from '@/lib/app-permissions';
+import { t } from '@/i18n';
 import type { PetState } from '@/models/types/pet';
 
 /**
@@ -45,7 +46,12 @@ export function buildPetReminders(state: PetState, now: Date = new Date()): PetR
   if (pet.hungryAt) {
     const at = atCivilHour(new Date(pet.hungryAt));
     if (at.getTime() > now.getTime()) {
-      reminders.push({ id: HUNGRY_ID, title: `${pet.name} zgłodniał`, body: 'Burczy mi w brzuszku. Wpadniesz mnie nakarmić?', at });
+      reminders.push({
+        id: HUNGRY_ID,
+        title: t('{name} zgłodniał', { name: pet.name }),
+        body: t('Burczy mi w brzuszku. Wpadniesz mnie nakarmić?'),
+        at,
+      });
     }
   }
 
@@ -54,14 +60,14 @@ export function buildPetReminders(state: PetState, now: Date = new Date()): PetR
   const idleAt = atCivilHour(new Date(Math.max(lastActive.getTime() + 2 * DAY_MS, now.getTime() + DAY_MS)));
   reminders.push({
     id: IDLE_ID,
-    title: `${pet.name} czeka na trening`,
-    body: 'Zjadłem już śniadanie, ale przydałoby się spalić trochę kalorii. Idziemy poćwiczyć?',
+    title: t('{name} czeka na trening', { name: pet.name }),
+    body: t('Zjadłem już śniadanie, ale przydałoby się spalić trochę kalorii. Idziemy poćwiczyć?'),
     at: idleAt,
   });
   reminders.push({
     id: LAZY_ID,
-    title: `${pet.name} trochę się rozleniwił`,
-    body: 'Zasiedziałem się na kanapie. Jeden trening i znów będę pełen energii!',
+    title: t('{name} trochę się rozleniwił', { name: pet.name }),
+    body: t('Zasiedziałem się na kanapie. Jeden trening i znów będę pełen energii!'),
     at: atCivilHour(new Date(idleAt.getTime() + 3 * DAY_MS)),
   });
 
@@ -90,7 +96,12 @@ export async function schedulePetNotifications(state: PetState): Promise<void> {
     if (permission.display !== 'granted') return;
 
     if (Capacitor.getPlatform() === 'android') {
-      await LocalNotifications.createChannel({ id: CHANNEL_ID, name: 'Zwierzak', description: 'Wiadomości od Twojego pupila', importance: 3 });
+      await LocalNotifications.createChannel({
+        id: CHANNEL_ID,
+        name: t('Zwierzak'),
+        description: t('Wiadomości od Twojego pupila'),
+        importance: 3,
+      });
     }
 
     await LocalNotifications.schedule({

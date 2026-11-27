@@ -8,6 +8,7 @@ import kredaArt from '@/assets/color-schemes/kreda.webp';
 import { COLOR_SCHEMES, useColorScheme, type ColorSchemeId } from '@/lib/color-scheme';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
+import { inSentence, t } from '@/i18n';
 
 /**
  * One picture per scheme: what its name stands for, shot in its two accents
@@ -74,7 +75,7 @@ export function SchemeDotsChip({ className }: { className?: string }) {
 export function ColorSchemePicker({ className }: { className?: string }) {
   const [scheme, setScheme] = useColorScheme();
   return (
-    <div role="radiogroup" aria-label="Kolory aplikacji" className={cn('grid grid-cols-3 gap-2.5', className)}>
+    <div role="radiogroup" aria-label={t('Kolory aplikacji')} className={cn('grid grid-cols-3 gap-2.5', className)}>
       {COLOR_SCHEMES.map(({ id, label, hint }) => {
         const active = scheme === id;
         return (
@@ -83,7 +84,7 @@ export function ColorSchemePicker({ className }: { className?: string }) {
             type="button"
             role="radio"
             aria-checked={active}
-            aria-label={`${label} — ${hint.toLowerCase()}`}
+            aria-label={t('{label} — {hint}', { label, hint: inSentence(hint) })}
             data-accent={id}
             onClick={() => {
               haptic('tap');

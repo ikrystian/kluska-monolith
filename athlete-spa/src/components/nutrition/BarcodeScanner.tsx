@@ -4,6 +4,7 @@ import { Capacitor } from '@capacitor/core';
 import { Camera } from '@capacitor/camera';
 import { CameraOff, ScanLine } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { t } from '@/i18n';
 
 const SCAN_FORMATS = [
     Html5QrcodeSupportedFormats.EAN_13,
@@ -98,7 +99,7 @@ export function BarcodeScanner({ onDetected, paused = false }: BarcodeScannerPro
                 if (cancelled) return;
                 console.error('Camera start failed:', err);
                 setError(
-                    'Nie udało się uruchomić kamery. Sprawdź, czy aplikacja ma uprawnienia do aparatu.'
+                    t('Nie udało się uruchomić kamery. Sprawdź, czy aplikacja ma uprawnienia do aparatu.')
                 );
             });
 
@@ -136,7 +137,7 @@ export function BarcodeScanner({ onDetected, paused = false }: BarcodeScannerPro
                         setRetryKey((key) => key + 1);
                     }}
                 >
-                    Spróbuj ponownie
+                    {t('Spróbuj ponownie')}
                 </Button>
             </div>
         );

@@ -4,6 +4,7 @@ import useSWR from 'swr';
 import { apiFetch } from '@/lib/api-client';
 import { jsonFetcher } from '@/lib/db-hooks';
 import { useState, useEffect, useCallback } from 'react';
+import { t } from '@/i18n';
 
 export interface GamificationStats {
   totalPointsEarned: number;
@@ -117,7 +118,7 @@ export function useRewards() {
 
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(errorData.error || 'Failed to redeem reward');
+      throw new Error(errorData.error || t('Nie udało się odebrać nagrody'));
     }
 
     return response.json();
@@ -178,7 +179,7 @@ export function useCompleteGoal(onSuccess?: () => void) {
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to complete goal');
+        throw new Error(errorData.error || t('Nie udało się ukończyć celu'));
       }
 
       const result = await response.json();
@@ -190,7 +191,7 @@ export function useCompleteGoal(onSuccess?: () => void) {
 
       return result;
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'An error occurred';
+      const message = err instanceof Error ? err.message : t('Wystąpił błąd');
       setError(message);
       throw err;
     } finally {

@@ -16,6 +16,7 @@ import android.view.View;
 import android.widget.RemoteViews;
 
 import com.athlete.spa.R;
+import com.athlete.spa.locale.AppLocale;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -165,13 +166,16 @@ public class PetWidgetProvider extends AppWidgetProvider {
         if (heightDp <= 0) heightDp = DEFAULT_SIZE_DP;
         boolean wide = widthDp >= WIDE_MIN_DP;
 
+        // The launcher inflates the layout's own texts in the phone's language, so its static labels are set again in the app's.
+        Context localized = AppLocale.localized(context);
         RemoteViews views = new RemoteViews(context.getPackageName(), wide ? R.layout.widget_pet : R.layout.widget_pet_small);
         views.setOnClickPendingIntent(R.id.pet_widget_root, SessionWidgetProvider.openApp(context, PET_PATH, 40));
+        views.setContentDescription(R.id.pet_widget_stroke, localized.getString(R.string.pet_widget_stroke));
 
         SharedPreferences prefs = prefs(context);
         JSONObject state = parse(prefs.getString(KEY_STATE, null));
         if (state == null) {
-            renderNoPet(views, wide);
+            renderNoPet(localized, views, wide);
             return views;
         }
 
@@ -186,7 +190,7 @@ public class PetWidgetProvider extends AppWidgetProvider {
         boolean stroked = prefs.getLong(KEY_STROKED_UNTIL, 0) > now;
         int chests = state.optInt("chests");
 
-        views.setTextViewText(R.id.pet_widget_name, state.optString("name", "Zwierzak"));
+        views.setTextViewText(R.id.pet_widget_name, state.optString("name", localized.getString(R.string.pet_widget_label)));
         views.setViewVisibility(R.id.pet_widget_stroke, View.VISIBLE);
         views.setOnClickPendingIntent(R.id.pet_widget_stroke, stroke(context));
         views.setViewVisibility(R.id.pet_widget_bars, View.VISIBLE);
@@ -206,30 +210,30 @@ public class PetWidgetProvider extends AppWidgetProvider {
         }
         if (!wide) return views;
 
-        views.setTextViewText(R.id.pet_widget_hunger_label, "Sytość " + hunger);
-        views.setTextViewText(R.id.pet_widget_joy_label, "Radość " + joy);
-        views.setTextViewText(R.id.pet_widget_form_label, "Forma " + form);
+        views.setTextViewText(R.id.pet_widget_hunger_label, localized.getString(R.string.pet_bar_hunger) + " " + hunger);
+        views.setTextViewText(R.id.pet_widget_joy_label, localized.getString(R.string.pet_bar_joy) + " " + joy);
+        views.setTextViewText(R.id.pet_widget_form_label, localized.getString(R.string.pet_bar_form) + " " + form);
 
         String line;
-        if (stroked) line = "Mrrr… jak miło!";
-        else if (chests > 0) line = "🎁 Skrzynia czeka na otwarcie";
-        else line = line(mood, thought);
+        if (stroked) line = localized.getString(R.string.pet_line_stroked);
+        else if (chests > 0) line = localized.getString(R.string.pet_line_chest);
+        else line = line(localized, mood, thought);
         views.setTextViewText(R.id.pet_widget_line, line);
 
-        String sub = moodLabel(mood);
+        String sub = moodLabel(localized, mood);
         String stage = state.optString("stageLabel");
-        if (!stage.isEmpty()) sub += " · " + stage + " · poz. " + state.optInt("level", 1);
+        if (!stage.isEmpty()) sub = localized.getString(R.string.pet_sub_stage, sub, stage, state.optInt("level", 1));
         views.setTextViewText(R.id.pet_widget_sub, sub);
 
         String actionLabel;
         String actionPath = PET_PATH;
-        if (chests > 0) actionLabel = "Otwórz skrzynię";
-        else if ("food".equals(thought)) actionLabel = "Nakarm";
+        if (chests > 0) actionLabel = localized.getString(R.string.pet_action_chest);
+        else if ("food".equals(thought)) actionLabel = localized.getString(R.string.pet_action_feed);
         else if ("workout".equals(thought)) {
-            actionLabel = "Zacznij trening";
+            actionLabel = localized.getString(R.string.pet_action_workout);
             actionPath = "/athlete/workouts";
-        } else if ("play".equals(thought)) actionLabel = "Pobaw się";
-        else actionLabel = "Odwiedź pokój";
+        } else if ("play".equals(thought)) actionLabel = localized.getString(R.string.pet_action_play);
+        else actionLabel = localized.getString(R.string.pet_action_visit);
         views.setTextViewText(R.id.pet_widget_action, actionLabel);
         views.setOnClickPendingIntent(R.id.pet_widget_action, SessionWidgetProvider.openApp(context, actionPath, 41));
 
@@ -243,19 +247,20 @@ public class PetWidgetProvider extends AppWidgetProvider {
     }
 
     /** Nobody to show yet: invite to adopt (or to sign in — the pet screen sorts that out). */
-    private static void renderNoPet(RemoteViews views, boolean wide) {
+    private static void renderNoPet(Context localized, RemoteViews views, boolean wide) {
         views.setViewVisibility(R.id.pet_widget_image, View.GONE);
         views.setViewVisibility(R.id.pet_widget_emoji, View.VISIBLE);
         views.setTextViewText(R.id.pet_widget_emoji, emoji("hamster"));
         views.setViewVisibility(R.id.pet_widget_stroke, View.GONE);
         views.setViewVisibility(R.id.pet_widget_bars, View.GONE);
-        views.setTextViewText(R.id.pet_widget_name, wide ? "Zwierzak" : "Adoptuj zwierzaka");
+        views.setTextViewText(
+            R.id.pet_widget_name, localized.getString(wide ? R.string.pet_widget_label : R.string.pet_adopt_title));
         if (!wide) return;
         views.setViewVisibility(R.id.pet_widget_sub, View.GONE);
         views.setViewVisibility(R.id.pet_widget_action, View.GONE);
         views.setViewVisibility(R.id.pet_widget_line, View.VISIBLE);
         views.setInt(R.id.pet_widget_line, "setMaxLines", 3);
-        views.setTextViewText(R.id.pet_widget_line, "Adoptuj towarzysza treningów — rośnie razem z Twoją formą.");
+        views.setTextViewText(R.id.pet_widget_line, localized.getString(R.string.pet_adopt_text));
     }
 
     /** Shows the row if it fits in what is left of the height; once one doesn't, neither do the rows after it. */
@@ -356,24 +361,26 @@ public class PetWidgetProvider extends AppWidgetProvider {
     }
 
     /** MOOD_LABEL in src/components/pet/pet-meta.ts. */
-    private static String moodLabel(String mood) {
+    private static String moodLabel(Context localized, String mood) {
         switch (mood) {
-            case "energetic": return "Pełen energii";
-            case "hungry": return "Głodny";
-            case "sad": return "Smutny";
-            case "lazy": return "Rozleniwiony";
-            case "sleepy": return "Senny";
-            default: return "Zadowolony";
+            case "energetic": return localized.getString(R.string.pet_mood_energetic);
+            case "hungry": return localized.getString(R.string.pet_mood_hungry);
+            case "sad": return localized.getString(R.string.pet_mood_sad);
+            case "lazy": return localized.getString(R.string.pet_mood_lazy);
+            case "sleepy": return localized.getString(R.string.pet_mood_sleepy);
+            default: return localized.getString(R.string.pet_mood_happy);
         }
     }
 
     /** petLine in src/components/pet/pet-meta.ts. */
-    private static String line(String mood, String thought) {
-        if ("sleepy".equals(mood)) return "Zzz… obudź mnie, jak pójdziemy poćwiczyć.";
-        if ("food".equals(thought)) return "Burczy mi w brzuszku. Masz coś dobrego?";
-        if ("workout".equals(thought)) return "lazy".equals(mood) ? "Trochę się zasiedziałem. Ruszamy się?" : "Idziemy potrenować?";
-        if ("play".equals(thought)) return "Pobawisz się ze mną?";
-        return "energetic".equals(mood) ? "Ale mam dziś moc!" : "Dobrze mi tu z Tobą.";
+    private static String line(Context localized, String mood, String thought) {
+        if ("sleepy".equals(mood)) return localized.getString(R.string.pet_line_sleepy);
+        if ("food".equals(thought)) return localized.getString(R.string.pet_line_hungry);
+        if ("workout".equals(thought)) {
+            return localized.getString("lazy".equals(mood) ? R.string.pet_line_lazy_workout : R.string.pet_line_workout);
+        }
+        if ("play".equals(thought)) return localized.getString(R.string.pet_line_play);
+        return localized.getString("energetic".equals(mood) ? R.string.pet_line_energetic : R.string.pet_line_content);
     }
 
     private static String emoji(String species) {

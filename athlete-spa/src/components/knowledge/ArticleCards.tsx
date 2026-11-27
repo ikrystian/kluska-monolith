@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom';
-import { format } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { ArrowUpRight, CheckCircle2, Clock } from 'lucide-react';
 import { tint } from '@/components/profile/profile-ui';
 import { cn } from '@/lib/utils';
 import type { Article } from '@/lib/types';
-import { articleCoverUrl, excerpt, hasRecipeNutrition, readingMinutes } from './knowledge-utils';
+import { formatDate, t, tv } from '@/i18n';
+import { UNCATEGORIZED, articleCoverUrl, excerpt, hasRecipeNutrition, readingMinutes } from './knowledge-utils';
 
 interface ArticleCardProps {
   article: Article;
@@ -21,7 +20,7 @@ export function CategoryPill({ label, color, className }: { label: string; color
       style={{ backgroundColor: tint(color, 15), color }}
     >
       <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: color }} />
-      {label}
+      {tv(label)}
     </span>
   );
 }
@@ -33,11 +32,11 @@ function ReadingMeta({ article, isRead, className }: { article: Article; isRead?
         <Clock className="h-3.5 w-3.5" />
         {readingMinutes(article.content)} min
       </span>
-      <span>{format(new Date(article.createdAt), 'd MMM yyyy', { locale: pl })}</span>
+      <span>{formatDate(new Date(article.createdAt), 'd MMM yyyy')}</span>
       {isRead && (
         <span className="flex items-center gap-1 font-semibold">
           <CheckCircle2 className="h-3.5 w-3.5" />
-          Przeczytany
+          {t('Przeczytany')}
         </span>
       )}
     </span>
@@ -63,11 +62,11 @@ export function FeaturedArticleCard({ article, href, color, isRead }: ArticleCar
         <div className="absolute inset-x-0 bottom-0 p-5 text-white">
           <div className="mb-3 flex items-center gap-2">
             <span className="rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground">
-              Najnowszy
+              {t('Najnowszy')}
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold backdrop-blur-md">
               <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: color }} />
-              {article.category || 'Bez kategorii'}
+              {tv(article.category || UNCATEGORIZED)}
             </span>
           </div>
           <h2 className="font-headline text-2xl font-bold leading-tight">{article.title}</h2>
@@ -108,7 +107,7 @@ export function ArticleRow({ article, href, color, isRead }: ArticleCardProps) {
       </div>
       <div className="flex min-w-0 flex-1 flex-col py-0.5">
         <span className="mb-1 flex items-center gap-2 text-xs font-semibold">
-          <span style={{ color }}>{article.category || 'Bez kategorii'}</span>
+          <span style={{ color }}>{tv(article.category || UNCATEGORIZED)}</span>
           {hasRecipeNutrition(article) && (
             <span className="rounded-full bg-food/15 px-1.5 py-px tabular-nums text-food">
               {Math.round(article.recipe!.calories)} kcal

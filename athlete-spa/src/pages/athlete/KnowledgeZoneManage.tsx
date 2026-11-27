@@ -22,15 +22,14 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useToast } from '@/hooks/use-toast';
-import { format } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { formatDate, msg, t, tv } from '@/i18n';
 
 const articleSchema = z.object({
-  title: z.string().min(1, 'Tytuł jest wymagany.'),
-  content: z.string().min(1, 'Treść jest wymagana.'),
-  category: z.string().min(1, 'Kategoria jest wymagana.'),
+  title: z.string().min(1, t('Tytuł jest wymagany.')),
+  content: z.string().min(1, t('Treść jest wymagana.')),
+  category: z.string().min(1, t('Kategoria jest wymagana.')),
   status: z.enum(['draft', 'published']),
 });
 
@@ -38,22 +37,23 @@ type ArticleFormValues = z.infer<typeof articleSchema>;
 
 const sampleArticle: Article = {
   id: "sample-id",
-  title: "Wprowadzenie do Diety Ketogenicznej",
-  content: "<h1>Czym jest dieta ketogeniczna?</h1><p>Dieta ketogeniczna, zwana inaczej dietą keto, to plan żywieniowy o bardzo niskiej zawartości węglowodanów i wysokiej zawartości tłuszczów, który zmusza organizm do spalania tłuszczu jako głównego źródła energii.</p><h2>Jak to działa?</h2><p>Poprzez drastyczne ograniczenie spożycia węglowodanów (zwykle poniżej 50 gramów dziennie), doprowadzasz organizm do stanu metabolicznego zwanego ketozą. W ketozie organizm staje się niezwykle wydajny w spalaniu tłuszczu na energię. W wątrobie tłuszcze są przekształcane w ketony, które mogą dostarczać energię dla mózgu.</p>",
+  // Sample content stands in for an article from the server, which is never translated.
+  title: "Wprowadzenie do Diety Ketogenicznej", // i18n-ignore
+  content: "<h1>Czym jest dieta ketogeniczna?</h1><p>Dieta ketogeniczna, zwana inaczej dietą keto, to plan żywieniowy o bardzo niskiej zawartości węglowodanów i wysokiej zawartości tłuszczów, który zmusza organizm do spalania tłuszczu jako głównego źródła energii.</p><h2>Jak to działa?</h2><p>Poprzez drastyczne ograniczenie spożycia węglowodanów (zwykle poniżej 50 gramów dziennie), doprowadzasz organizm do stanu metabolicznego zwanego ketozą. W ketozie organizm staje się niezwykle wydajny w spalaniu tłuszczu na energię. W wątrobie tłuszcze są przekształcane w ketony, które mogą dostarczać energię dla mózgu.</p>", // i18n-ignore
   authorId: "admin-user-id",
   authorName: "Admin",
-  category: "Odżywianie",
+  category: msg('Odżywianie'),
   createdAt: { toDate: () => new Date() } as any,
   status: "published",
   coverImageUrl: "https://images.unsplash.com/photo-1540420773420-3366772f4999?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhdm9jYWRvfGVufDB8fHx8MTc2MDk2MjY3NHww&ixlib=rb-4.1.0&q=80&w=1080",
-  imageHint: "avocado keto"
+  imageHint: "avocado keto" // i18n-ignore
 };
 
 const sampleCategories = [
-  { id: 'odzywianie', name: 'Odżywianie' },
-  { id: 'trening-silowy', name: 'Trening Siłowy' },
-  { id: 'regeneracja', name: 'Regeneracja' },
-  { id: 'suplementacja', name: 'Suplementacja' },
+  { id: 'odzywianie', name: msg('Odżywianie') },
+  { id: 'trening-silowy', name: msg('Trening Siłowy') },
+  { id: 'regeneracja', name: msg('Regeneracja') },
+  { id: 'suplementacja', name: msg('Suplementacja') },
 ];
 
 export default function ManageArticlesPage() {
@@ -105,7 +105,7 @@ export default function ManageArticlesPage() {
       if (editingArticle) {
         // Update mock
         setArticles(prev => prev.map(a => a.id === editingArticle.id ? { ...a, ...data } : a));
-        toast({ title: 'Sukces!', description: 'Artykuł został zaktualizowany.' });
+        toast({ title: t('Sukces!'), description: t('Artykuł został zaktualizowany.') });
       } else {
         // Create mock
         const newArticle: Article = {
@@ -118,22 +118,22 @@ export default function ManageArticlesPage() {
           imageHint: data.title.split(' ').slice(0, 2).join(' '),
         };
         setArticles(prev => [...prev, newArticle]);
-        toast({ title: 'Sukces!', description: 'Artykuł został utworzony.' });
+        toast({ title: t('Sukces!'), description: t('Artykuł został utworzony.') });
       }
       setDialogOpen(false);
       setEditingArticle(null);
     } catch (e) {
       console.error(e);
-      toast({ title: 'Błąd', description: 'Wystąpił błąd podczas zapisywania.', variant: 'destructive' });
+      toast({ title: t('Błąd'), description: t('Wystąpił błąd podczas zapisywania.'), variant: 'destructive' });
     }
   };
 
   const handleDelete = async (articleId: string) => {
     try {
       setArticles(prev => prev.filter(a => a.id !== articleId));
-      toast({ title: 'Usunięto!', description: 'Artykuł został usunięty.', variant: 'destructive' });
+      toast({ title: t('Usunięto!'), description: t('Artykuł został usunięty.'), variant: 'destructive' });
     } catch (e) {
-      toast({ title: 'Błąd', description: 'Nie udało się usunąć artykułu.', variant: 'destructive' });
+      toast({ title: t('Błąd'), description: t('Nie udało się usunąć artykułu.'), variant: 'destructive' });
     }
   }
 
@@ -141,44 +141,44 @@ export default function ManageArticlesPage() {
     <div className="page">
       <div className="mb-6 flex items-center gap-3">
         <BookOpen className="h-8 w-8 text-primary" />
-        <h2 className="text-lg font-bold">Strefa wiedzy</h2>
+        <h2 className="text-lg font-bold">{t('Strefa wiedzy')}</h2>
       </div>
       <Card>
         <CardHeader className="flex-row items-center justify-between">
           <div>
-            <CardTitle className="font-headline">Zarządzaj Artykułami</CardTitle>
-            <CardDescription>Twórz, edytuj i publikuj swoje artykuły dla społeczności.</CardDescription>
+            <CardTitle className="font-headline">{t('Zarządzaj Artykułami')}</CardTitle>
+            <CardDescription>{t('Twórz, edytuj i publikuj swoje artykuły dla społeczności.')}</CardDescription>
           </div>
           <Button onClick={() => openDialog(null)}>
             <PlusCircle className="mr-2 h-4 w-4" />
-            Napisz Artykuł
+            {t('Napisz Artykuł')}
           </Button>
         </CardHeader>
         <CardContent>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Tytuł</TableHead>
-                <TableHead>Kategoria</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Data Utworzenia</TableHead>
-                <TableHead className="text-right">Akcje</TableHead>
+                <TableHead>{t('Tytuł')}</TableHead>
+                <TableHead>{t('Kategoria')}</TableHead>
+                <TableHead>{t('Status')}</TableHead>
+                <TableHead>{t('Data Utworzenia')}</TableHead>
+                <TableHead className="text-right">{t('Akcje')}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {isLoading ? (
-                <TableRow><TableCell colSpan={5} className="text-center">Ładowanie...</TableCell></TableRow>
+                <TableRow><TableCell colSpan={5} className="text-center">{t('Ładowanie...')}</TableCell></TableRow>
               ) : articles && articles.length > 0 ? (
                 articles.map(article => (
                   <TableRow key={article.id}>
                     <TableCell className="font-medium">{article.title}</TableCell>
-                    <TableCell>{article.category}</TableCell>
+                    <TableCell>{tv(article.category)}</TableCell>
                     <TableCell>
                       <Badge variant={article.status === 'published' ? 'default' : 'secondary'}>
-                        {article.status === 'published' ? 'Opublikowany' : 'Szkic'}
+                        {article.status === 'published' ? t('Opublikowany') : t('Szkic')}
                       </Badge>
                     </TableCell>
-                    <TableCell>{format(article.createdAt.toDate(), 'd MMM yyyy', { locale: pl })}</TableCell>
+                    <TableCell>{formatDate(article.createdAt.toDate(), 'd MMM yyyy')}</TableCell>
                     <TableCell className="text-right space-x-2">
                       {article.status === 'published' && (
                         <Button asChild variant="ghost" size="icon">
@@ -198,7 +198,7 @@ export default function ManageArticlesPage() {
                 <TableRow>
                   <TableCell colSpan={5} className="text-center text-muted-foreground py-12">
                     <Library className="h-12 w-12 mx-auto mb-4" />
-                    <p>Nie masz jeszcze żadnych artykułów.</p>
+                    <p>{t('Nie masz jeszcze żadnych artykułów.')}</p>
                   </TableCell>
                 </TableRow>
               )}
@@ -210,7 +210,7 @@ export default function ManageArticlesPage() {
       <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent >
           <DialogHeader>
-            <DialogTitle className="font-headline">{editingArticle ? 'Edytuj Artykuł' : 'Napisz Nowy Artykuł'}</DialogTitle>
+            <DialogTitle className="font-headline">{editingArticle ? t('Edytuj Artykuł') : t('Napisz Nowy Artykuł')}</DialogTitle>
           </DialogHeader>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -219,7 +219,7 @@ export default function ManageArticlesPage() {
                 name="title"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Tytuł</FormLabel>
+                    <FormLabel>{t('Tytuł')}</FormLabel>
                     <FormControl><Input {...field} /></FormControl>
                     <FormMessage />
                   </FormItem>
@@ -230,16 +230,16 @@ export default function ManageArticlesPage() {
                 name="category"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Kategoria</FormLabel>
+                    <FormLabel>{t('Kategoria')}</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Wybierz kategorię" />
+                          <SelectValue placeholder={t('Wybierz kategorię')} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {categoriesLoading ? <SelectItem value="loading" disabled>Ładowanie...</SelectItem> : categories?.map(cat => (
-                          <SelectItem key={cat.id} value={cat.name}>{cat.name}</SelectItem>
+                        {categoriesLoading ? <SelectItem value="loading" disabled>{t('Ładowanie...')}</SelectItem> : categories?.map(cat => (
+                          <SelectItem key={cat.id} value={cat.name}>{tv(cat.name)}</SelectItem>
                         ))}
                       </SelectContent>
                     </Select>
@@ -252,7 +252,7 @@ export default function ManageArticlesPage() {
                 name="content"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Treść (obsługuje HTML)</FormLabel>
+                    <FormLabel>{t('Treść (obsługuje HTML)')}</FormLabel>
                     <FormControl><Textarea {...field} rows={15} /></FormControl>
                     <FormMessage />
                   </FormItem>
@@ -263,16 +263,16 @@ export default function ManageArticlesPage() {
                 name="status"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Status</FormLabel>
+                    <FormLabel>{t('Status')}</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Wybierz status" />
+                          <SelectValue placeholder={t('Wybierz status')} />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="draft">Szkic</SelectItem>
-                        <SelectItem value="published">Opublikowany</SelectItem>
+                        <SelectItem value="draft">{t('Szkic')}</SelectItem>
+                        <SelectItem value="published">{t('Opublikowany')}</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -281,11 +281,11 @@ export default function ManageArticlesPage() {
               />
               <DialogFooter>
                 <DialogClose asChild>
-                  <Button type="button" variant="secondary" disabled={form.formState.isSubmitting}>Anuluj</Button>
+                  <Button type="button" variant="secondary" disabled={form.formState.isSubmitting}>{t('Anuluj')}</Button>
                 </DialogClose>
                 <Button type="submit" disabled={form.formState.isSubmitting}>
                   {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Zapisz
+                  {t('Zapisz')}
                 </Button>
               </DialogFooter>
             </form>

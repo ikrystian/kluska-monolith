@@ -4,6 +4,7 @@ import { Music2, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { apiFetch } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
+import { t } from '@/i18n';
 
 interface SpotifyTrack {
   name: string;
@@ -126,7 +127,7 @@ export function SpotifyWidget({ className }: { className?: string }) {
     return (
       <div className={cn('flex items-center gap-2 rounded-xl border border-dashed bg-muted/30 px-3 py-2 text-xs text-muted-foreground', className)}>
         <Music2 className="h-4 w-4 shrink-0" />
-        Otwórz Spotify na telefonie, aby sterować odtwarzaniem
+        {t('Otwórz Spotify na telefonie, aby sterować odtwarzaniem')}
       </div>
     );
   }
@@ -147,7 +148,7 @@ export function SpotifyWidget({ className }: { className?: string }) {
         </div>
       )}
       {isTrackLoading ? (
-        <div className="min-w-0 flex-1 space-y-1.5" aria-busy="true" aria-label="Ładowanie utworu">
+        <div className="min-w-0 flex-1 space-y-1.5" aria-busy="true" aria-label={t('Ładowanie utworu')}>
           <Skeleton className="h-3.5 w-3/4" />
           <Skeleton className="h-3 w-1/2" />
         </div>
@@ -163,7 +164,7 @@ export function SpotifyWidget({ className }: { className?: string }) {
           whileTap={{ scale: 0.8 }}
           whileHover={{ scale: 1.08 }}
           transition={{ type: 'spring', stiffness: 500, damping: 18 }}
-          aria-label="Poprzedni utwór lub od początku"
+          aria-label={t('Poprzedni utwór lub od początku')}
           onClick={() => sendAction('previous')}
           className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
         >
@@ -180,7 +181,7 @@ export function SpotifyWidget({ className }: { className?: string }) {
           whileTap={{ scale: 0.85 }}
           whileHover={{ scale: 1.06 }}
           transition={{ type: 'spring', stiffness: 500, damping: 18 }}
-          aria-label={state.isPlaying ? 'Pauza' : 'Odtwórz'}
+          aria-label={state.isPlaying ? t('Pauza') : t('Odtwórz')}
           onClick={() => sendAction(state.isPlaying ? 'pause' : 'play')}
           className="relative grid h-8 w-8 place-items-center rounded-full bg-[#1DB954] text-white"
         >
@@ -202,7 +203,7 @@ export function SpotifyWidget({ className }: { className?: string }) {
           whileTap={{ scale: 0.8 }}
           whileHover={{ scale: 1.08 }}
           transition={{ type: 'spring', stiffness: 500, damping: 18 }}
-          aria-label="Następny utwór"
+          aria-label={t('Następny utwór')}
           onClick={() => sendAction('next')}
           className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
         >

@@ -1,5 +1,5 @@
 import { addDays, differenceInCalendarDays, endOfWeek, startOfDay, startOfWeek } from 'date-fns';
-import { plural } from '@/components/trainers/trainer-meta';
+import { localeTag, plural, t } from '@/i18n';
 
 /** Sportowiec przypisany do trenera (z `users`). */
 export interface PanelAthlete {
@@ -95,17 +95,17 @@ export function buildAthleteRows(
     let status: string;
     if (!lastWorkoutAt) {
       tone = 'idle';
-      status = `Brak treningu w ostatnich ${LOG_WINDOW_DAYS} dniach`;
+      status = t('Brak treningu w ostatnich {days} dniach', { days: LOG_WINDOW_DAYS });
     } else if (lastWorkoutAt < inactiveSince) {
       const days = differenceInCalendarDays(now, lastWorkoutAt);
       tone = 'idle';
-      status = `${days} ${plural(days, 'dzień', 'dni', 'dni')} bez treningu`;
+      status = t('{days} bez treningu', { days: plural(days, 'dzień', 'dni', 'dni') });
     } else if (workoutsThisWeek === 0) {
       tone = 'warn';
-      status = 'Brak treningu w tym tygodniu';
+      status = t('Brak treningu w tym tygodniu');
     } else {
       tone = 'ok';
-      status = `${workoutsThisWeek} ${plural(workoutsThisWeek, 'trening', 'treningi', 'treningów')} w tym tygodniu`;
+      status = t('{workouts} w tym tygodniu', { workouts: plural(workoutsThisWeek, 'trening', 'treningi', 'treningów') });
     }
 
     return {
@@ -121,7 +121,7 @@ export function buildAthleteRows(
   });
 
   return rows.sort(
-    (a, b) => TONE_ORDER[a.tone] - TONE_ORDER[b.tone] || a.name.localeCompare(b.name, 'pl')
+    (a, b) => TONE_ORDER[a.tone] - TONE_ORDER[b.tone] || a.name.localeCompare(b.name, localeTag())
   );
 }
 

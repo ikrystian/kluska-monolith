@@ -1,5 +1,6 @@
 import { Drumstick, Heart, Zap, type LucideIcon } from 'lucide-react';
 import type { PetView } from '@/models/types/pet';
+import { t, tc } from '@/i18n';
 
 function Bar({ icon: Icon, label, value, color }: { icon: LucideIcon; label: string; value: number; color: string }) {
   return (
@@ -22,9 +23,9 @@ function Bar({ icon: Icon, label, value, color }: { icon: LucideIcon; label: str
 export function PetStats({ pet }: { pet: PetView }) {
   return (
     <div className="flex gap-4 rounded-2xl bg-card p-4">
-      <Bar icon={Drumstick} label="Sytość" value={pet.hunger} color="hsl(var(--food))" />
-      <Bar icon={Heart} label="Radość" value={pet.joy} color="hsl(var(--primary))" />
-      <Bar icon={Zap} label="Forma" value={pet.form} color="hsl(var(--volt))" />
+      <Bar icon={Drumstick} label={t('Sytość')} value={pet.hunger} color="hsl(var(--food))" />
+      <Bar icon={Heart} label={t('Radość')} value={pet.joy} color="hsl(var(--primary))" />
+      <Bar icon={Zap} label={tc('zwierzak', 'Forma')} value={pet.form} color="hsl(var(--volt))" />
     </div>
   );
 }

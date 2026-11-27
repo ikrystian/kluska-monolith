@@ -3,16 +3,7 @@ import { UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCollection, useUser } from '@/lib/db-hooks';
 import type { WorkoutLog } from '@/lib/types';
-
-function workoutsLabel(count: number): string {
-  if (count === 1) return '1 trening';
-  const lastDigit = count % 10;
-  const lastTwo = count % 100;
-  if (lastDigit >= 2 && lastDigit <= 4 && (lastTwo < 12 || lastTwo > 14)) {
-    return `${count} treningi`;
-  }
-  return `${count} treningów`;
-}
+import { plural, t, tx } from '@/i18n';
 
 /**
  * Layout route guard for features that need a full account (trainer chat,
@@ -45,28 +36,24 @@ export function RequireFullAccount() {
         <UserPlus className="h-6 w-6 text-primary-foreground" />
       </span>
       <h2 className="font-display text-4xl font-bold uppercase">
-        {hasProgress ? 'Nie zostawiaj swoich postępów' : 'Ta funkcja wymaga konta'}
+        {hasProgress ? t('Nie zostawiaj swoich postępów') : t('Ta funkcja wymaga konta')}
       </h2>
       <p className="max-w-sm text-sm text-muted-foreground">
         {hasProgress ? (
-          <>
-            Masz już{' '}
-            <span className="font-semibold text-foreground">
-              {workoutsLabel(workoutCount)}
-            </span>{' '}
-            zapisane na tym urządzeniu. Załóż darmowe konto, aby odblokować tę funkcję —
-            wszystko, co zbudowałeś, zostaje z Tobą.
-          </>
+          tx(
+            'Masz już <b>{workouts}</b> zapisane na tym urządzeniu. Załóż darmowe konto, aby odblokować tę funkcję — wszystko, co zbudowałeś, zostaje z Tobą.',
+            {
+              workouts: plural(workoutCount, 'trening', 'treningi', 'treningów'),
+              b: (children) => <span className="font-semibold text-foreground">{children}</span>,
+            },
+          )
         ) : (
-          <>
-            Korzystasz z aplikacji jako gość. Załóż darmowe konto, aby odblokować tę funkcję —
-            wszystkie dotychczasowe dane z tego urządzenia zostaną zachowane.
-          </>
+          t('Korzystasz z aplikacji jako gość. Załóż darmowe konto, aby odblokować tę funkcję — wszystkie dotychczasowe dane z tego urządzenia zostaną zachowane.')
         )}
       </p>
       <Button asChild className="h-12 px-8 text-base font-bold">
         <Link to="/register">
-          {hasProgress ? 'Zachowaj postępy i odblokuj' : 'Załóż konto'}
+          {hasProgress ? t('Zachowaj postępy i odblokuj') : t('Załóż konto')}
         </Link>
       </Button>
     </div>

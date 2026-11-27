@@ -20,6 +20,7 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { useAccentHex } from '@/lib/color-scheme';
 import type { UserProfile } from '@/lib/types';
+import { formatDecimal, plural, t, tx } from '@/i18n';
 
 const TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
 
@@ -40,7 +41,7 @@ interface GymProperties {
 }
 
 function formatDistance(meters: number): string {
-  return meters < 1000 ? `${Math.round(meters / 10) * 10} m` : `${(meters / 1000).toFixed(1)} km`;
+  return meters < 1000 ? `${Math.round(meters / 10) * 10} m` : `${formatDecimal(meters / 1000, 1)} km`;
 }
 
 const distanceBetween = (a: Coords, b: Coords) => haversine({ ...a, at: 0 }, { ...b, at: 0 });
@@ -52,10 +53,11 @@ function NoToken() {
         <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-secondary">
           <MapPinOff className="h-6 w-6 text-muted-foreground" />
         </span>
-        <h2 className="mt-4 font-headline text-xl font-bold">Mapa nie jest skonfigurowana</h2>
+        <h2 className="mt-4 font-headline text-xl font-bold">{t('Mapa nie jest skonfigurowana')}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Dodaj publiczny token Mapbox jako <code className="rounded bg-secondary px-1.5 py-0.5 text-xs">VITE_MAPBOX_TOKEN</code> w
-          pliku <code className="rounded bg-secondary px-1.5 py-0.5 text-xs">athlete-spa/.env</code> i uruchom aplikację ponownie.
+          {tx('Dodaj publiczny token Mapbox jako <code>VITE_MAPBOX_TOKEN</code> w pliku <code>athlete-spa/.env</code> i uruchom aplikację ponownie.', {
+            code: (c) => <code className="rounded bg-secondary px-1.5 py-0.5 text-xs">{c}</code>,
+          })}
         </p>
       </div>
     </div>
@@ -79,7 +81,7 @@ function GymCard({ gym, distance, onClose }: { gym: GymPoint; distance?: number;
         <button
           type="button"
           onClick={onClose}
-          aria-label="Zamknij"
+          aria-label={t('Zamknij')}
           className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-secondary text-muted-foreground transition-transform active:scale-90"
         >
           <X className="h-4 w-4" />
@@ -96,7 +98,7 @@ function GymCard({ gym, distance, onClose }: { gym: GymPoint; distance?: number;
         ) : null}
         {distance !== undefined && (
           <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 font-semibold text-primary">
-            <Navigation className="h-3.5 w-3.5" /> {formatDistance(distance)} stąd
+            <Navigation className="h-3.5 w-3.5" /> {t('{distance} stąd', { distance: formatDistance(distance) })}
           </span>
         )}
       </div>
@@ -104,18 +106,18 @@ function GymCard({ gym, distance, onClose }: { gym: GymPoint; distance?: number;
       <div className="flex gap-2">
         <Button asChild className="h-11 flex-1">
           <a href={directions} target="_blank" rel="noopener noreferrer">
-            <Navigation className="mr-2 h-4 w-4" /> Nawiguj
+            <Navigation className="mr-2 h-4 w-4" /> {t('Nawiguj')}
           </a>
         </Button>
         {gym.phoneNumber && (
-          <Button asChild variant="outline" size="icon" className="h-11 w-11 rounded-full" aria-label="Zadzwoń">
+          <Button asChild variant="outline" size="icon" className="h-11 w-11 rounded-full" aria-label={t('Zadzwoń')}>
             <a href={`tel:${gym.phoneNumber.replace(/\s+/g, '')}`}>
               <Phone className="h-4 w-4" />
             </a>
           </Button>
         )}
         {gym.website && (
-          <Button asChild variant="outline" size="icon" className="h-11 w-11 rounded-full" aria-label="Strona www">
+          <Button asChild variant="outline" size="icon" className="h-11 w-11 rounded-full" aria-label={t('Strona www')}>
             <a href={gym.website} target="_blank" rel="noopener noreferrer">
               <Globe className="h-4 w-4" />
             </a>
@@ -133,11 +135,11 @@ function NearbyList({ items, onPick, onClose }: { items: { gym: GymPoint; distan
   return (
     <div className="max-h-[55%] overflow-y-auto rounded-2xl border border-border/60 bg-card/95 p-4 backdrop-blur-xl">
       <div className="mb-2 flex items-center justify-between">
-        <h2 className="font-headline text-lg font-bold">Najbliższe siłownie</h2>
+        <h2 className="font-headline text-lg font-bold">{t('Najbliższe siłownie')}</h2>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Zamknij"
+          aria-label={t('Zamknij')}
           className="grid h-8 w-8 place-items-center rounded-full bg-secondary text-muted-foreground transition-transform active:scale-90"
         >
           <X className="h-4 w-4" />
@@ -271,8 +273,8 @@ export default function GymMap() {
       mapRef.current?.flyTo({ center: [here.lng, here.lat], zoom: 13, padding: { bottom: 220, top: 0, left: 0, right: 0 } });
     } catch {
       toast({
-        title: 'Nie udało się ustalić lokalizacji',
-        description: 'Sprawdź, czy aplikacja ma zgodę na dostęp do lokalizacji.',
+        title: t('Nie udało się ustalić lokalizacji'),
+        description: t('Sprawdź, czy aplikacja ma zgodę na dostęp do lokalizacji.'),
         variant: 'destructive',
       });
     } finally {
@@ -421,8 +423,8 @@ export default function GymMap() {
             type="search"
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder={isLoading ? 'Wczytuję siłownie…' : `Szukaj wśród ${points.length} siłowni`}
-            aria-label="Szukaj siłowni"
+            placeholder={isLoading ? t('Wczytuję siłownie…') : t('Szukaj wśród {gyms}', { gyms: plural(points.length, 'siłowni', 'siłowni', 'siłowni') })}
+            aria-label={t('Szukaj siłowni')}
             className="h-11 rounded-full border-border/60 bg-card/95 pl-10 backdrop-blur-xl"
           />
         </div>
@@ -443,7 +445,7 @@ export default function GymMap() {
         )}
         {query.trim() && matches.length === 0 && !isLoading && (
           <p className="mt-2 rounded-2xl border border-border/60 bg-card/95 px-4 py-3 text-sm text-muted-foreground backdrop-blur-xl">
-            Nie znaleziono siłowni.
+            {t('Nie znaleziono siłowni.')}
           </p>
         )}
       </div>
@@ -454,7 +456,7 @@ export default function GymMap() {
         size="icon"
         onClick={locate}
         disabled={locating}
-        aria-label="Pokaż siłownie blisko mnie"
+        aria-label={t('Pokaż siłownie blisko mnie')}
         className={cn('absolute right-3 z-10 h-12 w-12 rounded-full transition-[bottom]', selected || showNearby ? 'bottom-[calc(55%+0.75rem)]' : 'bottom-10')}
       >
         {locating ? <Loader2 className="h-5 w-5 animate-spin" /> : <LocateFixed className="h-5 w-5" />}

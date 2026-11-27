@@ -14,7 +14,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FoodList, FoodRow, MacroSummary, SectionLabel, ServingsStepper } from '@/components/nutrition/FoodParts';
-import { pluralForm } from '@/lib/plural';
+import { plural, t } from '@/i18n';
 import { cn } from '@/lib/utils';
 
 export const DISH_CATEGORY_LABEL = Object.fromEntries(DISH_CATEGORIES.map((c) => [c.value, c.label])) as Record<DishCategory, string>;
@@ -50,11 +50,11 @@ function mealDetail(meal: ReadyMeal) {
             {meal.fromTrainer && (
                 <span className="font-medium text-primary">
                     <UserRound className="mr-0.5 inline h-3 w-3 align-[-2px]" />
-                    Od trenera ·{' '}
+                    {t('Od trenera')} ·{' '}
                 </span>
             )}
-            {DISH_CATEGORY_LABEL[meal.dishCategory] ?? 'Inne'}
-            {weight ? ` · ${weight} g` : ''} · B {Math.round(meal.protein)} g
+            {DISH_CATEGORY_LABEL[meal.dishCategory] ?? t('Inne')}
+            {weight ? ` · ${weight} g` : ''} · {t('B {protein} g', { protein: Math.round(meal.protein) })}
         </>
     );
 }
@@ -86,7 +86,7 @@ export function ReadyMealCarousel({ meals, onSelect }: { meals: ReadyMeal[]; onS
                         className="pressable-sm flex w-[9.5rem] shrink-0 snap-start flex-col justify-between rounded-2xl bg-secondary/40 p-3 text-left"
                     >
                         <span className="truncate text-[11px] font-semibold text-food">
-                            {meal.fromTrainer ? 'Od trenera' : DISH_CATEGORY_LABEL[meal.dishCategory] ?? 'Inne'}
+                            {meal.fromTrainer ? t('Od trenera') : DISH_CATEGORY_LABEL[meal.dishCategory] ?? t('Inne')}
                         </span>
                         <span className="mt-1 line-clamp-2 h-10 overflow-hidden text-sm font-medium leading-5">{meal.name}</span>
                         <span className="mt-2 font-display text-xl font-bold leading-none tabular-nums">
@@ -121,7 +121,7 @@ export function ReadyMealList({
         <div className="space-y-3">
             <div className="-mx-5">
                 <div className="no-scrollbar flex w-0 min-w-full gap-1.5 overflow-x-auto px-5 pb-0.5">
-                    {[{ value: null, label: 'Wszystkie' } as const, ...DISH_CATEGORIES.filter((c) => c.value !== 'other')].map((option) => (
+                    {[{ value: null, label: t('Wszystkie') } as const, ...DISH_CATEGORIES.filter((c) => c.value !== 'other')].map((option) => (
                         <button
                             key={option.value ?? 'all'}
                             type="button"
@@ -140,16 +140,16 @@ export function ReadyMealList({
             {isLoading && !meals ? (
                 <Skeleton className="h-[244px] w-full rounded-2xl" />
             ) : error && !meals ? (
-                <p className="rounded-2xl bg-secondary/40 py-8 text-center text-sm text-muted-foreground">Nie udało się pobrać dań. Spróbuj ponownie.</p>
+                <p className="rounded-2xl bg-secondary/40 py-8 text-center text-sm text-muted-foreground">{t('Nie udało się pobrać dań. Spróbuj ponownie.')}</p>
             ) : meals && meals.length === 0 ? (
                 <div className="flex flex-col items-center gap-2 rounded-2xl bg-secondary/40 px-4 py-8 text-center text-sm text-muted-foreground">
                     <ChefHat className="h-6 w-6" />
-                    {debouncedQuery.length >= 2 ? `Brak dań pasujących do „${debouncedQuery}".` : 'Brak dań w tej kategorii.'}
+                    {debouncedQuery.length >= 2 ? t('Brak dań pasujących do „{query}".', { query: debouncedQuery }) : t('Brak dań w tej kategorii.')}
                 </div>
             ) : (
                 <div className="space-y-2">
                     <SectionLabel>
-                        {meals?.length ?? 0} {pluralForm(meals?.length ?? 0, 'danie', 'dania', 'dań')} · na porcję
+                        {t('{dishes} · na porcję', { dishes: plural(meals?.length ?? 0, 'danie', 'dania', 'dań') })}
                     </SectionLabel>
                     <FoodList>
                         {meals?.map((meal) => (
@@ -201,7 +201,7 @@ export function ReadyMealDetail({ meal, date, mealType, onPreview, onSaved, onEr
             if (!response.ok) throw new Error('Request failed');
             onSaved((await response.json()).entry);
         } catch {
-            onError('Nie udało się zapisać wpisu. Spróbuj ponownie.');
+            onError(t('Nie udało się zapisać wpisu. Spróbuj ponownie.'));
         } finally {
             setIsSaving(false);
         }
@@ -216,9 +216,9 @@ export function ReadyMealDetail({ meal, date, mealType, onPreview, onSaved, onEr
                 <div className="min-w-0 pt-0.5">
                     <p className="text-[17px] font-semibold leading-snug">{meal.name}</p>
                     <p className="mt-0.5 text-[13px] text-muted-foreground">
-                        {meal.fromTrainer ? 'Od Twojego trenera · ' : ''}
-                        {DISH_CATEGORY_LABEL[meal.dishCategory] ?? 'Inne'}
-                        {weight ? ` · porcja ok. ${weight} g` : ''}
+                        {meal.fromTrainer ? `${t('Od Twojego trenera')} · ` : ''}
+                        {DISH_CATEGORY_LABEL[meal.dishCategory] ?? t('Inne')}
+                        {weight ? ` · ${t('porcja ok. {weight} g', { weight })}` : ''}
                     </p>
                 </div>
             </div>
@@ -232,7 +232,7 @@ export function ReadyMealDetail({ meal, date, mealType, onPreview, onSaved, onEr
             {meal.ingredients.length > 0 && (
                 <details className="group rounded-2xl bg-secondary/40 px-3 py-2.5">
                     <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium">
-                        Składniki ({meal.ingredients.length})
+                        {t('Składniki ({count})', { count: meal.ingredients.length })}
                         <span className="text-muted-foreground transition-transform group-open:rotate-90">›</span>
                     </summary>
                     <ul className="mt-2 space-y-1.5 text-[13px]">
@@ -253,7 +253,7 @@ export function ReadyMealDetail({ meal, date, mealType, onPreview, onSaved, onEr
             <div className="mt-auto pt-1">
                 <Button className="h-12 w-full rounded-2xl text-[15px]" onClick={handleSave} disabled={isSaving}>
                     {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
-                    Dodaj · {added.calories} kcal
+                    {t('Dodaj · {kcal} kcal', { kcal: added.calories })}
                 </Button>
             </div>
         </div>

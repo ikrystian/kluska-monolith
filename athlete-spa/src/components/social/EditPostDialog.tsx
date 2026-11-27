@@ -20,9 +20,10 @@ import { useUpdateDoc } from '@/lib/db-hooks';
 import { SocialPost } from '@/lib/types';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { resolveStoredImageUrl } from '@/lib/upload';
+import { t } from '@/i18n';
 
 const editPostSchema = z.object({
-    description: z.string().max(500, 'Opis może mieć maksymalnie 500 znaków'),
+    description: z.string().max(500, t('Opis może mieć maksymalnie 500 znaków')),
 });
 
 type EditPostFormValues = z.infer<typeof editPostSchema>;
@@ -63,8 +64,8 @@ export function EditPostDialog({ open, onOpenChange, post, onSuccess }: EditPost
             });
 
             toast({
-                title: 'Sukces!',
-                description: 'Twój post został zaktualizowany.',
+                title: t('Sukces!'),
+                description: t('Twój post został zaktualizowany.'),
             });
 
             onOpenChange(false);
@@ -72,8 +73,8 @@ export function EditPostDialog({ open, onOpenChange, post, onSuccess }: EditPost
         } catch (error) {
             console.error('Error updating post:', error);
             toast({
-                title: 'Błąd',
-                description: 'Nie udało się zaktualizować posta. Spróbuj ponownie.',
+                title: t('Błąd'),
+                description: t('Nie udało się zaktualizować posta. Spróbuj ponownie.'),
                 variant: 'destructive',
             });
         }
@@ -90,9 +91,9 @@ export function EditPostDialog({ open, onOpenChange, post, onSuccess }: EditPost
         <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogContent >
                 <DialogHeader>
-                    <DialogTitle>Edytuj Post</DialogTitle>
+                    <DialogTitle>{t('Edytuj Post')}</DialogTitle>
                     <DialogDescription>
-                        Zmień opis swojego posta.
+                        {t('Zmień opis swojego posta.')}
                     </DialogDescription>
                 </DialogHeader>
 
@@ -102,7 +103,7 @@ export function EditPostDialog({ open, onOpenChange, post, onSuccess }: EditPost
                         <div className="relative">
                             <img
                                 src={resolveMediaUrl(resolveStoredImageUrl(post.imageUrl))}
-                                alt="Post image"
+                                alt={t('Zdjęcie posta')}
                                 className="w-full h-48 object-cover rounded-lg"
                             />
                         </div>
@@ -117,7 +118,7 @@ export function EditPostDialog({ open, onOpenChange, post, onSuccess }: EditPost
                                         <FormItem>
                                             <FormControl>
                                                 <Textarea
-                                                    placeholder="Napisz opis..."
+                                                    placeholder={t('Napisz opis...')}
                                                     className="resize-none"
                                                     rows={3}
                                                     {...field}
@@ -139,14 +140,14 @@ export function EditPostDialog({ open, onOpenChange, post, onSuccess }: EditPost
                                         onClick={() => handleOpenChange(false)}
                                         disabled={isLoading}
                                     >
-                                        Anuluj
+                                        {t('Anuluj')}
                                     </Button>
                                     <Button
                                         type="submit"
                                         disabled={isLoading}
                                     >
                                         {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                                        {isLoading ? 'Zapisywanie...' : 'Zapisz zmiany'}
+                                        {isLoading ? t('Zapisywanie...') : t('Zapisz zmiany')}
                                     </Button>
                                 </div>
                             </form>

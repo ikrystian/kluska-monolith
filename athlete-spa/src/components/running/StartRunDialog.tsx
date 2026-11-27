@@ -15,6 +15,7 @@ import { cn } from '@/lib/utils';
 import type { RunningProgram } from '@/lib/types';
 import { ADVANCED_GOAL_PARAM, clearActiveGoal, encodeAdvancedGoal, type AdvancedGoal } from '@/lib/advanced-goal';
 import { AdvancedGoalBuilder } from './AdvancedGoalBuilder';
+import { plural, t } from '@/i18n';
 
 type GoalType = 'distance' | 'time';
 type Step = 'choose' | 'goal' | 'advanced';
@@ -41,8 +42,8 @@ function AdvancedGoalEntry({ onClick }: { onClick: () => void }) {
         <Target className="h-5 w-5" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="font-semibold">Zaawansowany cel</p>
-        <p className="text-sm text-muted-foreground">Np. 10 km w 50 min, z trenerem głosowym AI</p>
+        <p className="font-semibold">{t('Zaawansowany cel')}</p>
+        <p className="text-sm text-muted-foreground">{t('Np. 10 km w 50 min, z trenerem głosowym AI')}</p>
       </div>
       <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
     </button>
@@ -104,8 +105,8 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
         {step === 'choose' ? (
           <>
             <DialogHeader>
-              <DialogTitle className="font-headline">Rozpocznij bieg</DialogTitle>
-              <DialogDescription>Wybierz trening przygotowany przez trenera albo zacznij biec bez planu.</DialogDescription>
+              <DialogTitle className="font-headline">{t('Rozpocznij bieg')}</DialogTitle>
+              <DialogDescription>{t('Wybierz trening przygotowany przez trenera albo zacznij biec bez planu.')}</DialogDescription>
             </DialogHeader>
             <div className="space-y-2.5">
               <button
@@ -117,8 +118,8 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
                   <Footprints className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold">Szybki bieg</p>
-                  <p className="text-sm text-muted-foreground">Bez zaplanowanego treningu</p>
+                  <p className="font-semibold">{t('Szybki bieg')}</p>
+                  <p className="text-sm text-muted-foreground">{t('Bez zaplanowanego treningu')}</p>
                 </div>
                 <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
               </button>
@@ -136,7 +137,7 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
                     {program.cues.length > 0 && (
                       <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
                         <Music className="h-3 w-3" />
-                        {program.cues.length} sygnałów
+                        {plural(program.cues.length, 'sygnał', 'sygnały', 'sygnałów')}
                       </p>
                     )}
                   </div>
@@ -148,8 +149,8 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
         ) : step === 'advanced' ? (
           <>
             <DialogHeader>
-              <DialogTitle className="font-headline">Zaawansowany cel</DialogTitle>
-              <DialogDescription>Złóż cel z gotowych opcji. Trener AI co kilometr powie, jak Ci idzie.</DialogDescription>
+              <DialogTitle className="font-headline">{t('Zaawansowany cel')}</DialogTitle>
+              <DialogDescription>{t('Złóż cel z gotowych opcji. Trener AI co kilometr powie, jak Ci idzie.')}</DialogDescription>
             </DialogHeader>
             <AdvancedGoalBuilder onStart={handleStartAdvanced} />
             <Button
@@ -157,14 +158,14 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
               className="w-full rounded-xl"
               onClick={() => setStep(hasPrograms ? 'choose' : 'goal')}
             >
-              Wróć
+              {t('Wróć')}
             </Button>
           </>
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle className="font-headline">Ustaw cel</DialogTitle>
-              <DialogDescription>Opcjonalnie — wybierz, czym chcesz mierzyć ten bieg.</DialogDescription>
+              <DialogTitle className="font-headline">{t('Ustaw cel')}</DialogTitle>
+              <DialogDescription>{t('Opcjonalnie — wybierz, czym chcesz mierzyć ten bieg.')}</DialogDescription>
             </DialogHeader>
             <div className="grid grid-cols-2 gap-3">
               <button
@@ -176,7 +177,7 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
                 )}
               >
                 <Route className={cn('h-6 w-6', goalType === 'distance' ? 'text-primary' : 'text-muted-foreground')} />
-                <span className="font-semibold">Dystans</span>
+                <span className="font-semibold">{t('Dystans')}</span>
               </button>
               <button
                 type="button"
@@ -187,7 +188,7 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
                 )}
               >
                 <Timer className={cn('h-6 w-6', goalType === 'time' ? 'text-primary' : 'text-muted-foreground')} />
-                <span className="font-semibold">Czas</span>
+                <span className="font-semibold">{t('Czas')}</span>
               </button>
             </div>
             {!hasPrograms && <AdvancedGoalEntry onClick={() => setStep('advanced')} />}
@@ -200,7 +201,7 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
                   step={goalType === 'distance' ? '0.1' : '1'}
                   value={goalValueStr}
                   onChange={(e) => setGoalValueStr(e.target.value)}
-                  placeholder={goalType === 'distance' ? 'np. 5' : 'np. 30'}
+                  placeholder={goalType === 'distance' ? t('np. 5') : t('np. 30')}
                   autoFocus
                 />
                 <span className="shrink-0 text-sm font-semibold text-muted-foreground">
@@ -214,14 +215,14 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
                 onClick={handleConfirmGoal}
                 disabled={!goalType || !goalValueStr || Number(goalValueStr) <= 0}
               >
-                Rozpocznij bieg
+                {t('Rozpocznij bieg')}
               </Button>
               <Button variant="ghost" className="w-full rounded-xl" onClick={handleStartWithoutGoal}>
-                Rozpocznij bez celu
+                {t('Rozpocznij bez celu')}
               </Button>
               {hasPrograms && (
                 <Button variant="ghost" className="w-full rounded-xl" onClick={() => setStep('choose')}>
-                  Wróć do wyboru treningu
+                  {t('Wróć do wyboru treningu')}
                 </Button>
               )}
             </DialogFooter>

@@ -5,6 +5,7 @@ import { useState, useCallback } from 'react';
 import { useCollection, useUser } from '@/lib/db-hooks';
 import { type PersonalRecord, type Exercise, type WorkoutSet, SetType } from '@/lib/types';
 import { type ExerciseType } from '@/lib/set-type-config';
+import { plural, t } from '@/i18n';
 
 interface ExerciseSetData {
   exerciseId: string;
@@ -211,11 +212,13 @@ export function usePersonalRecords() {
   const formatRecordValue = useCallback((record: PersonalRecord | NewRecord): string => {
     switch (record.type) {
       case 'max_weight':
-        return `${record.value} kg${record.reps ? ` @ ${record.reps} powt.` : ''}`;
+        return record.reps
+          ? t('{value} kg @ {count} powt.', { value: record.value, count: record.reps })
+          : `${record.value} kg`;
       case 'max_reps':
-        return `${record.value} powtórzeń`;
+        return plural(record.value, 'powtórzenie', 'powtórzenia', 'powtórzeń');
       case 'max_duration':
-        return `${record.value} sekund`;
+        return plural(record.value, 'sekunda', 'sekundy', 'sekund');
       default:
         return String(record.value);
     }

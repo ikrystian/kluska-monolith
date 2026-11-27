@@ -24,6 +24,7 @@ import { PullToRefreshIndicator } from '@/components/pull-to-refresh-indicator';
 import { OfflineBanner } from '@/components/offline-banner';
 import { TourHost } from '@/components/tour/TourHost';
 import { cn } from '@/lib/utils';
+import { t } from '@/i18n';
 
 function WrongRoleScreen() {
   const { logout } = useAuth();
@@ -31,15 +32,15 @@ function WrongRoleScreen() {
 
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center gap-4 p-6 text-center">
-      <p className="text-lg font-semibold">Ten panel jest przeznaczony dla kont sportowców i trenerów.</p>
-      <p className="text-muted-foreground">Zaloguj się na konto sportowca lub trenera, aby kontynuować.</p>
+      <p className="text-lg font-semibold">{t('Ten panel jest przeznaczony dla kont sportowców i trenerów.')}</p>
+      <p className="text-muted-foreground">{t('Zaloguj się na konto sportowca lub trenera, aby kontynuować.')}</p>
       <Button
         onClick={() => {
           logout();
           navigate('/login');
         }}
       >
-        Wyloguj się
+        {t('Wyloguj się')}
       </Button>
     </div>
   );

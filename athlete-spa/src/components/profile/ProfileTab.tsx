@@ -7,6 +7,7 @@ import { useUserProfile } from '@/contexts/UserProfileContext';
 import { useUser } from '@/lib/db-hooks';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
+import { t } from '@/i18n';
 import { SettingsGroup, SettingsLinkRow } from './profile-ui';
 
 const COMPLETENESS_HIDDEN_KEY = 'athlete-spa:profile-completeness-hidden';
@@ -51,15 +52,15 @@ function ProfileCompleteness({ steps }: { steps: ProfileStep[] }) {
     <section className="rounded-2xl bg-card p-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-semibold">Uzupełnij profil</p>
+          <p className="font-semibold">{t('Uzupełnij profil')}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Znajomi łatwiej Cię rozpoznają i znajdą na siłowni.
+            {t('Znajomi łatwiej Cię rozpoznają i znajdą na siłowni.')}
           </p>
         </div>
         <button
           type="button"
           onClick={hide}
-          aria-label="Ukryj"
+          aria-label={t('Ukryj')}
           className="-mr-1.5 -mt-1.5 grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground active:bg-secondary"
         >
           <X className="h-4 w-4" />
@@ -125,16 +126,16 @@ export function ProfileTab({
   const links = userProfile?.socialLinks;
 
   const steps: ProfileStep[] = [
-    { key: 'avatar', label: 'Zdjęcie', icon: Camera, done: !!userProfile?.avatarUrl, onClick: onEditAvatar },
-    { key: 'location', label: 'Miasto', icon: MapPin, done: !!userProfile?.location, onClick: onEditProfile },
+    { key: 'avatar', label: t('Zdjęcie'), icon: Camera, done: !!userProfile?.avatarUrl, onClick: onEditAvatar },
+    { key: 'location', label: t('Miasto'), icon: MapPin, done: !!userProfile?.location, onClick: onEditProfile },
     {
       key: 'social',
-      label: 'Social media',
+      label: t('Social media'),
       icon: Share2,
       done: !!(links?.instagram || links?.facebook || links?.twitter),
       onClick: onEditProfile,
     },
-    { key: 'gyms', label: 'Siłownie', icon: Dumbbell, done: favoriteGymsCount > 0, onClick: onEditGyms },
+    { key: 'gyms', label: t('Siłownie'), icon: Dumbbell, done: favoriteGymsCount > 0, onClick: onEditGyms },
   ];
 
   return (
@@ -146,14 +147,14 @@ export function ProfileTab({
               <UserPlus className="h-5 w-5" />
             </span>
             <div className="space-y-0.5">
-              <p className="font-semibold">Konto gościa</p>
+              <p className="font-semibold">{t('Konto gościa')}</p>
               <p className="text-sm text-muted-foreground">
-                Załóż konto, aby zapisać zmiany na stałe — dotychczasowy progres zostanie przeniesiony.
+                {t('Załóż konto, aby zapisać zmiany na stałe — dotychczasowy progres zostanie przeniesiony.')}
               </p>
             </div>
           </div>
           <Button asChild size="sm" className="shrink-0 font-semibold">
-            <Link to="/register">Załóż konto</Link>
+            <Link to="/register">{t('Załóż konto')}</Link>
           </Button>
         </div>
       ) : (
@@ -163,27 +164,27 @@ export function ProfileTab({
       <ProfileSummary />
 
       <div data-tour="you-profile">
-        <SettingsGroup title="Twój profil">
+        <SettingsGroup title={t('Twój profil')}>
           <SettingsLinkRow
             icon={UserPen}
             color="hsl(var(--primary))"
-            title="Dane profilu"
-            description={userProfile?.email || 'Imię, email, miasto, social media'}
+            title={t('Dane profilu')}
+            description={userProfile?.email || t('Imię, email, miasto, social media')}
             onClick={() => userProfile && onEditProfile()}
           />
           <SettingsLinkRow
             icon={Dumbbell}
             color="hsl(var(--volt))"
-            title="Ulubione siłownie"
-            description="Miejsca, w których trenujesz"
-            value={isLoading && !userProfile ? undefined : favoriteGymsCount || 'Brak'}
+            title={t('Ulubione siłownie')}
+            description={t('Miejsca, w których trenujesz')}
+            value={isLoading && !userProfile ? undefined : favoriteGymsCount || t('Brak')}
             onClick={() => userProfile && onEditGyms()}
           />
           <SettingsLinkRow
             icon={Settings}
             color="hsl(var(--muted-foreground))"
-            title="Ustawienia aplikacji"
-            description="Motyw, powiadomienia, integracje"
+            title={t('Ustawienia aplikacji')}
+            description={t('Motyw, powiadomienia, integracje')}
             to="/athlete/settings"
           />
         </SettingsGroup>

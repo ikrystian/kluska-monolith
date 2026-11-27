@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useCollection, useUser } from '@/lib/db-hooks';
 import { haptic } from '@/lib/haptics';
-import { pluralForm } from '@/lib/plural';
+import { formatNumber, plural, t, tv } from '@/i18n';
 import type { Achievement, Goal } from '@/lib/types';
 import { useRewardsOverview, type GoalView } from '@/hooks/useRewards';
 import { GoalCard } from '@/components/goals/GoalCard';
@@ -83,8 +83,8 @@ export default function GoalsAndRewardsPage() {
       current ?? {
         title:
           unseen.length === 1
-            ? 'Nowe osiągnięcie!'
-            : `${unseen.length} ${pluralForm(unseen.length, 'nowe osiągnięcie', 'nowe osiągnięcia', 'nowych osiągnięć')}!`,
+            ? t('Nowe osiągnięcie!')
+            : `${plural(unseen.length, 'nowe osiągnięcie', 'nowe osiągnięcia', 'nowych osiągnięć')}!`,
         unlocked: unseen,
       }
     );
@@ -102,18 +102,21 @@ export default function GoalsAndRewardsPage() {
     try {
       const result = await completeGoal(goal.id);
       setCelebration({
-        title: 'Cel osiągnięty!',
+        title: t('Cel osiągnięty!'),
         description:
           result.points > 0
-            ? `„${goal.title}” — brawo! Razem +${result.points + result.newAchievements.reduce((sum, a) => sum + a.pointsAwarded, 0)} XP.`
-            : `„${goal.title}” — brawo!`,
+            ? t('„{title}” — brawo! Razem +{xp} XP.', {
+                title: goal.title,
+                xp: result.points + result.newAchievements.reduce((sum, a) => sum + a.pointsAwarded, 0),
+              })
+            : t('„{title}” — brawo!', { title: goal.title }),
         points: result.points,
         levelUp: result.levelUp ? result.level : null,
         unlocked: result.newAchievements,
       });
       if (result.newAchievements.length > 0) void markSeen().catch(() => undefined);
     } catch (cause) {
-      toast.error(errorMessage(cause, 'Nie udało się zamknąć celu.'));
+      toast.error(errorMessage(cause, t('Nie udało się zamknąć celu.')));
     } finally {
       setCompletingId(null);
     }
@@ -124,9 +127,9 @@ export default function GoalsAndRewardsPage() {
     try {
       await deleteGoal(goalToDelete.id);
       haptic('impact');
-      toast.success('Cel usunięty');
+      toast.success(t('Cel usunięty'));
     } catch (cause) {
-      toast.error(errorMessage(cause, 'Nie udało się usunąć celu.'));
+      toast.error(errorMessage(cause, t('Nie udało się usunąć celu.')));
     } finally {
       setGoalToDelete(null);
     }
@@ -137,9 +140,9 @@ export default function GoalsAndRewardsPage() {
       <div className="page">
         <EmptyState
           icon={Target}
-          title="Nie udało się wczytać celów"
-          description="Sprawdź połączenie i spróbuj ponownie."
-          action={<Button onClick={() => void refresh()}>Spróbuj ponownie</Button>}
+          title={t('Nie udało się wczytać celów')}
+          description={t('Sprawdź połączenie i spróbuj ponownie.')}
+          action={<Button onClick={() => void refresh()}>{t('Spróbuj ponownie')}</Button>}
         />
       </div>
     );
@@ -166,13 +169,13 @@ export default function GoalsAndRewardsPage() {
       </TourAnchor>
 
       <section data-tour="goals-list">
-        <SectionHeader title="Twoje cele" action={<AddButton label="Nowy cel" onClick={openCreate} />} />
+        <SectionHeader title={t('Twoje cele')} action={<AddButton label={t('Nowy cel')} onClick={openCreate} />} />
         {active.length === 0 ? (
           <EmptyState
             icon={Target}
-            title="Nie masz jeszcze celu"
-            description="Ustaw cel, a postęp policzy się sam z Twoich treningów."
-            action={<Button onClick={openCreate}>Ustaw pierwszy cel</Button>}
+            title={t('Nie masz jeszcze celu')}
+            description={t('Ustaw cel, a postęp policzy się sam z Twoich treningów.')}
+            action={<Button onClick={openCreate}>{t('Ustaw pierwszy cel')}</Button>}
           />
         ) : (
           <div className="space-y-2.5">
@@ -197,14 +200,14 @@ export default function GoalsAndRewardsPage() {
 
       {overview.quests.items.length > 0 && (
         <section>
-          <SectionHeader title="Wyzwania tygodnia" />
+          <SectionHeader title={t('Wyzwania tygodnia')} />
           <WeeklyQuests quests={overview.quests.items} />
         </section>
       )}
 
       <section data-tour="goals-tracks">
         <SectionHeader
-          title="Osiągnięcia"
+          title={t('Osiągnięcia')}
           action={
             <span className="text-sm tabular-nums text-muted-foreground">
               {overview.profile.achievementCount} / {overview.profile.achievementTotal}
@@ -216,13 +219,13 @@ export default function GoalsAndRewardsPage() {
 
       {completed.length > 0 && (
         <section>
-          <SectionHeader title="Osiągnięte cele" />
+          <SectionHeader title={t('Osiągnięte cele')} />
           <CompletedGoals
             goals={completed}
             onMakeTrophy={goal => {
               setTrophyPrefill({
                 title: goal.title,
-                description: `Cel osiągnięty: ${goal.target.toLocaleString('pl-PL')} ${goal.unit}.`,
+                description: t('Cel osiągnięty: {target} {unit}.', { target: formatNumber(goal.target), unit: tv(goal.unit) }),
               });
               setTrophyOpen(true);
             }}
@@ -232,10 +235,10 @@ export default function GoalsAndRewardsPage() {
 
       <section data-tour="goals-trophies">
         <SectionHeader
-          title="Trofea"
+          title={t('Trofea')}
           action={
             <AddButton
-              label="Dodaj"
+              label={t('Dodaj')}
               onClick={() => {
                 haptic('tap');
                 setTrophyPrefill(null);
@@ -249,8 +252,8 @@ export default function GoalsAndRewardsPage() {
         ) : (
           <EmptyState
             icon={Trophy}
-            title="Galeria czeka na pierwsze trofeum"
-            description="Dodaj zdjęcie z zawodów, rekordu albo przemiany — własną pamiątkę."
+            title={t('Galeria czeka na pierwsze trofeum')}
+            description={t('Dodaj zdjęcie z zawodów, rekordu albo przemiany — własną pamiątkę.')}
           />
         )}
       </section>
@@ -261,11 +264,11 @@ export default function GoalsAndRewardsPage() {
         goal={editing}
         onCreate={async input => {
           await createGoal(input);
-          toast.success('Cel ustawiony');
+          toast.success(t('Cel ustawiony'));
         }}
         onUpdate={async (id, input) => {
           await updateGoal(id, input);
-          toast.success('Cel zapisany');
+          toast.success(t('Cel zapisany'));
         }}
       />
 
@@ -278,7 +281,7 @@ export default function GoalsAndRewardsPage() {
           ownerId={user.uid}
           prefill={trophyPrefill}
           onSaved={() => {
-            toast.success('Trofeum dodane');
+            toast.success(t('Trofeum dodane'));
             refetchTrophies();
           }}
         />
@@ -293,14 +296,14 @@ export default function GoalsAndRewardsPage() {
       <AlertDialog open={goalToDelete !== null} onOpenChange={open => !open && setGoalToDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Usunąć ten cel?</AlertDialogTitle>
+            <AlertDialogTitle>{t('Usunąć ten cel?')}</AlertDialogTitle>
             <AlertDialogDescription>
-              „{goalToDelete?.title}” zniknie razem z historią postępu. Tego nie da się cofnąć.
+              {t('„{title}” zniknie razem z historią postępu. Tego nie da się cofnąć.', { title: goalToDelete?.title ?? '' })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Anuluj</AlertDialogCancel>
-            <AlertDialogAction onClick={() => void handleDelete()}>Usuń cel</AlertDialogAction>
+            <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => void handleDelete()}>{t('Usuń cel')}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

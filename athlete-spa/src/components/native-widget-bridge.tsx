@@ -5,7 +5,6 @@ import { Capacitor } from '@capacitor/core';
 import useSWR from 'swr';
 import { revalidateStale } from '@/lib/cache-invalidation';
 import { addDays, format, isSameDay, startOfDay, subDays } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import type { GamificationStats } from '@/hooks/useGamification';
 import { RUN_LIST_OMIT, jsonFetcher, useCollection, useUser } from '@/lib/db-hooks';
@@ -20,6 +19,7 @@ import {
 } from '@/lib/live-widget';
 import { isLocalRemindersSupported, scheduleWorkoutReminders, syncWeeklySummaryReminder } from '@/lib/local-reminders';
 import type { PlannedWorkout, RunningSession, StravaActivity, WorkoutLog } from '@/lib/types';
+import { formatDate, t } from '@/i18n';
 
 const WIDGET_URL_PREFIX = 'leniwakluska.com://app';
 const WINDOW_DAYS = 7;
@@ -125,7 +125,7 @@ function computeWeeklyStats(
     volumeKg: Math.round(volumeKg),
     distanceKm: Math.round(distanceKm * 10) / 10,
     activeMinutes: Math.round(activeMinutes),
-    days: days.map((day, i) => ({ label: format(day, 'EEEEE', { locale: pl }).toUpperCase(), count: counts[i] })),
+    days: days.map((day, i) => ({ label: formatDate(day, 'EEEEE').toUpperCase(), count: counts[i] })),
     streak,
   };
 }
@@ -140,7 +140,7 @@ function toUpNext(planned: PlannedWorkout[]): UpNextWorkout[] {
       // Scheduled from a saved workout → start it; anything else only has the calendar entry.
       const workoutId = (plan as { workoutId?: string }).workoutId;
       return {
-        title: plan.workoutName || 'Trening',
+        title: plan.workoutName || t('Trening'),
         at,
         exercises: plan.exercises?.length ?? 0,
         openPath: workoutId
@@ -261,7 +261,7 @@ function useUpNextPublisher(dayKey: string) {
 function useActiveWorkoutSession() {
   const { activeWorkout, isLoading } = useActiveWorkout();
   const id = activeWorkout?.id ?? null;
-  const title = activeWorkout?.workoutName || 'Trening';
+  const title = activeWorkout?.workoutName || t('Trening');
   const startedAt = Date.parse(activeWorkout?.startTime ?? '');
   const hadWorkoutRef = useRef(false);
 

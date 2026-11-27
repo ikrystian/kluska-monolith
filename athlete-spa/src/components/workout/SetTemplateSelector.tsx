@@ -10,6 +10,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Sparkles } from 'lucide-react';
 import { SET_TEMPLATES, SetTemplate } from '@/lib/set-templates';
+import { t } from '@/i18n';
 
 interface SetTemplateSelectorProps {
     onSelect: (template: SetTemplate) => void;
@@ -21,11 +22,11 @@ export function SetTemplateSelector({ onSelect }: SetTemplateSelectorProps) {
             <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm">
                     <Sparkles className="h-4 w-4 mr-2" />
-                    Użyj szablonu
+                    {t('Użyj szablonu')}
                 </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-[280px]">
-                <DropdownMenuLabel>Szablony serii</DropdownMenuLabel>
+                <DropdownMenuLabel>{t('Szablony serii')}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {SET_TEMPLATES.map(template => (
                     <DropdownMenuItem

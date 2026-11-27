@@ -1,6 +1,7 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { BodyMeasurement } from '@/lib/types';
+import { formatDecimal, t } from '@/i18n';
 import { CIRCUMFERENCES, formatDelta, lastDelta, seriesOf, type MetricKey } from './measurement-utils';
 
 interface MetricTilesProps {
@@ -19,8 +20,8 @@ export function MetricTiles({ measurements, selected, onSelect }: MetricTilesPro
   if (tiles.length === 0) return null;
 
   return (
-    <section aria-label="Obwody">
-      <h2 className="mb-2 px-1 text-xs font-semibold text-muted-foreground">Obwody</h2>
+    <section aria-label={t('Obwody')}>
+      <h2 className="mb-2 px-1 text-xs font-semibold text-muted-foreground">{t('Obwody')}</h2>
       <div className="grid grid-cols-2 gap-2.5">
         {tiles.map(({ metric, latest, delta }) => {
           const active = selected === metric.key;
@@ -38,7 +39,7 @@ export function MetricTiles({ measurements, selected, onSelect }: MetricTilesPro
             >
               <p className="text-xs font-semibold text-muted-foreground">{metric.label}</p>
               <p className="mt-1 font-display text-3xl font-bold tabular-nums leading-none">
-                {latest!.toFixed(1)}
+                {formatDecimal(latest!, 1)}
                 <span className="ml-1 text-sm font-medium text-muted-foreground">{metric.unit}</span>
               </p>
               {delta !== null && (

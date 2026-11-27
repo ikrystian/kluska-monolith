@@ -9,6 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
 import type { UserProfile } from '@/lib/types';
+import { t, tv } from '@/i18n';
 import { INQUIRY_GOALS } from './trainer-meta';
 
 const MAX_MESSAGE = 1000;
@@ -35,7 +36,7 @@ export function TrainerInquirySheet({ trainer, open, onOpenChange, topic }: Trai
     if (!open) return;
     setSent(false);
     setGoal(null);
-    setMessage(topic ? `Interesuje mnie: ${topic}. ` : '');
+    setMessage(topic ? t('Interesuje mnie: {topic}. ', { topic }) : '');
   }, [open, topic]);
 
   const canSend = !!goal && message.trim().length >= 10 && !isLoading;
@@ -55,8 +56,8 @@ export function TrainerInquirySheet({ trainer, open, onOpenChange, topic }: Trai
       setSent(true);
     } catch {
       toast({
-        title: 'Nie udało się wysłać zapytania',
-        description: 'Sprawdź połączenie i spróbuj ponownie.',
+        title: t('Nie udało się wysłać zapytania'),
+        description: t('Sprawdź połączenie i spróbuj ponownie.'),
         variant: 'destructive',
       });
     }
@@ -73,31 +74,31 @@ export function TrainerInquirySheet({ trainer, open, onOpenChange, topic }: Trai
             <span className="grid h-16 w-16 place-items-center rounded-full bg-volt/15 text-volt">
               <CheckCircle2 className="h-8 w-8" />
             </span>
-            <SheetTitle className="mt-4 font-headline text-2xl font-bold">Zapytanie wysłane</SheetTitle>
+            <SheetTitle className="mt-4 font-headline text-2xl font-bold">{t('Zapytanie wysłane')}</SheetTitle>
             <SheetDescription className="mt-1 max-w-xs">
-              {trainer.name} dostanie Twoją wiadomość i odpowie w czacie. Możesz też od razu napisać dalej.
+              {t('{name} dostanie Twoją wiadomość i odpowie w czacie. Możesz też od razu napisać dalej.', { name: trainer.name })}
             </SheetDescription>
             <Button asChild className="mt-6 h-12 w-full text-base">
               <Link to={`/athlete/chat?userId=${trainer.id}`}>
-                <MessageSquare className="mr-2 h-4 w-4" /> Przejdź do czatu
+                <MessageSquare className="mr-2 h-4 w-4" /> {t('Przejdź do czatu')}
               </Link>
             </Button>
             <Button variant="ghost" className="mt-2 w-full" onClick={() => onOpenChange(false)}>
-              Zamknij
+              {t('Zamknij')}
             </Button>
           </div>
         ) : (
           <>
             <SheetHeader className="mb-5 text-left">
-              <SheetTitle className="font-headline text-2xl font-bold">Zapytaj o współpracę</SheetTitle>
+              <SheetTitle className="font-headline text-2xl font-bold">{t('Zapytaj o współpracę')}</SheetTitle>
               <SheetDescription>
-                Powiedz trenerowi, nad czym chcesz pracować — łatwiej dobierze plan i odpisze konkretnie.
+                {t('Powiedz trenerowi, nad czym chcesz pracować — łatwiej dobierze plan i odpisze konkretnie.')}
               </SheetDescription>
             </SheetHeader>
 
             <div className="space-y-5">
               <div>
-                <p className="mb-2 text-xs font-semibold text-muted-foreground">Twój cel</p>
+                <p className="mb-2 text-xs font-semibold text-muted-foreground">{t('Twój cel')}</p>
                 <div className="flex flex-wrap gap-2">
                   {INQUIRY_GOALS.map(g => (
                     <button
@@ -112,7 +113,7 @@ export function TrainerInquirySheet({ trainer, open, onOpenChange, topic }: Trai
                           : 'border-border/70 bg-card text-muted-foreground hover:text-foreground'
                       )}
                     >
-                      {g}
+                      {tv(g)}
                     </button>
                   ))}
                 </div>
@@ -120,14 +121,14 @@ export function TrainerInquirySheet({ trainer, open, onOpenChange, topic }: Trai
 
               <div>
                 <label htmlFor="inquiry-message" className="mb-2 block text-xs font-semibold text-muted-foreground">
-                  Wiadomość
+                  {t('Wiadomość')}
                 </label>
                 <Textarea
                   id="inquiry-message"
                   value={message}
                   onChange={e => setMessage(e.target.value.slice(0, MAX_MESSAGE))}
                   rows={5}
-                  placeholder="Opisz doświadczenie, ile razy w tygodniu możesz trenować i czego oczekujesz."
+                  placeholder={t('Opisz doświadczenie, ile razy w tygodniu możesz trenować i czego oczekujesz.')}
                   className="rounded-2xl"
                 />
                 <p className="mt-1 text-right text-xs text-muted-foreground">
@@ -137,10 +138,10 @@ export function TrainerInquirySheet({ trainer, open, onOpenChange, topic }: Trai
 
               <Button className="h-12 w-full text-base" disabled={!canSend} onClick={submit}>
                 {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
-                Wyślij zapytanie
+                {t('Wyślij zapytanie')}
               </Button>
               <p className="text-center text-xs text-muted-foreground">
-                Wysyłając zapytanie, udostępniasz trenerowi swoje imię i treść wiadomości.
+                {t('Wysyłając zapytanie, udostępniasz trenerowi swoje imię i treść wiadomości.')}
               </p>
             </div>
           </>

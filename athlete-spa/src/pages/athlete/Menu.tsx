@@ -34,11 +34,15 @@ import { resolveMediaUrl } from '@/lib/api-client';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
 import { AdSlot } from '@/components/ads/AdSlot';
+import { plural, t } from '@/i18n';
 
 const APP_VERSION = '0.9.3';
 
-/** The nav group the menu draws at the bottom as "Konto", next to the theme and logout. */
-const SETTINGS_GROUP = 'Ustawienia';
+/**
+ * The nav group the menu draws at the bottom as "Konto", next to the theme and logout.
+ * Same `t()` call as the group's own label in `athlete-nav`, so they match in every language.
+ */
+const SETTINGS_GROUP = t('Ustawienia');
 const PROFILE_HREF = '/athlete/you';
 const SETTINGS_HREF = '/athlete/settings';
 
@@ -50,12 +54,12 @@ const DEFAULT_SHORTCUTS = ['/athlete/nutrition', '/athlete/calendar', '/athlete/
 /** Screens for finding a trainer; hidden from the menu once one is assigned. */
 const WITHOUT_TRAINER_HREFS = ['/athlete/trainers'];
 
-const SEARCH_HINTS = ['trening', 'waga', 'makro', 'czat', 'kalendarz', 'strava', 'powiadomienia', 'motyw'];
+const SEARCH_HINTS = [t('trening'), t('waga'), t('makro'), t('czat'), t('kalendarz'), 'strava', t('powiadomienia'), t('motyw')];
 
 const THEME_OPTIONS = [
-  { id: 'light', label: 'Jasny' },
-  { id: 'dark', label: 'Ciemny' },
-  { id: 'system', label: 'Auto' },
+  { id: 'light', label: t('Jasny') },
+  { id: 'dark', label: t('Ciemny') },
+  { id: 'system', label: t('Auto') },
 ] as const;
 
 /**
@@ -65,14 +69,6 @@ const THEME_OPTIONS = [
 const CARD = 'overflow-hidden rounded-2xl bg-border/70';
 const CELL = 'bg-card transition-colors active:bg-secondary';
 const ICON = 'h-5 w-5 shrink-0 text-muted-foreground';
-
-/** Polish plural: 1 dzień, 2–4 dni… picks the right form for `n`. */
-function plural(n: number, one: string, few: string, many: string) {
-  if (n === 1) return one;
-  const tens = n % 100;
-  const units = n % 10;
-  return units >= 2 && units <= 4 && (tens < 12 || tens > 14) ? few : many;
-}
 
 /**
  * Keeps a one-letter word with the word after it, so a name that wraps never
@@ -126,7 +122,7 @@ function DirectorySection({ title, leaves }: { title: string; leaves: NavLeaf[] 
 function Shortcuts({ leaves }: { leaves: NavLeaf[] }) {
   return (
     <section data-tour="menu-shortcuts" aria-labelledby="menu-shortcuts">
-      <SectionTitle id="menu-shortcuts">Szybki dostęp</SectionTitle>
+      <SectionTitle id="menu-shortcuts">{t('Szybki dostęp')}</SectionTitle>
       <ul className={cn(CARD, 'grid grid-cols-4 sm:grid-cols-4 md:grid-cols-2 lg:grid-cols-4 gap-px')}>
         {leaves.map(leaf => {
           const Icon = leaf.icon;
@@ -173,17 +169,17 @@ function ProfileRow() {
   const { userProfile } = useUserProfile();
   const { stats } = useGamificationProfile();
 
-  const name = userProfile?.name?.trim() || 'Sportowiec';
+  const name = userProfile?.name?.trim() || t('Sportowiec');
   const isTrainer = userProfile?.role === 'trainer';
 
   const facts: string[] = [];
-  if (isTrainer) facts.push('Trener');
+  if (isTrainer) facts.push(t('Trener'));
   if (stats) {
-    facts.push(`Poziom ${stats.level}`);
+    facts.push(t('Poziom {level}', { level: stats.level }));
     const streak = stats.streaks?.workout ?? 0;
-    if (streak > 0) facts.push(`seria ${streak} ${plural(streak, 'dzień', 'dni', 'dni')}`);
+    if (streak > 0) facts.push(t('seria {days}', { days: plural(streak, 'dzień', 'dni', 'dni') }));
     if (stats.currentFitCoins > 0) {
-      facts.push(`${stats.currentFitCoins} ${plural(stats.currentFitCoins, 'FitCoin', 'FitCoiny', 'FitCoinów')}`);
+      facts.push(plural(stats.currentFitCoins, 'FitCoin', 'FitCoiny', 'FitCoinów'));
     }
   }
 
@@ -198,7 +194,7 @@ function ProfileRow() {
       <span className="flex-1">
         <span className="block truncate text-[15px] font-semibold leading-snug">{name}</span>
         <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">
-          {facts.length > 0 ? facts.join(' · ') : 'Profil, statystyki i dane konta'}
+          {facts.length > 0 ? facts.join(' · ') : t('Profil, statystyki i dane konta')}
         </span>
       </span>
       <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
@@ -213,7 +209,7 @@ function TrainerBanner({ trainerId }: { trainerId: string }) {
 
   return (
     <section aria-labelledby="menu-trainer">
-      <SectionTitle id="menu-trainer">Twój trener</SectionTitle>
+      <SectionTitle id="menu-trainer">{t('Twój trener')}</SectionTitle>
       <div className={cn(CARD, 'grid grid-cols-[1fr_auto] gap-px')}>
         <Link
           to={`/athlete/trainers/${trainer.id}`}
@@ -232,7 +228,7 @@ function TrainerBanner({ trainerId }: { trainerId: string }) {
         <Link
           to="/athlete/chat"
           onClick={() => haptic('tap')}
-          aria-label="Napisz do trenera"
+          aria-label={t('Napisz do trenera')}
           className={cn(CELL, 'grid w-16 place-items-center')}
         >
           <MessageSquare className="h-5 w-5 text-primary" />
@@ -250,8 +246,8 @@ function ThemeRow() {
   return (
     <div className="flex h-14 items-center gap-3 bg-card pl-3.5 pr-2.5">
       <Palette className={ICON} />
-      <p className="flex-1 text-[15px] font-semibold">Motyw</p>
-      <div role="radiogroup" aria-label="Motyw aplikacji" className="flex shrink-0 gap-0.5 rounded-full bg-secondary p-0.5">
+      <p className="flex-1 text-[15px] font-semibold">{t('Motyw')}</p>
+      <div role="radiogroup" aria-label={t('Motyw aplikacji')} className="flex shrink-0 gap-0.5 rounded-full bg-secondary p-0.5">
         {THEME_OPTIONS.map(({ id, label }) => {
           const active = current === id;
           return (
@@ -386,8 +382,8 @@ export default function MenuPage() {
             value={query}
             onChange={e => setQuery(e.target.value)}
             onFocus={() => setSearching(true)}
-            placeholder="Szukaj ekranu lub ustawienia"
-            aria-label="Szukaj w aplikacji"
+            placeholder={t('Szukaj ekranu lub ustawienia')}
+            aria-label={t('Szukaj w aplikacji')}
             enterKeyHint="go"
             onKeyDown={e => {
               if (e.key === 'Enter' && results?.[0]) navigate(results[0].href);
@@ -402,7 +398,7 @@ export default function MenuPage() {
                 setQuery('');
                 inputRef.current?.focus();
               }}
-              aria-label="Wyczyść wyszukiwanie"
+              aria-label={t('Wyczyść wyszukiwanie')}
               className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-muted-foreground active:bg-secondary"
             >
               <X className="h-4 w-4" />
@@ -415,7 +411,7 @@ export default function MenuPage() {
             onClick={closeSearch}
             className="h-12 shrink-0 px-1 text-[15px] font-semibold text-primary active:opacity-60"
           >
-            Anuluj
+            {t('Anuluj')}
           </button>
         )}
       </div>
@@ -426,7 +422,7 @@ export default function MenuPage() {
             {results.length > 0 ? (
               <section aria-labelledby="menu-results">
                 <SectionTitle id="menu-results">
-                  {results.length} {plural(results.length, 'wynik', 'wyniki', 'wyników')}
+                  {plural(results.length, 'wynik', 'wyniki', 'wyników')}
                 </SectionTitle>
                 <ul className={cn(CARD, 'grid grid-cols-1 gap-px')}>
                   {results.map(leaf => {
@@ -444,13 +440,13 @@ export default function MenuPage() {
             ) : (
               <EmptyState
                 icon={Search}
-                title={`Brak wyników dla „${query.trim()}”`}
-                description="Sprawdź pisownię albo wybierz jedną z podpowiedzi poniżej."
+                title={t('Brak wyników dla „{query}”', { query: query.trim() })}
+                description={t('Sprawdź pisownię albo wybierz jedną z podpowiedzi poniżej.')}
               />
             )}
             {results.length === 0 && (
               <div className="mt-6">
-                <SectionTitle>Podpowiedzi</SectionTitle>
+                <SectionTitle>{t('Podpowiedzi')}</SectionTitle>
                 <HintChips onPick={setQuery} />
               </div>
             )}
@@ -459,7 +455,7 @@ export default function MenuPage() {
           <div className="animate-fade-in space-y-6">
             {recentLeaves.length > 0 && (
               <section aria-labelledby="menu-recent">
-                <SectionTitle id="menu-recent">Ostatnio otwierane</SectionTitle>
+                <SectionTitle id="menu-recent">{t('Ostatnio otwierane')}</SectionTitle>
                 <ul className={cn(CARD, 'grid grid-cols-1 gap-px')}>
                   {recentLeaves.map(leaf => (
                     <DetailRow key={leaf.href} leaf={leaf} />
@@ -468,7 +464,7 @@ export default function MenuPage() {
               </section>
             )}
             <section aria-labelledby="menu-hints">
-              <SectionTitle id="menu-hints">Podpowiedzi</SectionTitle>
+              <SectionTitle id="menu-hints">{t('Podpowiedzi')}</SectionTitle>
               <HintChips onPick={setQuery} />
             </section>
           </div>
@@ -483,7 +479,7 @@ export default function MenuPage() {
           ))}
 
           <section aria-labelledby="menu-account">
-            <SectionTitle id="menu-account">Konto</SectionTitle>
+            <SectionTitle id="menu-account">{t('Konto')}</SectionTitle>
             <div className={cn(CARD, 'grid grid-cols-1 gap-px')}>
               <ProfileRow />
               {settingsLeaf && (
@@ -507,7 +503,7 @@ export default function MenuPage() {
                 className={cn(CELL, 'flex h-14 w-full items-center gap-3 px-3.5 text-left text-destructive')}
               >
                 <LogOut className="h-5 w-5 shrink-0" />
-                <span className="text-[15px] font-semibold">Wyloguj się</span>
+                <span className="text-[15px] font-semibold">{t('Wyloguj się')}</span>
               </button>
             </div>
 
@@ -516,7 +512,7 @@ export default function MenuPage() {
               <span aria-hidden>·</span>
               <span className="flex items-center gap-1.5">
                 <span className={cn('h-1.5 w-1.5 rounded-full', isOnline ? 'bg-emerald-500' : 'bg-amber-500')} />
-                {isOnline ? 'Online' : 'Offline'}
+                {isOnline ? t('Online') : t('Offline')}
               </span>
             </p>
           </section>
@@ -529,21 +525,21 @@ export default function MenuPage() {
         <AlertDialogContent className="max-w-sm rounded-3xl">
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {user?.isGuest ? 'Konto gościa zostanie utracone' : 'Wylogować się?'}
+              {user?.isGuest ? t('Konto gościa zostanie utracone') : t('Wylogować się?')}
             </AlertDialogTitle>
             <AlertDialogDescription className="text-sm">
               {user?.isGuest
-                ? 'Jesteś zalogowany jako gość na tym urządzeniu. Po wylogowaniu Twoje treningi, plany i historia zostaną bezpowrotnie usunięte.'
-                : 'Zakończysz bieżącą sesję w aplikacji na tym urządzeniu.'}
+                ? t('Jesteś zalogowany jako gość na tym urządzeniu. Po wylogowaniu Twoje treningi, plany i historia zostaną bezpowrotnie usunięte.')
+                : t('Zakończysz bieżącą sesję w aplikacji na tym urządzeniu.')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="gap-2 sm:gap-0">
-            <AlertDialogCancel className="rounded-xl">Anuluj</AlertDialogCancel>
+            <AlertDialogCancel className="rounded-xl">{t('Anuluj')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirmLogout}
               className="rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {user?.isGuest ? 'Usuń dane i wyloguj' : 'Wyloguj się'}
+              {user?.isGuest ? t('Usuń dane i wyloguj') : t('Wyloguj się')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -43,12 +43,13 @@ import {
 } from '@/components/running/running-format';
 import { TourAnchor } from '@/components/tour/TourAnchor';
 import { AdSlot } from '@/components/ads/AdSlot';
+import { plural, t } from '@/i18n';
 
 type SourceFilter = 'all' | 'app' | 'strava';
 
 const SOURCE_FILTERS: { id: SourceFilter; label: string }[] = [
-  { id: 'all', label: 'Wszystkie' },
-  { id: 'app', label: 'Aplikacja' },
+  { id: 'all', label: t('Wszystkie') },
+  { id: 'app', label: t('Aplikacja') },
   { id: 'strava', label: 'Strava' },
 ];
 
@@ -194,20 +195,22 @@ export default function RunningPage() {
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || 'Failed to sync');
+        throw new Error(errorData.error || t('Nie udało się zsynchronizować ze Strava.'));
       }
 
       const data = await response.json();
       haptic('success');
       toast({
-        title: 'Zsynchronizowano',
-        description: `Pobrano ${data.syncedCount} aktywności ze Strava.`,
+        title: t('Zsynchronizowano'),
+        description: t('Pobrano {activities} ze Strava.', {
+          activities: plural(data.syncedCount, 'aktywność', 'aktywności', 'aktywności'),
+        }),
       });
       refetchStrava();
     } catch (error) {
       toast({
-        title: 'Błąd synchronizacji',
-        description: error instanceof Error ? error.message : 'Nie udało się zsynchronizować ze Strava.',
+        title: t('Błąd synchronizacji'),
+        description: error instanceof Error ? error.message : t('Nie udało się zsynchronizować ze Strava.'),
         variant: 'destructive',
       });
     } finally {
@@ -231,10 +234,10 @@ export default function RunningPage() {
         >
           <span className="min-w-0">
             <span className="block text-[13px] font-semibold opacity-75">
-              {supportsGeolocation ? 'Trasa z GPS' : 'Bez GPS'}
+              {supportsGeolocation ? t('Trasa z GPS') : t('Bez GPS')}
             </span>
             <span className="mt-0.5 block font-display text-[2.25rem] font-bold uppercase leading-none">
-              {supportsGeolocation ? 'Biegnij' : 'Dodaj bieg'}
+              {supportsGeolocation ? t('Biegnij') : t('Dodaj bieg')}
             </span>
           </span>
           <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-lime-foreground text-lime">
@@ -246,7 +249,7 @@ export default function RunningPage() {
             <button
               type="button"
               onClick={() => setManualOpen(true)}
-              aria-label="Dodaj bieg ręcznie"
+              aria-label={t('Dodaj bieg ręcznie')}
               className="row-tap grid flex-1 place-items-center rounded-2xl bg-card"
             >
               <Plus className="h-5 w-5" />
@@ -257,7 +260,7 @@ export default function RunningPage() {
               type="button"
               onClick={handleSyncStrava}
               disabled={isSyncing}
-              aria-label="Pobierz biegi ze Strava"
+              aria-label={t('Pobierz biegi ze Strava')}
               className="row-tap grid flex-1 place-items-center rounded-2xl bg-card"
               style={{ color: STRAVA_COLOR }}
             >
@@ -274,7 +277,7 @@ export default function RunningPage() {
       {/* Races with friends: live ones, or a way in for people who haven't tried. */}
       {user && !user.isGuest && (
         <ActiveChallenges
-          title="Wyzwania"
+          title={t('Wyzwania')}
           emptyFallback={
             <Link to="/athlete/challenges" className="row-tap flex items-center gap-3 rounded-2xl bg-card px-4 py-3.5">
               <span
@@ -284,8 +287,8 @@ export default function RunningPage() {
                 <Trophy className="h-5 w-5" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[15px] font-semibold leading-tight">Ścigaj się ze znajomymi</span>
-                <span className="block truncate text-xs text-muted-foreground">Kto pierwszy przebiegnie 50 km? Rzuć wyzwanie.</span>
+                <span className="block text-[15px] font-semibold leading-tight">{t('Ścigaj się ze znajomymi')}</span>
+                <span className="block truncate text-xs text-muted-foreground">{t('Kto pierwszy przebiegnie 50 km? Rzuć wyzwanie.')}</span>
               </span>
               <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
             </Link>
@@ -295,7 +298,7 @@ export default function RunningPage() {
 
       {supportsGeolocation && runningPrograms && runningPrograms.length > 0 && (
         <section>
-          <SectionTitle>Treningi od trenera</SectionTitle>
+          <SectionTitle>{t('Treningi od trenera')}</SectionTitle>
           <div className="no-scrollbar -mx-4 flex snap-x scroll-pl-4 gap-2.5 overflow-x-auto px-4">
             {runningPrograms.map(program => (
               <button
@@ -320,7 +323,7 @@ export default function RunningPage() {
                 {program.cues.length > 0 && (
                   <p className="mt-auto flex items-center gap-1 pt-3 text-xs font-medium text-muted-foreground">
                     <Music className="h-3 w-3" />
-                    {program.cues.length} {program.cues.length === 1 ? 'sygnał' : 'sygnałów'} audio
+                    {plural(program.cues.length, 'sygnał audio', 'sygnały audio', 'sygnałów audio')}
                   </p>
                 )}
               </button>
@@ -331,21 +334,21 @@ export default function RunningPage() {
 
       {(isLoading || runs.length > 0) && (
         <section>
-          <SectionTitle>Łącznie</SectionTitle>
+          <SectionTitle>{t('Łącznie')}</SectionTitle>
           <div className="grid grid-cols-2 gap-3">
-            <StatTile icon={Route} color="hsl(var(--run))" label="Dystans" value={`${formatKm(stats.totalDistance, 1)} km`} isLoading={isLoading} />
-            <StatTile icon={Footprints} color="hsl(var(--run))" label="Biegi" value={String(stats.totalRuns)} isLoading={isLoading} />
-            <StatTile icon={Timer} color="hsl(var(--run))" label="Czas" value={formatHours(stats.totalDuration)} isLoading={isLoading} />
-            <StatTile icon={Gauge} color="hsl(var(--run))" label="Śr. tempo" value={formatPace(stats.avgPace)} isLoading={isLoading} />
+            <StatTile icon={Route} color="hsl(var(--run))" label={t('Dystans')} value={`${formatKm(stats.totalDistance, 1)} km`} isLoading={isLoading} />
+            <StatTile icon={Footprints} color="hsl(var(--run))" label={t('Biegi')} value={String(stats.totalRuns)} isLoading={isLoading} />
+            <StatTile icon={Timer} color="hsl(var(--run))" label={t('Czas')} value={formatHours(stats.totalDuration)} isLoading={isLoading} />
+            <StatTile icon={Gauge} color="hsl(var(--run))" label={t('Śr. tempo')} value={formatPace(stats.avgPace)} isLoading={isLoading} />
           </div>
 
           {!isLoading && (stats.longest || stats.fastest) && (
             <div className="mt-3 divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
               {stats.longest && (
-                <RecordRow icon={Trophy} label="Najdłuższy bieg" run={stats.longest} value={`${formatKm(stats.longest.distanceKm)} km`} />
+                <RecordRow icon={Trophy} label={t('Najdłuższy bieg')} run={stats.longest} value={`${formatKm(stats.longest.distanceKm)} km`} />
               )}
               {stats.fastest && (
-                <RecordRow icon={Zap} label={`Najszybsze tempo (≥ ${PACE_RECORD_MIN_KM} km)`} run={stats.fastest} value={formatPace(stats.fastest.avgPace)} />
+                <RecordRow icon={Zap} label={t('Najszybsze tempo (≥ {distance} km)', { distance: PACE_RECORD_MIN_KM })} run={stats.fastest} value={formatPace(stats.fastest.avgPace)} />
               )}
             </div>
           )}
@@ -356,7 +359,7 @@ export default function RunningPage() {
         <SectionTitle
           action={
             hasStrava && runs.length > 0 ? (
-              <div className="flex gap-1 rounded-full bg-card p-1" role="tablist" aria-label="Źródło biegów">
+              <div className="flex gap-1 rounded-full bg-card p-1" role="tablist" aria-label={t('Źródło biegów')}>
                 {SOURCE_FILTERS.map(f => (
                   <button
                     key={f.id}
@@ -376,7 +379,7 @@ export default function RunningPage() {
             ) : undefined
           }
         >
-          Historia
+          {t('Historia')}
         </SectionTitle>
 
         {isLoading ? (
@@ -395,20 +398,20 @@ export default function RunningPage() {
         ) : filteredRuns.length > 0 ? (
           <RunHistoryList key={sourceFilter} runs={filteredRuns} />
         ) : runs.length > 0 ? (
-          <EmptyState title="Brak biegów z tego źródła" />
+          <EmptyState title={t('Brak biegów z tego źródła')} />
         ) : (
           <EmptyState
             icon={Footprints}
-            title="Brak biegów"
-            description={supportsGeolocation ? 'Nagraj pierwszy bieg z GPS albo dodaj go ręcznie.' : 'Dodaj swój pierwszy bieg.'}
+            title={t('Brak biegów')}
+            description={supportsGeolocation ? t('Nagraj pierwszy bieg z GPS albo dodaj go ręcznie.') : t('Dodaj swój pierwszy bieg.')}
             action={
               <div className="flex flex-wrap justify-center gap-2">
                 <Button size="sm" onClick={openPrimary}>
-                  {supportsGeolocation ? 'Rozpocznij bieg' : 'Dodaj bieg'}
+                  {supportsGeolocation ? t('Rozpocznij bieg') : t('Dodaj bieg')}
                 </Button>
                 {isStravaConnected && (
                   <Button size="sm" variant="secondary" style={{ color: STRAVA_COLOR }} onClick={handleSyncStrava} disabled={isSyncing}>
-                    Pobierz ze Strava
+                    {t('Pobierz ze Strava')}
                   </Button>
                 )}
               </div>

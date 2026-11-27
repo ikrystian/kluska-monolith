@@ -39,7 +39,8 @@ import {
   type TemplateFocus,
 } from '@/components/workout/template-meta';
 import { exerciseCount, totalSets } from '@/components/workouts/workout-format';
-import { plural } from '@/lib/plural';
+import { plural, pluralForm } from '@/lib/plural';
+import { localeTag, t, tx } from '@/i18n';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -62,17 +63,17 @@ type SortOption = 'recent' | 'name-asc' | 'duration-asc' | 'duration-desc' | 'ex
 type ViewMode = 'grid' | 'list';
 
 const SCOPE_TABS: { id: ScopeFilter; label: string }[] = [
-  { id: 'all', label: 'Wszystkie' },
-  { id: 'mine', label: 'Moje' },
-  { id: 'public', label: 'Publiczne' },
+  { id: 'all', label: t('Wszystkie') },
+  { id: 'mine', label: t('Moje') },
+  { id: 'public', label: t('Publiczne') },
 ];
 
 const SORT_OPTIONS: { id: SortOption; label: string }[] = [
-  { id: 'recent', label: 'Ostatnio wykonane' },
-  { id: 'name-asc', label: 'Nazwa (A-Z)' },
-  { id: 'duration-asc', label: 'Czas trwania: najkrótsze' },
-  { id: 'duration-desc', label: 'Czas trwania: najdłuższe' },
-  { id: 'exercises-desc', label: 'Najwięcej ćwiczeń' },
+  { id: 'recent', label: t('Ostatnio wykonane') },
+  { id: 'name-asc', label: t('Nazwa (A-Z)') },
+  { id: 'duration-asc', label: t('Czas trwania: najkrótsze') },
+  { id: 'duration-desc', label: t('Czas trwania: najdłuższe') },
+  { id: 'exercises-desc', label: t('Najwięcej ćwiczeń') },
 ];
 
 export default function AthleteWorkoutsPage() {
@@ -175,7 +176,7 @@ export default function AthleteWorkoutsPage() {
     // Sorting
     return list.sort((a, b) => {
       if (sortBy === 'name-asc') {
-        return a.name.localeCompare(b.name, 'pl');
+        return a.name.localeCompare(b.name, localeTag());
       }
       if (sortBy === 'duration-asc') {
         return (a.durationMinutes || 0) - (b.durationMinutes || 0);
@@ -197,7 +198,7 @@ export default function AthleteWorkoutsPage() {
       if (lastB) return 1;
 
       // Fallback: own templates first, then alphabetical
-      return Number(a.ownerId === 'public') - Number(b.ownerId === 'public') || a.name.localeCompare(b.name, 'pl');
+      return Number(a.ownerId === 'public') - Number(b.ownerId === 'public') || a.name.localeCompare(b.name, localeTag());
     });
   }, [workouts, scopeFilter, focusFilter, query, sortBy, user?.uid, historyLogs]);
 
@@ -225,7 +226,7 @@ export default function AthleteWorkoutsPage() {
     try {
       const copy: Omit<Workout, 'id'> = {
         ...w,
-        name: `${w.name} (kopia)`,
+        name: t('{name} (kopia)', { name: w.name }),
         ownerId: user.uid,
         sourceWorkoutId: w.id,
         createdAt: new Date().toISOString(),
@@ -236,14 +237,14 @@ export default function AthleteWorkoutsPage() {
 
       await createDoc('workouts', copy);
       toast({
-        title: 'Szablon skopiowany',
-        description: `Utworzono „${copy.name}” w Twoich szablonach.`,
+        title: t('Szablon skopiowany'),
+        description: t('Utworzono „{name}” w Twoich szablonach.', { name: copy.name }),
       });
       refetch();
     } catch {
       toast({
-        title: 'Błąd',
-        description: 'Nie udało się skopiować szablonu.',
+        title: t('Błąd'),
+        description: t('Nie udało się skopiować szablonu.'),
         variant: 'destructive',
       });
     }
@@ -255,15 +256,15 @@ export default function AthleteWorkoutsPage() {
     try {
       await deleteDoc('workouts', deletingWorkout.id);
       toast({
-        title: 'Szablon usunięty',
-        description: `Szablon „${deletingWorkout.name}” został usunięty.`,
+        title: t('Szablon usunięty'),
+        description: t('Szablon „{name}” został usunięty.', { name: deletingWorkout.name }),
       });
       setDeletingWorkout(null);
       refetch();
     } catch {
       toast({
-        title: 'Błąd',
-        description: 'Nie udało się usunąć szablonu.',
+        title: t('Błąd'),
+        description: t('Nie udało się usunąć szablonu.'),
         variant: 'destructive',
       });
     } finally {
@@ -277,12 +278,15 @@ export default function AthleteWorkoutsPage() {
       <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="font-display text-3xl font-bold uppercase tracking-tight sm:text-4xl">
-            Szablony treningowe
+            {t('Szablony treningowe')}
           </h1>
           <p className="mt-0.5 text-xs font-medium text-muted-foreground">
             {isLoading
-              ? 'Wczytywanie bazy…'
-              : `${plural(workouts?.length ?? 0, 'szablon', 'szablony', 'szablonów')} w bazie · ${myCount} Twoich`}
+              ? t('Wczytywanie bazy…')
+              : t('{templates} w bazie · {count} Twoich', {
+                  templates: plural(workouts?.length ?? 0, 'szablon', 'szablony', 'szablonów'),
+                  count: myCount,
+                })}
           </p>
         </div>
 
@@ -294,7 +298,7 @@ export default function AthleteWorkoutsPage() {
             className="h-10 flex-1 gap-1.5 rounded-xl text-xs font-semibold sm:flex-none"
           >
             <Link to="/athlete/log">
-              <Play className="h-3.5 w-3.5 fill-primary text-primary" /> Pusty trening
+              <Play className="h-3.5 w-3.5 fill-primary text-primary" /> {t('Pusty trening')}
             </Link>
           </Button>
 
@@ -304,7 +308,7 @@ export default function AthleteWorkoutsPage() {
             className="h-10 flex-1 gap-1.5 rounded-xl text-xs font-bold shadow-sm sm:flex-none"
           >
             <Link to="/athlete/workouts/create">
-              <Plus className="h-4 w-4" /> Nowy szablon
+              <Plus className="h-4 w-4" /> {t('Nowy szablon')}
             </Link>
           </Button>
         </div>
@@ -324,10 +328,10 @@ export default function AthleteWorkoutsPage() {
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary-foreground/80">
                 <span className="inline-block h-2 w-2 animate-ping rounded-full bg-emerald-400" />
-                <span>Trening w toku</span>
+                <span>{t('Trening w toku')}</span>
               </div>
               <p className="truncate font-display text-2xl font-bold uppercase leading-tight sm:text-3xl">
-                {activeWorkout?.workoutName ?? 'Aktywny trening'}
+                {activeWorkout?.workoutName ?? t('Aktywny trening')}
               </p>
             </div>
           </div>
@@ -351,7 +355,7 @@ export default function AthleteWorkoutsPage() {
             {/* Badges */}
             <div className="absolute left-3 top-3 flex items-center gap-2">
               <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-primary-foreground shadow-sm">
-                <Sparkles className="h-3 w-3" /> Polecany na dziś
+                <Sparkles className="h-3 w-3" /> {t('Polecany na dziś')}
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
                 <span
@@ -367,7 +371,7 @@ export default function AthleteWorkoutsPage() {
 
             <button
               type="button"
-              aria-label="Ukryj polecany"
+              aria-label={t('Ukryj polecany')}
               onClick={() => setShowRecommendation(false)}
               className="absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-black/50 text-white/80 backdrop-blur-md transition-colors hover:text-white"
             >
@@ -386,7 +390,7 @@ export default function AthleteWorkoutsPage() {
             <p className="text-xs font-medium text-muted-foreground">
               {recommendation.template.durationMinutes} min ·{' '}
               {exerciseCount(recommendation.template.exerciseSeries?.length ?? 0)} ·{' '}
-              {totalSets(recommendation.template.exerciseSeries)} serii
+              {plural(totalSets(recommendation.template.exerciseSeries), 'seria', 'serie', 'serii')}
             </p>
 
             <div className="flex items-center gap-2">
@@ -394,7 +398,7 @@ export default function AthleteWorkoutsPage() {
                 template={recommendation.template}
                 trigger={
                   <Button variant="secondary" size="sm" className="h-9 px-3.5 text-xs font-semibold">
-                    Podgląd
+                    {t('Podgląd')}
                   </Button>
                 }
                 onStart={() => handleStartWorkout(recommendation.template)}
@@ -405,7 +409,7 @@ export default function AthleteWorkoutsPage() {
                 onClick={() => handleStartWorkout(recommendation.template)}
                 className="h-9 gap-1.5 rounded-xl px-4 text-xs font-bold"
               >
-                <Play className="h-3.5 w-3.5 fill-current" /> Rozpocznij
+                <Play className="h-3.5 w-3.5 fill-current" /> {t('Rozpocznij')}
               </Button>
             </div>
           </div>
@@ -421,13 +425,13 @@ export default function AthleteWorkoutsPage() {
             type="search"
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder="Szukaj szablonu lub ćwiczenia…"
+            placeholder={t('Szukaj szablonu lub ćwiczenia…')}
             className="h-11 rounded-xl bg-card pl-10 pr-9 text-sm"
           />
           {query.trim() !== '' && (
             <button
               type="button"
-              aria-label="Wyczyść szukanie"
+              aria-label={t('Wyczyść szukanie')}
               onClick={() => setQuery('')}
               className="absolute right-3 top-1/2 grid h-5 w-5 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:text-foreground"
             >
@@ -483,7 +487,7 @@ export default function AthleteWorkoutsPage() {
         <div
           className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4"
           role="tablist"
-          aria-label="Filtr partii mięśniowych"
+          aria-label={t('Filtr partii mięśniowych')}
         >
           <button
             type="button"
@@ -500,7 +504,7 @@ export default function AthleteWorkoutsPage() {
                 : 'bg-card text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
             )}
           >
-            Wszystkie partie
+            {t('Wszystkie partie')}
           </button>
           {FOCUS_ORDER.map(focusKey => {
             const meta = FOCUS_META[focusKey];
@@ -536,11 +540,14 @@ export default function AthleteWorkoutsPage() {
         <div className="flex items-center justify-between px-0.5 pt-1 text-xs">
           <span className="font-medium text-muted-foreground">
             {isLoading ? (
-              'Szukanie…'
+              t('Szukanie…')
             ) : (
               <span>
-                Znaleziono <strong className="text-foreground">{visible.length}</strong>{' '}
-                {plural(visible.length, 'szablon', 'szablony', 'szablonów')}
+                {tx('Znaleziono <b>{count}</b> {templates}', {
+                  count: visible.length,
+                  templates: pluralForm(visible.length, 'szablon', 'szablony', 'szablonów'),
+                  b: (children) => <strong className="text-foreground">{children}</strong>,
+                })}
               </span>
             )}
           </span>
@@ -557,7 +564,7 @@ export default function AthleteWorkoutsPage() {
                   <span className="hidden sm:inline">
                     {SORT_OPTIONS.find(s => s.id === sortBy)?.label}
                   </span>
-                  <span className="sm:hidden">Sortuj</span>
+                  <span className="sm:hidden">{t('Sortuj')}</span>
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
@@ -583,7 +590,7 @@ export default function AthleteWorkoutsPage() {
             <div className="flex items-center rounded-lg border border-border/50 bg-card p-0.5">
               <button
                 type="button"
-                aria-label="Widok siatki"
+                aria-label={t('Widok siatki')}
                 onClick={() => handleViewChange('grid')}
                 className={cn(
                   'grid h-7 w-7 place-items-center rounded-md transition-colors',
@@ -596,7 +603,7 @@ export default function AthleteWorkoutsPage() {
               </button>
               <button
                 type="button"
-                aria-label="Widok listy"
+                aria-label={t('Widok listy')}
                 onClick={() => handleViewChange('list')}
                 className={cn(
                   'grid h-7 w-7 place-items-center rounded-md transition-colors',
@@ -687,24 +694,24 @@ export default function AthleteWorkoutsPage() {
       ) : (
         <EmptyState
           icon={hasFilters ? Search : Dumbbell}
-          title={hasFilters ? 'Nic nie znaleziono' : 'Brak szablonów'}
+          title={hasFilters ? t('Nic nie znaleziono') : t('Brak szablonów')}
           description={
             hasFilters
-              ? 'Nie znaleziono treningów pasujących do Twoich filtrów lub szukanej frazy.'
+              ? t('Nie znaleziono treningów pasujących do Twoich filtrów lub szukanej frazy.')
               : scopeFilter === 'mine'
-                ? 'Nie utworzyłeś jeszcze żadnych własnych szablonów treningowych.'
-                : 'Brak dostępnych szablonów w tej kategorii.'
+                ? t('Nie utworzyłeś jeszcze żadnych własnych szablonów treningowych.')
+                : t('Brak dostępnych szablonów w tej kategorii.')
           }
           action={
             hasFilters ? (
               <Button variant="secondary" size="sm" onClick={handleResetFilters}>
-                Wyczyść filtry
+                {t('Wyczyść filtry')}
               </Button>
             ) : scopeFilter === 'mine' ? (
               <div className="flex justify-center gap-2">
                 <Button asChild size="sm">
                   <Link to="/athlete/workouts/create">
-                    <Plus className="h-4 w-4" /> Stwórz pierwszy szablon
+                    <Plus className="h-4 w-4" /> {t('Stwórz pierwszy szablon')}
                   </Link>
                 </Button>
                 <Button
@@ -712,13 +719,13 @@ export default function AthleteWorkoutsPage() {
                   size="sm"
                   onClick={() => setScopeFilter('public')}
                 >
-                  Przeglądaj publiczne
+                  {t('Przeglądaj publiczne')}
                 </Button>
               </div>
             ) : (
               <Button asChild size="sm">
                 <Link to="/athlete/workouts/create">
-                  <Plus className="h-4 w-4" /> Utwórz szablon
+                  <Plus className="h-4 w-4" /> {t('Utwórz szablon')}
                 </Link>
               </Button>
             )
@@ -742,20 +749,21 @@ export default function AthleteWorkoutsPage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Usunąć szablon?</AlertDialogTitle>
+            <AlertDialogTitle>{t('Usunąć szablon?')}</AlertDialogTitle>
             <AlertDialogDescription>
-              Czy na pewno chcesz usunąć szablon „{deletingWorkout?.name}”? Tej operacji nie można
-              cofnąć.
+              {t('Czy na pewno chcesz usunąć szablon „{name}”? Tej operacji nie można cofnąć.', {
+                name: deletingWorkout?.name ?? '',
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>Anuluj</AlertDialogCancel>
+            <AlertDialogCancel disabled={isDeleting}>{t('Anuluj')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirmDelete}
               disabled={isDeleting}
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
-              {isDeleting ? 'Usuwanie…' : 'Usuń szablon'}
+              {isDeleting ? t('Usuwanie…') : t('Usuń szablon')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { format } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { MotionConfig, animate, motion, useReducedMotion, type Variants } from 'framer-motion';
 import { Check, Clock, Flag, Flame, Footprints, Loader2, Quote, RotateCcw, Trophy, X, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -43,6 +41,7 @@ import {
 } from '@/components/challenges/challenge-ui';
 import { ChallengeSheet } from '@/components/challenges/ChallengeSheet';
 import runnersPhoto from '@/assets/challenge-runners.webp';
+import { formatDate, localeTag, plural, t, tx } from '@/i18n';
 
 /* ---------- Motion ---------- */
 
@@ -94,16 +93,16 @@ export default function ChallengeDetailPage() {
       <div className="page">
         <EmptyState
           icon={Footprints}
-          title={error ? 'Nie udało się wczytać wyzwania' : 'Nie ma takiego wyzwania'}
+          title={error ? t('Nie udało się wczytać wyzwania') : t('Nie ma takiego wyzwania')}
           action={
             <div className="flex justify-center gap-2">
               {error && (
                 <Button size="sm" variant="outline" onClick={() => mutate()}>
-                  Spróbuj ponownie
+                  {t('Spróbuj ponownie')}
                 </Button>
               )}
               <Button asChild size="sm" variant="secondary">
-                <Link to="/athlete/challenges">Wszystkie wyzwania</Link>
+                <Link to="/athlete/challenges">{t('Wszystkie wyzwania')}</Link>
               </Button>
             </div>
           }
@@ -138,10 +137,12 @@ export default function ChallengeDetailPage() {
       {/* Status */}
       {bucket === 'invite' && (
         <motion.section variants={rise} className="rounded-2xl border border-primary/30 bg-primary/5 p-4">
-          <p className="text-[15px] font-semibold">{opponentName} rzuca Ci wyzwanie</p>
+          <p className="text-[15px] font-semibold">{t('{name} rzuca Ci wyzwanie', { name: opponentName })}</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Kto pierwszy przebiegnie {target} km? Po przyjęciu liczą się biegi od tej chwili — zostało{' '}
-            {timeLeftLabel(challenge.endDate)}.
+            {t('Kto pierwszy przebiegnie {target} km? Po przyjęciu liczą się biegi od tej chwili — zostało {time}.', {
+              target,
+              time: timeLeftLabel(challenge.endDate),
+            })}
           </p>
           <div className="mt-4 flex gap-2">
             <motion.div
@@ -159,12 +160,12 @@ export default function ChallengeDetailPage() {
               )}
               <Button className="relative w-full" disabled={busy} onClick={() => respond(challenge.id, 'accept')}>
                 {isPending(challenge.id, 'accept') ? <Loader2 className="animate-spin" /> : <Check />}
-                Przyjmuję
+                {t('Przyjmuję')}
               </Button>
             </motion.div>
             <Button variant="secondary" className="flex-1" disabled={busy} onClick={() => respond(challenge.id, 'decline')}>
               {isPending(challenge.id, 'decline') ? <Loader2 className="animate-spin" /> : <X />}
-              Odrzuć
+              {t('Odrzuć')}
             </Button>
           </div>
         </motion.section>
@@ -180,10 +181,12 @@ export default function ChallengeDetailPage() {
             >
               <Clock className="h-4 w-4 text-muted-foreground" />
             </motion.span>
-            Czekamy na odpowiedź {opponentName}
+            {t('Czekamy na odpowiedź {name}', { name: opponentName })}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
-            Wyścig wystartuje, gdy przyjmie wyzwanie. Bez odpowiedzi wygaśnie {deadlineLabel(challenge.endDate)}.
+            {t('Wyścig wystartuje, gdy przyjmie wyzwanie. Bez odpowiedzi wygaśnie {date}.', {
+              date: deadlineLabel(challenge.endDate),
+            })}
           </p>
           <Button
             variant="ghost"
@@ -192,7 +195,7 @@ export default function ChallengeDetailPage() {
             onClick={() => respond(challenge.id, 'cancel')}
           >
             {busy ? <Loader2 className="animate-spin" /> : <X />}
-            Wycofaj wyzwanie
+            {t('Wycofaj wyzwanie')}
           </Button>
         </motion.section>
       )}
@@ -200,18 +203,18 @@ export default function ChallengeDetailPage() {
       {bucket === 'closed' && (
         <motion.div variants={rise}>
         <EmptyState
-          title={CLOSED_LABELS[challenge.status] ?? 'Zamknięte'}
+          title={CLOSED_LABELS[challenge.status] ?? t('Zamknięte')}
           description={
             challenge.status === 'declined'
-              ? `${socialName(challenge.challenged)} nie podjął(-ęła) wyzwania.`
+              ? t('{name} nie podjął(-ęła) wyzwania.', { name: socialName(challenge.challenged) })
               : challenge.status === 'cancelled'
-                ? 'Wyzwanie wycofano przed startem.'
-                : 'Nikt nie odpowiedział przed terminem.'
+                ? t('Wyzwanie wycofano przed startem.')
+                : t('Nikt nie odpowiedział przed terminem.')
           }
           action={
             <Button size="sm" variant="secondary" onClick={() => setRematchOpen(true)}>
               <RotateCcw />
-              Wyzwij ponownie
+              {t('Wyzwij ponownie')}
             </Button>
           }
         />
@@ -225,9 +228,9 @@ export default function ChallengeDetailPage() {
       {hasRace && (
         <motion.section variants={rise} className="rounded-2xl bg-card p-5">
           <h2 className="mb-4 flex items-baseline justify-between text-[15px] font-semibold">
-            Wyścig
+            {t('Wyścig')}
             <span className="text-xs font-semibold tabular-nums text-muted-foreground">
-              {Math.round(Math.min(100, (sides.me.km / challenge.targetKm) * 100))}% trasy za Tobą
+              {t('{percent}% trasy za Tobą', { percent: Math.round(Math.min(100, (sides.me.km / challenge.targetKm) * 100)) })}
             </span>
           </h2>
           <RaceTrack sides={sides} targetKm={challenge.targetKm} live={bucket === 'active'} />
@@ -240,7 +243,7 @@ export default function ChallengeDetailPage() {
         <motion.div variants={rise}>
           <Button variant="ghost" className="w-full text-muted-foreground" disabled={busy} onClick={() => setConfirmForfeit(true)}>
             <Flag />
-            Poddaj wyzwanie
+            {t('Poddaj wyzwanie')}
           </Button>
         </motion.div>
       )}
@@ -248,18 +251,18 @@ export default function ChallengeDetailPage() {
       <AlertDialog open={confirmForfeit} onOpenChange={setConfirmForfeit}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Poddać wyzwanie?</AlertDialogTitle>
+            <AlertDialogTitle>{t('Poddać wyzwanie?')}</AlertDialogTitle>
             <AlertDialogDescription>
-              {opponentName} wygra walkowerem (bez FitCoinów dla nikogo). Tego nie da się cofnąć.
+              {t('{name} wygra walkowerem (bez FitCoinów dla nikogo). Tego nie da się cofnąć.', { name: opponentName })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Walczę dalej</AlertDialogCancel>
+            <AlertDialogCancel>{t('Walczę dalej')}</AlertDialogCancel>
             <AlertDialogAction
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
               onClick={() => void respond(challenge.id, 'forfeit')}
             >
-              Poddaję się
+              {t('Poddaję się')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -305,7 +308,7 @@ function KmCount({ value, delay = 0 }: { value: number; delay?: number }) {
   if (shown === value) return <>{formatChallengeKm(value)}</>;
   // While counting, keep the final number's precision so the width doesn't jitter.
   const digits = Number.isInteger(value) || value >= 100 ? 0 : 1;
-  return <>{shown.toLocaleString('pl-PL', { minimumFractionDigits: digits, maximumFractionDigits: digits })}</>;
+  return <>{shown.toLocaleString(localeTag(), { minimumFractionDigits: digits, maximumFractionDigits: digits })}</>;
 }
 
 /** The photo-backed top of the screen: what the race is about and who faces whom. */
@@ -336,18 +339,18 @@ function Hero({
 
   const status =
     bucket === 'active'
-      ? 'Na żywo'
+      ? t('Na żywo')
       : bucket === 'invite'
-        ? 'Zaproszenie'
+        ? t('Zaproszenie')
         : bucket === 'sent'
-          ? 'Czeka na odpowiedź'
+          ? t('Czeka na odpowiedź')
           : bucket === 'finished'
             ? result === 'win'
-              ? 'Wygrana'
+              ? t('Wygrana')
               : result === 'draw'
-                ? 'Remis'
-                : 'Przegrana'
-            : (CLOSED_LABELS[challenge.status] ?? 'Zamknięte');
+                ? t('Remis')
+                : t('Przegrana')
+            : (CLOSED_LABELS[challenge.status] ?? t('Zamknięte'));
 
   return (
     <header className="relative isolate -mx-4 -mt-2 overflow-hidden rounded-b-[2rem] bg-[#050914] text-white">
@@ -420,7 +423,9 @@ function Hero({
           </span>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold backdrop-blur-md">
             <Clock className="h-3.5 w-3.5" />
-            {live ? `Zostało ${timeLeftLabel(challenge.endDate)}` : `do ${deadlineLabel(challenge.endDate)}`}
+            {live
+              ? t('Zostało {time}', { time: timeLeftLabel(challenge.endDate) })
+              : t('do {date}', { date: deadlineLabel(challenge.endDate) })}
           </span>
         </motion.div>
 
@@ -432,7 +437,7 @@ function Hero({
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.45, delay: 0.1, ease: EASE_OUT }}
           >
-            Wyścig biegowy do
+            {t('Wyścig biegowy do')}
           </motion.p>
           <div className="overflow-hidden pb-1">
             <motion.p
@@ -453,7 +458,9 @@ function Hero({
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.45 }}
           >
-            Kto pierwszy na mecie, ten wygrywa · do {deadlineLabel(challenge.endDate, 'd MMMM yyyy')}
+            {t('Kto pierwszy na mecie, ten wygrywa · do {date}', {
+              date: deadlineLabel(challenge.endDate, 'd MMMM yyyy'),
+            })}
           </motion.p>
         </div>
 
@@ -461,7 +468,7 @@ function Hero({
         <div className="mt-8 grid grid-cols-[1fr_auto_1fr] items-start gap-2">
           <HeroRunner
             side={sides.me}
-            label="Ty"
+            label={t('Ty')}
             color={HERO_ME_COLOR}
             from="left"
             showKm={hasRace}
@@ -487,6 +494,7 @@ function Hero({
                 animate={live ? { scale: [1, 1.12, 1] } : undefined}
                 transition={{ duration: 1.1, repeat: Infinity, ease: 'easeInOut', delay: 1.4 }}
               >
+                {/* i18n-ignore */}
                 VS
               </motion.span>
             </motion.span>
@@ -518,8 +526,7 @@ function Hero({
           >
             {lead.tone === 'ahead' && <Zap className="h-4 w-4 fill-current" />}
             {lead.tone === 'behind' && <Flame className="h-4 w-4" />}
-            {lead.text}
-            {lead.tone === 'behind' && ' — goń!'}
+            {lead.tone === 'behind' ? t('{lead} — goń!', { lead: lead.text }) : lead.text}
           </motion.p>
         )}
 
@@ -614,30 +621,36 @@ function LiveCard({ challenge, sides }: { challenge: ChallengeDetail; sides: Cha
     <motion.section variants={rise} className="grid grid-cols-2 gap-3">
       <div className="relative overflow-hidden rounded-2xl bg-card p-4">
         <span aria-hidden className="absolute inset-y-0 left-0 w-1" style={{ backgroundColor: ME_COLOR }} />
-        <p className="text-xs font-semibold text-muted-foreground">Do mety</p>
+        <p className="text-xs font-semibold text-muted-foreground">{t('Do mety')}</p>
         <p className="mt-1 font-display text-4xl font-bold leading-none tabular-nums">
           <KmCount value={remaining} delay={0.6} />
           <span className="ml-1 font-body text-sm font-semibold text-muted-foreground">km</span>
         </p>
         <p className="mt-2 text-xs text-muted-foreground">
-          Rywal: <span className="font-semibold text-foreground">{formatChallengeKm(opponentRemaining)} km</span>
+          {tx('Rywal: <b>{km} km</b>', {
+            km: formatChallengeKm(opponentRemaining),
+            b: c => <span className="font-semibold text-foreground">{c}</span>,
+          })}
         </p>
       </div>
       <div className="relative overflow-hidden rounded-2xl bg-card p-4">
         <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-run" />
-        <p className="text-xs font-semibold text-muted-foreground">Twoje tempo na metę</p>
+        <p className="text-xs font-semibold text-muted-foreground">{t('Twoje tempo na metę')}</p>
         {perDay !== null ? (
           <>
             <p className="mt-1 font-display text-4xl font-bold leading-none tabular-nums">
               <KmCount value={Math.round(perDay * 10) / 10} delay={0.7} />
-              <span className="ml-1 font-body text-sm font-semibold text-muted-foreground">km/dzień</span>
+              <span className="ml-1 font-body text-sm font-semibold text-muted-foreground">{t('km/dzień')}</span>
             </p>
             <p className="mt-2 text-xs text-muted-foreground">
-              przez <span className="font-semibold text-foreground">{timeLeftLabel(challenge.endDate)}</span>
+              {tx('przez <b>{time}</b>', {
+                time: timeLeftLabel(challenge.endDate),
+                b: c => <span className="font-semibold text-foreground">{c}</span>,
+              })}
             </p>
           </>
         ) : (
-          <p className="mt-1 font-display text-3xl font-bold uppercase leading-none">Ostatnia prosta!</p>
+          <p className="mt-1 font-display text-3xl font-bold uppercase leading-none">{t('Ostatnia prosta!')}</p>
         )}
       </div>
     </motion.section>
@@ -703,19 +716,25 @@ function ResultCard({
   const opponentName = socialName(sides.opponent.user);
   const target = formatChallengeKm(challenge.targetKm);
 
-  const title = result === 'win' ? 'Wygrywasz! 🏆' : result === 'draw' ? 'Remis' : `Wygrywa ${opponentName}`;
+  const title =
+    result === 'win' ? t('Wygrywasz! 🏆') : result === 'draw' ? t('Remis') : t('Wygrywa {name}', { name: opponentName });
   const reason =
     challenge.outcome === 'forfeit'
       ? result === 'win'
-        ? `${opponentName} poddał(a) wyzwanie.`
-        : 'Wyzwanie zostało poddane.'
+        ? t('{name} poddał(a) wyzwanie.', { name: opponentName })
+        : t('Wyzwanie zostało poddane.')
       : challenge.outcome === 'target'
         ? result === 'win'
-          ? `Pierwsza meta na ${target} km — ${format(new Date(sides.me.reachedAt ?? challenge.completedAt ?? challenge.endDate), 'd MMMM, HH:mm', { locale: pl })}.`
-          : `${opponentName} dobiegł(a) do ${target} km jako pierwszy(-a).`
+          ? t('Pierwsza meta na {target} km — {date}.', {
+              target,
+              date: formatDate(new Date(sides.me.reachedAt ?? challenge.completedAt ?? challenge.endDate), 'd MMMM, HH:mm'),
+            })
+          : t('{name} dobiegł(a) do {target} km jako pierwszy(-a).', { name: opponentName, target })
         : result === 'draw'
-          ? 'Do terminu nikt nie dobiegł do celu, a wynik jest równy.'
-          : `Do terminu nikt nie dobiegł do celu — ${result === 'win' ? 'masz' : `${opponentName} ma`} więcej kilometrów.`;
+          ? t('Do terminu nikt nie dobiegł do celu, a wynik jest równy.')
+          : result === 'win'
+            ? t('Do terminu nikt nie dobiegł do celu — masz więcej kilometrów.')
+            : t('Do terminu nikt nie dobiegł do celu — {name} ma więcej kilometrów.', { name: opponentName });
 
   return (
     <motion.section
@@ -730,12 +749,12 @@ function ResultCard({
       <p className="relative mx-auto mt-2 max-w-xs text-sm text-muted-foreground">{reason}</p>
       {result === 'win' && challenge.rewardPoints ? (
         <p className="mt-3 inline-flex rounded-full bg-food/15 px-3 py-1 text-sm font-bold text-food">
-          +{challenge.rewardPoints} FitCoinów
+          +{plural(challenge.rewardPoints, 'FitCoin', 'FitCoiny', 'FitCoinów')}
         </p>
       ) : null}
       <Button variant="secondary" className="relative mt-4 w-full" onClick={onRematch}>
         <RotateCcw />
-        {result === 'loss' ? 'Rewanż' : 'Jeszcze raz'}
+        {result === 'loss' ? t('Rewanż') : t('Jeszcze raz')}
       </Button>
     </motion.section>
   );
@@ -746,15 +765,15 @@ function RunsList({ challenge, sides }: { challenge: ChallengeDetail; sides: Cha
 
   return (
     <motion.section variants={rise}>
-      <h2 className="mb-2 px-1 text-[15px] font-semibold">Biegi w wyzwaniu</h2>
+      <h2 className="mb-2 px-1 text-[15px] font-semibold">{t('Biegi w wyzwaniu')}</h2>
       {challenge.runs.length === 0 ? (
         <EmptyState
           icon={Footprints}
-          title="Jeszcze nikt nie pobiegł"
-          description="Nagraj bieg w aplikacji albo zsynchronizuj Stravę — kilometry doliczą się same."
+          title={t('Jeszcze nikt nie pobiegł')}
+          description={t('Nagraj bieg w aplikacji albo zsynchronizuj Stravę — kilometry doliczą się same.')}
           action={
             <Button asChild size="sm">
-              <Link to="/athlete/running">Biegnij</Link>
+              <Link to="/athlete/running">{t('Biegnij')}</Link>
             </Button>
           }
         />
@@ -777,12 +796,12 @@ function RunsList({ challenge, sides }: { challenge: ChallengeDetail; sides: Cha
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-semibold">
-                    {isMine ? 'Ty' : socialName(side.user)}
+                    {isMine ? t('Ty') : socialName(side.user)}
                     {run.title && <span className="font-normal text-muted-foreground"> · {run.title}</span>}
                   </span>
                   <span className="block truncate text-xs text-muted-foreground">
                     <span className="inline-block first-letter:uppercase">
-                      {format(new Date(run.date), 'EEEE, d MMM · HH:mm', { locale: pl })}
+                      {formatDate(new Date(run.date), 'EEEE, d MMM · HH:mm')}
                     </span>
                     {run.source === 'strava' && (
                       <span className="font-semibold" style={{ color: STRAVA_COLOR }}>

@@ -51,6 +51,7 @@ import {
   saveActiveGoal,
 } from '@/lib/advanced-goal';
 import type { RunningProgram } from '@/lib/types';
+import { formatDecimal, plural, t, tc } from '@/i18n';
 
 const isRunningSessionsListKey = (key: unknown): key is string =>
   typeof key === 'string' && key.includes('/api/db/runningSessions?');
@@ -143,11 +144,11 @@ export default function RunRecordPage() {
     haptic('tap');
     const result = await coach.runTest();
     if (!result.ok) {
-      toast({ title: 'Test trenera nie powiódł się', description: result.message, variant: 'destructive' });
+      toast({ title: t('Test trenera nie powiódł się'), description: result.message, variant: 'destructive' });
     } else if (!result.played) {
       toast({
-        title: `Test trenera: km ${result.km} — bez audio`,
-        description: 'ElevenLabs nie zwrócił nagrania (sprawdź ELEVENLABS_API_KEY na serwerze). Tekst jest w bannerze.',
+        title: t('Test trenera: km {km} — bez audio', { km: result.km }),
+        description: t('ElevenLabs nie zwrócił nagrania (sprawdź ELEVENLABS_API_KEY na serwerze). Tekst jest w bannerze.'),
       });
     }
   };
@@ -182,9 +183,9 @@ export default function RunRecordPage() {
     isActive
       ? {
           activity: 'run',
-          title: selectedProgram?.name ?? 'Bieg',
-          line1: `${km.toFixed(2)} km`,
-          line2: tracker.pace > 0 ? `${formatPace(tracker.pace)} /km` : 'Tempo: --:--',
+          title: selectedProgram?.name ?? t('Bieg'),
+          line1: `${formatDecimal(km, 2)} km`,
+          line2: tracker.pace > 0 ? `${formatPace(tracker.pace)} /km` : t('Tempo: --:--'),
           running: tracker.status === 'running',
           openPath: RECORD_PATH,
           finishPath: RECORD_PATH,
@@ -205,11 +206,17 @@ export default function RunRecordPage() {
     if (!goal) return null;
     if (goal.type === 'distance') {
       const fraction = km / goal.value;
-      return { fraction, remainingLabel: `${Math.max(goal.value - km, 0).toFixed(2)} km do celu` };
+      return {
+        fraction,
+        remainingLabel: t('{distance} km do celu', { distance: formatDecimal(Math.max(goal.value - km, 0), 2) }),
+      };
     }
     const targetSeconds = goal.value * 60;
     const fraction = tracker.duration / targetSeconds;
-    return { fraction, remainingLabel: `${formatDuration(Math.max(targetSeconds - tracker.duration, 0))} do celu` };
+    return {
+      fraction,
+      remainingLabel: t('{time} do celu', { time: formatDuration(Math.max(targetSeconds - tracker.duration, 0)) }),
+    };
   }, [advancedGoal, goal, km, tracker.distance, tracker.duration]);
 
   const goalReachedRef = useRef(false);
@@ -218,7 +225,7 @@ export default function RunRecordPage() {
     if (goalProgress.fraction >= 1 && !goalReachedRef.current && tracker.status === 'running') {
       goalReachedRef.current = true;
       haptic('celebrate');
-      toast({ title: 'Cel osiągnięty! 🎉', description: 'Możesz kontynuować bieg albo go zakończyć.' });
+      toast({ title: t('Cel osiągnięty! 🎉'), description: t('Możesz kontynuować bieg albo go zakończyć.') });
     }
   }, [goalProgress, tracker.status, toast]);
 
@@ -276,8 +283,11 @@ export default function RunRecordPage() {
       purgePersistedEntries(isRunningSessionsListKey);
       void swrMutate(isRunningSessionsListKey, undefined, { revalidate: true });
       toast({
-        title: 'Bieg zapisany!',
-        description: `${km.toFixed(2)} km w ${Math.round(tracker.duration / 60)} min.`,
+        title: t('Bieg zapisany!'),
+        description: t('{distance} km w {minutes} min.', {
+          distance: formatDecimal(km, 2),
+          minutes: Math.round(tracker.duration / 60),
+        }),
       });
       tracker.reset();
       // Zapis online: od razu podsumowanie biegu z nagrodami. Offline bieg czeka w kolejce bez id z serwera.
@@ -285,7 +295,7 @@ export default function RunRecordPage() {
       else goBackToRunningList();
     } catch (error) {
       console.error('Error saving tracked run:', error);
-      toast({ title: 'Błąd', description: 'Nie udało się zapisać biegu.', variant: 'destructive' });
+      toast({ title: t('Błąd'), description: t('Nie udało się zapisać biegu.'), variant: 'destructive' });
     }
   };
 
@@ -305,14 +315,14 @@ export default function RunRecordPage() {
         <button
           type="button"
           onClick={requestClose}
-          aria-label="Zamknij"
+          aria-label={t('Zamknij')}
           className="grid h-10 w-10 place-items-center rounded-full bg-black/40 text-white backdrop-blur-md active:scale-90"
         >
           <X className="h-5 w-5" />
         </button>
         <div className="flex items-center gap-1.5 rounded-full bg-black/40 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-md">
           <Footprints className="h-3.5 w-3.5" />
-          {selectedProgram ? selectedProgram.name : advancedGoal ? 'Zaawansowany cel' : 'Szybki bieg'}
+          {selectedProgram ? selectedProgram.name : advancedGoal ? t('Zaawansowany cel') : t('Szybki bieg')}
         </div>
         {advancedGoal?.voiceCoach ? (
           <CoachTestButton
@@ -340,13 +350,13 @@ export default function RunRecordPage() {
               <Satellite className="h-3.5 w-3.5 shrink-0" />
             )}
             <p className="text-xs font-semibold">
-              {tracker.error ?? `Słaby sygnał GPS (±${Math.round(tracker.accuracy ?? 0)} m)`}
+              {tracker.error ?? t('Słaby sygnał GPS (±{meters} m)', { meters: Math.round(tracker.accuracy ?? 0) })}
             </p>
           </div>
         )}
         {tracker.hasRecoverableRun && tracker.duration > 0 && tracker.status === 'paused' && (
           <div className="rounded-2xl bg-primary/80 px-3 py-2 text-white backdrop-blur-md">
-            <p className="text-xs font-semibold">Znaleziono przerwany bieg — wznów go lub zapisz.</p>
+            <p className="text-xs font-semibold">{t('Znaleziono przerwany bieg — wznów go lub zapisz.')}</p>
           </div>
         )}
         {advancedGoal?.voiceCoach && (
@@ -369,30 +379,33 @@ export default function RunRecordPage() {
             <div className="text-center">
               {selectedProgram ? (
                 <>
-                  <p className="text-xs font-semibold text-white/60">Trening</p>
+                  <p className="text-xs font-semibold text-white/60">{t('Trening')}</p>
                   <p className="mt-1 font-display text-4xl font-bold text-white">{selectedProgram.name}</p>
                   <p className="text-sm text-white/60">
-                    Cel: {selectedProgram.targetDistanceKm} km
-                    {selectedProgram.cues.length > 0 && ` · ${selectedProgram.cues.length} sygnałów dźwiękowych`}
+                    {t('Cel: {distance} km', { distance: selectedProgram.targetDistanceKm })}
+                    {selectedProgram.cues.length > 0 &&
+                      ` · ${plural(selectedProgram.cues.length, 'sygnał dźwiękowy', 'sygnały dźwiękowe', 'sygnałów dźwiękowych')}`}
                   </p>
                 </>
               ) : advancedGoal ? (
                 <>
-                  <p className="text-xs font-semibold text-white/60">Zaawansowany cel</p>
+                  <p className="text-xs font-semibold text-white/60">{t('Zaawansowany cel')}</p>
                   <p className="mt-1 font-display text-3xl font-bold leading-tight text-white">
                     {describeGoal(advancedGoal)}
                   </p>
                   <p className="mt-1 text-sm text-white/60">
-                    {advancedGoal.voiceCoach ? 'Trener głosowy AI co 1 km' : 'Bez trenera głosowego'}
+                    {advancedGoal.voiceCoach ? t('Trener głosowy AI co 1 km') : t('Bez trenera głosowego')}
                   </p>
                 </>
               ) : (
                 <>
-                  <p className="font-display text-4xl font-bold text-white">Szybki bieg</p>
+                  <p className="font-display text-4xl font-bold text-white">{t('Szybki bieg')}</p>
                   <p className="text-sm text-white/60">
                     {goal
-                      ? `Cel: ${goal.type === 'distance' ? `${goal.value} km` : `${goal.value} min`}`
-                      : 'Bez zaplanowanego treningu'}
+                      ? goal.type === 'distance'
+                        ? t('Cel: {distance} km', { distance: goal.value })
+                        : t('Cel: {minutes} min', { minutes: goal.value })
+                      : t('Bez zaplanowanego treningu')}
                   </p>
                 </>
               )}
@@ -409,7 +422,7 @@ export default function RunRecordPage() {
                 tracker.start(recorderCues, coach.coachConfig);
               }}
             >
-              <Play className="mr-2 h-6 w-6 fill-current" /> Start
+              <Play className="mr-2 h-6 w-6 fill-current" /> {t('Start')}
             </Button>
           </div>
         )}
@@ -417,16 +430,16 @@ export default function RunRecordPage() {
         {tracker.status !== 'idle' && tracker.status !== 'finished' && (
           <div className="space-y-6">
             <div className="text-center">
-              <p className="text-xs font-semibold text-white/60">Dystans</p>
+              <p className="text-xs font-semibold text-white/60">{t('Dystans')}</p>
               <p className="mt-1 font-display text-[4rem] font-bold leading-none tabular-nums text-white">
-                {km.toFixed(2)}
+                {formatDecimal(km, 2)}
               </p>
               <p className="text-sm font-semibold text-white/60">km</p>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              <Metric label="Czas" value={formatDuration(tracker.duration)} />
-              <Metric label="Tempo" value={formatPace(tracker.pace)} unit="/km" />
+              <Metric label={t('Czas')} value={formatDuration(tracker.duration)} />
+              <Metric label={t('Tempo')} value={formatPace(tracker.pace)} unit="/km" />
             </div>
 
             {goalProgress && (
@@ -444,7 +457,7 @@ export default function RunRecordPage() {
                   {goalProgress.fraction >= 1 ? (
                     <>
                       <PartyPopper className="h-3.5 w-3.5 text-volt" />
-                      Cel osiągnięty!
+                      {t('Cel osiągnięty!')}
                     </>
                   ) : (
                     goalProgress.remainingLabel
@@ -457,7 +470,7 @@ export default function RunRecordPage() {
               <div className="flex justify-center">
                 <button
                   type="button"
-                  aria-label="Pauza"
+                  aria-label={t('Pauza')}
                   onClick={() => {
                     haptic('impact');
                     tracker.pause();
@@ -480,11 +493,11 @@ export default function RunRecordPage() {
                     tracker.finish();
                   }}
                 >
-                  <Square className="mr-2 h-4 w-4 fill-current" /> Zakończ
+                  <Square className="mr-2 h-4 w-4 fill-current" /> {t('Zakończ')}
                 </Button>
                 <button
                   type="button"
-                  aria-label="Wznów"
+                  aria-label={t('Wznów')}
                   onClick={() => {
                     haptic('impact');
                     tracker.resume(recorderCues, coach.coachConfig);
@@ -501,14 +514,14 @@ export default function RunRecordPage() {
         {tracker.status === 'finished' && (
           <div className="space-y-4">
             <div className="grid grid-cols-3 gap-3">
-              <Metric label="Dystans" value={km.toFixed(2)} unit="km" />
-              <Metric label="Czas" value={formatDuration(tracker.duration)} />
-              <Metric label="Tempo" value={formatPace(tracker.pace)} unit="/km" />
+              <Metric label={t('Dystans')} value={formatDecimal(km, 2)} unit="km" />
+              <Metric label={t('Czas')} value={formatDuration(tracker.duration)} />
+              <Metric label={t('Tempo')} value={formatPace(tracker.pace)} unit="/km" />
             </div>
             <Textarea
               value={notes}
               onChange={e => setNotes(e.target.value)}
-              placeholder="Notatki z biegu (opcjonalnie)"
+              placeholder={t('Notatki z biegu (opcjonalnie)')}
               className="border-white/20 bg-white/10 text-white placeholder:text-white/50"
               rows={2}
             />
@@ -519,7 +532,7 @@ export default function RunRecordPage() {
                 className="h-14 flex-1 rounded-2xl border-white/30 text-white hover:bg-white/10 hover:text-white"
                 onClick={() => setDiscardOpen(true)}
               >
-                Odrzuć
+                {tc('odrzucenie biegu', 'Odrzuć')}
               </Button>
               <Button
                 size="lg"
@@ -527,7 +540,7 @@ export default function RunRecordPage() {
                 onClick={handleSave}
                 disabled={isSaving || km <= 0}
               >
-                {isSaving ? 'Zapisywanie…' : 'Zapisz bieg'}
+                {isSaving ? t('Zapisywanie…') : t('Zapisz bieg')}
               </Button>
             </div>
           </div>
@@ -537,14 +550,14 @@ export default function RunRecordPage() {
       <AlertDialog open={discardOpen} onOpenChange={setDiscardOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Odrzucić bieg?</AlertDialogTitle>
+            <AlertDialogTitle>{t('Odrzucić bieg?')}</AlertDialogTitle>
             <AlertDialogDescription>
-              Nagrana trasa i czas zostaną bezpowrotnie utracone.
+              {t('Nagrana trasa i czas zostaną bezpowrotnie utracone.')}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Anuluj</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDiscard}>Odrzuć</AlertDialogAction>
+            <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDiscard}>{tc('odrzucenie biegu', 'Odrzuć')}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

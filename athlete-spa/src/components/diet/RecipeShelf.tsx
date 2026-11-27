@@ -7,6 +7,7 @@ import { haptic } from '@/lib/haptics';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SectionHeader } from '@/components/ui/section';
 import { RECIPE_CATEGORY, articleCoverUrl, hasRecipeNutrition } from '@/components/knowledge/knowledge-utils';
+import { t, tx } from '@/i18n';
 
 export const RECIPES_HREF = `/athlete/knowledge-zone?category=${encodeURIComponent(RECIPE_CATEGORY)}`;
 
@@ -36,7 +37,7 @@ function RecipeTile({ article, onQuickAdd }: { article: Article; onQuickAdd: (ar
                     <h3 className="line-clamp-2 h-10 text-sm font-semibold leading-5">{article.title}</h3>
                     <p className="mt-1.5 flex items-center gap-1 truncate text-[11px] text-muted-foreground">
                         {recipe?.prepMinutes ? <Clock className="h-3 w-3 shrink-0" /> : <ChefHat className="h-3 w-3 shrink-0" />}
-                        {meta.length ? meta.join(' · ') : 'Przepis'}
+                        {meta.length ? meta.join(' · ') : t('Przepis')}
                     </p>
                 </div>
             </Link>
@@ -47,7 +48,7 @@ function RecipeTile({ article, onQuickAdd }: { article: Article; onQuickAdd: (ar
                     onQuickAdd(article);
                 }}
                 className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full bg-background/85 text-foreground shadow-sm backdrop-blur-md transition-transform active:scale-90"
-                aria-label={`Dodaj „${article.title}” do jadłospisu`}
+                aria-label={t('Dodaj „{title}” do jadłospisu', { title: article.title })}
             >
                 <Plus className="h-4 w-4" />
             </button>
@@ -69,7 +70,7 @@ export function RecipeShelf({ recipes, isLoading, onQuickAdd, showEmpty }: Recip
 
     return (
         <section data-tour="diet-recipes">
-            <SectionHeader title="Przepisy" href={recipes.length ? RECIPES_HREF : undefined} />
+            <SectionHeader title={t('Przepisy')} href={recipes.length ? RECIPES_HREF : undefined} />
             {isLoading && recipes.length === 0 ? (
                 <div className="no-scrollbar -mx-4 flex gap-3 overflow-hidden px-4">
                     {Array.from({ length: 3 }, (_, i) => (
@@ -82,13 +83,15 @@ export function RecipeShelf({ recipes, isLoading, onQuickAdd, showEmpty }: Recip
                         <ChefHat className="h-5 w-5" />
                     </span>
                     <div className="min-w-0">
-                        <p className="text-sm font-semibold">Przepisy już wkrótce</p>
+                        <p className="text-sm font-semibold">{t('Przepisy już wkrótce')}</p>
                         <p className="text-xs text-muted-foreground">
-                            Trenerzy dodadzą je w Strefie Wiedzy. Do tego czasu sięgnij po gotowe dania w{' '}
-                            <Link to="/athlete/nutrition?add=1" className="font-semibold text-foreground underline underline-offset-2">
-                                dzienniczku
-                            </Link>
-                            .
+                            {tx('Trenerzy dodadzą je w Strefie Wiedzy. Do tego czasu sięgnij po gotowe dania w <a>dzienniczku</a>.', {
+                                a: (children) => (
+                                    <Link to="/athlete/nutrition?add=1" className="font-semibold text-foreground underline underline-offset-2">
+                                        {children}
+                                    </Link>
+                                ),
+                            })}
                         </p>
                     </div>
                 </div>

@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom';
 import { ChevronRight, Gift } from 'lucide-react';
 import type { PetWorkoutGain } from '@/models/types/pet';
+import { formatNumber, t, tx } from '@/i18n';
 import { PetAvatar } from './PetAvatar';
+import { STAGE_LABEL } from './pet-meta';
 
 export interface PetCheerProps {
   pet: PetWorkoutGain | null;
@@ -27,23 +29,36 @@ export function PetCheer({ pet, coins, multiplier = 1, weekStreak = 0, chest, ef
       </span>
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] font-bold leading-snug">
-          {pet ? `${pet.name} się cieszy!` : 'Te monety czekają na pupila'}
+          {pet ? t('{name} się cieszy!', { name: pet.name }) : t('Te monety czekają na pupila')}
         </span>
         <span className="mt-0.5 block text-sm text-muted-foreground">
-          <span className="font-semibold tabular-nums text-foreground">+{coins} FitCoins</span>
-          {effort ? ` za ${effort}` : ''}
-          {multiplier > 1 ? ` · mnożnik ×${multiplier.toLocaleString('pl-PL')}` : ''}
+          {effort ? (
+            tx('<b>+{coins} FitCoins</b> za {effort}', {
+              b: children => <span className="font-semibold tabular-nums text-foreground">{children}</span>,
+              coins,
+              effort,
+            })
+          ) : (
+            <span className="font-semibold tabular-nums text-foreground">+{coins} FitCoins</span>
+          )}
+          {multiplier > 1 ? ` · ${t('mnożnik ×{multiplier}', { multiplier: formatNumber(multiplier) })}` : ''}
         </span>
         {multiplier > 1 && weekStreak > 0 && (
-          <span className="block text-xs text-muted-foreground">{weekStreak}. tydzień z rzędu z 3 treningami</span>
-        )}
-        {pet?.stageUp && <span className="mt-1 block text-xs font-semibold text-primary">Urósł — teraz to {pet.stageUp.toName}!</span>}
-        {chest && (
-          <span className="mt-1 flex items-center gap-1 text-xs font-semibold text-food">
-            <Gift className="h-3.5 w-3.5" /> Skrzynia za rekord do otwarcia
+          <span className="block text-xs text-muted-foreground">
+            {t('{week}. tydzień z rzędu z 3 treningami', { week: weekStreak })}
           </span>
         )}
-        {!pet && <span className="mt-1 block text-xs font-semibold text-primary">Adoptuj zwierzaka</span>}
+        {pet?.stageUp && (
+          <span className="mt-1 block text-xs font-semibold text-primary">
+            {t('Urósł — teraz to {stage}!', { stage: STAGE_LABEL[pet.stageUp.to] })}
+          </span>
+        )}
+        {chest && (
+          <span className="mt-1 flex items-center gap-1 text-xs font-semibold text-food">
+            <Gift className="h-3.5 w-3.5" /> {t('Skrzynia za rekord do otwarcia')}
+          </span>
+        )}
+        {!pet && <span className="mt-1 block text-xs font-semibold text-primary">{t('Adoptuj zwierzaka')}</span>}
       </span>
       <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
     </Link>

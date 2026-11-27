@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Crown, Medal, Award } from 'lucide-react';
 import { LeaderboardEntry } from '@/hooks/useGamification';
+import { formatNumber, t } from '@/i18n';
 
 interface LeaderboardCardProps {
   leaderboard: LeaderboardEntry[];
@@ -36,7 +37,7 @@ export function LeaderboardCard({
   leaderboard,
   isLoading,
   currentUserId,
-  title = 'Ranking'
+  title = t('Ranking')
 }: LeaderboardCardProps) {
   if (isLoading) {
     return (
@@ -73,7 +74,7 @@ export function LeaderboardCard({
         </CardHeader>
         <CardContent>
           <p className="text-center text-muted-foreground py-4">
-            Brak danych w rankingu
+            {t('Brak danych w rankingu')}
           </p>
         </CardContent>
       </Card>
@@ -121,16 +122,16 @@ export function LeaderboardCard({
                 <div className="flex-1 min-w-0">
                   <p className={`font-medium truncate ${isCurrentUser ? 'text-primary' : ''}`}>
                     {entry.userName}
-                    {isCurrentUser && <span className="text-xs ml-1">(Ty)</span>}
+                    {isCurrentUser && <span className="text-xs ml-1">{t('(Ty)')}</span>}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    Poziom {entry.level}
+                    {t('Poziom {level}', { level: entry.level })}
                   </p>
                 </div>
 
                 {/* Points */}
                 <Badge variant={getRankBadgeVariant(entry.rank)}>
-                  {entry.totalPoints.toLocaleString('pl-PL')} pkt
+                  {t('{points} pkt', { points: formatNumber(entry.totalPoints) })}
                 </Badge>
               </div>
             );

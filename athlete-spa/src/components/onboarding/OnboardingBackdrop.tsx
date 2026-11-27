@@ -1,5 +1,6 @@
 import './onboarding.css';
 import logoMark from '@/assets/logo-mark.png';
+import { t } from '@/i18n';
 
 /** Where the ember glow sits for each step (welcome → summary), in % of its own size. */
 const EMBER_PATH = [
@@ -44,7 +45,7 @@ export function OnboardingBackdrop({ step, total }: { step: number; total: numbe
 /** Branded loader used while the profile is being checked. */
 export function OnboardingLoader() {
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-background" role="status" aria-label="Ładowanie">
+    <div className="flex min-h-[100dvh] items-center justify-center bg-background" role="status" aria-label={t('Ładowanie')}>
       <div className="relative grid h-20 w-20 place-items-center">
         <span className="onb-loader-ring absolute inset-0 rounded-full border-2 border-primary" aria-hidden />
         <img src={logoMark} alt="" className="relative w-12 animate-pulse" />

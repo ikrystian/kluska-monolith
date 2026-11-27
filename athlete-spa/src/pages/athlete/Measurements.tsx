@@ -4,6 +4,7 @@ import { ArrowRight, ClipboardCheck } from 'lucide-react';
 import { useCollection, useDeleteDoc, useUser } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import type { BodyMeasurement } from '@/lib/types';
+import { t } from '@/i18n';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AddMeasurementSheet } from '@/components/measurements/AddMeasurementSheet';
 import { MeasurementHero } from '@/components/measurements/MeasurementHero';
@@ -48,10 +49,10 @@ export default function MeasurementsPage() {
   const remove = async (measurement: BodyMeasurement) => {
     try {
       await deleteDoc('bodyMeasurements', measurement.id);
-      toast({ title: 'Pomiar usunięty' });
+      toast({ title: t('Pomiar usunięty') });
       refetch();
     } catch {
-      toast({ title: 'Nie udało się usunąć pomiaru', variant: 'destructive' });
+      toast({ title: t('Nie udało się usunąć pomiaru'), variant: 'destructive' });
     }
   };
 
@@ -96,8 +97,8 @@ export default function MeasurementsPage() {
           <ClipboardCheck className="h-5 w-5" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-sm font-bold">Cotygodniowy check-in</span>
-          <span className="block text-xs text-muted-foreground">Pomiary możesz też dodać razem z oceną tygodnia.</span>
+          <span className="block text-sm font-bold">{t('Cotygodniowy check-in')}</span>
+          <span className="block text-xs text-muted-foreground">{t('Pomiary możesz też dodać razem z oceną tygodnia.')}</span>
         </span>
         <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
       </Link>

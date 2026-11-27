@@ -2,8 +2,6 @@ import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import useSWR from 'swr';
 import toast from 'react-hot-toast';
-import { format } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { CalendarDays, Flame, MessageSquare, RefreshCw, Search, UserRound, UtensilsCrossed } from 'lucide-react';
 
 import { apiFetch } from '@/lib/api-client';
@@ -39,6 +37,7 @@ import {
     type DietDayMeal,
 } from '@/components/diet/DietParts';
 import { TourAnchor } from '@/components/tour/TourAnchor';
+import { formatDate, formatNumber, t } from '@/i18n';
 
 const RECIPE_LIMIT = 10;
 const DIET_ARTICLE_LIMIT = 4;
@@ -56,16 +55,16 @@ function useDietReading() {
 
 function PlanHero({ diet, dayCount, avgCalories, avgMeals }: { diet: AssignedDiet; dayCount: number; avgCalories: number; avgMeals: number }) {
     const stats = [
-        { icon: CalendarDays, value: daysLabel(dayCount), label: 'w planie' },
-        { icon: Flame, value: `${Math.round(avgCalories).toLocaleString('pl-PL')}`, label: 'kcal / dzień' },
-        { icon: UtensilsCrossed, value: `${Math.round(avgMeals * 10) / 10}`.replace('.', ','), label: 'posiłków/dzień' },
+        { icon: CalendarDays, value: daysLabel(dayCount), label: t('w planie') },
+        { icon: Flame, value: formatNumber(Math.round(avgCalories)), label: t('kcal / dzień') },
+        { icon: UtensilsCrossed, value: formatNumber(Math.round(avgMeals * 10) / 10, { maximumFractionDigits: 1 }), label: t('posiłków/dzień') },
     ];
     return (
         <section data-tour="diet-hero" className="rounded-2xl bg-card p-4">
             <p className="eyebrow flex items-center gap-1.5">
                 <UserRound className="h-3.5 w-3.5 text-food" />
-                Plan od trenera
-                {diet.updatedAt && <span className="font-normal">· {format(new Date(diet.updatedAt), 'd MMM', { locale: pl })}</span>}
+                {t('Plan od trenera')}
+                {diet.updatedAt && <span className="font-normal">· {formatDate(new Date(diet.updatedAt), 'd MMM')}</span>}
             </p>
             <h1 className="mt-1 font-headline text-[1.75rem] font-bold leading-tight tracking-tight">{diet.name}</h1>
             {diet.description && <p className="mt-1.5 line-clamp-3 text-sm leading-relaxed text-muted-foreground">{diet.description}</p>}
@@ -89,22 +88,22 @@ function NoPlanHero({ hasTrainer }: { hasTrainer: boolean }) {
             <span className="relative grid h-12 w-12 place-items-center rounded-2xl bg-food/15 text-food">
                 <UtensilsCrossed className="h-6 w-6" />
             </span>
-            <h1 className="relative mt-4 font-headline text-[1.75rem] font-bold leading-tight tracking-tight">Nie masz jeszcze planu diety</h1>
+            <h1 className="relative mt-4 font-headline text-[1.75rem] font-bold leading-tight tracking-tight">{t('Nie masz jeszcze planu diety')}</h1>
             <p className="relative mt-1.5 text-sm leading-relaxed text-muted-foreground">
                 {hasTrainer
-                    ? 'Poproś trenera o jadłospis. Do tego czasu gotuj z przepisów poniżej i czytaj o diecie i suplementacji.'
-                    : 'Jadłospis układa trener. Znajdź swojego, a w międzyczasie gotuj z przepisów i czytaj o diecie i suplementacji.'}
+                    ? t('Poproś trenera o jadłospis. Do tego czasu gotuj z przepisów poniżej i czytaj o diecie i suplementacji.')
+                    : t('Jadłospis układa trener. Znajdź swojego, a w międzyczasie gotuj z przepisów i czytaj o diecie i suplementacji.')}
             </p>
             <Button asChild className="relative mt-4 h-11 w-full rounded-2xl">
                 {hasTrainer ? (
                     <Link to="/athlete/chat">
                         <MessageSquare className="mr-2 h-4 w-4" />
-                        Napisz do trenera
+                        {t('Napisz do trenera')}
                     </Link>
                 ) : (
                     <Link to="/athlete/trainers">
                         <Search className="mr-2 h-4 w-4" />
-                        Znajdź trenera
+                        {t('Znajdź trenera')}
                     </Link>
                 )}
             </Button>
@@ -118,7 +117,7 @@ function DietArticles({ articles, orderedCategories, isLoading }: { articles: Ar
 
     return (
         <section>
-            <SectionHeader title="Dieta i suplementacja" href={DIET_ARTICLES_HREF} />
+            <SectionHeader title={t('Dieta i suplementacja')} href={DIET_ARTICLES_HREF} />
             <div className="grid gap-3">
                 {isLoading && articles.length === 0
                     ? Array.from({ length: 2 }, (_, i) => <Skeleton key={i} className="h-[7.5rem] rounded-2xl" />)
@@ -198,11 +197,11 @@ export default function AthleteDietPage() {
             });
             if (!response.ok) throw new Error('Request failed');
             haptic('success');
-            toast.success(`${MEAL_TYPE_LABELS[dayMeal.type]} w dzienniczku · ${Math.round(dayMeal.meal.totalCalories)} kcal`);
+            toast.success(t('{meal} w dzienniczku · {kcal} kcal', { meal: MEAL_TYPE_LABELS[dayMeal.type], kcal: Math.round(dayMeal.meal.totalCalories) }));
             void refetchDiary();
         } catch {
             haptic('warning');
-            toast.error('Nie udało się dodać posiłku. Spróbuj ponownie.');
+            toast.error(t('Nie udało się dodać posiłku. Spróbuj ponownie.'));
         } finally {
             setLoggingKey(null);
         }
@@ -223,11 +222,11 @@ export default function AthleteDietPage() {
                     {failed ? (
                         <section className="rounded-2xl bg-card p-5 text-center">
                             <UtensilsCrossed className="mx-auto h-8 w-8 text-muted-foreground" />
-                            <p className="mt-3 text-[15px] font-semibold">Nie udało się pobrać diety</p>
-                            <p className="mt-1 text-sm text-muted-foreground">Sprawdź połączenie i spróbuj ponownie.</p>
+                            <p className="mt-3 text-[15px] font-semibold">{t('Nie udało się pobrać diety')}</p>
+                            <p className="mt-1 text-sm text-muted-foreground">{t('Sprawdź połączenie i spróbuj ponownie.')}</p>
                             <Button variant="secondary" size="sm" className="mt-4 rounded-full" onClick={() => void refetchDiet()}>
                                 <RefreshCw className="mr-2 h-4 w-4" />
-                                Spróbuj ponownie
+                                {t('Spróbuj ponownie')}
                             </Button>
                         </section>
                     ) : (
@@ -262,7 +261,7 @@ export default function AthleteDietPage() {
             <section className="space-y-3">
                 {sortedDays.length > 1 && (
                     <TourAnchor name="diet-days">
-                        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="tablist" aria-label="Dni planu">
+                        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="tablist" aria-label={t('Dni planu')}>
                             {sortedDays.map((day, index) => {
                                 const active = day.dayNumber === activeDay.dayNumber;
                                 return (
@@ -277,7 +276,7 @@ export default function AthleteDietPage() {
                                             active ? 'bg-foreground text-background' : 'bg-card text-foreground'
                                         )}
                                     >
-                                        <span className={cn('text-[11px] font-semibold', active ? 'text-background/70' : 'text-muted-foreground')}>Dzień</span>
+                                        <span className={cn('text-[11px] font-semibold', active ? 'text-background/70' : 'text-muted-foreground')}>{t('Dzień')}</span>
                                         <span className="font-display text-xl font-bold leading-none tabular-nums">{day.dayNumber}</span>
                                         <span className={cn('mt-1 text-[10px] tabular-nums', active ? 'text-background/70' : 'text-muted-foreground')}>
                                             {Math.round(dayCalories[index])} kcal
@@ -315,7 +314,7 @@ export default function AthleteDietPage() {
 
                         {meals.length === 0 && (
                             <div className="rounded-2xl border border-dashed bg-card/50 py-10 text-center text-sm text-muted-foreground">
-                                Brak posiłków zaplanowanych na ten dzień.
+                                {t('Brak posiłków zaplanowanych na ten dzień.')}
                             </div>
                         )}
                     </motion.div>

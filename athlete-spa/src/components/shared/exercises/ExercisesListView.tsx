@@ -28,6 +28,7 @@ import { ExerciseResults, ViewModeToggle, useExerciseViewMode } from './Exercise
 import { ExercisesListViewProps, ExerciseFormData, roleDefaults } from './types';
 import { TourAnchor } from '@/components/tour/TourAnchor';
 import { AdSlot } from '@/components/ads/AdSlot';
+import { pluralForm, t, tv, tx } from '@/i18n';
 
 export function ExercisesListView(props: ExercisesListViewProps) {
   const { role } = props;
@@ -40,8 +41,8 @@ export function ExercisesListView(props: ExercisesListViewProps) {
   const showProgress = props.showProgress ?? defaults.showProgress ?? false;
   const showOwnerBadge = props.showOwnerBadge ?? defaults.showOwnerBadge ?? false;
   const showBulkDelete = props.showBulkDelete ?? defaults.showBulkDelete ?? false;
-  const title = props.title ?? defaults.title ?? 'Biblioteka Ćwiczeń';
-  const emptyMessage = props.emptyMessage ?? defaults.emptyMessage ?? 'Nie znaleziono żadnych ćwiczeń.';
+  const title = props.title ?? defaults.title ?? t('Biblioteka Ćwiczeń');
+  const emptyMessage = props.emptyMessage ?? defaults.emptyMessage ?? t('Nie znaleziono żadnych ćwiczeń.');
 
   const { user } = useUser();
   const { toast } = useToast();
@@ -89,7 +90,7 @@ export function ExercisesListView(props: ExercisesListViewProps) {
   const filteredExercises = exercises;
 
   const muscleGroupOptions = Object.values(MuscleGroupName).map((name) => ({
-    label: name,
+    label: tv(name),
     value: name,
   }));
 
@@ -156,7 +157,7 @@ export function ExercisesListView(props: ExercisesListViewProps) {
           imageHint: data.name.toLowerCase(),
         };
         await updateDoc('exercises', selectedExercise.id, updatedData);
-        toast({ title: "Sukces!", description: "Ćwiczenie zostało zaktualizowane." });
+        toast({ title: t('Sukces!'), description: t('Ćwiczenie zostało zaktualizowane.') });
       } else {
         const newExerciseData = {
           name: data.name,
@@ -172,15 +173,15 @@ export function ExercisesListView(props: ExercisesListViewProps) {
           ownerId: role === 'admin' ? 'public' : user.uid,
         };
         await createDoc('exercises', newExerciseData);
-        toast({ title: "Sukces!", description: "Nowe ćwiczenie zostało dodane." });
+        toast({ title: t('Sukces!'), description: t('Nowe ćwiczenie zostało dodane.') });
       }
       setFormDialogOpen(false);
       setSelectedExercise(null);
       refetchExercises();
     } catch (error) {
       toast({
-        title: 'Błąd',
-        description: error instanceof Error ? error.message : 'Nie udało się zapisać ćwiczenia.',
+        title: t('Błąd'),
+        description: error instanceof Error ? error.message : t('Nie udało się zapisać ćwiczenia.'),
         variant: 'destructive',
       });
     } finally {
@@ -194,14 +195,14 @@ export function ExercisesListView(props: ExercisesListViewProps) {
 
     try {
       await deleteDoc('exercises', selectedExercise.id);
-      toast({ title: "Sukces!", description: "Ćwiczenie zostało usunięte." });
+      toast({ title: t('Sukces!'), description: t('Ćwiczenie zostało usunięte.') });
       setSelectedExercise(null);
       setDeleteDialogOpen(false);
       refetchExercises();
     } catch (error) {
       toast({
-        title: 'Błąd',
-        description: error instanceof Error ? error.message : 'Nie udało się usunąć ćwiczenia.',
+        title: t('Błąd'),
+        description: error instanceof Error ? error.message : t('Nie udało się usunąć ćwiczenia.'),
         variant: 'destructive',
       });
     } finally {
@@ -216,15 +217,18 @@ export function ExercisesListView(props: ExercisesListViewProps) {
     try {
       await Promise.all(allExercises.map((ex) => deleteDoc('exercises', ex.id)));
       toast({
-        title: "Sukces!",
-        description: `Usunięto ${allExercises.length} ćwiczeń.`,
+        title: t('Sukces!'),
+        description: t('Usunięto {count} {exercises}.', {
+          count: allExercises.length,
+          exercises: pluralForm(allExercises.length, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń'),
+        }),
       });
       setBulkDeleteDialogOpen(false);
       refetchExercises();
     } catch (error) {
       toast({
-        title: 'Błąd',
-        description: error instanceof Error ? error.message : 'Nie udało się usunąć ćwiczeń.',
+        title: t('Błąd'),
+        description: error instanceof Error ? error.message : t('Nie udało się usunąć ćwiczeń.'),
         variant: 'destructive',
       });
     } finally {
@@ -235,10 +239,14 @@ export function ExercisesListView(props: ExercisesListViewProps) {
   const handleToggleFavorite = (exercise: Exercise) => void toggleFavorite(exercise.id);
 
   const countLabel = isLoading
-    ? 'Ładowanie…'
+    ? t('Ładowanie…')
     : totalFiltered === totalAll
-      ? `${totalAll} ćwiczeń w bazie`
-      : `${totalFiltered} z ${totalAll} ćwiczeń`;
+      ? t('{count} {exercises} w bazie', { count: totalAll, exercises: pluralForm(totalAll, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń') })
+      : t('{count} z {total} {exercises}', {
+          count: totalFiltered,
+          total: totalAll,
+          exercises: pluralForm(totalAll, 'ćwiczenia', 'ćwiczeń', 'ćwiczeń'),
+        });
 
   return (
     <div className="page h-full flex flex-col">
@@ -255,13 +263,13 @@ export function ExercisesListView(props: ExercisesListViewProps) {
                 className="h-10 rounded-full"
               >
                 <Trash2 className="h-4 w-4" />
-                <span className="sr-only">Usuń wszystkie ({allExercises.length})</span>
+                <span className="sr-only">{t('Usuń wszystkie ({count})', { count: allExercises.length })}</span>
               </Button>
             )}
             {canCreate && (
               <Button onClick={handleCreate} className="h-10 w-10 p-0">
                 <Plus className="h-5 w-5" />
-                <span className="sr-only">Dodaj ćwiczenie</span>
+                <span className="sr-only">{t('Dodaj ćwiczenie')}</span>
               </Button>
             )}
           </div>
@@ -307,12 +315,12 @@ export function ExercisesListView(props: ExercisesListViewProps) {
               <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
                 <Dumbbell className="h-8 w-8 text-primary" />
               </div>
-              <h3 className="font-headline text-xl font-semibold mb-2">Brak ćwiczeń</h3>
+              <h3 className="font-headline text-xl font-semibold mb-2">{t('Brak ćwiczeń')}</h3>
               <p className="mx-auto mb-4 max-w-sm text-sm text-muted-foreground">{emptyMessage}</p>
               {canCreate && (
                 <Button variant="outline"  onClick={handleCreate}>
                   <PlusCircle className="mr-2 h-4 w-4" />
-                  Dodaj Ćwiczenie
+                  {t('Dodaj Ćwiczenie')}
                 </Button>
               )}
             </CardContent>
@@ -359,16 +367,17 @@ export function ExercisesListView(props: ExercisesListViewProps) {
       <AlertDialog open={isDeleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Czy na pewno chcesz usunąć to ćwiczenie?</AlertDialogTitle>
+            <AlertDialogTitle>{t('Czy na pewno chcesz usunąć to ćwiczenie?')}</AlertDialogTitle>
             <AlertDialogDescription>
-              Tej operacji nie można cofnąć. To spowoduje trwałe usunięcie ćwiczenia
-              <span className="font-semibold"> &quot;{selectedExercise?.name}&quot; </span>
-              z bazy danych.
+              {tx('Tej operacji nie można cofnąć. To spowoduje trwałe usunięcie ćwiczenia <b>"{name}"</b> z bazy danych.', {
+                name: selectedExercise?.name ?? '',
+                b: (children) => <span className="font-semibold">{children}</span>,
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel onClick={() => setSelectedExercise(null)} disabled={isSubmitting}>
-              Anuluj
+              {t('Anuluj')}
             </AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteConfirm}
@@ -376,7 +385,7 @@ export function ExercisesListView(props: ExercisesListViewProps) {
               className="bg-destructive hover:bg-destructive/90"
             >
               {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Usuń
+              {t('Usuń')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -386,22 +395,24 @@ export function ExercisesListView(props: ExercisesListViewProps) {
       <AlertDialog open={isBulkDeleteDialogOpen} onOpenChange={setBulkDeleteDialogOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Czy na pewno chcesz usunąć WSZYSTKIE ćwiczenia?</AlertDialogTitle>
+            <AlertDialogTitle>{t('Czy na pewno chcesz usunąć WSZYSTKIE ćwiczenia?')}</AlertDialogTitle>
             <AlertDialogDescription>
-              Tej operacji nie można cofnąć. To spowoduje trwałe usunięcie
-              <span className="font-semibold"> {allExercises?.length || 0} ćwiczeń </span>
-              z bazy danych.
+              {tx('Tej operacji nie można cofnąć. To spowoduje trwałe usunięcie <b>{count} {exercises}</b> z bazy danych.', {
+                count: allExercises?.length || 0,
+                exercises: pluralForm(allExercises?.length || 0, 'ćwiczenia', 'ćwiczeń', 'ćwiczeń'),
+                b: (children) => <span className="font-semibold">{children}</span>,
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={isSubmitting}>Anuluj</AlertDialogCancel>
+            <AlertDialogCancel disabled={isSubmitting}>{t('Anuluj')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleBulkDeleteConfirm}
               disabled={isSubmitting}
               className="bg-destructive hover:bg-destructive/90"
             >
               {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Usuń wszystkie
+              {t('Usuń wszystkie')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

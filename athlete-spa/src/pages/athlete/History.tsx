@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { format } from 'date-fns';
 import { History as HistoryIcon } from 'lucide-react';
 import {
   AlertDialog,
@@ -37,27 +36,28 @@ import {
   type WorkoutHistoryItem,
 } from '@/components/history/history-model';
 import { AdSlot } from '@/components/ads/AdSlot';
+import { formatDate, localeTag, t } from '@/i18n';
 
 const PAGE_SIZE = 20;
 
 const FILTERS: { value: HistoryFilter; label: string }[] = [
-  { value: 'all', label: 'Wszystko' },
-  { value: 'workout', label: 'Siłownia' },
-  { value: 'run', label: 'Biegi' },
+  { value: 'all', label: t('Wszystko') },
+  { value: 'workout', label: t('Siłownia') },
+  { value: 'run', label: t('Biegi') },
 ];
 
 const EMPTY_COPY: Record<HistoryFilter, { title: string; description: string }> = {
   all: {
-    title: 'Jeszcze pusto',
-    description: 'Ukończone treningi i biegi pojawią się tu w jednej osi czasu.',
+    title: t('Jeszcze pusto'),
+    description: t('Ukończone treningi i biegi pojawią się tu w jednej osi czasu.'),
   },
   workout: {
-    title: 'Brak treningów siłowych',
-    description: 'Zakończ pierwszy trening, a zobaczysz go na liście.',
+    title: t('Brak treningów siłowych'),
+    description: t('Zakończ pierwszy trening, a zobaczysz go na liście.'),
   },
   run: {
-    title: 'Brak biegów',
-    description: 'Biegi zapisane w aplikacji i zaimportowane ze Stravy trafią tutaj.',
+    title: t('Brak biegów'),
+    description: t('Biegi zapisane w aplikacji i zaimportowane ze Stravy trafią tutaj.'),
   },
 };
 
@@ -138,8 +138,8 @@ export default function HistoryPage() {
       haptic('impact');
       setRemovedIds(prev => new Set(prev).add(target.id));
       toast({
-        title: 'Trening usunięty',
-        description: 'Wybrana sesja treningowa została pomyślnie usunięta.',
+        title: t('Trening usunięty'),
+        description: t('Wybrana sesja treningowa została pomyślnie usunięta.'),
         variant: 'destructive',
       });
       refetch();
@@ -147,8 +147,8 @@ export default function HistoryPage() {
       console.error('Error deleting workout log:', error);
       haptic('warning');
       toast({
-        title: 'Błąd',
-        description: 'Nie udało się usunąć treningu.',
+        title: t('Błąd'),
+        description: t('Nie udało się usunąć treningu.'),
         variant: 'destructive',
       });
     } finally {
@@ -168,7 +168,7 @@ export default function HistoryPage() {
       <AdSlot placement="history" />
 
       <div className="flex items-center gap-2">
-        <div className="no-scrollbar -ml-0.5 flex min-w-0 flex-1 gap-1.5 overflow-x-auto pl-0.5" role="tablist" aria-label="Rodzaj aktywności">
+        <div className="no-scrollbar -ml-0.5 flex min-w-0 flex-1 gap-1.5 overflow-x-auto pl-0.5" role="tablist" aria-label={t('Rodzaj aktywności')}>
           {FILTERS.map(f => (
             <button
               key={f.value}
@@ -194,7 +194,7 @@ export default function HistoryPage() {
               editing ? 'text-volt' : 'text-muted-foreground active:text-foreground'
             )}
           >
-            {editing ? 'Gotowe' : 'Edytuj'}
+            {editing ? t('Gotowe') : t('Edytuj')}
           </button>
         )}
       </div>
@@ -223,7 +223,7 @@ export default function HistoryPage() {
                 to={filter === 'run' ? '/athlete/running' : '/athlete/workouts'}
                 className={buttonVariants({ size: 'sm' })}
               >
-                {filter === 'run' ? 'Zacznij bieg' : 'Wybierz trening'}
+                {filter === 'run' ? t('Zacznij bieg') : t('Wybierz trening')}
               </Link>
             }
           />
@@ -232,7 +232,7 @@ export default function HistoryPage() {
             {groups.map(group => {
               const totals = monthTotals.get(group.key);
               const summary = [
-                totals && totals.volume > 0 ? `${Math.round(totals.volume).toLocaleString('pl-PL')} kg` : null,
+                totals && totals.volume > 0 ? `${Math.round(totals.volume).toLocaleString(localeTag())} kg` : null,
                 totals && totals.km > 0 ? `${formatKm(totals.km, 1)} km` : null,
               ]
                 .filter(Boolean)
@@ -270,7 +270,7 @@ export default function HistoryPage() {
 
             {filtered.length > limit && (
               <Button variant="outline" className="w-full" onClick={() => setLimit(l => l + PAGE_SIZE)}>
-                Pokaż starsze ({filtered.length - limit})
+                {t('Pokaż starsze ({count})', { count: filtered.length - limit })}
               </Button>
             )}
           </>
@@ -280,19 +280,21 @@ export default function HistoryPage() {
       <AlertDialog open={pendingDelete !== null} onOpenChange={open => !open && setPendingDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Czy na pewno chcesz usunąć ten trening?</AlertDialogTitle>
+            <AlertDialogTitle>{t('Czy na pewno chcesz usunąć ten trening?')}</AlertDialogTitle>
             <AlertDialogDescription>
-              Tej operacji nie można cofnąć. To spowoduje trwałe usunięcie treningu „{pendingDelete?.log.workoutName}” z dnia{' '}
-              {pendingDelete ? format(pendingDelete.date, 'd.MM.yyyy') : ''}.
+              {t('Tej operacji nie można cofnąć. To spowoduje trwałe usunięcie treningu „{name}” z dnia {date}.', {
+                name: pendingDelete?.log.workoutName ?? '',
+                date: pendingDelete ? formatDate(pendingDelete.date, 'd.MM.yyyy') : '',
+              })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Anuluj</AlertDialogCancel>
+            <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => pendingDelete && handleDelete(pendingDelete)}
               className="bg-destructive hover:bg-destructive/90"
             >
-              Usuń
+              {t('Usuń')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

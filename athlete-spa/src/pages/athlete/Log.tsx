@@ -5,8 +5,6 @@ import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useForm, useFieldArray, FormProvider, useFormContext } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { format } from 'date-fns';
-import { pl } from 'date-fns/locale';
 import { PlusCircle, Trash2, Save, Loader2, Dumbbell, ArrowLeft, ArrowRight, Play, Calendar, ChevronRight, ChevronDown, LayoutList, GalleryHorizontal, RotateCcw, Check, CheckCircle2, Timer, AlertCircle, Minus, Plus, X, Camera, Image as ImageIcon, Footprints, BookOpen, House } from 'lucide-react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
@@ -67,7 +65,8 @@ import {
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { EmptyState } from '@/components/ui/section';
 import { MuscleRecovery } from '@/components/workout/MuscleRecovery';
-import { exercisesLabel, plural, setsLabel } from '@/lib/plural';
+import { exercisesLabel, plural, pluralForm, setsLabel } from '@/lib/plural';
+import { formatDate, localeTag, t, tv } from '@/i18n';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { CarouselWorkoutView } from '@/components/workout/CarouselWorkoutView';
 import { SetTypeModal } from '@/components/workout/SetTypeModal';
@@ -120,20 +119,20 @@ const validateSetValues = (
   if (exerciseType === 'weight') {
     // Weight exercises need both reps and weight
     if (!reps || reps <= 0) {
-      return { valid: false, error: 'Uzupełnij liczbę powtórzeń' };
+      return { valid: false, error: t('Uzupełnij liczbę powtórzeń') };
     }
     if (weight === undefined || weight === null || weight === '') {
-      return { valid: false, error: 'Uzupełnij ciężar' };
+      return { valid: false, error: t('Uzupełnij ciężar') };
     }
   } else if (exerciseType === 'reps') {
     // Reps-only exercises just need reps
     if (!reps || reps <= 0) {
-      return { valid: false, error: 'Uzupełnij liczbę powtórzeń' };
+      return { valid: false, error: t('Uzupełnij liczbę powtórzeń') };
     }
   } else if (exerciseType === 'duration') {
     // Duration exercises need duration
     if (!duration || duration <= 0) {
-      return { valid: false, error: 'Uzupełnij czas trwania' };
+      return { valid: false, error: t('Uzupełnij czas trwania') };
     }
   }
 
@@ -182,7 +181,7 @@ const describeSetForWidget = (
   setNumber: number,
   setCount: number
 ) => {
-  const parts = [`Seria ${setNumber}/${setCount}`];
+  const parts = [t('Seria {number}/{count}', { number: setNumber, count: setCount })];
   const reps = Number(set.reps) || 0;
   const weight = Number(set.weight) || 0;
   const duration = Number(set.duration) || 0;
@@ -191,7 +190,7 @@ const describeSetForWidget = (
   } else if (exerciseType === 'weight' && weight > 0) {
     parts.push(`${weight} kg × ${reps}`);
   } else if (reps > 0) {
-    parts.push(`${reps} powt.`);
+    parts.push(t('{count} powt.', { count: reps }));
   }
   return parts.join(' · ');
 };
@@ -214,23 +213,23 @@ function ElapsedClock({ startTime }: { startTime: Date }) {
 const setSchema = z.object({
   number: z.number().optional(),
   type: z.nativeEnum(SetType).default(SetType.WorkingSet),
-  reps: z.coerce.number().min(0, 'Powtórzenia muszą być dodatnie.').optional(),
-  weight: z.coerce.number().min(0, 'Ciężar musi być dodatni.').optional(),
+  reps: z.coerce.number().min(0, t('Powtórzenia muszą być dodatnie.')).optional(),
+  weight: z.coerce.number().min(0, t('Ciężar musi być dodatni.')).optional(),
   restTimeSeconds: z.coerce.number().min(0).default(60),
-  duration: z.coerce.number().min(0, 'Czas musi być dodatni.').optional(),
+  duration: z.coerce.number().min(0, t('Czas musi być dodatni.')).optional(),
   rpe: z.coerce.number().min(1).max(10).optional(),
   completed: z.boolean().optional(),
 });
 
 const exerciseSeriesSchema = z.object({
-  exerciseId: z.string().min(1, 'Proszę wybrać ćwiczenie.'),
+  exerciseId: z.string().min(1, t('Proszę wybrać ćwiczenie.')),
   sets: z.array(setSchema).default([]),
   tempo: z.string().default("2-0-2-0"),
   tip: z.string().optional(),
 });
 
 const logSchema = z.object({
-  workoutName: z.string().min(1, 'Nazwa treningu jest wymagana.'),
+  workoutName: z.string().min(1, t('Nazwa treningu jest wymagana.')),
   exerciseSeries: z.array(exerciseSeriesSchema),
   level: z.nativeEnum(TrainingLevel).default(TrainingLevel.Beginner),
   durationMinutes: z.number().optional(),
@@ -304,7 +303,7 @@ function WorkoutBuilderView({ initialData, onStart, onCancel }: { initialData: L
           <button
             type="button"
             onClick={onCancel}
-            aria-label="Wróć"
+            aria-label={t('Wróć')}
             className="-ml-2 grid h-11 w-11 shrink-0 place-items-center rounded-full active:bg-secondary"
           >
             <ArrowLeft className="h-5 w-5" />
@@ -317,8 +316,8 @@ function WorkoutBuilderView({ initialData, onStart, onCancel }: { initialData: L
                 <FormControl>
                   <Input
                     {...field}
-                    aria-label="Nazwa treningu"
-                    placeholder="Nazwa treningu"
+                    aria-label={t('Nazwa treningu')}
+                    placeholder={t('Nazwa treningu')}
                     className="h-11 rounded-none bg-transparent px-0 font-display text-[1.875rem] font-bold uppercase leading-none"
                   />
                 </FormControl>
@@ -332,7 +331,7 @@ function WorkoutBuilderView({ initialData, onStart, onCancel }: { initialData: L
 
         <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto">
           {fields.length === 0 ? (
-            <EmptyState icon={Dumbbell} title="Brak ćwiczeń" description="Dodaj pierwsze ćwiczenie i ruszaj." />
+            <EmptyState icon={Dumbbell} title={t('Brak ćwiczeń')} description={t('Dodaj pierwsze ćwiczenie i ruszaj.')} />
           ) : (
             <div className="divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
               <AnimatePresence initial={false}>
@@ -345,12 +344,12 @@ function WorkoutBuilderView({ initialData, onStart, onCancel }: { initialData: L
                           {index + 1}
                         </span>
                         <div className="min-w-0 flex-1">
-                          <p className="line-clamp-2 text-[15px] font-semibold leading-tight">{exerciseDetails?.name || (isLoadingExercises ? 'Ładowanie...' : 'Nieznane ćwiczenie')}</p>
+                          <p className="line-clamp-2 text-[15px] font-semibold leading-tight">{exerciseDetails?.name || (isLoadingExercises ? t('Ładowanie...') : t('Nieznane ćwiczenie'))}</p>
                           <p className="truncate text-xs text-muted-foreground">
-                            {exerciseDetails?.mainMuscleGroups?.map(mg => mg.name).join(', ') || 'Ogólnorozwojowe'}
+                            {exerciseDetails?.mainMuscleGroups?.map(mg => tv(mg.name)).join(', ') || t('Ogólnorozwojowe')}
                           </p>
                         </div>
-                        <Button type="button" variant="ghost" size="icon" className="shrink-0 text-muted-foreground" aria-label="Usuń ćwiczenie" onClick={() => remove(index)}>
+                        <Button type="button" variant="ghost" size="icon" className="shrink-0 text-muted-foreground" aria-label={t('Usuń ćwiczenie')} onClick={() => remove(index)}>
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
@@ -365,7 +364,7 @@ function WorkoutBuilderView({ initialData, onStart, onCancel }: { initialData: L
         <div className="flex shrink-0 items-center gap-2 pt-3">
           <AddExerciseSheet onAddExercise={handleAddExercise} />
           <Button type="submit" className="flex-1">
-            <Play className="fill-current" /> Rozpocznij trening
+            <Play className="fill-current" /> {t('Rozpocznij trening')}
           </Button>
         </div>
       </form>
@@ -400,7 +399,7 @@ function ExerciseRail({ statuses, activeIndex, onSelect }: {
             ref={el => { chipRefs.current[i] = el; }}
             type="button"
             onClick={() => onSelect(i)}
-            aria-label={`Ćwiczenie ${i + 1}: ${status.name}`}
+            aria-label={t('Ćwiczenie {number}: {name}', { number: i + 1, name: status.name })}
             aria-current={isActive}
             className={cn(
               'flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full font-display text-lg font-bold tabular-nums transition-colors active:scale-95',
@@ -553,7 +552,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
         liveNextSetIndex + 1,
         liveCurrentSeries.sets.length
       )
-      : 'Wszystkie serie zrobione';
+      : t('Wszystkie serie zrobione');
   const liveWorkoutName = form.watch('workoutName');
 
   // Why the widget's last "✓ Seria" did nothing, shown in place of the exercise name for a few seconds.
@@ -572,8 +571,8 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
       ? null
       : {
         activity: 'workout',
-        title: liveWorkoutName || 'Trening',
-        line1: liveCurrentExercise || `${liveCompletedSets}/${liveTotalSets} serii`,
+        title: liveWorkoutName || t('Trening'),
+        line1: liveCurrentExercise || t('{done}/{total} serii', { done: liveCompletedSets, total: liveTotalSets }),
         line2: widgetNotice ?? liveNextSet,
         setsDone: liveCompletedSets,
         setsTotal: liveTotalSets,
@@ -601,7 +600,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
       const check = validateSetValues(exerciseType, set);
       if (!check.valid) {
         haptic('warning');
-        showWidgetNotice(`${check.error ?? 'Uzupełnij dane serii'} w aplikacji`);
+        showWidgetNotice(check.error ? t('{error} w aplikacji', { error: check.error }) : t('Uzupełnij dane serii w aplikacji'));
         return;
       }
 
@@ -646,8 +645,8 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
       if (invalidExercises.length > 0) {
         console.error('Invalid exercises found (missing exerciseId):', invalidExercises);
         toast({
-          title: 'Błąd',
-          description: 'Niektóre ćwiczenia nie mają prawidłowych identyfikatorów. Spróbuj dodać je ponownie.',
+          title: t('Błąd'),
+          description: t('Niektóre ćwiczenia nie mają prawidłowych identyfikatorów. Spróbuj dodać je ponownie.'),
           variant: 'destructive',
         });
         isCreatingWorkoutRef.current = false;
@@ -661,7 +660,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
 
         const exerciseSnapshot: Exercise = exerciseDetails || {
           id: series.exerciseId,
-          name: 'Unknown Exercise',
+          name: 'Unknown Exercise', // i18n-ignore — snapshot name saved with the log, not a UI label
           mainMuscleGroups: [],
           secondaryMuscleGroups: [],
           type: 'weight' // Default
@@ -705,7 +704,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
       } catch (error) {
         isCreatingWorkoutRef.current = false;
         console.error('Error creating workout log:', error);
-        toast({ title: 'Błąd', description: 'Nie udało się rozpocząć sesji treningowej.', variant: 'destructive' });
+        toast({ title: t('Błąd'), description: t('Nie udało się rozpocząć sesji treningowej.'), variant: 'destructive' });
         onFinishWorkout();
       }
     };
@@ -761,7 +760,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
         const exerciseDetails = allExercises?.find(ex => ex.id === series.exerciseId);
         const exerciseSnapshot: Exercise = exerciseDetails || {
           id: series.exerciseId,
-          name: 'Unknown Exercise',
+          name: 'Unknown Exercise', // i18n-ignore — snapshot name saved with the log, not a UI label
           mainMuscleGroups: [],
           secondaryMuscleGroups: [],
           type: 'weight'
@@ -892,8 +891,8 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
       } catch (error) {
         console.error("Error uploading photo: ", error);
         toast({
-          title: 'Błąd przesyłania zdjęcia',
-          description: 'Nie udało się przesłać zdjęcia. Trening zostanie zapisany bez niego.',
+          title: t('Błąd przesyłania zdjęcia'),
+          description: t('Nie udało się przesłać zdjęcia. Trening zostanie zapisany bez niego.'),
           variant: 'destructive',
         });
       }
@@ -909,7 +908,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
       const exerciseDetails = allExercises?.find(ex => ex.id === series.exerciseId);
       const exerciseSnapshot: Exercise = exerciseDetails || {
         id: series.exerciseId,
-        name: 'Unknown Exercise',
+        name: 'Unknown Exercise', // i18n-ignore — snapshot name saved with the log, not a UI label
         mainMuscleGroups: [],
         secondaryMuscleGroups: [],
         type: 'weight'
@@ -945,8 +944,8 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
       }
 
       toast({
-        title: 'Trening Zapisany!',
-        description: `${data.workoutName} został zapisany w Twojej historii.`,
+        title: t('Trening Zapisany!'),
+        description: t('{name} został zapisany w Twojej historii.', { name: data.workoutName }),
       });
 
       // Notify the ActiveWorkoutContext that the workout has been completed
@@ -958,8 +957,8 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
     } catch (error) {
       console.error('Error saving workout:', error);
       toast({
-        title: 'Błąd',
-        description: 'Nie udało się zapisać treningu.',
+        title: t('Błąd'),
+        description: t('Nie udało się zapisać treningu.'),
         variant: 'destructive',
       });
     } finally {
@@ -987,8 +986,8 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
       }
 
       toast({
-        title: 'Trening odrzucony',
-        description: 'Twój trening został usunięty.',
+        title: t('Trening odrzucony'),
+        description: t('Twój trening został usunięty.'),
       });
 
       // Wipe the discarded session from local storage before leaving the page.
@@ -998,8 +997,8 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
     } catch (error) {
       console.error('Error discarding workout:', error);
       toast({
-        title: 'Błąd',
-        description: 'Nie udało się odrzucić treningu.',
+        title: t('Błąd'),
+        description: t('Nie udało się odrzucić treningu.'),
         variant: 'destructive',
       });
     } finally {
@@ -1025,22 +1024,22 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
       <div className="no-scrollbar flex h-full flex-col overflow-y-auto">
         <div className="flex-1 space-y-3 pt-2">
           <div className="rounded-2xl bg-primary p-4 text-primary-foreground">
-            <p className="text-[13px] font-semibold opacity-80">Dobra robota!</p>
+            <p className="text-[13px] font-semibold opacity-80">{t('Dobra robota!')}</p>
             <h2 className="mt-1 line-clamp-2 font-display text-[3rem] font-bold uppercase leading-[0.95]">{form.getValues('workoutName')}</h2>
           </div>
 
           <div className="grid grid-cols-3 divide-x divide-border/50 rounded-2xl bg-card py-3.5 text-center">
             <div>
               <p className="font-display text-[1.875rem] font-bold leading-none tabular-nums">{elapsedMinutes}</p>
-              <p className="mt-1 text-xs text-muted-foreground">minut</p>
+              <p className="mt-1 text-xs text-muted-foreground">{pluralForm(elapsedMinutes, 'minuta', 'minuty', 'minut')}</p>
             </div>
             <div>
               <p className="font-display text-[1.875rem] font-bold leading-none tabular-nums">{loggedSetsCount}</p>
-              <p className="mt-1 text-xs text-muted-foreground">serii</p>
+              <p className="mt-1 text-xs text-muted-foreground">{pluralForm(loggedSetsCount, 'seria', 'serie', 'serii')}</p>
             </div>
             <div>
-              <p className="font-display text-[1.875rem] font-bold leading-none tabular-nums">{Math.round(finishedVolume).toLocaleString('pl-PL')}</p>
-              <p className="mt-1 text-xs text-muted-foreground">kg objętości</p>
+              <p className="font-display text-[1.875rem] font-bold leading-none tabular-nums">{Math.round(finishedVolume).toLocaleString(localeTag())}</p>
+              <p className="mt-1 text-xs text-muted-foreground">{t('kg objętości')}</p>
             </div>
           </div>
 
@@ -1049,15 +1048,15 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
           {photoPreview && (
             // 9:16 frame, sized by height so it stays fully visible on phones.
             <div className="relative mx-auto h-[min(60svh,28rem)] aspect-[9/16] overflow-hidden rounded-2xl bg-muted">
-              <img src={photoPreview} alt="Podgląd zdjęcia" className="absolute inset-0 h-full w-full object-cover" />
+              <img src={photoPreview} alt={t('Podgląd zdjęcia')} className="absolute inset-0 h-full w-full object-cover" />
             </div>
           )}
           <div className="grid grid-cols-2 gap-2">
             <Button variant="secondary" className="w-full" onClick={() => cameraInputRef.current?.click()}>
-              <Camera /> {photoFile ? 'Zrób nowe' : 'Zrób zdjęcie'}
+              <Camera /> {photoFile ? t('Zrób nowe') : t('Zrób zdjęcie')}
             </Button>
             <Button variant="secondary" className="w-full" onClick={() => photoInputRef.current?.click()}>
-              <ImageIcon /> {photoFile ? 'Wybierz inne' : 'Z galerii'}
+              <ImageIcon /> {photoFile ? t('Wybierz inne') : t('Z galerii')}
             </Button>
           </div>
           {/* `capture` opens the phone camera straight away; the plain input lets
@@ -1067,8 +1066,8 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
           <ImageCropDialog
             file={photoToCrop}
             aspect={STORY_ASPECT}
-            title="Przytnij zdjęcie"
-            description="Ustaw ramkę w proporcjach 9:16, aby kadr pasował do relacji na telefonie."
+            title={t('Przytnij zdjęcie')}
+            description={t('Ustaw ramkę w proporcjach 9:16, aby kadr pasował do relacji na telefonie.')}
             onCancel={() => setPhotoToCrop(null)}
             onConfirm={handleCroppedPhoto}
           />
@@ -1077,27 +1076,30 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
         <div className="space-y-1 pb-2 pt-4">
           <Button onClick={form.handleSubmit(handleSaveWorkout)} className="w-full" size="lg" disabled={isSaving}>
             {isSaving ? <Loader2 className="animate-spin" /> : <Save />}
-            Zapisz trening
+            {t('Zapisz trening')}
           </Button>
-          <Button onClick={() => setIsFinished(false)} variant="ghost" className="w-full">Wróć do treningu</Button>
+          <Button onClick={() => setIsFinished(false)} variant="ghost" className="w-full">{t('Wróć do treningu')}</Button>
 
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="ghost" className="w-full text-destructive active:text-destructive">Odrzuć bez zapisywania</Button>
+              <Button variant="ghost" className="w-full text-destructive active:text-destructive">{t('Odrzuć bez zapisywania')}</Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Odrzucić trening?</AlertDialogTitle>
+                <AlertDialogTitle>{t('Odrzucić trening?')}</AlertDialogTitle>
                 <AlertDialogDescription>
                   {loggedSetsCount > 0
-                    ? `Stracisz bezpowrotnie ${setsLabel(loggedSetsCount)} i ${elapsedMinutes} minut pracy. Tego nie da się cofnąć.`
-                    : 'Sesja zostanie usunięta bez zapisu. Tego nie da się cofnąć.'}
+                    ? t('Stracisz bezpowrotnie {sets} i {minutes} pracy. Tego nie da się cofnąć.', {
+                      sets: setsLabel(loggedSetsCount),
+                      minutes: plural(elapsedMinutes, 'minuta', 'minuty', 'minut'),
+                    })
+                    : t('Sesja zostanie usunięta bez zapisu. Tego nie da się cofnąć.')}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Wróć do treningu</AlertDialogCancel>
+                <AlertDialogCancel>{t('Wróć do treningu')}</AlertDialogCancel>
                 <AlertDialogAction onClick={handleDiscardWorkout} className="bg-destructive text-destructive-foreground">
-                  {loggedSetsCount > 0 ? 'Zaryzykuję, odrzuć' : 'Odrzuć'}
+                  {loggedSetsCount > 0 ? t('Zaryzykuję, odrzuć') : t('Odrzuć')}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -1123,7 +1125,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
     const total = s.sets?.length ?? 0;
     const done = s.sets?.filter(set => set.completed).length ?? 0;
     return {
-      name: allExercises?.find(ex => ex.id === s.exerciseId)?.name ?? 'Ćwiczenie',
+      name: allExercises?.find(ex => ex.id === s.exerciseId)?.name ?? t('Ćwiczenie'),
       isComplete: total > 0 && done === total,
     };
   });
@@ -1141,8 +1143,8 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
         }, (errors) => {
           console.error("Validation errors:", errors);
           toast({
-            title: "Błąd walidacji",
-            description: "Sprawdź czy wszystkie wymagane pola są wypełnione poprawnie.",
+            title: t('Błąd walidacji'),
+            description: t('Sprawdź czy wszystkie wymagane pola są wypełnione poprawnie.'),
             variant: "destructive",
           });
         })} className="flex flex-col h-full">
@@ -1158,21 +1160,21 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                 }}
                 className="min-w-0 flex-1 text-left active:opacity-70"
                 aria-expanded={isHeaderExpanded}
-                aria-label="Ustawienia treningu"
+                aria-label={t('Ustawienia treningu')}
               >
                 <span className="flex items-center gap-1">
-                  <span className="truncate text-[15px] font-semibold leading-tight">{watchedWorkoutName || 'Trening'}</span>
+                  <span className="truncate text-[15px] font-semibold leading-tight">{watchedWorkoutName || t('Trening')}</span>
                   <ChevronDown className={cn('h-4 w-4 shrink-0 text-muted-foreground transition-transform', isHeaderExpanded && 'rotate-180')} />
                 </span>
                 <span className="block text-xs tabular-nums text-muted-foreground">
-                  {completedSets}/{totalSets} serii · {fields.length} ćw.
+                  {t('{done}/{total} serii · {count} ćw.', { done: completedSets, total: totalSets, count: fields.length })}
                 </span>
               </button>
 
-              <div className="flex h-8 shrink-0 items-center rounded-xl bg-secondary/80 p-0.5 border border-border/40" role="tablist" aria-label="Przełącznik widoku">
+              <div className="flex h-8 shrink-0 items-center rounded-xl bg-secondary/80 p-0.5 border border-border/40" role="tablist" aria-label={t('Przełącznik widoku')}>
                 <button
                   type="button"
-                  aria-label="Widok listy"
+                  aria-label={t('Widok listy')}
                   aria-pressed={viewMode === 'list'}
                   onClick={() => handleViewModeChange('list')}
                   className={cn(
@@ -1184,7 +1186,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                 </button>
                 <button
                   type="button"
-                  aria-label="Widok karuzeli"
+                  aria-label={t('Widok karuzeli')}
                   aria-pressed={viewMode === 'carousel'}
                   onClick={() => handleViewModeChange('carousel')}
                   className={cn(
@@ -1198,7 +1200,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
 
               <ElapsedClock startTime={startTime} />
               <Button type="submit" size="sm" variant="volt">
-                Zakończ
+                {t('Zakończ')}
               </Button>
             </div>
 
@@ -1226,7 +1228,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                   render={({ field }) => (
                     <FormItem className="min-w-0 flex-1 space-y-0">
                       <FormControl>
-                        <Input {...field} aria-label="Nazwa treningu" className="h-10 text-[15px] font-semibold" />
+                        <Input {...field} aria-label={t('Nazwa treningu')} className="h-10 text-[15px] font-semibold" />
                       </FormControl>
                     </FormItem>
                   )}
@@ -1234,7 +1236,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                 <div className="flex h-10 shrink-0 items-center rounded-xl bg-secondary p-1">
                   <button
                     type="button"
-                    aria-label="Widok listy"
+                    aria-label={t('Widok listy')}
                     aria-pressed={viewMode === 'list'}
                     onClick={() => handleViewModeChange('list')}
                     className={cn('grid h-8 w-9 place-items-center rounded-lg transition-colors', viewMode === 'list' ? 'bg-background text-foreground' : 'text-muted-foreground')}
@@ -1243,7 +1245,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                   </button>
                   <button
                     type="button"
-                    aria-label="Widok karuzeli"
+                    aria-label={t('Widok karuzeli')}
                     aria-pressed={viewMode === 'carousel'}
                     onClick={() => handleViewModeChange('carousel')}
                     className={cn('grid h-8 w-9 place-items-center rounded-lg transition-colors', viewMode === 'carousel' ? 'bg-background text-foreground' : 'text-muted-foreground')}
@@ -1295,7 +1297,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                     />
                   </div>
                 ) : (
-                  <EmptyState icon={Dumbbell} title="Pusty trening" description="Dodaj pierwsze ćwiczenie, aby zacząć." className="mt-4" />
+                  <EmptyState icon={Dumbbell} title={t('Pusty trening')} description={t('Dodaj pierwsze ćwiczenie, aby zacząć.')} className="mt-4" />
                 )}
               </div>
 
@@ -1306,7 +1308,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                     type="button"
                     variant="secondary"
                     size="icon"
-                    aria-label="Poprzednie ćwiczenie"
+                    aria-label={t('Poprzednie ćwiczenie')}
                     disabled={activeExerciseIndex === 0 || fields.length === 0}
                     onClick={() => setActiveExerciseIndex(prev => prev - 1)}
                   >
@@ -1318,19 +1320,19 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                   <Button
                     type="button"
                     variant="secondary"
-                    aria-label="Następne ćwiczenie"
+                    aria-label={t('Następne ćwiczenie')}
                     disabled={activeExerciseIndex === fields.length - 1 || fields.length === 0}
                     onClick={() => setActiveExerciseIndex(prev => prev + 1)}
                     className="h-11 min-w-0 flex-1 justify-between gap-2 px-3 text-sm"
                   >
                     <span className="truncate">
-                      {exerciseStatuses[activeExerciseIndex + 1]?.name ?? 'To ostatnie'}
+                      {exerciseStatuses[activeExerciseIndex + 1]?.name ?? t('To ostatnie')}
                     </span>
                     <ArrowRight className="h-5 w-5 shrink-0" />
                   </Button>
 
                   {/* Leaves the view only — the workout stays active and can be resumed. */}
-                  <Button asChild variant="secondary" size="icon" aria-label="Panel główny">
+                  <Button asChild variant="secondary" size="icon" aria-label={t('Panel główny')}>
                     <Link to="/athlete/dashboard">
                       <House className="h-5 w-5" />
                     </Link>
@@ -1353,11 +1355,11 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                         <span className="font-display text-[2.5rem] font-bold leading-none tabular-nums">
                           {formatSeconds(restTimer.timeRemaining)}
                         </span>
-                        <span className="min-w-0 flex-1 truncate text-[13px] font-semibold opacity-80">Przerwa</span>
+                        <span className="min-w-0 flex-1 truncate text-[13px] font-semibold opacity-80">{t('Przerwa')}</span>
                         <button
                           type="button"
                           onClick={() => restTimer.addTime(15)}
-                          aria-label="Wydłuż przerwę o 15 sekund"
+                          aria-label={t('Wydłuż przerwę o 15 sekund')}
                           className="h-10 shrink-0 rounded-xl bg-black/15 px-3 text-sm font-semibold tabular-nums active:bg-black/25"
                         >
                           +15 s
@@ -1365,7 +1367,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                         <button
                           type="button"
                           onClick={dismissRest}
-                          aria-label="Pomiń przerwę"
+                          aria-label={t('Pomiń przerwę')}
                           className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-black/15 active:bg-black/25"
                         >
                           <X className="h-5 w-5" />
@@ -1426,10 +1428,10 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
       const validation = validateSet(setIndex);
       if (!validation.valid) {
         haptic('warning');
-        setValidationErrors(prev => ({ ...prev, [setIndex]: validation.error || 'Uzupełnij wymagane pola' }));
+        setValidationErrors(prev => ({ ...prev, [setIndex]: validation.error || t('Uzupełnij wymagane pola') }));
         toast({
-          title: "Uzupełnij dane",
-          description: validation.error || "Wprowadź wymagane dane przed zatwierdzeniem serii.",
+          title: t('Uzupełnij dane'),
+          description: validation.error || t('Wprowadź wymagane dane przed zatwierdzeniem serii.'),
           variant: "destructive",
         });
         return;
@@ -1548,37 +1550,37 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
       <div className="flex items-start gap-1 pb-3 pt-1">
         <div className="min-w-0 flex-1">
           <h2 className="line-clamp-2 font-display text-xl font-bold uppercase leading-[1]">
-            {exerciseDetails?.name || (isLoadingExercises ? 'Ładowanie...' : 'Wybierz ćwiczenie')}
+            {exerciseDetails?.name || (isLoadingExercises ? t('Ładowanie...') : t('Wybierz ćwiczenie'))}
           </h2>
           {(tempo || exerciseHistory) && (
             <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground">
-              {tempo && <span>Tempo {tempo}</span>}
+              {tempo && <span>{t('Tempo {tempo}', { tempo })}</span>}
               {tempo && exerciseHistory && <span aria-hidden>·</span>}
               {exerciseHistory && (
                 <ExerciseHistoryBadge lastWorkoutDate={exerciseHistory.lastWorkoutDate} lastWorkoutName={exerciseHistory.lastWorkoutName} />
               )}
             </div>
           )}
-          {tip && <p className="mt-1 text-[13px] italic text-muted-foreground">Wskazówka: {tip}</p>}
+          {tip && <p className="mt-1 text-[13px] italic text-muted-foreground">{t('Wskazówka: {tip}', { tip })}</p>}
         </div>
         {exerciseType === 'weight' && <PlateCalculator targetWeight={heaviestPlannedWeight} />}
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <button type="button" aria-label="Usuń ćwiczenie" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-muted-foreground active:bg-secondary">
+            <button type="button" aria-label={t('Usuń ćwiczenie')} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-muted-foreground active:bg-secondary">
               <Trash2 className="h-4 w-4" />
             </button>
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Usunąć ćwiczenie?</AlertDialogTitle>
+              <AlertDialogTitle>{t('Usunąć ćwiczenie?')}</AlertDialogTitle>
               <AlertDialogDescription>
-                Wszystkie serie tego ćwiczenia zostaną utracone.
+                {t('Wszystkie serie tego ćwiczenia zostaną utracone.')}
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Anuluj</AlertDialogCancel>
+              <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
               <AlertDialogAction onClick={onRemoveExercise} className="bg-destructive text-destructive-foreground">
-                Usuń
+                {t('Usuń')}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -1589,14 +1591,14 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
       right under it (newest first), so it never drifts out of reach. */}
       <div className="mb-2 flex items-center gap-2">
         <Button type="button" variant="secondary" size="sm" id="add-series-button" className="flex-1" onClick={handleAddSet}>
-          <PlusCircle /> Dodaj serię
+          <PlusCircle /> {t('Dodaj serię')}
         </Button>
         {fields.length > 0 && (
-          <div className="flex h-10 shrink-0 items-center gap-0.5 rounded-xl bg-secondary px-1" aria-label="Przerwa między seriami">
+          <div className="flex h-10 shrink-0 items-center gap-0.5 rounded-xl bg-secondary px-1" aria-label={t('Przerwa między seriami')}>
             <Timer className="ml-1.5 h-3.5 w-3.5 text-muted-foreground" />
             <button
               type="button"
-              aria-label="Skróć przerwę o 15 sekund"
+              aria-label={t('Skróć przerwę o 15 sekund')}
               onClick={() => handleRestChange(-15)}
               className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground active:bg-background"
             >
@@ -1605,7 +1607,7 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
             <span className="min-w-[2.75rem] text-center text-[13px] font-semibold tabular-nums">{restSeconds} s</span>
             <button
               type="button"
-              aria-label="Wydłuż przerwę o 15 sekund"
+              aria-label={t('Wydłuż przerwę o 15 sekund')}
               onClick={() => handleRestChange(15)}
               className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground active:bg-background"
             >
@@ -1618,17 +1620,17 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
       <div className="rounded-2xl bg-card p-1.5">
         {/* Column labels mirror the set rows below */}
         <div className={cn('grid items-center gap-1.5 px-0.5 pb-1 pt-1 text-center text-xs font-medium text-muted-foreground', gridColumns)}>
-          <span>Seria</span>
-          <span>Ostatnio</span>
+          <span>{t('Seria')}</span>
+          <span>{t('Ostatnio')}</span>
           {exerciseType === 'weight' ? (
             <>
               <span>kg</span>
-              <span>Powt.</span>
+              <span>{t('Powt.')}</span>
             </>
           ) : (
-            <span>{exerciseType === 'reps' ? 'Powtórzenia' : 'Czas (s)'}</span>
+            <span>{exerciseType === 'reps' ? t('Powtórzenia') : t('Czas (s)')}</span>
           )}
-          <span className="sr-only">Zaliczona</span>
+          <span className="sr-only">{t('Zaliczona')}</span>
         </div>
 
         <AnimatePresence initial={false}>
@@ -1673,7 +1675,7 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
                                 renderTrigger={
                                   <button
                                     type="button"
-                                    aria-label={`Seria ${setIndex + 1}: ${typeConfig.name}`}
+                                    aria-label={t('Seria {number}: {type}', { number: setIndex + 1, type: typeConfig.name })}
                                     className={cn(
                                       'flex h-12 w-full items-center justify-center rounded-xl font-display text-xl font-bold tabular-nums',
                                       isWorkingSet ? 'text-muted-foreground' : cn(typeConfig.bgColorClass, typeConfig.colorClass)
@@ -1693,7 +1695,7 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
                       type="button"
                       disabled={!exerciseHistory?.sets[setIndex]}
                       onClick={() => applyPrevious(setIndex)}
-                      aria-label="Wpisz wynik z poprzedniego treningu"
+                      aria-label={t('Wpisz wynik z poprzedniego treningu')}
                       className="truncate rounded-lg py-1 text-center text-[13px] font-medium tabular-nums text-muted-foreground active:bg-secondary"
                     >
                       {previousLabel(setIndex)}
@@ -1713,7 +1715,7 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
                                   inputMode="decimal"
                                   step="0.5"
                                   placeholder="0"
-                                  aria-label="Ciężar w kilogramach"
+                                  aria-label={t('Ciężar w kilogramach')}
                                   {...field}
                                   onFocus={selectAllOnFocus}
                                   onChange={(e) => {
@@ -1737,7 +1739,7 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
                                   type="number"
                                   inputMode="numeric"
                                   placeholder="0"
-                                  aria-label="Liczba powtórzeń"
+                                  aria-label={t('Liczba powtórzeń')}
                                   {...field}
                                   onFocus={selectAllOnFocus}
                                   onChange={(e) => {
@@ -1762,7 +1764,7 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
                                 type="number"
                                 inputMode="numeric"
                                 placeholder="0"
-                                aria-label="Liczba powtórzeń"
+                                aria-label={t('Liczba powtórzeń')}
                                 {...field}
                                 onFocus={selectAllOnFocus}
                                 onChange={(e) => {
@@ -1786,7 +1788,7 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
                                 type="number"
                                 inputMode="numeric"
                                 placeholder="0"
-                                aria-label="Czas w sekundach"
+                                aria-label={t('Czas w sekundach')}
                                 {...field}
                                 onFocus={selectAllOnFocus}
                                 onChange={(e) => {
@@ -1809,7 +1811,7 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
                           <FormControl>
                             <button
                               type="button"
-                              aria-label={field.value ? 'Cofnij ukończenie serii' : 'Oznacz serię jako ukończoną'}
+                              aria-label={field.value ? t('Cofnij ukończenie serii') : t('Oznacz serię jako ukończoną')}
                               onClick={() => handleSetCompletion(setIndex, Boolean(field.value))}
                               className={cn(
                                 'grid h-12 w-11 place-items-center rounded-xl transition-[transform,background-color] active:scale-90',
@@ -1922,14 +1924,14 @@ function PlanStagesAccordion({ plan, onStartWorkout, defaultStage, completedDays
             <div className="space-y-4">
               {stage.weeks?.map((week, weekIndex) => (
                 <div key={weekIndex}>
-                  <h4 className="eyebrow mb-1.5">Tydzień {weekIndex + 1}</h4>
+                  <h4 className="eyebrow mb-1.5">{t('Tydzień {number}', { number: weekIndex + 1 })}</h4>
                   <div className="divide-y divide-border/50 overflow-hidden rounded-xl bg-secondary/50">
                     {week.days?.map((day, dayIndex) => {
                       if (day === 'Rest Day') {
                         return (
                           <div key={dayIndex} className="flex justify-between px-3 py-2.5 text-sm text-muted-foreground">
-                            <span>Dzień {dayIndex + 1}</span>
-                            <span>Odpoczynek</span>
+                            <span>{t('Dzień {number}', { number: dayIndex + 1 })}</span>
+                            <span>{t('Odpoczynek')}</span>
                           </div>
                         );
                       }
@@ -1941,9 +1943,11 @@ function PlanStagesAccordion({ plan, onStartWorkout, defaultStage, completedDays
                         <WorkoutPreviewSheet
                           key={dayIndex}
                           title={day.name}
-                          description={`Dzień ${dayIndex + 1} · ${exercisesLabel(day.exerciseSeries?.length || 0)}${challenge ? ' · Challenge' : ''}`}
+                          description={challenge
+                            ? t('Dzień {number} · {exercises} · Challenge', { number: dayIndex + 1, exercises: exercisesLabel(day.exerciseSeries?.length || 0) })
+                            : t('Dzień {number} · {exercises}', { number: dayIndex + 1, exercises: exercisesLabel(day.exerciseSeries?.length || 0) })}
                           exerciseSeries={day.exerciseSeries}
-                          actionLabel="Rozpocznij"
+                          actionLabel={t('Rozpocznij')}
                           onAction={() => onStartWorkout(day, planDay)}
                           trigger={
                             <button
@@ -1956,15 +1960,15 @@ function PlanStagesAccordion({ plan, onStartWorkout, defaultStage, completedDays
                             >
                               <span className="min-w-0">
                                 <span className="flex items-center gap-2">
-                                  <span className="block truncate text-sm font-semibold">Dzień {dayIndex + 1}: {day.name}</span>
+                                  <span className="block truncate text-sm font-semibold">{t('Dzień {number}: {name}', { number: dayIndex + 1, name: day.name })}</span>
                                   {challenge && (
                                     <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary-foreground">
-                                      Challenge
+                                      {t('Challenge')}
                                     </span>
                                   )}
                                 </span>
                                 <span className="block text-xs text-muted-foreground">
-                                  {done ? 'Wykonany' : exercisesLabel(day.exerciseSeries?.length || 0)}
+                                  {done ? t('Wykonany') : exercisesLabel(day.exerciseSeries?.length || 0)}
                                 </span>
                               </span>
                               {done
@@ -2096,15 +2100,15 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
     return [...(workoutTemplates ?? [])].sort((a, b) =>
       Number(isOwnTemplate(b)) - Number(isOwnTemplate(a)) ||
       lastUsed(b) - lastUsed(a) ||
-      a.name.localeCompare(b.name, 'pl')
+      a.name.localeCompare(b.name, localeTag())
     );
   }, [workoutTemplates, historyLogs]);
 
   const focusById = useMemo(() => new Map(templates.map(t => [t.id, templateFocus(t.exerciseSeries)])), [templates]);
 
   const filterChips = useMemo(() => {
-    const chips: { id: TemplateFilter; label: string }[] = [{ id: 'all', label: 'Wszystkie' }];
-    if (templates.some(isOwnTemplate) && templates.some(t => !isOwnTemplate(t))) chips.push({ id: 'mine', label: 'Moje' });
+    const chips: { id: TemplateFilter; label: string }[] = [{ id: 'all', label: t('Wszystkie') }];
+    if (templates.some(isOwnTemplate) && templates.some(t => !isOwnTemplate(t))) chips.push({ id: 'mine', label: t('Moje') });
     const present = new Set(focusById.values());
     for (const focus of FOCUS_ORDER) if (present.has(focus)) chips.push({ id: focus, label: FOCUS_META[focus].label });
     return chips;
@@ -2149,7 +2153,7 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
 
   const handleStartEmpty = () => {
     onStartBuilder({
-      workoutName: `Trening ${format(new Date(), 'd.MM')}`,
+      workoutName: t('Trening {date}', { date: formatDate(new Date(), 'd.MM') }),
       exerciseSeries: [],
       level: TrainingLevel.Intermediate
     });
@@ -2187,12 +2191,12 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
           {assignedPlans.map(plan => (
             <div key={plan.id} className="overflow-hidden rounded-2xl bg-card">
               <div className="bg-primary p-4 text-primary-foreground">
-                <p className="text-xs font-semibold opacity-80">Twój plan od trenera</p>
+                <p className="text-xs font-semibold opacity-80">{t('Twój plan od trenera')}</p>
                 <h2 className="mt-1 font-display text-3xl font-bold uppercase leading-none">{plan.name}</h2>
                 {(() => {
                   const progress = challengeProgress(plan, completedByPlan.get(plan.id));
                   return progress.total > 0 ? (
-                    <p className="mt-2 text-sm font-semibold">Challenge: {progress.done}/{progress.total} wykonane</p>
+                    <p className="mt-2 text-sm font-semibold">{t('Challenge: {done}/{total} wykonane', { done: progress.done, total: progress.total })}</p>
                   ) : null;
                 })()}
               </div>
@@ -2217,9 +2221,9 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
           image={gymPhoto}
           icon={Dumbbell}
           iconClassName="bg-primary text-primary-foreground"
-          eyebrow="Siłownia"
-          title="Od zera"
-          subtitle="Pusty trening, Twoje ćwiczenia"
+          eyebrow={t('Siłownia')}
+          title={t('Od zera')}
+          subtitle={t('Pusty trening, Twoje ćwiczenia')}
           onClick={handleStartEmpty}
         />
         {supportsGeolocation && (
@@ -2229,8 +2233,8 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
             icon={Footprints}
             iconClassName="bg-run text-white"
             eyebrow="GPS"
-            title="Bieg"
-            subtitle="Zapis trasy"
+            title={t('Bieg')}
+            subtitle={t('Zapis trasy')}
             onClick={() => setStartRunDialogOpen(true)}
           />
         )}
@@ -2246,21 +2250,21 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
       {historyLogs && historyLogs.length > 0 && (
         <section data-tour="log-recent">
           <SectionHeader
-            title="Ostatnie"
-            action={<Link to="/athlete/history" className="pb-0.5 text-sm font-semibold text-primary">Cała historia</Link>}
+            title={t('Ostatnie')}
+            action={<Link to="/athlete/history" className="pb-0.5 text-sm font-semibold text-primary">{t('Cała historia')}</Link>}
           />
           <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-px-4 px-4 pb-1">
             {historyLogs.slice(0, 8).map(log => (
               <WorkoutPreviewSheet
                 key={log.id}
                 title={log.workoutName}
-                description={`${exercisesLabel(log.exercises?.length || 0)} · ${format(logDate(log), 'd MMMM yyyy', { locale: pl })}`}
+                description={`${exercisesLabel(log.exercises?.length || 0)} · ${formatDate(logDate(log), 'd MMMM yyyy')}`}
                 exerciseSeries={log.exercises}
-                actionLabel="Powtórz trening"
+                actionLabel={t('Powtórz trening')}
                 onAction={() => handleRepeatWorkout(log)}
                 trigger={
                   <button type="button" className="flex w-[10.5rem] shrink-0 snap-start flex-col rounded-2xl bg-card p-3.5 text-left transition-transform duration-150 active:scale-[0.97]">
-                    <span className="eyebrow capitalize">{format(logDate(log), 'EEE, d MMM', { locale: pl })}</span>
+                    <span className="eyebrow capitalize">{formatDate(logDate(log), 'EEE, d MMM')}</span>
                     <span className="mt-1 line-clamp-2 font-display text-xl font-bold uppercase leading-[1.02]">{log.workoutName}</span>
                     <span className="mt-auto flex items-center justify-between gap-2 pt-2 text-xs text-muted-foreground">
                       <span className="truncate">{exercisesLabel(log.exercises?.length || 0)}</span>
@@ -2276,13 +2280,13 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
 
       <section data-tour="log-templates">
         <SectionHeader
-          title="Szablony"
+          title={t('Szablony')}
           count={templates.length}
-          action={<Link to="/athlete/workouts" className="pb-0.5 text-sm font-semibold text-primary">Zarządzaj</Link>}
+          action={<Link to="/athlete/workouts" className="pb-0.5 text-sm font-semibold text-primary">{t('Zarządzaj')}</Link>}
         />
 
         {filterChips.length > 2 && (
-          <div className="no-scrollbar -mx-4 mb-3 flex gap-1.5 overflow-x-auto px-4" role="tablist" aria-label="Filtr szablonów">
+          <div className="no-scrollbar -mx-4 mb-3 flex gap-1.5 overflow-x-auto px-4" role="tablist" aria-label={t('Filtr szablonów')}>
             {filterChips.map(chip => (
               <button
                 key={chip.id}
@@ -2312,10 +2316,10 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
           <div className="overflow-hidden rounded-2xl bg-card">
             <img src={FOCUS_META.fullbody.cover} alt="" className="aspect-[2/1] w-full object-cover" />
             <div className="p-5 text-center">
-              <p className="text-[15px] font-semibold">Brak szablonów</p>
-              <p className="mx-auto mt-1 max-w-[17rem] text-sm text-muted-foreground">Zapisz swój stały trening, żeby zaczynać go jednym dotknięciem.</p>
+              <p className="text-[15px] font-semibold">{t('Brak szablonów')}</p>
+              <p className="mx-auto mt-1 max-w-[17rem] text-sm text-muted-foreground">{t('Zapisz swój stały trening, żeby zaczynać go jednym dotknięciem.')}</p>
               <Button asChild size="sm" className="mt-4">
-                <Link to="/athlete/workouts/create"><Plus /> Nowy szablon</Link>
+                <Link to="/athlete/workouts/create"><Plus /> {t('Nowy szablon')}</Link>
               </Button>
             </div>
           </div>
@@ -2329,7 +2333,7 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
             </div>
             {filteredTemplates.length > TEMPLATE_PAGE_SIZE && (
               <Button variant="secondary" size="sm" className="mt-2.5 w-full" onClick={() => setShowAllTemplates(v => !v)}>
-                {showAllTemplates ? 'Pokaż mniej' : `Pokaż wszystkie (${filteredTemplates.length})`}
+                {showAllTemplates ? t('Pokaż mniej') : t('Pokaż wszystkie ({count})', { count: filteredTemplates.length })}
               </Button>
             )}
           </>
@@ -2338,7 +2342,7 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
 
       {(plansLoading || otherPlans.length > 0) && (
         <section data-tour="log-plans">
-          <SectionHeader title="Plany" count={otherPlans.length} />
+          <SectionHeader title={t('Plany')} count={otherPlans.length} />
           {plansLoading && otherPlans.length === 0 ? (
             <div className="space-y-2.5">
               {[1, 2].map(i => <div key={i} className="h-16 animate-pulse rounded-2xl bg-card" />)}
@@ -2362,7 +2366,7 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
                   <SheetContent side="bottom" className="h-[85dvh]">
                     <SheetHeader>
                       <SheetTitle>{plan.name}</SheetTitle>
-                      <SheetDescription>Wybierz trening z planu.</SheetDescription>
+                      <SheetDescription>{t('Wybierz trening z planu.')}</SheetDescription>
                     </SheetHeader>
                     <PlanStagesAccordion plan={plan} onStartWorkout={handleStartWorkout} completedDays={completedByPlan.get(plan.id)} />
                   </SheetContent>
@@ -2439,8 +2443,8 @@ export default function LogWorkoutPage() {
         // We can show a toast only if we haven't already set up the view
         if (view !== 'active') {
           toast({
-            title: "Wznowiono trening",
-            description: "Masz niezakończony trening. Został on przywrócony.",
+            title: t('Wznowiono trening'),
+            description: t('Masz niezakończony trening. Został on przywrócony.'),
           });
         }
       }
@@ -2526,7 +2530,7 @@ export default function LogWorkoutPage() {
     if (!pendingExerciseId || workoutId || builderData || view !== 'selection') return;
 
     handleStartBuilder({
-      workoutName: 'Nowy trening',
+      workoutName: t('Nowy trening'),
       exerciseSeries: [{
         exerciseId: pendingExerciseId,
         sets: [1, 2, 3].map(number => ({

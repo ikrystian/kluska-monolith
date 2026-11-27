@@ -20,6 +20,7 @@ import { jsonFetcher, useUser } from '@/lib/db-hooks';
 import { haptic } from '@/lib/haptics';
 import { resolveStoredImageUrl } from '@/lib/upload';
 import { cn } from '@/lib/utils';
+import { t } from '@/i18n';
 
 /** How long an ad must stay at least half visible before it counts as seen. */
 const VIEW_MS = 1000;
@@ -220,7 +221,7 @@ export function AdSlot({ placement, className }: AdSlotProps) {
       {ad.dismissible && (
         <button
           type="button"
-          aria-label={`Zamknij: ${label}`}
+          aria-label={t('Zamknij: {label}', { label })}
           onClick={() => {
             haptic('tap');
             dismissAd(ad.id);
