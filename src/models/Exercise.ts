@@ -28,6 +28,12 @@ export interface IExercise extends Document {
   ownerId?: string;
   /** 1–100: jak często ćwiczenie jest wybierane — po tym sortuje biblioteka (scripts/assign-exercise-popularity.ts). */
   popularity?: number;
+  /**
+   * ID ćwiczenia głównego, gdy to ćwiczenie jest jego wariantem (np. arnoldki
+   * klęcząc → arnoldki z hantlami siedząc). Okno wyboru ćwiczenia pokazuje
+   * warianty pod ćwiczeniem głównym (scripts/group-exercise-variants.ts).
+   */
+  variantOf?: string;
   type: 'weight' | 'duration' | 'reps';
   createdAt: Date;
   updatedAt: Date;
@@ -59,6 +65,7 @@ const ExerciseSchema = new Schema<IExercise>(
     imageHint: { type: String },
     ownerId: { type: String },
     popularity: { type: Number, min: 0, max: 100 },
+    variantOf: { type: String },
     type: {
       type: String,
       enum: ['weight', 'duration', 'reps'],
@@ -85,6 +92,13 @@ ExerciseSchema.index({ type: 1 });
 ExerciseSchema.index({ name: 'text' });
 // Domyślna kolejność biblioteki: najpopularniejsze najpierw.
 ExerciseSchema.index({ popularity: -1, name: 1, _id: 1 });
+ExerciseSchema.index({ variantOf: 1 });
+
+// Usunięte ćwiczenie główne: jego warianty wracają na listę jako samodzielne ćwiczenia.
+ExerciseSchema.post('findOneAndDelete', async function (doc: IExercise | null) {
+  if (!doc) return;
+  await this.model.updateMany({ variantOf: String(doc._id) }, { $unset: { variantOf: '' } });
+});
 
 // Cached reads of this collection (lib/server-cache) are dropped on every write.
 invalidateOnWrite(ExerciseSchema, cacheKeys.collection('exercises'));

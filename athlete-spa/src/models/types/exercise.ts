@@ -28,6 +28,8 @@ export interface Exercise {
   type?: 'weight' | 'duration' | 'reps';
   /** 1–100, wyżej = popularniejsze; biblioteka sortuje po tym malejąco. */
   popularity?: number;
+  /** ID ćwiczenia głównego, gdy to ćwiczenie jest jego wariantem (patrz `lib/exercise-variants`). */
+  variantOf?: string | null;
 }
 
 export interface WorkoutSet {

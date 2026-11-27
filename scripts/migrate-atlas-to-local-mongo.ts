@@ -8,7 +8,7 @@ const ATLAS_URI =
 const LOCAL_URI =
   process.env.LOCAL_MONGO_URI ||
   process.env.MONGO_DB_URI ||
-  'mongodb://127.0.0.1:27018/test?directConnection=true';
+  'mongodb://127.0.0.1:27019/test?directConnection=true';
 
 async function migrate() {
   console.log('🚀 Rozpoczynanie migracji danych z MongoDB Atlas do lokalnego MongoDB...');
