@@ -98,6 +98,17 @@ export function isNativePushSupported(): boolean {
   return Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('PushNotifications');
 }
 
+/** True when the OS already granted native notifications (e.g. Android <= 12 or previously allowed). */
+export async function hasGrantedNativePushPermission(): Promise<boolean> {
+  if (!isNativePushSupported()) return false;
+  try {
+    const permission = await PushNotifications.checkPermissions();
+    return permission.receive === 'granted';
+  } catch {
+    return false;
+  }
+}
+
 /** Web Push wants the VAPID key as a Uint8Array, not the base64url string it's handed out as. */
 function urlBase64ToUint8Array(base64String: string): Uint8Array {
   const padding = '='.repeat((4 - (base64String.length % 4)) % 4);

@@ -3414,5 +3414,7 @@
   "Sesja logowania przez Google wygasła. Spróbuj ponownie.": "Google sign-in session expired. Please try again.",
   "To konto Google jest już powiązane z innym profilem. Wyloguj się z trybu gościa w Menu i zaloguj przez Google.": "This Google account is already linked to another profile. Sign out of guest mode in Menu and sign in with Google.",
   "Twój adres e-mail w Google nie jest zweryfikowany.": "Your Google email address is not verified.",
-  "Twoje dane z tego urządzenia zostały bezpiecznie zapisane na koncie.": "Your data from this device has been safely saved to your account."
+  "Twoje dane z tego urządzenia zostały bezpiecznie zapisane na koncie.": "Your data from this device has been safely saved to your account.",
+  "Włącz": "Enable",
+  "Włącz powiadomienia push, aby dostawać alerty o nowych wiadomościach.": "Enable push notifications to get alerts for new messages."
 }

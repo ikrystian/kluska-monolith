@@ -32,6 +32,11 @@ export function setLocationSharingEnabled(next: boolean): void {
   writeBool(LOCATION_KEY, next);
 }
 
+export function hasPushNotificationsPreference(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.localStorage.getItem(PUSH_KEY) !== null;
+}
+
 export function isPushNotificationsEnabled(): boolean {
   return readBool(PUSH_KEY, false);
 }

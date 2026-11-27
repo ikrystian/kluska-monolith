@@ -175,6 +175,8 @@ export interface NativePushPayload {
   body: string;
   /** Optional in-app route (e.g. "/athlete/chat") opened when the notification is tapped. */
   url?: string;
+  /** Extra string key-value pairs forwarded in FCM `data`. */
+  data?: Record<string, string>;
 }
 
 export interface NativePushSendResult {
@@ -196,10 +198,14 @@ export async function sendNativePush(token: string, payload: NativePushPayload):
   }
 
   try {
+    const dataPayload: Record<string, string> = {
+      ...(payload.data ?? {}),
+      ...(payload.url ? { url: payload.url } : {}),
+    };
     await getMessaging(firebaseApp).send({
       token,
       notification: { title: payload.title, body: payload.body },
-      data: payload.url ? { url: payload.url } : undefined,
+      data: Object.keys(dataPayload).length > 0 ? dataPayload : undefined,
       // High priority + the channel the app creates at startup => heads-up banner.
       android: {
         priority: 'high',

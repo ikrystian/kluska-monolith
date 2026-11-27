@@ -3414,5 +3414,7 @@
   "Sesja logowania przez Google wygasła. Spróbuj ponownie.": "Die Google-Anmeldesitzung ist abgelaufen. Bitte versuche es erneut.",
   "To konto Google jest już powiązane z innym profilem. Wyloguj się z trybu gościa w Menu i zaloguj przez Google.": "Dieses Google-Konto ist bereits mit einem anderen Profil verknüpft. Melde dich im Menü vom Gastmodus ab und melde dich mit Google an.",
   "Twój adres e-mail w Google nie jest zweryfikowany.": "Deine Google-E-Mail-Adresse ist nicht verifiziert.",
-  "Twoje dane z tego urządzenia zostały bezpiecznie zapisane na koncie.": "Deine Daten von diesem Gerät wurden sicher in deinem Konto gespeichert."
+  "Twoje dane z tego urządzenia zostały bezpiecznie zapisane na koncie.": "Deine Daten von diesem Gerät wurden sicher in deinem Konto gespeichert.",
+  "Włącz": "Aktivieren",
+  "Włącz powiadomienia push, aby dostawać alerty o nowych wiadomościach.": "Aktiviere Push-Benachrichtigungen, um Hinweise zu neuen Nachrichten zu erhalten."
 }

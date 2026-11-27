@@ -7,6 +7,8 @@ export interface PushNotificationPayload {
   body: string;
   /** Optional in-app route (e.g. "/athlete/chat") opened when tapped. */
   url?: string;
+  /** Optional metadata delivered in native FCM `data` and Web Push payloads. */
+  data?: Record<string, string>;
 }
 
 export interface PushDeliveryItemResult {

@@ -6,6 +6,7 @@ import { useCollection, useDoc, useUser } from '@/lib/db-hooks';
 import type { ChatContact, UserProfile } from '@/lib/chat/types';
 import { LEAD_TRAINER_ID } from '@/lib/chat/constants';
 import { ChatLayout } from '@/components/chat/ChatLayout';
+import { ChatPushBanner } from '@/components/chat/ChatPushBanner';
 import { ConversationList } from '@/components/chat/ConversationList';
 import { ChatView } from '@/components/chat/ChatView';
 import { NewConversationDialog } from '@/components/chat/NewConversationDialog';
@@ -237,5 +238,10 @@ export default function AthleteChatPage() {
     );
   }
 
-  return <ChatLayout>{content}</ChatLayout>;
+  return (
+    <ChatLayout className="flex flex-col">
+      <ChatPushBanner />
+      <div className="min-h-0 flex-1">{content}</div>
+    </ChatLayout>
+  );
 }

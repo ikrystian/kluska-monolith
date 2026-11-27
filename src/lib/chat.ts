@@ -112,10 +112,10 @@ function toView(conversation: any, userId: string, contacts: Map<string, Contact
     },
     lastMessage: conversation.lastMessage?.text
       ? {
-          text: conversation.lastMessage.text,
-          senderId: conversation.lastMessage.senderId,
-          createdAt: conversation.lastMessage.createdAt,
-        }
+        text: conversation.lastMessage.text,
+        senderId: conversation.lastMessage.senderId,
+        createdAt: conversation.lastMessage.createdAt,
+      }
       : null,
     updatedAt: conversation.updatedAt,
     unread: unreadOf(conversation.unreadCount, userId),
@@ -263,11 +263,47 @@ export async function sendMessage(conversation: any, sender: RequestUser, rawTex
     }
   );
 
-  void pushToUsers(recipients, {
-    title: sender.name || 'Nowa wiadomość',
-    body: text.length > 140 ? `${text.slice(0, 139)}…` : text,
-    url: `/athlete/chat?conversationId=${conversationId}`,
-  }).catch(error => console.error('Chat push failed:', error));
+  void (async () => {
+    const [senderDoc, recipientDocs] = await Promise.all([
+      isValidObjectId(sender.id) ? User.findById(sender.id).select('name').lean<{ name?: string }>() : null,
+      User.find({ _id: { $in: recipients.filter(id => isValidObjectId(id)) } })
+        .select('role')
+        .lean<{ _id: unknown; role?: Role }[]>(),
+    ]);
+
+    const title = senderDoc?.name?.trim() || sender.name || 'Nowa wiadomość';
+    const body = text.length > 140 ? `${text.slice(0, 139)}…` : text;
+    const data = { type: 'chat', conversationId };
+
+    const adminIds = new Set(recipientDocs.filter(u => u.role === 'admin').map(u => String(u._id)));
+    const adminRecipients = recipients.filter(id => adminIds.has(id));
+    const appRecipients = recipients.filter(id => !adminIds.has(id));
+
+    const deliveries = await Promise.all([
+      appRecipients.length > 0
+        ? pushToUsers(appRecipients, {
+          title,
+          body,
+          url: `/athlete/chat?conversationId=${conversationId}`,
+          data,
+        })
+        : null,
+      adminRecipients.length > 0
+        ? pushToUsers(adminRecipients, {
+          title,
+          body,
+          url: `/admin/chat?conversationId=${conversationId}`,
+          data,
+        })
+        : null,
+    ]);
+
+    for (const summary of deliveries) {
+      if (!summary || summary.failedCount === 0) continue;
+      const errors = summary.results.filter(r => !r.success).map(r => `${r.platform}:${r.error}`);
+      console.warn('Chat push partial/failed delivery:', errors);
+    }
+  })().catch(error => console.error('Chat push failed:', error));
 
   return toMessageView(message);
 }
