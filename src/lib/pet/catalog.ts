@@ -4,13 +4,15 @@
  * Grafiki SVG po stronie aplikacji są dopasowane po `key`.
  */
 
-export const PET_SPECIES = ['hamster', 'fox', 'bear'] as const;
+export const PET_SPECIES = ['hamster', 'fox', 'bear', 'deer', 'anteater'] as const;
 export type PetSpecies = (typeof PET_SPECIES)[number];
 
 export const SPECIES_META: Record<PetSpecies, { name: string; description: string }> = {
   hamster: { name: 'Chomik', description: 'Mały sprinter. Kocha bieżnię i przekąski.' },
   fox: { name: 'Lis', description: 'Zwinny i ciekawski. Zawsze gotowy na przebieżkę.' },
   bear: { name: 'Niedźwiadek', description: 'Spokojny siłacz. Lubi ciężary i drzemki.' },
+  deer: { name: 'Sarenka', description: 'Lekka i skoczna. Uwielbia leśne ścieżki i długie wybiegania.' },
+  anteater: { name: 'Mrówkojad', description: 'Wytrwały długodystansowiec. Wszędzie wetknie swój długi nos.' },
 };
 
 export const PET_ITEM_CATEGORIES = ['food', 'toy', 'clothes', 'decor'] as const;

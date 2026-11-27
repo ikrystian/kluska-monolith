@@ -154,7 +154,7 @@ export const FEATURES: Feature[] = [
   f('postepy', BarChart3, 'Ten tydzień w liczbach', 'Objętość, bieganie i waga z ostatnich siedmiu dni na ekranie Dziś.'),
 
   // ---- Zwierzak
-  f('zwierzak', PawPrint, 'Chomik, lis albo niedźwiadek', 'Adoptujesz towarzysza treningów i nadajesz mu imię.'),
+  f('zwierzak', PawPrint, 'Pięć zwierzaków do wyboru', 'Chomik, lis, niedźwiadek, sarenka albo mrówkojad. Adoptujesz towarzysza treningów i nadajesz mu imię.'),
   f('zwierzak', TrendingUp, 'Rośnie razem z Tobą', 'Maluch, junior, dorosły, mistrz. Sylwetka zależy od tego, czy biegasz, czy dźwigasz.'),
   f('zwierzak', HeartPulse, 'Głód, radość i forma', 'Nastrój zwierzaka zależy od Twojej aktywności i opieki.'),
   f('zwierzak', Store, 'Sklepik za FitCoins', '28 przedmiotów: jedzenie, zabawki, ubrania i wystrój pokoju.'),

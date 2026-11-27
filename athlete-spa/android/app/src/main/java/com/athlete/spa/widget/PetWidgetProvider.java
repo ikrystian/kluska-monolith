@@ -386,6 +386,9 @@ public class PetWidgetProvider extends AppWidgetProvider {
     private static String emoji(String species) {
         if ("fox".equals(species)) return "🦊";
         if ("bear".equals(species)) return "🐻";
+        if ("deer".equals(species)) return "🦌";
+        // Unicode has no anteater.
+        if ("anteater".equals(species)) return "🐾";
         return "🐹";
     }
 }

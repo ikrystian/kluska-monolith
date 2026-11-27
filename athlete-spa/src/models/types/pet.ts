@@ -3,7 +3,7 @@
  * głównej). Typy nie są współdzielone, więc to ręczne lustro.
  */
 
-export type PetSpecies = 'hamster' | 'fox' | 'bear';
+export type PetSpecies = 'hamster' | 'fox' | 'bear' | 'deer' | 'anteater';
 export type PetStage = 'baby' | 'junior' | 'adult' | 'master';
 export type PetBuild = 'runner' | 'strong' | 'balanced';
 export type PetMood = 'energetic' | 'happy' | 'hungry' | 'sad' | 'lazy' | 'sleepy';

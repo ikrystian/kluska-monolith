@@ -1207,7 +1207,7 @@ export const ADMIN_RESOURCES: AdminResource[] = [
     sort: ['updatedAt', -1],
     columns: ['userId', 'species', 'runXp', 'liftXp'],
     fields: {
-      species: { label: 'Gatunek', optionLabels: { hamster: 'Chomik', fox: 'Lis', bear: 'Niedźwiedź' } },
+      species: { label: 'Gatunek', optionLabels: { hamster: 'Chomik', fox: 'Lis', bear: 'Niedźwiedź', deer: 'Sarenka', anteater: 'Mrówkojad' } },
       hunger: { label: 'Głód', widget: 'json' },
       joy: { label: 'Radość', widget: 'json' },
       runXp: { label: 'XP z biegania' },

@@ -32,6 +32,34 @@ export function signAthleteToken(
   });
 }
 
+/**
+ * Re-issues a session after the account behind it changed (e.g. its role).
+ * The new token expires when the current one would have, so refreshing can't
+ * stretch a session past what the login granted. `null` when `currentToken`
+ * isn't a valid API session of that user.
+ */
+export function reissueAthleteToken(
+  currentToken: string,
+  user: { id: string; email: string; name: string; role: 'athlete' | 'trainer' | 'admin'; isGuest?: boolean }
+): string | null {
+  try {
+    const current = jwt.verify(currentToken, env.NEXTAUTH_SECRET) as AthleteTokenPayload & { aud?: unknown; exp?: number };
+    if (current.aud !== undefined || current.sub !== user.id || !current.exp) return null;
+
+    const payload: AthleteTokenPayload & { exp: number } = {
+      sub: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      ...(user.isGuest ? { isGuest: true } : {}),
+      exp: current.exp,
+    };
+    return jwt.sign(payload, env.NEXTAUTH_SECRET);
+  } catch {
+    return null;
+  }
+}
+
 export function verifyAthleteToken(token: string): AthleteTokenPayload | null {
   try {
     const payload = jwt.verify(token, env.NEXTAUTH_SECRET) as AthleteTokenPayload & { aud?: unknown };

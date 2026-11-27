@@ -2,16 +2,19 @@ import { LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useUserProfile } from '@/contexts/UserProfileContext';
 import { t } from '@/i18n';
+import { AccountTypeSection } from './AccountTypeSection';
 import { IntegrationsSection } from './IntegrationsSection';
 import { AppSettingsSections } from './AppSettingsSections';
 import { OfflineDataSection } from './OfflineDataSection';
 
-/** "Ty" → Ustawienia: how the app behaves on this device, its integrations, and the way out. */
+/** "Ty" → Ustawienia: the account type, how the app behaves on this device, its integrations, and the way out. */
 export function SettingsTab({ onLogout }: { onLogout: () => void }) {
   const { userProfile, isLoading, refetch } = useUserProfile();
 
   return (
     <div className="space-y-5">
+      <AccountTypeSection />
+
       <IntegrationsSection
         isStravaConnected={!!userProfile?.stravaConnected}
         isProfileLoading={isLoading}

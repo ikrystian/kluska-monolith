@@ -43,6 +43,11 @@ interface Look {
   eyeDx: number;
   eye: [number, number];
   noseY: number;
+  /** Środek rumieńca: [odległość od osi, wysokość]. Domyślnie tuż pod okiem. */
+  cheek?: [number, number];
+  /** Pyszczek na końcu długiego ryjka: odstęp od nosa i pomniejszenie. */
+  mouthDy?: number;
+  mouthScale?: number;
 }
 
 const LOOKS: Record<PetSpecies, Look> = {
@@ -90,6 +95,40 @@ const LOOKS: Record<PetSpecies, Look> = {
     eyeDx: 17,
     eye: [6, 7.2],
     noseY: 92,
+  },
+  deer: {
+    fur: '#D29A62',
+    shade: '#A26C3B',
+    light: '#EBC08D',
+    belly: '#FFF4E2',
+    bellyShade: '#EDD8B9',
+    earInner: '#F9D3C4',
+    nose: '#3A2620',
+    paw: '#5B3B2B',
+    pawShade: '#3E271C',
+    blush: '#FF9A8E',
+    eyeDx: 20,
+    eye: [7, 9],
+    noseY: 98,
+    cheek: [31, 97],
+  },
+  anteater: {
+    fur: '#A39A8E',
+    shade: '#756B61',
+    light: '#C3BBAF',
+    belly: '#D6CEC1',
+    bellyShade: '#B7AD9F',
+    earInner: '#E0BFB0',
+    nose: '#2B2422',
+    paw: '#3B312D',
+    pawShade: '#241D1A',
+    blush: '#F4A295',
+    eyeDx: 18,
+    eye: [5.6, 6.8],
+    noseY: 120,
+    cheek: [24, 89.5],
+    mouthDy: 7.5,
+    mouthScale: 0.64,
   },
 };
 
@@ -165,14 +204,27 @@ const MIRROR = 'matrix(-1 0 0 1 200 0)';
 const FOX_HEAD =
   'M100 38 C128 38 146 56 148 78 C156 84 160 92 163 101 C153 100 146 102 140 107 C130 118 116 124 100 124 C84 124 70 118 60 107 C54 102 47 100 37 101 C40 92 44 84 52 78 C54 56 72 38 100 38 Z';
 
+/** Sarenka: szerokie czoło zwężające się w wąski pyszczek. */
+const DEER_HEAD =
+  'M100 38 C127 38 146 54 146 76 C146 90 138 100 128 108 C122 114 114 124 100 124 C86 124 78 114 72 108 C62 100 54 90 54 76 C54 54 73 38 100 38 Z';
+
+/** Mrówkojad: głowa to jeden długi stożek — czaszka płynnie przechodzi w ryjek zwisający na pierś. */
+const ANTEATER_HEAD =
+  'M100 38 C124 38 143 51 143 68 C143 80 135 88 126 95 C119 100.5 115.5 108 113.5 116 L111 126 C110 132.5 105.5 136 100 136 C94.5 136 90 132.5 89 126 L86.5 116 C84.5 108 81 100.5 74 95 C65 88 57 80 57 68 C57 51 76 38 100 38 Z';
+const ANTEATER_SNOUT_EDGE =
+  'M131 90 C129 92 127.5 93.7 126 95 C119 100.5 115.5 108 113.5 116 L111 126 C110 132.5 105.5 136 100 136 C94.5 136 90 132.5 89 126 L86.5 116 C84.5 108 81 100.5 74 95 C72.5 93.7 71 92 69 90';
+const ANTEATER_SNOUT = '#F1EADF';
+
 function HeadShape({ species, fill }: { species: PetSpecies; fill: string }) {
   if (species === 'fox') return <path d={FOX_HEAD} fill={fill} />;
+  if (species === 'deer') return <path d={DEER_HEAD} fill={fill} />;
+  if (species === 'anteater') return <path d={ANTEATER_HEAD} fill={fill} />;
   if (species === 'hamster') return <ellipse cx={100} cy={80} rx={52} ry={42} fill={fill} />;
   return <ellipse cx={100} cy={80} rx={46} ry={42} fill={fill} />;
 }
 
 /** Jaśniejsze znaczenia pyszczka — to one najmocniej odróżniają gatunki. */
-function FaceMask({ species, look }: { species: PetSpecies; look: Look }) {
+function FaceMask({ species, look, id }: { species: PetSpecies; look: Look; id: string }) {
   if (species === 'fox') {
     return (
       <path
@@ -186,6 +238,36 @@ function FaceMask({ species, look }: { species: PetSpecies; look: Look }) {
       <>
         <ellipse cx={100} cy={100} rx={22} ry={17} fill={look.belly} />
         <ellipse cx={100} cy={106} rx={15} ry={8} fill={look.bellyShade} opacity={0.5} />
+      </>
+    );
+  }
+  if (species === 'deer') {
+    return (
+      <>
+        <path d="M77 106 C77 95 88 88 100 88 C112 88 123 95 123 106 C123 118 112 128 100 128 C88 128 77 118 77 106 Z" fill={look.belly} />
+        {/* Cętki na czole — po nich widać, że to jeszcze sarenka */}
+        <g fill={look.belly} opacity={0.92}>
+          <circle cx={100} cy={48} r={3.4} />
+          <circle cx={87} cy={53} r={2.8} />
+          <circle cx={113} cy={53} r={2.8} />
+          <circle cx={93.5} cy={60} r={2.2} />
+          <circle cx={106.5} cy={60} r={2.2} />
+        </g>
+      </>
+    );
+  }
+  if (species === 'anteater') {
+    return (
+      <>
+        {/* Ryjek jaśnieje ku końcowi, a cień wzdłuż krawędzi robi z niego walec i odcina go od piersi */}
+        <linearGradient id={`${id}-snout`} gradientUnits="userSpaceOnUse" x1={0} y1={90} x2={0} y2={134}>
+          <stop offset="0" stopColor={ANTEATER_SNOUT} stopOpacity="0" />
+          <stop offset="0.5" stopColor={ANTEATER_SNOUT} stopOpacity="0.7" />
+          <stop offset="1" stopColor={ANTEATER_SNOUT} />
+        </linearGradient>
+        <rect x={60} y={90} width={80} height={50} fill={`url(#${id}-snout)`} />
+        <path d={ANTEATER_SNOUT_EDGE} fill="none" stroke={look.shade} strokeOpacity={0.45} strokeWidth={5} />
+        <path d="M95.6 104 L94.2 124" fill="none" stroke="#fff" strokeOpacity={0.55} strokeWidth={3} strokeLinecap="round" />
       </>
     );
   }
@@ -216,6 +298,22 @@ function Ear({ species, look, id }: { species: PetSpecies; look: Look; id: strin
       </g>
     );
   }
+  if (species === 'deer') {
+    return (
+      <g className="pet-ear" style={origin(74, 58)}>
+        <path d="M72 66 C54 64 35 51 26 28 C49 26 73 35 87 51 Z" fill={`url(#${id}-fur)`} />
+        <path d="M68 59 C56 57 43 48 35 34 C50 34 66 40 78 50 Z" fill={look.earInner} />
+      </g>
+    );
+  }
+  if (species === 'anteater') {
+    return (
+      <g className="pet-ear" style={origin(72, 54)}>
+        <ellipse cx={66} cy={43.5} rx={10} ry={11.5} fill={`url(#${id}-fur)`} transform="rotate(-24 66 43.5)" />
+        <ellipse cx={66.8} cy={44.8} rx={5.4} ry={6.8} fill={look.earInner} transform="rotate(-24 66 43.5)" />
+      </g>
+    );
+  }
   return (
     <g className="pet-ear" style={origin(70, 56)}>
       <ellipse cx={62} cy={45} rx={13.5} ry={14.5} fill={`url(#${id}-fur)`} transform="rotate(-14 62 45)" />
@@ -224,16 +322,36 @@ function Ear({ species, look, id }: { species: PetSpecies; look: Look; id: strin
   );
 }
 
-function Eye({ cx, cy, rx, ry, style, look }: { cx: number; cy: number; rx: number; ry: number; style: EyeStyle; look: Look }) {
+/** Dwie rzęsy w zewnętrznym kąciku oka; `side` to -1 dla lewego, 1 dla prawego. */
+function Lashes({ x, y, side }: { x: number; y: number; side: number }) {
+  return <path d={`M${x} ${y} l${side * 4.6} -2.6 M${x - side * 2.4} ${y - 2} l${side * 3} -4.2`} fill="none" stroke={INK} strokeWidth={1.9} strokeLinecap="round" />;
+}
+
+function Eye({ cx, cy, rx, ry, style, look, lash }: { cx: number; cy: number; rx: number; ry: number; style: EyeStyle; look: Look; lash?: number }) {
   const stroke = { fill: 'none', stroke: INK, strokeWidth: 3.2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
-  if (style === 'sleep') return <path d={`M${cx - 7.5} ${cy + 1} Q${cx} ${cy + 7.5} ${cx + 7.5} ${cy + 1}`} {...stroke} />;
-  if (style === 'joy') return <path d={`M${cx - 7.5} ${cy + 3} Q${cx} ${cy - 6.5} ${cx + 7.5} ${cy + 3}`} {...stroke} />;
+  if (style === 'sleep') {
+    return (
+      <g>
+        <path d={`M${cx - 7.5} ${cy + 1} Q${cx} ${cy + 7.5} ${cx + 7.5} ${cy + 1}`} {...stroke} />
+        {lash && <Lashes x={cx + lash * 7.5} y={cy + 1} side={lash} />}
+      </g>
+    );
+  }
+  if (style === 'joy') {
+    return (
+      <g>
+        <path d={`M${cx - 7.5} ${cy + 3} Q${cx} ${cy - 6.5} ${cx + 7.5} ${cy + 3}`} {...stroke} />
+        {lash && <Lashes x={cx + lash * 7.5} y={cy + 2} side={lash} />}
+      </g>
+    );
+  }
 
   const big = style === 'sparkle' || style === 'sad' ? 1.12 : 1;
   const erx = rx * big;
   const ery = ry * big;
   return (
     <g>
+      {lash && (style === 'half' ? <Lashes x={cx + lash * (erx + 0.5)} y={cy - 0.5} side={lash} /> : <Lashes x={cx + lash * erx * 0.8} y={cy - ery * 0.56} side={lash} />)}
       <ellipse cx={cx} cy={cy} rx={erx} ry={ery} fill={INK} />
       <ellipse cx={cx} cy={cy + ery * 0.42} rx={erx * 0.68} ry={ery * 0.34} fill="#7A5140" opacity={0.75} />
       <circle cx={cx - erx * 0.3} cy={cy - ery * 0.36} r={erx * 0.42} fill="#fff" />
@@ -284,6 +402,22 @@ function Nose({ species, look }: { species: PetSpecies; look: Look }) {
       </>
     );
   }
+  if (species === 'deer') {
+    return (
+      <>
+        <path d={`M94 ${y - 3.2} Q100 ${y - 6} 106 ${y - 3.2} Q105 ${y + 4} 100 ${y + 4} Q95 ${y + 4} 94 ${y - 3.2} Z`} fill={look.nose} />
+        <ellipse cx={98.2} cy={y - 2.2} rx={2.3} ry={1.1} fill="#fff" opacity={0.45} />
+      </>
+    );
+  }
+  if (species === 'anteater') {
+    return (
+      <>
+        <ellipse cx={100} cy={y} rx={5.8} ry={3.9} fill={look.nose} />
+        <ellipse cx={98.2} cy={y - 1.3} rx={2.1} ry={1} fill="#fff" opacity={0.45} />
+      </>
+    );
+  }
   if (species === 'fox') {
     return (
       <>
@@ -303,6 +437,7 @@ function Nose({ species, look }: { species: PetSpecies; look: Look }) {
 function Mouth({ style, y, species }: { style: MouthStyle; y: number; species: PetSpecies }) {
   const line = { fill: 'none', stroke: INK, strokeWidth: 2.6, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   const teeth = species === 'hamster';
+  const tongue = species === 'anteater';
   switch (style) {
     case 'none':
       return null;
@@ -312,6 +447,8 @@ function Mouth({ style, y, species }: { style: MouthStyle; y: number; species: P
           <path d={`M90.5 ${y - 1} Q100 ${y + 2} 109.5 ${y - 1} Q108.5 ${y + 12} 100 ${y + 12} Q91.5 ${y + 12} 90.5 ${y - 1} Z`} fill="#7B2D36" stroke={INK} strokeWidth={2} strokeLinejoin="round" />
           <ellipse cx={100} cy={y + 8.6} rx={5} ry={3} fill="#F2828E" />
           {teeth && <path d={`M96.6 ${y + 0.6} h6.8 v3.4 a1.2 1.2 0 0 1 -1.2 1.2 h-4.4 a1.2 1.2 0 0 1 -1.2 -1.2 Z M100 ${y + 0.6} v4.4`} fill="#fff" stroke={INK} strokeWidth={0.9} />}
+          {/* Długi język — znak rozpoznawczy mrówkojada */}
+          {tongue && <path d={`M100 ${y + 8} q0.6 13 6.4 15.4 q5.6 1.6 5.2 -4.6`} fill="none" stroke="#F2828E" strokeWidth={4.4} strokeLinecap="round" />}
         </g>
       );
     case 'o':
@@ -501,7 +638,10 @@ export function PetAvatar({
   const pawY = shoulderY + armLen - b.arm + 1;
   const bodyPath = `M${100 - b.sw} ${top + 15} C${100 - b.sw} ${top - 2} ${100 + b.sw} ${top - 2} ${100 + b.sw} ${top + 15} C${100 + b.hw + 7} ${top + 36} ${100 + b.hw + 2} ${b.bottom} 100 ${b.bottom} C${100 - b.hw - 2} ${b.bottom} ${100 - b.hw - 7} ${top + 36} ${100 - b.sw} ${top + 15} Z`;
   const bellyCy = b.bottom - 35;
-  const mouthY = look.noseY + 9;
+  const mouthY = look.noseY + (look.mouthDy ?? 9);
+  const mouthFit = look.mouthScale ? `translate(100 ${mouthY}) scale(${look.mouthScale}) translate(-100 ${-mouthY})` : undefined;
+  const [cheekDx, cheekY] = look.cheek ?? [look.eyeDx + 13, 96];
+  const lashes = species === 'deer';
   const eyeL = 100 - look.eyeDx;
   const eyeR = 100 + look.eyeDx;
   const eyesHidden = equipped.eyes === 'wear_sunglasses';
@@ -548,13 +688,13 @@ export function PetAvatar({
   const cheek = (
     <ellipse
       className="pet-cheek"
-      cx={100 - look.eyeDx - 13}
-      cy={96}
+      cx={100 - cheekDx}
+      cy={cheekY}
       rx={8.6}
       ry={5.4}
       fill={look.blush}
       opacity={face.blush}
-      style={origin(100 - look.eyeDx - 13, 96)}
+      style={origin(100 - cheekDx, cheekY)}
     />
   );
 
@@ -633,6 +773,20 @@ export function PetAvatar({
               <ellipse cx={138} cy={173} rx={8} ry={6.4} fill={look.belly} />
             </g>
           )}
+          {species === 'deer' && (
+            <g className="pet-tail" style={origin(134, 174)}>
+              <path d="M130 177 C135 163 147 155 156 158 C159 168 150 180 130 177 Z" fill={fur} />
+              <path d="M141 173 C144 165 150 160 156 158 C158 166 152 174 141 173 Z" fill={look.belly} />
+            </g>
+          )}
+          {species === 'anteater' && (
+            <g className="pet-tail" style={origin(130, 174)}>
+              {/* Kosmaty pióropusz: strzępiasty brzeg od strony grzbietu */}
+              <path d="M124 176 C150 194 194 180 192 140 C191 120 182 105 169 95 C170 102 169 108 166 114 C162 110 158 108 153 107 C156 114 156 121 153 128 C149 125 145 124 140 124 C144 132 144 140 140 148 C133 156 127 165 124 176 Z" fill={fur} />
+              <path d="M169 95 C182 105 191 120 192 140 C192 153 188 163 181 170 C185 150 181 128 166 114 C169 108 170 102 169 95 Z" fill={look.shade} opacity={0.6} />
+              <path d="M138 174 C157 179 175 167 180 149 M148 160 C159 161 167 153 170 142 M146 142 C152 143 157 139 159 133" fill="none" stroke={look.shade} strokeOpacity={0.5} strokeWidth={2.6} strokeLinecap="round" />
+            </g>
+          )}
 
           {equipped.back === 'wear_cape' && (
             <g className="pet-cape" style={origin(100, 110)}>
@@ -656,6 +810,20 @@ export function PetAvatar({
               <g className="pet-belly" style={origin(100, bellyCy)}>
                 <ellipse cx={100} cy={bellyCy} rx={b.hw - 14} ry={species === 'fox' ? 33 : 28} fill={`url(#${id}-belly)`} />
               </g>
+              {species === 'deer' && (
+                <g fill={look.belly} opacity={0.9}>
+                  {[-1, 1].map(side => (
+                    <g key={side}>
+                      <circle cx={100 + side * (b.hw - 8)} cy={b.bottom - 25} r={2.8} />
+                      <circle cx={100 + side * (b.hw - 12)} cy={b.bottom - 15} r={2.1} />
+                    </g>
+                  ))}
+                </g>
+              )}
+              {species === 'anteater' && (
+                /* Czarna pręga od barków do piersi w białej obwódce — jasny ryjek odcina się na jej tle */
+                <path d={`M${100 - b.sw - 12} ${top - 4} L100 ${top + 52} L${100 + b.sw + 12} ${top - 4} Z`} fill="#2E2623" stroke="#F6F1E8" strokeWidth={4.5} strokeLinejoin="round" />
+              )}
               <path d={`M${100 - b.hw - 8} ${top + 30} C${100 - b.hw + 4} ${b.bottom - 10} ${100 - 20} ${b.bottom + 2} 100 ${b.bottom + 2} V${b.bottom + 8} H${100 - b.hw - 10} Z`} fill={look.shade} opacity={0.18} />
               {build === 'strong' && (
                 <path d={`M80 ${top + 30} Q100 ${top + 40} 120 ${top + 30} M100 ${top + 36} V${top + 46}`} fill="none" stroke={look.bellyShade} strokeWidth={2.2} strokeLinecap="round" />
@@ -712,7 +880,7 @@ export function PetAvatar({
 
                 <HeadShape species={species} fill={fur} />
                 <g clipPath={`url(#${id}-head)`}>
-                  <FaceMask species={species} look={look} />
+                  <FaceMask species={species} look={look} id={id} />
                   <ellipse cx={80} cy={53} rx={22} ry={8} fill="#fff" opacity={0.13} transform="rotate(-18 80 53)" />
                 </g>
 
@@ -733,8 +901,8 @@ export function PetAvatar({
                     <Brows style={face.brows} dx={look.eyeDx} y={66} color={look.shade} />
                     <g className={face.eyes === 'up' ? undefined : 'pet-gaze'} transform={face.eyes === 'up' ? 'translate(0 -2.4)' : undefined}>
                       <g className="pet-blink" style={origin(100, 80)}>
-                        <Eye cx={eyeL} cy={80} rx={look.eye[0]} ry={look.eye[1]} style={face.eyes} look={look} />
-                        <Eye cx={eyeR} cy={80} rx={look.eye[0]} ry={look.eye[1]} style={face.eyes} look={look} />
+                        <Eye cx={eyeL} cy={80} rx={look.eye[0]} ry={look.eye[1]} style={face.eyes} look={look} lash={lashes ? -1 : undefined} />
+                        <Eye cx={eyeR} cy={80} rx={look.eye[0]} ry={look.eye[1]} style={face.eyes} look={look} lash={lashes ? 1 : undefined} />
                       </g>
                     </g>
                     <path className="pet-tear" d={`M${eyeL - 4} 90 q-3.4 5.4 0 7.4 q3.4 -2 0 -7.4 Z`} fill="#8FD3F4" style={origin(eyeL - 4, 90)} />
@@ -742,14 +910,16 @@ export function PetAvatar({
                 )}
 
                 <Nose species={species} look={look} />
-                <g className="pet-mouth-main">
-                  <Mouth style={face.mouth} y={mouthY} species={species} />
+                <g transform={mouthFit}>
+                  <g className="pet-mouth-main">
+                    <Mouth style={face.mouth} y={mouthY} species={species} />
+                  </g>
+                  <g className="pet-mouth-yawn" style={origin(100, mouthY + 4)}>
+                    <ellipse cx={100} cy={mouthY + 5} rx={7} ry={8.4} fill="#7B2D36" stroke={INK} strokeWidth={2} />
+                    <ellipse cx={100} cy={mouthY + 9.4} rx={4.4} ry={3} fill="#F2828E" />
+                  </g>
+                  <path className="pet-drool" d={`M104 ${mouthY + 7} q-2.6 5 0 7 q2.6 -2 0 -7 Z`} fill="#BFE8FA" style={origin(104, mouthY + 7)} />
                 </g>
-                <g className="pet-mouth-yawn" style={origin(100, mouthY + 4)}>
-                  <ellipse cx={100} cy={mouthY + 5} rx={7} ry={8.4} fill="#7B2D36" stroke={INK} strokeWidth={2} />
-                  <ellipse cx={100} cy={mouthY + 9.4} rx={4.4} ry={3} fill="#F2828E" />
-                </g>
-                <path className="pet-drool" d={`M104 ${mouthY + 7} q-2.6 5 0 7 q2.6 -2 0 -7 Z`} fill="#BFE8FA" style={origin(104, mouthY + 7)} />
 
                 <EyeWear item={equipped.eyes} dx={look.eyeDx} />
                 <HeadWear item={equipped.head} />

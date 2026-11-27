@@ -83,7 +83,7 @@ function AdoptPanel({ state, onAdopt, first }: { state: PetState; onAdopt: (spec
         </p>
       </div>
 
-      <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={t('Gatunek')}>
+      <div className="flex flex-wrap justify-center gap-2" role="radiogroup" aria-label={t('Gatunek')}>
         {state.adoptableSpecies.map(entry => (
           <button
             key={entry.key}
@@ -95,7 +95,7 @@ function AdoptPanel({ state, onAdopt, first }: { state: PetState; onAdopt: (spec
               haptic('tap');
             }}
             className={cn(
-              'flex flex-col items-center rounded-2xl bg-card px-2 pb-3 pt-2 ring-2 ring-transparent transition-shadow',
+              'flex w-[calc((100%-1rem)/3)] flex-col items-center rounded-2xl bg-card px-2 pb-3 pt-2 ring-2 ring-transparent transition-shadow',
               species === entry.key && 'ring-primary'
             )}
           >

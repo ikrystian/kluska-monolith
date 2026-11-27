@@ -49,6 +49,8 @@ const SPECIES: [PetSpecies, string][] = [
   ['hamster', 'Chomik'],
   ['fox', 'Lis'],
   ['bear', 'Niedźwiadek'],
+  ['deer', 'Sarenka'],
+  ['anteater', 'Mrówkojad'],
 ];
 const STAGES: [PetStage, string][] = [
   ['baby', 'Maluch'],

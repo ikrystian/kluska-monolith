@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import {
   apiFetch,
+  apiFetchRemote,
   clearStoredToken,
   getRememberMePreference,
   getStoredToken,
@@ -10,7 +11,7 @@ import {
 } from '@/lib/api-client';
 import { getDeviceId } from '@/lib/device-id';
 import { clearPersistedCache } from '@/lib/swr-cache';
-import { clearMemoryCache } from '@/lib/cache-invalidation';
+import { clearMemoryCache, invalidateAfterMutation } from '@/lib/cache-invalidation';
 import { clearOfflineQueue } from '@/lib/offline-queue';
 import { clearOfflineExerciseData } from '@/lib/offline-exercises';
 import { clearPetWidget } from '@/lib/pet-widget';
@@ -95,6 +96,8 @@ interface AuthContextValue {
   userError: null;
   login: (email: string, password: string, rememberMe?: boolean) => Promise<AuthUser>;
   loginAsGuest: () => Promise<AuthUser>;
+  /** Switches the signed-in athlete's account to a trainer account. One way. */
+  becomeTrainer: () => Promise<AuthUser>;
   logout: () => void;
 }
 
@@ -218,6 +221,31 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return guestUser;
   };
 
+  const becomeTrainer = async (): Promise<AuthUser> => {
+    const path = '/api/account/become-trainer';
+    // Not `apiFetch`: it would start re-reading the cache while the athlete
+    // token is still the stored one.
+    const response = await apiFetchRemote(path, { method: 'POST' });
+    const body = await response.json().catch(() => ({}) as { token?: string; error?: string });
+
+    if (!response.ok) {
+      throw new AuthError(body.error || t('Nie udało się zmienić typu konta.'));
+    }
+
+    // The role is part of the token, so the session continues on a new one.
+    const decoded = body.token ? userFromToken(body.token) : null;
+    if (!decoded) {
+      throw new AuthError(t('Otrzymano nieprawidłowy token logowania.'));
+    }
+
+    // Same storage as the token it replaces ("Zapamiętaj mnie" on or off).
+    storeToken(body.token, getRememberMePreference());
+    setUser(decoded);
+    // Everything cached was read as an athlete.
+    invalidateAfterMutation(path);
+    return decoded;
+  };
+
   const logout = () => {
     const wasGuest = !!localStorage.getItem(GUEST_MODE_KEY);
     // The home-screen widget must not keep showing this account's pet.
@@ -262,7 +290,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, isUserLoading, userError: null, login, loginAsGuest, logout }),
+    () => ({ user, isUserLoading, userError: null, login, loginAsGuest, becomeTrainer, logout }),
     [user, isUserLoading]
   );
 
