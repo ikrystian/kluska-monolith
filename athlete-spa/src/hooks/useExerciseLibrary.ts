@@ -146,7 +146,7 @@ async function countFetcher(url: string): Promise<number> {
   return payload.total ?? 0;
 }
 
-function collectionUrl(query: Record<string, unknown>, params: Record<string, string> = {}): string {
+export function collectionUrl(query: Record<string, unknown>, params: Record<string, string> = {}): string {
   const qs = new URLSearchParams({
     query: JSON.stringify(query),
     sort: SORT,
@@ -170,6 +170,16 @@ export interface ExerciseLibraryResult {
   refetch: () => void;
 }
 
+export interface ExerciseLibraryOptions {
+  /**
+   * Okno wyboru ćwiczenia: strony i liczby obejmują tylko ćwiczenia główne
+   * (pasujące same albo przez któryś wariant), każde z `variantCount`;
+   * warianty dociąga `useExerciseVariants`. Ulubione zostają płaskie — także
+   * ulubiony wariant jest na górze listy.
+   */
+  groupVariants?: boolean;
+}
+
 /**
  * `enabled=false` odracza wszystkie zapytania (np. przed zalogowaniem albo
  * zanim użytkownik wybierze partię). `scope` musi być stabilną referencją
@@ -179,8 +189,11 @@ export function useExerciseLibrary(
   filters: ExerciseLibraryFilters,
   enabled = true,
   scope?: Record<string, unknown>,
-  favoriteIds: string[] = []
+  favoriteIds: string[] = [],
+  { groupVariants = false }: ExerciseLibraryOptions = {}
 ): ExerciseLibraryResult {
+  const listParams: Record<string, string> = groupVariants ? { groupVariants: '1' } : {};
+
   const query = useMemo(
     () => (enabled ? buildExerciseFilter(filters, scope) : null),
     [filters, enabled, scope]
@@ -192,6 +205,7 @@ export function useExerciseLibrary(
     if (!query) return null;
     if (pageIndex > 0 && (!previousPageData?.data || previousPageData.data.length === 0)) return null;
     return collectionUrl(query, {
+      ...listParams,
       limit: String(EXERCISE_PAGE_SIZE),
       skip: String(pageIndex * EXERCISE_PAGE_SIZE),
     });
@@ -212,8 +226,8 @@ export function useExerciseLibrary(
   const favoriteKey = useMemo(() => {
     if (!query || favoriteIds.length === 0) return null;
     const ids = [...favoriteIds].sort();
-    return collectionUrl({ $and: [query, { _id: { $in: ids } }] });
-  }, [query, favoriteIds]);
+    return collectionUrl({ $and: [query, { _id: { $in: ids } }] }, groupVariants ? { variantCounts: '1' } : {});
+  }, [query, favoriteIds, groupVariants]);
   const { data: favoritePage } = useSWR<ExercisePage>(favoriteKey, pageFetcher);
   // Zmiana samych ulubionych (nie filtrów) zostawia poprzedni wynik do czasu nowego,
   // żeby gwiazdka nie powodowała mignięcia listy.
@@ -243,11 +257,11 @@ export function useExerciseLibrary(
   const isLoadingMore = Boolean(isValidating) && data !== undefined && data.length > 0;
 
   // Liczba przefiltrowanych ćwiczeń (osobne lekkie zapytanie count=1).
-  const filteredKey = query ? collectionUrl(query, { count: '1' }) : null;
+  const filteredKey = query ? collectionUrl(query, { ...listParams, count: '1' }) : null;
   const { data: totalFilteredData } = useSWR<number>(filteredKey, countFetcher);
 
   // Liczba wszystkich ćwiczeń – zawsze z pustym filtrem.
-  const allKey = enabled ? collectionUrl({}, { count: '1' }) : null;
+  const allKey = enabled ? collectionUrl({}, { ...listParams, count: '1' }) : null;
   const { data: totalAllData } = useSWR<number>(allKey, countFetcher);
 
   const loadMore = () => {

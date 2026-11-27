@@ -55,6 +55,9 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { CarouselWorkoutView } from '@/components/workout/CarouselWorkoutView';
 import { SetTypeButton } from '@/components/workout/SetTypeModal';
 import { type ExerciseType } from '@/lib/set-type-config';
+import { ExerciseVariantsToggle } from '@/components/workout/ExerciseVariantsToggle';
+import { cn } from '@/lib/utils';
+import { useExerciseVariantGroups } from '@/hooks/useExerciseVariantGroups';
 
 
 // --- HELPER FUNCTIONS ---
@@ -104,17 +107,19 @@ type LogFormValues = z.infer<typeof logSchema>;
 
 
 // --- ADD EXERCISE SHEET ---
+const EMPTY_EXERCISES: Exercise[] = [];
+
 function AddExerciseSheet({ allExercises, onAddExercise }: { allExercises: Exercise[] | null; onAddExercise: (exerciseId: string) => void }) {
   const [open, setOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
 
-  const filteredExercises = useMemo(() => {
-    if (!allExercises) return [];
-    return allExercises.filter(ex =>
-      ex.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      ex.mainMuscleGroups?.some(mg => mg.name.toLowerCase().includes(searchTerm.toLowerCase()))
-    );
-  }, [allExercises, searchTerm]);
+  const term = searchTerm.trim().toLowerCase();
+  const matchesSearch = useCallback((ex: Exercise) =>
+    ex.name.toLowerCase().includes(term) ||
+    !!ex.mainMuscleGroups?.some(mg => mg.name.toLowerCase().includes(term)),
+  [term]);
+  // Ćwiczenia główne; warianty (np. arnoldki klęcząc pod arnoldkami siedząc) po "Pokaż warianty".
+  const { groups, isExpanded, toggle } = useExerciseVariantGroups(allExercises ?? EMPTY_EXERCISES, matchesSearch);
 
   const handleSelectExercise = (exerciseId: string) => {
     onAddExercise(exerciseId);
@@ -146,21 +151,50 @@ function AddExerciseSheet({ allExercises, onAddExercise }: { allExercises: Exerc
           </div>
           <ScrollArea className="h-[60vh]">
             <div className="space-y-2 pr-4">
-              {filteredExercises?.map(ex => (
-                <div
-                  key={ex.id}
-                  onClick={() => handleSelectExercise(ex.id)}
-                  className="flex justify-between items-center p-3 rounded-md border cursor-pointer hover:bg-secondary"
-                >
-                  <div>
-                    <p className="font-semibold">{ex.name}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {ex.mainMuscleGroups?.map(mg => mg.name).join(', ') || 'Ogólnorozwojowe'}
-                    </p>
+              {groups.map(({ main, variants, matchingVariantIds }) => {
+                const expanded = isExpanded(main.id);
+                return (
+                  <div key={main.id} className="space-y-2">
+                    <div
+                      onClick={() => handleSelectExercise(main.id)}
+                      className="flex justify-between items-center gap-2 p-3 rounded-md border cursor-pointer hover:bg-secondary"
+                    >
+                      <div className="min-w-0">
+                        <p className="font-semibold">{main.name}</p>
+                        <p className="text-sm text-muted-foreground">
+                          {main.mainMuscleGroups?.map(mg => mg.name).join(', ') || 'Ogólnorozwojowe'}
+                        </p>
+                        {variants.length > 0 && (
+                          <ExerciseVariantsToggle
+                            className="mt-1.5"
+                            count={variants.length}
+                            expanded={expanded}
+                            onToggle={() => toggle(main.id)}
+                            matchingCount={term ? matchingVariantIds.size : undefined}
+                          />
+                        )}
+                      </div>
+                      <Button variant="ghost" size="icon"><PlusCircle className="h-5 w-5 text-primary" /></Button>
+                    </div>
+                    {expanded && variants.length > 0 && (
+                      <div className="ml-4 space-y-2 border-l pl-3">
+                        {variants.map(variant => (
+                          <div
+                            key={variant.id}
+                            onClick={() => handleSelectExercise(variant.id)}
+                            className="flex justify-between items-center gap-2 p-2.5 rounded-md border border-dashed cursor-pointer hover:bg-secondary"
+                          >
+                            <p className={cn("text-sm", term && matchingVariantIds.has(variant.id) ? "font-semibold text-primary" : "font-medium")}>
+                              {variant.name}
+                            </p>
+                            <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0"><PlusCircle className="h-4 w-4 text-primary" /></Button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                  <Button variant="ghost" size="icon"><PlusCircle className="h-5 w-5 text-primary" /></Button>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </ScrollArea>
         </div>

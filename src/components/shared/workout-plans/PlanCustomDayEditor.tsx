@@ -9,9 +9,9 @@ import { Input } from '@/components/ui/input';
 import { FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import { ExerciseCommandList } from '@/components/workout/ExerciseCommandList';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Plus, Trash2, Check, GripVertical } from 'lucide-react';
+import { Plus, Trash2, GripVertical } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useCollection } from '@/lib/db-hooks';
 
@@ -185,27 +185,14 @@ function ExerciseRow({ form, basePath, index, exercises, isOpen, setOpen, onRemo
                                         </FormControl>
                                     </PopoverTrigger>
                                     <PopoverContent className="w-[300px] p-0">
-                                        <Command>
-                                            <CommandInput placeholder="Szukaj ćwiczenia..." />
-                                            <CommandList>
-                                                <CommandEmpty>Nie znaleziono ćwiczenia.</CommandEmpty>
-                                                <CommandGroup>
-                                                    {exercises.map((exercise) => (
-                                                        <CommandItem
-                                                            value={exercise.name}
-                                                            key={exercise.id}
-                                                            onSelect={() => {
-                                                                form.setValue(`${seriesPath}.exercise`, exercise, { shouldValidate: true, shouldDirty: true });
-                                                                setOpen(false);
-                                                            }}
-                                                        >
-                                                            <Check className={cn('mr-2 h-4 w-4', exercise.id === field.value?.id ? 'opacity-100' : 'opacity-0')} />
-                                                            {exercise.name}
-                                                        </CommandItem>
-                                                    ))}
-                                                </CommandGroup>
-                                            </CommandList>
-                                        </Command>
+                                        <ExerciseCommandList
+                                            exercises={exercises}
+                                            selectedId={field.value?.id}
+                                            onSelect={(exercise) => {
+                                                form.setValue(`${seriesPath}.exercise`, exercise, { shouldValidate: true, shouldDirty: true });
+                                                setOpen(false);
+                                            }}
+                                        />
                                     </PopoverContent>
                                 </Popover>
                                 <FormMessage />

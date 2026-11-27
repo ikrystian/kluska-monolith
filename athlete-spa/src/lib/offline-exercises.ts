@@ -273,6 +273,39 @@ function jsonResponse(body: unknown): Response {
   return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
 }
 
+const isMainExercise = (doc: Exercise) => doc.variantOf == null || doc.variantOf === '';
+
+/** Main exercise id → how many of `docs` are its variants. */
+function countVariants(docs: Exercise[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const doc of docs) {
+    if (!isMainExercise(doc)) counts.set(String(doc.variantOf), (counts.get(String(doc.variantOf)) ?? 0) + 1);
+  }
+  return counts;
+}
+
+/**
+ * Local twin of the server's `groupVariants=1` (lib/exercise-variant-query):
+ * main exercises that match themselves or through one of their variants.
+ */
+function mainExercisesOf(all: Exercise[], matched: Exercise[]): Exercise[] {
+  const matchedIds = new Set(matched.map(docId));
+  for (const doc of matched) if (!isMainExercise(doc)) matchedIds.add(String(doc.variantOf));
+  return all.filter((doc) => isMainExercise(doc) && matchedIds.has(docId(doc)));
+}
+
+/** Local twin of the server's `variantCount` / `matchingVariantCount` on main exercises. */
+function withVariantCounts(all: Exercise[], docs: Exercise[], matching?: Map<string, number>): Exercise[] {
+  const counts = countVariants(all);
+  if (counts.size === 0) return docs;
+  return docs.map((doc) => {
+    const variantCount = isMainExercise(doc) ? counts.get(docId(doc)) : undefined;
+    if (!variantCount) return doc;
+    const matchingVariantCount = matching?.get(docId(doc));
+    return { ...doc, variantCount, ...(matchingVariantCount ? { matchingVariantCount } : {}) };
+  });
+}
+
 /** Answers an exercises GET from the pack; `undefined` = let the server handle it. */
 function answerLocally(path: string): Response | undefined {
   if (!exercises) return undefined;
@@ -291,9 +324,13 @@ function answerLocally(path: string): Response | undefined {
     const params = url.searchParams;
     const query = params.get('query');
     const filter = query ? (JSON.parse(query) as Filter) : {};
+    const groupVariants = params.get('groupVariants') === '1';
+    const variantCounts = groupVariants || params.get('variantCounts') === '1';
     let result = Object.keys(filter).length
       ? exercises.filter((doc) => matchFilter(doc as unknown as Record<string, unknown>, filter))
       : exercises;
+    const matchingVariants = groupVariants ? countVariants(result) : undefined;
+    if (groupVariants) result = mainExercisesOf(exercises, result);
 
     if (params.get('count') === '1') return jsonResponse({ total: result.length });
 
@@ -302,6 +339,7 @@ function answerLocally(path: string): Response | undefined {
     const skip = Number(params.get('skip')) || 0;
     const limit = Number(params.get('limit')) || 0;
     if (skip || limit) result = result.slice(skip, limit ? skip + limit : undefined);
+    if (variantCounts) result = withVariantCounts(exercises, result, matchingVariants);
     return jsonResponse({ data: result });
   } catch {
     // A filter shape this evaluator doesn't know — the server stays the source of truth.

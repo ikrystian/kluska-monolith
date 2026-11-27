@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState, type ReactNode } from 'react';
+import { Fragment, forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState, type ReactNode } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Dumbbell, LayoutGrid, List, LoaderCircle } from 'lucide-react';
 import { Exercise } from '@/lib/types';
@@ -94,6 +94,8 @@ interface ExerciseResultsProps {
   getCardProps: (exercise: Exercise, index: number) => Omit<ExerciseCardProps, 'exercise'>;
   empty: ReactNode;
   onRetry?: () => void;
+  /** Dodatki wokół karty (np. przycisk "Pokaż warianty", wcięcie wariantu). W siatce wynik wypełnia komórkę. */
+  wrapCard?: (card: ReactNode, exercise: Exercise, index: number) => ReactNode;
 }
 
 /**
@@ -101,7 +103,7 @@ interface ExerciseResultsProps {
  * scrollem. Ten sam widok w bibliotece i przy wyborze ćwiczenia do treningu.
  */
 export const ExerciseResults = forwardRef<ExerciseResultsHandle, ExerciseResultsProps>(function ExerciseResults(
-  { exercises, viewMode, isLoading, isLoadingMore, error, hasMore, loadMore, queryKey, getCardProps, empty, onRetry },
+  { exercises, viewMode, isLoading, isLoadingMore, error, hasMore, loadMore, queryKey, getCardProps, empty, onRetry, wrapCard },
   ref,
 ) {
   // Kontener scrolla: mierzymy jego szerokość, żeby dobrać liczbę kolumn gridu.
@@ -167,7 +169,8 @@ export const ExerciseResults = forwardRef<ExerciseResultsHandle, ExerciseResults
 
   const renderCard = (exercise: Exercise, index: number) => {
     const CardComponent = viewMode === 'grid' ? ExerciseCardGrid : ExerciseCardHorizontal;
-    return <CardComponent key={exercise.id} exercise={exercise} {...getCardProps(exercise, index)} />;
+    const card = <CardComponent key={exercise.id} exercise={exercise} {...getCardProps(exercise, index)} />;
+    return wrapCard ? <Fragment key={exercise.id}>{wrapCard(card, exercise, index)}</Fragment> : card;
   };
 
   if (isLoading) {

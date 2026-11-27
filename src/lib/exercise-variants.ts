@@ -36,3 +36,35 @@ export function indexExerciseVariants(exercises: Exercise[]): ExerciseVariantInd
 
   return { variantsByMain, mainOf };
 }
+
+/** Ćwiczenie główne z wariantami, tak jak pokazuje je okno wyboru. */
+export interface ExercisePickerGroup {
+  main: Exercise;
+  /** Wszystkie warianty (po "Pokaż warianty"), nie tylko pasujące do filtrów. */
+  variants: Exercise[];
+  /** Warianty pasujące do wyszukiwania i filtrów — do wyróżnienia na liście. */
+  matchingVariantIds: Set<string>;
+}
+
+/**
+ * Lista okna wyboru: same ćwiczenia główne, w kolejności wejściowej. Grupa
+ * trafia na listę, gdy do filtrów pasuje ćwiczenie główne albo którykolwiek
+ * z jego wariantów — wpisanie "klęcząc" pokaże arnoldki siedząc, pod którymi
+ * jest wariant klęcząc.
+ */
+export function groupExercisesForPicker(
+  exercises: Exercise[],
+  index: ExerciseVariantIndex,
+  matches: (exercise: Exercise) => boolean
+): ExercisePickerGroup[] {
+  const groups: ExercisePickerGroup[] = [];
+  for (const exercise of exercises) {
+    if (index.mainOf.has(exercise.id)) continue;
+    const variants = index.variantsByMain.get(exercise.id) ?? [];
+    const matchingVariantIds = new Set(variants.filter(matches).map((variant) => variant.id));
+    if (matches(exercise) || matchingVariantIds.size > 0) {
+      groups.push({ main: exercise, variants, matchingVariantIds });
+    }
+  }
+  return groups;
+}

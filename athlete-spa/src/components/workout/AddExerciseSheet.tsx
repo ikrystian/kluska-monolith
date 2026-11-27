@@ -10,9 +10,12 @@ import {
   useExerciseViewMode,
 } from '@/components/shared/exercises/ExerciseResults';
 import { ExercisePreviewPager } from '@/components/workout/ExercisePreviewPager';
+import { ExerciseVariantsToggle } from '@/components/workout/ExerciseVariantsToggle';
 import { EMPTY_EXERCISE_FILTERS, useExerciseLibrary, visibleExercisesScope } from '@/hooks/useExerciseLibrary';
+import { useExerciseVariants } from '@/hooks/useExerciseVariants';
 import { useFavoriteExercises } from '@/hooks/useFavoriteExercises';
 import { useDoc, useUser } from '@/lib/db-hooks';
+import { cn } from '@/lib/utils';
 import { MuscleGroupName } from '@/lib/types';
 import type { Exercise, UserProfile } from '@/lib/types';
 
@@ -34,6 +37,10 @@ export interface AddExerciseSheetProps {
  * exercise library screen (same cards, list/grid toggle, favourites first),
  * loading 30 exercises at a time as the list scrolls. Tapping a result opens
  * its details first; it is added from there.
+ *
+ * The list shows main exercises only; their variants (e.g. kneeling or
+ * kettlebell Arnold press under the seated dumbbell one) open under
+ * "Pokaż warianty". A search that matches only a variant still lists its main.
  */
 export function AddExerciseSheet({
   onAddExercise,
@@ -81,7 +88,32 @@ export function AddExerciseSheet({
   const libraryFilters = useMemo(() => ({ ...filters, search: debouncedSearch }), [filters, debouncedSearch]);
 
   const { exercises, isLoading, isLoadingMore, error, hasMore, totalFiltered, queryKey, loadMore, refetch } =
-    useExerciseLibrary(libraryFilters, open && !!user?.uid && !isProfileLoading, scope, favoriteIds);
+    useExerciseLibrary(libraryFilters, open && !!user?.uid && !isProfileLoading, scope, favoriteIds, {
+      groupVariants: true,
+    });
+
+  const variants = useExerciseVariants(scope);
+  const isFiltering = (Object.keys(EMPTY_EXERCISE_FILTERS) as (keyof typeof EMPTY_EXERCISE_FILTERS)[]).some(
+    key => libraryFilters[key].trim() !== EMPTY_EXERCISE_FILTERS[key]
+  );
+  // Variants named like the search go first in their group, highlighted — the
+  // reason their main exercise is on the list.
+  const searchTerm = debouncedSearch.trim().toLowerCase();
+  const matchesSearch = useMemo(
+    () =>
+      searchTerm
+        ? (exercise: Exercise) =>
+            exercise.name.toLowerCase().includes(searchTerm) ||
+            // English source name: stored on catalogue exercises, not in the type.
+            !!(exercise as { original_name?: string }).original_name?.toLowerCase().includes(searchTerm)
+        : undefined,
+    [searchTerm]
+  );
+  // What the list shows: main exercises with the variants of expanded ones right below them.
+  const { rows, variantParent, matchingVariantIds } = useMemo(
+    () => variants.withExpandedVariants(exercises, matchesSearch),
+    [variants, exercises, matchesSearch]
+  );
 
   const handleOpenChange = (next: boolean) => {
     if (isControlled) {
@@ -93,11 +125,12 @@ export function AddExerciseSheet({
       setFilters(EMPTY_EXERCISE_FILTERS);
       setDebouncedSearch('');
       setPreview(null);
+      variants.reset();
     }
   };
 
   const pickExercise = (exerciseId: string, exercise?: Exercise) => {
-    const resolvedExercise = exercise || preview?.list.find(e => e.id === exerciseId) || exercises.find(e => e.id === exerciseId);
+    const resolvedExercise = exercise || preview?.list.find(e => e.id === exerciseId) || rows.find(e => e.id === exerciseId);
     onAddExercise(exerciseId, resolvedExercise);
     handleOpenChange(false);
   };
@@ -113,10 +146,10 @@ export function AddExerciseSheet({
     setPreview(current => {
       if (!current) return current;
       const known = new Set(current.list.map(ex => ex.id));
-      const added = exercises.filter(ex => !known.has(ex.id));
+      const added = rows.filter(ex => !known.has(ex.id));
       return added.length ? { ...current, list: [...current.list, ...added] } : current;
     });
-  }, [exercises]);
+  }, [rows]);
 
   // Paging through the preview pulls in the next page before reaching its end.
   useEffect(() => {
@@ -124,6 +157,54 @@ export function AddExerciseSheet({
   }, [preview, hasMore, isLoadingMore, loadMore]);
 
   const handleToggleFavorite = (exercise: Exercise) => void toggleFavorite(exercise.id);
+
+  const wrapCard = (card: React.ReactNode, exercise: Exercise) => {
+    const parent = variantParent.get(exercise.id);
+    if (parent) {
+      // A variant, indented under its main exercise.
+      const matching = matchingVariantIds.has(exercise.id);
+      // Frames are padding, not rings: a ring paints outside the card and the list clips it at the edges.
+      return viewMode === 'grid' ? (
+        <div className="flex h-full flex-col gap-1">
+          <div className={cn('min-h-0 flex-1 rounded-[18px] p-0.5', matching ? 'bg-primary' : 'bg-primary/30')}>{card}</div>
+          <p className="truncate px-1 text-[11px] text-muted-foreground">Wariant: {parent.name}</p>
+        </div>
+      ) : (
+        <div className="relative pl-6">
+          <span aria-hidden className="absolute -top-2 bottom-0 left-3 w-px bg-border" />
+          {matching ? <div className="rounded-[18px] bg-primary p-0.5">{card}</div> : card}
+        </div>
+      );
+    }
+
+    const count = exercise.variantCount ?? 0;
+    if (count === 0) return card;
+    const state = variants.variantsState(exercise.id);
+    const expanded = variants.isExpanded(exercise.id);
+    const toggle = (
+      <ExerciseVariantsToggle
+        count={state?.status === 'ready' ? state.data.length : count}
+        expanded={expanded}
+        loading={expanded && state?.status === 'loading'}
+        error={expanded && state?.status === 'error'}
+        onToggle={() => (expanded && state?.status === 'error' ? variants.retry(exercise.id) : variants.toggle(exercise.id))}
+        matchingCount={isFiltering ? exercise.matchingVariantCount : undefined}
+        // A grid column is narrow: full width, wrapping into two lines when needed.
+        className={viewMode === 'grid' ? 'h-auto min-h-9 w-full flex-wrap justify-center gap-x-1 gap-y-0 py-1 leading-tight' : undefined}
+      />
+    );
+    return viewMode === 'grid' ? (
+      <div className="flex h-full flex-col gap-1.5">
+        <div className="min-h-0 flex-1">{card}</div>
+        {toggle}
+      </div>
+    ) : (
+      <div>
+        {card}
+        <div className="flex pl-3 pt-1.5">{toggle}</div>
+      </div>
+    );
+  };
 
   return (
     <Sheet open={open} onOpenChange={handleOpenChange}>
@@ -165,7 +246,7 @@ export function AddExerciseSheet({
 
         <ExerciseResults
           ref={resultsRef}
-          exercises={exercises}
+          exercises={rows}
           viewMode={viewMode}
           isLoading={isLoading}
           isLoadingMore={isLoadingMore}
@@ -183,7 +264,7 @@ export function AddExerciseSheet({
             onEdit: noop,
             onDelete: noop,
             onShowProgress: noop,
-            onClick: () => setPreview({ list: exercises, index }),
+            onClick: () => setPreview({ list: rows, index }),
             isFavorite: favoriteSet.has(exercise.id),
             onToggleFavorite: handleToggleFavorite,
           })}
@@ -193,6 +274,7 @@ export function AddExerciseSheet({
               <p className="text-sm">Brak wyników — zmień filtry lub wyszukiwanie.</p>
             </div>
           }
+          wrapCard={wrapCard}
         />
 
         {preview && (
@@ -202,7 +284,7 @@ export function AddExerciseSheet({
             onIndexChange={(index) => setPreview(current => current && { ...current, index })}
             onAdd={pickExercise}
             onClose={closePreview}
-            totalCount={totalFiltered}
+            totalCount={totalFiltered + rows.length - exercises.length}
             isLoadingMore={isLoadingMore}
             isFavorite={(id) => favoriteSet.has(id)}
             onToggleFavorite={(id) => void toggleFavorite(id)}

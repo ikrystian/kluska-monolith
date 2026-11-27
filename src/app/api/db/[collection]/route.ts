@@ -10,6 +10,7 @@ import { notifyAssignedAthletes, validateSurveyAnswers } from '@/lib/surveys';
 import { AccessContext, AccessError, isPublicCollection, sanitizeBody, scopeRead } from '@/lib/db-access';
 import { linkWorkoutLogExercises } from '@/lib/workout-log-exercises';
 import { onActivityLogged, onRunLogged, onWorkoutCompleted } from '@/lib/gamification';
+import { attachVariantCounts, mainExercisesQuery } from '@/lib/exercise-variant-query';
 
 import {
   User,
@@ -145,18 +146,30 @@ export async function GET(
       .map((field) => field.trim())
       .filter((field) => /^[A-Za-z0-9_.]+$/.test(field) && field !== '_id');
 
+    // Exercises only (lib/exercise-variant-query):
+    // groupVariants=1 → main exercises matching the filter themselves or through
+    //   one of their variants, each with `variantCount` and `matchingVariantCount`
+    //   (exercise picker);
+    // variantCounts=1 → the filter as is, main exercises with `variantCount`.
+    const isExercises = collection === 'exercises';
+    const groupVariants = isExercises && searchParams.get('groupVariants') === '1';
+    const variantCounts = isExercises && (groupVariants || searchParams.get('variantCounts') === '1');
+
     // The client's filter is narrowed to the documents this user may read.
     const filter = await scopeRead(new AccessContext(user), collection, queryParam ? JSON.parse(queryParam) : {});
 
     const load = async (): Promise<SerializedJson> => {
+      const grouped = groupVariants ? await mainExercisesQuery(Model, filter) : null;
+      const effectiveFilter = grouped?.filter ?? filter;
+
       // count=1 → return only the number of documents matching the filter.
       // Used for "all vs filtered" totals in paged views (e.g. exercise library).
       if (countParam === '1') {
-        const total = await Model.countDocuments(filter);
+        const total = await Model.countDocuments(effectiveFilter);
         return serializeJson({ total });
       }
 
-      let query = Model.find(filter);
+      let query = Model.find(effectiveFilter);
 
       if (sortParam) {
         const sortObj = JSON.parse(sortParam);
@@ -177,8 +190,10 @@ export async function GET(
 
       const shape = LEAN_SHAPERS[collection];
       if (shape) {
-        const docs = await query.lean().exec();
-        return serializeJson({ data: docs.map((doc: any) => shape(doc, omit)) });
+        const docs = (await query.lean().exec()).map((doc: any) => shape(doc, omit));
+        return serializeJson({
+          data: variantCounts ? await attachVariantCounts(Model, docs, grouped?.matchingVariants) : docs,
+        });
       }
 
       const data = await query.exec();
@@ -209,7 +224,7 @@ export async function GET(
     const result = SHARED_COLLECTIONS.has(collection)
       ? await cached(
           cacheKeys.collection(collection) +
-            JSON.stringify([filter, sortParam, skipParam, limitParam, countParam, omit]),
+            JSON.stringify([filter, sortParam, skipParam, limitParam, countParam, omit, groupVariants, variantCounts]),
           { ttlMs: SHARED_READ_TTL_MS, sizeOf: byteSize },
           async () => compact(await load())
         )

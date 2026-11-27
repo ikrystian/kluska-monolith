@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useCallback } from 'react';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -8,12 +8,71 @@ import { Eye } from 'lucide-react';
 import { Exercise, MuscleGroupName } from '@/lib/types';
 import { ExerciseType } from '@/lib/set-type-config';
 import { cn } from '@/lib/utils';
+import { useExerciseVariantGroups } from '@/hooks/useExerciseVariantGroups';
 import { ExercisePreviewCard } from './ExercisePreviewCard';
+import { ExerciseVariantsToggle } from './ExerciseVariantsToggle';
 
 interface ExerciseSelectorProps {
     exercises: Exercise[];
     selectedId?: string;
     onSelect: (exerciseId: string) => void;
+}
+
+interface ExerciseRowProps {
+    exercise: Exercise;
+    selected: boolean;
+    onSelect: () => void;
+    onPreview: () => void;
+    /** Wariant: wcięty pod ćwiczeniem głównym, mniejsza miniatura. */
+    variant?: boolean;
+    /** Wariant pasujący do wyszukiwania — wyróżniony. */
+    highlighted?: boolean;
+    children?: React.ReactNode;
+}
+
+function ExerciseRow({ exercise, selected, onSelect, onPreview, variant, highlighted, children }: ExerciseRowProps) {
+    return (
+        <div
+            className={cn(
+                "flex items-center gap-3 p-2 rounded-md cursor-pointer transition-colors",
+                "hover:bg-secondary/50",
+                selected && "bg-primary/10 border border-primary"
+            )}
+            onClick={onSelect}
+            onMouseEnter={onPreview}
+        >
+            {exercise.mediaUrl && (
+                <img
+                    src={exercise.mediaUrl}
+                    alt={exercise.name}
+                    className={cn("object-cover rounded", variant ? "w-10 h-10" : "w-12 h-12")}
+                />
+            )}
+            <div className="flex-1 min-w-0">
+                <p className={cn("truncate", variant ? "text-sm" : "font-medium", highlighted && "font-semibold text-primary")}>
+                    {exercise.name}
+                </p>
+                <div className="flex gap-1 flex-wrap items-center">
+                    {exercise.mainMuscleGroups?.slice(0, 2).map(mg => (
+                        <Badge key={mg.name} variant="secondary" className="text-[10px] px-1 py-0 h-4">
+                            {mg.name}
+                        </Badge>
+                    ))}
+                    {children}
+                </div>
+            </div>
+            <Button
+                variant="ghost"
+                size="icon"
+                onClick={(e) => {
+                    e.stopPropagation();
+                    onPreview();
+                }}
+            >
+                <Eye className="h-4 w-4" />
+            </Button>
+        </div>
+    );
 }
 
 export function ExerciseSelector({ exercises, selectedId, onSelect }: ExerciseSelectorProps) {
@@ -22,20 +81,17 @@ export function ExerciseSelector({ exercises, selectedId, onSelect }: ExerciseSe
     const [filterType, setFilterType] = useState<ExerciseType | 'all'>('all');
     const [previewExercise, setPreviewExercise] = useState<Exercise | null>(null);
 
-    const filteredExercises = useMemo(() => {
-        return exercises.filter(ex => {
-            const matchesSearch = ex.name.toLowerCase().includes(search.toLowerCase());
-            const matchesMuscle = filterMuscle === 'all' ||
-                ex.mainMuscleGroups?.some(mg => mg.name === filterMuscle);
-            // Note: Exercise type might not be directly on Exercise object depending on schema, 
-            // but CreateWorkout assumes it is or defaults to 'weight'.
-            // Checking Exercise interface in src/models/types/exercise.ts would be ideal, 
-            // but based on CreateWorkout.tsx line 226: const exerciseType: ExerciseType = selectedExercise?.type || 'weight';
-            // It seems 'type' is on Exercise.
-            const matchesType = filterType === 'all' || (ex.type || 'weight') === filterType;
-            return matchesSearch && matchesMuscle && matchesType;
-        });
-    }, [exercises, search, filterMuscle, filterType]);
+    const isFiltering = search.trim() !== '' || filterMuscle !== 'all' || filterType !== 'all';
+    const matches = useCallback((ex: Exercise) => {
+        const matchesSearch = ex.name.toLowerCase().includes(search.toLowerCase());
+        const matchesMuscle = filterMuscle === 'all' ||
+            ex.mainMuscleGroups?.some(mg => mg.name === filterMuscle);
+        const matchesType = filterType === 'all' || (ex.type || 'weight') === filterType;
+        return matchesSearch && matchesMuscle && matchesType;
+    }, [search, filterMuscle, filterType]);
+
+    // Ćwiczenia główne; warianty (np. arnoldki klęcząc pod arnoldkami siedząc) po "Pokaż warianty".
+    const { groups, isExpanded, toggle } = useExerciseVariantGroups(exercises, matches, selectedId);
 
     return (
         <div className="space-y-4">
@@ -74,49 +130,46 @@ export function ExerciseSelector({ exercises, selectedId, onSelect }: ExerciseSe
             {/* Lista ćwiczeń */}
             <ScrollArea className="h-[300px] border rounded-md">
                 <div className="p-2 space-y-1">
-                    {filteredExercises.length === 0 ? (
+                    {groups.length === 0 ? (
                         <div className="p-4 text-center text-muted-foreground text-sm">Brak wyników</div>
                     ) : (
-                        filteredExercises.map(exercise => (
-                            <div
-                                key={exercise.id}
-                                className={cn(
-                                    "flex items-center gap-3 p-2 rounded-md cursor-pointer transition-colors",
-                                    "hover:bg-secondary/50",
-                                    selectedId === exercise.id && "bg-primary/10 border border-primary"
-                                )}
-                                onClick={() => onSelect(exercise.id)}
-                                onMouseEnter={() => setPreviewExercise(exercise)}
-                            >
-                                {exercise.mediaUrl && (
-                                    <img
-                                        src={exercise.mediaUrl}
-                                        alt={exercise.name}
-                                        className="w-12 h-12 object-cover rounded"
-                                    />
-                                )}
-                                <div className="flex-1 min-w-0">
-                                    <p className="font-medium truncate">{exercise.name}</p>
-                                    <div className="flex gap-1 flex-wrap">
-                                        {exercise.mainMuscleGroups?.slice(0, 2).map(mg => (
-                                            <Badge key={mg.name} variant="secondary" className="text-[10px] px-1 py-0 h-4">
-                                                {mg.name}
-                                            </Badge>
-                                        ))}
-                                    </div>
+                        groups.map(({ main, variants, matchingVariantIds }) => {
+                            const expanded = isExpanded(main.id);
+                            return (
+                                <div key={main.id}>
+                                    <ExerciseRow
+                                        exercise={main}
+                                        selected={selectedId === main.id}
+                                        onSelect={() => onSelect(main.id)}
+                                        onPreview={() => setPreviewExercise(main)}
+                                    >
+                                        {variants.length > 0 && (
+                                            <ExerciseVariantsToggle
+                                                count={variants.length}
+                                                expanded={expanded}
+                                                onToggle={() => toggle(main.id)}
+                                                matchingCount={isFiltering ? matchingVariantIds.size : undefined}
+                                            />
+                                        )}
+                                    </ExerciseRow>
+                                    {expanded && variants.length > 0 && (
+                                        <div className="ml-6 mt-1 space-y-1 border-l pl-2">
+                                            {variants.map(variant => (
+                                                <ExerciseRow
+                                                    key={variant.id}
+                                                    exercise={variant}
+                                                    variant
+                                                    highlighted={isFiltering && matchingVariantIds.has(variant.id)}
+                                                    selected={selectedId === variant.id}
+                                                    onSelect={() => onSelect(variant.id)}
+                                                    onPreview={() => setPreviewExercise(variant)}
+                                                />
+                                            ))}
+                                        </div>
+                                    )}
                                 </div>
-                                <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    onClick={(e) => {
-                                        e.stopPropagation();
-                                        setPreviewExercise(exercise);
-                                    }}
-                                >
-                                    <Eye className="h-4 w-4" />
-                                </Button>
-                            </div>
-                        ))
+                            );
+                        })
                     )}
                 </div>
             </ScrollArea>

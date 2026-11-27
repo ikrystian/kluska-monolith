@@ -27,10 +27,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
 import { Plus, Trash2, GripVertical, Loader2 } from 'lucide-react';
 import { useCollection } from '@/lib/db-hooks';
-import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import { ExerciseCommandList } from '@/components/workout/ExerciseCommandList';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { cn } from '@/lib/utils';
-import { Check } from 'lucide-react';
 
 // `z.coerce.number<number>()`: inputy liczbowe oddają tekst, a typ wejścia zawężamy
 // do number, żeby wejście i wyjście schematu zgadzały się dla react-hook-form.
@@ -302,34 +301,14 @@ function ExerciseSeriesItem({ index, form, removeSeries, exercises, openCombobox
                                         </FormControl>
                                     </PopoverTrigger>
                                     <PopoverContent className="w-[300px] p-0">
-                                        <Command>
-                                            <CommandInput placeholder="Szukaj ćwiczenia..." />
-                                            <CommandList>
-                                                <CommandEmpty>Nie znaleziono ćwiczenia.</CommandEmpty>
-                                                <CommandGroup>
-                                                    {exercises.map((exercise: Exercise) => (
-                                                        <CommandItem
-                                                            value={exercise.name}
-                                                            key={exercise.id}
-                                                            onSelect={() => {
-                                                                form.setValue(`exerciseSeries.${index}.exerciseId`, exercise.id, { shouldValidate: true, shouldDirty: true });
-                                                                setOpenCombobox(prev => ({ ...prev, [index]: false }));
-                                                            }}
-                                                        >
-                                                            <Check
-                                                                className={cn(
-                                                                    "mr-2 h-4 w-4",
-                                                                    exercise.id === field.value
-                                                                        ? "opacity-100"
-                                                                        : "opacity-0"
-                                                                )}
-                                                            />
-                                                            {exercise.name}
-                                                        </CommandItem>
-                                                    ))}
-                                                </CommandGroup>
-                                            </CommandList>
-                                        </Command>
+                                        <ExerciseCommandList
+                                            exercises={exercises}
+                                            selectedId={field.value}
+                                            onSelect={(exercise) => {
+                                                form.setValue(`exerciseSeries.${index}.exerciseId`, exercise.id, { shouldValidate: true, shouldDirty: true });
+                                                setOpenCombobox(prev => ({ ...prev, [index]: false }));
+                                            }}
+                                        />
                                     </PopoverContent>
                                 </Popover>
                                 <FormMessage />
