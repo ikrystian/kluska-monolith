@@ -5,7 +5,7 @@ import path from 'path';
 import jwt from 'jsonwebtoken';
 import { NextResponse } from 'next/server';
 import { env } from '@/lib/env';
-import { isAllowedOrigin } from '@/lib/allowed-origins';
+import { isAllowedReturnOrigin } from '@/lib/allowed-origins';
 
 export type GoogleAuthOriginRoute = 'login' | 'register';
 type Platform = 'capacitor' | 'web';
@@ -108,7 +108,7 @@ function sanitizeReturnTo(raw: string | null): string | undefined {
   try {
     const url = new URL(raw);
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return undefined;
-    if (!isAllowedOrigin(url.origin)) return undefined;
+    if (!isAllowedReturnOrigin(url.origin)) return undefined;
     return `${url.origin}${url.pathname}`;
   } catch {
     return undefined;

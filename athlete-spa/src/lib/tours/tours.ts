@@ -205,7 +205,7 @@ export const TOURS: TourDef[] = [
     steps: [
       {
         title: t('Ustawienia aplikacji'),
-        body: t('Dostosuj motyw, dźwięki przerw, powiadomienia, pobierz dane offline oraz połącz konto ze Stravą i Spotify.'),
+        body: t('Dostosuj motyw, dźwięki przerw, powiadomienia, pobierz dane offline oraz połącz konto ze Stravą, Spotify i Google Health.'),
       },
     ],
   },

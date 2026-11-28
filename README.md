@@ -125,10 +125,18 @@ npm run db:seed:running -- --dry-run   # podgląd zmian bez zapisu
 | `NEXTAUTH_SECRET` | tak | Sekret NextAuth |
 | `NEXTAUTH_URL` | zalecana | Publiczny adres aplikacji (linki w e-mailach, callbacki OAuth) |
 | `APP_URL`, `NEXT_PUBLIC_SITE_URL` | nie | Adres używany w e-mailach i metadanych Open Graph |
-| `CORS_ORIGIN` | nie | Lista origin oddzielona przecinkami, z których `athlete-spa` może wołać API (domyślnie `http://localhost:5173`). Zawsze przepuszczane: `localhost`, adresy prywatnych sieci LAN i `capacitor://*` |
+| `CORS_ORIGIN` | nie | Lista origin oddzielona przecinkami, z których `athlete-spa` może wołać API (domyślnie `http://localhost:5173`). Zawsze przepuszczane: `localhost` (dokładnie ten host), adresy prywatnych sieci LAN i `capacitor://localhost`. Powrót z logowania OAuth (`returnTo`) na adres z sieci LAN działa tylko poza produkcją |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | nie | Wysyłka e-maili (aktywacja konta, reset hasła) |
 | `STRAVA_CLIENT_ID`, `STRAVA_CLIENT_SECRET` | nie | Integracja ze Stravą |
 | `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET` | nie | Integracja ze Spotify |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | nie | Logowanie kontem Google (adres zwrotny domyślnie `NEXTAUTH_URL/api/auth/google/callback`) |
+| `HEALTH_ENABLED` | nie | Włącznik synchronizacji danych o zdrowiu (`1`/`true`). Wyłączony: trasy `/api/health/*` odpowiadają 404, a aplikacja nie pokazuje tej funkcji |
+| `GOOGLE_HEALTH_CLIENT_ID`, `GOOGLE_HEALTH_CLIENT_SECRET` | dla Google Health | Osobny klient OAuth (najlepiej w osobnym projekcie Google Cloud) z zakresami `googlehealth.*.readonly`. Bez zapasowego użycia klienta logowania |
+| `GOOGLE_HEALTH_REDIRECT_URI` | nie | Adres zwrotny Google Health (domyślnie `NEXTAUTH_URL/api/google-health/callback`) |
+| `HEALTH_TOKEN_ENC_KEYS` | dla Google Health | Klucze szyfrowania tokenu Google: `kid:base64(32 bajty)`, kolejne po przecinku. Pierwszy szyfruje, pozostałe tylko odszyfrowują. **Ostatni** wpis służy też do skrótów kont i urządzeń, więc przy rotacji nowy klucz dopisuj na początku i nie usuwaj ostatniego. Wygenerowanie: `node -e "console.log('k1:'+require('crypto').randomBytes(32).toString('base64'))"` |
+| `GOOGLE_HEALTH_MAX_CONNECTIONS` | nie | Limit kont Google połączonych przez cały czas życia projektu Cloud (domyślnie 90). Google pozwala niezweryfikowanej aplikacji na 100 i nie zeruje licznika |
+| `HEALTH_SYNC_SCHEDULER` | nie | Włącznik cogodzinnej synchronizacji Google Health w tle (`1`/`0`; domyślnie działa tylko w produkcji i tylko przy `HEALTH_ENABLED`) |
+| `GOOGLE_HEALTH_OAUTH_BASE_URL`, `GOOGLE_HEALTH_API_BASE_URL` | nie | Tylko do prac: kierują na lokalne fałszywe API (`scripts/fake-google-health.ts`). W produkcji ignorowane |
 | `FATSECRET_CLIENT_ID`, `FATSECRET_CLIENT_SECRET` | nie | Wyszukiwarka produktów FatSecret |
 | `OPEN_ROUTER_API_KEY` | nie | AI przez OpenRouter (podsumowania biegów, posiłki) |
 | `GEMINI_API_KEY` | nie | Genkit / Gemini |

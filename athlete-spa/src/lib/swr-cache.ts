@@ -11,7 +11,15 @@ const MAX_SERIALISED_BYTES = 1_500_000;
 
 type CacheEntry = [string, State<unknown>];
 
+/**
+ * Synced health data (steps, sleep, heart rate, weight) is never written to
+ * the device: localStorage ends up in the phone's cloud backup, and this is
+ * the most sensitive thing the app reads.
+ */
+const NEVER_PERSISTED_PREFIX = '/api/health';
+
 function isPersistable(key: string, value: State<unknown> | undefined): boolean {
+  if (key.startsWith(NEVER_PERSISTED_PREFIX)) return false;
   // Only successful reads are worth restoring — replaying an old error would
   // show a failure that may no longer be true.
   return Boolean(key.startsWith('/api/') && value && value.data !== undefined && !value.error);

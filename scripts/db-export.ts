@@ -4,6 +4,12 @@
  *   npm run db:export                              # → backups/kluska-<data>.ndjson.gz
  *   npm run db:export -- backups/moja.ndjson       # własna ścieżka (bez kompresji)
  *   npm run db:export -- --uri "mongodb://..."     # inna baza niż MONGO_DB_URI z .env
+ *   npm run db:export -- --include-health          # razem z kolekcjami danych zdrowotnych
+ *
+ * Kolekcje o nazwach zaczynających się od "health" (dane zdrowotne z Google
+ * Health i Health Connect, zaszyfrowane tokeny, rejestr zgód) są domyślnie
+ * pomijane: kopia bazy nie powinna ich wynosić poza serwer. Flaga
+ * `--include-health` dołącza je do pliku.
  *
  * Format: pierwsza linia to nagłówek, potem wpisy typu "index" i "doc".
  * Typy BSON (ObjectId, Date, Decimal128...) zapisywane są w Extended JSON,
@@ -31,6 +37,7 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     uri: { type: 'string' },
+    'include-health': { type: 'boolean' },
   },
 });
 
@@ -73,10 +80,15 @@ async function main() {
   try {
     const db = client.db();
     const infos = await db.listCollections({}, { nameOnly: true }).toArray();
-    const names = infos
+    const allNames = infos
       .filter((c) => !c.name.startsWith('system.'))
       .map((c) => c.name)
       .sort();
+    const includeHealth = values['include-health'] === true;
+    const names = includeHealth
+      ? allNames
+      : allNames.filter((name) => !name.toLowerCase().startsWith('health'));
+    const skippedHealth = allNames.length - names.length;
 
     await write({
       t: 'header',
@@ -87,7 +99,13 @@ async function main() {
       collections: names,
     });
 
-    console.log(`\nZnaleziono ${names.length} kolekcji.\n`);
+    console.log(`\nZnaleziono ${names.length} kolekcji.`);
+    console.log(
+      includeHealth
+        ? '⚠️  Eksport zawiera kolekcje danych zdrowotnych (--include-health).'
+        : `Pominięte kolekcje danych zdrowotnych: ${skippedHealth} (flaga --include-health dołącza je do eksportu).`
+    );
+    console.log('');
     let totalDocs = 0;
 
     for (const name of names) {

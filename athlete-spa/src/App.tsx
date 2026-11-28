@@ -44,6 +44,7 @@ const ExerciseQuickViewPage = lazy(() => import('@/pages/athlete/ExerciseQuickVi
 const GamificationPage = lazy(() => import('@/pages/athlete/Gamification'));
 const GoalsPage = lazy(() => import('@/pages/athlete/Goals'));
 const HabitsPage = lazy(() => import('@/pages/athlete/Habits'));
+const HealthPage = lazy(() => import('@/pages/athlete/Health'));
 const HistoryPage = lazy(() => import('@/pages/athlete/History'));
 const HistoryDetailPage = lazy(() => import('@/pages/athlete/HistoryDetail'));
 const KnowledgeZonePage = lazy(() => import('@/pages/athlete/KnowledgeZone'));
@@ -162,6 +163,7 @@ export default function App() {
                   <Route path="social/profile/:userId" element={<PublicProfilePage />} />
                   <Route path="challenges" element={<ChallengesPage />} />
                   <Route path="challenges/:challengeId" element={<ChallengeDetailPage />} />
+                  <Route path="health" element={<HealthPage />} />
                 </Route>
 
                 <Route path="diet" element={<DietPage />} />

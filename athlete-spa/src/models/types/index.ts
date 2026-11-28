@@ -7,3 +7,4 @@ export * from './nutrition';
 export * from './social';
 export * from './common';
 export * from './strava';
+export * from './health';

@@ -9,6 +9,7 @@ import { ActiveWorkoutProvider } from '@/contexts/ActiveWorkoutContext';
 import { HeaderTitleProvider } from '@/contexts/HeaderTitleContext';
 import { ActiveWorkoutWidget } from '@/components/workout/ActiveWorkoutWidget';
 import { NativeWidgetBridge } from '@/components/native-widget-bridge';
+import { HealthSyncBridge } from '@/components/health-sync-bridge';
 import { PetNotificationsBridge } from '@/components/pet/PetNotificationsBridge';
 import { PetWidgetBridge } from '@/components/pet/PetWidgetBridge';
 import { UserProfileProvider, useUserProfile } from '@/contexts/UserProfileContext';
@@ -147,6 +148,7 @@ function AthleteLayoutContent() {
     <ActiveWorkoutProvider>
       <HeaderTitleProvider>
         <NativeWidgetBridge />
+        <HealthSyncBridge />
         <PetNotificationsBridge />
         <PetWidgetBridge />
         <TourHost />

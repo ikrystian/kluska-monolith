@@ -90,11 +90,34 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths"></meta-data>
         </provider>
+
+        <!-- Health Connect (HealthConnect plugin): the "privacy policy" link of the permission screen. It opens the policy in the browser and closes. Android 13 and older start the activity, Android 14+ the alias; without the alias Android 14+ grants no health permission. -->
+        <activity
+            android:name=".healthconnect.HealthPermissionsRationaleActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE" />
+            </intent-filter>
+        </activity>
+        <activity-alias
+            android:name="ViewPermissionUsageActivity"
+            android:exported="true"
+            android:targetActivity=".healthconnect.HealthPermissionsRationaleActivity"
+            android:permission="android.permission.START_VIEW_PERMISSION_USAGE">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW_PERMISSION_USAGE" />
+                <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
+            </intent-filter>
+        </activity-alias>
     </application>
 
     <!-- Android 11+ hides other apps unless declared: needed to detect Instagram before sharing to it (InstagramShare plugin) -->
     <queries>
         <package android:name="com.instagram.android" />
+        <!-- The Health Connect app of Android 13 and older (HealthConnect plugin): availability check and client binding -->
+        <package android:name="com.google.android.apps.healthdata" />
     </queries>
 
     <!-- Permissions -->
@@ -121,4 +144,15 @@
     <!-- Barcode scanner (html5-qrcode via getUserMedia in the WebView) -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <!-- Health Connect, read only (HealthConnect plugin). The same ten as HEALTH_CONNECT_PERMISSIONS in src/lib/health-connect.ts and in the backend's src/lib/health/types.ts: no writes, no background, no history, no routes. -->
+    <uses-permission android:name="android.permission.health.READ_STEPS" />
+    <uses-permission android:name="android.permission.health.READ_DISTANCE" />
+    <uses-permission android:name="android.permission.health.READ_TOTAL_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.READ_ACTIVE_CALORIES_BURNED" />
+    <uses-permission android:name="android.permission.health.READ_SLEEP" />
+    <uses-permission android:name="android.permission.health.READ_RESTING_HEART_RATE" />
+    <uses-permission android:name="android.permission.health.READ_HEART_RATE_VARIABILITY" />
+    <uses-permission android:name="android.permission.health.READ_WEIGHT" />
+    <uses-permission android:name="android.permission.health.READ_BODY_FAT" />
+    <uses-permission android:name="android.permission.health.READ_EXERCISE" />
 </manifest>

@@ -3,6 +3,7 @@ package com.athlete.spa;
 import android.os.Bundle;
 
 import com.athlete.spa.cueaudio.CueAudioPlugin;
+import com.athlete.spa.healthconnect.HealthConnectPlugin;
 import com.athlete.spa.instagram.InstagramSharePlugin;
 import com.athlete.spa.locale.AppLocalePlugin;
 import com.athlete.spa.runtracking.RunTrackingPlugin;
@@ -17,6 +18,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(InstagramSharePlugin.class);
         registerPlugin(PetWidgetPlugin.class);
         registerPlugin(AppLocalePlugin.class);
+        registerPlugin(HealthConnectPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

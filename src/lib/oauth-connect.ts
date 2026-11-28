@@ -1,10 +1,11 @@
 import jwt from 'jsonwebtoken';
 import { NextResponse } from 'next/server';
 import { env } from '@/lib/env';
-import { isAllowedOrigin } from '@/lib/allowed-origins';
+import { isAllowedReturnOrigin } from '@/lib/allowed-origins';
+import { getHealthConfig } from '@/lib/health/config';
 
 /**
- * Shared plumbing for the "connect Strava / Spotify" OAuth flows.
+ * Shared plumbing for the "connect Strava / Spotify / Google Health" OAuth flows.
  *
  * Three clients start them:
  *  - the athlete SPA in the Capacitor app — opens /connect in an in-app
@@ -19,15 +20,27 @@ import { isAllowedOrigin } from '@/lib/allowed-origins';
  * someone else's Strava/Spotify account to a user, nor redirect anywhere.
  */
 
-export type OAuthProvider = 'strava' | 'spotify';
+/** Every provider these flows can connect: the id is the URL folder and the `integration=` value. */
+export const OAUTH_PROVIDERS = {
+  strava: { label: 'Strava', color: '#FC4C02' },
+  spotify: { label: 'Spotify', color: '#1DB954' },
+  'google-health': { label: 'Google Health', color: '#4285F4' },
+} as const;
+
+export type OAuthProvider = keyof typeof OAUTH_PROVIDERS;
 type Platform = 'capacitor' | 'web';
 
-interface OAuthState {
+export interface OAuthState {
   sub: string;
   provider: OAuthProvider;
   platform: Platform;
   /** SPA base URL (origin + path, no hash) to return to; web only. */
   returnTo?: string;
+  /**
+   * Ties the flow to the browser that started it: the same value sits in a
+   * cookie set by /connect and the callback compares the two.
+   */
+  nonce?: string;
 }
 
 const STATE_AUDIENCE = 'oauth-connect';
@@ -39,6 +52,10 @@ const APP_DEEP_LINK = 'leniwakluska.com://app';
 const SETTINGS_ROUTE = '/athlete/settings';
 
 export function getOAuthRedirectUri(provider: OAuthProvider): string {
+  // Google Health has its own setting: its client lives in a separate Cloud project.
+  if (provider === 'google-health') return getHealthConfig().google.redirectUri;
+  // Strava and Spotify keep the exact address they have always sent: it has to
+  // match, character for character, what is registered with the provider.
   return `${process.env.NEXTAUTH_URL}/api/${provider}/callback`;
 }
 
@@ -48,7 +65,7 @@ function sanitizeReturnTo(raw: string | null): string | undefined {
   try {
     const url = new URL(raw);
     if (url.protocol !== 'http:' && url.protocol !== 'https:') return undefined;
-    if (!isAllowedOrigin(url.origin)) return undefined;
+    if (!isAllowedReturnOrigin(url.origin)) return undefined;
     return `${url.origin}${url.pathname}`;
   } catch {
     return undefined;
@@ -61,8 +78,16 @@ function stateFromConnectParams(userId: string, provider: OAuthProvider, searchP
   return { sub: userId, provider, platform, ...(returnTo ? { returnTo } : {}) };
 }
 
-export function createOAuthState(userId: string, provider: OAuthProvider, searchParams: URLSearchParams): string {
-  const payload = stateFromConnectParams(userId, provider, searchParams);
+export function createOAuthState(
+  userId: string,
+  provider: OAuthProvider,
+  searchParams: URLSearchParams,
+  extra?: { nonce?: string }
+): string {
+  const payload: OAuthState = {
+    ...stateFromConnectParams(userId, provider, searchParams),
+    ...(extra?.nonce ? { nonce: extra.nonce } : {}),
+  };
   return jwt.sign(payload, env.NEXTAUTH_SECRET, { audience: STATE_AUDIENCE, expiresIn: STATE_MAX_AGE });
 }
 
@@ -92,7 +117,29 @@ export function oauthConnectFailure(provider: OAuthProvider, searchParams: URLSe
 export function oauthResultRedirect(state: OAuthState | null, provider: OAuthProvider, error?: string): NextResponse {
   const result = new URLSearchParams({ integration: provider, result: error ? 'error' : 'connected' });
   if (error) result.set('reason', error);
+  return redirectWithResult(state, provider, result, error);
+}
 
+/**
+ * Google Health only: the grant is stored but not live yet. The app gets a
+ * one-time `code` and has to confirm it with its own session
+ * (`POST /api/google-health/confirm`), so a link someone else started cannot
+ * attach this browser's Google account to their profile. Returns `null` when
+ * there is no app to hand the code to (no deep link and no `returnTo`) —
+ * the caller then discards the grant and reports an error.
+ */
+export function oauthPendingRedirect(state: OAuthState, provider: OAuthProvider, code: string): NextResponse | null {
+  if (state.platform !== 'capacitor' && !state.returnTo) return null;
+  const result = new URLSearchParams({ integration: provider, result: 'pending', code });
+  return redirectWithResult(state, provider, result);
+}
+
+function redirectWithResult(
+  state: OAuthState | null,
+  provider: OAuthProvider,
+  result: URLSearchParams,
+  error?: string
+): NextResponse {
   if (state?.platform === 'capacitor') {
     // A server redirect (not a JS one) — Chrome Custom Tabs only hand custom
     // schemes over to the app when the navigation comes from a redirect chain
@@ -117,8 +164,7 @@ export function oauthResultRedirect(state: OAuthState | null, provider: OAuthPro
  * started the flow. Nothing was saved; offer both ways back.
  */
 function expiredStatePage(provider: OAuthProvider): NextResponse {
-  const label = provider === 'strava' ? 'Strava' : 'Spotify';
-  const color = provider === 'strava' ? '#FC4C02' : '#1DB954';
+  const { label, color } = OAUTH_PROVIDERS[provider];
   const appLink = `${APP_DEEP_LINK}${SETTINGS_ROUTE}?integration=${provider}&result=error&reason=expired`;
   const html = `<!DOCTYPE html>
 <html lang="pl">

@@ -1,5 +1,6 @@
 import mongoose, { Schema, Model, Document } from 'mongoose';
 import bcrypt from 'bcryptjs';
+import { attachHealthSharingReset } from './health-sharing-hook';
 
 export type Gender = 'male' | 'female' | 'other';
 export type TrainingLevelType = 'beginner' | 'intermediate' | 'advanced';
@@ -208,6 +209,10 @@ UserSchema.pre('save', async function () {
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
 });
+
+// Sharing health data is consented to per trainer: any change of trainerId
+// switches the share off (see health-sharing-hook).
+attachHealthSharingReset(UserSchema);
 
 // Method to compare password
 UserSchema.methods.comparePassword = async function (candidatePassword: string): Promise<boolean> {

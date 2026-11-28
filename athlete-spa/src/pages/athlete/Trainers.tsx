@@ -495,7 +495,7 @@ export default function AthleteTrainersPage() {
 
       {/* Trainers Listing */}
       {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="rounded-3xl border border-border/60 bg-card p-4 space-y-3">
               <Skeleton className="h-24 w-full rounded-2xl" />
@@ -517,7 +517,7 @@ export default function AthleteTrainersPage() {
               {t('Pozostali trenerzy ({count})', { count: visible.length })}
             </h2>
           )}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4">
             {visible.map(t => (
               <TrainerCard key={t.id} trainer={t} />
             ))}

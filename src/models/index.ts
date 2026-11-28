@@ -62,6 +62,15 @@ export * from './DashboardPromo';
 export * from './Ad';
 // Trail of changes made in the admin panel
 export * from './AuditLog';
+// Health sync models (never in the /api/db modelMap; reachable only via /api/health/*)
+export * from './HealthProfile';
+export * from './HealthConnection';
+export * from './HealthDailyMetric';
+export * from './HealthBodySample';
+export * from './HealthSleepSession';
+export * from './HealthWorkout';
+export * from './HealthConsentEvent';
+export * from './HealthGrantLedger';
 
 // Export enums from types (no conflicts)
 export { MuscleGroupName, TrainingLevel, SetType } from './types/enums';

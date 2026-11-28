@@ -7,4 +7,7 @@ export async function register() {
 
   const { startWelcomeMessageScheduler } = await import('@/lib/welcome-message');
   startWelcomeMessageScheduler();
+
+  const { startHealthSyncScheduler } = await import('@/lib/health/scheduler');
+  startHealthSyncScheduler();
 }

@@ -21,6 +21,7 @@ import { clearPetWidget } from '@/lib/pet-widget';
 import { unsubscribeFromNativePush } from '@/lib/push';
 import { cancelLocalReminders } from '@/lib/local-reminders';
 import { cancelPetNotifications } from '@/lib/pet-notifications';
+import { clearHealthLocalState } from '@/lib/health-sync';
 import { t } from '@/i18n';
 
 /**
@@ -363,6 +364,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearOfflineQueue();
     // The offline exercise pack holds this account's private/trainer exercises.
     clearOfflineExerciseData();
+    // This phone must not go on uploading Health Connect data for whoever signs in next.
+    clearHealthLocalState();
 
     setUser(null);
   };

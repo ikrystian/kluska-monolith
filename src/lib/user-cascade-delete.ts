@@ -1,4 +1,6 @@
 import { connectToDatabase } from '@/lib/mongodb';
+import { deleteHealthData } from '@/lib/health/delete';
+import { healthLogError } from '@/lib/health/log';
 import { User } from '@/models/User';
 import { Achievement } from '@/models/Achievement';
 import { BodyMeasurement } from '@/models/BodyMeasurement';
@@ -59,6 +61,16 @@ export async function cascadeDeleteUserData(userId: string): Promise<void> {
   // Any other message this user sent (shouldn't exist outside the conversations
   // above, since conversations are 1:1, but cleaned up defensively).
   await Message.deleteMany({ senderId: userId });
+
+  // Health data has its own order of deletion (connections, rows, then the
+  // Google grant is revoked while its token still exists), so it goes through
+  // the one function that knows it. A failure here must not keep the rest of
+  // the account alive.
+  try {
+    await deleteHealthData(userId, { wipeAccount: true, reason: 'account_deleted' });
+  } catch (error) {
+    healthLogError('account_wipe_failed', error, { userId });
+  }
 
   await Promise.all([
     Achievement.deleteMany({ ownerId: userId }),

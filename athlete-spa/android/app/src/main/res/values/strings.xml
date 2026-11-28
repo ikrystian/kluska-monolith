@@ -7,6 +7,8 @@
     <string name="custom_url_scheme" translatable="false">eniwakluska.com</string>
     <!-- Facebook App ID of the Meta app registered for this app. Instagram asks for it when sharing to Stories (InstagramShare plugin); leave empty to omit it. -->
     <string name="instagram_source_application" translatable="false"></string>
+    <!-- Privacy policy opened from the Health Connect permission screen (HealthPermissionsRationaleActivity). It must be the policy of the Play listing. -->
+    <string name="health_privacy_policy_url" translatable="false">https://backend.leniwakluska.pl/polityka-prywatnosci#dane-zdrowotne</string>
 
     <!-- Widget picker (the launcher shows these in the phone's language) -->
     <string name="widget_description">Trening lub bieg w toku z odliczaniem przerwy, a poza nim ostatnie 7 dni, seria dni i najbliższy zaplanowany trening.</string>

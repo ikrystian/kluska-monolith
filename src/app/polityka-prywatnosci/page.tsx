@@ -79,8 +79,45 @@ export default function PrivacyPolicyPage() {
             </ul>
           </section>
 
+          <section id="dane-zdrowotne" className="scroll-mt-8">
+            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">7. Dane o zdrowiu z Google Health i Health Connect</h2>
+            <p>
+              Użytkownik może dobrowolnie połączyć aplikację z kontem Google Health albo z usługą Health Connect na telefonie z Androidem. Bez takiego połączenia aplikacja nie pobiera żadnych danych z tych źródeł.
+            </p>
+            <p className="mt-4">Po połączeniu aplikacja odczytuje wyłącznie:</p>
+            <ul className="list-disc pl-5 mt-2 space-y-1">
+              <li>aktywność dzienną: kroki, dystans, spalone kalorie i minuty aktywności,</li>
+              <li>sen: czas snu i łączny czas poszczególnych faz,</li>
+              <li>tętno spoczynkowe i zmienność tętna (HRV),</li>
+              <li>wagę i zawartość tkanki tłuszczowej,</li>
+              <li>treningi: rodzaj, czas trwania, dystans, kalorie i średnie tętno, bez tras GPS.</li>
+            </ul>
+            <p className="mt-4">
+              Aplikacja niczego nie zapisuje w Google Health ani w Health Connect. Dane te służą jednemu celowi: pokazaniu ich Użytkownikowi w aplikacji obok jego treningów i pomiarów. Podstawą przetwarzania jest wyraźna zgoda Użytkownika (art. 9 ust. 2 lit. a RODO), wyrażana w aplikacji przed połączeniem źródła. Zgodę można wycofać w każdej chwili, odłączając źródło w ustawieniach.
+            </p>
+            <p className="mt-4">
+              Dane o zdrowiu nie są wykorzystywane do wyświetlania reklam, nie są przekazywane do funkcji opartych na sztucznej inteligencji, nie są sprzedawane ani udostępniane innym użytkownikom. Trener przypisany do Użytkownika widzi je wyłącznie wtedy, gdy Użytkownik sam włączy przełącznik „Udostępniaj trenerowi”; przełącznik jest domyślnie wyłączony, a zmiana trenera wyłącza udostępnianie. Poza trenerem dostęp do danych ma tylko dostawca hostingu jako podmiot przetwarzający.
+            </p>
+            <p className="mt-4">
+              Korzystanie przez aplikację z informacji otrzymanych z interfejsów API Google jest zgodne z Zasadami dotyczącymi danych użytkownika w usługach API Google (Google API Services User Data Policy), w tym z wymaganiami dotyczącymi ograniczonego wykorzystania (Limited Use).
+            </p>
+            <p className="mt-4">Jak długo przechowujemy dane o zdrowiu:</p>
+            <ul className="list-disc pl-5 mt-2 space-y-1">
+              <li>odłączenie źródła usuwa od razu wszystko, co z niego pobrano, i odwołuje dostęp aplikacji do konta Google,</li>
+              <li>jeżeli dostęp do Google Health wygaśnie lub zostanie cofnięty po stronie Google, pobrane wcześniej dane są usuwane po 30 dniach,</li>
+              <li>usunięcie konta usuwa wszystkie dane o zdrowiu,</li>
+              <li>dane o zdrowiu nie są dołączane do standardowych kopii zapasowych bazy.</li>
+            </ul>
+            <p className="mt-4">
+              Dostępem do tych danych Użytkownik zarządza w aplikacji, w ustawieniach, w grupie „Dane o zdrowiu”: może tam odłączyć źródło, pobrać swoje dane i usunąć je wszystkie. Dostęp można też cofnąć poza aplikacją: na koncie Google (Bezpieczeństwo → Połączenia z aplikacjami i usługami innych firm) oraz w ustawieniach Health Connect na telefonie.
+            </p>
+            <p className="mt-4">
+              Dane o zdrowiu są szyfrowane w trakcie przesyłania, a klucz dostępu do konta Google jest przechowywany w postaci zaszyfrowanej.
+            </p>
+          </section>
+
           <section>
-            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">7. Zmiany w Polityce Prywatności</h2>
+            <h2 className="text-xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">8. Zmiany w Polityce Prywatności</h2>
             <p>
               Zastrzegamy sobie prawo do wprowadzania zmian w niniejszej Polityce Prywatności. O wszelkich zmianach Użytkownicy zostaną poinformowani.
             </p>

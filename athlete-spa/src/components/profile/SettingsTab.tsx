@@ -4,6 +4,7 @@ import { useUserProfile } from '@/contexts/UserProfileContext';
 import { t } from '@/i18n';
 import { AccountTypeSection } from './AccountTypeSection';
 import { IntegrationsSection } from './IntegrationsSection';
+import { HealthIntegrationsSection } from './HealthIntegrationsSection';
 import { AppSettingsSections } from './AppSettingsSections';
 import { OfflineDataSection } from './OfflineDataSection';
 
@@ -20,6 +21,8 @@ export function SettingsTab({ onLogout }: { onLogout: () => void }) {
         isProfileLoading={isLoading}
         onStravaChanged={() => void refetch()}
       />
+
+      <HealthIntegrationsSection />
 
       <AppSettingsSections />
 
