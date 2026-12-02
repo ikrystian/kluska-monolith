@@ -18,6 +18,8 @@ type ActivityItem = {
   /** minutes */
   durationMin?: number;
   exerciseCount?: number;
+  /** Photo attached to a finished workout */
+  photoUrl?: string;
   /** Strava sport type (Run, Ride, ...) */
   sport?: string;
   text?: string;
@@ -45,7 +47,7 @@ export async function GET(request: NextRequest) {
 
     const [workouts, runs, stravaActivities, statuses, summaries] = await Promise.all([
       WorkoutLog.find({ athleteId: { $in: friendIds }, status: 'completed', endTime: { $gte: since } })
-        .select('athleteId workoutName endTime duration exercises.exercise.name')
+        .select('athleteId workoutName endTime duration exercises.exercise.name photoURL')
         .sort({ endTime: -1 })
         .limit(limit)
         .lean(),
@@ -75,6 +77,7 @@ export async function GET(request: NextRequest) {
         title: w.workoutName,
         durationMin: w.duration,
         exerciseCount: w.exercises?.length ?? 0,
+        photoUrl: w.photoURL || undefined,
       })),
       ...runs.map(r => ({
         id: String(r._id),

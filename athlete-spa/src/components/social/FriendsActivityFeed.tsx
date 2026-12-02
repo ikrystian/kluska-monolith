@@ -1,8 +1,11 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
 import { Bike, Dumbbell, Footprints, MessageSquareText, Activity, UserPlus, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { resolveMediaUrl } from '@/lib/api-client';
+import { resolveStoredImageUrl } from '@/lib/upload';
 import { useFriends, useFriendsActivity, type FriendActivityItem } from '@/lib/friends';
 import { SocialAvatar, socialName } from './SocialAvatar';
 import { dateLocale, formatDecimal, plural, t } from '@/i18n';
@@ -64,22 +67,35 @@ function timeAgo(date: string): string {
 
 export function FriendActivityRow({ item }: { item: FriendActivityItem }) {
   const { icon: Icon, label, meta } = describe(item);
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const photo = item.photoUrl && !photoFailed ? resolveMediaUrl(resolveStoredImageUrl(item.photoUrl)) : undefined;
   return (
-    <li className="flex items-start gap-3 rounded-2xl bg-card p-3">
-      <div className="relative shrink-0">
-        <SocialAvatar user={item.user} />
-        <span className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full border-2 border-card bg-secondary text-primary">
-          <Icon className="h-3 w-3" />
-        </span>
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-baseline justify-between gap-2">
-          <p className="truncate text-sm font-semibold">{socialName(item.user)}</p>
-          <span className="shrink-0 text-xs text-muted-foreground">{timeAgo(item.date)}</span>
+    <li className="rounded-2xl bg-card p-3">
+      <div className="flex items-start gap-3">
+        <div className="relative shrink-0">
+          <SocialAvatar user={item.user} />
+          <span className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full border-2 border-card bg-secondary text-primary">
+            <Icon className="h-3 w-3" />
+          </span>
         </div>
-        <p className={item.type === 'status' ? 'line-clamp-2 text-sm' : 'truncate text-sm'}>{label}</p>
-        {meta.length > 0 && <p className="text-xs tabular-nums text-muted-foreground">{meta.join(' · ')}</p>}
+        <div className="min-w-0 flex-1">
+          <div className="flex items-baseline justify-between gap-2">
+            <p className="truncate text-sm font-semibold">{socialName(item.user)}</p>
+            <span className="shrink-0 text-xs text-muted-foreground">{timeAgo(item.date)}</span>
+          </div>
+          <p className={item.type === 'status' ? 'line-clamp-2 text-sm' : 'truncate text-sm'}>{label}</p>
+          {meta.length > 0 && <p className="text-xs tabular-nums text-muted-foreground">{meta.join(' · ')}</p>}
+        </div>
       </div>
+      {photo && (
+        <img
+          src={photo}
+          alt={t('Zdjęcie z treningu: {name}', { name: item.title })}
+          loading="lazy"
+          onError={() => setPhotoFailed(true)}
+          className="mt-3 aspect-[4/3] w-full rounded-xl bg-secondary object-cover"
+        />
+      )}
     </li>
   );
 }

@@ -108,7 +108,7 @@ export function TodayHero({ active, planned, doneToday, lastWorkout }: TodayHero
     );
   }
 
-  const repeatHref = lastWorkout?.sourceWorkoutId ? `/athlete/log?workoutId=${lastWorkout.sourceWorkoutId}` : '/athlete/log';
+  const repeatHref = lastWorkout ? `/athlete/log?historyId=${lastWorkout.id}` : '/athlete/log';
   return (
     <section className="rounded-2xl bg-card p-4">
       <p className="mt-1.5 text-sm text-muted-foreground">{t('Odpocznij albo wejdź na salę. Wybór należy do Ciebie.')}</p>

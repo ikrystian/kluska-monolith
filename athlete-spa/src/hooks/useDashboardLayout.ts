@@ -11,6 +11,7 @@ import { useUser } from '@/lib/db-hooks';
  */
 
 export const DASHBOARD_SECTION_IDS = [
+  'friends-activity',
   'daily-goals',
   'pet',
   'habits',
@@ -22,7 +23,6 @@ export const DASHBOARD_SECTION_IDS = [
   'challenges',
   'recent',
   'goals',
-  'friends-activity',
 ] as const;
 
 export type DashboardSectionId = (typeof DASHBOARD_SECTION_IDS)[number];
@@ -71,11 +71,28 @@ function normalizeStoredLayout(stored: unknown): DashboardSectionState[] {
   return result;
 }
 
+/**
+ * "Ekipa" moved from the last slot to the first. A layout stored before that
+ * still has it at the bottom, so it is lifted to the top once. The flag is set
+ * on the first load of any user, so a later reorder is never undone.
+ */
 function loadLayout(storageKey: string | null): DashboardSectionState[] {
   if (!storageKey) return DEFAULT_LAYOUT;
   try {
+    const flagKey = `${storageKey}:friends-on-top`;
     const raw = localStorage.getItem(storageKey);
-    return raw ? normalizeStoredLayout(JSON.parse(raw)) : DEFAULT_LAYOUT;
+    const needsLift = !localStorage.getItem(flagKey);
+    if (needsLift) localStorage.setItem(flagKey, '1');
+    if (!raw) return DEFAULT_LAYOUT;
+
+    const layout = normalizeStoredLayout(JSON.parse(raw));
+    if (!needsLift) return layout;
+
+    const friends = layout.find(s => s.id === 'friends-activity');
+    if (!friends) return layout;
+    const lifted = [friends, ...layout.filter(s => s.id !== 'friends-activity')];
+    localStorage.setItem(storageKey, JSON.stringify(lifted));
+    return lifted;
   } catch {
     return DEFAULT_LAYOUT;
   }

@@ -1,0 +1,46 @@
+{
+  "title": "Ankieta samopoczucia po tygodniu treningowym",
+  "description": "Krótka ankieta na koniec tygodnia. Pomoże mi dopasować obciążenie i regenerację do Twojego samopoczucia.",
+  "status": "active",
+  "questions": [
+    {
+      "type": "closed",
+      "text": "Jak oceniasz swoje ogólne samopoczucie w tym tygodniu?",
+      "options": ["Bardzo dobre", "Dobre", "Przeciętne", "Słabe", "Bardzo słabe"],
+      "required": true
+    },
+    {
+      "type": "closed",
+      "text": "Ile średnio godzin snu miałeś(-aś) w ciągu doby?",
+      "options": ["Mniej niż 5 h", "5–6 h", "7–8 h", "Więcej niż 8 h"],
+      "required": true
+    },
+    {
+      "type": "closed",
+      "text": "Jak oceniasz poziom zmęczenia po treningach?",
+      "options": ["Niski", "Umiarkowany", "Wysoki", "Przewlekłe zmęczenie"],
+      "required": true
+    },
+    {
+      "type": "closed",
+      "text": "Czy odczuwasz jakiekolwiek bóle mięśni lub stawów?",
+      "options": ["Nie", "Lekkie, nie przeszkadzają w treningu", "Tak, ograniczają mnie w treningu"],
+      "required": true
+    },
+    {
+      "type": "open",
+      "text": "Gdzie dokładnie odczuwasz ból lub dyskomfort? (jeśli dotyczy)",
+      "required": false
+    },
+    {
+      "type": "open",
+      "text": "Które ćwiczenia lub treningi w tym tygodniu były dla Ciebie najtrudniejsze?",
+      "required": false
+    },
+    {
+      "type": "open",
+      "text": "Czy masz uwagi albo pytania do planu treningowego na kolejny tydzień?",
+      "required": false
+    }
+  ]
+}

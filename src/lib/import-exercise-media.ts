@@ -202,7 +202,9 @@ async function runCli() {
   }
 
   console.log(`📂 Wczytywanie ćwiczeń z: ${jsonPath}...`);
-  const raw = JSON.parse(await fs.readFile(jsonPath, 'utf8'));
+  // `jsonPath` is dynamic: without the ignore hint Turbopack treats this read as "any file in the
+  // project" and traces every file (incl. upload-data) for the route that imports this module.
+  const raw = JSON.parse(await fs.readFile(/* turbopackIgnore: true */ jsonPath, 'utf8'));
   const exercises = (raw.exercises || []) as { id: string; image_url: string; animation_url: string }[];
 
   console.log(`🚀 Rozpoczynanie pobierania mediów dla ${exercises.length} ćwiczeń...`);

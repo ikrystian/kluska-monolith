@@ -261,6 +261,28 @@ function workoutToLogValues(workout: Workout): LogFormValues {
   };
 }
 
+/** Zakończony trening jako punkt wyjścia nowej sesji: te same serie, żadna nie odhaczona. */
+function logToLogValues(log: WorkoutLog): LogFormValues {
+  return {
+    workoutName: log.workoutName,
+    exerciseSeries: log.exercises.map(ex => ({
+      exerciseId: getExerciseId(ex.exercise) || ex.exerciseId || '',
+      sets: ex.sets.map((s, i) => ({
+        number: s.number || i + 1,
+        type: s.type || SetType.WorkingSet,
+        reps: s.reps,
+        weight: s.weight,
+        restTimeSeconds: s.restTimeSeconds || 60,
+        duration: s.duration,
+        completed: false
+      })),
+      tempo: ex.tempo || "2-0-2-0",
+      tip: ex.tip
+    })),
+    level: TrainingLevel.Intermediate
+  };
+}
+
 // --- WORKOUT BUILDER VIEW ---
 // Allows the user to prepare the workout before starting the timer
 function WorkoutBuilderView({ initialData, onStart, onCancel }: { initialData: LogFormValues; onStart: (data: LogFormValues) => void; onCancel: () => void }) {
@@ -722,6 +744,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
           next.set('logId', workoutLogId);
           // Clean up workoutId if present as we are now in a specific log
           next.delete('workoutId');
+          next.delete('historyId');
           return next;
         }, { replace: true });
       }
@@ -2130,25 +2153,7 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
 
   const handleRepeatWorkout = (log: WorkoutLog) => {
     noteExercises(log.exercises.map(ex => ex.exercise));
-    const workoutData: LogFormValues = {
-      workoutName: log.workoutName,
-      exerciseSeries: log.exercises.map(ex => ({
-        exerciseId: getExerciseId(ex.exercise) || ex.exerciseId || '',
-        sets: ex.sets.map((s, i) => ({
-          number: s.number || i + 1,
-          type: s.type || SetType.WorkingSet,
-          reps: s.reps,
-          weight: s.weight,
-          restTimeSeconds: s.restTimeSeconds || 60,
-          duration: s.duration,
-          completed: false
-        })),
-        tempo: ex.tempo || "2-0-2-0",
-        tip: ex.tip
-      })),
-      level: TrainingLevel.Intermediate
-    };
-    onStartBuilder(workoutData);
+    onStartBuilder(logToLogValues(log));
   }
 
   const handleStartEmpty = () => {
@@ -2397,6 +2402,10 @@ export default function LogWorkoutPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const workoutId = searchParams.get('workoutId');
   const logId = searchParams.get('logId');
+  // „Powtórz …” z pulpitu i historii: zakończony trening do rozpoczęcia od nowa.
+  const historyId = searchParams.get('historyId');
+  // Szablon powtarzanego treningu, żeby nowa sesja została z nim powiązana.
+  const [repeatedSourceId, setRepeatedSourceId] = useState<string | null>(null);
   // Ćwiczenie przyjęte z kodu QR na maszynie (/athlete/exercise/:id → /athlete/log?addExercise=)
   const pendingExerciseId = searchParams.get('addExercise');
   const location = useLocation();
@@ -2409,6 +2418,7 @@ export default function LogWorkoutPage() {
   const [planDay, setPlanDay] = useState<PlanDayRef | null>(null);
   const { data: preselectedWorkout, isLoading: isLoadingPreselected } = useDoc<Workout>('workouts', workoutId);
   const { data: specificWorkoutLog } = useDoc<WorkoutLog>('workoutLogs', logId);
+  const { data: repeatedLog, error: repeatedLogError } = useDoc<WorkoutLog>('workoutLogs', historyId);
 
   // Older templates may hold an exercise by name only. Those few names are
   // looked up directly; each view loads the exercises it shows by id.
@@ -2438,7 +2448,7 @@ export default function LogWorkoutPage() {
       noteExercises(activeLog.exercises.map(ex => ex.exercise));
 
       // If user tried to start a new workout via URL but has an active one
-      if (workoutId && activeLog.id !== workoutId) { // Note: workoutId param is a Workout ID, activeLog.id is Log ID. We can't easily compare, but existence of activeLog takes precedence.
+      if ((workoutId && activeLog.id !== workoutId) || historyId) { // Note: workoutId param is a Workout ID, activeLog.id is Log ID. We can't easily compare, but existence of activeLog takes precedence.
         // Ideally we'd check if they are trying to start the SAME workout, but for now strict single-session policy.
         // We can show a toast only if we haven't already set up the view
         if (view !== 'active') {
@@ -2476,7 +2486,7 @@ export default function LogWorkoutPage() {
       setBuilderData({ ...resumedData, startTime: activeLog.startTime } as any); // Type assertion if we don't update schema yet
       setView('active');
     }
-  }, [activeWorkouts, specificWorkoutLog, logId, workoutId, view]);
+  }, [activeWorkouts, specificWorkoutLog, logId, workoutId, historyId, view]);
 
   // Auto-start builder if workoutId is present and workout is loaded AND NO ACTIVE WORKOUT
   useEffect(() => {
@@ -2561,7 +2571,25 @@ export default function LogWorkoutPage() {
     handleStartBuilder(workoutToLogValues(planWorkout), handOverPlanDay);
   }, [planWorkout, handOverPlanDay, isLoadingActive, activeWorkouts]);
 
+  // Powtórka startuje od razu do sesji, bez ekranu edycji ćwiczeń.
+  useEffect(() => {
+    if (!historyId || !repeatedLog || !activeWorkouts || view !== 'selection') return;
+    // Parametr działa raz: po nieudanym starcie nie może uruchamiać treningu w kółko.
+    setSearchParams(prev => {
+      const next = new URLSearchParams(prev);
+      next.delete('historyId');
+      return next;
+    }, { replace: true });
+    if (activeWorkouts.length > 0) return; // jedna sesja naraz
+    noteExercises(repeatedLog.exercises.map(ex => ex.exercise));
+    setRepeatedSourceId(repeatedLog.sourceWorkoutId ?? null);
+    setBuilderData(logToLogValues(repeatedLog));
+    setPlanDay(null);
+    setView('active');
+  }, [historyId, repeatedLog, activeWorkouts, view, setSearchParams]);
+
   const handleStartBuilder = (data: LogFormValues, startedFromPlanDay?: PlanDayRef) => {
+    setRepeatedSourceId(null);
     setBuilderData(data);
     setPlanDay(startedFromPlanDay ?? null);
     // Dzień z planu startuje od razu do sesji, bez ekranu edycji ćwiczeń.
@@ -2580,6 +2608,7 @@ export default function LogWorkoutPage() {
   }
 
   const handleFinishWorkout = () => {
+    setRepeatedSourceId(null);
     setBuilderData(null);
     setPlanDay(null);
     setView('selection');
@@ -2592,7 +2621,7 @@ export default function LogWorkoutPage() {
           initialWorkout={builderData}
           onFinishWorkout={handleFinishWorkout}
           initialLogId={activeLogId}
-          sourceWorkoutId={workoutId} // Pass the workout template ID
+          sourceWorkoutId={workoutId ?? repeatedSourceId} // Pass the workout template ID
           pendingExerciseId={pendingExerciseId}
           planDay={planDay}
         />
@@ -2610,6 +2639,14 @@ export default function LogWorkoutPage() {
         />
       </div>
     )
+  }
+
+  if (historyId && !repeatedLogError) {
+    return (
+      <div className="flex h-full items-center justify-center">
+        <Loader2 className="h-7 w-7 animate-spin text-muted-foreground" />
+      </div>
+    );
   }
 
   return (

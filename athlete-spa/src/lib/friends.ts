@@ -43,6 +43,8 @@ export interface FriendActivityItem {
   distanceKm?: number;
   durationMin?: number;
   exerciseCount?: number;
+  /** Photo the friend attached to a finished workout. */
+  photoUrl?: string;
   sport?: string;
   text?: string;
   user: SocialUserSummary;

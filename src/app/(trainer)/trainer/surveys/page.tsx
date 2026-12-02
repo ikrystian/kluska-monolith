@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { format } from 'date-fns';
 import { pl } from 'date-fns/locale';
-import { PlusCircle, ClipboardList, Eye, Users, CheckCircle, Clock, Loader2 } from 'lucide-react';
+import { PlusCircle, ClipboardList, Eye, Users, CheckCircle, Clock, Loader2, FileUp } from 'lucide-react';
 import {
     Card,
     CardContent,
@@ -15,6 +15,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
+import { SurveyImportDialog } from '@/components/trainer/SurveyImportDialog';
 import { useCollection, useUser, useDoc } from '@/lib/db-hooks';
 import {
     Table,
@@ -67,6 +68,7 @@ const statusLabels: Record<string, { label: string; variant: 'default' | 'second
 export default function SurveysPage() {
     const { toast } = useToast();
     const { user } = useUser();
+    const [importOpen, setImportOpen] = useState(false);
 
     // Get current user profile
     const { data: userProfile } = useDoc<UserProfile>('users', user?.uid || null);
@@ -95,13 +97,29 @@ export default function SurveysPage() {
                     <h1 className="font-headline text-3xl font-bold">Ankiety</h1>
                     <p className="text-muted-foreground">Twórz i zarządzaj ankietami dla swoich sportowców</p>
                 </div>
-                <Button asChild>
-                    <Link href="/trainer/surveys/new">
-                        <PlusCircle className="mr-2 h-4 w-4" />
-                        Nowa Ankieta
-                    </Link>
-                </Button>
+                <div className="flex items-center gap-2">
+                    <Button variant="outline" onClick={() => setImportOpen(true)} disabled={!user}>
+                        <FileUp className="mr-2 h-4 w-4" />
+                        Importuj z JSON
+                    </Button>
+                    <Button asChild>
+                        <Link href="/trainer/surveys/new">
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Nowa Ankieta
+                        </Link>
+                    </Button>
+                </div>
             </div>
+
+            {user && (
+                <SurveyImportDialog
+                    open={importOpen}
+                    onOpenChange={setImportOpen}
+                    trainerId={user.uid}
+                    trainerName={userProfile?.name || 'Trener'}
+                    onImported={refetchSurveys}
+                />
+            )}
 
             <Card>
                 <CardHeader>
