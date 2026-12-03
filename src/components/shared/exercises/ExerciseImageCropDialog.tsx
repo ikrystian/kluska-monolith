@@ -129,7 +129,7 @@ export function ExerciseImageCropDialog({
         </DialogHeader>
 
         <div className="flex justify-center">
-          <div className="relative max-h-[400px] overflow-auto">
+          <div className="relative max-h-[900px] overflow-auto">
             <ReactCrop
               crop={crop}
               onChange={(_, percentCrop) => setCrop(percentCrop)}

@@ -227,7 +227,7 @@ export function AvatarUploadDialog({
                         </div>
                     ) : (
                         <div className="flex flex-col items-center gap-4">
-                            <div className="relative max-h-[400px] overflow-auto">
+                            <div className="relative max-h-[900px] overflow-auto">
                                 <ReactCrop
                                     crop={crop}
                                     onChange={(_, percentCrop) => setCrop(percentCrop)}
