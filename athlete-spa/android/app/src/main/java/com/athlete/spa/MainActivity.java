@@ -5,6 +5,7 @@ import android.os.Bundle;
 import com.athlete.spa.cueaudio.CueAudioPlugin;
 import com.athlete.spa.healthconnect.HealthConnectPlugin;
 import com.athlete.spa.instagram.InstagramSharePlugin;
+import com.athlete.spa.keepawake.KeepAwakePlugin;
 import com.athlete.spa.locale.AppLocalePlugin;
 import com.athlete.spa.runtracking.RunTrackingPlugin;
 import com.athlete.spa.widget.PetWidgetPlugin;
@@ -19,6 +20,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(PetWidgetPlugin.class);
         registerPlugin(AppLocalePlugin.class);
         registerPlugin(HealthConnectPlugin.class);
+        registerPlugin(KeepAwakePlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

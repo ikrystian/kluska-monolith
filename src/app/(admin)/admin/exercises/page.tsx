@@ -3,5 +3,5 @@
 import { ExercisesListView } from '@/components/shared/exercises';
 
 export default function AdminExercisesPage() {
-  return <ExercisesListView role="admin" />;
+  return <ExercisesListView role="admin" groupVariants />;
 }

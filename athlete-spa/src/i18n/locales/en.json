@@ -3416,5 +3416,7 @@
   "Twój adres e-mail w Google nie jest zweryfikowany.": "Your Google email address is not verified.",
   "Twoje dane z tego urządzenia zostały bezpiecznie zapisane na koncie.": "Your data from this device has been safely saved to your account.",
   "Włącz": "Enable",
-  "Włącz powiadomienia push, aby dostawać alerty o nowych wiadomościach.": "Enable push notifications to get alerts for new messages."
+  "Włącz powiadomienia push, aby dostawać alerty o nowych wiadomościach.": "Enable push notifications to get alerts for new messages.",
+  "Nie wygaszaj ekranu": "Keep screen on",
+  "Ekran pozostaje włączony podczas używania aplikacji.": "The screen stays on while you use the app."
 }

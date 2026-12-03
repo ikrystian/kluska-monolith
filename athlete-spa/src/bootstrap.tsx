@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { HashRouter } from 'react-router-dom';
 // Puts the athlete's colour scheme on <html> before the first render.
 import '@/lib/color-scheme';
+// Reapplies the "keep the screen on" setting (Android).
+import '@/lib/keep-awake';
 import App from './App';
 import { AnimateReveal } from '@/components/animate-reveal';
 // Installs the local reader for the downloaded exercise library before the first fetch.

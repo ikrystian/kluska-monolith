@@ -3,7 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
 import { Camera as CameraPlugin } from '@capacitor/camera';
 import { useTheme } from 'next-themes';
-import { Bell, CalendarClock, Camera, Languages, Lightbulb, MapPin, Monitor, Moon, Palette, RotateCcw, Sun, SwatchBook, TimerOff, TrendingUp, Vibrate, Volume2, VolumeX, type LucideIcon } from 'lucide-react';
+import { Bell, CalendarClock, Camera, Languages, Lightbulb, MapPin, Monitor, Moon, Palette, RotateCcw, Smartphone, Sun, SwatchBook, TimerOff, TrendingUp, Vibrate, Volume2, VolumeX, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { ColorSchemePicker } from '@/components/color-scheme-picker';
@@ -24,6 +24,7 @@ import {
   setWeeklySummaryEnabled,
   setWorkoutRemindersEnabled,
 } from '@/lib/app-permissions';
+import { isKeepAwakeEnabled, isKeepAwakeSupported, setKeepAwakeEnabled } from '@/lib/keep-awake';
 import { resyncLocalReminders } from '@/lib/local-reminders';
 import {
   isNativePushSupported,
@@ -50,6 +51,7 @@ const C = {
   theme: 'hsl(var(--chart-4))',
   scheme: 'hsl(var(--primary))',
   haptics: 'hsl(var(--primary))',
+  keepAwake: 'hsl(var(--chart-4))',
   sound: 'hsl(var(--chart-2))',
   location: '#0EA5E9',
   camera: '#8B5CF6',
@@ -196,6 +198,8 @@ export function AppSettingsSections() {
   const hapticsSupported = useMemo(() => isHapticsSupported(), []);
   const pushSupported = useMemo(() => isNativePushSupported() || isBrowserNotificationSupported(), []);
   const [hapticsOn, setHapticsOn] = useState(() => isHapticsEnabled());
+  const keepAwakeSupported = useMemo(() => isKeepAwakeSupported(), []);
+  const [keepAwakeOn, setKeepAwakeOn] = useState(() => isKeepAwakeEnabled());
   const uid = useUser().user?.uid;
   const { data: profile } = useDoc<UserProfile>('users', uid ?? null);
   const toursOn = areToursEnabled(profile);
@@ -442,6 +446,25 @@ export function AppSettingsSections() {
                   setHapticsEnabled(checked);
                   setHapticsOn(checked);
                   if (checked) haptic('impact');
+                }}
+              />
+            }
+          />
+        )}
+        {keepAwakeSupported && (
+          <SettingsRow
+            icon={Smartphone}
+            color={C.keepAwake}
+            htmlFor="keep-awake"
+            title={t('Nie wygaszaj ekranu')}
+            description={t('Ekran pozostaje włączony podczas używania aplikacji.')}
+            control={
+              <Switch
+                id="keep-awake"
+                checked={keepAwakeOn}
+                onCheckedChange={(checked) => {
+                  setKeepAwakeEnabled(checked);
+                  setKeepAwakeOn(checked);
                 }}
               />
             }
