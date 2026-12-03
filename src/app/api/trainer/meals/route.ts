@@ -16,8 +16,8 @@ export async function GET(req: NextRequest) {
         await connectToDatabase();
         const includePublic = req.nextUrl.searchParams.get('include') === 'public';
         const filter = includePublic
-            ? { $or: [{ trainerId: session.user.id }, { isPublic: true }] }
-            : { trainerId: session.user.id };
+            ? { $or: [{ trainerId: session.user.id, fromDiary: { $ne: true } }, { isPublic: true }] }
+            : { trainerId: session.user.id, fromDiary: { $ne: true } };
         const meals = await SavedMeal.find(filter).sort({ createdAt: -1 });
         return NextResponse.json({ meals });
     } catch (error) {

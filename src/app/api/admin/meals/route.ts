@@ -26,7 +26,8 @@ export async function GET(request: NextRequest) {
         const page = Math.max(1, parseInt(params.get('page') || '1') || 1);
         const limit = Math.min(100, Math.max(1, parseInt(params.get('limit') || '25') || 25));
 
-        const query: Record<string, unknown> = {};
+        // Meals athletes saved for themselves are not part of the catalogue.
+        const query: Record<string, unknown> = { fromDiary: { $ne: true } };
         if (search) query.name = { $regex: diacriticInsensitivePattern(search), $options: 'i' };
         if (isDishCategory(dishCategory)) query.dishCategory = dishCategory;
         if (visibility === 'public') query.isPublic = true;

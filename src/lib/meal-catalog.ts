@@ -58,9 +58,15 @@ export function diacriticInsensitivePattern(query: string): string {
 
 /**
  * Mongo filter for meals a user may find and log: every public meal, plus
- * private meals of the user's own trainer (and their own, for trainers).
+ * private meals of the user's own trainer, plus everything they own. What a
+ * trainer saved from their personal diary stays out of their clients' sight.
  */
 export function visibleMealsFilter(userId: string, trainerId?: string | null) {
-    const owners = [userId, trainerId].filter((id): id is string => Boolean(id));
-    return { $or: [{ isPublic: true }, { trainerId: { $in: owners } }] };
+    return {
+        $or: [
+            { isPublic: true },
+            { trainerId: userId },
+            ...(trainerId ? [{ trainerId, fromDiary: { $ne: true } }] : []),
+        ],
+    };
 }

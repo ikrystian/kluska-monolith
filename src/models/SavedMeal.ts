@@ -8,6 +8,8 @@ export interface ISavedMeal extends Document {
     trainerId: string;
     /** Public meals can be found and logged by every user. */
     isPublic: boolean;
+    /** Put together by a user from their own food diary; private to that user (`trainerId` holds their id). */
+    fromDiary?: boolean;
     dishCategory: DishCategory;
     ingredients: {
         name: string;
@@ -35,6 +37,7 @@ const SavedMealSchema = new Schema<ISavedMeal>(
         description: { type: String, trim: true, maxlength: 500 },
         trainerId: { type: String, required: true, index: true },
         isPublic: { type: Boolean, default: false, index: true },
+        fromDiary: { type: Boolean },
         dishCategory: { type: String, enum: DISH_CATEGORIES, default: 'other', index: true },
         ingredients: [{
             name: { type: String, required: true },

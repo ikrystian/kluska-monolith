@@ -168,6 +168,8 @@ export interface ReadyMeal {
     ingredients: { name: string; amount?: number; unit?: string }[];
     /** Private meal prepared by the athlete's own trainer. */
     fromTrainer: boolean;
+    /** Saved by the athlete from their own diary (missing when the backend predates it). */
+    mine?: boolean;
 }
 
 /** Serving weight in grams when every ingredient is measured in g/ml. */

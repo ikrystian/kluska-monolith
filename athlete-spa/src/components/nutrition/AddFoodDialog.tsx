@@ -21,7 +21,7 @@ import {
     type RecentFood,
 } from '@/lib/nutrition';
 import { formatNumber, plural, pluralForm, t } from '@/i18n';
-import { ReadyMealCarousel, ReadyMealDetail, ReadyMealList, ReadyMealRow, useDebounced, useReadyMeals } from '@/components/nutrition/ReadyMeals';
+import { ReadyMealCarousel, ReadyMealDetail, ReadyMealList, ReadyMealRow, useDebounced, useMyMeals, useReadyMeals } from '@/components/nutrition/ReadyMeals';
 import {
     BudgetLine,
     FoodList,
@@ -144,6 +144,8 @@ interface QuickAdd {
 
 export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdded, goal, totals }: AddFoodDialogProps) {
     const [view, setView] = useState<View>('home');
+    /** The dish list was opened from "Moje posiłki", so it starts narrowed to them. */
+    const [dishesMine, setDishesMine] = useState(false);
     const [mealType, setMealType] = useState<MealType>(defaultMealType);
     const [selected, setSelected] = useState<SelectedProduct | null>(null);
     const [selectedMeal, setSelectedMeal] = useState<ReadyMeal | null>(null);
@@ -284,6 +286,11 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
         });
     };
 
+    const showDishes = (mine: boolean) => {
+        setDishesMine(mine);
+        setView('dishes');
+    };
+
     const subTitle = selected ? t('Ile zjedzone?') : selectedMeal ? t('Ile porcji?') : VIEW_TITLES[view];
     const goBack = () => {
         if (selected) setSelected(null);
@@ -375,6 +382,7 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
                             onPreview={setPending}
                             onSaved={(entry) => afterAdd(entry, true)}
                             onError={(message) => toast.error(message)}
+                            onDeleted={() => setSelectedMeal(null)}
                         />
                     ) : view === 'scan' ? (
                         <ScanView onFound={(product) => setSelected({ ...product, entrySource: 'barcode' })} />
@@ -383,7 +391,7 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
                     ) : view === 'dishes' ? (
                         <div className="space-y-4">
                             {searchField}
-                            <ReadyMealList query={trimmedQuery} onSelect={setSelectedMeal} trailing={(meal) => <MealQuickAdd meal={meal} quick={quick} />} />
+                            <ReadyMealList query={trimmedQuery} initialCategory={dishesMine ? 'mine' : null} onSelect={setSelectedMeal} trailing={(meal) => <MealQuickAdd meal={meal} quick={quick} />} />
                         </div>
                     ) : (
                         <div className="space-y-5">
@@ -396,7 +404,7 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
                                             <button
                                                 key={target}
                                                 type="button"
-                                                onClick={() => setView(target)}
+                                                onClick={() => (target === 'dishes' ? showDishes(false) : setView(target))}
                                                 className="pressable-sm flex min-w-0 flex-col items-center gap-1.5 rounded-2xl bg-secondary/40 px-1 py-2.5"
                                             >
                                                 <Icon className="h-5 w-5 text-volt" />
@@ -421,7 +429,7 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
                                     onSearchWeb={() => handleWebSearch()}
                                     onSelectProduct={(product) => setSelected({ ...product, entrySource: 'search' })}
                                     onSelectMeal={setSelectedMeal}
-                                    onShowAllDishes={() => setView('dishes')}
+                                    onShowAllDishes={() => showDishes(false)}
                                     onManual={() => setView('manual')}
                                 />
                             ) : (
@@ -431,7 +439,9 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
                                     frequent={frequentFoods}
                                     quick={quick}
                                     onOpenRecent={openRecent}
-                                    onShowDishes={() => setView('dishes')}
+                                    mealType={mealType}
+                                    onShowDishes={() => showDishes(false)}
+                                    onShowMyMeals={() => showDishes(true)}
                                     onSelectMeal={setSelectedMeal}
                                 />
                             )}
@@ -482,6 +492,7 @@ function MealQuickAdd({ meal, quick }: { meal: ReadyMeal; quick: QuickAdd }) {
 /* ───────────────────────── Start screen ───────────────────────── */
 
 const FREQUENT_PREVIEW = 6;
+const MY_MEALS_PREVIEW = 4;
 
 function StartScreen({
     usual,
@@ -489,7 +500,9 @@ function StartScreen({
     frequent,
     quick,
     onOpenRecent,
+    mealType,
     onShowDishes,
+    onShowMyMeals,
     onSelectMeal,
 }: {
     /** What the athlete tends to log at the chosen meal. */
@@ -499,7 +512,9 @@ function StartScreen({
     frequent: RecentFood[] | undefined;
     quick: QuickAdd;
     onOpenRecent: (food: RecentFood) => void;
+    mealType: MealType;
     onShowDishes: () => void;
+    onShowMyMeals: () => void;
     onSelectMeal: (meal: ReadyMeal) => void;
 }) {
     const [showAll, setShowAll] = useState(false);
@@ -507,6 +522,9 @@ function StartScreen({
     // Newcomers have little history to tap, so they get dish ideas instead.
     const { data: popular } = useReadyMeals('');
     const suggestDishes = frequent !== undefined && known < 4 && popular && popular.length > 0;
+    const { data: myMeals = [] } = useMyMeals();
+    // Meals saved from this part of the day first; each group stays newest-first.
+    const sortedMyMeals = [...myMeals.filter((meal) => meal.mealType === mealType), ...myMeals.filter((meal) => meal.mealType !== mealType)];
     const shownFrequent = showAll ? frequent : frequent?.slice(0, FREQUENT_PREVIEW);
 
     if (frequent === undefined) {
@@ -515,6 +533,27 @@ function StartScreen({
 
     return (
         <div className="space-y-5">
+            {sortedMyMeals.length > 0 && (
+                <section className="space-y-2">
+                    <SectionLabel
+                        action={
+                            sortedMyMeals.length > MY_MEALS_PREVIEW && (
+                                <button type="button" onClick={onShowMyMeals} className="flex items-center text-xs font-semibold text-volt">
+                                    {t('Wszystkie ({count})', { count: sortedMyMeals.length })} <ChevronRight className="h-3.5 w-3.5" />
+                                </button>
+                            )
+                        }
+                    >
+                        {t('Moje posiłki')}
+                    </SectionLabel>
+                    <FoodList>
+                        {sortedMyMeals.slice(0, MY_MEALS_PREVIEW).map((meal) => (
+                            <ReadyMealRow key={meal.id} meal={meal} onSelect={onSelectMeal} trailing={<MealQuickAdd meal={meal} quick={quick} />} />
+                        ))}
+                    </FoodList>
+                </section>
+            )}
+
             {usual.length > 0 && (
                 <section className="space-y-2">
                     <SectionLabel>{usualLabel}</SectionLabel>
@@ -564,7 +603,7 @@ function StartScreen({
                     >
                         {t('Gotowe dania')}
                     </SectionLabel>
-                    <ReadyMealCarousel meals={pickVaried(popular, 10)} onSelect={onSelectMeal} />
+                    <ReadyMealCarousel meals={pickVaried(popular.filter((meal) => !meal.mine), 10)} onSelect={onSelectMeal} />
                 </section>
             )}
         </div>

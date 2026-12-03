@@ -1,4 +1,4 @@
-import { CopyPlus, Loader2, Plus } from 'lucide-react';
+import { BookmarkPlus, CopyPlus, Loader2, Plus } from 'lucide-react';
 
 import { MACROS, MEAL_TYPE_LABELS, formatGrams, formatKcal, isServingsUnit, sumTotals, type DiaryEntry, type MealType } from '@/lib/nutrition';
 import { formatNumber, plural, pluralForm, t } from '@/i18n';
@@ -19,6 +19,8 @@ interface MealSectionProps {
     highlighted: boolean;
     onAdd: () => void;
     onOpenEntry: (entry: DiaryEntry) => void;
+    /** Saves the meal's entries as one reusable meal. */
+    onSaveMeal: () => void;
     /** What this meal looked like the day before; offered as a one-tap copy while the meal is empty. */
     previous?: DiaryEntry[];
     previousLabel: string;
@@ -27,7 +29,7 @@ interface MealSectionProps {
 }
 
 /** One meal of the day: what was eaten, its calories, and the way to add more. */
-export function MealSection({ type, entries, highlighted, onAdd, onOpenEntry, previous, previousLabel, onCopyPrevious, isCopying }: MealSectionProps) {
+export function MealSection({ type, entries, highlighted, onAdd, onOpenEntry, onSaveMeal, previous, previousLabel, onCopyPrevious, isCopying }: MealSectionProps) {
     const Icon = MEAL_TYPE_ICONS[type];
     const totals = sumTotals(entries);
     const hasEntries = entries.length > 0;
@@ -90,6 +92,18 @@ export function MealSection({ type, entries, highlighted, onAdd, onOpenEntry, pr
                         </li>
                     ))}
                 </ul>
+            )}
+
+            {/* A single entry is already one tap away in the add dialog, so only a set is worth naming. */}
+            {entries.length > 1 && (
+                <button
+                    type="button"
+                    onClick={onSaveMeal}
+                    className="row-tap flex w-full items-center gap-2 border-t border-border/50 px-4 py-2.5 text-left text-[13px] font-semibold text-muted-foreground"
+                >
+                    <BookmarkPlus className="h-4 w-4 shrink-0 text-volt" />
+                    {t('Zapisz jako posiłek')}
+                </button>
             )}
 
             {!hasEntries && previous && previousTotals && (

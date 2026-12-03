@@ -30,6 +30,7 @@ import { DayBalance } from '@/components/nutrition/DayBalance';
 import { EntrySheet } from '@/components/nutrition/EntrySheet';
 import { GoalSheet } from '@/components/nutrition/GoalSheet';
 import { MealSection } from '@/components/nutrition/MealSection';
+import { SaveMealSheet, type MealDraft } from '@/components/nutrition/SaveMealSheet';
 import { WeekStrip } from '@/components/nutrition/WeekStrip';
 import { cn } from '@/lib/utils';
 import { AdSlot } from '@/components/ads/AdSlot';
@@ -72,6 +73,7 @@ export default function NutritionPage() {
     const [dialogOpen, setDialogOpen] = useState(false);
     const [dialogMealType, setDialogMealType] = useState<MealType>('Breakfast');
     const [editing, setEditing] = useState<DiaryEntry | null>(null);
+    const [mealDraft, setMealDraft] = useState<MealDraft | null>(null);
     const [goalOpen, setGoalOpen] = useState(false);
     /** Meal being copied from the previous day; 'all' for the whole day. */
     const [copying, setCopying] = useState<MealType | 'all' | null>(null);
@@ -256,6 +258,7 @@ export default function NutritionPage() {
                             highlighted={isToday && type === mealForNow()}
                             onAdd={() => openAddDialog(type)}
                             onOpenEntry={setEditing}
+                            onSaveMeal={() => setMealDraft({ mealType: type, entries: entriesByMeal.get(type) ?? [] })}
                             previous={showingOtherDay ? undefined : previousByMeal.get(type)}
                             previousLabel={copyLabel}
                             onCopyPrevious={() => handleCopy(type)}
@@ -285,6 +288,8 @@ export default function NutritionPage() {
                 goal={goal}
                 totals={totals}
             />
+
+            <SaveMealSheet draft={mealDraft} onClose={() => setMealDraft(null)} />
 
             <GoalSheet
                 open={goalOpen}

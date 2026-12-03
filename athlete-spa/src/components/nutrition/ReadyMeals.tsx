@@ -1,10 +1,14 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import useSWR from 'swr';
-import { ChefHat, Loader2, Plus, UserRound } from 'lucide-react';
+import { Bookmark, ChefHat, Loader2, Plus, Trash2, UserRound } from 'lucide-react';
+
+import toast from 'react-hot-toast';
 
 import { apiFetch } from '@/lib/api-client';
 import {
     DISH_CATEGORIES,
+    MEAL_TYPE_LABELS,
+    isServingsUnit,
     mealWeight,
     type DiaryEntry,
     type DishCategory,
@@ -14,7 +18,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FoodList, FoodRow, MacroSummary, SectionLabel, ServingsStepper } from '@/components/nutrition/FoodParts';
-import { plural, t } from '@/i18n';
+import { formatNumber, plural, pluralForm, t } from '@/i18n';
 import { cn } from '@/lib/utils';
 
 export const DISH_CATEGORY_LABEL = Object.fromEntries(DISH_CATEGORIES.map((c) => [c.value, c.label])) as Record<DishCategory, string>;
@@ -43,6 +47,21 @@ export function useReadyMeals(query: string, category: DishCategory | null = nul
     return useSWR<ReadyMeal[]>(`/api/athlete/nutrition/meals?${params.toString()}`, mealsFetcher, { keepPreviousData: true });
 }
 
+/** Meals the athlete saved from their own diary, newest first. */
+export function useMyMeals(enabled = true) {
+    const { data, ...rest } = useSWR<ReadyMeal[]>(enabled ? '/api/athlete/nutrition/meals?mine=1' : null, mealsFetcher);
+    // A backend that predates saved meals ignores the filter and returns the whole catalogue.
+    return { ...rest, data: data?.filter((meal) => meal.mine) };
+}
+
+/** What kind of dish it is; the athlete's own meals have no dish category, so they show the meal they were saved from. */
+const mealKind = (meal: ReadyMeal) => (meal.mine ? MEAL_TYPE_LABELS[meal.mealType] : DISH_CATEGORY_LABEL[meal.dishCategory] ?? t('Inne'));
+
+function ingredientAmount(amount: number, unit = 'g') {
+    if (!isServingsUnit(unit)) return `${Math.round(amount)} ${unit}`;
+    return `${formatNumber(amount, { maximumFractionDigits: 2 })} ${pluralForm(Number.isInteger(amount) ? amount : 5, 'porcja', 'porcje', 'porcji')}`;
+}
+
 function mealDetail(meal: ReadyMeal) {
     const weight = mealWeight(meal);
     return (
@@ -53,7 +72,13 @@ function mealDetail(meal: ReadyMeal) {
                     {t('Od trenera')} ·{' '}
                 </span>
             )}
-            {DISH_CATEGORY_LABEL[meal.dishCategory] ?? t('Inne')}
+            {meal.mine && (
+                <span className="font-medium text-primary">
+                    <Bookmark className="mr-0.5 inline h-3 w-3 align-[-2px]" />
+                    {t('Mój posiłek')} ·{' '}
+                </span>
+            )}
+            {mealKind(meal)}
             {weight ? ` · ${weight} g` : ''} · {t('B {protein} g', { protein: Math.round(meal.protein) })}
         </>
     );
@@ -106,22 +131,34 @@ export function ReadyMealCarousel({ meals, onSelect }: { meals: ReadyMeal[]; onS
  */
 export function ReadyMealList({
     query = '',
+    initialCategory = null,
     onSelect,
     trailing,
 }: {
     query?: string;
+    initialCategory?: 'mine' | null;
     onSelect: (meal: ReadyMeal) => void;
     trailing?: (meal: ReadyMeal) => ReactNode;
 }) {
-    const [category, setCategory] = useState<DishCategory | null>(null);
+    const [category, setCategory] = useState<DishCategory | 'mine' | null>(initialCategory);
+    const { data: myMeals } = useMyMeals();
     const debouncedQuery = useDebounced(query.trim(), 250);
-    const { data: meals, error, isLoading } = useReadyMeals(debouncedQuery.length >= 2 ? debouncedQuery : '', category);
+    const {
+        data: found,
+        error,
+        isLoading,
+    } = useReadyMeals(debouncedQuery.length >= 2 ? debouncedQuery : '', category === 'mine' ? null : category);
+    const meals = category === 'mine' ? found?.filter((meal) => meal.mine) : found;
 
     return (
         <div className="space-y-3">
             <div className="-mx-5">
                 <div className="no-scrollbar flex w-0 min-w-full gap-1.5 overflow-x-auto px-5 pb-0.5">
-                    {[{ value: null, label: t('Wszystkie') } as const, ...DISH_CATEGORIES.filter((c) => c.value !== 'other')].map((option) => (
+                    {[
+                        { value: null, label: t('Wszystkie') } as const,
+                        ...(category === 'mine' || (myMeals && myMeals.length > 0) ? [{ value: 'mine', label: t('Moje') } as const] : []),
+                        ...DISH_CATEGORIES.filter((c) => c.value !== 'other'),
+                    ].map((option) => (
                         <button
                             key={option.value ?? 'all'}
                             type="button"
@@ -170,12 +207,16 @@ interface ReadyMealDetailProps {
     onPreview?: (calories: number) => void;
     onSaved: (entry: DiaryEntry) => void;
     onError: (message: string) => void;
+    /** One of the athlete's own meals was deleted. */
+    onDeleted: () => void;
 }
 
 /** Portion picker + "add to diary" for one ready-made dish. */
-export function ReadyMealDetail({ meal, date, mealType, onPreview, onSaved, onError }: ReadyMealDetailProps) {
+export function ReadyMealDetail({ meal, date, mealType, onPreview, onSaved, onError, onDeleted }: ReadyMealDetailProps) {
     const [servings, setServings] = useState(1);
     const [isSaving, setIsSaving] = useState(false);
+    const [confirmDelete, setConfirmDelete] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
     const weight = mealWeight(meal);
 
     const added = {
@@ -207,6 +248,23 @@ export function ReadyMealDetail({ meal, date, mealType, onPreview, onSaved, onEr
         }
     };
 
+    const handleDelete = async () => {
+        if (!confirmDelete) {
+            setConfirmDelete(true);
+            return;
+        }
+        setIsDeleting(true);
+        try {
+            const response = await apiFetch(`/api/athlete/nutrition/meals/${meal.id}`, { method: 'DELETE' });
+            if (!response.ok) throw new Error('Request failed');
+            toast.success(t('Usunięto „{name}"', { name: meal.name }));
+            onDeleted();
+        } catch {
+            onError(t('Nie udało się usunąć posiłku.'));
+            setIsDeleting(false);
+        }
+    };
+
     return (
         <div className="flex min-h-full flex-col gap-4">
             <div className="flex items-start gap-3">
@@ -217,7 +275,7 @@ export function ReadyMealDetail({ meal, date, mealType, onPreview, onSaved, onEr
                     <p className="text-[17px] font-semibold leading-snug">{meal.name}</p>
                     <p className="mt-0.5 text-[13px] text-muted-foreground">
                         {meal.fromTrainer ? `${t('Od Twojego trenera')} · ` : ''}
-                        {DISH_CATEGORY_LABEL[meal.dishCategory] ?? t('Inne')}
+                        {mealKind(meal)}
                         {weight ? ` · ${t('porcja ok. {weight} g', { weight })}` : ''}
                     </p>
                 </div>
@@ -241,7 +299,7 @@ export function ReadyMealDetail({ meal, date, mealType, onPreview, onSaved, onEr
                                 <span className="truncate">{ingredient.name}</span>
                                 {ingredient.amount != null && (
                                     <span className="shrink-0 tabular-nums text-muted-foreground">
-                                        {Math.round(ingredient.amount * servings)} {ingredient.unit ?? 'g'}
+                                        {ingredientAmount(ingredient.amount * servings, ingredient.unit)}
                                     </span>
                                 )}
                             </li>
@@ -250,8 +308,21 @@ export function ReadyMealDetail({ meal, date, mealType, onPreview, onSaved, onEr
                 </details>
             )}
 
+            {meal.mine && (
+                <Button
+                    type="button"
+                    variant="secondary"
+                    className="h-11 w-full rounded-2xl text-destructive"
+                    onClick={handleDelete}
+                    disabled={isSaving || isDeleting}
+                >
+                    {isDeleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />}
+                    {confirmDelete ? t('Na pewno usunąć posiłek?') : t('Usuń z moich posiłków')}
+                </Button>
+            )}
+
             <div className="mt-auto pt-1">
-                <Button className="h-12 w-full rounded-2xl text-[15px]" onClick={handleSave} disabled={isSaving}>
+                <Button className="h-12 w-full rounded-2xl text-[15px]" onClick={handleSave} disabled={isSaving || isDeleting}>
                     {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
                     {t('Dodaj · {kcal} kcal', { kcal: added.calories })}
                 </Button>

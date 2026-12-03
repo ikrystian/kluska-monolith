@@ -161,7 +161,9 @@ async function addSavedMeal(userId: string, date: string, mealType: FoodDiaryMea
     await connectToDatabase();
     const profile = await User.findById(userId, { trainerId: 1 }).lean().catch(() => null);
     const trainerId = (profile as { trainerId?: string } | null)?.trainerId ?? null;
-    const meal = await SavedMeal.findOne({ _id: mealId, ...visibleMealsFilter(userId, trainerId) });
+    const meal =
+        (await SavedMeal.findOne({ _id: mealId, ...visibleMealsFilter(userId, trainerId) })) ??
+        (await lastLoggedServing(userId, mealId));
     if (!meal) {
         return NextResponse.json({ error: 'Meal not found' }, { status: 404 });
     }
@@ -183,6 +185,19 @@ async function addSavedMeal(userId: string, date: string, mealType: FoodDiaryMea
     });
 
     return NextResponse.json({ entry: entry.toJSON() }, { status: 201 });
+}
+
+/** One serving of a meal that is gone by now, as the athlete last logged it — so "add again" keeps working. */
+async function lastLoggedServing(userId: string, mealId: string) {
+    const entry = await FoodDiaryEntry.findOne({ ownerId: userId, source: 'meal', productId: mealId }).sort({ createdAt: -1 }).lean();
+    if (!entry || entry.amount <= 0) return null;
+    return {
+        name: entry.name,
+        totalCalories: entry.calories / entry.amount,
+        totalProtein: entry.protein / entry.amount,
+        totalCarbs: entry.carbs / entry.amount,
+        totalFat: entry.fat / entry.amount,
+    };
 }
 
 function parseServings(servings: unknown): number | null {
