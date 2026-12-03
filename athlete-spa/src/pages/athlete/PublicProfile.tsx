@@ -1,36 +1,46 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import useSWR from 'swr';
-import { formatDistanceToNow } from 'date-fns';
-import { Calendar, Heart, Image as ImageIcon, MapPin, Trophy, UserX } from 'lucide-react';
+import { Calendar, Footprints, Heart, Image as ImageIcon, MapPin, Share2, UserX } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, SectionHeader } from '@/components/ui/section';
+import { Facebook, Instagram, Twitter } from '@/components/ui/social-icons';
+import { ChallengeSheet } from '@/components/challenges/ChallengeSheet';
+import {
+  AchievementsSection,
+  ActivitySection,
+  FavoriteGymsSection,
+  LevelCard,
+  PhotoGrid,
+  RecentWorkoutsSection,
+  RecordsSection,
+  RunningSection,
+  StatsGrid,
+  TopExercisesSection,
+  VolumeSection,
+  type AthleteProfileData,
+  type ProfileRecord,
+} from '@/components/social/AthleteProfileSections';
 import { FriendButton } from '@/components/social/FriendButton';
 import { SocialAvatar } from '@/components/social/SocialAvatar';
-import { resolveMediaUrl } from '@/lib/api-client';
+import { toast } from '@/hooks/use-toast';
+import { getApiBaseUrl } from '@/lib/api-client';
+import { copyToClipboard } from '@/lib/clipboard';
 import { jsonFetcher, useUser } from '@/lib/db-hooks';
 import { useAthletes, type SocialUserSummary } from '@/lib/friends';
-import { resolveStoredImageUrl } from '@/lib/upload';
-import { dateLocale, formatDate, pluralForm, t } from '@/i18n';
-
-interface ProfileRecord {
-  id: string;
-  exerciseName: string;
-  type: 'max_weight' | 'max_reps' | 'max_duration';
-  value: number;
-  reps?: number;
-  achievedAt: string;
-}
+import { fmtNumber } from '@/components/dashboard/summary-visuals';
+import { formatDate, plural, t } from '@/i18n';
 
 interface ProfilePost {
   id: string;
   imageUrl: string;
+  likesCount?: number;
 }
 
 /** Response of GET /api/social/profile/:userId. */
-interface PublicProfileResponse {
+interface SocialProfileResponse {
   profile: { userId: string; nickname: string; avatarUrl?: string; bio?: string; createdAt: string };
   user: SocialUserSummary | null;
   stats: { postsCount: number; totalLikes: number };
@@ -38,26 +48,17 @@ interface PublicProfileResponse {
   recentPosts: ProfilePost[];
 }
 
-function formatRecordValue(record: ProfileRecord): string {
-  switch (record.type) {
-    case 'max_weight':
-      return `${record.value} kg${record.reps ? ` × ${record.reps}` : ''}`;
-    case 'max_reps':
-      return t('{count} powt.', { count: record.value });
-    case 'max_duration':
-      return `${record.value} s`;
-    default:
-      return String(record.value);
-  }
-}
+const LEVEL_LABELS: Record<string, string> = {
+  beginner: t('Początkujący'),
+  intermediate: t('Średniozaawansowany'),
+  advanced: t('Zaawansowany'),
+};
 
-function timeAgo(date: string): string {
-  try {
-    return formatDistanceToNow(new Date(date), { addSuffix: true, locale: dateLocale() });
-  } catch {
-    return '';
-  }
-}
+const SOCIALS = [
+  { key: 'instagram', icon: Instagram, label: 'Instagram' },
+  { key: 'facebook', icon: Facebook, label: 'Facebook' },
+  { key: 'twitter', icon: Twitter, label: 'Twitter / X' },
+] as const;
 
 function ProfileSkeleton() {
   return (
@@ -67,43 +68,38 @@ function ProfileSkeleton() {
         <Skeleton className="h-7 w-40" />
         <Skeleton className="h-4 w-28" />
       </div>
-      <div className="grid grid-cols-3 gap-3">
-        <Skeleton className="h-20 rounded-2xl" />
-        <Skeleton className="h-20 rounded-2xl" />
-        <Skeleton className="h-20 rounded-2xl" />
+      <Skeleton className="h-28 rounded-2xl" />
+      <div className="grid grid-cols-2 gap-2.5">
+        <Skeleton className="h-24 rounded-2xl" />
+        <Skeleton className="h-24 rounded-2xl" />
+        <Skeleton className="h-24 rounded-2xl" />
+        <Skeleton className="h-24 rounded-2xl" />
       </div>
       <Skeleton className="h-40 rounded-2xl" />
     </div>
   );
 }
 
-function Stat({ icon: Icon, value, label }: { icon: typeof Heart; value: number; label: string }) {
-  return (
-    <div className="flex flex-col items-center rounded-2xl bg-card px-2 py-4 text-center">
-      <Icon className="mb-1.5 h-4 w-4 text-muted-foreground" />
-      <span className="font-headline text-2xl font-bold leading-none tabular-nums">{value}</span>
-      <span className="mt-1 text-xs font-semibold text-muted-foreground">{label}</span>
-    </div>
-  );
-}
-
-/** Public profile of another athlete: who they are, their numbers and latest posts. */
+/** Public profile of another athlete — the in-app counterpart of the web page /profile/:id. */
 export default function AthletePublicProfilePage() {
   const { userId } = useParams<{ userId: string }>();
   const { user: me } = useUser();
   const isMe = !!me && me.uid === userId;
+  const [challengeOpen, setChallengeOpen] = useState(false);
 
-  const { data, error, isLoading } = useSWR<PublicProfileResponse>(
-    userId ? `/api/social/profile/${userId}` : null,
-    jsonFetcher
-  );
+  // Either half may be missing: no social profile yet, or no training profile (e.g. a trainer).
+  const social = useSWR<SocialProfileResponse>(userId ? `/api/social/profile/${userId}` : null, jsonFetcher);
+  const training = useSWR<AthleteProfileData>(userId ? `/api/public/profile/${userId}` : null, jsonFetcher);
   // The athlete list already knows our relation to this person (friends / invited / none).
   const { data: athletes } = useAthletes(!isMe);
   const athlete = useMemo(() => athletes?.find(a => a.userId === userId), [athletes, userId]);
 
-  if (isLoading && !data) return <ProfileSkeleton />;
+  const socialData = social.data;
+  const full = training.data;
 
-  if (error || !data) {
+  if ((social.isLoading && !socialData) || (training.isLoading && !full)) return <ProfileSkeleton />;
+
+  if (!userId || (!socialData && !full)) {
     return (
       <div className="page">
         <EmptyState
@@ -120,26 +116,50 @@ export default function AthletePublicProfilePage() {
     );
   }
 
-  const { profile, stats, records, recentPosts } = data;
-  const summary: SocialUserSummary = data.user ?? {
-    userId: profile.userId,
-    displayName: profile.nickname,
-    nickname: profile.nickname,
-    avatarUrl: profile.avatarUrl,
+  const nickname = socialData?.profile.nickname ?? full?.user.nickname;
+  const name = full?.user.name ?? socialData?.user?.displayName;
+  const title = nickname ? `@${nickname}` : name ?? t('Zawodnik');
+  const summary: SocialUserSummary = socialData?.user ?? {
+    userId,
+    displayName: name ?? title,
+    nickname,
+    avatarUrl: socialData?.profile.avatarUrl ?? full?.user.avatarUrl,
   };
-  const joined = new Date(profile.createdAt);
+  const location = summary.location ?? full?.user.location;
+  const bio = socialData?.profile.bio ?? full?.user.bio;
+  const joined = new Date(full?.user.memberSince ?? socialData?.profile.createdAt ?? NaN);
+  const levelLabel = LEVEL_LABELS[full?.user.trainingLevel ?? ''];
+  const links = SOCIALS.map(item => ({ ...item, href: full?.user.socialLinks?.[item.key] })).filter(item =>
+    /^https?:\/\//i.test(item.href ?? '')
+  );
+  const photos = full?.socialPhotos ?? socialData?.recentPosts ?? [];
+
+  const handleShare = async () => {
+    const url = `${getApiBaseUrl() || window.location.origin}/profile/${userId}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, url });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+      }
+    }
+    if (await copyToClipboard(url)) toast({ title: t('Skopiowano link do profilu') });
+    else toast({ title: t('Błąd'), description: t('Nie udało się skopiować linku do schowka.'), variant: 'destructive' });
+  };
 
   return (
     <div className="page space-y-6 pb-8">
       <section className="flex flex-col items-center pt-2 text-center">
         <SocialAvatar user={summary} className="h-24 w-24 text-3xl" />
-        <h2 className="mt-3 max-w-full truncate font-headline text-2xl font-bold">@{profile.nickname}</h2>
+        <h2 className="mt-3 max-w-full truncate font-headline text-2xl font-bold">{title}</h2>
+        {nickname && name && name !== nickname && <p className="max-w-full truncate text-sm text-muted-foreground">{name}</p>}
 
         <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-          {summary.location && (
+          {location && (
             <span className="flex items-center gap-1">
               <MapPin className="h-3.5 w-3.5" />
-              {summary.location}
+              {location}
             </span>
           )}
           {!Number.isNaN(joined.getTime()) && (
@@ -150,65 +170,103 @@ export default function AthletePublicProfilePage() {
           )}
         </div>
 
-        {profile.bio && <p className="mt-3 max-w-sm text-[15px] leading-relaxed">{profile.bio}</p>}
+        {(isMe || levelLabel) && (
+          <div className="mt-3 flex flex-wrap justify-center gap-2">
+            {levelLabel && <Badge variant="secondary" className="px-3 py-1.5 text-xs">{levelLabel}</Badge>}
+            {isMe && <Badge variant="secondary" className="px-3 py-1.5 text-xs">{t('To Twój profil')}</Badge>}
+          </div>
+        )}
 
-        <div className="mt-4">
-          {isMe ? (
-            <Badge variant="secondary" className="px-3 py-1.5 text-xs">
-              {t('To Twój profil')}
-            </Badge>
-          ) : (
-            athlete && <FriendButton athlete={athlete} />
+        {bio && <p className="mt-3 max-w-sm text-[15px] leading-relaxed">{bio}</p>}
+
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          {!isMe && athlete && <FriendButton athlete={athlete} />}
+          {!isMe && athlete?.relation === 'friends' && (
+            <Button size="sm" className="h-9 gap-1.5 rounded-full" onClick={() => setChallengeOpen(true)}>
+              <Footprints className="h-4 w-4" />
+              {t('Wyzwij')}
+            </Button>
           )}
+          <Button size="sm" variant="outline" className="h-9 gap-1.5 rounded-full" onClick={handleShare}>
+            <Share2 className="h-4 w-4" />
+            {t('Udostępnij')}
+          </Button>
+          {links.map(({ key, href, icon: Icon, label }) => (
+            <a
+              key={key}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={label}
+              className="pressable grid h-9 w-9 place-items-center rounded-full bg-secondary"
+            >
+              <Icon className="h-4 w-4" />
+            </a>
+          ))}
         </div>
+
+        {socialData && (
+          <div className="mt-4 flex items-center gap-4 text-sm font-semibold text-muted-foreground">
+            <span className="flex items-center gap-1.5">
+              <ImageIcon className="h-4 w-4" />
+              {plural(socialData.stats.postsCount, 'post', 'posty', 'postów')}
+            </span>
+            <span className="flex items-center gap-1.5">
+              <Heart className="h-4 w-4" />
+              {plural(socialData.stats.totalLikes, 'polubienie', 'polubienia', 'polubień')}
+            </span>
+          </div>
+        )}
       </section>
 
-      <section className="grid grid-cols-3 gap-3" aria-label={t('Statystyki')}>
-        <Stat icon={ImageIcon} value={stats.postsCount} label={pluralForm(stats.postsCount, 'Post', 'Posty', 'Postów')} />
-        <Stat icon={Heart} value={stats.totalLikes} label={pluralForm(stats.totalLikes, 'Polubienie', 'Polubienia', 'Polubień')} />
-        <Stat icon={Trophy} value={records.length} label={pluralForm(records.length, 'Rekord', 'Rekordy', 'Rekordów')} />
-      </section>
+      {full && (
+        <>
+          <LevelCard gamification={full.gamification} />
+          <StatsGrid data={full} />
+          <RunningSection km={full.stats.totalRunningKm} />
+          <ActivitySection days={full.activityCalendar} />
+        </>
+      )}
 
-      {records.length > 0 && (
-        <section>
-          <SectionHeader title={t('Rekordy osobiste')} />
-          <ul className="divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
-            {records.slice(0, 5).map(record => (
-              <li key={record.id} className="flex items-center justify-between gap-3 px-4 py-3">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold">{record.exerciseName}</p>
-                  <p className="text-xs text-muted-foreground">{timeAgo(record.achievedAt)}</p>
-                </div>
-                <span className="shrink-0 font-headline text-lg font-bold tabular-nums">{formatRecordValue(record)}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+      <RecordsSection records={full?.personalRecords ?? socialData?.records ?? []} />
+
+      {full && (
+        <>
+          <VolumeSection trend={full.volumeTrends} />
+          <RecentWorkoutsSection workouts={full.recentWorkouts} />
+          <TopExercisesSection exercises={full.topExercises} />
+          <AchievementsSection badges={full.gamification.achievementBadges ?? []} />
+        </>
       )}
 
       <section>
         <SectionHeader title={t('Ostatnie posty')} />
-        {recentPosts.length === 0 ? (
+        {photos.length === 0 ? (
           <EmptyState
             icon={ImageIcon}
             title={t('Brak postów')}
             description={t('Ta osoba nie dodała jeszcze żadnego zdjęcia.')}
           />
         ) : (
-          <ul className="grid grid-cols-3 gap-1.5">
-            {recentPosts.slice(0, 6).map(post => (
-              <li key={post.id} className="aspect-square overflow-hidden rounded-xl bg-muted">
-                <img
-                  src={resolveMediaUrl(resolveStoredImageUrl(post.imageUrl))}
-                  alt={t('Post użytkownika @{nickname}', { nickname: profile.nickname })}
-                  loading="lazy"
-                  className="h-full w-full object-cover"
-                />
-              </li>
-            ))}
-          </ul>
+          <PhotoGrid photos={photos} name={title} />
         )}
       </section>
+
+      {full && (
+        <>
+          <FavoriteGymsSection gyms={full.favoriteGyms} />
+          {full.gamification.currentFitCoins > 0 && (
+            <p className="text-center text-xs text-muted-foreground">
+              {t('{coins} FitCoins · zdobyte punkty: {points}', {
+                coins: fmtNumber(full.gamification.currentFitCoins),
+                points: fmtNumber(full.gamification.totalPointsEarned),
+              })}
+            </p>
+          )}
+        </>
+      )}
+
+      <ChallengeSheet open={challengeOpen} onOpenChange={setChallengeOpen} friendId={userId} />
     </div>
   );
 }

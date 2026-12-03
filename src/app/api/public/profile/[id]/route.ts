@@ -4,7 +4,10 @@ import { byteSize, sendSerialized, serializeJson, type SerializedJson } from '@/
 import { cached, cacheKeys } from '@/lib/server-cache';
 import { User } from '@/models/User';
 import { WorkoutLog } from '@/models/WorkoutLog';
-import { calculateLevelFromXP, calculateXPForLevel } from '@/lib/gamification/point-calculator';
+import { calculateLevelFromXP } from '@/lib/gamification/point-calculator';
+import { CATALOG, type Rarity } from '@/lib/gamification/catalog';
+import { AchievementBadge } from '@/models/AchievementBadge';
+import { isValidObjectId } from 'mongoose';
 import { GamificationProfile } from '@/models/GamificationProfile';
 import { Gym } from '@/models/Gym';
 import { PersonalRecord } from '@/models/PersonalRecord';
@@ -61,9 +64,12 @@ interface PublicProfileResponse {
     };
     gamification: {
         level: number;
+        /** XP collected within the current level (not the all-time total). */
         experiencePoints: number;
         experienceToNextLevel: number;
+        /** Names of unlocked achievements. */
         achievements: string[];
+        achievementBadges: Array<{ id: string; name: string; icon?: string; rarity: Rarity }>;
         totalPointsEarned: number;
         currentFitCoins: number;
     };
@@ -103,9 +109,21 @@ function calculateDaysInApp(createdAt: Date): number {
     return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 }
 
-// Calculate XP needed for next level (exponential scaling)
-function calculateXPForNextLevel(currentLevel: number): number {
-    return calculateXPForLevel(currentLevel);
+/** Unlocked achievements by id: the code catalog plus badges stored in the database. */
+async function resolveAchievements(ids: string[]) {
+    const catalog = new Map(CATALOG.map(entry => [entry.key, entry]));
+    const databaseIds = ids.filter(id => !catalog.has(id) && isValidObjectId(id));
+    const stored = databaseIds.length > 0
+        ? await AchievementBadge.find({ _id: { $in: databaseIds } }).select('name rarity').lean()
+        : [];
+    const badges = new Map(stored.map(badge => [String(badge._id), badge]));
+
+    return ids.flatMap(id => {
+        const entry = catalog.get(id);
+        if (entry) return [{ id, name: entry.name, icon: entry.icon, rarity: entry.rarity }];
+        const badge = badges.get(id);
+        return badge ? [{ id, name: badge.name, rarity: badge.rarity as Rarity }] : [];
+    });
 }
 
 /**
@@ -156,6 +174,7 @@ async function buildProfile(athleteId: string): Promise<SerializedJson | null> {
         workoutLogs,
         gamificationProfile,
         personalRecords,
+        personalRecordsCount,
         socialPosts,
         runningSessions,
         stravaActivities,
@@ -185,6 +204,7 @@ async function buildProfile(athleteId: string): Promise<SerializedJson | null> {
             .sort({ achievedAt: -1 })
             .limit(6)
             .lean(),
+        PersonalRecord.countDocuments({ athleteId }),
         // Social photos (last 12)
         SocialPost.find({ authorId: athleteId })
             .select('imageUrl description likesCount createdAt')
@@ -291,9 +311,8 @@ async function buildProfile(athleteId: string): Promise<SerializedJson | null> {
         .sort();
 
     // Poziom liczony z XP — pole `level` w starszych profilach nigdy nie było zapisywane.
-    const currentLevel = calculateLevelFromXP(gamificationProfile?.experiencePoints || 0).level;
-    const currentXP = gamificationProfile?.experiencePoints || 0;
-    const xpForNextLevel = calculateXPForNextLevel(currentLevel);
+    const levelInfo = calculateLevelFromXP(gamificationProfile?.experiencePoints || 0);
+    const achievementBadges = await resolveAchievements(gamificationProfile?.achievements || []);
 
     let totalRunningKm = 0;
     // Add manual running sessions
@@ -325,7 +344,7 @@ async function buildProfile(athleteId: string): Promise<SerializedJson | null> {
             totalWorkouts: workoutLogs.length,
             totalTonnage: Math.round(totalTonnage),
             currentStreak: gamificationProfile?.streaks?.workout || 0,
-            personalRecordsCount: personalRecords.length,
+            personalRecordsCount,
             avgWorkoutsPerWeek,
             bestWorkoutTonnage: Math.round(bestWorkoutTonnage),
             longestStreak,
@@ -333,10 +352,11 @@ async function buildProfile(athleteId: string): Promise<SerializedJson | null> {
             earthEquatorPercentage: Math.round(earthEquatorPercentage * 100) / 100,
         },
         gamification: {
-            level: currentLevel,
-            experiencePoints: currentXP,
-            experienceToNextLevel: xpForNextLevel,
-            achievements: gamificationProfile?.achievements || [],
+            level: levelInfo.level,
+            experiencePoints: levelInfo.currentXP,
+            experienceToNextLevel: levelInfo.xpForNextLevel,
+            achievements: achievementBadges.map(badge => badge.name),
+            achievementBadges,
             totalPointsEarned: gamificationProfile?.totalPointsEarned || 0,
             currentFitCoins: gamificationProfile?.currentFitCoins || 0,
         },

@@ -3432,5 +3432,19 @@
   "Włącz": "Aktivieren",
   "Włącz powiadomienia push, aby dostawać alerty o nowych wiadomościach.": "Aktiviere Push-Benachrichtigungen, um Hinweise zu neuen Nachrichten zu erhalten.",
   "Nie wygaszaj ekranu": "Bildschirm anlassen",
-  "Ekran pozostaje włączony podczas używania aplikacji.": "Der Bildschirm bleibt an, während du die App nutzt."
+  "Ekran pozostaje włączony podczas używania aplikacji.": "Der Bildschirm bleibt an, während du die App nutzt.",
+  "Podniesiony ciężar": "Bewegtes Gewicht",
+  "Aktualna seria": "Aktuelle Serie",
+  "Najdłuższa seria": "Längste Serie",
+  "Treningi na tydzień": "Trainings pro Woche",
+  "Najlepszy trening": "Bestes Training",
+  "W aplikacji": "In der App",
+  "Ostatnie 6 miesięcy: {days}": "Letzte 6 Monate: {days}",
+  "Objętość: ostatnie 90 dni": "Volumen: letzte 90 Tage",
+  "Top ćwiczenia": "Top-Übungen",
+  "Zdjęcia: {name}": "Fotos: {name}",
+  "Skopiowano link do profilu": "Profillink kopiert",
+  "{coins} FitCoins · zdobyte punkty: {points}": "{coins} FitCoins · gesammelte Punkte: {points}",
+  "dzień treningowy|dni treningowe|dni treningowych": "Trainingstag|Trainingstage",
+  "post|posty|postów": "Beitrag|Beiträge"
 }

@@ -1124,7 +1124,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ id: st
                                     <div className="flex flex-wrap gap-2">
                                         {gamification.achievements.map((achievement, index) => (
                                             <motion.div
-                                                key={achievement}
+                                                key={`${achievement}-${index}`}
                                                 initial={{ opacity: 0, scale: 0 }}
                                                 animate={{ opacity: 1, scale: 1 }}
                                                 transition={{

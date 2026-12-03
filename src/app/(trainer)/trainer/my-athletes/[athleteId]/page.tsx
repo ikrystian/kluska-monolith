@@ -57,6 +57,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { useToast } from '@/hooks/use-toast';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
+import { AthleteNutritionCard } from '@/components/trainer/athlete-nutrition-card';
 import { UserProfile, WorkoutLog, Exercise, TrainingPlan } from '@/lib/types';
 
 interface Survey {
@@ -577,6 +578,8 @@ export default function AthleteProfilePage() {
             )}
           </CardContent>
         </Card>
+
+        <AthleteNutritionCard athleteId={athleteId} />
 
         <Card className="lg:col-span-5">
           <CardHeader>
