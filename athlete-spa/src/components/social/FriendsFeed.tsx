@@ -36,6 +36,7 @@ import {
   type SocialUserSummary,
 } from '@/lib/friends';
 import { ChallengesBanner } from '@/components/challenges/ChallengesBanner';
+import { FeedLikeButton } from './LikeButton';
 import { SocialAvatar, socialName } from './SocialAvatar';
 import { dayLabel, formatDuration, timeAgo } from './social-format';
 import { formatDate, localeTag, plural, t } from '@/i18n';
@@ -417,6 +418,7 @@ function ActivityCard({ item, onProfileClick }: { item: FriendActivityItem; onPr
           ))}
         </dl>
       )}
+      <FeedLikeButton type={item.type} item={item} className="px-2 py-1.5" />
     </li>
   );
 }
@@ -469,6 +471,7 @@ function GoalCard({ goal, onProfileClick }: { goal: FriendGoalPost; onProfileCli
           </div>
         ))}
       </dl>
+      <FeedLikeButton type="goal" item={goal} className="px-2 py-1.5" />
     </li>
   );
 }
@@ -516,6 +519,7 @@ function StatusCard({ status, onProfileClick }: { status: FriendStatusPost; onPr
         }
       />
       <p className="mt-3 whitespace-pre-wrap break-words text-[15px] leading-relaxed">{status.text}</p>
+      <FeedLikeButton type="status" item={status} className="-mx-2 -mb-2.5 mt-1.5" />
     </li>
   );
 }

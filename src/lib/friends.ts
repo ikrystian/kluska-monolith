@@ -68,10 +68,10 @@ export async function notifyUser(
   title: string,
   message: string,
   link: string,
-  options: { push?: boolean } = {}
+  options: { push?: boolean; metadata?: Record<string, string> } = {}
 ) {
   try {
-    await Notification.create({ userId, type: 'info', title, message, link, isRead: false });
+    await Notification.create({ userId, type: 'info', title, message, link, isRead: false, metadata: options.metadata });
     if (options.push) await pushToUsers([userId], { title, body: message, url: link });
   } catch (error) {
     console.error('Failed to notify user:', error);

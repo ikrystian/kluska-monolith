@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getRequestUser } from '@/lib/api-auth';
 import { connectToDatabase } from '@/lib/mongodb';
 import { getFriendIds, getUserSummaries } from '@/lib/friends';
+import { getLikeStates } from '@/lib/social-likes';
 import { Goal } from '@/models';
 
 // Matches the window the friends feed advertises for its other entries.
@@ -37,6 +38,7 @@ export async function GET(request: NextRequest) {
       getUserSummaries(ownerIds),
     ]);
 
+    const likes = await getLikeStates('goal', goals.map(goal => String(goal._id)), user.id);
     const data = goals
       .filter(goal => summaries.has(goal.ownerId))
       .map(goal => ({
@@ -48,6 +50,7 @@ export async function GET(request: NextRequest) {
         unit: goal.unit,
         deadline: goal.deadline,
         createdAt: goal.createdAt,
+        ...likes.get(String(goal._id)),
         author: summaries.get(goal.ownerId),
       }));
 

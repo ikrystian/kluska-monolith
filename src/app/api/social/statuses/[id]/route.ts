@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import mongoose from 'mongoose';
 import { getRequestUser } from '@/lib/api-auth';
 import { connectToDatabase } from '@/lib/mongodb';
-import { SocialStatus } from '@/models';
+import { SocialLike, SocialStatus } from '@/models';
 
 // DELETE - Remove a status; only its author (or an admin) may do it
 export async function DELETE(
@@ -28,6 +28,8 @@ export async function DELETE(
     if (result.deletedCount === 0) {
       return NextResponse.json({ error: 'Status not found' }, { status: 404 });
     }
+
+    await SocialLike.deleteMany({ targetType: 'status', targetId: id });
 
     return NextResponse.json({ success: true });
   } catch (error) {

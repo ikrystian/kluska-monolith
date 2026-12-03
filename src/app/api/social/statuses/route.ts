@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getRequestUser } from '@/lib/api-auth';
 import { connectToDatabase } from '@/lib/mongodb';
 import { getFriendIds, getUserSummaries } from '@/lib/friends';
+import { getLikeStates } from '@/lib/social-likes';
 import { SocialStatus } from '@/models';
 
 const MAX_STATUS_LENGTH = 280;
@@ -27,9 +28,10 @@ export async function GET(request: NextRequest) {
       getUserSummaries(authorIds),
     ]);
 
+    const likes = await getLikeStates('status', statuses.map(s => String(s._id)), user.id);
     const data = statuses
       .filter(s => summaries.has(s.authorId))
-      .map(s => ({ ...s.toJSON(), author: summaries.get(s.authorId) }));
+      .map(s => ({ ...s.toJSON(), ...likes.get(String(s._id)), author: summaries.get(s.authorId) }));
 
     return NextResponse.json({ data, meta: { friendsCount: friendIds.length } });
   } catch (error) {
@@ -63,7 +65,7 @@ export async function POST(request: NextRequest) {
     const status = await SocialStatus.create({ authorId: user.id, text: trimmed });
     const author = (await getUserSummaries([user.id])).get(user.id);
 
-    return NextResponse.json({ data: { ...status.toJSON(), author } }, { status: 201 });
+    return NextResponse.json({ data: { ...status.toJSON(), likesCount: 0, likedByMe: false, author } }, { status: 201 });
   } catch (error) {
     console.error('POST /api/social/statuses error:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });

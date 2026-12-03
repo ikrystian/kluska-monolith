@@ -12,6 +12,7 @@ export interface Notification {
     link?: string;
     isRead: boolean;
     createdAt: string;
+    metadata?: { kind?: string };
 }
 
 const PAGE_SIZE = 20;

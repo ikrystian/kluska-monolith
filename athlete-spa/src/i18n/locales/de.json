@@ -1,4 +1,6 @@
 {
+  "Nie udało się zapisać polubienia.": "Dein Like konnte nicht gespeichert werden.",
+  "osoba lubi to|osoby lubią to|osób lubi to": "Person gefällt das|Personen gefällt das",
   "Masz już 100 zapisanych posiłków. Usuń któryś, aby dodać nowy.": "Du hast bereits 100 gespeicherte Mahlzeiten. Lösche eine, um eine neue hinzuzufügen.",
   "Zapisano „{name}\". Znajdziesz go w „Moje posiłki\".": "„{name}“ gespeichert. Du findest es unter „Meine Mahlzeiten“.",
   "Nie udało się zapisać posiłku. Spróbuj ponownie.": "Die Mahlzeit konnte nicht gespeichert werden. Versuche es erneut.",

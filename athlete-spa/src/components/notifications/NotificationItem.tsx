@@ -10,6 +10,7 @@ import {
     ClipboardCheck,
     Dumbbell,
     Footprints,
+    Heart,
     MessageCircle,
     Target,
     Trophy,
@@ -52,6 +53,7 @@ const TYPE_LOOKS: Record<Notification['type'], Look> = {
 function lookFor(notification: Notification): Look {
     // Problems keep their warning look wherever they lead.
     if (notification.type === 'warning' || notification.type === 'error') return TYPE_LOOKS[notification.type];
+    if (notification.metadata?.kind === 'like') return { icon: Heart, color: '--primary' };
     const link = notification.link?.toLowerCase();
     const match = link && LINK_LOOKS.find(([pattern]) => pattern.test(link));
     return match ? match[1] : TYPE_LOOKS[notification.type] ?? TYPE_LOOKS.info;

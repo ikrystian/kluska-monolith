@@ -24,6 +24,7 @@ export * from './PersonalRecord';
 export * from './SocialProfile';
 export * from './SocialPost';
 export * from './SocialStatus';
+export * from './SocialLike';
 export * from './Friendship';
 export * from './CustomProduct';
 export * from './FoodDiaryEntry';

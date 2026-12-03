@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
-import { Heart, MoreVertical, Edit, Trash2 } from 'lucide-react';
+import { MoreVertical, Edit, Trash2 } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,13 +11,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { cn } from '@/lib/utils';
 import { useUser } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { SocialPost } from '@/lib/types';
 import { placeholderImages } from '@/lib/placeholder-images';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { resolveStoredImageUrl } from '@/lib/upload';
+import { LikeButton } from './LikeButton';
 import { dateLocale, t } from '@/i18n';
 
 interface PostCardProps {
@@ -155,20 +155,7 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
 
       {/* Action bar */}
       <div className="flex items-center gap-2 px-3 pb-3 pt-2">
-        <button
-          type="button"
-          onClick={handleLike}
-          disabled={isLiking}
-          aria-pressed={isLiked}
-          aria-label={isLiked ? t('Cofnij polubienie') : t('Polub')}
-          className={cn(
-            'flex h-10 items-center gap-2 rounded-full px-3.5 text-sm font-semibold transition-all active:scale-90 disabled:opacity-60',
-            isLiked ? 'bg-primary/12 text-primary' : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
-          )}
-        >
-          <Heart className={cn('h-5 w-5 transition-transform', isLiked && 'fill-current')} />
-          <span className="tabular-nums">{post.likes?.length || 0}</span>
-        </button>
+        <LikeButton liked={isLiked} count={post.likes?.length || 0} disabled={isLiking} onClick={handleLike} />
       </div>
     </article>
   );

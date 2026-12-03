@@ -22,6 +22,7 @@ import { PersonalRecord } from '@/models/PersonalRecord';
 import { PlannedWorkout } from '@/models/PlannedWorkout';
 import { RunningSession } from '@/models/RunningSession';
 import { SavedMeal } from '@/models/SavedMeal';
+import { SocialLike } from '@/models/SocialLike';
 import { SocialPost } from '@/models/SocialPost';
 import { SocialProfile } from '@/models/SocialProfile';
 import { SpotifyAccount } from '@/models/SpotifyAccount';
@@ -91,6 +92,7 @@ export async function cascadeDeleteUserData(userId: string): Promise<void> {
     PlannedWorkout.deleteMany({ ownerId: userId }),
     RunningSession.deleteMany({ ownerId: userId }),
     SavedMeal.deleteMany({ trainerId: userId }),
+    SocialLike.deleteMany({ $or: [{ userId }, { ownerId: userId }] }),
     SocialPost.deleteMany({ authorId: userId }),
     SocialPost.updateMany({ likes: userId }, { $pull: { likes: userId }, $inc: { likesCount: -1 } }),
     SocialProfile.deleteOne({ userId }),

@@ -34,7 +34,15 @@ export interface FriendsData {
   outgoing: FriendEntry[];
 }
 
-export interface FriendActivityItem {
+export type LikeTargetType = 'workout' | 'run' | 'strava' | 'status' | 'goal';
+
+/** Likes of a feed entry; missing when the backend predates them. */
+export interface LikeState {
+  likesCount?: number;
+  likedByMe?: boolean;
+}
+
+export interface FriendActivityItem extends LikeState {
   id: string;
   type: 'workout' | 'run' | 'strava' | 'status';
   userId: string;
@@ -50,7 +58,7 @@ export interface FriendActivityItem {
   user: SocialUserSummary;
 }
 
-export interface FriendStatusPost {
+export interface FriendStatusPost extends LikeState {
   id: string;
   authorId: string;
   text: string;
@@ -59,7 +67,7 @@ export interface FriendStatusPost {
 }
 
 /** A goal set by the caller or a friend, shown in the friends feed. */
-export interface FriendGoalPost {
+export interface FriendGoalPost extends LikeState {
   id: string;
   ownerId: string;
   title: string;

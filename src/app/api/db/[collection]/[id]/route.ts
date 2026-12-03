@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestUser } from '@/lib/api-auth';
 import { describeFinishedActivity, notifyFriendsOfActivity } from '@/lib/friends';
+import { notifyLike } from '@/lib/social-likes';
 import { connectToDatabase } from '@/lib/mongodb';
 import { isValidObjectId } from 'mongoose';
 import { jsonWithEtag } from '@/lib/http-cache';
@@ -169,6 +170,13 @@ export async function PATCH(
       }
 
       await post.save();
+      if (!isLiked) {
+        void notifyLike(
+          userId,
+          { ownerId: post.authorId, label: 'Twój post', link: '/athlete/social?tab=discover' },
+          `post:${post._id}`
+        );
+      }
       return NextResponse.json({ data: post.toJSON() });
     }
 

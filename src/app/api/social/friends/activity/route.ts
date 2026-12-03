@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getRequestUser } from '@/lib/api-auth';
 import { connectToDatabase } from '@/lib/mongodb';
 import { getFriendIds, getUserSummaries } from '@/lib/friends';
+import { getLikeStates } from '@/lib/social-likes';
 import { RunningSession, SocialStatus, StravaActivity, WorkoutLog } from '@/models';
 
 const DEFAULT_DAYS = 14;
@@ -108,11 +109,20 @@ export async function GET(request: NextRequest) {
       })),
     ];
 
-    const data = items
+    const shown = items
       .filter(item => summaries.has(item.userId))
       .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-      .slice(0, limit)
-      .map(item => ({ ...item, user: summaries.get(item.userId) }));
+      .slice(0, limit);
+
+    const likes = new Map(
+      await Promise.all(
+        (['workout', 'run', 'strava', 'status'] as const).map(
+          async type =>
+            [type, await getLikeStates(type, shown.filter(item => item.type === type).map(item => item.id), user.id)] as const
+        )
+      )
+    );
+    const data = shown.map(item => ({ ...item, ...likes.get(item.type)?.get(item.id), user: summaries.get(item.userId) }));
 
     return NextResponse.json({ data, meta: { friendsCount: friendIds.length } });
   } catch (error) {
