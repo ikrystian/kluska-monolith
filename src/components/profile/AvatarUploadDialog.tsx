@@ -27,6 +27,8 @@ interface AvatarUploadDialogProps {
     circular?: boolean;
     title?: string;
     submitLabel?: string;
+    /** Dłuższy bok zapisanego zdjęcia w pikselach; mniejsze zdjęcia nie są powiększane. */
+    maxOutputSize?: number;
 }
 
 function centerAspectCrop(
@@ -58,6 +60,7 @@ export function AvatarUploadDialog({
     circular = aspect === 1,
     title = 'Zmień zdjęcie profilowe',
     submitLabel = 'Zapisz avatar',
+    maxOutputSize = 1024,
 }: AvatarUploadDialogProps) {
     const { toast } = useToast();
     const [imgSrc, setImgSrc] = useState('');
@@ -103,29 +106,29 @@ export function AvatarUploadDialog({
         const scaleX = image.naturalWidth / image.width;
         const scaleY = image.naturalHeight / image.height;
 
-        const pixelRatio = window.devicePixelRatio || 1;
+        // Rozmiar wyniku liczymy z oryginału, a nie z pomniejszonego podglądu w oknie.
+        const sourceWidth = completedCrop.width * scaleX;
+        const sourceHeight = completedCrop.height * scaleY;
+        const outputScale = Math.min(1, maxOutputSize / Math.max(sourceWidth, sourceHeight));
+        canvas.width = Math.max(1, Math.round(sourceWidth * outputScale));
+        canvas.height = Math.max(1, Math.round(sourceHeight * outputScale));
 
-        canvas.width = completedCrop.width * pixelRatio;
-        canvas.height = completedCrop.height * pixelRatio;
-
-        ctx.scale(pixelRatio, pixelRatio);
+        ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
 
         const cropX = completedCrop.x * scaleX;
         const cropY = completedCrop.y * scaleY;
-        const cropWidth = completedCrop.width * scaleX;
-        const cropHeight = completedCrop.height * scaleY;
 
         ctx.drawImage(
             image,
             cropX,
             cropY,
-            cropWidth,
-            cropHeight,
+            sourceWidth,
+            sourceHeight,
             0,
             0,
-            completedCrop.width,
-            completedCrop.height,
+            canvas.width,
+            canvas.height,
         );
 
         return new Promise((resolve) => {
@@ -142,7 +145,7 @@ export function AvatarUploadDialog({
                 0.95,
             );
         });
-    }, [completedCrop]);
+    }, [completedCrop, maxOutputSize]);
 
     const handleUpload = async () => {
         setIsProcessing(true);

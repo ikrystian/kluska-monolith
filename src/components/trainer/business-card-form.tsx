@@ -747,6 +747,7 @@ export function BusinessCardForm() {
           aspect={16 / 9}
           title="Zdjęcie w tle wizytówki"
           submitLabel="Zapisz zdjęcie"
+          maxOutputSize={2560}
         />
       </form>
     </Form>

@@ -102,7 +102,7 @@ export default function AthleteTrainerDetailPage() {
         </span>
         <h2 className="mt-4 font-headline text-2xl font-bold">{t('Nie znaleziono trenera')}</h2>
         <p className="mb-6 mt-1 text-muted-foreground">{t('Ten profil nie istnieje lub nie jest profilem trenera.')}</p>
-        <Button  onClick={() => navigate('/athlete/trainers')}>
+        <Button onClick={() => navigate('/athlete/trainers')}>
           {t('Wszyscy trenerzy')}
         </Button>
       </div>
@@ -147,9 +147,9 @@ export default function AthleteTrainerDetailPage() {
     <div className={SHELL}>
       {/* Banner */}
       <header>
-        <div className="relative h-40 overflow-hidden rounded-2xl bg-secondary">
+        <div className="relative aspect-video overflow-hidden rounded-2xl bg-secondary">
           {cover && <img src={cover} alt="" className="absolute inset-0 h-full w-full object-cover" />}
-          
+
           {availability && (
             <span className="absolute right-3 top-3 z-10 inline-flex items-center gap-2 rounded-full bg-black/45 px-3 py-1.5 text-xs font-semibold text-primary-foreground backdrop-blur-md">
               <span className="relative flex h-2 w-2">
