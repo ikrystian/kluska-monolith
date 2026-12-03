@@ -24,7 +24,7 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 
 import { Button } from '@/components/ui/button';
-import { Edit, Loader2, Trash2, UserCheck } from 'lucide-react';
+import { ChevronDown, ChevronRight, Edit, Loader2, Trash2, UserCheck } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -83,6 +83,10 @@ const editUserSchema = z.object({
 
 type EditUserFormValues = z.infer<typeof editUserSchema>;
 
+/** Konta gości (np. z podglądu aplikacji) mają adres kończący się na @guest.local. */
+const GUEST_EMAIL_SUFFIX = '@guest.local';
+const isGuestUser = (user: UserProfile) => user.email?.toLowerCase().endsWith(GUEST_EMAIL_SUFFIX) ?? false;
+
 export default function AdminUsersPage() {
   const { user: currentUser, isUserLoading } = useUser();
   const { toast } = useToast();
@@ -90,6 +94,7 @@ export default function AdminUsersPage() {
   const [isDeleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<UserProfile | null>(null);
   const [activatingUserId, setActivatingUserId] = useState<string | null>(null);
+  const [guestsExpanded, setGuestsExpanded] = useState(false);
 
   // Fetch current user profile
   const { data: currentUserProfile, isLoading: isCurrentUserProfileLoading } = useDoc<UserProfile>(
@@ -225,44 +230,12 @@ export default function AdminUsersPage() {
     }
   };
 
-  const pageIsLoading = isUserLoading || isCurrentUserProfileLoading || (currentUserProfile?.role === 'admin' && usersLoading);
+  const regularUsers = (users ?? []).filter(user => !isGuestUser(user));
+  const guestUsers = (users ?? []).filter(isGuestUser);
 
-  return (
-    <div className="container mx-auto p-4 md:p-8">
-      <h1 className="mb-6 font-headline text-3xl font-bold">Zarządzanie Użytkownikami</h1>
-      <Card>
-        <CardHeader>
-          <CardTitle>Wszyscy Użytkownicy</CardTitle>
-          <CardDescription>
-            Lista wszystkich użytkowników zarejestrowanych w systemie.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Użytkownik</TableHead>
-                <TableHead>ID</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Rola</TableHead>
-                <TableHead className="text-right">Akcje</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {pageIsLoading ? (
-                Array.from({ length: 5 }).map((_, i) => (
-                  <TableRow key={i}>
-                    <TableCell><Skeleton className="h-10 w-48" /></TableCell>
-                    <TableCell><Skeleton className="h-5 w-24" /></TableCell>
-                    <TableCell><Skeleton className="h-5 w-40" /></TableCell>
-                    <TableCell><Skeleton className="h-6 w-20" /></TableCell>
-                    <TableCell className="text-right"><Skeleton className="h-9 w-24 ml-auto" /></TableCell>
-                  </TableRow>
-                ))
-              ) : users && users.length > 0 && currentUserProfile?.role === 'admin' ? (
-                users.map((user: UserProfile) => (
-                  <TableRow key={user.id}>
-                    <TableCell>
+  const renderUserRow = (user: UserProfile, nested = false) => (
+                  <TableRow key={user.id} className={nested ? 'bg-muted/30' : undefined}>
+                    <TableCell className={nested ? 'pl-10' : undefined}>
                       <div className="flex items-center gap-3">
                         <Avatar>
                           {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt={user.name} />}
@@ -316,7 +289,65 @@ export default function AdminUsersPage() {
                       </div>
                     </TableCell>
                   </TableRow>
-                ))) : (
+  );
+
+  const pageIsLoading = isUserLoading || isCurrentUserProfileLoading || (currentUserProfile?.role === 'admin' && usersLoading);
+
+  return (
+    <div className="container mx-auto p-4 md:p-8">
+      <h1 className="mb-6 font-headline text-3xl font-bold">Zarządzanie Użytkownikami</h1>
+      <Card>
+        <CardHeader>
+          <CardTitle>Wszyscy Użytkownicy</CardTitle>
+          <CardDescription>
+            Lista wszystkich użytkowników zarejestrowanych w systemie.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Użytkownik</TableHead>
+                <TableHead>ID</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Rola</TableHead>
+                <TableHead className="text-right">Akcje</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {pageIsLoading ? (
+                Array.from({ length: 5 }).map((_, i) => (
+                  <TableRow key={i}>
+                    <TableCell><Skeleton className="h-10 w-48" /></TableCell>
+                    <TableCell><Skeleton className="h-5 w-24" /></TableCell>
+                    <TableCell><Skeleton className="h-5 w-40" /></TableCell>
+                    <TableCell><Skeleton className="h-6 w-20" /></TableCell>
+                    <TableCell className="text-right"><Skeleton className="h-9 w-24 ml-auto" /></TableCell>
+                  </TableRow>
+                ))
+              ) : users && users.length > 0 && currentUserProfile?.role === 'admin' ? (
+                <>
+                  {regularUsers.map(user => renderUserRow(user))}
+                  {guestUsers.length > 0 && (
+                    <TableRow
+                      className="cursor-pointer hover:bg-muted/50"
+                      onClick={() => setGuestsExpanded(open => !open)}
+                      aria-expanded={guestsExpanded}
+                    >
+                      <TableCell colSpan={5}>
+                        <div className="flex items-center gap-3">
+                          {guestsExpanded
+                            ? <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                            : <ChevronRight className="h-4 w-4 text-muted-foreground" />}
+                          <span className="font-medium">Konta gości ({GUEST_EMAIL_SUFFIX})</span>
+                          <Badge variant="secondary">{guestUsers.length}</Badge>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  )}
+                  {guestsExpanded && guestUsers.map(user => renderUserRow(user, true))}
+                </>
+                ) : (
                 <TableRow>
                   <TableCell colSpan={5} className="py-12 text-center text-muted-foreground">
                     {currentUserProfile?.role !== 'admin'

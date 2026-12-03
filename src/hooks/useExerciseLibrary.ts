@@ -137,14 +137,18 @@ export interface ExerciseLibraryResult {
 export function useExerciseLibrary(
   filters: ExerciseLibraryFilters,
   enabled = true,
-  sort: ExerciseSort = 'name'
+  sort: ExerciseSort = 'name',
+  /** Ćwiczenia główne z wariantami (jak okno wyboru): lista i liczniki liczą ćwiczenia główne. */
+  groupVariants = false
 ): ExerciseLibraryResult {
   const queryKey = useMemo(() => JSON.stringify(buildExerciseFilter(filters)), [filters]);
+  const groupParams: Record<string, string> = groupVariants ? { groupVariants: '1' } : {};
 
   const getKey = (pageIndex: number, previousPageData: ExercisePage | null): string | null => {
     if (!enabled) return null;
     if (previousPageData && previousPageData.data.length < EXERCISE_PAGE_SIZE) return null;
     return collectionUrl(JSON.parse(queryKey), sort, {
+      ...groupParams,
       limit: String(EXERCISE_PAGE_SIZE),
       skip: String(pageIndex * EXERCISE_PAGE_SIZE),
     });
@@ -162,12 +166,12 @@ export function useExerciseLibrary(
   const hasMore = Boolean(lastPage) && (lastPage!.data?.length ?? 0) >= EXERCISE_PAGE_SIZE;
   const isLoadingMore = size > 0 && data !== undefined && typeof data[size - 1] === 'undefined';
 
-  const filteredKey = enabled ? collectionUrl(JSON.parse(queryKey), sort, { count: '1' }) : null;
+  const filteredKey = enabled ? collectionUrl(JSON.parse(queryKey), sort, { ...groupParams, count: '1' }) : null;
   const { data: totalFiltered, mutate: mutateFiltered } = useSWR<number>(filteredKey, countFetcher, {
     keepPreviousData: true,
   });
 
-  const allKey = enabled ? collectionUrl({}, sort, { count: '1' }) : null;
+  const allKey = enabled ? collectionUrl({}, sort, { ...groupParams, count: '1' }) : null;
   const { data: totalAll, mutate: mutateAll } = useSWR<number>(allKey, countFetcher);
 
   const loadMore = () => {

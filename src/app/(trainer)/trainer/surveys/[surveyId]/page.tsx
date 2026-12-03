@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { format } from 'date-fns';
 import { pl } from 'date-fns/locale';
-import { ArrowLeft, Users, CheckCircle, Clock, User, MessageSquare, Loader2 } from 'lucide-react';
+import { ArrowLeft, Users, CheckCircle, Clock, User, MessageSquare, Loader2, Pencil, Save, X } from 'lucide-react';
 import {
     Card,
     CardContent,
@@ -25,6 +25,12 @@ import {
 import { useToast } from '@/hooks/use-toast';
 import { useCollection, useUser, useDoc, useUpdateDoc } from '@/lib/db-hooks';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import {
+    SurveyQuestionsEditor,
+    toSurveyQuestionPayload,
+    validateSurveyQuestions,
+    type SurveyQuestionDraft,
+} from '@/components/trainer/SurveyQuestionsEditor';
 
 interface SurveyQuestion {
     id: string;
@@ -78,8 +84,12 @@ export default function SurveyDetailPage() {
     const router = useRouter();
     const { toast } = useToast();
     const { user } = useUser();
-    const { updateDoc } = useUpdateDoc();
+    const { updateDoc, isLoading: savingQuestions } = useUpdateDoc();
     const surveyId = params.surveyId as string;
+
+    // Edycja pytań: szkic trzymany lokalnie, zapisywany dopiero po "Zapisz"
+    const [isEditingQuestions, setIsEditingQuestions] = useState(false);
+    const [draftQuestions, setDraftQuestions] = useState<SurveyQuestionDraft[]>([]);
 
     // Get survey
     const { data: survey, isLoading: surveyLoading, refetch: refetchSurvey } = useDoc<Survey>(
@@ -105,6 +115,40 @@ export default function SurveyDetailPage() {
 
     const getAnswerForQuestion = (response: SurveyResponse, questionId: string) => {
         return response.answers.find(a => a.questionId === questionId)?.answer || '-';
+    };
+
+    const startEditingQuestions = () => {
+        setDraftQuestions((survey?.questions ?? []).map(q => ({
+            id: q.id,
+            type: q.type,
+            text: q.text,
+            options: q.type === 'closed' ? [...(q.options ?? [])] : [],
+            required: q.required,
+        })));
+        setIsEditingQuestions(true);
+    };
+
+    const cancelEditingQuestions = () => {
+        setIsEditingQuestions(false);
+        setDraftQuestions([]);
+    };
+
+    const handleSaveQuestions = async () => {
+        const error = validateSurveyQuestions(draftQuestions);
+        if (error) {
+            toast({ title: 'Błąd', description: error, variant: 'destructive' });
+            return;
+        }
+
+        try {
+            await updateDoc('surveys', surveyId, { questions: toSurveyQuestionPayload(draftQuestions) });
+            await refetchSurvey();
+            setIsEditingQuestions(false);
+            setDraftQuestions([]);
+            toast({ title: 'Sukces', description: 'Pytania zostały zaktualizowane' });
+        } catch (error) {
+            toast({ title: 'Błąd', description: 'Nie udało się zapisać pytań', variant: 'destructive' });
+        }
     };
 
     const handleStatusChange = async (newStatus: 'active' | 'closed') => {
@@ -288,11 +332,42 @@ export default function SurveyDetailPage() {
                 {/* Questions Tab */}
                 <TabsContent value="questions">
                     <Card>
-                        <CardHeader>
-                            <CardTitle>Pytania w ankiecie</CardTitle>
+                        <CardHeader className="flex flex-row items-start justify-between space-y-0">
+                            <div className="space-y-1.5">
+                                <CardTitle>Pytania w ankiecie</CardTitle>
+                                {isEditingQuestions && responseCount > 0 && (
+                                    <CardDescription>
+                                        Ankieta ma już {responseCount} odpowiedzi. Zmiana typu lub treści pytania
+                                        wpłynie na sposób ich wyświetlania.
+                                    </CardDescription>
+                                )}
+                            </div>
+                            {isEditingQuestions ? (
+                                <div className="flex gap-2">
+                                    <Button variant="outline" onClick={cancelEditingQuestions} disabled={savingQuestions}>
+                                        <X className="mr-2 h-4 w-4" />
+                                        Anuluj
+                                    </Button>
+                                    <Button onClick={handleSaveQuestions} disabled={savingQuestions}>
+                                        {savingQuestions ? (
+                                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                        ) : (
+                                            <Save className="mr-2 h-4 w-4" />
+                                        )}
+                                        Zapisz pytania
+                                    </Button>
+                                </div>
+                            ) : (
+                                <Button variant="outline" onClick={startEditingQuestions}>
+                                    <Pencil className="mr-2 h-4 w-4" />
+                                    Edytuj pytania
+                                </Button>
+                            )}
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            {survey.questions.map((question, index) => (
+                            {isEditingQuestions ? (
+                                <SurveyQuestionsEditor questions={draftQuestions} onChange={setDraftQuestions} />
+                            ) : survey.questions.map((question, index) => (
                                 <div key={question.id} className="p-4 rounded-lg border">
                                     <div className="flex items-start justify-between">
                                         <div>

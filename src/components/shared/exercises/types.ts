@@ -35,6 +35,9 @@ export interface ExercisesListViewProps {
   /** Show the QR code for the public exercise page in the details - admin feature (default: false) */
   showQr?: boolean;
 
+  /** Ćwiczenia główne z rozwijanymi wariantami, jak w oknie wyboru ćwiczenia w logu (default: false) */
+  groupVariants?: boolean;
+
   /** Custom title */
   title?: string;
 

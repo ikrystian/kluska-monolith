@@ -23,6 +23,7 @@ import { useToast } from '@/hooks/use-toast';
 import { PlusCircle, Dumbbell, Loader2, Trash2, Download } from 'lucide-react';
 
 import { ExerciseCardHorizontal } from './ExerciseCardHorizontal';
+import { ExerciseVariantGroup } from './ExerciseVariantGroup';
 import { ExerciseFilters } from './ExerciseFilters';
 import { ExerciseFormDialog } from './ExerciseForm';
 import { SETUP_GROUPS, withSetupValues } from './setup';
@@ -55,6 +56,7 @@ export function ExercisesListView(props: ExercisesListViewProps) {
   const showImport = props.showImport ?? defaults.showImport ?? false;
   const showSort = props.showSort ?? defaults.showSort ?? false;
   const showQr = props.showQr ?? defaults.showQr ?? false;
+  const groupVariants = props.groupVariants ?? false;
   const title = props.title ?? defaults.title ?? 'Biblioteka Ćwiczeń';
   const emptyMessage = props.emptyMessage ?? defaults.emptyMessage ?? 'Nie znaleziono żadnych ćwiczeń.';
 
@@ -78,6 +80,8 @@ export function ExercisesListView(props: ExercisesListViewProps) {
   const [selectedExercise, setSelectedExercise] = useState<Exercise | null>(null);
   // Id z adresu URL (czytane po zamontowaniu, żeby nie psuć renderowania po stronie serwera).
   const [urlExerciseId, setUrlExerciseId] = useState<string | null>(null);
+  // Ćwiczenia główne z rozwiniętymi wariantami (tryb groupVariants).
+  const [expandedMainIds, setExpandedMainIds] = useState<ReadonlySet<string>>(() => new Set());
   const openedFromUrlRef = useRef<string | null>(null);
 
   useEffect(() => {
@@ -128,7 +132,15 @@ export function ExercisesListView(props: ExercisesListViewProps) {
     queryKey,
     loadMore,
     refetch: refetchExercises,
-  } = useExerciseLibrary({ ...filters, search: debouncedSearch }, Boolean(user?.uid), sort);
+  } = useExerciseLibrary({ ...filters, search: debouncedSearch }, Boolean(user?.uid), sort, groupVariants);
+
+  const toggleVariants = (mainId: string) => {
+    setExpandedMainIds(current => {
+      const next = new Set(current);
+      if (!next.delete(mainId)) next.add(mainId);
+      return next;
+    });
+  };
 
   const muscleGroupOptions = Object.values(MuscleGroupName).map(name => ({ label: name, value: name }));
 
@@ -448,33 +460,50 @@ export function ExercisesListView(props: ExercisesListViewProps) {
                   </div>
                 );
               }
+              const renderCard = (item: Exercise) => (
+                <ExerciseCardHorizontal
+                  exercise={item}
+                  userId={user?.uid}
+                  canEdit={canEdit}
+                  canDelete={canDelete}
+                  showProgress={showProgress}
+                  showOwnerBadge={showOwnerBadge}
+                  onEdit={handleEdit}
+                  onDelete={handleDelete}
+                  onShowProgress={handleShowProgress}
+                  onClick={handleShowDetail}
+                  allowNonOwnerEdit={role === 'admin'}
+                  allowNonOwnerDelete={role === 'admin'}
+                />
+              );
               return (
                 <div
                   key={exercise.id}
+                  data-index={virtualRow.index}
+                  ref={rowVirtualizer.measureElement}
                   style={{
                     position: 'absolute',
                     top: 0,
                     left: 0,
                     width: '100%',
-                    height: `${virtualRow.size}px`,
+                    // W trybie z wariantami wysokość wiersza wynika z zawartości (mierzona).
+                    height: groupVariants ? undefined : `${virtualRow.size}px`,
                     transform: `translateY(${virtualRow.start}px)`,
                   }}
-                  className="pb-2"
+                  className={groupVariants ? undefined : 'pb-2'}
                 >
-                  <ExerciseCardHorizontal
-                    exercise={exercise}
-                    userId={user?.uid}
-                    canEdit={canEdit}
-                    canDelete={canDelete}
-                    showProgress={showProgress}
-                    showOwnerBadge={showOwnerBadge}
-                    onEdit={handleEdit}
-                    onDelete={handleDelete}
-                    onShowProgress={handleShowProgress}
-                    onClick={handleShowDetail}
-                    allowNonOwnerEdit={role === 'admin'}
-                    allowNonOwnerDelete={role === 'admin'}
-                  />
+                  {groupVariants ? (
+                    <ExerciseVariantGroup
+                      exercise={exercise}
+                      variantCount={exercise.variantCount ?? 0}
+                      matchingCount={debouncedSearch.trim() ? exercise.matchingVariantCount : undefined}
+                      expanded={expandedMainIds.has(exercise.id)}
+                      onToggle={() => toggleVariants(exercise.id)}
+                      renderCard={renderCard}
+                    />
+                  ) : (
+                    renderCard(exercise)
+                  )}
                 </div>
               );
             })}
