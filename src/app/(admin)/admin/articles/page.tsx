@@ -8,7 +8,8 @@ import { resolveStoredImageUrl } from '@/lib/upload';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Loader2, Edit, Trash2, Eye, PlusCircle, Tag, ExternalLink, ChevronLeft, ChevronRight, ImageIcon, ImageOff } from 'lucide-react';
+import { Loader2, Edit, Trash2, Eye, PlusCircle, Tag, ExternalLink, ChevronLeft, ChevronRight, ImageIcon, ImageOff, CheckCircle2, FileText, X } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   Dialog,
   DialogContent,
@@ -65,6 +66,18 @@ type CategoryFormValues = z.infer<typeof categorySchema>;
 
 const ARTICLES_PAGE_SIZE = 10;
 
+function formatArticlesAccusative(count: number): string {
+  const mod10 = count % 10;
+  const mod100 = count % 100;
+  if (count === 1) return 'artykuł';
+  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return 'artykuły';
+  return 'artykułów';
+}
+
+function formatArticlesGenitive(count: number): string {
+  return count === 1 ? 'artykułu' : 'artykułów';
+}
+
 function ArticleThumbnail({ src, title }: { src?: string; title: string }) {
   const resolvedUrl = resolveStoredImageUrl(src?.trim());
   const [broken, setBroken] = useState(false);
@@ -104,6 +117,10 @@ export default function ManageArticlesPage() {
   const [editingCategory, setEditingCategory] = useState<ArticleCategory | null>(null);
   const [categoryToDelete, setCategoryToDelete] = useState<ArticleCategory | null>(null);
   const [page, setPage] = useState(1);
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [bulkAction, setBulkAction] = useState<'publish' | 'draft' | 'delete' | null>(null);
+  const [isBulkDeleteOpen, setBulkDeleteOpen] = useState(false);
 
   const { data: articles, isLoading, refetch: refetchArticles } = useCollection<Article>(
     'articles',
@@ -177,18 +194,105 @@ export default function ManageArticlesPage() {
     }
   };
 
-  const totalArticles = articles?.length ?? 0;
+  const categoryFilterOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const article of articles ?? []) {
+      if (!article.category) continue;
+      counts.set(article.category, (counts.get(article.category) ?? 0) + 1);
+    }
+
+    const options: Array<{ name: string; count: number }> = [];
+    const seen = new Set<string>();
+
+    for (const cat of categories ?? []) {
+      if (seen.has(cat.name)) continue;
+      seen.add(cat.name);
+      options.push({ name: cat.name, count: counts.get(cat.name) ?? 0 });
+    }
+
+    for (const [name, count] of counts.entries()) {
+      if (!seen.has(name)) {
+        seen.add(name);
+        options.push({ name, count });
+      }
+    }
+
+    return options;
+  }, [articles, categories]);
+
+  const filteredArticles = useMemo(() => {
+    if (!articles) return [];
+    if (categoryFilter === 'all') return articles;
+    return articles.filter((article) => article.category === categoryFilter);
+  }, [articles, categoryFilter]);
+
+  useEffect(() => {
+    const visibleIds = new Set(filteredArticles.map((article) => article.id));
+    setSelectedIds((prev) => {
+      if (prev.size === 0) return prev;
+      let changed = false;
+      const next = new Set<string>();
+      prev.forEach((id) => {
+        if (visibleIds.has(id)) {
+          next.add(id);
+        } else {
+          changed = true;
+        }
+      });
+      return changed ? next : prev;
+    });
+  }, [filteredArticles]);
+
+  const totalArticles = filteredArticles.length;
   const totalPages = Math.max(1, Math.ceil(totalArticles / ARTICLES_PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const paginatedArticles = useMemo(() => {
-    if (!articles) return [];
     const start = (currentPage - 1) * ARTICLES_PAGE_SIZE;
-    return articles.slice(start, start + ARTICLES_PAGE_SIZE);
-  }, [articles, currentPage]);
+    return filteredArticles.slice(start, start + ARTICLES_PAGE_SIZE);
+  }, [filteredArticles, currentPage]);
+
+  const isBulkBusy = bulkAction !== null;
+  const allPageSelected =
+    paginatedArticles.length > 0 && paginatedArticles.every((article) => selectedIds.has(article.id));
+
+  const handleCategoryFilterChange = (value: string) => {
+    setCategoryFilter(value);
+    setPage(1);
+  };
+
+  const toggleSelectArticle = (articleId: string, checked: boolean) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (checked) next.add(articleId);
+      else next.delete(articleId);
+      return next;
+    });
+  };
+
+  const toggleSelectPage = (checked: boolean) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      for (const article of paginatedArticles) {
+        if (checked) next.add(article.id);
+        else next.delete(article.id);
+      }
+      return next;
+    });
+  };
+
+  const selectAllFiltered = () => {
+    setSelectedIds(new Set(filteredArticles.map((article) => article.id)));
+  };
 
   const handleDelete = async (articleId: string) => {
       try {
           await deleteDoc('articles', articleId);
+          setSelectedIds((prev) => {
+            if (!prev.has(articleId)) return prev;
+            const next = new Set(prev);
+            next.delete(articleId);
+            return next;
+          });
           toast({ title: 'Usunięto!', description: 'Artykuł został usunięty.', variant: 'destructive'});
           if (paginatedArticles.length === 1 && currentPage > 1) {
             setPage(currentPage - 1);
@@ -201,6 +305,117 @@ export default function ManageArticlesPage() {
             variant: "destructive"
           });
       }
+  };
+
+  const handleBulkStatusChange = async (targetStatus: 'published' | 'draft') => {
+    if (isBulkBusy || selectedIds.size === 0) return;
+
+    const selectedArticles = filteredArticles.filter((article) => selectedIds.has(article.id));
+    const articlesToUpdate = selectedArticles.filter((article) => article.status !== targetStatus);
+
+    if (articlesToUpdate.length === 0) {
+      toast({
+        title: 'Brak zmian',
+        description:
+          targetStatus === 'published'
+            ? 'Wszystkie zaznaczone artykuły są już opublikowane.'
+            : 'Wszystkie zaznaczone artykuły są już szkicami.',
+      });
+      return;
+    }
+
+    setBulkAction(targetStatus === 'published' ? 'publish' : 'draft');
+    try {
+      const results = await Promise.allSettled(
+        articlesToUpdate.map((article) =>
+          updateDoc('articles', article.id, {
+            status: targetStatus,
+            updatedAt: new Date(),
+          })
+        )
+      );
+
+      const failedIds: string[] = [];
+      let succeededCount = 0;
+      results.forEach((result, index) => {
+        if (result.status === 'fulfilled') {
+          succeededCount += 1;
+        } else {
+          failedIds.push(articlesToUpdate[index].id);
+        }
+      });
+
+      if (succeededCount > 0) {
+        await refetchArticles();
+      }
+
+      const statusLabel = targetStatus === 'published' ? 'Opublikowany' : 'Szkic';
+      if (failedIds.length === 0) {
+        setSelectedIds(new Set());
+        toast({
+          title: 'Zaktualizowano status!',
+          description: `Zmieniono status ${succeededCount} ${formatArticlesGenitive(succeededCount)} na „${statusLabel}”.`,
+        });
+      } else {
+        setSelectedIds(new Set(failedIds));
+        toast({
+          title: 'Częściowy błąd',
+          description: `Zaktualizowano ${succeededCount}, nie udało się zaktualizować ${failedIds.length} ${formatArticlesGenitive(failedIds.length)}.`,
+          variant: 'destructive',
+        });
+      }
+    } finally {
+      setBulkAction(null);
+    }
+  };
+
+  const handleBulkDelete = async () => {
+    if (isBulkBusy || selectedIds.size === 0) return;
+
+    const idsToDelete = Array.from(selectedIds);
+    setBulkAction('delete');
+    try {
+      const results = await Promise.allSettled(idsToDelete.map((id) => deleteDoc('articles', id)));
+      const failedIds: string[] = [];
+      let succeededCount = 0;
+
+      results.forEach((result, index) => {
+        if (result.status === 'fulfilled') {
+          succeededCount += 1;
+        } else {
+          failedIds.push(idsToDelete[index]);
+        }
+      });
+
+      if (succeededCount > 0) {
+        const remainingCount = Math.max(0, filteredArticles.length - succeededCount);
+        const nextTotalPages = Math.max(1, Math.ceil(remainingCount / ARTICLES_PAGE_SIZE));
+        if (currentPage > nextTotalPages) {
+          setPage(nextTotalPages);
+        }
+        await refetchArticles();
+      }
+
+      setBulkDeleteOpen(false);
+
+      if (failedIds.length === 0) {
+        setSelectedIds(new Set());
+        toast({
+          title: 'Usunięto!',
+          description: `Usunięto ${succeededCount} ${formatArticlesAccusative(succeededCount)}.`,
+          variant: 'destructive',
+        });
+      } else {
+        setSelectedIds(new Set(failedIds));
+        toast({
+          title: 'Częściowy błąd',
+          description: `Usunięto ${succeededCount}, nie udało się usunąć ${failedIds.length} ${formatArticlesGenitive(failedIds.length)}.`,
+          variant: 'destructive',
+        });
+      }
+    } finally {
+      setBulkAction(null);
+    }
   };
 
   const openCategoryDialog = (category: ArticleCategory | null) => {
@@ -227,6 +442,9 @@ export default function ManageArticlesPage() {
         if (editingCategory.name !== data.name) {
           const affected = (articles ?? []).filter((article) => article.category === editingCategory.name);
           await Promise.all(affected.map((article) => updateDoc('articles', article.id, { category: data.name })));
+          if (categoryFilter === editingCategory.name) {
+            setCategoryFilter(data.name);
+          }
           if (affected.length > 0) refetchArticles();
         }
         toast({
@@ -263,6 +481,9 @@ export default function ManageArticlesPage() {
 
     try {
       await deleteDoc('articleCategories', categoryToDelete.id);
+      if (categoryFilter === categoryToDelete.name) {
+        setCategoryFilter('all');
+      }
       toast({
         title: 'Kategoria usunięta!',
         description: `Kategoria "${categoryToDelete.name}" została pomyślnie usunięta.`,
@@ -401,10 +622,150 @@ export default function ManageArticlesPage() {
             <CardTitle className="font-headline">Zarządzaj Wszystkimi Artykułami</CardTitle>
             <CardDescription>Przeglądaj, edytuj i usuwaj wszystkie artykuły w systemie.</CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <Select value={categoryFilter} onValueChange={handleCategoryFilterChange}>
+                  <SelectTrigger className="w-full sm:w-[260px]" aria-label="Filtruj po kategorii">
+                    <SelectValue placeholder="Wszystkie kategorie" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">
+                      Wszystkie kategorie ({articles?.length ?? 0})
+                    </SelectItem>
+                    {categoryFilterOptions.map((cat) => (
+                      <SelectItem key={cat.name} value={cat.name}>
+                        {cat.name} ({cat.count})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {categoryFilter !== 'all' && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => handleCategoryFilterChange('all')}
+                  >
+                    <X className="mr-1 h-4 w-4" />
+                    Wyczyść filtr
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            {selectedIds.size > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-md border bg-muted/40 px-3 py-2">
+                <div className="flex flex-wrap items-center gap-2 text-sm">
+                  <span className="font-medium">Zaznaczono: {selectedIds.size}</span>
+                  {filteredArticles.length > selectedIds.size && (
+                    <Button
+                      type="button"
+                      variant="link"
+                      size="sm"
+                      className="h-auto p-0 text-xs"
+                      onClick={selectAllFiltered}
+                      disabled={isBulkBusy}
+                    >
+                      Zaznacz wszystkie ({filteredArticles.length})
+                    </Button>
+                  )}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setSelectedIds(new Set())}
+                    disabled={isBulkBusy}
+                  >
+                    Odznacz
+                  </Button>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={isBulkBusy}
+                    onClick={() => handleBulkStatusChange('published')}
+                  >
+                    {bulkAction === 'publish' ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <CheckCircle2 className="mr-2 h-4 w-4" />
+                    )}
+                    Opublikuj
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={isBulkBusy}
+                    onClick={() => handleBulkStatusChange('draft')}
+                  >
+                    {bulkAction === 'draft' ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <FileText className="mr-2 h-4 w-4" />
+                    )}
+                    Ustaw jako szkic
+                  </Button>
+                  <AlertDialog
+                    open={isBulkDeleteOpen}
+                    onOpenChange={(open) => {
+                      if (!isBulkBusy) setBulkDeleteOpen(open);
+                    }}
+                  >
+                    <AlertDialogTrigger asChild>
+                      <Button type="button" variant="destructive" size="sm" disabled={isBulkBusy}>
+                        {bulkAction === 'delete' ? (
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        ) : (
+                          <Trash2 className="mr-2 h-4 w-4" />
+                        )}
+                        Usuń zaznaczone ({selectedIds.size})
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>
+                          Czy na pewno chcesz usunąć zaznaczone artykuły ({selectedIds.size})?
+                        </AlertDialogTitle>
+                        <AlertDialogDescription>
+                          Tej operacji nie można cofnąć. Spowoduje to trwałe usunięcie {selectedIds.size}{' '}
+                          {formatArticlesAccusative(selectedIds.size)}.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel disabled={isBulkBusy}>Anuluj</AlertDialogCancel>
+                        <AlertDialogAction
+                          disabled={isBulkBusy}
+                          onClick={(event) => {
+                            event.preventDefault();
+                            void handleBulkDelete();
+                          }}
+                          className="bg-destructive hover:bg-destructive/90"
+                        >
+                          {bulkAction === 'delete' && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                          Usuń
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
+                </div>
+              </div>
+            )}
+
             <Table>
                 <TableHeader>
                     <TableRow>
+                        <TableHead className="w-[44px]">
+                          <Checkbox
+                            checked={allPageSelected}
+                            onCheckedChange={(checked) => toggleSelectPage(Boolean(checked))}
+                            disabled={isLoading || paginatedArticles.length === 0 || isBulkBusy}
+                            aria-label="Zaznacz wszystkie na stronie"
+                          />
+                        </TableHead>
                         <TableHead className="w-[80px]">Zdjęcie</TableHead>
                         <TableHead>Tytuł</TableHead>
                         <TableHead>Autor</TableHead>
@@ -416,10 +777,18 @@ export default function ManageArticlesPage() {
                 </TableHeader>
                 <TableBody>
                     {isLoading ? (
-                        <TableRow><TableCell colSpan={7} className="text-center">Ładowanie artykułów...</TableCell></TableRow>
+                        <TableRow><TableCell colSpan={8} className="text-center">Ładowanie artykułów...</TableCell></TableRow>
                     ) : paginatedArticles.length > 0 ? (
                         paginatedArticles.map((article: Article) => (
-                            <TableRow key={article.id}>
+                            <TableRow key={article.id} className={selectedIds.has(article.id) ? 'bg-muted/50' : undefined}>
+                                <TableCell>
+                                    <Checkbox
+                                      checked={selectedIds.has(article.id)}
+                                      onCheckedChange={(checked) => toggleSelectArticle(article.id, Boolean(checked))}
+                                      disabled={isBulkBusy}
+                                      aria-label={`Zaznacz artykuł: ${article.title}`}
+                                    />
+                                </TableCell>
                                 <TableCell>
                                     <ArticleThumbnail src={article.coverImageUrl} title={article.title} />
                                 </TableCell>
@@ -438,7 +807,7 @@ export default function ManageArticlesPage() {
                                             <Link href={`/knowledge-zone/${article.id}`} target="_blank"><Eye className="h-4 w-4"/></Link>
                                         </Button>
                                     )}
-                                    <Button variant="outline" size="icon" onClick={() => openDialog(article)} title="Edytuj">
+                                    <Button variant="outline" size="icon" onClick={() => openDialog(article)} title="Edytuj" disabled={isBulkBusy}>
                                         <Edit className="h-4 w-4"/>
                                     </Button>
                                     <Button asChild variant="outline" size="icon" title="Edytuj w nowym oknie">
@@ -448,7 +817,7 @@ export default function ManageArticlesPage() {
                                     </Button>
                                     <AlertDialog>
                                         <AlertDialogTrigger asChild>
-                                            <Button variant="destructive" size="icon" disabled={isDeleting}>
+                                            <Button variant="destructive" size="icon" disabled={isDeleting || isBulkBusy}>
                                                 <Trash2 className="h-4 w-4"/>
                                             </Button>
                                         </AlertDialogTrigger>
@@ -476,8 +845,12 @@ export default function ManageArticlesPage() {
                         ))
                     ) : (
                          <TableRow>
-                            <TableCell colSpan={7} className="text-center text-muted-foreground py-12">
-                                <p>Brak artykułów w systemie.</p>
+                            <TableCell colSpan={8} className="text-center text-muted-foreground py-12">
+                                <p>
+                                  {categoryFilter !== 'all'
+                                    ? 'Brak artykułów w wybranej kategorii.'
+                                    : 'Brak artykułów w systemie.'}
+                                </p>
                             </TableCell>
                         </TableRow>
                     )}
