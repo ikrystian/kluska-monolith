@@ -27,6 +27,8 @@ import { SetTemplate } from '@/lib/set-templates';
 import { ExerciseSelector } from '@/components/workout/ExerciseSelector';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
+import { isValidImageUrl } from '@/components/shared/CoverImageField';
+import { WorkoutImageField } from '@/components/workouts/WorkoutImageField';
 
 // --- SCHEMA ---
 const workoutSetSchema = z.object({
@@ -80,7 +82,7 @@ const workoutSchema = z.object({
         .max(500, 'Opis może mieć maksymalnie 500 znaków')
         .optional(),
     imageUrl: z.string()
-        .url('Nieprawidłowy format URL')
+        .refine(isValidImageUrl, 'Nieprawidłowy adres obrazka')
         .optional()
         .or(z.literal('')),
     level: z.nativeEnum(TrainingLevel),
@@ -377,11 +379,17 @@ export function EditWorkout({ workoutId, onSuccess, redirectPath }: EditWorkoutP
                         </FormFieldWithValidation>
 
                         <FormFieldWithValidation
-                            label="URL Obrazka (opcjonalnie)"
+                            label="Obrazek treningu (opcjonalnie)"
+                            hint="Obrazek zostanie przycięty do proporcji 16:9."
                             error={form.formState.errors.imageUrl?.message}
                             touched={form.formState.touchedFields.imageUrl}
+                            className="md:col-span-2"
                         >
-                            <Input {...form.register('imageUrl')} placeholder="https://..." />
+                            <WorkoutImageField
+                                value={form.watch('imageUrl') || ''}
+                                onChange={(url) => form.setValue('imageUrl', url, { shouldDirty: true, shouldValidate: true })}
+                                disabled={isUpdating}
+                            />
                         </FormFieldWithValidation>
                     </div>
                 </CardContent>

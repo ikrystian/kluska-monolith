@@ -18,6 +18,7 @@ interface LocalUploadButtonProps {
   onError?: (error: Error) => void;
   /** Pokazuje obszar, na który można przeciągnąć plik (drag and drop). */
   dropzone?: boolean;
+  className?: string;
 }
 
 /** Sprawdza plik względem atrybutu `accept` (np. `image/*,.gif`). */
@@ -44,6 +45,7 @@ export function LocalUploadButton({
   onSelect,
   onError,
   dropzone = false,
+  className,
 }: LocalUploadButtonProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -92,7 +94,7 @@ export function LocalUploadButton({
       <Button
         type="button"
         variant="outline"
-        className="w-full"
+        className={cn('w-full', !dropzone && className)}
         disabled={disabled || busy}
         onClick={() => inputRef.current?.click()}
       >
