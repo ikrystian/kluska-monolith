@@ -127,9 +127,8 @@ export const athleteNavItems: NavEntry[] = [
       { href: '/athlete/progress', label: t('Wykresy'), icon: BarChart3, color: 'hsl(var(--run))', description: t('Objętość, 1RM, waga'), keywords: [t('postępy'), t('progres'), t('siła'), t('objętość'), t('rekordy'), '1rm'] },
       { href: '/athlete/measurements', label: t('Pomiary'), icon: Ruler, color: 'hsl(var(--volt))', description: t('Waga, obwody i zdjęcia'), keywords: [t('waga'), t('obwody'), t('sylwetka'), t('zdjęcia')] },
       { href: '/athlete/health', label: t('Zdrowie'), icon: Activity, color: 'hsl(var(--volt))', description: t('Kroki, sen, tętno'), keywords: [t('kroki'), t('sen'), t('tętno'), t('puls'), t('kalorie'), t('regeneracja'), t('zegarek'), 'hrv', 'google health', 'health connect', 'fitbit', 'pixel watch'] },
-      { href: '/athlete/goals', label: t('Cele i trofea'), icon: Trophy, color: 'hsl(var(--food))', description: t('Cele i osiągnięcia'), keywords: [t('osiągnięcia'), t('odznaki'), t('nagrody'), t('cele')] },
+      { href: '/athlete/goals', label: t('Cele i nagrody'), icon: Trophy, color: 'hsl(var(--food))', description: t('Cele, osiągnięcia, nagrody i ranking'), keywords: [t('cele'), t('osiągnięcia'), t('odznaki'), t('trofea'), t('nagrody'), t('grywalizacja'), t('gamification'), 'fitcoins', t('poziom'), 'xp', t('ranking')] },
       { href: '/athlete/pet', label: t('Zwierzak'), icon: PawPrint, color: 'hsl(var(--primary))', description: t('Pupil, sklep i ubranka za FitCoins'), keywords: [t('zwierzak'), t('pupil'), t('chomik'), t('lis'), t('niedźwiadek'), t('sarenka'), t('mrówkojad'), t('sklep'), t('karmienie'), 'fitcoins', 'tamagotchi'] },
-      { href: '/athlete/gamification', label: t('Grywalizacja i nagrody'), icon: Award, color: 'hsl(var(--food))', description: t('Poziomy, FitCoiny i sklep'), keywords: [t('grywalizacja'), t('gamification'), 'fitcoins', t('nagrody'), t('poziom'), 'xp', t('ranking')] },
     ],
   },
   {
@@ -292,7 +291,6 @@ const EXTRA_TITLES: { match: RegExp; title: string }[] = [
   { match: /^\/athlete\/social\/profile\/[^/]+$/, title: t('Profil') },
   { match: /^\/athlete\/challenges\/[^/]+$/, title: t('Wyzwanie') },
   { match: /^\/athlete\/templates$/, title: t('Szablony') },
-  { match: /^\/athlete\/gamification$/, title: t('Osiągnięcia') },
   { match: /^\/athlete\/history\/[^/]+$/, title: t('Trening') },
   { match: /^\/athlete\/workouts\/create$/, title: t('Nowy trening') },
   { match: /^\/athlete\/workouts\/[^/]+\/edit$/, title: t('Edycja treningu') },

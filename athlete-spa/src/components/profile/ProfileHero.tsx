@@ -39,7 +39,9 @@ function StatTile({
   value,
   label,
   isLoading,
+  href,
 }: {
+  href: string;
   icon: ComponentType<{ className?: string }>;
   color: string;
   value: number;
@@ -48,7 +50,7 @@ function StatTile({
 }) {
   return (
     <Link
-      to="/athlete/gamification"
+      to={href}
       onClick={() => haptic('tap')}
       className="pressable flex min-w-0 flex-col rounded-2xl bg-card p-3"
     >
@@ -142,7 +144,7 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
         </div>
 
         <Link
-          to="/athlete/gamification"
+          to="/athlete/goals"
           onClick={() => haptic('tap')}
           aria-label={t('Poziom {level}. Do następnego brakuje {xp} XP', { level, xp: xpLeft })}
           className="pressable-lg relative mt-4 block"
@@ -190,9 +192,9 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
       </div>
 
       <div className="grid grid-cols-3 gap-2.5">
-        <StatTile icon={Flame} color="hsl(var(--primary))" value={streak} label={pluralForm(streak, 'dzień serii', 'dni serii', 'dni serii')} isLoading={statsPending} />
-        <StatTile icon={Coins} color="hsl(var(--food))" value={stats?.currentFitCoins ?? 0} label="FitCoins" isLoading={statsPending} />
-        <StatTile icon={Medal} color="hsl(var(--social))" value={badges} label={pluralForm(badges, 'odznaka', 'odznaki', 'odznak')} isLoading={statsPending} />
+        <StatTile href="/athlete/goals" icon={Flame} color="hsl(var(--primary))" value={streak} label={pluralForm(streak, 'dzień serii', 'dni serii', 'dni serii')} isLoading={statsPending} />
+        <StatTile href="/athlete/goals?tab=rewards" icon={Coins} color="hsl(var(--food))" value={stats?.currentFitCoins ?? 0} label="FitCoins" isLoading={statsPending} />
+        <StatTile href="/athlete/goals?tab=achievements" icon={Medal} color="hsl(var(--social))" value={badges} label={pluralForm(badges, 'odznaka', 'odznaki', 'odznak')} isLoading={statsPending} />
       </div>
     </section>
   );

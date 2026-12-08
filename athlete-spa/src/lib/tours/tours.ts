@@ -328,7 +328,7 @@ export const TOURS: TourDef[] = [
   },
   {
     id: 'goals',
-    version: 1,
+    version: 2,
     match: at('/athlete/goals'),
     steps: [
       {
@@ -337,19 +337,19 @@ export const TOURS: TourDef[] = [
         body: t('Twój poziom i punkty zdobywane za aktywność w aplikacji.'),
       },
       {
+        target: 'goals-checkin',
+        title: t('Dzienny Check-in'),
+        body: t('Zaglądaj codziennie i odbieraj punkty za check-in. Kolejne dni z rzędu budują serię.'),
+      },
+      {
+        target: 'goals-tabs',
+        title: t('Cele, osiągnięcia, nagrody, ranking'),
+        body: t('Wszystko w jednym miejscu: Twoje cele, odznaki i trofea, sklep nagród za FitCoins oraz ranking.'),
+      },
+      {
         target: 'goals-list',
         title: t('Twoje cele'),
         body: t('Ustaw cel z liczbą i jednostką, np. 100 kg w wyciskaniu. Postęp aktualizujesz dotknięciem karty.'),
-      },
-      {
-        target: 'goals-tracks',
-        title: t('Osiągnięcia'),
-        body: t('Odznaki, które aplikacja przyznaje sama, gdy przekraczasz kolejne progi.'),
-      },
-      {
-        target: 'goals-trophies',
-        title: t('Trofea'),
-        body: t('Miejsce na własne trofea, np. medale z zawodów. Dodajesz je ręcznie.'),
       },
     ],
   },
@@ -401,23 +401,6 @@ export const TOURS: TourDef[] = [
         target: 'challenges-record',
         title: t('Twój bilans'),
         body: t('Wygrane, remisy i porażki ze wszystkich zakończonych wyzwań.'),
-      },
-    ],
-  },
-  {
-    id: 'gamification',
-    version: 1,
-    match: at('/athlete/gamification'),
-    steps: [
-      {
-        target: 'gamification-stats',
-        title: t('Poziom i serie'),
-        body: t('Twój poziom, punkty i serie. Tu widać, jak regularnie trenujesz.'),
-      },
-      {
-        target: 'gamification-tabs',
-        title: t('Nagrody, osiągnięcia, ranking'),
-        body: t('Przeglądaj dostępne nagrody, zdobyte odznaki i swoje miejsce w rankingu.'),
       },
     ],
   },

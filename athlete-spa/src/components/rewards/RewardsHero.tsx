@@ -78,7 +78,8 @@ export function RewardsHero({ overview }: { overview: RewardsOverview }) {
       </div>
 
       <Link
-        to="/athlete/gamification"
+        to="/athlete/goals?tab=rewards"
+        replace
         className="row-tap -mx-1 mt-3 flex items-center justify-between rounded-xl px-1 py-2 text-sm font-medium text-muted-foreground"
       >
         {t('Wymień FitCoins na nagrody i zobacz ranking')}

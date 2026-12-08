@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { Suspense, useState, useRef } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -19,7 +20,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import type { Goal, Achievement } from '@/lib/types';
-import { PlusCircle, Target, Calendar as CalendarIcon, Loader2, Trophy, Upload, MoreVertical, Edit, Trash2, Medal, Sparkles } from 'lucide-react';
+import { PlusCircle, Target, Calendar as CalendarIcon, Loader2, Trophy, Upload, MoreVertical, Edit, Trash2, Medal, Gift, Crown, RefreshCw } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -65,9 +66,15 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useAchievements, useGamificationProfile } from '@/hooks/useGamification';
-import { AchievementsGrid, GamificationStatsCard, AchievementNotification, useAchievementNotifications } from '@/components/gamification';
-import { Award } from 'lucide-react';
+import { useAchievements, useGamificationProfile, useLeaderboard, useRewards } from '@/hooks/useGamification';
+import {
+  AchievementsGrid,
+  GamificationStatsCard,
+  LeaderboardCard,
+  RewardsGrid,
+  AchievementNotification,
+  useAchievementNotifications,
+} from '@/components/gamification';
 
 // --- SCHEMAS ---
 
@@ -590,7 +597,20 @@ function ConvertGoalToAchievementForm({ goal, onConverted }: { goal: Goal, onCon
 
 // --- MAIN PAGE COMPONENT ---
 
+const TABS = ['goals', 'achievements', 'rewards', 'ranking'] as const;
+type GoalsTab = (typeof TABS)[number];
+const DEFAULT_TAB: GoalsTab = 'goals';
+const isGoalsTab = (value: string | null): value is GoalsTab => TABS.includes(value as GoalsTab);
+
 export default function GoalsAndAchievementsPage() {
+  return (
+    <Suspense>
+      <GoalsAndRewardsContent />
+    </Suspense>
+  );
+}
+
+function GoalsAndRewardsContent() {
   const [isGoalDialogOpen, setGoalDialogOpen] = useState(false);
   const [isAchievementDialogOpen, setAchievementDialogOpen] = useState(false);
   const [goalToConvert, setGoalToConvert] = useState<Goal | null>(null);
@@ -616,9 +636,49 @@ export default function GoalsAndAchievementsPage() {
   );
 
   // Gamification hooks
-  const { stats: gamificationStats, isLoading: statsLoading, refreshProfile } = useGamificationProfile();
+  const { stats: gamificationStats, isLoading: statsLoading, refreshProfile, checkin } = useGamificationProfile();
   const { achievements: badges, isLoading: badgesLoading, checkAchievements, refreshAchievements: refetchBadges } = useAchievements();
   const { currentNotification, addNotifications, dismissCurrent } = useAchievementNotifications();
+  const { rewards, isLoading: rewardsLoading, redeemReward } = useRewards();
+  const { leaderboard, isLoading: leaderboardLoading } = useLeaderboard(10);
+
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  const activeTab: GoalsTab = isGoalsTab(tabParam) ? tabParam : DEFAULT_TAB;
+  const setActiveTab = (tab: string) => {
+    if (!isGoalsTab(tab)) return;
+    router.replace(tab === DEFAULT_TAB ? '/athlete/goals' : `/athlete/goals?tab=${tab}`, { scroll: false });
+  };
+
+  const handleCheckin = async () => {
+    try {
+      const result = await checkin();
+      if (result.points > 0) {
+        toast({ title: 'Check-in udany!', description: `Zdobyłeś ${result.points} punktów. Seria: ${result.streak} dni.` });
+      } else {
+        toast({ title: 'Już dzisiaj się zameldowałeś!' });
+      }
+    } catch (error) {
+      toast({ title: 'Błąd', description: 'Nie udało się zapisać check-inu.', variant: 'destructive' });
+    }
+  };
+
+  const handleCheckAchievements = async () => {
+    try {
+      const result = await checkAchievements();
+      if (result?.newAchievements?.length > 0) {
+        addNotifications(result.newAchievements);
+        toast({ title: 'Nowe odznaki!', description: `Odblokowałeś ${result.newAchievements.length} nowych odznak!` });
+        refreshProfile();
+        refetchBadges();
+      } else {
+        toast({ title: 'Brak nowych osiągnięć do odblokowania.' });
+      }
+    } catch (error) {
+      toast({ title: 'Błąd', description: 'Nie udało się sprawdzić osiągnięć.', variant: 'destructive' });
+    }
+  };
 
   const isLoading = goalsLoading || achievementsLoading;
 
@@ -695,214 +755,245 @@ export default function GoalsAndAchievementsPage() {
       <div className="container mx-auto p-4 md:p-8">
         {/* --- Header --- */}
         <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <h1 className="font-headline text-3xl font-bold">Cele i Trofea</h1>
-          <Button onClick={() => { setEditingGoal(null); setGoalDialogOpen(true); }}>
-            <PlusCircle className="mr-2 h-4 w-4" />
-            Ustaw Nowy Cel
-          </Button>
-        </div>
-
-        {/* --- Active Goals Section --- */}
-        <section className="mb-12">
-          <h2 className="mb-4 font-headline text-2xl font-semibold">Aktywne Cele</h2>
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {isLoading ? (
-              Array.from({ length: 3 }).map((_, i) => (
-                <Card key={i} className="flex flex-col">
-                  <CardHeader><Skeleton className="h-6 w-3/4" /><Skeleton className="h-4 w-1/2 mt-2" /></CardHeader>
-                  <CardContent className="flex-grow space-y-2"><Skeleton className="h-8 w-1/2 mx-auto" /><Skeleton className="h-4 w-full" /></CardContent>
-                  <CardFooter><Skeleton className="h-4 w-1/3 mx-auto" /></CardFooter>
-                </Card>
-              ))
-            ) : goals?.map((goal) => {
-              const progress = Math.min((goal.current / goal.target) * 100, 100);
-              const isCompleted = progress >= 100;
-              return (
-                <Card key={goal.id} className="flex flex-col">
-                  <CardHeader>
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <CardTitle className="font-headline">{goal.title}</CardTitle>
-                        <CardDescription>Termin: {format(new Date(goal.deadline), 'd MMM yyyy', { locale: pl })}</CardDescription>
-                      </div>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 -mt-2 -mr-2">
-                            <MoreVertical className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => { setEditingGoal(goal); setGoalDialogOpen(true); }}>
-                            <Edit className="mr-2 h-4 w-4" />
-                            <span>Edytuj</span>
-                          </DropdownMenuItem>
-                          <AlertDialogTrigger asChild>
-                            <DropdownMenuItem onSelect={(e) => e.preventDefault()} onClick={() => setGoalToDelete(goal)}>
-                              <Trash2 className="mr-2 h-4 w-4 text-destructive" />
-                              <span className="text-destructive">Usuń</span>
-                            </DropdownMenuItem>
-                          </AlertDialogTrigger>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="flex-grow">
-                    <div className="mb-2 flex items-baseline justify-center gap-2">
-                      <span className="text-4xl font-bold">{goal.current.toLocaleString()}</span>
-                      <span className="text-muted-foreground">/ {goal.target.toLocaleString()} {goal.unit}</span>
-                    </div>
-                    <Progress value={progress} aria-label={`${goal.title} postęp`} className={isCompleted ? '[&>div]:bg-green-500' : ''} />
-                    <p className="text-center text-sm text-muted-foreground mt-2">{progress.toFixed(0)}% ukończono</p>
-                  </CardContent>
-                  <CardFooter className="flex-col gap-2">
-                    {isCompleted ? (
-                      <Button onClick={() => setGoalToConvert(goal)} className="w-full bg-green-600 hover:bg-green-700">
-                        <Trophy className="mr-2 h-4 w-4" /> Zamień w Trofeum
-                      </Button>
-                    ) : (
-                      <p className="text-xs text-muted-foreground w-full text-center">
-                        Pozostało {formatDistanceToNow(new Date(goal.deadline), { locale: pl, addSuffix: true })}
-                      </p>
-                    )}
-                  </CardFooter>
-                </Card>
-              );
-            })}
-
-            <Card onClick={() => { setEditingGoal(null); setGoalDialogOpen(true); }} className="flex flex-col items-center justify-center border-dashed hover:border-primary hover:bg-secondary/30 transition-colors cursor-pointer min-h-[280px]">
-              <CardContent className="text-center p-6">
-                <PlusCircle className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-                <h3 className="font-headline text-xl font-semibold mb-2">Stwórz Nowy Cel</h3>
-                <p className="text-muted-foreground mb-4">Zdefiniuj swój następny cel i pozostań zmotywowany.</p>
-                <Button variant="outline">Ustaw Nowy Cel</Button>
-              </CardContent>
-            </Card>
-          </div>
-        </section>
-
-        {/* --- Gamification Badges Section --- */}
-        <section className="mb-12">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-headline text-2xl font-semibold flex items-center gap-2">
-              <Medal className="h-6 w-6 text-yellow-500" />
-              Odznaki Gamifikacji
-            </h2>
-            {gamificationStats && (
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Sparkles className="h-4 w-4 text-primary" />
-                <span>Poziom {gamificationStats.level}</span>
-                <span>•</span>
-                <span>{gamificationStats.currentFitCoins} FitCoins</span>
-              </div>
-            )}
-          </div>
-
-          {/* Mini stats card */}
-          {gamificationStats && (
-            <div className="mb-6 grid grid-cols-2 md:grid-cols-4 gap-4">
-              <Card className="bg-gradient-to-br from-yellow-500/10 to-orange-500/10">
-                <CardContent className="p-4 text-center">
-                  <p className="text-2xl font-bold">{gamificationStats.level}</p>
-                  <p className="text-xs text-muted-foreground">Poziom</p>
-                </CardContent>
-              </Card>
-              <Card className="bg-gradient-to-br from-blue-500/10 to-cyan-500/10">
-                <CardContent className="p-4 text-center">
-                  <p className="text-2xl font-bold">{gamificationStats.currentFitCoins}</p>
-                  <p className="text-xs text-muted-foreground">FitCoins</p>
-                </CardContent>
-              </Card>
-              <Card className="bg-gradient-to-br from-orange-500/10 to-red-500/10">
-                <CardContent className="p-4 text-center">
-                  <p className="text-2xl font-bold">{gamificationStats.streaks.goals}</p>
-                  <p className="text-xs text-muted-foreground">Seria celów</p>
-                </CardContent>
-              </Card>
-              <Card className="bg-gradient-to-br from-purple-500/10 to-pink-500/10">
-                <CardContent className="p-4 text-center">
-                  <p className="text-2xl font-bold">{gamificationStats.achievementCount}</p>
-                  <p className="text-xs text-muted-foreground">Odznaki</p>
-                </CardContent>
-              </Card>
-            </div>
-          )}
-
-          {/* Badges Grid */}
-          {badgesLoading ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <Card key={i} className="animate-pulse">
-                  <CardHeader><div className="h-6 bg-muted rounded w-3/4"></div></CardHeader>
-                  <CardContent><div className="h-4 bg-muted rounded w-full mb-2"></div><div className="h-3 bg-muted rounded w-full"></div></CardContent>
-                </Card>
-              ))}
-            </div>
-          ) : badges.length === 0 ? (
-            <Card className="flex flex-col items-center justify-center border-dashed py-12">
-              <CardContent className="text-center">
-                <Medal className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-                <h3 className="font-headline text-xl font-semibold mb-2">Brak dostępnych odznak</h3>
-                <p className="text-muted-foreground">Zdobywaj odznaki kończąc cele i treningi!</p>
-              </CardContent>
-            </Card>
-          ) : (
-            <AchievementsGrid achievements={badges} />
-          )}
-        </section>
-
-        {/* --- Achievements Section --- */}
-        <section>
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-headline text-2xl font-semibold">Zdobyte Trofea</h2>
-            <Button variant="outline" onClick={() => setAchievementDialogOpen(true)}>
-              <PlusCircle className="mr-2 h-4 w-4" /> Dodaj Trofeum
+          <h1 className="font-headline text-3xl font-bold">Cele i nagrody</h1>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={handleCheckin}>
+              <Target className="mr-2 h-4 w-4" />
+              Dzienny Check-in
+            </Button>
+            <Button variant="outline" onClick={() => refreshProfile()}>
+              <RefreshCw className="mr-2 h-4 w-4" />
+              Odśwież
+            </Button>
+            <Button onClick={() => { setEditingGoal(null); setGoalDialogOpen(true); }}>
+              <PlusCircle className="mr-2 h-4 w-4" />
+              Ustaw Nowy Cel
             </Button>
           </div>
-          {isLoading ? (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-96 w-full" />)}
-            </div>
-          ) : achievements?.length === 0 ? (
-            <Card className="flex flex-col items-center justify-center border-dashed py-20">
-              <CardContent className="text-center">
-                <Trophy className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-                <h3 className="font-headline text-xl font-semibold mb-2">Brak Trofeów</h3>
-                <p className="text-muted-foreground">Osiągnij swoje cele lub dodaj osiągnięcie ręcznie, aby zapełnić tę galerię chwały!</p>
-              </CardContent>
-            </Card>
-          ) : (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {achievements?.map((achievement) => (
-                <Card key={achievement.id} className="overflow-hidden flex flex-col">
-                  <Carousel className="w-full">
-                    <CarouselContent>
-                      {achievement.photoURLs?.map((url, index) => (
-                        <CarouselItem key={index}>
-                          <div className="relative w-full aspect-4/3">
-                            <Image src={url} alt={`${achievement.title} ${index + 1}`} layout="fill" objectFit="cover" />
+        </div>
+
+        <div className="mb-8">
+          <GamificationStatsCard stats={gamificationStats} isLoading={statsLoading} />
+        </div>
+
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="goals" className="flex items-center gap-2">
+              <Target className="h-4 w-4" />
+              Cele
+            </TabsTrigger>
+            <TabsTrigger value="achievements" className="flex items-center gap-2">
+              <Trophy className="h-4 w-4" />
+              Osiągnięcia
+            </TabsTrigger>
+            <TabsTrigger value="rewards" className="flex items-center gap-2">
+              <Gift className="h-4 w-4" />
+              Nagrody
+            </TabsTrigger>
+            <TabsTrigger value="ranking" className="flex items-center gap-2">
+              <Crown className="h-4 w-4" />
+              Ranking
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="goals">
+            {/* --- Active Goals Section --- */}
+            <section>
+              <h2 className="mb-4 font-headline text-2xl font-semibold">Aktywne Cele</h2>
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {isLoading ? (
+                  Array.from({ length: 3 }).map((_, i) => (
+                    <Card key={i} className="flex flex-col">
+                      <CardHeader><Skeleton className="h-6 w-3/4" /><Skeleton className="h-4 w-1/2 mt-2" /></CardHeader>
+                      <CardContent className="flex-grow space-y-2"><Skeleton className="h-8 w-1/2 mx-auto" /><Skeleton className="h-4 w-full" /></CardContent>
+                      <CardFooter><Skeleton className="h-4 w-1/3 mx-auto" /></CardFooter>
+                    </Card>
+                  ))
+                ) : goals?.map((goal) => {
+                  const progress = Math.min((goal.current / goal.target) * 100, 100);
+                  const isCompleted = progress >= 100;
+                  return (
+                    <Card key={goal.id} className="flex flex-col">
+                      <CardHeader>
+                        <div className="flex items-start justify-between">
+                          <div>
+                            <CardTitle className="font-headline">{goal.title}</CardTitle>
+                            <CardDescription>Termin: {format(new Date(goal.deadline), 'd MMM yyyy', { locale: pl })}</CardDescription>
                           </div>
-                        </CarouselItem>
-                      ))}
-                    </CarouselContent>
-                    {achievement.photoURLs && achievement.photoURLs.length > 1 && (
-                      <>
-                        <CarouselPrevious className="left-4" />
-                        <CarouselNext className="right-4" />
-                      </>
-                    )}
-                  </Carousel>
-                  <CardHeader>
-                    <CardTitle className="font-headline">{achievement.title}</CardTitle>
-                    <CardDescription>{format(new Date(achievement.date), 'd MMMM yyyy', { locale: pl })}</CardDescription>
-                  </CardHeader>
-                  <CardContent className="flex-grow">
-                    <p className="text-sm text-muted-foreground">{achievement.description}</p>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" className="h-8 w-8 -mt-2 -mr-2">
+                                <MoreVertical className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => { setEditingGoal(goal); setGoalDialogOpen(true); }}>
+                                <Edit className="mr-2 h-4 w-4" />
+                                <span>Edytuj</span>
+                              </DropdownMenuItem>
+                              <AlertDialogTrigger asChild>
+                                <DropdownMenuItem onSelect={(e) => e.preventDefault()} onClick={() => setGoalToDelete(goal)}>
+                                  <Trash2 className="mr-2 h-4 w-4 text-destructive" />
+                                  <span className="text-destructive">Usuń</span>
+                                </DropdownMenuItem>
+                              </AlertDialogTrigger>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
+                      </CardHeader>
+                      <CardContent className="flex-grow">
+                        <div className="mb-2 flex items-baseline justify-center gap-2">
+                          <span className="text-4xl font-bold">{goal.current.toLocaleString()}</span>
+                          <span className="text-muted-foreground">/ {goal.target.toLocaleString()} {goal.unit}</span>
+                        </div>
+                        <Progress value={progress} aria-label={`${goal.title} postęp`} className={isCompleted ? '[&>div]:bg-green-500' : ''} />
+                        <p className="text-center text-sm text-muted-foreground mt-2">{progress.toFixed(0)}% ukończono</p>
+                      </CardContent>
+                      <CardFooter className="flex-col gap-2">
+                        {isCompleted ? (
+                          <Button onClick={() => setGoalToConvert(goal)} className="w-full bg-green-600 hover:bg-green-700">
+                            <Trophy className="mr-2 h-4 w-4" /> Zamień w Trofeum
+                          </Button>
+                        ) : (
+                          <p className="text-xs text-muted-foreground w-full text-center">
+                            Pozostało {formatDistanceToNow(new Date(goal.deadline), { locale: pl, addSuffix: true })}
+                          </p>
+                        )}
+                      </CardFooter>
+                    </Card>
+                  );
+                })}
+
+                <Card onClick={() => { setEditingGoal(null); setGoalDialogOpen(true); }} className="flex flex-col items-center justify-center border-dashed hover:border-primary hover:bg-secondary/30 transition-colors cursor-pointer min-h-[280px]">
+                  <CardContent className="text-center p-6">
+                    <PlusCircle className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
+                    <h3 className="font-headline text-xl font-semibold mb-2">Stwórz Nowy Cel</h3>
+                    <p className="text-muted-foreground mb-4">Zdefiniuj swój następny cel i pozostań zmotywowany.</p>
+                    <Button variant="outline">Ustaw Nowy Cel</Button>
                   </CardContent>
                 </Card>
-              ))}
+              </div>
+            </section>
+          </TabsContent>
+
+          <TabsContent value="achievements">
+            {/* --- Gamification Badges Section --- */}
+            <section className="mb-12">
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="font-headline text-2xl font-semibold flex items-center gap-2">
+                  <Medal className="h-6 w-6 text-yellow-500" />
+                  Odznaki
+                </h2>
+                <Button variant="outline" size="sm" onClick={handleCheckAchievements}>
+                  Sprawdź nowe osiągnięcia
+                </Button>
+              </div>
+
+              {/* Badges Grid */}
+              {badgesLoading ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {Array.from({ length: 3 }).map((_, i) => (
+                    <Card key={i} className="animate-pulse">
+                      <CardHeader><div className="h-6 bg-muted rounded w-3/4"></div></CardHeader>
+                      <CardContent><div className="h-4 bg-muted rounded w-full mb-2"></div><div className="h-3 bg-muted rounded w-full"></div></CardContent>
+                    </Card>
+                  ))}
+                </div>
+              ) : badges.length === 0 ? (
+                <Card className="flex flex-col items-center justify-center border-dashed py-12">
+                  <CardContent className="text-center">
+                    <Medal className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
+                    <h3 className="font-headline text-xl font-semibold mb-2">Brak dostępnych odznak</h3>
+                    <p className="text-muted-foreground">Zdobywaj odznaki kończąc cele i treningi!</p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <AchievementsGrid achievements={badges} />
+              )}
+            </section>
+
+            {/* --- Achievements Section --- */}
+            <section>
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="font-headline text-2xl font-semibold">Zdobyte Trofea</h2>
+                <Button variant="outline" onClick={() => setAchievementDialogOpen(true)}>
+                  <PlusCircle className="mr-2 h-4 w-4" /> Dodaj Trofeum
+                </Button>
+              </div>
+              {isLoading ? (
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-96 w-full" />)}
+                </div>
+              ) : achievements?.length === 0 ? (
+                <Card className="flex flex-col items-center justify-center border-dashed py-20">
+                  <CardContent className="text-center">
+                    <Trophy className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
+                    <h3 className="font-headline text-xl font-semibold mb-2">Brak Trofeów</h3>
+                    <p className="text-muted-foreground">Osiągnij swoje cele lub dodaj osiągnięcie ręcznie, aby zapełnić tę galerię chwały!</p>
+                  </CardContent>
+                </Card>
+              ) : (
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {achievements?.map((achievement) => (
+                    <Card key={achievement.id} className="overflow-hidden flex flex-col">
+                      <Carousel className="w-full">
+                        <CarouselContent>
+                          {achievement.photoURLs?.map((url, index) => (
+                            <CarouselItem key={index}>
+                              <div className="relative w-full aspect-4/3">
+                                <Image src={url} alt={`${achievement.title} ${index + 1}`} layout="fill" objectFit="cover" />
+                              </div>
+                            </CarouselItem>
+                          ))}
+                        </CarouselContent>
+                        {achievement.photoURLs && achievement.photoURLs.length > 1 && (
+                          <>
+                            <CarouselPrevious className="left-4" />
+                            <CarouselNext className="right-4" />
+                          </>
+                        )}
+                      </Carousel>
+                      <CardHeader>
+                        <CardTitle className="font-headline">{achievement.title}</CardTitle>
+                        <CardDescription>{format(new Date(achievement.date), 'd MMMM yyyy', { locale: pl })}</CardDescription>
+                      </CardHeader>
+                      <CardContent className="flex-grow">
+                        <p className="text-sm text-muted-foreground">{achievement.description}</p>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              )}
+            </section>
+          </TabsContent>
+
+          <TabsContent value="rewards" className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-headline text-2xl font-semibold">Dostępne Nagrody</h2>
+              <p className="text-muted-foreground">
+                Twoje FitCoins: <span className="font-bold text-yellow-600">{gamificationStats?.currentFitCoins || 0}</span>
+              </p>
             </div>
-          )}
-        </section>
+            <RewardsGrid
+              rewards={rewards}
+              currentBalance={gamificationStats?.currentFitCoins || 0}
+              onRedeem={redeemReward}
+              isLoading={rewardsLoading}
+            />
+          </TabsContent>
+
+          <TabsContent value="ranking" className="space-y-4">
+            <h2 className="font-headline text-2xl font-semibold">Ranking Globalny</h2>
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+              <LeaderboardCard
+                leaderboard={leaderboard}
+                isLoading={leaderboardLoading}
+                currentUserId={user?.uid}
+                title="Top 10 Sportowców"
+              />
+            </div>
+          </TabsContent>
+        </Tabs>
 
         {/* --- Dialogs --- */}
         <Dialog open={isGoalDialogOpen} onOpenChange={(isOpen) => { if (!isOpen) handleGoalDialogClose(); else setGoalDialogOpen(true); }}>

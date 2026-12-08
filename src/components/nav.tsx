@@ -92,7 +92,7 @@ export const athleteNavItems = [
     items: [
       { href: '/athlete/progress', label: 'Dashboard Postępów', icon: TrendingUp },
       { href: '/athlete/measurements', label: 'Pomiary', icon: Ruler },
-      { href: '/athlete/goals', label: 'Cele i Trofea', icon: Trophy },
+      { href: '/athlete/goals', label: 'Cele i nagrody', icon: Trophy },
       { href: '/athlete/habits', label: 'Nawyki', icon: CheckSquare },
       { href: '/athlete/calendar', label: 'Kalendarz', icon: CalendarDays },
     ]

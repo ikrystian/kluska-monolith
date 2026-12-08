@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Plus, Target, Trophy } from 'lucide-react';
+import { CalendarCheck, Plus, Target, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { EmptyState, SectionHeader } from '@/components/ui/section';
 import {
   AlertDialog,
@@ -17,9 +18,12 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useCollection, useUser } from '@/lib/db-hooks';
 import { haptic } from '@/lib/haptics';
-import { formatNumber, plural, t, tv } from '@/i18n';
+import { formatNumber, plural, t, tv, tx } from '@/i18n';
 import type { Achievement, Goal } from '@/lib/types';
 import { useRewardsOverview, type GoalView } from '@/hooks/useRewards';
+import { useGamificationProfile, useLeaderboard, useRewards } from '@/hooks/useGamification';
+import { LeaderboardCard, RewardsGrid } from '@/components/gamification';
+import { AdSlot } from '@/components/ads/AdSlot';
 import { GoalCard } from '@/components/goals/GoalCard';
 import { GoalFormSheet, GoalProgressSheet } from '@/components/goals/GoalFormSheet';
 import { CompletedGoals } from '@/components/goals/CompletedGoals';
@@ -32,6 +36,11 @@ import { RewardCelebration, type Celebration } from '@/components/rewards/Reward
 import { TourAnchor } from '@/components/tour/TourAnchor';
 
 const errorMessage = (cause: unknown, fallback: string) => (cause instanceof Error ? cause.message : fallback);
+
+const TABS = ['goals', 'achievements', 'rewards', 'ranking'] as const;
+type GoalsTab = (typeof TABS)[number];
+const DEFAULT_TAB: GoalsTab = 'goals';
+const isGoalsTab = (value: string | null): value is GoalsTab => TABS.includes(value as GoalsTab);
 
 function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
@@ -66,6 +75,36 @@ export default function GoalsAndRewardsPage() {
   const [trophyPrefill, setTrophyPrefill] = useState<{ title: string; description?: string } | null>(null);
   const [celebration, setCelebration] = useState<Celebration | null>(null);
   const [completingId, setCompletingId] = useState<string | null>(null);
+
+  const { stats, checkin } = useGamificationProfile();
+  const { rewards, isLoading: rewardsLoading, redeemReward } = useRewards();
+  const { leaderboard, isLoading: leaderboardLoading } = useLeaderboard(10);
+
+  const tabParam = searchParams.get('tab');
+  const activeTab: GoalsTab = isGoalsTab(tabParam) ? tabParam : DEFAULT_TAB;
+  const setActiveTab = (tab: string) => {
+    if (!isGoalsTab(tab)) return;
+    setSearchParams(tab === DEFAULT_TAB ? {} : { tab }, { replace: true });
+  };
+
+  const handleCheckin = async () => {
+    try {
+      const result = await checkin();
+      if (result.points > 0) {
+        haptic('impact');
+        toast.success(
+          t('Check-in udany! +{points} pkt · seria: {days}', {
+            points: result.points,
+            days: plural(result.streak, 'dzień', 'dni', 'dni'),
+          })
+        );
+      } else {
+        toast(t('Dzisiejszy check-in masz już za sobą.'));
+      }
+    } catch {
+      toast.error(t('Nie udało się zapisać check-inu.'));
+    }
+  };
 
   // Skrót „+” prowadzi tu z ?add=1 i od razu otwiera formularz.
   useEffect(() => {
@@ -168,95 +207,144 @@ export default function GoalsAndRewardsPage() {
         <RewardsHero overview={overview} />
       </TourAnchor>
 
-      <section data-tour="goals-list">
-        <SectionHeader title={t('Twoje cele')} action={<AddButton label={t('Nowy cel')} onClick={openCreate} />} />
-        {active.length === 0 ? (
-          <EmptyState
-            icon={Target}
-            title={t('Nie masz jeszcze celu')}
-            description={t('Ustaw cel, a postęp policzy się sam z Twoich treningów.')}
-            action={<Button onClick={openCreate}>{t('Ustaw pierwszy cel')}</Button>}
-          />
-        ) : (
-          <div className="space-y-2.5">
-            {active.map(goal => (
-              <GoalCard
-                key={goal.id}
-                goal={goal}
-                busy={completingId === goal.id}
-                onUpdateProgress={setProgressGoal}
-                onComplete={handleComplete}
-                onEdit={target => {
-                  setEditing(target);
-                  setFormOpen(true);
-                }}
-                onShare={setGoalToShare}
-                onDelete={setGoalToDelete}
+      <Button variant="outline" className="w-full" data-tour="goals-checkin" onClick={() => void handleCheckin()}>
+        <CalendarCheck className="mr-2 h-4 w-4" />
+        {t('Dzienny Check-in')}
+      </Button>
+
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-5">
+        <TabsList data-tour="goals-tabs" className="grid w-full grid-cols-4">
+          <TabsTrigger value="goals">{t('Cele')}</TabsTrigger>
+          <TabsTrigger value="achievements">{t('Osiągnięcia')}</TabsTrigger>
+          <TabsTrigger value="rewards">{t('Nagrody')}</TabsTrigger>
+          <TabsTrigger value="ranking">{t('Ranking')}</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="goals" className="mt-0 space-y-6">
+          <section data-tour="goals-list">
+            <SectionHeader title={t('Twoje cele')} action={<AddButton label={t('Nowy cel')} onClick={openCreate} />} />
+            {active.length === 0 ? (
+              <EmptyState
+                icon={Target}
+                title={t('Nie masz jeszcze celu')}
+                description={t('Ustaw cel, a postęp policzy się sam z Twoich treningów.')}
+                action={<Button onClick={openCreate}>{t('Ustaw pierwszy cel')}</Button>}
               />
-            ))}
-          </div>
-        )}
-      </section>
+            ) : (
+              <div className="space-y-2.5">
+                {active.map(goal => (
+                  <GoalCard
+                    key={goal.id}
+                    goal={goal}
+                    busy={completingId === goal.id}
+                    onUpdateProgress={setProgressGoal}
+                    onComplete={handleComplete}
+                    onEdit={target => {
+                      setEditing(target);
+                      setFormOpen(true);
+                    }}
+                    onShare={setGoalToShare}
+                    onDelete={setGoalToDelete}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
 
-      {overview.quests.items.length > 0 && (
-        <section>
-          <SectionHeader title={t('Wyzwania tygodnia')} />
-          <WeeklyQuests quests={overview.quests.items} />
-        </section>
-      )}
+          {overview.quests.items.length > 0 && (
+            <section>
+              <SectionHeader title={t('Wyzwania tygodnia')} />
+              <WeeklyQuests quests={overview.quests.items} />
+            </section>
+          )}
 
-      <section data-tour="goals-tracks">
-        <SectionHeader
-          title={t('Osiągnięcia')}
-          action={
-            <span className="text-sm tabular-nums text-muted-foreground">
-              {overview.profile.achievementCount} / {overview.profile.achievementTotal}
-            </span>
-          }
-        />
-        <AchievementTracks tracks={overview.tracks} />
-      </section>
+          {completed.length > 0 && (
+            <section>
+              <SectionHeader title={t('Osiągnięte cele')} />
+              <CompletedGoals
+                goals={completed}
+                onMakeTrophy={goal => {
+                  setTrophyPrefill({
+                    title: goal.title,
+                    description: t('Cel osiągnięty: {target} {unit}.', { target: formatNumber(goal.target), unit: tv(goal.unit) }),
+                  });
+                  setTrophyOpen(true);
+                }}
+              />
+            </section>
+          )}
+        </TabsContent>
 
-      {completed.length > 0 && (
-        <section>
-          <SectionHeader title={t('Osiągnięte cele')} />
-          <CompletedGoals
-            goals={completed}
-            onMakeTrophy={goal => {
-              setTrophyPrefill({
-                title: goal.title,
-                description: t('Cel osiągnięty: {target} {unit}.', { target: formatNumber(goal.target), unit: tv(goal.unit) }),
-              });
-              setTrophyOpen(true);
-            }}
-          />
-        </section>
-      )}
-
-      <section data-tour="goals-trophies">
-        <SectionHeader
-          title={t('Trofea')}
-          action={
-            <AddButton
-              label={t('Dodaj')}
-              onClick={() => {
-                haptic('tap');
-                setTrophyPrefill(null);
-                setTrophyOpen(true);
-              }}
+        <TabsContent value="achievements" className="mt-0 space-y-6">
+          <section data-tour="goals-tracks">
+            <SectionHeader
+              title={t('Osiągnięcia')}
+              action={
+                <span className="text-sm tabular-nums text-muted-foreground">
+                  {overview.profile.achievementCount} / {overview.profile.achievementTotal}
+                </span>
+              }
             />
-          }
-        />
-        {trophies && trophies.length > 0 ? (
-          <TrophyGallery achievements={trophies} />
-        ) : (
-          <EmptyState
-            icon={Trophy}
-            title={t('Galeria czeka na pierwsze trofeum')}
-            description={t('Dodaj zdjęcie z zawodów, rekordu albo przemiany — własną pamiątkę.')}
+            <AchievementTracks tracks={overview.tracks} />
+          </section>
+
+          <section data-tour="goals-trophies">
+            <SectionHeader
+              title={t('Trofea')}
+              action={
+                <AddButton
+                  label={t('Dodaj')}
+                  onClick={() => {
+                    haptic('tap');
+                    setTrophyPrefill(null);
+                    setTrophyOpen(true);
+                  }}
+                />
+              }
+            />
+            {trophies && trophies.length > 0 ? (
+              <TrophyGallery achievements={trophies} />
+            ) : (
+              <EmptyState
+                icon={Trophy}
+                title={t('Galeria czeka na pierwsze trofeum')}
+                description={t('Dodaj zdjęcie z zawodów, rekordu albo przemiany — własną pamiątkę.')}
+              />
+            )}
+          </section>
+        </TabsContent>
+
+        <TabsContent value="rewards" className="mt-0 space-y-4">
+          <SectionHeader
+            title={t('Dostępne Nagrody')}
+            action={
+              <span className="text-sm text-muted-foreground">
+                {tx('Twoje FitCoins: <b>{count}</b>', {
+                  count: stats?.currentFitCoins ?? overview.profile.currentFitCoins,
+                  b: c => <span className="font-bold text-food">{c}</span>,
+                })}
+              </span>
+            }
           />
-        )}
-      </section>
+          <RewardsGrid
+            rewards={rewards}
+            currentBalance={stats?.currentFitCoins ?? overview.profile.currentFitCoins}
+            onRedeem={redeemReward}
+            isLoading={rewardsLoading}
+          />
+        </TabsContent>
+
+        <TabsContent value="ranking" className="mt-0">
+          <LeaderboardCard
+            leaderboard={leaderboard}
+            isLoading={leaderboardLoading}
+            currentUserId={user?.uid}
+            title={t('Top 10 Sportowców')}
+          />
+        </TabsContent>
+      </Tabs>
+
+      <AdSlot placement="gamification" />
 
       <GoalFormSheet
         open={formOpen}

@@ -43,24 +43,6 @@ export interface Reward {
   isActive: boolean;
 }
 
-export interface Achievement {
-  id: string;
-  name: string;
-  description: string;
-  iconUrl?: string;
-  category: string;
-  pointsReward: number;
-  rarity: 'common' | 'rare' | 'epic' | 'legendary';
-}
-
-export interface AchievementWithProgress {
-  achievement: Achievement;
-  unlocked: boolean;
-  unlockedAt?: string;
-  progress: number;
-  progressMax: number;
-}
-
 export function useGamificationProfile() {
   const { data, error, isLoading, mutate } = useSWR<GamificationStats>('/api/gamification/profile', jsonFetcher);
   const stats = data ?? null;
@@ -130,35 +112,6 @@ export function useRewards() {
     error: error instanceof Error ? error : null,
     redeemReward,
     refreshRewards: fetchRewards,
-  };
-}
-
-export function useAchievements(unlockedOnly: boolean = false) {
-  const url = unlockedOnly
-    ? '/api/gamification/achievements?unlocked=true'
-    : '/api/gamification/achievements';
-  const { data, error, isLoading, mutate } = useSWR<AchievementWithProgress[]>(url, jsonFetcher);
-  const achievements = data ?? [];
-  const fetchAchievements = useCallback(async () => { await mutate(); }, [mutate]);
-
-  const checkAchievements = useCallback(async () => {
-    const response = await apiFetch('/api/gamification/achievements', {
-      method: 'POST',
-    });
-
-    if (!response.ok) {
-      throw new Error('Failed to check achievements');
-    }
-
-    return response.json();
-  }, []);
-
-  return {
-    achievements,
-    isLoading,
-    error: error instanceof Error ? error : null,
-    checkAchievements,
-    refreshAchievements: fetchAchievements,
   };
 }
 
