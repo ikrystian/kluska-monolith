@@ -242,6 +242,39 @@ export function verificationEmail(params: { to: string; name: string; url: strin
   };
 }
 
+export function emailChangeEmail(params: { to: string; name: string; url: string; expiresInHours: number }): EmailMessage {
+  return {
+    to: params.to,
+    subject: 'Potwierdź nowy adres e-mail — Leniwa Kluska',
+    html: renderLayout({
+      preheader: 'Kliknij link, aby zmienić adres e-mail konta.',
+      title: ['Nowy', 'adres e-mail'],
+      appLink: params.url,
+      blocks: [
+        intro(
+          params.name,
+          'Poprosiłeś o zmianę adresu e-mail swojego konta. Potwierdź, że ten adres należy do Ciebie — od tej chwili będziesz się nim logować.'
+        ),
+        button('Potwierdź adres', params.url),
+        status({
+          badge: String(params.expiresInHours),
+          title: `Link jest ważny przez ${params.expiresInHours} godz.`,
+          text: 'Jeśli to nie Ty prosiłeś o zmianę, zignoruj tę wiadomość — adres konta pozostanie bez zmian.',
+        }),
+        linkFallback(params.url),
+      ],
+    }),
+    text: renderText([
+      `Cześć ${params.name}!`,
+      '',
+      'Poprosiłeś o zmianę adresu e-mail swojego konta. Aby ją potwierdzić, otwórz link:',
+      params.url,
+      '',
+      `Link jest ważny przez ${params.expiresInHours} godz. Jeśli to nie Ty, zignoruj tę wiadomość.`,
+    ]),
+  };
+}
+
 export function welcomeEmail(params: { to: string; name: string; loginUrl: string }): EmailMessage {
   return {
     to: params.to,

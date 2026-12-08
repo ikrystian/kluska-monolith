@@ -38,6 +38,10 @@ export interface UserProfile {
   id: string;
   name: string;
   email: string;
+  /** New address waiting for the confirmation link; `email` stays until it is opened. */
+  pendingEmail?: string;
+  /** Signed up with Google — the e-mail can't be changed. */
+  googleLinked?: boolean;
   role: 'athlete' | 'trainer' | 'admin';
   avatarUrl?: string;
   location?: string;

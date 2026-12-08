@@ -10,6 +10,7 @@ import { notifyAssignedAthletes, validateSurveyAnswers } from '@/lib/surveys';
 import { AccessContext, AccessError, isPublicCollection, sanitizeBody, scopeRead } from '@/lib/db-access';
 import { linkWorkoutLogExercises } from '@/lib/workout-log-exercises';
 import { onActivityLogged, onRunLogged, onWorkoutCompleted } from '@/lib/gamification';
+import { syncProfileWeight } from '@/lib/body-weight';
 import { attachVariantCounts, mainExercisesQuery } from '@/lib/exercise-variant-query';
 
 import {
@@ -315,6 +316,7 @@ export async function POST(
       if (rewards) return NextResponse.json({ data: { ...doc.toJSON(), rewards } }, { status: 201 });
     } else if (collection === 'bodyMeasurements' && doc.ownerId) {
       void onActivityLogged(doc.ownerId);
+      void syncProfileWeight(doc.ownerId).catch(err => console.error('Profile weight sync failed:', err));
     }
 
     return NextResponse.json({ data: doc.toJSON() }, { status: 201 });

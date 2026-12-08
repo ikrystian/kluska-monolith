@@ -33,7 +33,7 @@ export function AppHeader() {
     // pop, which would otherwise leave the button dead.
     if (window.history.state?.idx > 0) {
       navigate(-1);
-    } else if (isSettings) {
+    } else if (isSettings || pathname === '/athlete/you/edit') {
       navigate('/athlete/you');
     } else {
       navigate('/athlete/dashboard');

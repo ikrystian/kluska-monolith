@@ -156,6 +156,13 @@ const USER_PROTECTED_FIELDS = [
   'passwordResetSentAt',
   'termsAcceptedAt',
   'termsVersion',
+  // The e-mail changes only through the confirmation link (api/account/email).
+  'email',
+  'googleId',
+  'pendingEmail',
+  'pendingEmailTokenHash',
+  'pendingEmailExpires',
+  'pendingEmailSentAt',
 ];
 
 const policies: Record<string, CollectionPolicy> = {

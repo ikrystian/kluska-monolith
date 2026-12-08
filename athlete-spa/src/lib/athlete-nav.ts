@@ -282,6 +282,7 @@ export function keepsChromeVisible(pathname: string): boolean {
 
 /** Titles for screens that aren't nav destinations (details, editors). */
 const EXTRA_TITLES: { match: RegExp; title: string }[] = [
+  { match: /^\/athlete\/you\/edit$/, title: t('Edytuj profil') },
   { match: /^\/athlete\/trainers\/[^/]+$/, title: t('Trener') },
   { match: /^\/athlete\/social\/profile\/[^/]+$/, title: t('Profil') },
   { match: /^\/athlete\/challenges\/[^/]+$/, title: t('Wyzwanie') },

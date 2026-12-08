@@ -2,7 +2,7 @@ import 'server-only';
 import crypto from 'crypto';
 import type { IUser } from '@/models/User';
 import { getAppUrl, sendEmail } from '@/lib/email';
-import { passwordChangedEmail, passwordResetEmail, verificationEmail, welcomeEmail } from '@/lib/email-templates';
+import { emailChangeEmail, passwordChangedEmail, passwordResetEmail, verificationEmail, welcomeEmail } from '@/lib/email-templates';
 
 /** Bump when the terms change materially; stored on the user at registration. */
 export const TERMS_VERSION = '2026-10-30';
@@ -59,6 +59,35 @@ export function markEmailVerified(user: IUser) {
     user.isGuest = false;
     user.guestDeviceId = undefined;
   }
+}
+
+/**
+ * Parks the requested address on the account and mails a confirmation link to
+ * it. The login address stays as it was until the link is opened.
+ */
+export async function issueEmailChange(user: IUser, newEmail: string): Promise<boolean> {
+  const { token, hash } = createToken();
+  user.pendingEmail = newEmail;
+  user.pendingEmailTokenHash = hash;
+  user.pendingEmailExpires = new Date(Date.now() + VERIFICATION_TTL_HOURS * 60 * 60 * 1000);
+  user.pendingEmailSentAt = new Date();
+  await user.save();
+
+  return sendEmail(
+    emailChangeEmail({
+      to: newEmail,
+      name: user.name,
+      url: `${getAppUrl()}/confirm-email-change?token=${token}`,
+      expiresInHours: VERIFICATION_TTL_HOURS,
+    })
+  );
+}
+
+export function clearPendingEmail(user: IUser) {
+  user.pendingEmail = undefined;
+  user.pendingEmailTokenHash = undefined;
+  user.pendingEmailExpires = undefined;
+  user.pendingEmailSentAt = undefined;
 }
 
 export async function sendWelcomeEmail(user: IUser): Promise<boolean> {

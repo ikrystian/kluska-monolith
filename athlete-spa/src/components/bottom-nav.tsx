@@ -50,7 +50,7 @@ export function BottomNav() {
     return null;
   }
 
-  const youActive = pathname === '/athlete/you' || pathname === '/athlete/profile';
+  const youActive = pathname === '/athlete/you' || pathname === '/athlete/you/edit' || pathname === '/athlete/profile';
   const menuActive = pathname === '/athlete/menu';
   const dietActive = pathname.startsWith('/athlete/diet') || pathname.startsWith('/athlete/nutrition');
   // Slides away with the header on scroll (same chrome state, same pinned screens).

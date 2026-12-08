@@ -46,6 +46,11 @@ export interface IUser extends Document {
   passwordResetTokenHash?: string;
   passwordResetExpires?: Date;
   passwordResetSentAt?: Date;
+  // E-mail change waiting for the link sent to the new address (lib/account).
+  pendingEmail?: string;
+  pendingEmailTokenHash?: string;
+  pendingEmailExpires?: Date;
+  pendingEmailSentAt?: Date;
   termsAcceptedAt?: Date;
   termsVersion?: string;
   // Welcome chat message from the admin (lib/welcome-message): due an hour
@@ -104,6 +109,10 @@ const UserSchema = new Schema<IUser>(
     passwordResetTokenHash: { type: String, index: { sparse: true } },
     passwordResetExpires: { type: Date },
     passwordResetSentAt: { type: Date },
+    pendingEmail: { type: String },
+    pendingEmailTokenHash: { type: String, index: { sparse: true } },
+    pendingEmailExpires: { type: Date },
+    pendingEmailSentAt: { type: Date },
     termsAcceptedAt: { type: Date },
     termsVersion: { type: String },
     welcomeMessageDueAt: { type: Date },
@@ -175,6 +184,8 @@ const UserSchema = new Schema<IUser>(
         // Credentials never leave the server; clients only need to know
         // whether Strava is linked.
         ret.stravaConnected = Boolean(ret.stravaAccessToken);
+        // Signed up with Google: the e-mail is Google's, so the app won't change it.
+        ret.googleLinked = Boolean(ret.googleId);
         delete ret.password;
         delete ret.googleId;
         delete ret.stravaAccessToken;
@@ -183,6 +194,8 @@ const UserSchema = new Schema<IUser>(
         delete ret.emailVerificationExpires;
         delete ret.passwordResetTokenHash;
         delete ret.passwordResetExpires;
+        delete ret.pendingEmailTokenHash;
+        delete ret.pendingEmailExpires;
         delete ret.welcomeMessageDueAt;
         delete ret.welcomeMessageSentAt;
         return ret;

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
-import { Navigate, useSearchParams } from 'react-router-dom';
+import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { ProfileHero } from '@/components/profile/ProfileHero';
 import { ProfileTab } from '@/components/profile/ProfileTab';
 import { useUserProfile } from '@/contexts/UserProfileContext';
@@ -9,12 +9,9 @@ import { resolveMediaUrl } from '@/lib/api-client';
 import { TourAnchor } from '@/components/tour/TourAnchor';
 import { t } from '@/i18n';
 
-// Editors (react-image-crop, zod form, gyms list) only load when the athlete opens them.
+// Editors (react-image-crop, gyms list) only load when the athlete opens them.
 const AvatarUploadDialog = lazy(() =>
   import('@/components/profile/AvatarUploadDialog').then(m => ({ default: m.AvatarUploadDialog }))
-);
-const ProfileEditSheet = lazy(() =>
-  import('@/components/profile/ProfileEditSheet').then(m => ({ default: m.ProfileEditSheet }))
 );
 const FavoriteGymsSheet = lazy(() =>
   import('@/components/profile/FavoriteGymsSheet').then(m => ({ default: m.FavoriteGymsSheet }))
@@ -30,6 +27,7 @@ export default function YouPage() {
   const { updateDoc } = useUpdateDoc();
   const { userProfile, refetch } = useUserProfile();
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
 
   // Backward-compatibility: if an old link hits `?tab=settings`, redirect to the dedicated view.
   if (searchParams.get('tab') === 'settings') {
@@ -39,12 +37,14 @@ export default function YouPage() {
     return <Navigate to={{ pathname: '/athlete/settings', search: searchString ? `?${searchString}` : '' }} replace />;
   }
 
-  const [openPanel, setOpenPanel] = useState<'avatar' | 'edit' | 'gyms' | null>(null);
+  const [openPanel, setOpenPanel] = useState<'avatar' | 'gyms' | null>(null);
   const closePanel = (open: boolean) => !open && setOpenPanel(null);
 
   const handleProfileSaved = () => {
     void refetch();
   };
+
+  const editProfile = () => navigate('/athlete/you/edit');
 
   const handleAvatarUpload = async (url: string) => {
     if (!user || !userProfile) return;
@@ -59,11 +59,11 @@ export default function YouPage() {
   return (
     <div className="page space-y-5">
       <TourAnchor name="you-hero">
-        <ProfileHero onEditProfile={() => setOpenPanel('edit')} onEditAvatar={() => setOpenPanel('avatar')} />
+        <ProfileHero onEditProfile={editProfile} onEditAvatar={() => setOpenPanel('avatar')} />
       </TourAnchor>
 
       <ProfileTab
-        onEditProfile={() => setOpenPanel('edit')}
+        onEditProfile={editProfile}
         onEditAvatar={() => setOpenPanel('avatar')}
         onEditGyms={() => setOpenPanel('gyms')}
       />
@@ -76,9 +76,6 @@ export default function YouPage() {
             onUploadComplete={handleAvatarUpload}
             currentAvatarUrl={resolveMediaUrl(userProfile?.avatarUrl)}
           />
-        )}
-        {openPanel === 'edit' && userProfile && (
-          <ProfileEditSheet open onOpenChange={closePanel} userProfile={userProfile} onSaved={handleProfileSaved} />
         )}
         {openPanel === 'gyms' && userProfile && (
           <FavoriteGymsSheet open onOpenChange={closePanel} userProfile={userProfile} onSaved={handleProfileSaved} />

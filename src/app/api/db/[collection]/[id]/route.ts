@@ -9,6 +9,7 @@ import { cascadeDeleteUserData } from '@/lib/user-cascade-delete';
 import { linkWorkoutLogExercises } from '@/lib/workout-log-exercises';
 import { notifyAssignedAthletes } from '@/lib/surveys';
 import { onActivityLogged, onWorkoutCompleted } from '@/lib/gamification';
+import { syncProfileWeight } from '@/lib/body-weight';
 import {
   AccessContext,
   AccessError,
@@ -253,6 +254,7 @@ export async function PATCH(
       }
     } else if (collection === 'bodyMeasurements' && doc.ownerId) {
       void onActivityLogged(doc.ownerId);
+      void syncProfileWeight(doc.ownerId).catch(err => console.error('Profile weight sync failed:', err));
     }
 
     return NextResponse.json({ data: doc.toJSON() });
@@ -309,6 +311,10 @@ export async function DELETE(
 
     if (!doc) {
       return NextResponse.json({ error: 'Document not found' }, { status: 404 });
+    }
+
+    if (collection === 'bodyMeasurements' && doc.ownerId) {
+      void syncProfileWeight(doc.ownerId).catch(err => console.error('Profile weight sync failed:', err));
     }
 
     // Messages only exist inside their conversation.
