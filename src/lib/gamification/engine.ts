@@ -276,7 +276,7 @@ export interface RewardSummary {
   quests: QuestReward[];
 }
 
-type CompletedLog = LogLike & { _id: Types.ObjectId | string; athleteId: string; status?: string };
+type CompletedLog = LogLike & { _id: Types.ObjectId | string; athleteId: string; status?: string; entryType?: string };
 
 /**
  * Nagrody za ukończony trening. Idempotentne: `rewardedAt` na logu jest
@@ -305,7 +305,8 @@ export async function onWorkoutCompleted(
     dayKey(new Date())
   );
 
-  const newRecords = await detectPersonalRecords(userId, log);
+  // Szybkie oznaczenie dnia planu zapisuje ciężary z szablonu, a nie wykonane — nie liczą się do rekordów.
+  const newRecords = log.entryType === 'quick' ? [] : await detectPersonalRecords(userId, log);
 
   // Log jest już ukończony, więc seria tygodniowa uwzględnia dzisiejszy trening.
   const weekStreak = (await computeAthleteStats(userId)).weekStreak;

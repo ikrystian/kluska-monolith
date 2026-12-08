@@ -207,6 +207,13 @@ export default function AthleteDashboardPage() {
     { assignedAthleteIds: user?.uid }
   );
 
+  // Aktywna kopia planu publicznego, prowadzona przez samego sportowca
+  const { data: activePlans } = useCollection<TrainingPlan>(
+    user ? 'workoutPlans' : null,
+    { trainerId: user?.uid, isActive: true, sourcePlanId: { $exists: true } }
+  );
+  const activePlan = activePlans?.[0];
+
   // Ankiety przypisane przez trenera, na które sportowiec jeszcze nie odpowiedział
   const { data: assignedSurveys } = useCollection<{ id: string; title: string; trainerName: string }>(
     user ? 'surveys' : null,
@@ -452,11 +459,25 @@ export default function AthleteDashboardPage() {
       </section>
     ),
 
-    plans: assignedPlans && assignedPlans.length > 0 ? (
+    plans: (assignedPlans && assignedPlans.length > 0) || activePlan ? (
       <section>
-        <SectionHeader title={t('Program od trenera')} />
+        <SectionHeader title={assignedPlans && assignedPlans.length > 0 ? t('Program od trenera') : t('Twój aktywny plan')} />
         <div className="divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
-          {assignedPlans.slice(0, 2).map(plan => {
+          {activePlan && (
+            <Link to="/athlete/log" className="row-tap flex items-center gap-3 px-3.5 py-3">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
+                <CalendarIcon className="h-5 w-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px] font-semibold leading-tight">{activePlan.name}</span>
+                <span className="block truncate text-xs text-muted-foreground">
+                  {t('Twój aktywny plan')} · {plural(activePlan.stages?.[0]?.weeks?.length ?? 0, 'tydzień', 'tygodnie', 'tygodni')}
+                </span>
+              </span>
+              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+            </Link>
+          )}
+          {(assignedPlans ?? []).slice(0, 2).map(plan => {
             const totalWeeks = plan.stages.reduce((acc, stage) => acc + stage.weeks.length, 0);
             return (
               <Link key={plan.id} to="/athlete/workout-plans" className="row-tap flex items-center gap-3 px-3.5 py-3">

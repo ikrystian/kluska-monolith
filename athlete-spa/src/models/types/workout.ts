@@ -47,6 +47,16 @@ export interface TrainingPlan {
   stages: TrainingStage[];
   trainerId?: string;
   assignedAthleteIds?: string[];
+  /** Plan publiczny: jeden etap z jednym tygodniem, dostępny dla wszystkich sportowców. */
+  isPublic?: boolean;
+  /** Kopia sportowca zrobiona z planu publicznego — id oryginału. */
+  sourcePlanId?: string;
+  /** Data rozpoczęcia kopii planu publicznego. */
+  startedAt?: string;
+  /** Aktywna kopia planu publicznego. */
+  isActive?: boolean;
+  /** Kolejność dni: `dayOrder[i]` = indeks dnia oryginału na pozycji `i`. */
+  dayOrder?: number[];
 }
 
 // Updated to match ExerciseSeries structure
@@ -86,6 +96,8 @@ export interface WorkoutLog {
   sourceWorkoutId?: string; // Track the original workout template used
   /** Dzień planu, z którego zaczęto trening. */
   planDay?: PlanDayRef;
+  /** `quick` — dzień planu oznaczony jako wykonany bez prowadzenia sesji. */
+  entryType?: 'session' | 'quick';
 }
 
 export interface WorkoutDayExercise {

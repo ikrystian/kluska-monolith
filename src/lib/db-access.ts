@@ -215,7 +215,15 @@ const policies: Record<string, CollectionPolicy> = {
 
   // Personal data
   // Pola nagród ustawia wyłącznie serwer (lib/gamification) — inaczej dałoby się je sfałszować.
-  workoutLogs: { ...owned('athleteId'), protectedFields: ['rewardedAt', 'rewards', 'newRecords'] },
+  workoutLogs: {
+    ...owned('athleteId'),
+    protectedFields: ['rewardedAt', 'rewards', 'newRecords'],
+    validate: async (ctx, body, isCreate) => {
+      // Rodzaj wpisu ustala się raz, przy zapisie — sesji nie da się potem przerobić na „szybkie” oznaczenie i odwrotnie.
+      if (!isCreate) pinFields(body, ['entryType']);
+      return ownsField('athleteId')(ctx, body, isCreate);
+    },
+  },
   goals: {
     ...owned('ownerId'),
     protectedFields: [
@@ -249,8 +257,14 @@ const policies: Record<string, CollectionPolicy> = {
 
   workoutPlans: {
     ...owned('trainerId'),
+    // Plany publiczne widzi każdy zalogowany — sportowiec może je rozpocząć bez trenera.
     read: async ctx =>
-      or({ trainerId: { $in: await ctx.actorIds() } }, { assignedAthleteIds: ctx.user!.id }),
+      or({ trainerId: { $in: await ctx.actorIds() } }, { assignedAthleteIds: ctx.user!.id }, { isPublic: true }),
+    validate: async (ctx, body, isCreate) => {
+      // Publikować plany może tylko trener; kopia sportowca nigdy nie jest publiczna.
+      if (body.isPublic === true && (!ctx.isTrainer || body.sourcePlanId)) return false;
+      return ownsField('trainerId')(ctx, body, isCreate);
+    },
   },
   surveys: {
     ...owned('trainerId'),
@@ -287,6 +301,18 @@ const policies: Record<string, CollectionPolicy> = {
     },
   },
 };
+
+/**
+ * Plan publiczny ma dokładnie jeden etap z jednym tygodniem — sportowiec sam wybiera,
+ * ile razy go powtórzy. Sprawdzane także dla admina.
+ */
+export function assertPublicPlanShape(plan: { isPublic?: unknown; stages?: unknown }): void {
+  if (plan.isPublic !== true) return;
+  const stages = plan.stages as { weeks?: unknown[] }[] | undefined;
+  if (!Array.isArray(stages) || stages.length !== 1 || !Array.isArray(stages[0]?.weeks) || stages[0].weeks.length !== 1) {
+    throw new AccessError(400, 'Plan publiczny musi mieć dokładnie jeden etap i jeden tydzień');
+  }
+}
 
 const FORBIDDEN_OPERATORS = new Set(['$where', '$function', '$accumulator']);
 
@@ -363,6 +389,8 @@ export async function sanitizeBody(
 
   // Passwords must go through the hashing pre-save hook, never a raw update.
   if (collection === 'users') delete clean.password;
+  // Przy edycji kształt sprawdza trasa PATCH, bo body może nie zawierać wszystkich pól planu.
+  if (collection === 'workoutPlans' && isCreate) assertPublicPlanShape(clean);
   if (ctx.isAdmin) return clean;
 
   const policy = policyFor(collection);

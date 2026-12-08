@@ -607,7 +607,7 @@ export const ADMIN_RESOURCES: AdminResource[] = [
     title: ['name'],
     search: ['name', 'description', 'level'],
     sort: ['updatedAt', -1],
-    columns: ['level', 'trainerId', 'assignedAthleteIds', 'isDraft'],
+    columns: ['level', 'trainerId', 'assignedAthleteIds', 'isPublic', 'isDraft'],
     fields: { description: { widget: 'textarea' }, trainerId: { label: 'Autor (trener)' } },
     page: { href: '/admin/workout-plans', label: 'Kreator planów' },
   },

@@ -349,7 +349,9 @@ export default function HistoryDetailPage() {
         <div className="flex items-stretch gap-3">
           <div className="flex min-w-0 flex-1 flex-col">
             <p className="flex items-center gap-1.5 text-[13px] font-semibold text-volt">
-              <CheckCircle2 className="h-4 w-4" /> {t('Ukończono')}{!isOwn && athlete?.name ? ` · ${athlete.name}` : ''}
+              <CheckCircle2 className="h-4 w-4" /> {t('Ukończono')}
+              {workoutLog.entryType === 'quick' ? ` · ${t('Oznaczono bez sesji')}` : ''}
+              {!isOwn && athlete?.name ? ` · ${athlete.name}` : ''}
             </p>
             <h1
               className={cn(

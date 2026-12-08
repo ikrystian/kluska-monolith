@@ -18,6 +18,7 @@ import {
   scopeRead,
   scopeWrite,
   trainerAssignmentUpdate,
+  assertPublicPlanShape,
 } from '@/lib/db-access';
 
 // Import all models
@@ -212,6 +213,14 @@ export async function PATCH(
           { status: 400 }
         );
       }
+    }
+
+    if (collection === 'workoutPlans' && ('isPublic' in body || 'stages' in body)) {
+      const existing = (await Model.findById(id).select('isPublic stages').lean()) as { isPublic?: boolean; stages?: unknown } | null;
+      assertPublicPlanShape({
+        isPublic: 'isPublic' in body ? body.isPublic : existing?.isPublic,
+        stages: 'stages' in body ? body.stages : existing?.stages,
+      });
     }
 
     if (collection === 'workoutLogs' && Array.isArray(body.exercises)) {

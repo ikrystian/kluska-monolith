@@ -237,6 +237,26 @@ function PlanCard({ plan }: { plan: TrainingPlan }) {
 
 const SHELL = 'page space-y-6';
 
+/** Plan publiczny rozpoczęty przez sportowca — prowadzi się go z ekranu treningu. */
+function ActivePublicPlanLink({ plan }: { plan: TrainingPlan }) {
+  const { workouts } = planStats(plan);
+  return (
+    <Link to="/athlete/log" className="row-tap flex items-center gap-3 rounded-2xl bg-card px-3.5 py-3">
+      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
+        <Calendar className="h-5 w-5" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-xs font-semibold text-muted-foreground">{t('Twój aktywny plan')}</span>
+        <span className="block truncate text-[15px] font-semibold leading-tight">{plan.name}</span>
+        <span className="block truncate text-xs text-muted-foreground">
+          {workouts} {pluralForm(workouts, 'trening', 'treningi', 'treningów')}
+        </span>
+      </span>
+      <Play className="h-4 w-4 shrink-0 text-primary" />
+    </Link>
+  );
+}
+
 export default function AthleteWorkoutPlansPage() {
   const { user } = useUser();
 
@@ -249,6 +269,12 @@ export default function AthleteWorkoutPlansPage() {
     user?.uid ? 'workoutPlans' : null,
     { assignedAthleteIds: { $in: [user?.uid] } }
   );
+  const { data: activePlans } = useCollection<TrainingPlan>(
+    user?.uid ? 'workoutPlans' : null,
+    { trainerId: user?.uid, isActive: true, sourcePlanId: { $exists: true } }
+  );
+  const activePlan = activePlans?.[0];
+  const activePlanLink = activePlan ? <ActivePublicPlanLink plan={activePlan} /> : null;
 
   if (profileLoading || (userProfile?.trainerId && trainerLoading) || plansLoading) {
     return (
@@ -264,6 +290,7 @@ export default function AthleteWorkoutPlansPage() {
   if (!userProfile?.trainerId || !trainer) {
     return (
       <div className={SHELL}>
+        {activePlanLink}
         <section className="bg-primary text-primary-foreground relative overflow-hidden rounded-2xl p-6">
           <div className="relative">
             <p className="text-xs font-semibold text-primary-foreground/75">{t('Profesjonalne wsparcie')}</p>
@@ -299,6 +326,7 @@ export default function AthleteWorkoutPlansPage() {
     return (
       <div className={SHELL}>
         <TrainerStrip trainer={trainer} />
+        {activePlanLink}
         <div className="rounded-2xl border-2 border-dashed border-border/70 px-6 py-14 text-center">
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-secondary">
             <Clock className="h-6 w-6 text-muted-foreground" />
@@ -318,6 +346,7 @@ export default function AthleteWorkoutPlansPage() {
   return (
     <div className={SHELL}>
       <TrainerStrip trainer={trainer} />
+      {activePlanLink}
       <div className="space-y-5">
         {plans.map(plan => (
           <PlanCard key={plan.id} plan={plan} />

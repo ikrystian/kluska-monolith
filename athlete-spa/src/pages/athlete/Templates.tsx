@@ -64,7 +64,8 @@ export default function AthleteTemplatesPage() {
   const allPlans = useMemo(() => {
     const plansMap = new Map<string, TrainingPlan>();
     assignedPlans?.forEach(plan => plansMap.set(plan.id, plan));
-    myPlans?.forEach(plan => plansMap.set(plan.id, plan));
+    // Kopie planów publicznych prowadzi się z ekranu treningu, nie edytuje tutaj.
+    myPlans?.forEach(plan => { if (!plan.sourcePlanId) plansMap.set(plan.id, plan); });
     return Array.from(plansMap.values());
   }, [assignedPlans, myPlans]);
 

@@ -25,7 +25,7 @@ import {
 } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
-import { Plus, Trash2, Loader2, Calendar } from 'lucide-react';
+import { Plus, Trash2, Loader2, Calendar, Globe } from 'lucide-react';
 import { useCollection } from '@/lib/db-hooks';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import {
@@ -42,6 +42,7 @@ const planSchema = z.object({
     level: z.nativeEnum(TrainingLevel, { error: 'Poziom jest wymagany.' }),
     description: z.string().optional(),
     isChallenge: z.boolean(),
+    isPublic: z.boolean(),
     stages: z.array(z.object({
         name: z.string().min(1, 'Nazwa etapu jest wymagana.'),
         weeks: z.array(z.object({
@@ -49,6 +50,14 @@ const planSchema = z.object({
             custom: z.array(customDaySchema).length(7), // treningi ułożone w planie, indeksowane jak `days`
         })).min(1, 'Przynajmniej jeden tydzień jest wymagany.'),
     })).min(1, 'Przynajmniej jeden etap jest wymagany.'),
+}).superRefine((plan, ctx) => {
+    if (plan.isPublic && (plan.stages.length !== 1 || plan.stages[0].weeks.length !== 1)) {
+        ctx.addIssue({
+            code: 'custom',
+            path: ['isPublic'],
+            message: 'Plan publiczny może mieć tylko jeden etap i jeden tydzień.',
+        });
+    }
 });
 
 type PlanFormValues = z.infer<typeof planSchema>;
@@ -151,6 +160,7 @@ export function PlanForm({ initialData, onSubmit, isLoading, allowCustomDays = f
             level: initialData?.level || TrainingLevel.Beginner,
             description: initialData?.description || '',
             isChallenge: initialData ? isChallengePlan(initialData) : false,
+            isPublic: initialData?.isPublic ?? false,
             stages: initialData?.stages?.map(stage => ({
                 name: stage.name,
                 weeks: stage.weeks.map(week => ({
@@ -165,6 +175,17 @@ export function PlanForm({ initialData, onSubmit, isLoading, allowCustomDays = f
         control: form.control,
         name: 'stages',
     });
+
+    const isPublic = useWatch({ control: form.control, name: 'isPublic' });
+    const stagesValue = useWatch({ control: form.control, name: 'stages' }) ?? [];
+    const exceedsPublicShape = stagesValue.length > 1 || (stagesValue[0]?.weeks.length ?? 0) > 1;
+
+    /** Zostawia tylko pierwszy etap i jego pierwszy tydzień — tyle może mieć plan publiczny. */
+    const trimToPublicShape = () => {
+        const [first] = form.getValues('stages');
+        form.setValue('stages', [{ ...first, weeks: [first.weeks[0]] }], { shouldDirty: true });
+        form.clearErrors('isPublic');
+    };
 
     const handleSubmit = async (data: PlanFormValues) => {
         if (!workouts) return;
@@ -192,6 +213,7 @@ export function PlanForm({ initialData, onSubmit, isLoading, allowCustomDays = f
             level: data.level,
             description: data.description,
             isChallenge: data.isChallenge,
+            isPublic: data.isPublic,
             stages: mappedStages,
         };
 
@@ -269,15 +291,56 @@ export function PlanForm({ initialData, onSubmit, isLoading, allowCustomDays = f
                                 </FormItem>
                             )}
                         />
+                        <FormField
+                            control={form.control}
+                            name="isPublic"
+                            render={({ field }) => (
+                                <FormItem className="sm:col-span-2 rounded-lg border p-4 space-y-3">
+                                    <div className="flex flex-row items-center justify-between">
+                                        <div className="space-y-0.5">
+                                            <FormLabel className="flex items-center gap-2">
+                                                <Globe className="h-4 w-4" /> Plan publiczny
+                                            </FormLabel>
+                                            <p className="text-sm text-muted-foreground">
+                                                Każdy sportowiec może rozpocząć plan bez przypisania — sam wybiera, ile tygodni go prowadzi
+                                                i w jakiej kolejności robi dni treningowe. Plan publiczny ma jeden etap i jeden tydzień.
+                                            </p>
+                                        </div>
+                                        <FormControl>
+                                            <Switch checked={field.value} onCheckedChange={field.onChange} disabled={isLoading} />
+                                        </FormControl>
+                                    </div>
+                                    {field.value && exceedsPublicShape && (
+                                        <div className="flex flex-col gap-2 rounded-md bg-destructive/10 p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+                                            <span>
+                                                Plan ma więcej niż jeden etap lub tydzień. Przy planie publicznym zostanie tylko pierwszy etap i jego pierwszy tydzień.
+                                            </span>
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant="destructive"
+                                                onClick={() => {
+                                                    if (window.confirm('Usunąć pozostałe etapy i tygodnie?')) trimToPublicShape();
+                                                }}
+                                                disabled={isLoading}
+                                            >
+                                                Zostaw tylko etap 1 i tydzień 1
+                                            </Button>
+                                        </div>
+                                    )}
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
                     </CardContent>
                 </Card>
 
                 <div className="space-y-4">
                     <div className="flex items-center justify-between">
-                        <h2 className="text-xl font-semibold">Etapy Treningowe</h2>
-                        <Button type="button" onClick={() => appendStage({ name: `Etap ${stageFields.length + 1}`, weeks: [{ days: Array(7).fill('Rest Day'), custom: Array(7).fill(null) }] })} variant="outline">
+                        <h2 className="text-xl font-semibold">{isPublic ? 'Tydzień treningowy' : 'Etapy Treningowe'}</h2>
+                        {!isPublic && <Button type="button" onClick={() => appendStage({ name: `Etap ${stageFields.length + 1}`, weeks: [{ days: Array(7).fill('Rest Day'), custom: Array(7).fill(null) }] })} variant="outline">
                             <Plus className="mr-2 h-4 w-4" /> Dodaj Etap
-                        </Button>
+                        </Button>}
                     </div>
 
                     {stageFields.map((stageField, stageIndex) => (
@@ -307,6 +370,7 @@ export function PlanForm({ initialData, onSubmit, isLoading, allowCustomDays = f
                                     daysOfWeek={daysOfWeek}
                                     isLoading={isLoading}
                                     allowCustomDays={allowCustomDays}
+                                    singleWeek={isPublic}
                                 />
                             </CardContent>
                         </Card>
@@ -332,9 +396,11 @@ interface StageWeeksProps {
     daysOfWeek: string[];
     isLoading?: boolean;
     allowCustomDays: boolean;
+    /** Plan publiczny: bez dodawania kolejnych tygodni. */
+    singleWeek?: boolean;
 }
 
-function StageWeeks({ stageIndex, form, workouts, daysOfWeek, isLoading, allowCustomDays }: StageWeeksProps) {
+function StageWeeks({ stageIndex, form, workouts, daysOfWeek, isLoading, allowCustomDays, singleWeek }: StageWeeksProps) {
     const { fields: weekFields, append: appendWeek, remove: removeWeek } = useFieldArray({
         control: form.control,
         name: `stages.${stageIndex}.weeks`,
@@ -346,9 +412,9 @@ function StageWeeks({ stageIndex, form, workouts, daysOfWeek, isLoading, allowCu
         <div className="space-y-4">
             <div className="flex items-center justify-between">
                 <h4 className="text-sm font-medium text-muted-foreground">Tygodnie w tym etapie</h4>
-                <Button type="button" variant="secondary" size="sm" onClick={() => { appendWeek({ days: Array(7).fill('Rest Day'), custom: Array(7).fill(null) }); setActiveWeek(`week-${weekFields.length}`); }} disabled={isLoading}>
+                {!singleWeek && <Button type="button" variant="secondary" size="sm" onClick={() => { appendWeek({ days: Array(7).fill('Rest Day'), custom: Array(7).fill(null) }); setActiveWeek(`week-${weekFields.length}`); }} disabled={isLoading}>
                     <Plus className="mr-2 h-3 w-3" /> Dodaj Tydzień
-                </Button>
+                </Button>}
             </div>
             <Tabs value={activeWeek} onValueChange={setActiveWeek} className="w-full">
                 <TabsList className="w-full justify-start overflow-x-auto">

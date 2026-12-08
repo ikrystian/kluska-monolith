@@ -43,6 +43,10 @@ export interface IWorkoutLog extends Document {
   newRecords?: Record<string, any>[];
   /** Dzień planu, z którego zaczęto trening (do oznaczania dni challenge jako wykonanych). */
   planDay?: { planId: string; stage: number; week: number; day: number };
+  /** `quick` — dzień planu oznaczony jako wykonany bez prowadzenia sesji. */
+  entryType?: 'session' | 'quick';
+  /** Szablon treningu, z którego zaczęto sesję. */
+  sourceWorkoutId?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -114,6 +118,8 @@ const WorkoutLogSchema = new Schema<IWorkoutLog>(
         { _id: false }
       ),
     },
+    entryType: { type: String, enum: ['session', 'quick'], default: 'session' },
+    sourceWorkoutId: { type: String },
   },
   {
     timestamps: true,

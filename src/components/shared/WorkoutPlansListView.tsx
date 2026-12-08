@@ -197,7 +197,12 @@ export function WorkoutPlansListView({
               ) : plans && plans.length > 0 ? (
                 plans.map((plan: TrainingPlan) => (
                   <TableRow key={plan.id}>
-                    <TableCell className="font-medium">{plan.name}</TableCell>
+                    <TableCell className="font-medium">
+                      <div className="flex items-center gap-2">
+                        {plan.name}
+                        {plan.isPublic && <Badge>Publiczny</Badge>}
+                      </div>
+                    </TableCell>
                     <TableCell><Badge variant="outline">{plan.level}</Badge></TableCell>
                     {shouldShowAuthor && (
                       <TableCell>{(plan.trainerId && usersMap.get(plan.trainerId)) || (plan.trainerId ? 'Trener' : 'System')}</TableCell>

@@ -15,6 +15,16 @@ export interface IWorkoutPlan extends Document {
   }[];
   /** Cały plan jest challenge. Bez `default` — stare plany nie mają wartości i odczytują się po staremu. */
   isChallenge?: boolean;
+  /** Plan publiczny trenera: jeden etap z jednym tygodniem, który każdy sportowiec może rozpocząć. */
+  isPublic?: boolean;
+  /** Kopia sportowca zrobiona z planu publicznego — id oryginału. */
+  sourcePlanId?: string;
+  /** Kiedy sportowiec rozpoczął kopię planu publicznego (od tego liczymy bieżący tydzień). */
+  startedAt?: Date;
+  /** Aktywna kopia planu publicznego (sportowiec prowadzi naraz jedną). */
+  isActive?: boolean;
+  /** Kolejność dni wybrana przez sportowca: `dayOrder[i]` = indeks dnia oryginału na pozycji `i`. */
+  dayOrder?: number[];
   isDraft: boolean;
   createdAt: Date;
   updatedAt: Date;
@@ -38,6 +48,11 @@ const WorkoutPlanSchema = new Schema<IWorkoutPlan>(
       },
     ],
     isChallenge: { type: Boolean },
+    isPublic: { type: Boolean },
+    sourcePlanId: { type: String },
+    startedAt: { type: Date },
+    isActive: { type: Boolean },
+    dayOrder: { type: [Number], default: undefined },
     isDraft: { type: Boolean, default: true },
   },
   {
@@ -55,6 +70,8 @@ const WorkoutPlanSchema = new Schema<IWorkoutPlan>(
 // Indexes
 WorkoutPlanSchema.index({ trainerId: 1 });
 WorkoutPlanSchema.index({ assignedAthleteIds: 1 });
+WorkoutPlanSchema.index({ isPublic: 1 }, { sparse: true });
+WorkoutPlanSchema.index({ trainerId: 1, isActive: 1 });
 WorkoutPlanSchema.index({ name: 'text', description: 'text' });
 
 export const WorkoutPlan: Model<IWorkoutPlan> =
