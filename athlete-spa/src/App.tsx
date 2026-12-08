@@ -76,6 +76,7 @@ const TrainersPage = lazy(() => import('@/pages/athlete/Trainers'));
 const TrainerDetailPage = lazy(() => import('@/pages/athlete/TrainerDetail'));
 const SurveyPage = lazy(() => import('@/pages/athlete/Survey'));
 const TrainerPanelPage = lazy(() => import('@/pages/athlete/TrainerPanel'));
+const TrainerAthletePage = lazy(() => import('@/pages/athlete/TrainerAthlete'));
 const WorkoutPlansPage = lazy(() => import('@/pages/athlete/WorkoutPlans'));
 const WorkoutsPage = lazy(() => import('@/pages/athlete/Workouts'));
 const WorkoutCreatePage = lazy(() => import('@/pages/athlete/WorkoutCreate'));
@@ -204,6 +205,7 @@ export default function App() {
 
                 <Route element={<RequireRole roles={['trainer']} />}>
                   <Route path="trainer-panel" element={<TrainerPanelPage />} />
+                  <Route path="trainer-panel/:athleteId" element={<TrainerAthletePage />} />
                 </Route>
 
                 <Route path="workout-plans" element={<WorkoutPlansPage />} />

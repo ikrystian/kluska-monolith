@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { AlertTriangle, CalendarDays, Dumbbell, Inbox, Layers, Users, type LucideIcon } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { AlertTriangle, CalendarDays, ChevronRight, Dumbbell, Inbox, Layers, Users, type LucideIcon } from 'lucide-react';
 import type { TrainerRequest } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -177,27 +178,30 @@ export function AthletesSection({ rows }: { rows: AthleteRow[] }) {
       ) : (
         <ul className="divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
           {rows.map(row => (
-            <li key={row.id} className="flex items-center gap-3.5 px-3.5 py-3">
-              <Avatar className="h-10 w-10 shrink-0">
-                {row.avatarUrl && <AvatarImage src={resolveMediaUrl(row.avatarUrl)} alt="" className="object-cover" />}
-                <AvatarFallback className="bg-secondary text-sm font-semibold">{initials(row.name)}</AvatarFallback>
-              </Avatar>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] font-semibold">{row.name}</p>
-                <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <span aria-hidden className={cn('h-1.5 w-1.5 shrink-0 rounded-full', TONE_DOT[row.tone])} />
-                  <span className="truncate">{row.status}</span>
-                </p>
-                {row.nextSession && (
-                  <p className="truncate text-xs text-muted-foreground">
-                    {t('Następna sesja: {date}', { date: formatDate(new Date(row.nextSession.date), 'EEE d MMM, HH:mm') })}
+            <li key={row.id}>
+              <Link to={`/athlete/trainer-panel/${row.id}`} state={{ title: row.name }} className="row-tap flex items-center gap-3.5 px-3.5 py-3">
+                <Avatar className="h-10 w-10 shrink-0">
+                  {row.avatarUrl && <AvatarImage src={resolveMediaUrl(row.avatarUrl)} alt="" className="object-cover" />}
+                  <AvatarFallback className="bg-secondary text-sm font-semibold">{initials(row.name)}</AvatarFallback>
+                </Avatar>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[15px] font-semibold">{row.name}</p>
+                  <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <span aria-hidden className={cn('h-1.5 w-1.5 shrink-0 rounded-full', TONE_DOT[row.tone])} />
+                    <span className="truncate">{row.status}</span>
                   </p>
-                )}
-              </div>
-              <span className="shrink-0 text-right text-xs text-muted-foreground">
-                {row.lastWorkoutAt ? formatDate(row.lastWorkoutAt, 'd MMM') : '–'}
-                <span className="block text-[11px]">{t('ostatni trening')}</span>
-              </span>
+                  {row.nextSession && (
+                    <p className="truncate text-xs text-muted-foreground">
+                      {t('Następna sesja: {date}', { date: formatDate(new Date(row.nextSession.date), 'EEE d MMM, HH:mm') })}
+                    </p>
+                  )}
+                </div>
+                <span className="shrink-0 text-right text-xs text-muted-foreground">
+                  {row.lastWorkoutAt ? formatDate(row.lastWorkoutAt, 'd MMM') : '–'}
+                  <span className="block text-[11px]">{t('ostatni trening')}</span>
+                </span>
+                <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-muted-foreground" />
+              </Link>
             </li>
           ))}
         </ul>

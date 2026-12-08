@@ -39,7 +39,7 @@ function TrainerCard({ trainer }: { trainer: UserProfile }) {
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-3xl border border-border/70 bg-card/90 shadow-sm transition-all hover:border-primary/40 hover:shadow-md">
       {/* Cover Banner */}
-      <div className="relative h-28 w-full overflow-hidden bg-secondary">
+      <div className="relative aspect-16/9 w-full overflow-hidden bg-secondary">
         {cover ? (
           <img
             src={cover}

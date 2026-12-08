@@ -286,6 +286,7 @@ export function keepsChromeVisible(pathname: string): boolean {
 const EXTRA_TITLES: { match: RegExp; title: string }[] = [
   { match: /^\/athlete\/you\/edit$/, title: t('Edytuj profil') },
   { match: /^\/athlete\/trainers\/[^/]+$/, title: t('Trener') },
+  { match: /^\/athlete\/trainer-panel\/[^/]+$/, title: t('Podopieczny') },
   { match: /^\/athlete\/social\/profile\/[^/]+$/, title: t('Profil') },
   { match: /^\/athlete\/challenges\/[^/]+$/, title: t('Wyzwanie') },
   { match: /^\/athlete\/templates$/, title: t('Szablony') },
