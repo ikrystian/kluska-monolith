@@ -189,7 +189,12 @@ export interface ReadyMeal {
     fromTrainer: boolean;
     /** Saved by the athlete from their own diary (missing when the backend predates it). */
     mine?: boolean;
+    /** Knowledge-zone recipe this dish was made from; the recipe page holds the method and ingredients. */
+    articleId?: string;
 }
+
+/** Where a dish's recipe lives, when it has one. */
+export const recipeHref = (meal: Pick<ReadyMeal, 'articleId'>) => (meal.articleId ? `/athlete/knowledge-zone/${meal.articleId}` : null);
 
 /** Serving weight in grams when every ingredient is measured in g/ml. */
 export function mealWeight(meal: ReadyMeal): number | null {

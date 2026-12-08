@@ -3494,5 +3494,9 @@
   "Do kupienia ({count})": "Zu kaufen ({count})",
   "W koszyku": "Im Korb",
   "W koszyku ({count})": "Im Korb ({count})",
-  "Usuń kupione": "Gekaufte entfernen"
+  "Usuń kupione": "Gekaufte entfernen",
+  "Już dodano do dziennika": "Bereits zum Tagebuch hinzugefügt",
+  "Przejdź do przepisu: {name}": "Zum Rezept: {name}",
+  "Dodano: {label}": "Hinzugefügt: {label}",
+  "Przejdź do przepisu": "Zum Rezept"
 }

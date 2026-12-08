@@ -6,6 +6,7 @@ import { ArticleCategory } from '@/models/ArticleCategory';
 import { SocialPost } from '@/models/SocialPost';
 import { User } from '@/models/User';
 import { parseRecipe } from '@/lib/article-recipe';
+import { syncRecipeMeal } from '@/lib/recipe-meal';
 
 function corsHeaders() {
   return {
@@ -284,6 +285,9 @@ export async function POST(request: NextRequest) {
 
     await article.save();
 
+    // A recipe with calories also becomes a ready-made dish findable in the calorie diary.
+    const mealId = await syncRecipeMeal(article);
+
     // Upsert article category if provided so it appears in category filters
     if (trimmedCategory && trimmedCategory !== 'Bez kategorii') {
       await ArticleCategory.findOneAndUpdate(
@@ -299,6 +303,7 @@ export async function POST(request: NextRequest) {
         message: 'Wpis został pomyślnie dodany do bazy wiedzy',
         type: 'article',
         post: article.toJSON(),
+        mealId,
       },
       { status: 201, headers: corsHeaders() }
     );

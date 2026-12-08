@@ -10,6 +10,7 @@ import { linkWorkoutLogExercises } from '@/lib/workout-log-exercises';
 import { notifyAssignedAthletes } from '@/lib/surveys';
 import { onActivityLogged, onWorkoutCompleted } from '@/lib/gamification';
 import { syncProfileWeight } from '@/lib/body-weight';
+import { removeRecipeMeal, syncRecipeMeal } from '@/lib/recipe-meal';
 import {
   AccessContext,
   AccessError,
@@ -234,6 +235,8 @@ export async function PATCH(
       return NextResponse.json({ error: 'Document not found' }, { status: 404 });
     }
 
+    if (collection === 'articles') await syncRecipeMeal(doc.toObject());
+
     if (collection === 'surveys') {
       const alreadyNotified = previousSurvey?.status === 'active' ? previousSurvey.assignedAthleteIds ?? [] : [];
       notifyAssignedAthletes(doc.toObject(), alreadyNotified);
@@ -318,6 +321,8 @@ export async function DELETE(
     if (collection === 'bodyMeasurements' && doc.ownerId) {
       void syncProfileWeight(doc.ownerId).catch(err => console.error('Profile weight sync failed:', err));
     }
+
+    if (collection === 'articles') await removeRecipeMeal(id);
 
     // Messages only exist inside their conversation.
     if (collection === 'conversations') {

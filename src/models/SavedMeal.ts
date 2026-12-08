@@ -10,6 +10,8 @@ export interface ISavedMeal extends Document {
     isPublic: boolean;
     /** Put together by a user from their own food diary; private to that user (`trainerId` holds their id). */
     fromDiary?: boolean;
+    /** Recipe article (knowledge zone) this dish was created from; kept in step by lib/recipe-meal. */
+    articleId?: string;
     dishCategory: DishCategory;
     ingredients: {
         name: string;
@@ -38,6 +40,7 @@ const SavedMealSchema = new Schema<ISavedMeal>(
         trainerId: { type: String, required: true, index: true },
         isPublic: { type: Boolean, default: false, index: true },
         fromDiary: { type: Boolean },
+        articleId: { type: String, unique: true, sparse: true },
         dishCategory: { type: String, enum: DISH_CATEGORIES, default: 'other', index: true },
         ingredients: [{
             name: { type: String, required: true },

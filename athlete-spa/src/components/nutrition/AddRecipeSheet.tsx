@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import useSWR from 'swr';
 import toast from 'react-hot-toast';
@@ -68,6 +68,7 @@ export function AddRecipeSheet({ article, open, onOpenChange }: AddRecipeSheetPr
     const [manual, setManual] = useState(EMPTY_MANUAL);
     const [isSaving, setIsSaving] = useState(false);
     const [saved, setSaved] = useState<{ date: string; label: string } | null>(null);
+    const saving = useRef(false);
 
     // Every opening starts fresh, with the meal that fits the recipe (or the hour).
     useEffect(() => {
@@ -77,6 +78,7 @@ export function AddRecipeSheet({ article, open, onOpenChange }: AddRecipeSheetPr
         setServings(1);
         setManual(EMPTY_MANUAL);
         setSaved(null);
+        saving.current = false;
     }, [open, recipe?.mealType]);
 
     const date = todayISO(dayOffset);
@@ -92,7 +94,8 @@ export function AddRecipeSheet({ article, open, onOpenChange }: AddRecipeSheetPr
     const canSave = perServing.calories > 0 && !isSaving;
 
     const handleSave = async () => {
-        if (!canSave) return;
+        if (!canSave || saving.current) return;
+        saving.current = true;
         setIsSaving(true);
         try {
             const response = await apiFetch('/api/athlete/nutrition/diary', {
@@ -111,6 +114,7 @@ export function AddRecipeSheet({ article, open, onOpenChange }: AddRecipeSheetPr
             const day = DAY_OPTIONS.find((option) => option.offset === dayOffset)?.label.toLowerCase() ?? '';
             setSaved({ date, label: `${MEAL_TYPE_LABELS[mealType]} · ${day} · ${added.calories} kcal` });
         } catch {
+            saving.current = false;
             haptic('warning');
             toast.error(t('Nie udało się dodać dania. Spróbuj ponownie.'));
         } finally {

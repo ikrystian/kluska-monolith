@@ -10,6 +10,8 @@ import { diacriticInsensitivePattern, isDishCategory, visibleMealsFilter } from 
 
 /** How many meals one athlete can save from their diary. */
 const MAX_OWN_MEALS = 100;
+/** How many dishes made from recipe articles one list shows (newest first). */
+const MAX_RECIPE_MEALS = 60;
 
 // GET /api/athlete/nutrition/meals?query=&category=[&mine=1]
 // Ready-made dishes the athlete can log in one tap: public catalogue meals
@@ -34,18 +36,20 @@ export async function GET(request: NextRequest) {
         if (query) filter.name = { $regex: diacriticInsensitivePattern(query), $options: 'i' };
         if (isDishCategory(category)) filter.dishCategory = category;
 
-        // Two reads, so the alphabetical catalogue's limit can't cut off the athlete's own meals.
+        // Separate reads, so the alphabetical catalogue's limit can't cut off the athlete's own meals or the recipes.
         const ownFilter = { trainerId: user.id, fromDiary: true };
-        const [own, catalogue] = await Promise.all([
+        const recipeFilter = { articleId: { $exists: true } };
+        const [own, recipes, catalogue] = await Promise.all([
             SavedMeal.find({ ...filter, ...ownFilter }).sort({ createdAt: -1 }).limit(MAX_OWN_MEALS).lean(),
+            mineOnly ? [] : SavedMeal.find({ ...filter, ...recipeFilter, isPublic: true }).sort({ createdAt: -1 }).limit(MAX_RECIPE_MEALS).lean(),
             mineOnly
                 ? []
-                : SavedMeal.find({ ...filter, ...visibleMealsFilter(user.id, trainerId), $nor: [ownFilter] })
+                : SavedMeal.find({ ...filter, ...visibleMealsFilter(user.id, trainerId), $nor: [ownFilter, recipeFilter] })
                       .sort({ name: 1 })
                       .limit(60)
                       .lean(),
         ]);
-        const meals = [...own, ...catalogue];
+        const meals = [...own, ...recipes, ...catalogue];
 
         return NextResponse.json({
             meals: meals.map((meal: any) => ({
@@ -65,6 +69,7 @@ export async function GET(request: NextRequest) {
                     unit: i.unit,
                 })),
                 fromTrainer: Boolean(trainerId) && meal.trainerId === trainerId,
+                articleId: meal.articleId,
             })),
         });
     } catch (error) {

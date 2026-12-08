@@ -3494,5 +3494,9 @@
   "Do kupienia ({count})": "To buy ({count})",
   "W koszyku": "In the basket",
   "W koszyku ({count})": "In the basket ({count})",
-  "Usuń kupione": "Remove bought items"
+  "Usuń kupione": "Remove bought items",
+  "Już dodano do dziennika": "Already added to your diary",
+  "Przejdź do przepisu: {name}": "Go to recipe: {name}",
+  "Dodano: {label}": "Added: {label}",
+  "Przejdź do przepisu": "Go to recipe"
 }

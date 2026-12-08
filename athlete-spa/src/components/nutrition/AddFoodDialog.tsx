@@ -1,6 +1,7 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import useSWR from 'swr';
-import { Apple, Check, ChefHat, ChevronDown, ChevronRight, Globe, History, Loader2, PencilLine, Plus, ScanBarcode, Search, Sparkles, X, Zap } from 'lucide-react';
+import { Apple, BookOpen, Check, ChefHat, ChevronDown, ChevronRight, Globe, History, Loader2, PencilLine, Plus, ScanBarcode, Search, Sparkles, X, Zap } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 import { apiFetch } from '@/lib/api-client';
@@ -13,6 +14,7 @@ import {
     isServingsUnit,
     servingCount,
     productId,
+    recipeHref,
     relogBody,
     type DiaryEntry,
     type DiaryGoal,
@@ -136,8 +138,11 @@ const formatAmount = (food: { amount: number; unit: string; serving?: FoodServin
 const macroLine = (food: { protein: number; carbs: number; fat: number }) => MACROS.map((macro) => `${macro.short} ${formatGrams(Math.round(food[macro.key]))}`).join(' · ');
 const productMacros = (product: FoodProduct) => MACROS.map((macro) => `${macro.short} ${formatGrams(product[macro.key])}`).join(' · ');
 const isDish = (food: RecentFood) => food.source === 'meal' || food.source === 'recipe';
-const foodKey = (food: RecentFood) => `food:${food.name.toLowerCase()}`;
+const foodKey = (food: { name: string }) => `food:${food.name.toLowerCase()}`;
 const mealKey = (meal: ReadyMeal) => `meal:${meal.id}`;
+/** Name a product is stored under in the diary (brand appended unless the name already has it). */
+const entryName = (product: Pick<FoodProduct, 'name' | 'brand'>) =>
+    product.brand && !product.name.toLowerCase().includes(product.brand.toLowerCase()) ? `${product.name} (${product.brand})` : product.name;
 
 /** What has been logged since the dialog opened. */
 interface Session {
@@ -145,10 +150,10 @@ interface Session {
     calories: number;
 }
 
-/** One-tap logging shared by every list: which row is being saved and how many times each was added. */
+/** One-tap logging shared by every list: which row is being saved and which were already added (each is added once). */
 interface QuickAdd {
     busyKey: string | null;
-    counts: Map<string, number>;
+    added: Set<string>;
     relog: (food: RecentFood) => void;
     addMeal: (meal: ReadyMeal) => void;
 }
@@ -169,7 +174,9 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
     const [searchedQuery, setSearchedQuery] = useState('');
 
     const [busyKey, setBusyKey] = useState<string | null>(null);
-    const [counts, setCounts] = useState<Map<string, number>>(new Map());
+    const [added, setAdded] = useState<Set<string>>(new Set());
+    /** Set synchronously on tap, so a second tap before the next render can't send the same food twice. */
+    const claimed = useRef(new Set<string>());
     const [session, setSession] = useState<Session>({ count: 0, calories: 0 });
 
     // Fresh state on every open, with the meal type the user tapped "+" on
@@ -183,7 +190,8 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
             setQuery('');
             setResults(null);
             setSearchedQuery('');
-            setCounts(new Map());
+            setAdded(new Set());
+            claimed.current.clear();
             setSession({ count: 0, calories: 0 });
         }
     }, [open, defaultMealType]);
@@ -212,6 +220,10 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
     /** Records a saved entry; `backHome` also returns to the list, ready for the next product. */
     const afterAdd = (entry: DiaryEntry, backHome: boolean) => {
         haptic('success');
+        // Whatever the way in, the same food or dish is added once per opening of the dialog.
+        const keys = [foodKey(entry), ...(entry.source === 'meal' && entry.productId ? [`meal:${entry.productId}`] : [])];
+        keys.forEach((key) => claimed.current.add(key));
+        setAdded((current) => new Set([...current, ...keys]));
         setSession((current) => ({ count: current.count + 1, calories: current.calories + entry.calories }));
         onAdded(entry);
         void mutateRecent();
@@ -224,6 +236,19 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
             setResults(null);
             setSearchedQuery('');
         }
+    };
+
+    const notifyAdded = () => toast(t('Już dodano do dziennika'));
+
+    /** Opens a product's amount picker, unless it was already added in this session. */
+    const selectProduct = (product: FoodProduct, entrySource: SelectedProduct['entrySource']) => {
+        if (claimed.current.has(foodKey({ name: entryName(product) }))) return notifyAdded();
+        setSelected({ ...product, entrySource });
+    };
+
+    const selectMeal = (meal: ReadyMeal) => {
+        if (claimed.current.has(mealKey(meal))) return notifyAdded();
+        setSelectedMeal(meal);
     };
 
     /** Looks the query up on the web — slower, so it only runs when asked for. */
@@ -249,7 +274,11 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
 
     /** Saves a ready-to-send diary body straight from a list row. */
     const quickPost = async (key: string, body: unknown) => {
-        if (busyKey) return;
+        if (busyKey || claimed.current.has(key)) {
+            if (added.has(key)) notifyAdded();
+            return;
+        }
+        claimed.current.add(key);
         setBusyKey(key);
         try {
             const response = await apiFetch('/api/athlete/nutrition/diary', {
@@ -259,9 +288,10 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
             });
             if (!response.ok) throw new Error('Request failed');
             const data = await response.json();
-            setCounts((current) => new Map(current).set(key, (current.get(key) ?? 0) + 1));
+            setAdded((current) => new Set(current).add(key));
             afterAdd(data.entry, false);
         } catch {
+            claimed.current.delete(key);
             toast.error(t('Nie udało się dodać. Spróbuj ponownie.'));
         } finally {
             setBusyKey(null);
@@ -270,7 +300,7 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
 
     const quick: QuickAdd = {
         busyKey,
-        counts,
+        added,
         relog: (food) => void quickPost(foodKey(food), relogBody(food, date, mealType)),
         addMeal: (meal) => void quickPost(mealKey(meal), { date, mealType, mealId: meal.id, servings: 1 }),
     };
@@ -401,13 +431,13 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
                             onDeleted={() => setSelectedMeal(null)}
                         />
                     ) : view === 'scan' ? (
-                        <ScanView onFound={(product) => setSelected({ ...product, entrySource: 'barcode' })} />
+                        <ScanView onFound={(product) => selectProduct(product, 'barcode')} />
                     ) : view === 'manual' ? (
                         <QuickEntry date={date} mealType={mealType} initialName={trimmedQuery} onPreview={setPending} onSaved={(entry) => afterAdd(entry, true)} />
                     ) : view === 'dishes' ? (
                         <div className="space-y-4">
                             {searchField}
-                            <ReadyMealList query={trimmedQuery} initialCategory={dishesMine ? 'mine' : null} onSelect={setSelectedMeal} trailing={(meal) => <MealQuickAdd meal={meal} quick={quick} />} />
+                            <ReadyMealList query={trimmedQuery} initialCategory={dishesMine ? 'mine' : null} onSelect={selectMeal} trailing={(meal) => <MealQuickAdd meal={meal} quick={quick} />} />
                         </div>
                     ) : (
                         <div className="space-y-5">
@@ -443,8 +473,8 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
                                     isSearchingWeb={isSearching}
                                     webSearched={webShown}
                                     onSearchWeb={() => handleWebSearch()}
-                                    onSelectProduct={(product) => setSelected({ ...product, entrySource: 'search' })}
-                                    onSelectMeal={setSelectedMeal}
+                                    onSelectProduct={(product) => selectProduct(product, 'search')}
+                                    onSelectMeal={selectMeal}
                                     onShowAllDishes={() => showDishes(false)}
                                     onManual={() => setView('manual')}
                                 />
@@ -458,7 +488,7 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
                                     mealType={mealType}
                                     onShowDishes={() => showDishes(false)}
                                     onShowMyMeals={() => showDishes(true)}
-                                    onSelectMeal={setSelectedMeal}
+                                    onSelectMeal={selectMeal}
                                 />
                             )}
                         </div>
@@ -494,15 +524,29 @@ function RecentRow({ food, quick, onOpen }: { food: RecentFood; quick: QuickAdd;
             detail={`${formatAmount(food)} · ${macroLine(food)}`}
             calories={food.calories}
             onClick={() => onOpen(food)}
-            trailing={<QuickAddButton label={t('Dodaj ponownie: {name}', { name: food.name })} busy={quick.busyKey === key} count={quick.counts.get(key) ?? 0} onClick={() => quick.relog(food)} />}
+            trailing={<QuickAddButton label={t('Dodaj ponownie: {name}', { name: food.name })} busy={quick.busyKey === key} added={quick.added.has(key)} onClick={() => quick.relog(food)} />}
         />
     );
 }
 
-/** "+" of a dish row: logs one serving without opening the portion view. */
+/** "+" of a dish row: logs one serving without opening the portion view. A dish made from a recipe also gets a way to the recipe. */
 function MealQuickAdd({ meal, quick }: { meal: ReadyMeal; quick: QuickAdd }) {
     const key = mealKey(meal);
-    return <QuickAddButton label={t('Dodaj 1 porcję: {name}', { name: meal.name })} busy={quick.busyKey === key} count={quick.counts.get(key) ?? 0} onClick={() => quick.addMeal(meal)} />;
+    const recipe = recipeHref(meal);
+    return (
+        <span className="flex shrink-0 items-center gap-1.5">
+            {recipe && (
+                <Link
+                    to={recipe}
+                    aria-label={t('Przejdź do przepisu: {name}', { name: meal.name })}
+                    className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-background/70 text-food active:bg-background"
+                >
+                    <BookOpen className="h-4 w-4" />
+                </Link>
+            )}
+            <QuickAddButton label={t('Dodaj 1 porcję: {name}', { name: meal.name })} busy={quick.busyKey === key} added={quick.added.has(key)} onClick={() => quick.addMeal(meal)} />
+        </span>
+    );
 }
 
 /* ───────────────────────── Start screen ───────────────────────── */
@@ -824,6 +868,7 @@ function ProductDetail({
               : '1'
     );
     const [isSaving, setIsSaving] = useState(false);
+    const saving = useRef(false);
     const serving = unitIndex === null ? null : servings[unitIndex];
     const quantity = Number(amount.replace(',', '.')) || 0;
     const grams = Math.round(quantity * (serving?.grams ?? 1) * 10) / 10;
@@ -853,15 +898,14 @@ function ProductDetail({
     };
 
     const handleSave = async () => {
+        if (saving.current) return;
         if (!Number.isFinite(grams) || grams <= 0 || grams > 5000) {
             toast.error(serving ? t('Podaj ilość do 5000 g łącznie.') : t('Podaj ilość od 1 do 5000 g.'));
             return;
         }
-        const name =
-            product.brand && !product.name.toLowerCase().includes(product.brand.toLowerCase())
-                ? `${product.name} (${product.brand})`
-                : product.name;
+        const name = entryName(product);
 
+        saving.current = true;
         setIsSaving(true);
         try {
             const response = await apiFetch('/api/athlete/nutrition/diary', {
@@ -882,6 +926,7 @@ function ProductDetail({
             if (!response.ok) throw new Error('Request failed');
             onSaved((await response.json()).entry);
         } catch {
+            saving.current = false;
             toast.error(t('Nie udało się zapisać wpisu. Spróbuj ponownie.'));
         } finally {
             setIsSaving(false);
@@ -1029,6 +1074,7 @@ function QuickEntry({
     const [calories, setCalories] = useState('');
     const [details, setDetails] = useState({ protein: '', carbs: '', fat: '', grams: '' });
     const [isSaving, setIsSaving] = useState(false);
+    const saving = useRef(false);
 
     const num = (value: string) => Number(value.replace(',', '.')) || 0;
     const clean = (value: string) => value.replace(/[^\d.,]/g, '');
@@ -1043,8 +1089,9 @@ function QuickEntry({
 
     const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault();
-        if (!valid || isSaving) return;
+        if (!valid || saving.current) return;
 
+        saving.current = true;
         setIsSaving(true);
         try {
             const response = await apiFetch('/api/athlete/nutrition/diary', {
@@ -1067,6 +1114,7 @@ function QuickEntry({
             if (!response.ok) throw new Error('Request failed');
             onSaved((await response.json()).entry);
         } catch {
+            saving.current = false;
             toast.error(t('Nie udało się zapisać wpisu. Sprawdź wartości i spróbuj ponownie.'));
         } finally {
             setIsSaving(false);

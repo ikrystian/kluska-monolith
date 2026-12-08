@@ -1,6 +1,7 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import useSWR from 'swr';
-import { Bookmark, ChefHat, Loader2, Plus, Trash2, UserRound } from 'lucide-react';
+import { BookOpen, Bookmark, ChefHat, Loader2, Plus, Trash2, UserRound } from 'lucide-react';
 
 import toast from 'react-hot-toast';
 
@@ -10,6 +11,7 @@ import {
     MEAL_TYPE_LABELS,
     isServingsUnit,
     mealWeight,
+    recipeHref,
     type DiaryEntry,
     type DishCategory,
     type MealType,
@@ -70,6 +72,12 @@ function mealDetail(meal: ReadyMeal) {
                 <span className="font-medium text-primary">
                     <UserRound className="mr-0.5 inline h-3 w-3 align-[-2px]" />
                     {t('Od trenera')} ·{' '}
+                </span>
+            )}
+            {meal.articleId && (
+                <span className="font-medium text-food">
+                    <ChefHat className="mr-0.5 inline h-3 w-3 align-[-2px]" />
+                    {t('Przepis')} ·{' '}
                 </span>
             )}
             {meal.mine && (
@@ -217,7 +225,9 @@ export function ReadyMealDetail({ meal, date, mealType, onPreview, onSaved, onEr
     const [isSaving, setIsSaving] = useState(false);
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
+    const saving = useRef(false);
     const weight = mealWeight(meal);
+    const recipe = recipeHref(meal);
 
     const added = {
         calories: Math.round(meal.calories * servings),
@@ -232,6 +242,8 @@ export function ReadyMealDetail({ meal, date, mealType, onPreview, onSaved, onEr
     }, [added.calories, onPreview]);
 
     const handleSave = async () => {
+        if (saving.current) return;
+        saving.current = true;
         setIsSaving(true);
         try {
             const response = await apiFetch('/api/athlete/nutrition/diary', {
@@ -242,6 +254,7 @@ export function ReadyMealDetail({ meal, date, mealType, onPreview, onSaved, onEr
             if (!response.ok) throw new Error('Request failed');
             onSaved((await response.json()).entry);
         } catch {
+            saving.current = false;
             onError(t('Nie udało się zapisać wpisu. Spróbuj ponownie.'));
         } finally {
             setIsSaving(false);
@@ -321,7 +334,15 @@ export function ReadyMealDetail({ meal, date, mealType, onPreview, onSaved, onEr
                 </Button>
             )}
 
-            <div className="mt-auto pt-1">
+            <div className="mt-auto space-y-2 pt-1">
+                {recipe && (
+                    <Button asChild variant="secondary" className="h-12 w-full rounded-2xl text-[15px]">
+                        <Link to={recipe}>
+                            <BookOpen className="mr-2 h-4 w-4" />
+                            {t('Przejdź do przepisu')}
+                        </Link>
+                    </Button>
+                )}
                 <Button className="h-12 w-full rounded-2xl text-[15px]" onClick={handleSave} disabled={isSaving || isDeleting}>
                     {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
                     {t('Dodaj · {kcal} kcal', { kcal: added.calories })}

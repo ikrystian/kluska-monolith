@@ -1,9 +1,10 @@
 # Jak generować wpis z przepisem
 
-Instrukcja dla osób i automatyzacji (n8n, skrypty, modele AI), które dodają przepisy przez zewnętrzne API. Przepis zapisany według poniższych zasad dostaje w aplikacji sportowca dwie funkcje:
+Instrukcja dla osób i automatyzacji (n8n, skrypty, modele AI), które dodają przepisy przez zewnętrzne API. Przepis zapisany według poniższych zasad dostaje w aplikacji sportowca trzy funkcje:
 
 1. **Lista zakupów** – karta „Składniki” z przyciskiem „Dodaj wszystkie do listy zakupów” i „+” przy każdym składniku.
 2. **„Ugotowane? Zapisz w jadłospisie”** – dodanie dania do dzienniczka kalorii z gotowymi kaloriami i makro.
+3. **Gotowe danie w dzienniczku kalorii** – przepis z kaloriami automatycznie pojawia się w `Kalorie → Dodaj jedzenie → Gotowe dania` (można go wyszukać po nazwie), z przyciskiem „Przejdź do przepisu”.
 
 Obie funkcje działają tylko wtedy, gdy wpis ma poprawny blok `recipe` oraz odpowiednią kategorię i status. Poniżej jest dokładnie to, co trzeba wysłać.
 
@@ -39,7 +40,7 @@ Wymagane pole `userId` (lub `authorId`) – id użytkownika, e-mail albo `guestD
 | `category` | dokładnie `Przepisy` (aplikacja rozpoznaje każdą kategorię zawierającą „przepis”, wielkość liter bez znaczenia) | Bez kategorii i bez kalorii wpis nie jest traktowany jak przepis: nie ma karty „Składniki” ani przycisku jadłospisu. |
 | `status` | `published` (wartość domyślna) | Szkic (`draft`) nie jest widoczny dla sportowców, a zapis do dzienniczka zwraca 404 („Recipe not found”). |
 | `recipe.ingredients` | min. 1 poprawny składnik | Brak karty „Składniki” i przycisków listy zakupów. |
-| `recipe.calories` | liczba > 0 (kcal **na 1 porcję**) | Jadłospis działa dalej, ale sportowiec musi sam wpisać kalorie i makro. Nie dostaje gotowych wartości. |
+| `recipe.calories` | liczba > 0 (kcal **na 1 porcję**) | Jadłospis działa dalej, ale sportowiec musi sam wpisać kalorie i makro. Nie dostaje gotowych wartości. **Bez kalorii nie powstaje też gotowe danie w dzienniczku** (sekcja 8). |
 | `title`, `content` | niepuste teksty | Błąd 400. |
 
 > **Zawsze wysyłaj kategorię `Przepisy`, status `published`, kalorie i składniki.** Pominięcie któregoś elementu nie daje błędu, tylko po cichu wyłącza część funkcji.
@@ -199,8 +200,10 @@ curl -X POST "https://TWOJA-DOMENA/api/external/posts" \
 Odpowiedź `201`:
 
 ```json
-{ "success": true, "type": "article", "post": { "id": "…", "category": "Przepisy", "status": "published", "recipe": { … } } }
+{ "success": true, "type": "article", "post": { "id": "…", "category": "Przepisy", "status": "published", "recipe": { … } }, "mealId": "…" }
 ```
+
+`mealId` to id gotowego dania utworzonego w dzienniczku kalorii. Jest `null`, gdy przepis nie ma kalorii albo jest szkicem.
 
 **Lista kontrolna odpowiedzi** (automatyzacja powinna to zweryfikować, bo API nie zgłasza odrzuconych pól):
 
@@ -208,6 +211,7 @@ Odpowiedź `201`:
 - [ ] `post.status` = `published`
 - [ ] `post.recipe.calories` > 0 (inaczej brak gotowych wartości w jadłospisie)
 - [ ] `post.recipe.ingredients` ma tyle pozycji, ile wysłano (inaczej część została odrzucona)
+- [ ] `mealId` nie jest `null` (inaczej przepis nie trafił do „Gotowych dań” w dzienniczku)
 
 ### Kody błędów
 
@@ -234,6 +238,14 @@ Odpowiedź `201`:
 - Sportowiec wybiera dzień, posiłek (podpowiadany z `mealType`) i liczbę porcji (0,25–10).
 - Do dzienniczka trafia: nazwa (`dishName` albo tytuł), kalorie i makro **pomnożone przez liczbę porcji**.
 - Gdy `calories` = 0 lub brak, sportowiec wpisuje własny szacunek na porcję.
+
+**Gotowe danie w dzienniczku kalorii (`Kalorie → Dodaj jedzenie`)**
+
+- Opublikowany przepis z `recipe.calories` > 0 automatycznie staje się publicznym gotowym daniem (nazwa: `dishName` albo tytuł, makro na 1 porcję, posiłek z `mealType`). Widzą je wszyscy sportowcy w „Gotowych daniach” (z etykietą „Przepis”), a przepisy są na początku listy, przed katalogiem.
+- Przy daniu jest przycisk **„Przejdź do przepisu”**: ikona książki obok „+” na liście i pełny przycisk nad „Dodaj” w widoku dania. Prowadzi do wpisu w Strefie wiedzy.
+- Danie jest powiązane z wpisem: zmiana makro, nazwy lub `mealType` w wpisie aktualizuje danie, a szkic, usunięcie wpisu albo brak kalorii usuwa je z dzienniczka. Wpisy w dzienniczku, które sportowcy już zapisali, zostają.
+- Przepisy dodane przed wprowadzeniem tej funkcji uzupełnisz poleceniem `npm run db:sync:recipe-meals` (z `-- --dry-run` tylko podgląd).
+- W dzienniczku każde danie można dodać **tylko raz** na otwarcie okna „Dodaj jedzenie”. Kolejną porcję wybierasz w widoku dania (liczba porcji).
 
 ---
 

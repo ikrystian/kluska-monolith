@@ -11,6 +11,7 @@ import { AccessContext, AccessError, isPublicCollection, sanitizeBody, scopeRead
 import { linkWorkoutLogExercises } from '@/lib/workout-log-exercises';
 import { onActivityLogged, onRunLogged, onWorkoutCompleted } from '@/lib/gamification';
 import { syncProfileWeight } from '@/lib/body-weight';
+import { syncRecipeMeal } from '@/lib/recipe-meal';
 import { attachVariantCounts, mainExercisesQuery } from '@/lib/exercise-variant-query';
 
 import {
@@ -295,6 +296,8 @@ export async function POST(
     if (collection === 'surveys') {
       notifyAssignedAthletes(doc.toObject());
     }
+
+    if (collection === 'articles') await syncRecipeMeal(doc.toObject());
 
     // A workout saved as already completed, or a recorded run: tell friends.
     const activity = describeFinishedActivity(collection, doc.toObject());

@@ -204,25 +204,20 @@ export function FoodRow({
     );
 }
 
-/** The one-tap "log it as it is" button of a row; turns into a tick with a counter once used. */
-export function QuickAddButton({ label, busy, count, onClick }: { label: string; busy: boolean; count: number; onClick: () => void }) {
+/** The one-tap "log it as it is" button of a row. It logs once: afterwards it stays a tick and is disabled. */
+export function QuickAddButton({ label, busy, added, onClick }: { label: string; busy: boolean; added: boolean; onClick: () => void }) {
     return (
         <button
             type="button"
             onClick={onClick}
-            disabled={busy}
-            aria-label={label}
+            disabled={busy || added}
+            aria-label={added ? t('Dodano: {label}', { label }) : label}
             className={cn(
-                'relative grid h-9 w-9 shrink-0 place-items-center rounded-full transition-colors',
-                count > 0 ? 'bg-lime text-lime-foreground' : 'bg-background/70 text-primary active:bg-background'
+                'grid h-9 w-9 shrink-0 place-items-center rounded-full transition-colors',
+                added ? 'bg-lime text-lime-foreground' : 'bg-background/70 text-primary active:bg-background'
             )}
         >
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : count > 0 ? <Check className="h-4 w-4" /> : <Plus className="h-[18px] w-[18px]" />}
-            {count > 1 && !busy && (
-                <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-foreground px-1 text-[10px] font-bold leading-none text-background">
-                    {count}
-                </span>
-            )}
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : added ? <Check className="h-4 w-4" /> : <Plus className="h-[18px] w-[18px]" />}
         </button>
     );
 }
