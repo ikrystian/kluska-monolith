@@ -212,7 +212,7 @@ export default function PetPage() {
   const [tab, setTab] = useState('care');
   const [category, setCategory] = useState<PetItemCategory>('food');
   const [action, setAction] = useState<PetAction>('idle');
-  const [eating, setEating] = useState<string | undefined>(undefined);
+  const [held, setHeld] = useState<string | undefined>(undefined);
   const [hearts, setHearts] = useState<number[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
   const [loot, setLoot] = useState<ChestLoot | null>(null);
@@ -224,13 +224,13 @@ export default function PetPage() {
 
   useEffect(() => () => window.clearTimeout(actionTimer.current), []);
 
-  const perform = useCallback((next: PetAction, ms: number, food?: string) => {
+  const perform = useCallback((next: PetAction, ms: number, item?: string) => {
     window.clearTimeout(actionTimer.current);
     setAction(next);
-    setEating(food);
+    setHeld(item);
     actionTimer.current = window.setTimeout(() => {
       setAction('idle');
-      setEating(undefined);
+      setHeld(undefined);
     }, ms);
   }, []);
 
@@ -318,7 +318,7 @@ export default function PetPage() {
 
   const handlePlay = (item: PetItem) =>
     guarded(`play:${item.key}`, async () => {
-      perform(TOY_ACTION[item.key] ?? 'cheer', 3400);
+      perform(TOY_ACTION[item.key] ?? 'cheer', 3400, item.key);
       const result = await play(item.key);
       haptic('success');
       if (result.joyGained === 0) toast(t('{name} już się wybawił — radość wzrośnie za chwilę', { name: pet.name }));
@@ -398,7 +398,8 @@ export default function PetPage() {
             equipped={pet.equipped}
             shiny={pet.shiny}
             action={action}
-            food={eating}
+            food={held}
+            toy={held}
             {...PET_IN_ROOM}
           />
         </g>

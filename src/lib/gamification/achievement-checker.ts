@@ -3,7 +3,7 @@ import { IGamificationProfile } from '@/models/GamificationProfile';
 import { AchievementBadge, IAchievementBadge, IAchievementRequirement } from '@/models/AchievementBadge';
 import { getOrCreateGamificationProfile } from './gamification-service';
 import { calculateLevelFromXP } from './point-calculator';
-import { CATALOG, metricValue } from './catalog';
+import { CATALOG, TRACKS, metricValue } from './catalog';
 import type { AthleteStats } from './stats';
 
 export interface AchievementUnlock {
@@ -104,7 +104,8 @@ export async function getAchievementsWithProgress(
         name: entry.name,
         description: entry.description,
         icon: entry.icon,
-        category: entry.trackId,
+        // The track's name, so the grid shows "Tonaż" rather than the internal id.
+        category: TRACKS.find(track => track.id === entry.trackId)?.title ?? entry.trackId,
         pointsReward: entry.xp,
         rarity: entry.rarity,
       },

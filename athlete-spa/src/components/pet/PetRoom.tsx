@@ -11,6 +11,8 @@ interface RoomSpec {
   outdoor: boolean;
   shelf: [number, number];
   poster: [number, number];
+  /** Znicz stoi domyślnie w głębi po prawej; tło może go przestawić. */
+  torch?: [number, number];
 }
 
 const ROOMS: Record<string, RoomSpec> = {
@@ -18,6 +20,10 @@ const ROOMS: Record<string, RoomSpec> = {
   bg_gym: { outdoor: false, shelf: [226, 46], poster: [130, 24] },
   bg_forest: { outdoor: true, shelf: [14, 78], poster: [226, 84] },
   bg_beach: { outdoor: true, shelf: [96, 84], poster: [196, 80] },
+  bg_mountain: { outdoor: true, shelf: [14, 78], poster: [222, 84] },
+  bg_stadium: { outdoor: true, shelf: [12, 82], poster: [228, 84] },
+  bg_rooftop: { outdoor: true, shelf: [14, 84], poster: [226, 82] },
+  bg_space: { outdoor: true, shelf: [10, 80], poster: [200, 82], torch: [58, 98] },
 };
 
 const spec = (id: string) => ROOMS[id] ?? ROOMS.bg_room;
@@ -467,6 +473,323 @@ function BeachRoom({ id }: { id: string }) {
   );
 }
 
+/* ---------- Górski szczyt ---------- */
+
+function MountainRoom({ id }: { id: string }) {
+  return (
+    <>
+      <defs>
+        <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#6FAEEE" />
+          <stop offset="1" stopColor="#E6F4FF" />
+        </linearGradient>
+        <linearGradient id={`${id}-rock`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#C2C8D3" />
+          <stop offset="1" stopColor="#8E96A6" />
+        </linearGradient>
+      </defs>
+
+      <rect width={320} height={160} fill={`url(#${id}-sky)`} />
+      <circle className="room-sun" cx={58} cy={36} r={30} fill="#FFF1B0" opacity={0.4} style={at(58, 36)} />
+      <circle cx={58} cy={36} r={16} fill="#FFF1B0" />
+      <Cloud x={0} y={52} className="room-cloud" />
+
+      {/* Dalekie szczyty ze śniegiem */}
+      <path d="M0 150 L40 92 L70 120 L112 60 L150 112 L186 78 L226 126 L262 70 L300 110 L320 96 V160 H0 Z" fill="#A9BEDD" />
+      <path d="M112 60 L98 80 L106 78 L112 86 L119 77 L127 82 Z M262 70 L250 88 L258 86 L263 93 L269 85 L276 90 Z M186 78 L177 92 L184 90 L187 96 L193 90 L198 94 Z M40 92 L32 104 L38 102 L41 108 L46 102 L50 106 Z" fill="#fff" />
+      <path d="M112 60 L150 112 L186 78 L198 94 L193 90 L187 96 L186 110 L150 130 Z M262 70 L300 110 L320 96 V140 H280 Z" fill="#7F97BD" opacity={0.35} />
+      <path d="M0 160 V128 L36 110 L80 136 L130 104 L176 138 L224 112 L270 140 L320 118 V160 Z" fill="#7F97BD" />
+
+      {/* Morze chmur pod szczytem */}
+      <Cloud x={0} y={128} s={0.8} className="room-cloud-slow" />
+      <path d="M0 150 Q20 138 44 146 Q70 134 100 146 Q130 136 160 148 Q196 136 226 146 Q256 136 284 146 Q304 140 320 146 V160 H0 Z" fill="#fff" opacity={0.8} />
+
+      {/* Skalna półka */}
+      <rect y={150} width={320} height={70} fill={`url(#${id}-rock)`} />
+      <path d="M0 152 Q60 144 120 150 T240 148 T320 152 V158 H0 Z" fill="#DDE2EA" />
+      <path d="M0 176 L60 170 L96 180 M210 172 L260 180 L320 174 M120 214 L170 208 L214 216" fill="none" stroke="#6F7888" strokeWidth={1.4} opacity={0.5} />
+      <ellipse cx={46} cy={182} rx={34} ry={5} fill="#fff" opacity={0.85} />
+      <ellipse cx={252} cy={206} rx={46} ry={7} fill="#fff" opacity={0.85} />
+      <ellipse cx={150} cy={214} rx={26} ry={4} fill="#fff" opacity={0.6} />
+      <path d="M8 206 l10 -17 l15 4 l9 13 Z" fill="#6F7888" />
+      <path d="M18 189 l15 4 l-9 5 Z" fill="#9AA3B2" />
+      <path d="M272 192 l12 -15 l17 6 l7 9 Z" fill="#6F7888" />
+      <path d="M284 177 l17 6 l-12 3 Z" fill="#9AA3B2" />
+
+      {/* Flaga na szczycie */}
+      <path d="M302 152 V98" stroke="#5B6577" strokeWidth={2.6} strokeLinecap="round" />
+      <g className="room-flag" style={at(302, 107)}>
+        <path d="M302 99 L276 105 L302 115 Z" fill="#FF4D6D" />
+        <path d="M302 99 L288 102.2 L302 107 Z" fill="#FF8AA0" />
+      </g>
+      <circle cx={302} cy={97} r={2.4} fill="#FFC53D" />
+    </>
+  );
+}
+
+/* ---------- Stadion ---------- */
+
+const CROWD = ['#FF6B2C', '#3D7FF0', '#FFC53D', '#F7F7FA', '#FF4D6D'];
+
+function StadiumRoom({ id }: { id: string }) {
+  return (
+    <>
+      <defs>
+        <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#5FAEF0" />
+          <stop offset="1" stopColor="#DDF1FD" />
+        </linearGradient>
+        <linearGradient id={`${id}-track`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#E36A45" />
+          <stop offset="1" stopColor="#C2482A" />
+        </linearGradient>
+      </defs>
+
+      <rect width={320} height={130} fill={`url(#${id}-sky)`} />
+      <Cloud x={0} y={30} className="room-cloud" />
+
+      {/* Trybuny z kibicami */}
+      <path d="M0 70 Q160 50 320 70 V138 H0 Z" fill="#35425F" />
+      <path d="M0 62 Q160 42 320 62 V70 Q160 50 0 70 Z" fill="#E9EDF3" />
+      <path d="M0 64.6 Q160 44.6 320 64.6" fill="none" stroke="#B9C1CD" strokeWidth={1.2} />
+      {Array.from({ length: 4 }, (_, row) =>
+        Array.from({ length: 20 }, (_, col) => {
+          const x = 8 + col * 16 + (row % 2) * 8;
+          const y = 82 + row * 13 - 12 * (1 - ((x - 160) / 160) ** 2);
+          return <circle key={`${row}-${col}`} cx={x} cy={y} r={3.2} fill={CROWD[(row * 7 + col * 3) % CROWD.length]} opacity={0.9} />;
+        })
+      )}
+
+      {/* Jupitery */}
+      {[30, 290].map(x => (
+        <g key={x}>
+          <path d={`M${x} 64 V16`} stroke="#5B6577" strokeWidth={3} strokeLinecap="round" />
+          <rect x={x - 15} y={4} width={30} height={14} rx={2.4} fill="#2B303B" />
+          <g fill="#FFF4C2">
+            {[-9, 0, 9].map(dx => [8.4, 13.6].map(y => <circle key={`${dx}-${y}`} className="room-twinkle" cx={x + dx} cy={y} r={2} />))}
+          </g>
+        </g>
+      ))}
+
+      {/* Bandy reklamowe i murawa */}
+      <rect y={134} width={320} height={11} fill="#F7F7FA" />
+      {[0, 1, 2, 3, 4, 5, 6, 7].map(i => (
+        <rect key={i} x={i * 40 + 3} y={136} width={34} height={7} rx={1.4} fill={['#FF6B2C', '#3D7FF0', '#C8FF3D', '#FFC53D'][i % 4]} />
+      ))}
+      <rect y={145} width={320} height={13} fill="#5DBB6E" />
+      <path d="M40 145 V158 M120 145 V158 M200 145 V158 M280 145 V158" stroke="#7FD08A" strokeWidth={22} opacity={0.5} />
+
+      {/* Bieżnia */}
+      <rect y={156} width={320} height={64} fill={`url(#${id}-track)`} />
+      <path d="M0 157 H320 M0 174 H320 M0 196 H320" stroke="#fff" strokeWidth={1.8} opacity={0.85} />
+      <path d="M246 157 L270 220" stroke="#fff" strokeWidth={5} opacity={0.9} />
+      <g fill="#fff" opacity={0.3}>
+        {[
+          [30, 166],
+          [96, 186],
+          [190, 166],
+          [58, 208],
+          [300, 186],
+          [140, 206],
+        ].map(([x, y]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r={1} />
+        ))}
+      </g>
+    </>
+  );
+}
+
+/* ---------- Dach nad miastem ---------- */
+
+const SKYLINE: [number, number, number][] = [
+  // x, szerokość, wysokość
+  [0, 26, 56],
+  [24, 20, 80],
+  [46, 30, 48],
+  [78, 22, 96],
+  [102, 28, 62],
+  [132, 18, 84],
+  [152, 34, 52],
+  [188, 22, 104],
+  [212, 30, 66],
+  [244, 20, 88],
+  [266, 28, 58],
+  [296, 24, 76],
+];
+
+function RooftopRoom({ id }: { id: string }) {
+  return (
+    <>
+      <defs>
+        <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#12173A" />
+          <stop offset="0.6" stopColor="#3A2F6B" />
+          <stop offset="1" stopColor="#8A4F8E" />
+        </linearGradient>
+        <linearGradient id={`${id}-floor`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#3D4257" />
+          <stop offset="1" stopColor="#252938" />
+        </linearGradient>
+      </defs>
+
+      <rect width={320} height={156} fill={`url(#${id}-sky)`} />
+      <g fill="#fff">
+        {[
+          [22, 16],
+          [104, 10],
+          [140, 34],
+          [176, 14],
+          [232, 26],
+          [268, 10],
+          [306, 34],
+          [118, 50],
+          [34, 58],
+        ].map(([x, y]) => (
+          <circle key={`${x}-${y}`} className="room-twinkle" cx={x} cy={y} r={1.2} />
+        ))}
+      </g>
+      <circle className="room-sun" cx={62} cy={36} r={26} fill="#FDF3C8" opacity={0.25} style={at(62, 36)} />
+      <circle cx={62} cy={36} r={15} fill="#FDF3C8" />
+      <circle cx={57} cy={31} r={3.4} fill="#E9DCA6" />
+      <circle cx={68} cy={41} r={2.4} fill="#E9DCA6" />
+      <circle cx={60} cy={44} r={1.6} fill="#E9DCA6" />
+
+      {/* Miasto: okna zapalone „losowo”, ale zawsze tak samo */}
+      {SKYLINE.map(([x, w, h]) => (
+        <g key={x}>
+          <rect x={x} y={150 - h} width={w} height={h} fill={h > 70 ? '#23234F' : '#2C2A5C'} />
+          {Array.from({ length: Math.floor((h - 8) / 9) }, (_, row) =>
+            Array.from({ length: Math.floor((w - 4) / 6) }, (_, col) =>
+              (x * 7 + row * 13 + col * 5) % 3 === 0 ? <rect key={`${row}-${col}`} x={x + 4 + col * 6} y={150 - h + 6 + row * 9} width={3} height={4.4} fill="#FFD970" opacity={0.85} /> : null
+            )
+          )}
+        </g>
+      ))}
+      <path d="M199 46 V28" stroke="#23234F" strokeWidth={2} />
+      <circle className="room-twinkle" cx={199} cy={27} r={2.2} fill="#FF4D6D" />
+
+      {/* Attyka i dach */}
+      <rect y={138} width={320} height={5} fill="#6A7088" />
+      <rect y={143} width={320} height={13} fill="#4A4F63" />
+      <path d="M40 143 V156 M120 143 V156 M200 143 V156 M280 143 V156" stroke="#3A3F52" strokeWidth={1.4} />
+      <rect y={156} width={320} height={64} fill={`url(#${id}-floor)`} />
+      <path d="M0 174 H320 M0 198 H320 M54 157 L24 220 M124 157 L108 220 M196 157 L212 220 M266 157 L296 220" stroke="#fff" strokeWidth={1} opacity={0.07} />
+
+      {/* Klimatyzator */}
+      <ellipse cx={258} cy={170} rx={26} ry={3} fill="#000" opacity={0.3} />
+      <rect x={236} y={144} width={44} height={25} rx={2.4} fill="#7C879A" />
+      <rect x={236} y={144} width={44} height={5} rx={2.4} fill="#98A3B8" />
+      <circle cx={250} cy={159} r={7.4} fill="#3B4252" />
+      <path d="M250 152 V166 M243 159 H257" stroke="#7C879A" strokeWidth={1.6} />
+      <path d="M263 154 H276 M263 159 H276 M263 164 H276" stroke="#5B6577" strokeWidth={1.6} strokeLinecap="round" />
+
+      {/* Mata do ćwiczeń */}
+      <path d="M88 186 H232 L250 213 H70 Z" fill="#4335B5" />
+      <path d="M88 184 H232 L250 211 H70 Z" fill="#6B5BE8" />
+      <path d="M94 188 H226 L238 206 H82 Z" fill="none" stroke="#fff" strokeOpacity={0.3} strokeWidth={1.4} />
+    </>
+  );
+}
+
+/* ---------- Baza na Księżycu ---------- */
+
+function SpaceRoom({ id }: { id: string }) {
+  return (
+    <>
+      <defs>
+        <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#05071A" />
+          <stop offset="1" stopColor="#1D2150" />
+        </linearGradient>
+        <linearGradient id={`${id}-moon`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#C3C8D4" />
+          <stop offset="1" stopColor="#8A90A2" />
+        </linearGradient>
+        <clipPath id={`${id}-earth`}>
+          <circle cx={236} cy={46} r={24} />
+        </clipPath>
+      </defs>
+
+      <rect width={320} height={160} fill={`url(#${id}-sky)`} />
+      <g fill="#fff">
+        {[
+          [14, 20],
+          [44, 62],
+          [78, 14],
+          [108, 46],
+          [132, 22],
+          [164, 70],
+          [176, 12],
+          [286, 18],
+          [300, 76],
+          [270, 96],
+          [26, 104],
+          [196, 104],
+          [92, 92],
+          [312, 40],
+        ].map(([x, y]) => (
+          <circle key={`${x}-${y}`} className="room-twinkle" cx={x} cy={y} r={(x % 3) * 0.3 + 0.9} />
+        ))}
+      </g>
+
+      {/* Planeta z pierścieniem */}
+      <ellipse cx={52} cy={34} rx={16} ry={4} fill="none" stroke="#FCD596" strokeWidth={2} transform="rotate(-20 52 34)" />
+      <circle cx={52} cy={34} r={9} fill="#F4B768" />
+      <path d="M43.6 31 C47 33 55 31.6 60 29.4" fill="none" stroke="#D98D44" strokeWidth={2} />
+      <path d="M37 39.4 A16 4 -20 0 0 67 28.6" fill="none" stroke="#FCD596" strokeWidth={2} />
+
+      {/* Ziemia */}
+      <circle className="room-sun" cx={236} cy={46} r={34} fill="#6BA1FF" opacity={0.22} style={at(236, 46)} />
+      <circle cx={236} cy={46} r={24} fill="#3D7FF0" />
+      <g clipPath={`url(#${id}-earth)`}>
+        <path d="M216 34 C224 28 234 30 236 38 C238 46 228 46 226 54 C224 60 216 58 212 50 Z M242 26 C250 26 258 32 256 38 C252 42 246 38 242 34 Z M240 56 C248 52 258 56 258 64 C254 72 244 72 240 66 Z" fill="#5DBB6E" />
+        <path d="M212 40 C222 37 230 42 240 40 M232 62 C240 60 250 64 262 60" fill="none" stroke="#fff" strokeOpacity={0.7} strokeWidth={3} strokeLinecap="round" />
+        <path d="M236 22 A24 24 0 0 1 236 70 A34 34 0 0 0 236 22 Z" fill="#05071A" opacity={0.35} />
+      </g>
+
+      {/* Powierzchnia */}
+      <path d="M0 150 Q40 132 90 142 T190 138 T320 144 V160 H0 Z" fill="#8D93A6" />
+      <rect y={150} width={320} height={70} fill={`url(#${id}-moon)`} />
+      <path d="M0 152 Q60 144 120 150 T240 148 T320 152 V158 H0 Z" fill="#D5D9E2" />
+      {[
+        [40, 180, 22, 6],
+        [262, 204, 30, 7],
+        [150, 212, 18, 4],
+        [98, 166, 10, 3],
+        [226, 168, 12, 3.4],
+      ].map(([x, y, rx, ry]) => (
+        <g key={`${x}-${y}`}>
+          <ellipse cx={x} cy={y + 1.4} rx={rx} ry={ry} fill="#D5D9E2" />
+          <ellipse cx={x} cy={y} rx={rx} ry={ry} fill="#737A8C" />
+          <ellipse cx={x} cy={y + ry * 0.3} rx={rx * 0.8} ry={ry * 0.62} fill="#868C9E" />
+        </g>
+      ))}
+      <g fill="#737A8C" opacity={0.6}>
+        {[
+          [18, 206],
+          [84, 196],
+          [196, 190],
+          [304, 180],
+          [120, 178],
+        ].map(([x, y]) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r={1.4} />
+        ))}
+      </g>
+
+      {/* Rakieta */}
+      <ellipse cx={288} cy={160} rx={22} ry={3} fill="#000" opacity={0.25} />
+      <path d="M277 140 L266 159 H278 Z M299 140 L310 159 H298 Z" fill="#C7353B" />
+      <path d="M288 92 C299 104 301 126 298 150 H278 C275 126 277 104 288 92 Z" fill="#F4F1EC" />
+      <path d="M288 92 C299 104 301 126 298 150 H291 C293 128 293 106 288 92 Z" fill="#D5DAE2" />
+      <path d="M288 92 C293 98 296.4 105 297.6 113 H278.4 C279.6 105 283 98 288 92 Z" fill="#E5484D" />
+      <circle cx={288} cy={126} r={6} fill="#2B303B" />
+      <circle cx={288} cy={126} r={4.2} fill="#6BA1FF" />
+      <path d="M285.4 124.6 a3 3 0 0 1 2.4 -1.6" fill="none" stroke="#fff" strokeOpacity={0.7} strokeWidth={1.2} strokeLinecap="round" />
+      <rect x={280} y={150} width={16} height={5} rx={1.6} fill="#5B6577" />
+    </>
+  );
+}
+
 function Background({ bg, id }: { bg: string; id: string }) {
   switch (bg) {
     case 'bg_gym':
@@ -475,6 +798,14 @@ function Background({ bg, id }: { bg: string; id: string }) {
       return <ForestRoom id={id} />;
     case 'bg_beach':
       return <BeachRoom id={id} />;
+    case 'bg_mountain':
+      return <MountainRoom id={id} />;
+    case 'bg_stadium':
+      return <StadiumRoom id={id} />;
+    case 'bg_rooftop':
+      return <RooftopRoom id={id} />;
+    case 'bg_space':
+      return <SpaceRoom id={id} />;
     default:
       return <GymHall id={id} />;
   }
@@ -487,7 +818,34 @@ const FURNITURE_BOX: Record<string, [number, number]> = {
   decor_bed: [86, 44],
   decor_trophy: [86, 48],
   decor_poster: [54, 70],
+  decor_rug: [150, 36],
+  decor_boombox: [48, 38],
+  decor_disco: [48, 54],
+  decor_lights: [160, 26],
+  decor_torch: [28, 72],
+  decor_podium: [140, 32],
 };
+
+/** Kolejność rysowania: od wiszących i ściennych, przez podłogę, po to, co stoi najbliżej. */
+const FURNITURE_ORDER = ['decor_lights', 'decor_disco', 'decor_trophy', 'decor_poster', 'decor_plant', 'decor_torch', 'decor_rug', 'decor_podium', 'decor_boombox', 'decor_bed'];
+
+const LIGHTS: [number, number][] = [
+  [20, 8.2],
+  [40, 12.75],
+  [60, 15.7],
+  [80, 17],
+  [100, 16.7],
+  [120, 14.75],
+  [140, 11.2],
+  [180, 11.2],
+  [200, 14.75],
+  [220, 16.7],
+  [240, 17],
+  [260, 15.7],
+  [280, 12.75],
+  [300, 8.2],
+];
+const LIGHT_COLORS = ['#FF4D6D', '#FFC53D', '#7CE0A3', '#6BA1FF', '#FF935F'];
 
 function FurnitureArt({ id }: { id: string }) {
   switch (id) {
@@ -563,6 +921,110 @@ function FurnitureArt({ id }: { id: string }) {
           <rect x={20} y={-1} width={10} height={5} rx={1.4} fill="#E2CDB4" />
         </g>
       );
+    case 'decor_rug':
+      return (
+        <g>
+          <ellipse cx={75} cy={19.6} rx={75} ry={16.4} fill="#000" opacity={0.2} />
+          <ellipse cx={75} cy={17} rx={75} ry={17} fill="#C7353B" />
+          <ellipse cx={75} cy={16} rx={75} ry={16} fill="#E5484D" />
+          <ellipse cx={75} cy={16} rx={65} ry={13} fill="none" stroke="#FFD166" strokeWidth={2.4} />
+          <ellipse cx={75} cy={16} rx={50} ry={9.6} fill="#C7353B" />
+          <ellipse cx={75} cy={16} rx={34} ry={6.2} fill="none" stroke="#FFD166" strokeWidth={1.6} strokeDasharray="4 5" />
+          <ellipse cx={75} cy={16} rx={18} ry={3.4} fill="#FFD166" />
+        </g>
+      );
+    case 'decor_boombox':
+      return (
+        <g>
+          <ellipse cx={24} cy={36} rx={25} ry={2.6} fill="#000" opacity={0.25} />
+          <g fill="#FF6B2C">
+            <path className="room-mote" d="M12 4 v-7 l6 -1.6 v7 a2.2 2.2 0 1 1 -1.6 -2.1 v-3.2 l-2.8 0.8 v6.6 a2.2 2.2 0 1 1 -1.6 -2.1 Z" />
+            <path className="room-mote" d="M34 6 v-6 l4 1.6 v1.8 l-2.6 -1 v4.2 a2 2 0 1 1 -1.4 -1.9 Z" />
+          </g>
+          <path d="M10 11 V5 H38 V11" fill="none" stroke="#5B6577" strokeWidth={3} strokeLinejoin="round" />
+          <rect x={0} y={10} width={48} height={26} rx={5} fill="#2B303B" />
+          <rect x={0} y={10} width={48} height={6} rx={5} fill="#4A5262" />
+          <rect x={19.6} y={15} width={8.8} height={6} rx={1.4} fill="#FF6B2C" />
+          <path d="M20.6 26 h6.8 M20.6 29.6 h6.8" stroke="#8D97A8" strokeWidth={1.6} strokeLinecap="round" />
+          {[11, 37].map(x => (
+            <g key={x}>
+              <circle cx={x} cy={24} r={8} fill="#8D97A8" />
+              <circle cx={x} cy={24} r={6.4} fill="#10131A" />
+              <circle cx={x} cy={24} r={2.6} fill="#5B6577" />
+            </g>
+          ))}
+        </g>
+      );
+    case 'decor_disco':
+      return (
+        <g>
+          <path d="M24 0 V20" stroke="#5B6577" strokeWidth={1.6} />
+          <g className="room-sway-slow" style={at(24, 0)}>
+            <circle cx={24} cy={34} r={15} fill="#C4CBD6" />
+            <path d="M24 19 A15 15 0 0 1 24 49 A22 22 0 0 0 24 19 Z" fill="#8D97A8" />
+            <path d="M9.6 30 H38.4 M9.6 38 H38.4 M12.6 24 H35.4 M12.6 44 H35.4 M24 19 V49 M17 20.8 C13.6 29 13.6 39 17 47.2 M31 20.8 C34.4 29 34.4 39 31 47.2" fill="none" stroke="#5B6577" strokeWidth={0.9} opacity={0.7} />
+            <path d="M17.4 24.6 h5.6 v4.6 h-6.6 Z" fill="#fff" opacity={0.9} />
+            <path d="M25 30.8 h5.6 l0.8 6.4 h-6.4 Z" fill="#6BA1FF" opacity={0.8} />
+            <path d="M15.6 38.8 h6.6 v4.4 h-5.4 Z" fill="#FF93B0" opacity={0.8} />
+            <rect x={21} y={17} width={6} height={4} rx={1.4} fill="#5B6577" />
+          </g>
+          <g fill="#fff">
+            {[
+              [4, 22],
+              [44, 28],
+              [6, 46],
+              [42, 48],
+            ].map(([x, y]) => (
+              <path key={`${x}-${y}`} className="room-twinkle" d={`M${x} ${y - 4} l1 3 l3 1 l-3 1 l-1 3 l-1 -3 l-3 -1 l3 -1 Z`} />
+            ))}
+          </g>
+        </g>
+      );
+    case 'decor_lights':
+      return (
+        <g>
+          <path d="M0 2 Q80 30 160 6 Q240 30 320 2" fill="none" stroke="#3B4252" strokeWidth={1.4} />
+          {LIGHTS.map(([x, y], i) => (
+            <g key={x}>
+              <rect x={x - 1.6} y={y - 0.6} width={3.2} height={3} rx={0.8} fill="#3B4252" />
+              <ellipse className="room-twinkle" cx={x} cy={y + 6} rx={3.2} ry={4.2} fill={LIGHT_COLORS[i % LIGHT_COLORS.length]} />
+            </g>
+          ))}
+        </g>
+      );
+    case 'decor_torch':
+      return (
+        <g>
+          <ellipse cx={14} cy={70} rx={13} ry={2.4} fill="#000" opacity={0.22} />
+          <path d="M5 70 H23 L19.6 62 H8.4 Z" fill="#5B6577" />
+          <rect x={10.6} y={32} width={6.8} height={31} fill="#8D97A8" />
+          <rect x={10.6} y={32} width={2.4} height={31} fill="#C4CBD6" />
+          <g className="room-sway" style={at(14, 23)}>
+            <path d="M14 0 C20 8 24.6 13 22.6 19 C21.4 23 18 23.6 14 23.6 C10 23.6 6.6 23 5.4 19 C3.4 13 10 9 14 0 Z" fill="#FF6B2C" />
+            <path d="M14 9 C17 14 19 16 18 19.6 C17.4 22 16 22.6 14 22.6 C12 22.6 10.6 22 10 19.6 C9 16 12 14 14 9 Z" fill="#FFC53D" />
+          </g>
+          <path d="M1 23 H27 C27 31 21 35 14 35 C7 35 1 31 1 23 Z" fill="#E0A200" />
+          <path d="M1 23 H27 C27 25 26.6 26.6 26 28 H2 C1.4 26.6 1 25 1 23 Z" fill="#FFC53D" />
+          <rect x={0} y={21} width={28} height={4} rx={2} fill="#FFD970" />
+        </g>
+      );
+    case 'decor_podium':
+      return (
+        <g>
+          <ellipse cx={70} cy={31} rx={72} ry={3} fill="#000" opacity={0.22} />
+          <rect x={0} y={12} width={32} height={19} fill="#DCE0E8" />
+          <rect x={0} y={12} width={32} height={5} fill="#F7F7FA" />
+          <rect x={108} y={16} width={32} height={15} fill="#C9CED8" />
+          <rect x={108} y={16} width={32} height={5} fill="#EDEFF4" />
+          <rect x={28} y={0} width={84} height={31} rx={1.6} fill="#F7F7FA" />
+          <rect x={28} y={0} width={84} height={9} rx={1.6} fill="#fff" />
+          <rect x={28} y={9} width={84} height={2} fill="#DCE0E8" />
+          <circle cx={70} cy={20} r={7} fill="#FFC53D" />
+          <path d="M68.4 17.6 L70.6 16 V24" fill="none" stroke="#8A5A00" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx={16} cy={23} r={4.6} fill="#B9C1CD" />
+          <circle cx={124} cy={25} r={4} fill="#E09A5B" />
+        </g>
+      );
     default:
       return null;
   }
@@ -608,6 +1070,18 @@ function Furniture({ item, bg }: { item: string; bg: string }) {
           {place(...room.poster)}
         </>
       );
+    case 'decor_rug':
+      return place(85, 182);
+    case 'decor_podium':
+      return place(90, 188);
+    case 'decor_boombox':
+      return place(6, 172);
+    case 'decor_disco':
+      return place(92, 0);
+    case 'decor_lights':
+      return place(0, 0);
+    case 'decor_torch':
+      return place(...(room.torch ?? [286, 88]));
     default:
       return null;
   }
@@ -651,15 +1125,14 @@ export function PetRoom({
   overlay?: ReactNode;
 }) {
   const uid = `room${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  const behind = furniture.filter(item => item !== 'decor_bed');
+  const ordered = [...furniture].sort((a, b) => FURNITURE_ORDER.indexOf(a) - FURNITURE_ORDER.indexOf(b));
   return (
     <div className="relative overflow-hidden rounded-3xl bg-card" style={{ aspectRatio: '320 / 220' }}>
       <svg viewBox="0 0 320 220" className="pet-room absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice">
         <Background bg={background} id={uid} />
-        {behind.map(item => (
+        {ordered.map(item => (
           <Furniture key={item} item={item} bg={background} />
         ))}
-        {furniture.includes('decor_bed') && <Furniture item="decor_bed" bg={background} />}
         {children}
       </svg>
       {overlay}

@@ -95,6 +95,13 @@
   0%, 100% { transform: skewX(-3deg) scaleY(1); }
   50% { transform: skewX(4deg) scaleY(1.03); }
 }
+.pet-wing {
+  animation: pet-wing 2.2s ease-in-out infinite;
+}
+@keyframes pet-wing {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(7deg); }
+}
 .pet-knot {
   animation: pet-knot 1.9s ease-in-out infinite;
 }

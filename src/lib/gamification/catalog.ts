@@ -77,6 +77,8 @@ export const TRACKS: TrackDefinition[] = [
       t(2500, 'Prom kosmiczny', 'epic'),
       t(5000, 'Tytan tonażu', 'legendary'),
       t(10000, 'Wieża Eiffla', 'legendary'),
+      t(20000, 'Dwadzieścia tysięcy ton', 'legendary'),
+      t(50000, 'Pięćdziesiąt tysięcy ton', 'legendary'),
     ],
   },
   {
@@ -93,6 +95,8 @@ export const TRACKS: TrackDefinition[] = [
       t(10, 'Dziesięć ton na raz', 'epic'),
       t(20, 'Dwadzieścia ton na raz', 'legendary'),
       t(30, 'Trzydzieści ton na raz', 'legendary'),
+      t(40, 'Czterdzieści ton na raz', 'legendary'),
+      t(50, 'Pięćdziesiąt ton na raz', 'legendary'),
     ],
   },
   {
@@ -113,6 +117,8 @@ export const TRACKS: TrackDefinition[] = [
       t(500, 'Żelazna legenda', 'epic'),
       t(750, 'Niezniszczalny', 'legendary'),
       t(1000, 'Tysiąc treningów', 'legendary'),
+      t(1500, 'Półtora tysiąca treningów', 'legendary'),
+      t(2000, 'Dwa tysiące treningów', 'legendary'),
     ],
   },
   {
@@ -131,6 +137,8 @@ export const TRACKS: TrackDefinition[] = [
       t(500, 'Pięćset aktywnych dni', 'epic'),
       t(1000, 'Tysiąc aktywnych dni', 'legendary'),
       t(1500, 'Styl życia', 'legendary'),
+      t(2000, 'Dwa tysiące aktywnych dni', 'legendary'),
+      t(2500, 'Dwa i pół tysiąca dni w ruchu', 'legendary'),
     ],
   },
   {
@@ -150,6 +158,8 @@ export const TRACKS: TrackDefinition[] = [
       t(100, 'Sto dni', 'epic'),
       t(200, 'Dwieście dni', 'legendary'),
       t(365, 'Rok bez przerwy', 'legendary'),
+      t(500, 'Pięćset dni bez przerwy', 'legendary'),
+      t(730, 'Dwa lata bez przerwy', 'legendary'),
     ],
   },
   {
@@ -169,6 +179,8 @@ export const TRACKS: TrackDefinition[] = [
       t(52, 'Rok regularności', 'epic'),
       t(104, 'Dwa lata regularności', 'legendary'),
       t(156, 'Trzy lata regularności', 'legendary'),
+      t(208, 'Cztery lata regularności', 'legendary'),
+      t(260, 'Pięć lat regularności', 'legendary'),
     ],
   },
   {
@@ -186,6 +198,8 @@ export const TRACKS: TrackDefinition[] = [
       t(4000, 'Cztery tysiące serii', 'epic'),
       t(10000, 'Dziesięć tysięcy serii', 'legendary'),
       t(20000, 'Maszyna do serii', 'legendary'),
+      t(40000, 'Czterdzieści tysięcy serii', 'legendary'),
+      t(60000, 'Sześćdziesiąt tysięcy serii', 'legendary'),
     ],
   },
   {
@@ -203,6 +217,8 @@ export const TRACKS: TrackDefinition[] = [
       t(40000, 'Czterdzieści tysięcy powtórzeń', 'epic'),
       t(100000, 'Sto tysięcy powtórzeń', 'legendary'),
       t(200000, 'Jeszcze jedno powtórzenie', 'legendary'),
+      t(400000, 'Czterysta tysięcy powtórzeń', 'legendary'),
+      t(600000, 'Sześćset tysięcy powtórzeń', 'legendary'),
     ],
   },
   {
@@ -219,6 +235,8 @@ export const TRACKS: TrackDefinition[] = [
       t(150, 'Sto pięćdziesiąt godzin', 'rare'),
       t(400, 'Czterysta godzin', 'epic'),
       t(1000, 'Tysiąc godzin', 'legendary'),
+      t(2000, 'Dwa tysiące godzin', 'legendary'),
+      t(3000, 'Trzy tysiące godzin', 'legendary'),
     ],
   },
   {
@@ -238,6 +256,7 @@ export const TRACKS: TrackDefinition[] = [
       t(100, 'Sto rekordów', 'epic'),
       t(200, 'Dwieście rekordów', 'epic'),
       t(400, 'Bez sufitu', 'legendary'),
+      t(600, 'Sześćset rekordów', 'legendary'),
     ],
   },
   {
@@ -255,6 +274,7 @@ export const TRACKS: TrackDefinition[] = [
       t(25, 'Zawsze u celu', 'epic'),
       t(50, 'Pięćdziesiąt celów', 'legendary'),
       t(100, 'Sto celów', 'legendary'),
+      t(200, 'Dwieście celów', 'legendary'),
     ],
   },
   {
@@ -274,6 +294,8 @@ export const TRACKS: TrackDefinition[] = [
       t(2500, 'Przez całą Europę', 'epic'),
       t(5000, 'Pięć tysięcy kilometrów', 'legendary'),
       t(10000, 'Ćwierć równika', 'legendary'),
+      t(20000, 'Pół równika', 'legendary'),
+      t(40000, 'Cały równik', 'legendary'),
     ],
   },
   {
@@ -291,6 +313,7 @@ export const TRACKS: TrackDefinition[] = [
       t(150, 'Sto pięćdziesiąt biegów', 'epic'),
       t(400, 'Czterysta biegów', 'legendary'),
       t(1000, 'Tysiąc biegów', 'legendary'),
+      t(2000, 'Dwa tysiące biegów', 'legendary'),
     ],
   },
   {
@@ -309,6 +332,7 @@ export const TRACKS: TrackDefinition[] = [
       t(1000, 'Tysiąc odhaczeń', 'epic'),
       t(2500, 'Żelazna dyscyplina', 'legendary'),
       t(5000, 'Pięć tysięcy odhaczeń', 'legendary'),
+      t(10000, 'Dziesięć tysięcy odhaczeń', 'legendary'),
     ],
   },
   {
@@ -325,6 +349,7 @@ export const TRACKS: TrackDefinition[] = [
       t(50, 'Kronikarz formy', 'rare'),
       t(100, 'Sto pomiarów', 'epic'),
       t(250, 'Archiwum formy', 'legendary'),
+      t(500, 'Pięćset pomiarów', 'legendary'),
     ],
   },
   {
@@ -341,6 +366,7 @@ export const TRACKS: TrackDefinition[] = [
       t(50, 'Zawsze o świcie', 'epic'),
       t(150, 'Budzik? Nie trzeba', 'legendary'),
       t(400, 'Władca poranków', 'legendary'),
+      t(600, 'Świt jest twój', 'legendary'),
     ],
   },
   {
@@ -357,6 +383,7 @@ export const TRACKS: TrackDefinition[] = [
       t(100, 'Weekend należy do mnie', 'epic'),
       t(250, 'Bez wolnego', 'legendary'),
       t(400, 'Czterysta weekendowych treningów', 'legendary'),
+      t(600, 'Sześćset weekendowych treningów', 'legendary'),
     ],
   },
   {
@@ -372,6 +399,7 @@ export const TRACKS: TrackDefinition[] = [
       t(10, 'Dziesięć siłowni', 'epic'),
       t(25, 'Dwadzieścia pięć siłowni', 'legendary'),
       t(50, 'Siłowniany globtroter', 'legendary'),
+      t(75, 'Siedemdziesiąt pięć siłowni', 'legendary'),
     ],
   },
   {
@@ -391,6 +419,8 @@ export const TRACKS: TrackDefinition[] = [
       t(40, 'Czterdziesty poziom', 'epic'),
       t(50, 'Pięćdziesiąty poziom', 'legendary'),
       t(60, 'Sześćdziesiąty poziom', 'legendary'),
+      t(70, 'Siedemdziesiąty poziom', 'legendary'),
+      t(80, 'Osiemdziesiąty poziom', 'legendary'),
     ],
   },
 ];

@@ -1,7 +1,7 @@
 import { useId, type CSSProperties, type ReactNode } from 'react';
 import type { PetBuild, PetMood, PetSlot, PetSpecies, PetStage } from '@/models/types/pet';
 import { t } from '@/i18n';
-import { ItemGlyph } from './ItemArt';
+import { ItemGlyph, starPath } from './ItemArt';
 import './pet.css';
 
 /**
@@ -23,6 +23,10 @@ export const TOY_ACTION: Record<string, PetAction> = {
   toy_frisbee: 'catch',
   toy_dumbbells: 'lift',
   toy_treadmill: 'run',
+  toy_plush: 'chew',
+  toy_basketball: 'header',
+  toy_kettlebell: 'lift',
+  toy_golden_ball: 'header',
 };
 
 const INK = '#2A1D19';
@@ -506,13 +510,83 @@ function HeadWear({ item }: { item?: string }) {
       </g>
     );
   }
+  if (item === 'wear_headphones') {
+    return (
+      <g>
+        <path d="M50 80 C46 18 154 18 150 80" fill="none" stroke="#2B303B" strokeWidth={7} strokeLinecap="round" />
+        <path d="M62 50 C68 38 80 31 94 29" fill="none" stroke="#fff" strokeOpacity={0.3} strokeWidth={2.4} strokeLinecap="round" />
+        {[42, 143].map(x => (
+          <g key={x}>
+            <rect x={x} y={64} width={15} height={30} rx={7.5} fill="#FF6B2C" />
+            <rect x={x} y={64} width={15} height={10} rx={7} fill="#FF935F" />
+            <path d={`M${x + 7.5} 82 v5`} stroke="#D9501A" strokeWidth={6} strokeLinecap="round" />
+          </g>
+        ))}
+      </g>
+    );
+  }
+  if (item === 'wear_crown') {
+    return (
+      <g>
+        <path d="M72 47 L65 20 L84 33 L100 11 L116 33 L135 20 L128 47 C118 42 82 42 72 47 Z" fill="#FFC53D" />
+        <path d="M100 11 L116 33 L135 20 L128 47 C120 43.4 110 42.4 100 42.4 Z" fill="#E0A200" />
+        <path d="M72 47 C82 42 118 42 128 47 L129.6 38.6 C118 33.6 82 33.6 70.4 38.6 Z" fill="#C98A00" />
+        <path d="M70.6 39.6 C82 34.8 118 34.8 129.4 39.6" fill="none" stroke="#FFD970" strokeWidth={1.6} />
+        <circle cx={100} cy={39.6} r={3.4} fill="#E5484D" />
+        <circle cx={84} cy={41} r={2.6} fill="#3D7FF0" />
+        <circle cx={116} cy={41} r={2.6} fill="#3D7FF0" />
+        <circle cx={65} cy={20} r={3.6} fill="#FFD970" />
+        <circle cx={100} cy={10.4} r={4.2} fill="#FFD970" />
+        <circle cx={135} cy={20} r={3.6} fill="#FFD970" />
+        <path d="M75 37 L71.6 25" stroke="#fff" strokeOpacity={0.55} strokeWidth={2.4} strokeLinecap="round" />
+      </g>
+    );
+  }
   return null;
 }
 
+/** Okulary zasłaniają oczy, więc pod nimi ich nie rysujemy. */
+const EYEWEAR = new Set(['wear_sunglasses', 'wear_ski_goggles', 'wear_star_glasses']);
+
 function EyeWear({ item, dx }: { item?: string; dx: number }) {
-  if (item !== 'wear_sunglasses') return null;
   const l = 100 - dx;
   const r = 100 + dx;
+  if (item === 'wear_ski_goggles') {
+    const frame = (inset: number) => {
+      const a = l - 19 + inset;
+      const b = r + 19 - inset;
+      const top = 65 + inset;
+      const bottom = 96 - inset;
+      return `M${a + 6} ${top} H${b - 6} C${b - 1} ${top} ${b} ${top + 5} ${b} ${top + 10} C${b} ${bottom - 6} ${b - 7} ${bottom} ${r} ${bottom} C${r - 9} ${bottom} ${100 + 6} ${bottom - 7} 100 ${bottom - 7} C${100 - 6} ${bottom - 7} ${l + 9} ${bottom} ${l} ${bottom} C${a + 7} ${bottom} ${a} ${bottom - 6} ${a} ${top + 10} C${a} ${top + 5} ${a + 1} ${top} ${a + 6} ${top} Z`;
+    };
+    return (
+      <g>
+        <path d={`M${l - 17} 78 L${l - 33} 73 M${r + 17} 78 L${r + 33} 73`} stroke="#FF6B2C" strokeWidth={9} strokeLinecap="round" />
+        <path d={`M${l - 17} 78 L${l - 33} 73 M${r + 17} 78 L${r + 33} 73`} stroke="#fff" strokeOpacity={0.5} strokeWidth={1.6} />
+        <path d={frame(0)} fill="#F7F7FA" />
+        <path d={frame(4)} fill="#FF8A3D" />
+        <path d={`M${l - 15} 82 C${l} 88 ${r} 88 ${r + 15} 82 C${r + 14} 88 ${r + 8} 92 ${r} 92 C${r - 8} 92 ${100 + 6} 85 100 85 C${100 - 6} 85 ${l + 8} 92 ${l} 92 C${l - 8} 92 ${l - 14} 88 ${l - 15} 82 Z`} fill="#E0457B" opacity={0.75} />
+        <path d={`M${l - 10} 72 H${l + 4} L${l - 7} 85 Z`} fill="#fff" opacity={0.5} />
+        <path d={`M${l + 10} 72 l-8 11`} stroke="#fff" strokeOpacity={0.5} strokeWidth={2.4} strokeLinecap="round" />
+      </g>
+    );
+  }
+  if (item === 'wear_star_glasses') {
+    return (
+      <g>
+        <path d={`M${l - 15} 76 L${l - 30} 68 M${r + 15} 76 L${r + 30} 68`} stroke="#C98A00" strokeWidth={3} strokeLinecap="round" />
+        <path d={`M${l + 13} 78 Q100 72 ${r - 13} 78`} fill="none" stroke="#C98A00" strokeWidth={3.4} strokeLinecap="round" />
+        {[l, r].map(cx => (
+          <g key={cx}>
+            <path d={starPath(cx, 81, 18.5, 9.4)} fill="#FFC53D" stroke="#C98A00" strokeWidth={1.8} strokeLinejoin="round" />
+            <path d={starPath(cx, 81, 12.4, 6.3)} fill="#FF4D8D" />
+            <path d={`M${cx - 5} 76 l5 -2.4`} stroke="#fff" strokeOpacity={0.7} strokeWidth={2.2} strokeLinecap="round" />
+          </g>
+        ))}
+      </g>
+    );
+  }
+  if (item !== 'wear_sunglasses') return null;
   const lens = (cx: number) => `M${cx - 15} 70 H${cx + 15} C${cx + 16} 82 ${cx + 10} 92 ${cx} 92 C${cx - 10} 92 ${cx - 16} 82 ${cx - 15} 70 Z`;
   return (
     <g>
@@ -543,6 +617,23 @@ function Dumbbell({ x, y }: { x: number; y: number }) {
     </g>
   );
 }
+
+function Kettlebell({ x, y }: { x: number; y: number }) {
+  return (
+    <g>
+      <path d={`M${x - 6} ${y + 3} C${x - 9} ${y - 8} ${x + 9} ${y - 8} ${x + 6} ${y + 3}`} fill="none" stroke="#4A5262" strokeWidth={3.6} strokeLinecap="round" />
+      <circle cx={x} cy={y + 11} r={10} fill="#2B303B" />
+      <path d={`M${x - 9.4} ${y + 13} H${x + 9.4}`} stroke="#C8FF3D" strokeWidth={3.4} />
+      <path d={`M${x - 7} ${y + 8} a8 8 0 0 1 5.4 -5`} fill="none" stroke="#fff" strokeOpacity={0.3} strokeWidth={2} strokeLinecap="round" />
+    </g>
+  );
+}
+
+const SHOES: Record<string, { upper: string; toe: string; stripe: string; lace: string; rim: string; sole: string; studs?: string }> = {
+  wear_sneakers: { upper: '#F7F7FA', toe: '#E4E6EC', stripe: '#3D7FF0', lace: INK, rim: '#fff', sole: '#FF6B2C' },
+  wear_football_boots: { upper: '#22252E', toe: '#171A21', stripe: '#C8FF3D', lace: '#fff', rim: '#F7F7FA', sole: '#C8FF3D', studs: '#8D97A8' },
+  wear_gold_sneakers: { upper: '#FFC53D', toe: '#FFD970', stripe: '#fff', lace: '#8A5A00', rim: '#FFF3C4', sole: '#C98A00' },
+};
 
 function Treadmill() {
   return (
@@ -598,6 +689,8 @@ export interface PetAvatarProps {
   action?: PetAction;
   /** Klucz jedzenia trzymanego w łapkach podczas `eat`. */
   food?: string;
+  /** Klucz zabawki, którą się bawi — decyduje o rekwizycie w animacji. */
+  toy?: string;
   size?: number;
   /** Pozycja, gdy awatar jest osadzony w SVG pokoju. */
   x?: number;
@@ -617,6 +710,7 @@ export function PetAvatar({
   shiny = false,
   action = 'idle',
   food,
+  toy,
   size = 160,
   x,
   y,
@@ -644,7 +738,9 @@ export function PetAvatar({
   const lashes = species === 'deer';
   const eyeL = 100 - look.eyeDx;
   const eyeR = 100 + look.eyeDx;
-  const eyesHidden = equipped.eyes === 'wear_sunglasses';
+  const eyesHidden = Boolean(equipped.eyes && EYEWEAR.has(equipped.eyes));
+  const shoe = equipped.feet ? SHOES[equipped.feet] : undefined;
+  const propFor = (kind: PetAction, fallback: string) => (toy && TOY_ACTION[toy] === kind ? toy : fallback);
 
   /* Jedna strona ciała; prawa to jej lustrzane odbicie. */
   const arm = (
@@ -659,21 +755,40 @@ export function PetAvatar({
           <rect x={armX - b.arm - 1.4} y={pawY - 11.6} width={b.arm * 2 + 2.8} height={2.8} fill="#fff" opacity={0.9} />
         </g>
       )}
-      {action === 'lift' && <Dumbbell x={armX} y={pawY + 1} />}
+      {equipped.wrists === 'wear_watch' && (
+        <g>
+          <rect x={armX - b.arm - 1} y={pawY - 14} width={b.arm * 2 + 2} height={7} rx={2.6} fill="#2B303B" />
+          <rect x={armX - b.arm + 0.6} y={pawY - 17} width={b.arm * 2 - 1.2} height={13} rx={3.6} fill="#4A5262" />
+          <rect x={armX - b.arm + 2.2} y={pawY - 15.4} width={b.arm * 2 - 4.4} height={9.8} rx={2.4} fill="#10131A" />
+          <path d={`M${armX - b.arm + 3.6} ${pawY - 10.4} h2.2 l1.4 -2.6 l1.8 4.6 l1.2 -2 h2`} fill="none" stroke="#C8FF3D" strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      )}
+      {equipped.wrists === 'wear_boxing_gloves' && (
+        <g>
+          <circle cx={armX} cy={pawY} r={b.arm + 5.4} fill="#D7263D" />
+          <path d={`M${armX} ${pawY - b.arm - 5.4} A${b.arm + 5.4} ${b.arm + 5.4} 0 0 1 ${armX} ${pawY + b.arm + 5.4} A${b.arm + 12} ${b.arm + 12} 0 0 0 ${armX} ${pawY - b.arm - 5.4} Z`} fill="#B11A2F" />
+          <ellipse cx={armX + b.arm + 3} cy={pawY - 2} rx={4.4} ry={6.6} fill="#C21F36" />
+          <path d={`M${armX - b.arm - 1} ${pawY - 3} a${b.arm + 2} ${b.arm + 2} 0 0 1 6 -6.6`} fill="none" stroke="#fff" strokeOpacity={0.5} strokeWidth={2.2} strokeLinecap="round" />
+          <rect x={armX - b.arm - 2} y={pawY - b.arm - 12} width={b.arm * 2 + 4} height={8.4} rx={3} fill="#F7F7FA" />
+          <rect x={armX - b.arm - 2} y={pawY - b.arm - 9.2} width={b.arm * 2 + 4} height={2.4} fill="#D7263D" />
+        </g>
+      )}
+      {action === 'lift' && (toy === 'toy_kettlebell' ? <Kettlebell x={armX} y={pawY + 1} /> : <Dumbbell x={armX} y={pawY + 1} />)}
     </g>
   );
 
   const foot = (
     <g className="pet-foot" style={origin(b.footX, 176)}>
       <rect x={b.footX - 7} y={166} width={14} height={18} rx={6} fill={look.shade} />
-      {equipped.feet === 'wear_sneakers' ? (
+      {shoe ? (
         <g>
-          <path d={`M${b.footX - 17} 190 C${b.footX - 18} 178 ${b.footX - 10} 171 ${b.footX} 171 C${b.footX + 10} 171 ${b.footX + 17} 178 ${b.footX + 17} 187 V190 Z`} fill="#F7F7FA" />
-          <path d={`M${b.footX - 10} 190 C${b.footX - 10} 183 ${b.footX - 5} 179 ${b.footX} 179 C${b.footX + 5} 179 ${b.footX + 10} 183 ${b.footX + 10} 190 Z`} fill="#E4E6EC" />
-          <path d={`M${b.footX - 5} 176.6 h10 M${b.footX - 6} 180 h12`} stroke={INK} strokeWidth={1.3} strokeLinecap="round" />
-          <path d={`M${b.footX - 14} 181 l5 -6`} stroke="#3D7FF0" strokeWidth={3} strokeLinecap="round" />
-          <path d={`M${b.footX - 18} 188 H${b.footX + 18} V191 a2.4 2.4 0 0 1 -2.4 2.4 H${b.footX - 15.6} a2.4 2.4 0 0 1 -2.4 -2.4 Z`} fill="#FF6B2C" />
-          <path d={`M${b.footX - 18} 188 H${b.footX + 18} v1.6 H${b.footX - 18} Z`} fill="#fff" />
+          {shoe.studs && [-13, -2, 9].map(dx => <rect key={dx} x={b.footX + dx} y={192} width={4.4} height={4.2} rx={1.2} fill={shoe.studs} />)}
+          <path d={`M${b.footX - 17} 190 C${b.footX - 18} 178 ${b.footX - 10} 171 ${b.footX} 171 C${b.footX + 10} 171 ${b.footX + 17} 178 ${b.footX + 17} 187 V190 Z`} fill={shoe.upper} />
+          <path d={`M${b.footX - 10} 190 C${b.footX - 10} 183 ${b.footX - 5} 179 ${b.footX} 179 C${b.footX + 5} 179 ${b.footX + 10} 183 ${b.footX + 10} 190 Z`} fill={shoe.toe} />
+          <path d={`M${b.footX - 5} 176.6 h10 M${b.footX - 6} 180 h12`} stroke={shoe.lace} strokeWidth={1.3} strokeLinecap="round" />
+          <path d={`M${b.footX - 14} 181 l5 -6`} stroke={shoe.stripe} strokeWidth={3} strokeLinecap="round" />
+          <path d={`M${b.footX - 18} 188 H${b.footX + 18} V191 a2.4 2.4 0 0 1 -2.4 2.4 H${b.footX - 15.6} a2.4 2.4 0 0 1 -2.4 -2.4 Z`} fill={shoe.sole} />
+          <path d={`M${b.footX - 18} 188 H${b.footX + 18} v1.6 H${b.footX - 18} Z`} fill={shoe.rim} />
         </g>
       ) : (
         <g>
@@ -796,6 +911,26 @@ export function PetAvatar({
             </g>
           )}
 
+          {equipped.back === 'wear_wings' &&
+            [undefined, MIRROR].map(mirror => (
+              <g key={mirror ?? 'left'} transform={mirror}>
+                <g className="pet-wing" style={origin(88, 132)}>
+                  <path d="M92 124 C70 92 40 80 18 90 C27 95 32 102 34 111 C25 109 18 113 14 122 C24 123 31 128 34 137 C27 138 23 144 22 152 C46 159 76 152 94 138 Z" fill="#C9D6EC" />
+                  <path d="M92 124 C71 96 44 86 25 92 C33 97 37 103 39 112 C31 111 25 114 21 120 C30 122 36 127 39 135 C33 137 29 141 28 147 C49 152 76 147 93 136 Z" fill="#fff" />
+                  <path d="M86 126 C70 108 52 99 36 97 M86 133 C70 124 54 120 40 122 M86 139 C72 137 58 139 46 145" fill="none" stroke="#C9D6EC" strokeWidth={2} strokeLinecap="round" />
+                </g>
+              </g>
+            ))}
+
+          {equipped.back === 'wear_backpack' && (
+            <g>
+              <rect x={100 - b.sw - 19} y={top - 2} width={(b.sw + 19) * 2} height={54} rx={15} fill="#2563D9" />
+              <rect x={100 - b.sw - 19} y={top - 2} width={(b.sw + 19) * 2} height={16} rx={8} fill="#3D7FF0" />
+              <rect x={100 - b.sw - 17} y={top + 20} width={4} height={14} rx={2} fill="#C8FF3D" />
+              <rect x={100 + b.sw + 13} y={top + 20} width={4} height={14} rx={2} fill="#C8FF3D" />
+            </g>
+          )}
+
           {/* Stopy */}
           <g className="pet-side-l">{foot}</g>
           <g className="pet-side-r" transform={MIRROR}>
@@ -847,6 +982,22 @@ export function PetAvatar({
               <g>
                 <path d={`M${100 - b.sw + 2} ${top + 6} C${100 - 14} ${top + 16} ${100 + 14} ${top + 16} ${100 + b.sw - 2} ${top + 6} L${100 + b.sw - 6} ${top + 14} C${100 + 12} ${top + 23} ${100 - 12} ${top + 23} ${100 - b.sw + 6} ${top + 14} Z`} fill="#F0364E" />
                 <circle cx={100} cy={top + 19} r={4.6} fill="#FFC53D" />
+              </g>
+            )}
+            {equipped.back === 'wear_backpack' && (
+              <g clipPath={`url(#${id}-body)`}>
+                {[-1, 1].map(side => (
+                  <path
+                    key={side}
+                    d={`M${100 + side * (b.sw - 7)} ${top - 2} C${100 + side * (b.sw - 3)} ${top + 16} ${100 + side * (b.sw + 1)} ${top + 30} ${100 + side * (b.sw + 6)} ${top + 46}`}
+                    fill="none"
+                    stroke="#2563D9"
+                    strokeWidth={7}
+                    strokeLinecap="round"
+                  />
+                ))}
+                <path d={`M${100 - b.sw + 5} ${top + 24} H${100 + b.sw - 5}`} stroke="#1E4FB3" strokeWidth={4} />
+                <rect x={95} y={top + 20.4} width={10} height={7.2} rx={2} fill="#F7F7FA" />
               </g>
             )}
           </g>
@@ -926,7 +1077,7 @@ export function PetAvatar({
 
                 {action === 'chew' && (
                   <g transform={`translate(${100 - 22} ${mouthY - 19}) scale(0.92)`}>
-                    <ItemGlyph itemKey="toy_chew" />
+                    <ItemGlyph itemKey={propFor('chew', 'toy_chew')} />
                   </g>
                 )}
                 {action === 'catch' && (
@@ -949,7 +1100,7 @@ export function PetAvatar({
                   <g className="pet-ball" style={origin(100, 36)}>
                     <g className="pet-ball-spin" style={origin(100, 18)}>
                       <g transform="translate(80 -2) scale(0.84)">
-                        <ItemGlyph itemKey="toy_ball" />
+                        <ItemGlyph itemKey={propFor('header', 'toy_ball')} />
                       </g>
                     </g>
                   </g>
