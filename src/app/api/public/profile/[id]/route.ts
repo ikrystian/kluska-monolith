@@ -5,7 +5,8 @@ import { cached, cacheKeys } from '@/lib/server-cache';
 import { User } from '@/models/User';
 import { WorkoutLog } from '@/models/WorkoutLog';
 import { calculateLevelFromXP } from '@/lib/gamification/point-calculator';
-import { CATALOG, type Rarity } from '@/lib/gamification/catalog';
+import type { Rarity } from '@/lib/gamification/catalog';
+import { getCatalog } from '@/lib/gamification/catalog-store';
 import { AchievementBadge } from '@/models/AchievementBadge';
 import { isValidObjectId } from 'mongoose';
 import { GamificationProfile } from '@/models/GamificationProfile';
@@ -69,7 +70,7 @@ interface PublicProfileResponse {
         experienceToNextLevel: number;
         /** Names of unlocked achievements. */
         achievements: string[];
-        achievementBadges: Array<{ id: string; name: string; icon?: string; rarity: Rarity }>;
+        achievementBadges: Array<{ id: string; name: string; icon?: string; iconUrl?: string; rarity: Rarity }>;
         totalPointsEarned: number;
         currentFitCoins: number;
     };
@@ -109,20 +110,22 @@ function calculateDaysInApp(createdAt: Date): number {
     return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
 }
 
-/** Unlocked achievements by id: the code catalog plus badges stored in the database. */
-async function resolveAchievements(ids: string[]) {
-    const catalog = new Map(CATALOG.map(entry => [entry.key, entry]));
+type ResolvedAchievement = { id: string; name: string; icon?: string; iconUrl?: string; rarity: Rarity };
+
+/** Unlocked achievements by id: the achievement catalog plus badges stored in the database. */
+async function resolveAchievements(ids: string[]): Promise<ResolvedAchievement[]> {
+    const catalog = (await getCatalog()).byKey;
     const databaseIds = ids.filter(id => !catalog.has(id) && isValidObjectId(id));
     const stored = databaseIds.length > 0
-        ? await AchievementBadge.find({ _id: { $in: databaseIds } }).select('name rarity').lean()
+        ? await AchievementBadge.find({ _id: { $in: databaseIds } }).select('name rarity iconUrl').lean()
         : [];
     const badges = new Map(stored.map(badge => [String(badge._id), badge]));
 
-    return ids.flatMap(id => {
+    return ids.flatMap((id): ResolvedAchievement[] => {
         const entry = catalog.get(id);
         if (entry) return [{ id, name: entry.name, icon: entry.icon, rarity: entry.rarity }];
         const badge = badges.get(id);
-        return badge ? [{ id, name: badge.name, rarity: badge.rarity as Rarity }] : [];
+        return badge ? [{ id, name: badge.name, iconUrl: badge.iconUrl || undefined, rarity: badge.rarity as Rarity }] : [];
     });
 }
 

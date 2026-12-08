@@ -217,6 +217,7 @@ const adminNavItems = [
     label: 'Grywalizacja',
     icon: Trophy,
     items: [
+      { href: '/admin/achievement-tracks', label: 'Ścieżki osiągnięć' },
       { href: '/admin/badges', label: 'Odznaki' },
       { href: '/admin/data/rewards', label: 'Nagrody' },
       { href: '/admin/data/gamificationProfiles', label: 'Profile i punkty' },

@@ -35,6 +35,7 @@ export * from './TrainingSession';
 export * from './GamificationProfile';
 export * from './Reward';
 export * from './AchievementBadge';
+export * from './AchievementTrack';
 export * from './Notification';
 // Habits models
 export * from './Habit';

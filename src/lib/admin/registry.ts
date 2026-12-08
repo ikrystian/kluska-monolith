@@ -8,6 +8,7 @@ import { cascadeDeleteUserData } from '@/lib/user-cascade-delete';
 import {
   Achievement,
   AchievementBadge,
+  AchievementTrack,
   AppSettings,
   Article,
   ArticleCategory,
@@ -247,6 +248,7 @@ export const SERVER_RESOURCES: Record<string, ServerResource> = {
 
   gamificationProfiles: { model: GamificationProfile },
   achievementBadges: { model: AchievementBadge },
+  achievementTracks: { model: AchievementTrack },
   rewards: {
     model: Reward,
     prepare({ body, existing, admin }) {

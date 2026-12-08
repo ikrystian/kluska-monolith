@@ -6,6 +6,7 @@ import { haptic } from '@/lib/haptics';
 import { pluralForm } from '@/lib/plural';
 import { t } from '@/i18n';
 import type { AchievementUnlock } from '@/hooks/useRewards';
+import { resolveMediaUrl } from '@/lib/api-client';
 import { rarityOf, rewardIcon, tint } from './reward-meta';
 
 export interface Celebration {
@@ -65,15 +66,25 @@ export function RewardCelebration({ celebration, onClose }: { celebration: Celeb
                       transition={reduceMotion ? { duration: 0 } : { delay: 0.12 + index * 0.06 }}
                       className="flex items-center gap-3 rounded-2xl bg-secondary/60 p-3"
                     >
-                      <span
-                        className="grid h-10 w-10 shrink-0 place-items-center rounded-xl"
-                        style={{ background: tint(rarity.color, 18), color: rarity.color }}
-                      >
-                        <Icon className="h-5 w-5" />
-                      </span>
+                      {item.iconUrl ? (
+                        <img
+                          src={resolveMediaUrl(item.iconUrl)}
+                          alt=""
+                          className="h-10 w-10 shrink-0 rounded-xl object-cover"
+                        />
+                      ) : (
+                        <span
+                          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl"
+                          style={{ background: tint(rarity.color, 18), color: rarity.color }}
+                        >
+                          <Icon className="h-5 w-5" />
+                        </span>
+                      )}
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold">{item.name}</span>
-                        <span className="block truncate text-xs text-muted-foreground">{item.description}</span>
+                        <span className="block truncate text-xs text-muted-foreground">
+                          {item.badgeName ? t('Odznaka: {name}', { name: item.badgeName }) : item.description}
+                        </span>
                       </span>
                       <span className="shrink-0 text-xs font-semibold tabular-nums text-volt">+{item.pointsAwarded} XP</span>
                     </motion.li>

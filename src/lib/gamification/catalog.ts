@@ -1,8 +1,10 @@
 import type { AthleteStats, StatMetric } from './stats';
 
 /**
- * Katalog osiągnięć żyje w kodzie: nie wymaga seedowania bazy, a nowe progi
- * działają od razu także dla dotychczasowej historii użytkownika.
+ * Katalog osiągnięć: ścieżki (Tonaż, Treningi…) z poziomami. Edytuje je admin
+ * (kolekcja `achievementtracks`, patrz `catalog-store.ts`); `DEFAULT_TRACKS`
+ * poniżej to tylko dane startowe kopiowane do bazy przy pierwszym uruchomieniu.
+ * Ten plik nie dotyka bazy — funkcje dostają gotowy katalog.
  */
 
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
@@ -31,6 +33,7 @@ export interface TrackDefinition {
 export interface CatalogAchievement {
   key: string;
   trackId: string;
+  trackTitle: string;
   metric: CatalogMetric;
   /** Próg w jednostce statystyki (np. kilogramy, nie tony). */
   threshold: number;
@@ -39,6 +42,8 @@ export interface CatalogAchievement {
   rarity: Rarity;
   icon: string;
   xp: number;
+  /** Odznaka z panelu admina przyznawana razem z tym poziomem. */
+  badgeId?: string;
 }
 
 export const RARITY_XP: Record<Rarity, number> = {
@@ -51,13 +56,14 @@ export const RARITY_XP: Record<Rarity, number> = {
 const t = (threshold: number, name: string, rarity: Rarity): TrackTier => ({ threshold, name, rarity });
 
 /**
+ * Domyślne ścieżki — kopiowane do bazy raz, potem żyją w panelu admina.
  * Progi w każdej ścieżce rosną wykładniczo (mniej więcej ×2–2,5 na próg):
  * pierwsze wpadają w pierwszych tygodniach, epickie po miesiącach, a legendarne
  * wymagają kilku lat regularnego trenowania (~4 treningi w tygodniu).
- * Kluczem osiągnięcia jest `${id}_${threshold}` — istniejących progów nie
- * wolno usuwać ani zmieniać, bo użytkownicy mają je już odblokowane.
+ * Kluczem poziomu jest `${id}_${threshold}` z chwili utworzenia; w bazie klucz
+ * jest zapisany osobno, więc późniejsza zmiana progu go nie zmienia.
  */
-export const TRACKS: TrackDefinition[] = [
+export const DEFAULT_TRACKS: TrackDefinition[] = [
   {
     id: 'volume',
     title: 'Tonaż',
@@ -425,29 +431,149 @@ export const TRACKS: TrackDefinition[] = [
   },
 ];
 
-function formatThreshold(track: TrackDefinition, value: number): string {
+/** Ikony ścieżek — nazwy obsługiwane przez aplikację (athlete-spa `reward-meta.ts`). */
+export const TRACK_ICONS = [
+  'dumbbell',
+  'zap',
+  'calendar-check',
+  'calendar-days',
+  'calendar-range',
+  'flame',
+  'layers',
+  'repeat',
+  'timer',
+  'medal',
+  'target',
+  'footprints',
+  'route',
+  'check-check',
+  'ruler',
+  'sunrise',
+  'sun',
+  'map-pin',
+  'crown',
+  'trophy',
+] as const;
+
+export const TRACK_UNITS = ['', 't', 'kg', 'km', 'dni', 'tyg.', 'h'] as const;
+
+/** Statystyki, które mogą napędzać ścieżkę, z opisem dla panelu admina. */
+export const CATALOG_METRICS: { value: CatalogMetric; label: string }[] = [
+  { value: 'totalVolumeKg', label: 'Łączny tonaż (kg)' },
+  { value: 'bestWorkoutVolumeKg', label: 'Tonaż najlepszego treningu (kg)' },
+  { value: 'workoutCount', label: 'Liczba treningów' },
+  { value: 'totalSets', label: 'Liczba serii' },
+  { value: 'totalReps', label: 'Liczba powtórzeń' },
+  { value: 'totalMinutes', label: 'Czas treningów (min)' },
+  { value: 'activeDays', label: 'Aktywne dni' },
+  { value: 'currentStreakDays', label: 'Aktualna seria dni' },
+  { value: 'longestStreakDays', label: 'Najdłuższa seria dni' },
+  { value: 'weekStreak', label: 'Seria tygodni (min. 3 aktywne dni)' },
+  { value: 'runKm', label: 'Przebiegnięte km' },
+  { value: 'runCount', label: 'Liczba biegów' },
+  { value: 'prCount', label: 'Rekordy życiowe' },
+  { value: 'goalsCompleted', label: 'Osiągnięte cele' },
+  { value: 'habitCompletions', label: 'Odhaczone nawyki' },
+  { value: 'measurementsCount', label: 'Pomiary ciała' },
+  { value: 'earlyWorkouts', label: 'Treningi przed 7:00' },
+  { value: 'weekendWorkouts', label: 'Treningi w weekend' },
+  { value: 'distinctGyms', label: 'Różne siłownie' },
+  { value: 'level', label: 'Poziom konta' },
+];
+
+export const isCatalogMetric = (value: string): value is CatalogMetric =>
+  CATALOG_METRICS.some(metric => metric.value === value);
+
+export const defaultTierKey = (trackId: string, threshold: number) => `${trackId}_${threshold}`;
+
+/** Ścieżka w postaci używanej przez silnik — tylko aktywne, z rozwiązanymi kluczami i XP. */
+export interface CatalogTrack {
+  id: string;
+  title: string;
+  blurb: string;
+  metric: CatalogMetric;
+  unit: string;
+  scale: number;
+  icon: string;
+  tiers: { key: string; threshold: number; name: string; rarity: Rarity; xp: number; badgeId?: string }[];
+}
+
+export interface CatalogBadge {
+  id: string;
+  name: string;
+  iconUrl?: string;
+  isActive: boolean;
+}
+
+export interface Catalog {
+  tracks: CatalogTrack[];
+  achievements: CatalogAchievement[];
+  byKey: Map<string, CatalogAchievement>;
+  /** Odznaki przypięte do poziomów (po id). */
+  badges: Map<string, CatalogBadge>;
+  /** Id odznak przypiętych do jakiegokolwiek poziomu — nie przyznaje ich `unlockBadges`. */
+  tierBadgeIds: Set<string>;
+}
+
+function formatThreshold(track: Pick<CatalogTrack, 'unit'>, value: number): string {
   const amount = value.toLocaleString('pl-PL');
   return track.unit ? `${amount} ${track.unit}` : amount;
 }
 
-export const CATALOG: CatalogAchievement[] = TRACKS.flatMap(track =>
-  track.tiers.map(tier => ({
-    key: `${track.id}_${tier.threshold}`,
-    trackId: track.id,
+export function tierDescription(track: Pick<CatalogTrack, 'blurb' | 'unit'>, threshold: number): string {
+  return `${track.blurb}: ${formatThreshold(track, threshold)}`;
+}
+
+/** Ścieżki z kodu w kształcie katalogu (dane startowe; używane też w testach). */
+export function defaultCatalogTracks(): CatalogTrack[] {
+  return DEFAULT_TRACKS.map(track => ({
+    id: track.id,
+    title: track.title,
+    blurb: track.blurb,
     metric: track.metric,
-    threshold: tier.threshold * track.scale,
-    name: tier.name,
-    description: `${track.blurb}: ${formatThreshold(track, tier.threshold)}`,
-    rarity: tier.rarity,
+    unit: track.unit,
+    scale: track.scale,
     icon: track.icon,
-    xp: RARITY_XP[tier.rarity],
-  }))
-);
+    tiers: track.tiers.map(tier => ({
+      key: defaultTierKey(track.id, tier.threshold),
+      threshold: tier.threshold,
+      name: tier.name,
+      rarity: tier.rarity,
+      xp: RARITY_XP[tier.rarity],
+    })),
+  }));
+}
 
-const CATALOG_BY_KEY = new Map(CATALOG.map(a => [a.key, a]));
+export function buildCatalog(tracks: CatalogTrack[], badges: CatalogBadge[] = []): Catalog {
+  const achievements: CatalogAchievement[] = tracks.flatMap(track =>
+    track.tiers.map(tier => ({
+      key: tier.key,
+      trackId: track.id,
+      trackTitle: track.title,
+      metric: track.metric,
+      threshold: tier.threshold * track.scale,
+      name: tier.name,
+      description: tierDescription(track, tier.threshold),
+      rarity: tier.rarity,
+      icon: track.icon,
+      xp: tier.xp,
+      badgeId: tier.badgeId,
+    }))
+  );
 
-export function getCatalogAchievement(key: string): CatalogAchievement | undefined {
-  return CATALOG_BY_KEY.get(key);
+  return {
+    tracks,
+    achievements,
+    byKey: new Map(achievements.map(a => [a.key, a])),
+    badges: new Map(badges.map(badge => [badge.id, badge])),
+    tierBadgeIds: new Set(achievements.flatMap(a => (a.badgeId ? [a.badgeId] : []))),
+  };
+}
+
+/** Aktywna odznaka przypięta do poziomu, jeśli istnieje. */
+export function tierBadge(catalog: Catalog, achievement: Pick<CatalogAchievement, 'badgeId'>): CatalogBadge | undefined {
+  const badge = achievement.badgeId ? catalog.badges.get(achievement.badgeId) : undefined;
+  return badge?.isActive ? badge : undefined;
 }
 
 export function metricValue(stats: AthleteStats, level: number, metric: CatalogMetric): number {
@@ -456,9 +582,14 @@ export function metricValue(stats: AthleteStats, level: number, metric: CatalogM
 }
 
 /** Osiągnięcia katalogu, na które statystyki już wystarczają, a nie są jeszcze odblokowane. */
-export function evaluateCatalog(stats: AthleteStats, level: number, unlockedKeys: Iterable<string>): CatalogAchievement[] {
+export function evaluateCatalog(
+  catalog: Catalog,
+  stats: AthleteStats,
+  level: number,
+  unlockedKeys: Iterable<string>
+): CatalogAchievement[] {
   const unlocked = new Set(unlockedKeys);
-  return CATALOG.filter(a => !unlocked.has(a.key) && metricValue(stats, level, a.metric) >= a.threshold);
+  return catalog.achievements.filter(a => !unlocked.has(a.key) && metricValue(stats, level, a.metric) >= a.threshold);
 }
 
 export interface TrackTierView {
@@ -470,6 +601,8 @@ export interface TrackTierView {
   xp: number;
   unlocked: boolean;
   unlockedAt?: string;
+  /** Odznaka przyznawana za ten poziom. */
+  badge?: { id: string; name: string; iconUrl?: string };
 }
 
 export interface TrackView {
@@ -489,28 +622,30 @@ export interface TrackView {
 }
 
 export function buildTracks(
+  catalog: Catalog,
   stats: AthleteStats,
   level: number,
   unlocked: { key: string; unlockedAt?: Date | string }[]
 ): TrackView[] {
   const unlockedAt = new Map(unlocked.map(u => [u.key, u.unlockedAt]));
 
-  return TRACKS.map(track => {
+  return catalog.tracks.map(track => {
     const raw = metricValue(stats, level, track.metric);
     const value = Math.round((raw / track.scale) * 10) / 10;
 
     const tiers: TrackTierView[] = track.tiers.map(tier => {
-      const key = `${track.id}_${tier.threshold}`;
-      const at = unlockedAt.get(key);
+      const at = unlockedAt.get(tier.key);
+      const badge = tierBadge(catalog, tier);
       return {
-        key,
+        key: tier.key,
         name: tier.name,
-        description: `${track.blurb}: ${formatThreshold(track, tier.threshold)}`,
+        description: tierDescription(track, tier.threshold),
         threshold: tier.threshold,
         rarity: tier.rarity,
-        xp: RARITY_XP[tier.rarity],
-        unlocked: unlockedAt.has(key),
+        xp: tier.xp,
+        unlocked: unlockedAt.has(tier.key),
         unlockedAt: at ? new Date(at).toISOString() : undefined,
+        badge: badge ? { id: badge.id, name: badge.name, iconUrl: badge.iconUrl } : undefined,
       };
     });
 
@@ -518,7 +653,7 @@ export function buildTracks(
     const next = nextIndex === -1 ? null : tiers[nextIndex];
     const previous = nextIndex > 0 ? tiers[nextIndex - 1].threshold : 0;
     const progressToNext = next
-      ? Math.max(0, Math.min(1, (raw / track.scale - previous) / (next.threshold - previous)))
+      ? Math.max(0, Math.min(1, (raw / track.scale - previous) / (next.threshold - previous || 1)))
       : 1;
 
     return {

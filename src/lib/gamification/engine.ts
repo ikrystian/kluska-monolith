@@ -18,7 +18,8 @@ import {
 import { AthleteStats, computeAthleteStats, LogLike, workoutVolumeKg } from './stats';
 import { grantPetChest, onPetActivity, PetWorkoutGain } from '@/lib/pet/service';
 import { liftPetXp, runPetXp } from '@/lib/pet/progression';
-import { buildTracks, evaluateCatalog, getCatalogAchievement, TrackView } from './catalog';
+import { buildTracks, Catalog, evaluateCatalog, tierBadge, TrackView } from './catalog';
+import { getCatalog } from './catalog-store';
 import { AchievementUnlock, requirementMet, requirementValue } from './achievement-checker';
 import { GoalCompletion, syncAutoGoals } from './goals';
 import { buildQuestViews, pickWeeklyQuests, questProgress, questTitle, QuestView } from './quests';
@@ -85,14 +86,18 @@ async function rewardCompletedQuests(profile: IGamificationProfile, stats: Athle
   return rewards;
 }
 
-/** Odblokowuje osiągnięcia z katalogu; pętla, bo XP z nagród może podnieść poziom. */
-async function unlockCatalog(userId: string, stats: AthleteStats): Promise<AchievementUnlock[]> {
+/**
+ * Odblokowuje osiągnięcia z katalogu; pętla, bo XP z nagród może podnieść poziom.
+ * Poziom z przypiętą odznaką przyznaje ją od razu (bez jej punktów — nagrodą jest XP poziomu).
+ */
+async function unlockCatalog(userId: string, stats: AthleteStats, catalog: Catalog): Promise<AchievementUnlock[]> {
   const unlocked: AchievementUnlock[] = [];
 
   for (let pass = 0; pass < 4; pass++) {
     const profile = await getOrCreateGamificationProfile(userId);
     const level = calculateLevelFromXP(profile.experiencePoints).level;
     const pending = evaluateCatalog(
+      catalog,
       stats,
       level,
       (profile.unlocked ?? []).map(u => u.key)
@@ -112,6 +117,12 @@ async function unlockCatalog(userId: string, stats: AthleteStats): Promise<Achie
         sourceId: achievement.key,
         description: `Osiągnięcie: ${achievement.name}`,
       });
+
+      const badge = tierBadge(catalog, achievement);
+      if (badge) {
+        await GamificationProfile.updateOne({ userId }, { $addToSet: { achievements: badge.id } });
+      }
+
       unlocked.push({
         achievementId: achievement.key,
         name: achievement.name,
@@ -119,6 +130,8 @@ async function unlockCatalog(userId: string, stats: AthleteStats): Promise<Achie
         pointsAwarded: achievement.xp,
         rarity: achievement.rarity,
         icon: achievement.icon,
+        iconUrl: badge?.iconUrl,
+        badgeName: badge?.name,
       });
     }
   }
@@ -126,9 +139,14 @@ async function unlockCatalog(userId: string, stats: AthleteStats): Promise<Achie
   return unlocked;
 }
 
-/** Odznaki zdefiniowane w panelu admina (kolekcja `achievementbadges`). */
-async function unlockBadges(userId: string, stats: AthleteStats): Promise<AchievementUnlock[]> {
-  const badges = await AchievementBadge.find({ isActive: true });
+/**
+ * Odznaki zdefiniowane w panelu admina (kolekcja `achievementbadges`) z własnym
+ * warunkiem. Odznaki przypięte do poziomów ścieżek przyznaje `unlockCatalog`.
+ */
+async function unlockBadges(userId: string, stats: AthleteStats, catalog: Catalog): Promise<AchievementUnlock[]> {
+  const badges = (await AchievementBadge.find({ isActive: true })).filter(
+    badge => badge.requirement?.type !== 'achievement_tier' && !catalog.tierBadgeIds.has(badge._id.toString())
+  );
   if (badges.length === 0) return [];
 
   const profile = await getOrCreateGamificationProfile(userId);
@@ -185,7 +203,8 @@ export async function syncProgress(userId: string): Promise<SyncResult> {
     { $set: { lifetimeStats: stats, statsUpdatedAt: new Date(), 'streaks.workout': stats.currentStreakDays } }
   );
 
-  const unlocked = [...(await unlockCatalog(userId, stats)), ...(await unlockBadges(userId, stats))];
+  const catalog = await getCatalog();
+  const unlocked = [...(await unlockCatalog(userId, stats, catalog)), ...(await unlockBadges(userId, stats, catalog))];
 
   return { profile: await getOrCreateGamificationProfile(userId), stats, unlocked, goalsCompleted, quests };
 }
@@ -200,7 +219,11 @@ async function notifyRewards(
     const lines: { title: string; message: string }[] = [];
 
     if (result.unlocked.length === 1) {
-      lines.push({ title: `Nowe osiągnięcie: ${result.unlocked[0].name}`, message: result.unlocked[0].description });
+      const [only] = result.unlocked;
+      lines.push({
+        title: `Nowe osiągnięcie: ${only.name}`,
+        message: only.badgeName ? `${only.description} · Odznaka: ${only.badgeName}` : only.description,
+      });
     } else if (result.unlocked.length > 1) {
       lines.push({
         title: `Nowe osiągnięcia: ${result.unlocked.length}`,
@@ -514,20 +537,26 @@ export async function getOverview(userId: string): Promise<GamificationOverview>
   }
 
   const levelInfo = calculateLevelFromXP(profile.experiencePoints);
-  const tracks = buildTracks(stats, levelInfo.level, profile.unlocked ?? []);
+  const catalog = await getCatalog();
+  const tracks = buildTracks(catalog, stats, levelInfo.level, profile.unlocked ?? []);
 
   const unseen = (profile.unlocked ?? [])
     .filter(entry => !entry.seenAt)
-    .map(entry => getCatalogAchievement(entry.key))
+    .map(entry => catalog.byKey.get(entry.key))
     .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry))
-    .map(entry => ({
-      achievementId: entry.key,
-      name: entry.name,
-      description: entry.description,
-      pointsAwarded: entry.xp,
-      rarity: entry.rarity,
-      icon: entry.icon,
-    }));
+    .map(entry => {
+      const badge = tierBadge(catalog, entry);
+      return {
+        achievementId: entry.key,
+        name: entry.name,
+        description: entry.description,
+        pointsAwarded: entry.xp,
+        rarity: entry.rarity,
+        icon: entry.icon,
+        iconUrl: badge?.iconUrl,
+        badgeName: badge?.name,
+      };
+    });
 
   return {
     profile: {

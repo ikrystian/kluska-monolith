@@ -11,6 +11,8 @@ export interface IAppSettings extends Document {
    * limited to its yearly date window (20.10 – 1.11) by the client.
    */
   halloweenEnabled: boolean;
+  /** Kiedy ścieżki osiągnięć zostały skopiowane z kodu do bazy (jednorazowo). */
+  achievementTracksSeededAt?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -19,6 +21,7 @@ const AppSettingsSchema = new Schema<IAppSettings>(
   {
     key: { type: String, required: true, unique: true, default: APP_SETTINGS_KEY },
     halloweenEnabled: { type: Boolean, default: true },
+    achievementTracksSeededAt: { type: Date },
   },
   { timestamps: true }
 );

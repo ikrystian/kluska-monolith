@@ -3,7 +3,8 @@ import { IGamificationProfile } from '@/models/GamificationProfile';
 import { AchievementBadge, IAchievementBadge, IAchievementRequirement } from '@/models/AchievementBadge';
 import { getOrCreateGamificationProfile } from './gamification-service';
 import { calculateLevelFromXP } from './point-calculator';
-import { CATALOG, TRACKS, metricValue } from './catalog';
+import { metricValue } from './catalog';
+import { getCatalog } from './catalog-store';
 import type { AthleteStats } from './stats';
 
 export interface AchievementUnlock {
@@ -15,6 +16,8 @@ export interface AchievementUnlock {
   iconUrl?: string;
   /** Ikona z katalogu (nazwa), gdy osiągnięcie nie ma własnej grafiki. */
   icon?: string;
+  /** Odznaka przyznana razem z poziomem ścieżki. */
+  badgeName?: string;
 }
 
 /** Wartość, z którą porównujemy wymaganie odznaki z panelu admina. */
@@ -95,8 +98,9 @@ export async function getAchievementsWithProgress(
   const stats = (profile.lifetimeStats as AthleteStats | undefined) ?? null;
   const level = calculateLevelFromXP(profile.experiencePoints).level;
   const unlockedAt = new Map((profile.unlocked ?? []).map(u => [u.key, u.unlockedAt]));
+  const catalog = await getCatalog();
 
-  const catalog = CATALOG.map(entry => {
+  const fromCatalog = catalog.achievements.map(entry => {
     const value = stats ? metricValue(stats, level, entry.metric) : entry.metric === 'level' ? level : 0;
     return {
       achievement: {
@@ -105,7 +109,7 @@ export async function getAchievementsWithProgress(
         description: entry.description,
         icon: entry.icon,
         // The track's name, so the grid shows "Tonaż" rather than the internal id.
-        category: TRACKS.find(track => track.id === entry.trackId)?.title ?? entry.trackId,
+        category: entry.trackTitle,
         pointsReward: entry.xp,
         rarity: entry.rarity,
       },
@@ -117,13 +121,22 @@ export async function getAchievementsWithProgress(
   });
 
   const badges = await AchievementBadge.find({ isActive: true });
+  // Odznaka przypięta do poziomu: postęp i data zdobycia pochodzą z tego poziomu.
+  const tierByBadge = new Map(catalog.achievements.flatMap(entry => (entry.badgeId ? [[entry.badgeId, entry] as const] : [])));
+
   const fromDatabase = badges.map(badge => {
     const id = badge._id.toString();
     const unlocked = profile.achievements.includes(id);
+    const tier = tierByBadge.get(id);
     const transaction = unlocked
       ? profile.pointTransactions.find(t => t.source === 'achievement' && t.sourceId === id)
       : undefined;
-    const value = requirementValue(profile, stats, badge.requirement);
+    const value = tier
+      ? stats
+        ? metricValue(stats, level, tier.metric)
+        : 0
+      : requirementValue(profile, stats, badge.requirement);
+    const max = tier ? tier.threshold : badge.requirement.value;
 
     return {
       achievement: {
@@ -136,13 +149,13 @@ export async function getAchievementsWithProgress(
         rarity: badge.rarity,
       },
       unlocked,
-      unlockedAt: transaction?.createdAt,
-      progress: Math.min(value, badge.requirement.value),
-      progressMax: badge.requirement.value,
+      unlockedAt: tier ? unlockedAt.get(tier.key) : transaction?.createdAt,
+      progress: unlocked ? max : Math.min(value, max),
+      progressMax: max,
     };
   });
 
-  return [...catalog, ...fromDatabase];
+  return [...fromCatalog, ...fromDatabase];
 }
 
 /**

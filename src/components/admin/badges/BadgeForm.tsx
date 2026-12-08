@@ -43,7 +43,7 @@ const badgeSchema = z.object({
     pointsReward: z.coerce.number<number>().min(0),
     isActive: z.boolean().default(true),
     requirement: z.object({
-        type: z.enum(['streak', 'goal_count', 'workout_count', 'points_earned', 'level_reached', 'total_volume', 'personal_record_count', 'streak_days', 'run_distance', 'custom']),
+        type: z.enum(['streak', 'goal_count', 'workout_count', 'points_earned', 'level_reached', 'total_volume', 'personal_record_count', 'streak_days', 'run_distance', 'custom', 'achievement_tier']),
         value: z.coerce.number<number>().min(1),
         comparison: z.enum(['gte', 'lte', 'eq']).default('gte'),
         customField: z.string().optional(),
@@ -84,6 +84,8 @@ export function BadgeForm({ initialData, onSubmit, onCancel, isLoading }: BadgeF
             },
         },
     });
+
+    const isTierBadge = form.watch('requirement.type') === 'achievement_tier';
 
     const handleSubmit = async (data: BadgeFormValues) => {
         try {
@@ -231,6 +233,7 @@ export function BadgeForm({ initialData, onSubmit, onCancel, isLoading }: BadgeF
                                             <SelectItem value="streak_days">Streak (days)</SelectItem>
                                             <SelectItem value="run_distance">Run Distance (km)</SelectItem>
                                             <SelectItem value="custom">Custom</SelectItem>
+                                            <SelectItem value="achievement_tier">Za poziom ścieżki osiągnięć</SelectItem>
                                         </SelectContent>
                                     </Select>
                                     <FormMessage />
@@ -238,58 +241,70 @@ export function BadgeForm({ initialData, onSubmit, onCancel, isLoading }: BadgeF
                             )}
                         />
 
-                        <FormField
-                            control={form.control}
-                            name="requirement.comparison"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Comparison</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                        <FormControl>
-                                            <SelectTrigger>
-                                                <SelectValue placeholder="Select comparison" />
-                                            </SelectTrigger>
-                                        </FormControl>
-                                        <SelectContent>
-                                            <SelectItem value="gte">Greater or Equal (&ge;)</SelectItem>
-                                            <SelectItem value="lte">Less or Equal (&le;)</SelectItem>
-                                            <SelectItem value="eq">Equal (=)</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
+                        {!isTierBadge && (
+                            <>
+                                <FormField
+                                    control={form.control}
+                                    name="requirement.comparison"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Comparison</FormLabel>
+                                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                                <FormControl>
+                                                    <SelectTrigger>
+                                                        <SelectValue placeholder="Select comparison" />
+                                                    </SelectTrigger>
+                                                </FormControl>
+                                                <SelectContent>
+                                                    <SelectItem value="gte">Greater or Equal (&ge;)</SelectItem>
+                                                    <SelectItem value="lte">Less or Equal (&le;)</SelectItem>
+                                                    <SelectItem value="eq">Equal (=)</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
 
-                        <FormField
-                            control={form.control}
-                            name="requirement.value"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Value</FormLabel>
-                                    <FormControl>
-                                        <Input type="number" min={1} {...field} />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
+                                <FormField
+                                    control={form.control}
+                                    name="requirement.value"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Value</FormLabel>
+                                            <FormControl>
+                                                <Input type="number" min={1} {...field} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                            </>
+                        )}
                     </div>
 
-                    <FormField
-                        control={form.control}
-                        name="requirement.customField"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Custom Field (Optional)</FormLabel>
-                                <FormControl>
-                                    <Input placeholder="e.g. specific_exercise_id" {...field} />
-                                </FormControl>
-                                <FormDescription>Only used if type is 'Custom'</FormDescription>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
+                    {isTierBadge ? (
+                        <p className="text-sm text-muted-foreground">
+                            Odznaka nie ma własnego warunku — użytkownik dostaje ją razem z poziomem ścieżki osiągnięć,
+                            do którego ją przypniesz w <a href="/admin/achievement-tracks" className="underline">Ścieżkach osiągnięć</a>.
+                            Punkty odznaki nie są wtedy przyznawane (nagrodą jest XP poziomu).
+                        </p>
+                    ) : (
+                        <FormField
+                            control={form.control}
+                            name="requirement.customField"
+                            render={({ field }) => (
+                                <FormItem>
+                                    <FormLabel>Custom Field (Optional)</FormLabel>
+                                    <FormControl>
+                                        <Input placeholder="e.g. specific_exercise_id" {...field} />
+                                    </FormControl>
+                                    <FormDescription>Only used if type is 'Custom'</FormDescription>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                    )}
                 </div>
 
                 <FormField

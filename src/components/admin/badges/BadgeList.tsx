@@ -17,6 +17,8 @@ import { BadgeFormValues } from './BadgeForm';
 // Reusing the type structure roughly, extending with _id
 export interface AchievementBadgeDoc extends BadgeFormValues {
     _id: string;
+    /** Poziom ścieżki osiągnięć, do którego odznaka jest przypięta. */
+    linkedTo?: string | null;
 }
 
 interface BadgeListProps {
@@ -81,7 +83,15 @@ export function BadgeList({ badges, onEdit, onDelete }: BadgeListProps) {
                             </TableCell>
                             <TableCell>{badge.pointsReward}</TableCell>
                             <TableCell className="text-sm">
-                                {badge.requirement.type} {badge.requirement.comparison === 'gte' ? '≥' : badge.requirement.comparison === 'lte' ? '≤' : '='} {badge.requirement.value}
+                                {badge.linkedTo ? (
+                                    <span>Poziom: <span className="font-medium">{badge.linkedTo}</span></span>
+                                ) : badge.requirement.type === 'achievement_tier' ? (
+                                    <span className="text-muted-foreground">Za poziom ścieżki (nieprzypięta)</span>
+                                ) : (
+                                    <>
+                                        {badge.requirement.type} {badge.requirement.comparison === 'gte' ? '≥' : badge.requirement.comparison === 'lte' ? '≤' : '='} {badge.requirement.value}
+                                    </>
+                                )}
                             </TableCell>
                             <TableCell>
                                 <Badge variant={badge.isActive ? 'default' : 'secondary'}>

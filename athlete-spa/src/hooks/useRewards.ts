@@ -58,6 +58,8 @@ export interface AchievementUnlock {
   rarity: Rarity | string;
   iconUrl?: string;
   icon?: string;
+  /** Odznaka przyznana razem z poziomem ścieżki. */
+  badgeName?: string;
 }
 
 export interface TrackTier {
@@ -69,6 +71,8 @@ export interface TrackTier {
   xp: number;
   unlocked: boolean;
   unlockedAt?: string;
+  /** Odznaka przyznawana za ten poziom (ustawiana w panelu admina). */
+  badge?: { id: string; name: string; iconUrl?: string };
 }
 
 export interface Track {

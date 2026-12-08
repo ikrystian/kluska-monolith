@@ -7,7 +7,13 @@
 import assert from 'node:assert/strict';
 import { computeStreaks, computeWeeklyStreak, dayKey, effectiveStreak, weekStartKey } from '../src/lib/gamification/streaks';
 import { summarizeActivity, workoutVolumeKg, LogLike } from '../src/lib/gamification/stats';
-import { buildTracks, CATALOG, evaluateCatalog, TRACKS } from '../src/lib/gamification/catalog';
+import {
+  buildCatalog,
+  buildTracks as buildTracksFrom,
+  DEFAULT_TRACKS as TRACKS,
+  defaultCatalogTracks,
+  evaluateCatalog as evaluateCatalogFrom,
+} from '../src/lib/gamification/catalog';
 import { bestsFromLog, findNewRecords } from '../src/lib/gamification/records';
 import { goalFraction, goalPace, isGoalReached } from '../src/lib/gamification/goal-progress';
 import { buildQuestViews, pickWeeklyQuests } from '../src/lib/gamification/quests';
@@ -24,6 +30,12 @@ import { petBuild, petProgress, liftPetXp, runPetXp } from '../src/lib/pet/progr
 import { PET_ITEMS } from '../src/lib/pet/catalog';
 import { REWARD_CATALOG } from '../src/lib/gamification/rewards-catalog';
 import { rollChestLoot } from '../src/lib/pet/service';
+
+const DEFAULT_CATALOG = buildCatalog(defaultCatalogTracks());
+const CATALOG = DEFAULT_CATALOG.achievements;
+type Stats = Parameters<typeof evaluateCatalogFrom>[1];
+const evaluateCatalog = (stats: Stats, level: number, keys: string[]) => evaluateCatalogFrom(DEFAULT_CATALOG, stats, level, keys);
+const buildTracks = (stats: Stats, level: number, unlocked: { key: string }[]) => buildTracksFrom(DEFAULT_CATALOG, stats, level, unlocked);
 
 let passed = 0;
 function check(name: string, fn: () => void) {

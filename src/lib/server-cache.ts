@@ -148,6 +148,7 @@ export const cacheKeys = {
   collection: (collection: string) => `db:${collection}:`,
   gyms: 'gyms:',
   appSettings: 'app-settings',
+  achievementCatalog: 'achievement-catalog',
   dashboardPromos: 'dashboard-promos',
   productUpdates: 'product-updates',
   ads: 'ads:',

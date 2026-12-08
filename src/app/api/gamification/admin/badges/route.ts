@@ -5,6 +5,7 @@ import { authOptions } from '@/lib/auth';
 import { connectToDatabase } from '@/lib/mongodb';
 import { User } from '@/models/User';
 import { AchievementBadge } from '@/models/AchievementBadge';
+import { AchievementTrack } from '@/models/AchievementTrack';
 
 export async function GET(request: NextRequest) {
     try {
@@ -21,9 +22,21 @@ export async function GET(request: NextRequest) {
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
         }
 
-        const badges = await AchievementBadge.find({}).sort({ category: 1, name: 1 });
+        const [badges, tracks] = await Promise.all([
+            AchievementBadge.find({}).sort({ category: 1, name: 1 }),
+            AchievementTrack.find({ 'tiers.badgeId': { $exists: true } }).select('title tiers').lean(),
+        ]);
 
-        return NextResponse.json(badges);
+        // Do którego poziomu ścieżki osiągnięć odznaka jest przypięta — lista pokazuje to obok warunku.
+        const linkedTo = new Map(
+            tracks.flatMap(track =>
+                track.tiers.flatMap(tier => (tier.badgeId ? [[tier.badgeId, `${track.title} · ${tier.name}`] as const] : []))
+            )
+        );
+
+        return NextResponse.json(
+            badges.map(badge => ({ ...badge.toJSON(), linkedTo: linkedTo.get(badge._id.toString()) ?? null }))
+        );
     } catch (error) {
         console.error('Error fetching badges:', error);
         return NextResponse.json(

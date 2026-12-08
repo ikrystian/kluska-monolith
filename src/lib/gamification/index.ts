@@ -55,7 +55,8 @@ export {
 } from './engine';
 
 export { computeAthleteStats, summarizeActivity, workoutVolumeKg, type AthleteStats } from './stats';
-export { CATALOG, TRACKS, buildTracks, evaluateCatalog, type TrackView } from './catalog';
+export { DEFAULT_TRACKS, buildCatalog, buildTracks, evaluateCatalog, type Catalog, type TrackView } from './catalog';
+export { getCatalog, seedAchievementTracks } from './catalog-store';
 export { completeGoal, listGoals, syncAutoGoals, toGoalView, rawMetricValue, currentFromRaw, GOAL_METRIC_UNITS, type GoalView } from './goals';
 export { goalFraction, goalPace, isGoalReached } from './goal-progress';
 export { buildQuestViews, pickWeeklyQuests, type QuestView } from './quests';

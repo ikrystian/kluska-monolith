@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { Check, ChevronDown, Lock } from 'lucide-react';
+import { Check, ChevronDown, Lock, Medal } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
 import type { Track } from '@/hooks/useRewards';
 import { formatDate, t } from '@/i18n';
+import { resolveMediaUrl } from '@/lib/api-client';
 import { formatNumber, rarityOf, rewardIcon, tint } from './reward-meta';
 
 // Jednostki ścieżek przychodzą z serwera; skróty po polsku (dni, tyg.) tłumaczymy tutaj.
@@ -77,6 +78,20 @@ function TrackRow({ track }: { track: Track }) {
                     {tier.unlockedAt && ` · ${formatDate(new Date(tier.unlockedAt), 'd MMM yyyy')}`}
                   </span>
                 </span>
+                {tier.badge && (
+                  <span title={t('Odznaka: {name}', { name: tier.badge.name })} className="shrink-0">
+                    {tier.badge.iconUrl ? (
+                      <img
+                        src={resolveMediaUrl(tier.badge.iconUrl)}
+                        alt={t('Odznaka: {name}', { name: tier.badge.name })}
+                        loading="lazy"
+                        className={cn('h-8 w-8 rounded-full object-cover', !tier.unlocked && 'grayscale')}
+                      />
+                    ) : (
+                      <Medal className="h-5 w-5 text-muted-foreground" aria-label={t('Odznaka: {name}', { name: tier.badge.name })} />
+                    )}
+                  </span>
+                )}
                 <span className="shrink-0 text-xs font-semibold tabular-nums text-muted-foreground">+{tier.xp} XP</span>
               </li>
             );
