@@ -22,6 +22,7 @@ import {
 import { boostStat, decayedValue, formFromActivity, HUNGER_DECAY_PER_HOUR, petMood, petThought, timeUntilBelow } from '../src/lib/pet/state';
 import { petBuild, petProgress, liftPetXp, runPetXp } from '../src/lib/pet/progression';
 import { PET_ITEMS } from '../src/lib/pet/catalog';
+import { REWARD_CATALOG } from '../src/lib/gamification/rewards-catalog';
 import { rollChestLoot } from '../src/lib/pet/service';
 
 let passed = 0;
@@ -30,6 +31,14 @@ function check(name: string, fn: () => void) {
   passed += 1;
   console.log(`  ok  ${name}`);
 }
+
+const HARD_KEYS = [
+  'volume_20000', 'volume_50000', 'session_volume_40', 'session_volume_50', 'workouts_1500', 'workouts_2000',
+  'active_days_2000', 'active_days_2500', 'streak_500', 'streak_730', 'week_streak_208', 'week_streak_260',
+  'sets_40000', 'sets_60000', 'reps_400000', 'reps_600000', 'hours_2000', 'hours_3000', 'records_600',
+  'goals_200', 'running_20000', 'running_40000', 'runs_2000', 'habits_10000', 'measurements_500', 'early_600',
+  'weekend_600', 'gyms_75', 'level_70', 'level_80',
+];
 
 const set = (weight: number, reps: number, completed = true) => ({ weight, reps, completed });
 const log = (endTime: string, sets: ReturnType<typeof set>[], extra: Partial<LogLike> = {}): LogLike => ({
@@ -290,6 +299,27 @@ check('skrzynia: przedmiot, którego nie masz, albo paczka monet', () => {
   const everything = PET_ITEMS.map(i => i.key);
   const coins = rollChestLoot(everything, () => 0.9);
   assert.deepEqual(coins, { kind: 'coins', amount: 250 });
+});
+
+check('osiągnięcia: 30 ciężkich progów dopisanych, klucze unikalne, progi rosną', () => {
+  const keys = CATALOG.map(a => a.key);
+  assert.equal(new Set(keys).size, keys.length);
+  for (const key of HARD_KEYS) assert.ok(keys.includes(key), key);
+  assert.equal(HARD_KEYS.length, 30);
+  for (const track of TRACKS) {
+    const thresholds = track.tiers.map(tier => tier.threshold);
+    assert.deepEqual(thresholds, [...thresholds].sort((x, y) => x - y), track.id);
+  }
+});
+check('nagrody: 15 pozycji, unikalne tytuły, koszt zgodny z poziomem', () => {
+  assert.equal(REWARD_CATALOG.length, 15);
+  assert.equal(new Set(REWARD_CATALOG.map(r => r.title)).size, 15);
+  const band: Record<string, [number, number]> = { bronze: [1, 300], silver: [301, 1000], gold: [1001, 2999], platinum: [3000, Infinity] };
+  for (const reward of REWARD_CATALOG) {
+    const [low, high] = band[reward.tier];
+    assert.ok(reward.fitCoinCost >= low && reward.fitCoinCost <= high, reward.title);
+    assert.equal(reward.availability === 'limited', reward.maxRedemptions !== undefined, reward.title);
+  }
 });
 
 console.log(`\nWszystkie sprawdzenia przeszły (${passed}).`);
