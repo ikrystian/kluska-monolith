@@ -35,7 +35,7 @@ function describe(item: FriendActivityItem): { icon: LucideIcon; label: string; 
     case 'workout':
       return {
         icon: Dumbbell,
-        label: t('Trening: {title}', { title: item.title }),
+        label: t('{title}', { title: item.title }),
         meta: [duration, item.exerciseCount ? t('{count} ćw.', { count: item.exerciseCount }) : null].filter(Boolean) as string[],
       };
     case 'run':
@@ -83,18 +83,29 @@ export function FriendActivityRow({ item }: { item: FriendActivityItem }) {
             <p className="truncate text-sm font-semibold">{socialName(item.user)}</p>
             <span className="shrink-0 text-xs text-muted-foreground">{timeAgo(item.date)}</span>
           </div>
-          <p className={item.type === 'status' ? 'line-clamp-2 text-sm' : 'truncate text-sm'}>{label}</p>
-          {meta.length > 0 && <p className="text-xs tabular-nums text-muted-foreground">{meta.join(' · ')}</p>}
+          <div className="flex items-baseline justify-between gap-2">
+            <p className={item.type === 'status' ? 'line-clamp-2 text-sm' : 'truncate text-sm'}>{label}</p>
+            {meta.length > 0 && <p className="text-xs tabular-nums text-muted-foreground">{meta.join(' · ')}</p>}
+          </div>
         </div>
       </div>
       {photo && (
-        <img
-          src={photo}
-          alt={t('Zdjęcie z treningu: {name}', { name: item.title })}
-          loading="lazy"
-          onError={() => setPhotoFailed(true)}
-          className="mt-3 aspect-[4/3] w-full rounded-xl bg-secondary object-cover"
-        />
+        <div className="relative isolate mt-3 aspect-[4/3] w-full overflow-hidden rounded-xl bg-secondary">
+          <img
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 h-full w-full scale-110 object-cover blur-xl"
+            src={photo}
+            alt=""
+            loading="lazy"
+          />
+          <img
+            className="object-contain max-h-full m-auto"
+            src={photo}
+            alt={t('Zdjęcie z treningu: {name}', { name: item.title })}
+            loading="lazy"
+            onError={() => setPhotoFailed(true)}
+          />
+        </div>
       )}
     </li>
   );
@@ -129,8 +140,8 @@ export function FriendsActivityFeed({ limit = 5 }: { limit?: number }) {
             ? t('Twoi znajomi nie mieli ostatnio żadnej aktywności.')
             : pendingInvites > 0
               ? t('Masz {invites} do znajomych.', {
-                  invites: plural(pendingInvites, 'zaproszenie', 'zaproszenia', 'zaproszeń'),
-                })
+                invites: plural(pendingInvites, 'zaproszenie', 'zaproszenia', 'zaproszeń'),
+              })
               : t('Dodaj znajomych, aby widzieć tutaj ich treningi i biegi.')}
         </p>
         {!hasFriends && (
