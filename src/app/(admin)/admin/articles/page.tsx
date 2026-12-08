@@ -1,13 +1,14 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useCollection, useUpdateDoc, useDeleteDoc, useCreateDoc } from '@/lib/db-hooks';
 import type { Article, ArticleCategory } from '@/lib/types';
+import { resolveStoredImageUrl } from '@/lib/upload';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Loader2, Edit, Trash2, Eye, PlusCircle, Tag, ExternalLink } from 'lucide-react';
+import { Loader2, Edit, Trash2, Eye, PlusCircle, Tag, ExternalLink, ChevronLeft, ChevronRight, ImageIcon, ImageOff } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -62,6 +63,39 @@ const categorySchema = z.object({
 type ArticleFormValues = z.infer<typeof articleSchema>;
 type CategoryFormValues = z.infer<typeof categorySchema>;
 
+const ARTICLES_PAGE_SIZE = 10;
+
+function ArticleThumbnail({ src, title }: { src?: string; title: string }) {
+  const resolvedUrl = resolveStoredImageUrl(src?.trim());
+  const [broken, setBroken] = useState(false);
+
+  useEffect(() => {
+    setBroken(false);
+  }, [resolvedUrl]);
+
+  if (!resolvedUrl || broken) {
+    return (
+      <div
+        className="flex h-10 w-16 shrink-0 items-center justify-center rounded-md border bg-muted text-muted-foreground"
+        title={broken ? 'Nie udało się wczytać zdjęcia' : 'Brak zdjęcia'}
+      >
+        {broken ? <ImageOff className="h-4 w-4" /> : <ImageIcon className="h-4 w-4" />}
+      </div>
+    );
+  }
+
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={resolvedUrl}
+      alt={`Miniaturka: ${title}`}
+      className="h-10 w-16 shrink-0 rounded-md border bg-muted object-cover"
+      loading="lazy"
+      onError={() => setBroken(true)}
+    />
+  );
+}
+
 export default function ManageArticlesPage() {
   const { toast } = useToast();
   const [isDialogOpen, setDialogOpen] = useState(false);
@@ -69,8 +103,13 @@ export default function ManageArticlesPage() {
   const [isCategoryDialogOpen, setCategoryDialogOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<ArticleCategory | null>(null);
   const [categoryToDelete, setCategoryToDelete] = useState<ArticleCategory | null>(null);
+  const [page, setPage] = useState(1);
 
-  const { data: articles, isLoading, refetch: refetchArticles } = useCollection<Article>('articles');
+  const { data: articles, isLoading, refetch: refetchArticles } = useCollection<Article>(
+    'articles',
+    undefined,
+    { sort: { createdAt: -1 } }
+  );
   const { data: categories, isLoading: categoriesLoading, refetch: refetchCategories } = useCollection<ArticleCategory>('articleCategories');
   const { updateDoc, isLoading: isUpdating } = useUpdateDoc();
   const { deleteDoc, isLoading: isDeleting } = useDeleteDoc();
@@ -138,10 +177,22 @@ export default function ManageArticlesPage() {
     }
   };
 
+  const totalArticles = articles?.length ?? 0;
+  const totalPages = Math.max(1, Math.ceil(totalArticles / ARTICLES_PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const paginatedArticles = useMemo(() => {
+    if (!articles) return [];
+    const start = (currentPage - 1) * ARTICLES_PAGE_SIZE;
+    return articles.slice(start, start + ARTICLES_PAGE_SIZE);
+  }, [articles, currentPage]);
+
   const handleDelete = async (articleId: string) => {
       try {
           await deleteDoc('articles', articleId);
           toast({ title: 'Usunięto!', description: 'Artykuł został usunięty.', variant: 'destructive'});
+          if (paginatedArticles.length === 1 && currentPage > 1) {
+            setPage(currentPage - 1);
+          }
           refetchArticles();
       } catch(e) {
           toast({
@@ -354,6 +405,7 @@ export default function ManageArticlesPage() {
             <Table>
                 <TableHeader>
                     <TableRow>
+                        <TableHead className="w-[80px]">Zdjęcie</TableHead>
                         <TableHead>Tytuł</TableHead>
                         <TableHead>Autor</TableHead>
                         <TableHead>Kategoria</TableHead>
@@ -364,10 +416,13 @@ export default function ManageArticlesPage() {
                 </TableHeader>
                 <TableBody>
                     {isLoading ? (
-                        <TableRow><TableCell colSpan={6} className="text-center">Ładowanie artykułów...</TableCell></TableRow>
-                    ) : articles && articles.length > 0 ? (
-                        articles.map((article: Article) => (
+                        <TableRow><TableCell colSpan={7} className="text-center">Ładowanie artykułów...</TableCell></TableRow>
+                    ) : paginatedArticles.length > 0 ? (
+                        paginatedArticles.map((article: Article) => (
                             <TableRow key={article.id}>
+                                <TableCell>
+                                    <ArticleThumbnail src={article.coverImageUrl} title={article.title} />
+                                </TableCell>
                                 <TableCell className="font-medium">{article.title}</TableCell>
                                 <TableCell>{article.authorName}</TableCell>
                                 <TableCell>{article.category}</TableCell>
@@ -421,13 +476,41 @@ export default function ManageArticlesPage() {
                         ))
                     ) : (
                          <TableRow>
-                            <TableCell colSpan={6} className="text-center text-muted-foreground py-12">
+                            <TableCell colSpan={7} className="text-center text-muted-foreground py-12">
                                 <p>Brak artykułów w systemie.</p>
                             </TableCell>
                         </TableRow>
                     )}
                 </TableBody>
             </Table>
+            {!isLoading && totalArticles > 0 && (
+              <div className="mt-4 flex items-center justify-between text-sm text-muted-foreground">
+                <span>Łącznie: {totalArticles}</span>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    disabled={currentPage <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    aria-label="Poprzednia strona"
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </Button>
+                  <span className="tabular-nums">
+                    {currentPage} / {totalPages}
+                  </span>
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    disabled={currentPage >= totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    aria-label="Następna strona"
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
           </CardContent>
        </Card>
 
