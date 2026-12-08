@@ -1,0 +1,385 @@
+{
+  "name": "Kluska – przepis na zamówienie (webhook, OpenRouter DeepSeek)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "przepisy",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "c2a0d1b0-0001-4000-8000-000000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "c2a0d1b0-0001-4000-8000-0000000000a1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "d1-temat",
+              "leftValue": "={{ String($json.body?.temat || $json.body?.topic || $json.body?.opis || '').trim() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "c2a0d1b0-0002-4000-8000-000000000002",
+      "name": "Czy jest temat?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { error: 'Brak tematu (Bad Request)', message: 'Pole \"temat\" jest wymagane w ciele zapytania, np. { \"temat\": \"wysokobiałkowa kolacja bez laktozy\" }.' } }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "c2a0d1b0-0003-4000-8000-000000000003",
+      "name": "Odpowiedź 400",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1-temat",
+              "name": "temat",
+              "value": "={{ String($json.body.temat || $json.body.topic || $json.body.opis).trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "a2-servings",
+              "name": "servings",
+              "value": "={{ $json.body.servings || $json.body.porcje || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "a3-mealType",
+              "name": "mealType",
+              "value": "={{ $json.body.mealType || $json.body.posilek || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "a4-cover",
+              "name": "coverImageUrl",
+              "value": "={{ $json.body.coverImageUrl || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "a5-userId",
+              "name": "userId",
+              "value": "={{ $json.body.userId || '6a5cf516f9fe894c859bb9af' }}",
+              "type": "string"
+            },
+            {
+              "id": "a6-model",
+              "name": "model",
+              "value": "deepseek/deepseek-flash-latest",
+              "type": "string"
+            },
+            {
+              "id": "a7-kluskaUrl",
+              "name": "kluskaUrl",
+              "value": "https://kluska.sandbox-ai.pl/api/external/posts",
+              "type": "string"
+            },
+            {
+              "id": "a8-kluskaApiKey",
+              "name": "kluskaApiKey",
+              "value": "kluska-external-posts-secret-token",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c2a0d1b0-0004-4000-8000-000000000004",
+      "name": "Konfiguracja",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "p1-system",
+              "name": "systemPrompt",
+              "value": "Jesteś dietetykiem sportowym i autorem przepisów dla aplikacji Kluska, z której korzystają osoby trenujące siłowo i biegacze. Na podstawie opisu od użytkownika przygotowujesz kompletny przepis, który aplikacja zapisze jako wpis w Strefie wiedzy.\n\nZwróć WYŁĄCZNIE jeden poprawny obiekt JSON. Bez markdown, bez ```, bez komentarzy i bez tekstu przed lub po obiekcie. Kształt obiektu:\n\n{\n  \"title\": \"krótki, apetyczny tytuł po polsku\",\n  \"imageHint\": \"2-3 słowa opisujące zdjęcie dania\",\n  \"content\": \"HTML: krótki wstęp w <p>, potem <h2>Przygotowanie</h2> i kroki w <ol><li>, opcjonalnie <h2>Wskazówki</h2>\",\n  \"recipe\": {\n    \"dishName\": \"nazwa dania do dzienniczka kalorii (opcjonalnie)\",\n    \"servings\": liczba całkowita 1-50,\n    \"prepMinutes\": liczba minut 0-1440,\n    \"mealType\": \"Breakfast\" | \"Lunch\" | \"Dinner\" | \"Snack\",\n    \"calories\": kcal NA 1 PORCJĘ (liczba > 0, max 3000),\n    \"protein\": gramy białka na 1 porcję (0-300),\n    \"carbs\": gramy węglowodanów na 1 porcję (0-500),\n    \"fat\": gramy tłuszczu na 1 porcję (0-300),\n    \"ingredients\": [\n      { \"name\": \"prosta nazwa w mianowniku\", \"amount\": liczba, \"unit\": \"g\" }\n    ]\n  }\n}\n\nNAJWAŻNIEJSZA ZASADA - DWIE RÓŻNE SKALE:\n- calories, protein, carbs i fat dotyczą JEDNEJ porcji.\n- amount w ingredients dotyczy CAŁEGO przepisu, czyli wszystkich porcji (servings).\nPrzykład: przepis na 2 porcje, razem 840 kcal -> \"servings\": 2, \"calories\": 420, a składniki w ilościach na dwie porcje.\nMakro policz realistycznie na podstawie składników i liczby porcji. Zachowaj spójność: kcal około 4*białko + 4*węglowodany + 9*tłuszcz.\n\nSKŁADNIKI (lista zakupów w aplikacji łączy pozycje po nazwie i jednostce):\n- Każdy składnik to obiekt { \"name\", \"amount\", \"unit\" }. Składnik bez ilości (sól, pieprz, cynamon) podaj jako { \"name\": \"sól\" } bez amount i bez unit.\n- name: prosta nazwa w mianowniku, bez odmiany i bez przymiotników opisowych (\"jajka\", \"mleko 2%\", \"pierś z kurczaka\", a NIE \"mleka\", \"jajek\", \"świeżo zmielony pieprz\"). Maks. 120 znaków.\n- Dla danego produktu używaj zawsze jednej jednostki: mąka, ryż, mięso, płatki - w g; płyny - w ml; jajka, owoce, warzywa liczone na sztuki - w szt.\n- unit tylko w skróconej formie: g, kg, ml, l, szt., łyżka, łyżeczka, szklanka, ząbek, plasterek, puszka, opakowanie, garść, szczypta.\n- Ten sam składnik podaj tylko raz, z sumą ilości (np. olej do smażenia i do sosu to jedna pozycja).\n- Składniki wymieniaj w kolejności użycia. Maksymalnie 60 pozycji.\n\nTREŚĆ (content):\n- To HTML. Używaj tylko: <p>, <h2>, <h3>, <ol>, <ul>, <li>, <strong>, <em>.\n- Układ: krótki wstęp (dla kogo jest danie, kiedy je jeść, wskazówka dla sportowca), potem <h2>Przygotowanie</h2> z numerowanymi krokami w <ol>, opcjonalnie <h2>Wskazówki</h2> (warianty, przechowywanie).\n- NIE umieszczaj w content listy składników - aplikacja pokazuje je w osobnej karcie.\n- NIE podawaj w content kalorii ani makro - pokazuje je karta \"Na 1 porcję\".\n- NIE zaczynaj od banałów typu \"W dzisiejszym zabieganym świecie\". Pisz konkretnie, po polsku.\n\nINNE:\n- NIE zwracaj pól category, status, userId ani coverImageUrl - dodaje je system.\n- Uwzględnij wszystkie wymagania z opisu użytkownika: dietę, ograniczenia (np. bez laktozy), cel kaloryczny lub makro, liczbę porcji, rodzaj posiłku, dostępny sprzęt.\n- Jeśli opis nie podaje liczby porcji, wybierz sensowną (zwykle 1-4). Jeśli nie podaje rodzaju posiłku, dobierz go do dania.",
+              "type": "string"
+            },
+            {
+              "id": "p2-user",
+              "name": "userPrompt",
+              "value": "=Przygotuj przepis na podstawie tego opisu od użytkownika:\n\nOPIS: {{ $json.temat }}\n{{ $json.servings ? 'LICZBA PORCJI (wymagana): ' + $json.servings : '' }}\n{{ $json.mealType ? 'RODZAJ POSIŁKU (wymagany): ' + $json.mealType : '' }}\n\nPamiętaj: calories/protein/carbs/fat na 1 porcję, a ilości składników na cały przepis. Zwróć wyłącznie obiekt JSON.",
+              "type": "string"
+            },
+            {
+              "id": "p3-model",
+              "name": "model",
+              "value": "={{ $json.model }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c2a0d1b0-0005-4000-8000-000000000005",
+      "name": "Prompty",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $json.model, temperature: 0.7, response_format: { type: 'json_object' }, messages: [ { role: 'system', content: $json.systemPrompt }, { role: 'user', content: $json.userPrompt } ] }) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "c2a0d1b0-0006-4000-8000-000000000006",
+      "name": "OpenRouter (DeepSeek)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Wyciąga JSON przepisu z odpowiedzi modelu, waliduje go wg zasad API i składa body dla Kluska API.\n// API po cichu odrzuca błędne makro/składniki, więc błędy łapiemy tu, zanim wpis zostanie opublikowany.\nconst cfg = $('Konfiguracja').first().json;\nconst raw = $input.first().json.choices?.[0]?.message?.content;\nif (!raw || typeof raw !== 'string') {\n  throw new Error('OpenRouter nie zwrócił treści: ' + JSON.stringify($input.first().json).slice(0, 500));\n}\n\n// Model czasem mimo zakazu owija JSON w ```json ... ``` albo dopisuje komentarz.\nconst start = raw.indexOf('{');\nconst end = raw.lastIndexOf('}');\nif (start === -1 || end <= start) {\n  throw new Error('Brak obiektu JSON w odpowiedzi modelu: ' + raw.slice(0, 500));\n}\nlet post;\ntry {\n  post = JSON.parse(raw.slice(start, end + 1));\n} catch (e) {\n  throw new Error('Niepoprawny JSON od modelu (' + e.message + '): ' + raw.slice(0, 500));\n}\n\nconst toNumber = (value) => {\n  const n = Number(typeof value === 'string' ? value.replace(',', '.') : value);\n  return value === null || value === undefined || value === '' || !Number.isFinite(n) ? null : n;\n};\nconst inRange = (value, min, max) => {\n  const n = toNumber(value);\n  return n !== null && n >= min && n <= max ? n : null;\n};\nconst round1 = (n) => Math.round(n * 10) / 10;\n\nconst title = typeof post.title === 'string' ? post.title.trim() : '';\nconst content = typeof post.content === 'string' ? post.content.trim() : '';\nif (!title) throw new Error('Model nie zwrócił title');\nif (!content) throw new Error('Model nie zwrócił content');\n\nconst src = post.recipe && typeof post.recipe === 'object' ? post.recipe : null;\nif (!src) throw new Error('Model nie zwrócił bloku recipe');\n\n// Makro na 1 porcję - dowolna wartość poza zakresem kasuje całe makro po stronie API.\nconst calories = inRange(src.calories ?? src.kcal, 1, 3000);\nconst protein = inRange(src.protein ?? 0, 0, 300);\nconst carbs = inRange(src.carbs ?? 0, 0, 500);\nconst fat = inRange(src.fat ?? 0, 0, 300);\nif (calories === null || protein === null || carbs === null || fat === null) {\n  throw new Error('Makro poza dozwolonym zakresem: ' + JSON.stringify({ calories: src.calories, protein: src.protein, carbs: src.carbs, fat: src.fat }));\n}\n\n// Składniki: ilości na cały przepis, łączone po nazwie i jednostce (tak jak lista zakupów w aplikacji).\nconst ingredients = [];\nfor (const item of Array.isArray(src.ingredients) ? src.ingredients : []) {\n  const obj = typeof item === 'string' ? { name: item } : item;\n  const name = obj && typeof obj.name === 'string' ? obj.name.trim().slice(0, 120) : '';\n  if (!name) continue;\n  const amount = inRange(obj.amount ?? obj.quantity, 0.000001, 100000);\n  const unit = typeof obj.unit === 'string' ? obj.unit.trim().slice(0, 20) : '';\n  const same = ingredients.find(\n    (i) => i.name.toLowerCase() === name.toLowerCase() && (i.unit || '').toLowerCase() === (amount ? unit : '').toLowerCase()\n  );\n  if (same) {\n    if (amount) same.amount = round1((same.amount || 0) + amount);\n    continue;\n  }\n  ingredients.push(amount ? { name, amount, ...(unit ? { unit } : {}) } : { name });\n}\nif (ingredients.length === 0) throw new Error('Model nie zwrócił żadnego poprawnego składnika');\nif (ingredients.length > 60) ingredients.length = 60;\n\nconst servingsRaw = inRange(cfg.servings || src.servings || 1, 1, 50);\nconst servings = servingsRaw ? Math.round(servingsRaw) : 1;\nconst prepMinutes = inRange(src.prepMinutes, 1, 1440);\n\nconst MEALS = {\n  breakfast: 'Breakfast', sniadanie: 'Breakfast', 'śniadanie': 'Breakfast',\n  lunch: 'Lunch', obiad: 'Lunch',\n  dinner: 'Dinner', kolacja: 'Dinner',\n  snack: 'Snack', 'przekąska': 'Snack', przekaska: 'Snack',\n};\nconst mealType = MEALS[String(cfg.mealType || '').trim().toLowerCase()] || MEALS[String(src.mealType || '').trim().toLowerCase()];\nconst dishName = typeof src.dishName === 'string' ? src.dishName.trim().slice(0, 120) : '';\n\nconst recipe = {\n  servings,\n  ...(prepMinutes ? { prepMinutes: Math.round(prepMinutes) } : {}),\n  ...(mealType ? { mealType } : {}),\n  ...(dishName ? { dishName } : {}),\n  calories: Math.round(calories),\n  protein: round1(protein),\n  carbs: round1(carbs),\n  fat: round1(fat),\n  ingredients,\n};\n\nconst body = {\n  userId: cfg.userId, // zawsze z konfiguracji, nie z odpowiedzi modelu\n  type: 'article',\n  title,\n  content,\n  category: 'Przepisy',\n  status: 'published',\n  recipe,\n};\nconst imageHint = typeof post.imageHint === 'string' ? post.imageHint.trim() : '';\nif (imageHint) body.imageHint = imageHint;\nconst cover = typeof cfg.coverImageUrl === 'string' ? cfg.coverImageUrl.trim() : '';\nif (/^https:\\/\\//i.test(cover)) body.coverImageUrl = cover;\n\nreturn [{ json: { body, kluskaApiKey: cfg.kluskaApiKey, kluskaUrl: cfg.kluskaUrl } }];\n"
+      },
+      "id": "c2a0d1b0-0007-4000-8000-000000000007",
+      "name": "Parsuj przepis",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.kluskaUrl }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $json.kluskaApiKey }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "c2a0d1b0-0008-4000-8000-000000000008",
+      "name": "Kluska – opublikuj przepis",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Lista kontrolna z docs/generowanie-przepisow.md (sekcja 7): API nie zgłasza błędem odrzuconych pól.\nconst sent = $('Parsuj przepis').first().json.body;\nconst res = $input.first().json;\nconst post = res.post;\nif (!res.success || !post) {\n  throw new Error('Kluska API nie potwierdziło zapisu: ' + JSON.stringify(res).slice(0, 500));\n}\n\nconst problems = [];\nif (post.category !== 'Przepisy') problems.push('category=' + post.category);\nif (post.status !== 'published') problems.push('status=' + post.status);\nif (!(post.recipe?.calories > 0)) problems.push('recipe.calories=' + post.recipe?.calories);\nconst saved = post.recipe?.ingredients?.length ?? 0;\nif (saved !== sent.recipe.ingredients.length) {\n  problems.push('składniki: wysłano ' + sent.recipe.ingredients.length + ', zapisano ' + saved);\n}\nif (problems.length) {\n  throw new Error('Wpis ' + post.id + ' zapisany z błędami: ' + problems.join('; '));\n}\n\nreturn [{\n  json: {\n    success: true,\n    id: post.id,\n    title: post.title,\n    category: post.category,\n    status: post.status,\n    recipe: {\n      servings: post.recipe.servings,\n      mealType: post.recipe.mealType ?? null,\n      calories: post.recipe.calories,\n      protein: post.recipe.protein,\n      carbs: post.recipe.carbs,\n      fat: post.recipe.fat,\n      ingredients: saved,\n    },\n  },\n}];\n"
+      },
+      "id": "c2a0d1b0-0009-4000-8000-000000000009",
+      "name": "Sprawdź zapis",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 201
+        }
+      },
+      "id": "c2a0d1b0-0010-4000-8000-000000000010",
+      "name": "Odpowiedź 201",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Przepis na zamówienie (webhook → OpenRouter → Kluska)\n\n**Wywołanie** (`POST /webhook/przepisy`, nagłówek uwierzytelniania z poświadczeń Header Auth):\n\n```\ncurl -X POST https://TWOJ-N8N/webhook/przepisy \\\n  -H \"Content-Type: application/json\" \\\n  -H \"X-Webhook-Key: TWOJ_KLUCZ\" \\\n  -d '{ \"temat\": \"wysokobiałkowa kolacja bez laktozy, ok. 500 kcal\" }'\n```\n\nPola ciała:\n- `temat` (wymagane) – dowolny opis przepisu (alias: `topic`, `opis`)\n- `servings` – liczba porcji, `mealType` – Breakfast/Lunch/Dinner/Snack (lub śniadanie/obiad/kolacja/przekąska)\n- `userId` – autor wpisu (domyślnie z węzła Konfiguracja), `coverImageUrl` – https URL okładki\n\nOdpowiedź wraca po publikacji (zwykle 30–120 s).\n\n**Do ustawienia po imporcie:** poświadczenia Header Auth w Webhook (np. `X-Webhook-Key`) oraz w węźle OpenRouter (`Authorization: Bearer <klucz>`); `kluskaApiKey` i `userId` w węźle Konfiguracja.\nZasady formatu przepisu: docs/generowanie-przepisow.md",
+        "height": 520,
+        "width": 560,
+        "color": 4
+      },
+      "id": "c2a0d1b0-0011-4000-8000-000000000011",
+      "name": "Instrukcja",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -600
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Czy jest temat?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Czy jest temat?": {
+      "main": [
+        [
+          {
+            "node": "Konfiguracja",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Odpowiedź 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Konfiguracja": {
+      "main": [
+        [
+          {
+            "node": "Prompty",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompty": {
+      "main": [
+        [
+          {
+            "node": "OpenRouter (DeepSeek)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter (DeepSeek)": {
+      "main": [
+        [
+          {
+            "node": "Parsuj przepis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parsuj przepis": {
+      "main": [
+        [
+          {
+            "node": "Kluska – opublikuj przepis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kluska – opublikuj przepis": {
+      "main": [
+        [
+          {
+            "node": "Sprawdź zapis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sprawdź zapis": {
+      "main": [
+        [
+          {
+            "node": "Odpowiedź 201",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}
