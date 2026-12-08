@@ -3,7 +3,7 @@ import { ArrowLeft, Check, ChevronRight, Coffee, Cookie, Loader2, Minus, Moon, P
 
 import { Button } from '@/components/ui/button';
 
-import { MEAL_TYPES, MEAL_TYPE_LABELS, formatGrams, formatKcal, type DiaryGoal, type DiaryTotals, type MealType } from '@/lib/nutrition';
+import { MEAL_TYPES, MEAL_TYPE_LABELS, formatGrams, formatKcal, type DiaryGoal, type DiaryTotals, type FoodServing, type MealType } from '@/lib/nutrition';
 import { cn } from '@/lib/utils';
 import { formatNumber, pluralForm, t, tx } from '@/i18n';
 
@@ -269,6 +269,87 @@ export function GramsStepper({ value, onChange }: { value: string; onChange: (am
                         )}
                     >
                         {quick} g
+                    </button>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+const QUICK_UNITS = [0.5, 1, 2, 3];
+/** Most a single entry may weigh — mirrors the diary API. */
+const MAX_GRAMS = 5000;
+
+/** Picks how the amount is measured: in grams or in one of the product's household units. */
+export function UnitPicker({ servings, value, onChange }: { servings: FoodServing[]; value: number | null; onChange: (index: number | null) => void }) {
+    const options = [...servings.map((serving, index) => ({ index: index as number | null, label: serving.label, detail: `${formatNumber(serving.grams)} g` })), { index: null, label: t('gramy'), detail: '' }];
+    return (
+        <div className="-mx-5 overflow-x-auto px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="radiogroup" aria-label={t('Jednostka')}>
+            <div className="flex w-max gap-1.5">
+                {options.map((option) => (
+                    <button
+                        key={option.index ?? 'g'}
+                        type="button"
+                        role="radio"
+                        aria-checked={value === option.index}
+                        onClick={() => onChange(option.index)}
+                        className={cn(
+                            'pressable-sm flex shrink-0 items-baseline gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold transition-colors',
+                            value === option.index ? 'bg-foreground text-background' : 'bg-secondary/60 text-muted-foreground'
+                        )}
+                    >
+                        {option.label}
+                        {option.detail && <span className="text-[11px] font-medium opacity-70">{option.detail}</span>}
+                    </button>
+                ))}
+            </div>
+        </div>
+    );
+}
+
+/** Big counter for a household unit (sztuka, szklanka…): half-unit steps, any count up to the weight limit. */
+export function UnitStepper({ value, onChange, serving }: { value: string; onChange: (count: string) => void; serving: FoodServing }) {
+    const count = Number(value.replace(',', '.')) || 0;
+    const maxCount = Math.floor((MAX_GRAMS / serving.grams) * 2) / 2;
+    const step = (delta: number) => onChange(String(Math.min(maxCount, Math.max(0.5, Math.round((count + delta) * 2) / 2))));
+    return (
+        <div className="rounded-2xl bg-secondary/40 p-3">
+            <div className="flex items-center gap-3">
+                <Button type="button" variant="secondary" size="icon" className="rounded-full bg-background/70" onClick={() => step(-0.5)} disabled={count <= 0.5} aria-label={t('Mniej')}>
+                    <Minus className="h-4 w-4" />
+                </Button>
+                <div className="min-w-0 flex-1 text-center">
+                    <input
+                        type="text"
+                        inputMode="decimal"
+                        maxLength={5}
+                        value={value}
+                        onChange={(event) => onChange(event.target.value.replace(/[^\d.,]/g, ''))}
+                        onFocus={(event) => event.target.select()}
+                        aria-label={t('Liczba: {unit}', { unit: serving.label })}
+                        style={{ width: `${Math.max(2, value.length) + 0.5}ch` }}
+                        className="bg-transparent text-center font-display text-4xl font-bold leading-none tabular-nums outline-none"
+                    />
+                    <p className="mt-1 truncate text-xs text-muted-foreground">
+                        {serving.label} · {t('≈ {grams} g', { grams: formatNumber(Math.round(count * serving.grams)) })}
+                    </p>
+                </div>
+                <Button type="button" variant="secondary" size="icon" className="rounded-full bg-background/70" onClick={() => step(0.5)} disabled={count >= maxCount} aria-label={t('Więcej')}>
+                    <Plus className="h-4 w-4" />
+                </Button>
+            </div>
+            <div className="mt-3 grid grid-cols-4 gap-1.5">
+                {QUICK_UNITS.map((quick) => (
+                    <button
+                        key={quick}
+                        type="button"
+                        onClick={() => onChange(String(quick))}
+                        className={cn(
+                            'pressable-sm rounded-xl py-1.5 text-xs font-semibold transition-colors',
+                            count === quick ? 'bg-foreground text-background' : 'bg-background/60 text-muted-foreground'
+                        )}
+                    >
+                        {formatNumber(quick)}×
                     </button>
                 ))}
             </div>

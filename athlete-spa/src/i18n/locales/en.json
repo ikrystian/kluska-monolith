@@ -3446,5 +3446,9 @@
   "Skopiowano link do profilu": "Profile link copied",
   "{coins} FitCoins · zdobyte punkty: {points}": "{coins} FitCoins · points earned: {points}",
   "dzień treningowy|dni treningowe|dni treningowych": "training day|training days",
-  "post|posty|postów": "post|posts"
+  "post|posty|postów": "post|posts",
+  "gramy": "grams",
+  "Liczba: {unit}": "Count: {unit}",
+  "≈ {grams} g": "≈ {grams} g",
+  "Podaj ilość do 5000 g łącznie.": "Enter an amount of up to 5000 g in total."
 }

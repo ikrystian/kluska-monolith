@@ -32,6 +32,8 @@ import {
     QuickAddButton,
     SectionLabel,
     SubHeader,
+    UnitPicker,
+    UnitStepper,
 } from '@/components/nutrition/FoodParts';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
@@ -796,9 +798,14 @@ function ProductDetail({
     onPreview: (calories: number) => void;
     onSaved: (entry: DiaryEntry) => void;
 }) {
-    const [amount, setAmount] = useState(String(product.initialAmount ?? 100));
+    const servings = product.servings ?? [];
+    // `null` measures in grams; otherwise the index of the household unit. A product opened from history repeats its logged weight.
+    const [unitIndex, setUnitIndex] = useState<number | null>(servings.length > 0 && product.initialAmount === undefined ? 0 : null);
+    const [amount, setAmount] = useState(unitIndex === null ? String(product.initialAmount ?? 100) : '1');
     const [isSaving, setIsSaving] = useState(false);
-    const grams = Number(amount.replace(',', '.')) || 0;
+    const serving = unitIndex === null ? null : servings[unitIndex];
+    const quantity = Number(amount.replace(',', '.')) || 0;
+    const grams = Math.round(quantity * (serving?.grams ?? 1) * 10) / 10;
     const factor = grams / 100;
     const added = {
         calories: Math.round(product.calories * factor),
@@ -812,9 +819,21 @@ function ProductDetail({
         return () => onPreview(0);
     }, [added.calories, onPreview]);
 
+    /** Switching unit keeps the weight: 150 g becomes 1 sztuka of 150 g, and back. */
+    const changeUnit = (index: number | null) => {
+        if (index === unitIndex) return;
+        if (index === null) {
+            setAmount(String(Math.max(1, Math.round(grams))));
+        } else {
+            const count = Math.round((grams / servings[index].grams) * 2) / 2;
+            setAmount(String(count > 0 ? count : 1));
+        }
+        setUnitIndex(index);
+    };
+
     const handleSave = async () => {
         if (!Number.isFinite(grams) || grams <= 0 || grams > 5000) {
-            toast.error(t('Podaj ilość od 1 do 5000 g.'));
+            toast.error(serving ? t('Podaj ilość do 5000 g łącznie.') : t('Podaj ilość od 1 do 5000 g.'));
             return;
         }
         const name =
@@ -860,7 +879,9 @@ function ProductDetail({
                 </div>
             </div>
 
-            <GramsStepper value={amount} onChange={setAmount} />
+            {servings.length > 0 && <UnitPicker servings={servings} value={unitIndex} onChange={changeUnit} />}
+
+            {serving ? <UnitStepper value={amount} onChange={setAmount} serving={serving} /> : <GramsStepper value={amount} onChange={setAmount} />}
 
             <MacroSummary {...added} />
 

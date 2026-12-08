@@ -11,6 +11,12 @@ export const MEAL_TYPE_LABELS: Record<MealType, string> = {
     Snack: t('Przekąska'),
 };
 
+/** A household unit of a product ("sztuka (średnia)", "szklanka") with the weight of one such unit. */
+export interface FoodServing {
+    label: string;
+    grams: number;
+}
+
 /** Product with nutrition per 100 g, as returned by the nutrition API. */
 export interface FoodProduct {
     _id?: string;
@@ -25,6 +31,8 @@ export interface FoodProduct {
     barcode?: string;
     /** Product photo URL (e.g. from Open Food Facts) when available. */
     imageUrl?: string;
+    /** Household portions to log instead of grams; missing for products cached before they existed. */
+    servings?: FoodServing[];
 }
 
 export interface DiaryEntry {
