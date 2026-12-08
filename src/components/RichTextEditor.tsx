@@ -18,8 +18,12 @@ import {
   Undo,
   Redo,
   Image as ImageIcon,
+  ImagePlus,
   CodeXml,
+  Loader2,
 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { uploadClientFiles } from '@/lib/upload';
 import { cn } from '@/lib/utils';
 
 interface RichTextEditorProps {
@@ -30,9 +34,13 @@ interface RichTextEditorProps {
 }
 
 export function RichTextEditor({ value, onChange, placeholder, className }: RichTextEditorProps) {
+  const { toast } = useToast();
   const editorRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const savedRangeRef = useRef<Range | null>(null);
   const [activeTab, setActiveTab] = useState<'editor' | 'html' | 'preview'>('editor');
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
   const isUpdatingRef = useRef(false);
 
   // Update editor content when value changes externally or when activeTab becomes 'editor'
@@ -121,36 +129,49 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
     }
   }, [execCommand]);
 
-  const insertImage = useCallback(() => {
-    const url = prompt('Wprowadź URL obrazu:');
-    if (url) {
-      execCommand('insertImage', url);
+  const saveSelection = useCallback(() => {
+    const selection = window.getSelection();
+    if (!selection || selection.rangeCount === 0 || !editorRef.current) return;
+    const range = selection.getRangeAt(0);
+    if (editorRef.current.contains(range.commonAncestorContainer)) {
+      savedRangeRef.current = range.cloneRange();
     }
-  }, [execCommand]);
+  }, []);
 
-  const insertHtmlSnippet = useCallback(() => {
-    const html = prompt('Wprowadź kod HTML do wstawienia:');
-    if (!html) return;
-
-    if (activeTab === 'editor') {
-      editorRef.current?.focus();
-      const selection = window.getSelection();
-      if (selection && selection.rangeCount > 0) {
-        const range = selection.getRangeAt(0);
-        range.deleteContents();
-        const template = document.createElement('template');
-        template.innerHTML = html.trim();
-        const fragment = template.content;
-        range.insertNode(fragment);
-        range.collapse(false);
-        selection.removeAllRanges();
-        selection.addRange(range);
+  const insertHtmlAtCursor = useCallback(
+    (html: string) => {
+      if (activeTab === 'editor') {
+        const editor = editorRef.current;
+        if (!editor) return;
+        editor.focus();
+        const selection = window.getSelection();
+        if (selection) {
+          if (savedRangeRef.current && editor.contains(savedRangeRef.current.commonAncestorContainer)) {
+            selection.removeAllRanges();
+            selection.addRange(savedRangeRef.current);
+          }
+          if (selection.rangeCount > 0 && editor.contains(selection.getRangeAt(0).commonAncestorContainer)) {
+            const range = selection.getRangeAt(0);
+            range.deleteContents();
+            const template = document.createElement('template');
+            template.innerHTML = html.trim();
+            const fragment = template.content;
+            const lastNode = fragment.lastChild;
+            range.insertNode(fragment);
+            if (lastNode) {
+              range.setStartAfter(lastNode);
+              range.collapse(true);
+            }
+            selection.removeAllRanges();
+            selection.addRange(range);
+            savedRangeRef.current = range.cloneRange();
+            handleInput();
+            return;
+          }
+        }
+        editor.insertAdjacentHTML('beforeend', html);
         handleInput();
-      } else {
-        onChange((value || '') + html);
-      }
-    } else if (activeTab === 'html') {
-      if (textareaRef.current) {
+      } else if (activeTab === 'html' && textareaRef.current) {
         const textarea = textareaRef.current;
         const start = textarea.selectionStart;
         const end = textarea.selectionEnd;
@@ -164,10 +185,50 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
       } else {
         onChange((value || '') + html);
       }
-    } else {
-      onChange((value || '') + html);
+    },
+    [activeTab, handleInput, onChange, value]
+  );
+
+  const insertImage = useCallback(() => {
+    const url = prompt('Wprowadź URL obrazu:');
+    if (url) {
+      execCommand('insertImage', url);
     }
-  }, [activeTab, handleInput, onChange, value]);
+  }, [execCommand]);
+
+  const handleImageUpload = useCallback(
+    async (event: React.ChangeEvent<HTMLInputElement>) => {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+
+      setIsUploadingImage(true);
+      try {
+        const [uploaded] = await uploadClientFiles([file]);
+        if (!uploaded) return;
+        const img = document.createElement('img');
+        img.src = uploaded.url;
+        img.alt = file.name.replace(/\.[^.]+$/, '');
+        insertHtmlAtCursor(img.outerHTML);
+        toast({ title: 'Obrazek wstawiony', description: 'Plik został przesłany i dodany do treści.' });
+      } catch (error) {
+        toast({
+          title: 'Błąd przesyłania',
+          description: error instanceof Error ? error.message : 'Nie udało się przesłać obrazka.',
+          variant: 'destructive',
+        });
+      } finally {
+        setIsUploadingImage(false);
+      }
+    },
+    [insertHtmlAtCursor, toast]
+  );
+
+  const insertHtmlSnippet = useCallback(() => {
+    const html = prompt('Wprowadź kod HTML do wstawienia:');
+    if (!html) return;
+    insertHtmlAtCursor(html);
+  }, [insertHtmlAtCursor]);
 
   const toolbarButtons = [
     { icon: Bold, command: 'bold', title: 'Pogrubienie (Ctrl+B)' },
@@ -259,10 +320,35 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
                 className="h-8 w-8 p-0"
                 onClick={insertImage}
                 disabled={activeTab !== 'editor'}
-                title="Wstaw obraz"
+                title="Wstaw obraz z URL"
               >
                 <ImageIcon className="h-4 w-4" />
               </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="h-8 w-8 p-0"
+                onClick={() => {
+                  saveSelection();
+                  imageInputRef.current?.click();
+                }}
+                disabled={activeTab === 'preview' || isUploadingImage}
+                title="Prześlij i wstaw obrazek"
+              >
+                {isUploadingImage ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <ImagePlus className="h-4 w-4" />
+                )}
+              </Button>
+              <input
+                ref={imageInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleImageUpload}
+              />
               <Button
                 type="button"
                 variant="ghost"
@@ -319,6 +405,9 @@ export function RichTextEditor({ value, onChange, placeholder, className }: Rich
             ref={editorRef}
             contentEditable
             onInput={handleInput}
+            onMouseUp={saveSelection}
+            onKeyUp={saveSelection}
+            onBlur={saveSelection}
             className="min-h-[400px] max-h-[600px] overflow-y-auto p-4 focus:outline-none
               [&_h1]:font-headline [&_h1]:font-bold [&_h1]:text-3xl [&_h1]:my-4
               [&_h2]:font-headline [&_h2]:font-bold [&_h2]:text-2xl [&_h2]:my-3

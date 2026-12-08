@@ -7,7 +7,7 @@ import type { Article, ArticleCategory } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Loader2, Edit, Trash2, Eye, PlusCircle, Tag } from 'lucide-react';
+import { Loader2, Edit, Trash2, Eye, PlusCircle, Tag, ExternalLink } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -30,7 +30,8 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
+import { RichTextEditor } from '@/components/RichTextEditor';
+import { CoverImageField, isValidImageUrl } from '@/components/shared/CoverImageField';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -46,6 +47,12 @@ const articleSchema = z.object({
   category: z.string().min(1, 'Kategoria jest wymagana.'),
   status: z.enum(['draft', 'published']),
   authorName: z.string().min(1, "Nazwa autora jest wymagana."),
+  coverImageUrl: z
+    .string()
+    .optional()
+    .refine((value) => isValidImageUrl(value), {
+      message: 'Podaj prawidłowy URL obrazu (https://...) lub prześlij plik.',
+    }),
 });
 
 const categorySchema = z.object({
@@ -77,6 +84,7 @@ export default function ManageArticlesPage() {
       category: '',
       status: 'draft',
       authorName: '',
+      coverImageUrl: '',
     },
   });
 
@@ -96,9 +104,10 @@ export default function ManageArticlesPage() {
         category: article.category,
         status: article.status,
         authorName: article.authorName,
+        coverImageUrl: article.coverImageUrl || '',
       });
     } else {
-      form.reset({ title: '', content: '', category: '', status: 'draft', authorName: '' });
+      form.reset({ title: '', content: '', category: '', status: 'draft', authorName: '', coverImageUrl: '' });
     }
     setDialogOpen(true);
   };
@@ -110,7 +119,11 @@ export default function ManageArticlesPage() {
     if (!editingArticle) return; // Should not happen in edit mode
 
     try {
-      await updateDoc('articles', editingArticle.id, { ...data, updatedAt: new Date() });
+      await updateDoc('articles', editingArticle.id, {
+        ...data,
+        coverImageUrl: data.coverImageUrl?.trim() || '',
+        updatedAt: new Date(),
+      });
       toast({ title: 'Sukces!', description: 'Artykuł został zaktualizowany.' });
       setDialogOpen(false);
       setEditingArticle(null);
@@ -366,12 +379,17 @@ export default function ManageArticlesPage() {
                                 <TableCell>{format(new Date(article.createdAt), 'd MMM yyyy', {locale: pl})}</TableCell>
                                 <TableCell className="text-right space-x-2">
                                     {article.status === 'published' && (
-                                        <Button asChild variant="ghost" size="icon">
+                                        <Button asChild variant="ghost" size="icon" title="Podgląd artykułu">
                                             <Link href={`/knowledge-zone/${article.id}`} target="_blank"><Eye className="h-4 w-4"/></Link>
                                         </Button>
                                     )}
-                                    <Button variant="outline" size="icon" onClick={() => openDialog(article)}>
+                                    <Button variant="outline" size="icon" onClick={() => openDialog(article)} title="Edytuj">
                                         <Edit className="h-4 w-4"/>
+                                    </Button>
+                                    <Button asChild variant="outline" size="icon" title="Edytuj w nowym oknie">
+                                        <Link href={`/admin/articles/${article.id}/edit`} target="_blank" rel="noopener noreferrer">
+                                            <ExternalLink className="h-4 w-4"/>
+                                        </Link>
                                     </Button>
                                     <AlertDialog>
                                         <AlertDialogTrigger asChild>
@@ -415,7 +433,7 @@ export default function ManageArticlesPage() {
 
       {/* Edit Article Dialog */}
       <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="sm:max-w-2xl">
+        <DialogContent className="sm:max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="font-headline">Edytuj Artykuł</DialogTitle>
           </DialogHeader>
@@ -449,7 +467,7 @@ export default function ManageArticlesPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Kategoria</FormLabel>
-                     <Select onValueChange={field.onChange} defaultValue={field.value}>
+                     <Select onValueChange={field.onChange} value={field.value}>
                        <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Wybierz kategorię"/>
@@ -467,11 +485,33 @@ export default function ManageArticlesPage() {
               />
               <FormField
                 control={form.control}
+                name="coverImageUrl"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Obrazek okładki (opcjonalnie)</FormLabel>
+                    <FormControl>
+                      <CoverImageField
+                        value={field.value || ''}
+                        onChange={field.onChange}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
                 name="content"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Treść (obsługuje HTML)</FormLabel>
-                    <FormControl><Textarea {...field} rows={10} /></FormControl>
+                    <FormLabel>Treść</FormLabel>
+                    <FormControl>
+                      <RichTextEditor
+                        value={field.value}
+                        onChange={field.onChange}
+                        placeholder="Zacznij pisać treść artykułu..."
+                      />
+                    </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -482,7 +522,7 @@ export default function ManageArticlesPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Status</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValueChange={field.onChange} value={field.value}>
                        <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Wybierz status"/>

@@ -12,6 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { RichTextEditor } from '@/components/RichTextEditor';
+import { CoverImageField, isValidImageUrl } from '@/components/shared/CoverImageField';
 import { Loader2, ArrowLeft, ChefHat } from 'lucide-react';
 import Link from 'next/link';
 import { formatIngredient, isRecipeCategory, parseRecipe, type ArticleRecipe } from '@/lib/article-recipe';
@@ -20,6 +21,7 @@ interface Article {
   id: string;
   title: string;
   content: string;
+  authorName?: string;
   category: string;
   status: 'published' | 'draft';
   coverImageUrl?: string;
@@ -39,14 +41,21 @@ interface ArticleFormProps {
   isLoading?: boolean;
   backHref?: string;
   backLabel?: string;
+  showAuthorName?: boolean;
 }
 
 const articleSchema = z.object({
   title: z.string().min(1, 'Tytuł jest wymagany.'),
+  authorName: z.string().optional(),
   content: z.string().min(10, 'Treść musi zawierać przynajmniej 10 znaków.'),
   category: z.string().min(1, 'Kategoria jest wymagana.'),
   status: z.enum(['draft', 'published']),
-  coverImageUrl: z.string().url('Nieprawidłowy URL obrazu').optional().or(z.literal('')),
+  coverImageUrl: z
+    .string()
+    .optional()
+    .refine((value) => isValidImageUrl(value), {
+      message: 'Podaj prawidłowy URL obrazu (https://...) lub prześlij plik.',
+    }),
   imageHint: z.string().optional(),
   // Recipe block (category "Przepisy"), kept as strings for the inputs.
   recipeDishName: z.string().optional(),
@@ -102,6 +111,7 @@ export function ArticleForm({
   isLoading,
   backHref = '/trainer/knowledge-zone/manage',
   backLabel = 'Powrót do listy artykułów',
+  showAuthorName = false,
 }: ArticleFormProps) {
   const router = useRouter();
   const { toast } = useToast();
@@ -110,6 +120,7 @@ export function ArticleForm({
     resolver: zodResolver(articleSchema),
     defaultValues: {
       title: article?.title || '',
+      authorName: article?.authorName || '',
       content: article?.content || '',
       category: article?.category || '',
       status: article?.status || 'draft',
@@ -129,6 +140,11 @@ export function ArticleForm({
   const isRecipe = isRecipeCategory(form.watch('category'));
 
   const handleSubmit = async (data: ArticleFormValues) => {
+    if (showAuthorName && !data.authorName?.trim()) {
+      form.setError('authorName', { message: 'Nazwa autora jest wymagana.' });
+      return;
+    }
+
     try {
       await onSubmit(data);
     } catch (error) {
@@ -188,6 +204,22 @@ export function ArticleForm({
                 )}
               />
 
+              {showAuthorName && (
+                <FormField
+                  control={form.control}
+                  name="authorName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Autor</FormLabel>
+                      <FormControl>
+                        <Input {...field} placeholder="Imię i nazwisko autora" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
@@ -195,7 +227,7 @@ export function ArticleForm({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Kategoria</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Wybierz kategorię" />
@@ -220,7 +252,7 @@ export function ArticleForm({
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Status publikacji</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Wybierz status" />
@@ -272,7 +304,7 @@ export function ArticleForm({
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Najlepiej pasuje na</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <Select onValueChange={field.onChange} value={field.value}>
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder="Dowolny posiłek" />
@@ -365,16 +397,15 @@ export function ArticleForm({
                 name="coverImageUrl"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>URL obrazu okładki (opcjonalnie)</FormLabel>
+                    <FormLabel>Obrazek okładki (opcjonalnie)</FormLabel>
                     <FormControl>
-                      <Input
-                        {...field}
-                        placeholder="https://example.com/image.jpg"
-                        type="url"
+                      <CoverImageField
+                        value={field.value || ''}
+                        onChange={field.onChange}
                       />
                     </FormControl>
                     <FormDescription>
-                      Pozostaw puste, aby wygenerować obraz automatycznie
+                      Prześlij obrazek lub wpisz adres URL. Pozostaw puste, aby wygenerować obraz automatycznie.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
