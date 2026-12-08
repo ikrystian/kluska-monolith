@@ -1935,7 +1935,6 @@
   "Post @{nickname}: {description}": "Beitrag von @{nickname}: {description}",
   "Post usunięty": "Beitrag gelöscht",
   "Post użytkownika @{nickname}": "Beitrag von @{nickname}",
-  "Post|Posty|Postów": "Beitrag|Beiträge",
   "Postęp": "Fortschritt",
   "Postęp czytania": "Lesefortschritt",
   "Postęp do poziomu {level}": "Fortschritt bis Level {level}",
