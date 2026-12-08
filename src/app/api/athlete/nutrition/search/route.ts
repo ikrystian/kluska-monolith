@@ -51,7 +51,14 @@ export async function GET(request: NextRequest) {
                     name: { $regex: `^${escapeRegex(result.name)}$`, $options: 'i' },
                     source: 'ai',
                 });
-                if (existing) return existing;
+                if (existing) {
+                    // Products cached before portions existed pick them up from the fresh answer
+                    if (!existing.servings?.length && result.servings?.length) {
+                        existing.servings = result.servings;
+                        await existing.save();
+                    }
+                    return existing;
+                }
 
                 return CustomProduct.create({ ...result, source: 'ai' });
             })

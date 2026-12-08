@@ -1,4 +1,5 @@
 import type { AIFoodResult } from '@/lib/openrouter-food';
+import { sanitizeServings } from '@/lib/food-servings';
 
 /**
  * Looks up a product by EAN/UPC barcode in the Open Food Facts database
@@ -11,7 +12,7 @@ import type { AIFoodResult } from '@/lib/openrouter-food';
 export async function lookupBarcodeInOpenFoodFacts(barcode: string): Promise<AIFoodResult | null> {
     try {
         const response = await fetch(
-            `https://world.openfoodfacts.org/api/v3/product/${encodeURIComponent(barcode)}.json?fields=product_name,product_name_pl,brands,nutriments,image_front_url,image_url`,
+            `https://world.openfoodfacts.org/api/v3/product/${encodeURIComponent(barcode)}.json?fields=product_name,product_name_pl,brands,nutriments,serving_size,serving_quantity,image_front_url,image_url`,
             {
                 headers: { 'User-Agent': 'LeniwaKluska/0.9.1 (kontakt: krystian@bpcoders.pl)' },
                 cache: 'no-store',
@@ -43,9 +44,18 @@ export async function lookupBarcodeInOpenFoodFacts(barcode: string): Promise<AIF
             (typeof product.image_url === 'string' && product.image_url) ||
             undefined;
 
+        // OFF stores the label's portion, e.g. serving_size "30 g" with serving_quantity 30
+        const servingGrams = Number(product.serving_quantity);
+        const servingLabel = typeof product.serving_size === 'string' ? product.serving_size.trim() : '';
+        const onlyWeight = /^[\d.,\s]*g$/i.test(servingLabel);
+        const servings = sanitizeServings([
+            { label: servingLabel && !onlyWeight ? servingLabel : `porcja (${Math.round(servingGrams)} g)`, grams: servingGrams },
+        ]);
+
         return {
             name,
             imageUrl,
+            servings,
             brand: typeof product.brands === 'string' && product.brands.trim()
                 ? product.brands.split(',')[0].trim()
                 : undefined,

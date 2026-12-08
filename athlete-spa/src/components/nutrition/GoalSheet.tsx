@@ -1,9 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Calculator, ChevronDown, Loader2, Minus, Plus, UserRound } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 import { apiFetch } from '@/lib/api-client';
+import { useCollection, useUser } from '@/lib/db-hooks';
 import { haptic } from '@/lib/haptics';
+import { hasHealthSource, useHealthStatus, useHealthSummary } from '@/hooks/useHealth';
+import type { BodyMeasurement } from '@/models/types';
 import {
     ACTIVITY_LEVELS,
     GOAL_DIRECTIONS,
@@ -100,14 +103,54 @@ function ageFrom(dateOfBirth?: string): string {
     if (!dateOfBirth) return '';
     const born = new Date(dateOfBirth);
     if (Number.isNaN(born.getTime())) return '';
+    // Birth dates arrive as YYYY-MM-DD or UTC midnight; read UTC parts to avoid timezone shifts.
     const now = new Date();
-    const hadBirthday = now.getMonth() > born.getMonth() || (now.getMonth() === born.getMonth() && now.getDate() >= born.getDate());
-    const age = now.getFullYear() - born.getFullYear() - (hadBirthday ? 0 : 1);
+    const birthMonth = born.getUTCMonth();
+    const birthDay = born.getUTCDate();
+    const hadBirthday = now.getMonth() > birthMonth || (now.getMonth() === birthMonth && now.getDate() >= birthDay);
+    const age = now.getFullYear() - born.getUTCFullYear() - (hadBirthday ? 0 : 1);
     return age > 0 && age < 120 ? String(age) : '';
 }
 
+function formatBodyValue(value?: number | null): string {
+    if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) return '';
+    return String(Math.round(value * 10) / 10);
+}
+
+function resolveLatestWeight(
+    measurement: BodyMeasurement | undefined,
+    healthWeight: { value: number; date: string } | undefined,
+    profileWeight: number | undefined
+): number | undefined {
+    const manualWeight = measurement && measurement.weight > 0 ? measurement.weight : undefined;
+    const manualDate = measurement?.date ? measurement.date.slice(0, 10) : '';
+    const syncedWeight = healthWeight && healthWeight.value > 0 ? healthWeight.value : undefined;
+    const syncedDate = healthWeight?.date ?? '';
+
+    if (manualWeight !== undefined && syncedWeight !== undefined) {
+        return syncedDate > manualDate ? syncedWeight : manualWeight;
+    }
+    return manualWeight ?? syncedWeight ?? (profileWeight && profileWeight > 0 ? profileWeight : undefined);
+}
+
 function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSaved: (goal: DiaryGoal) => void; onClose: () => void }) {
+    const { user } = useUser();
     const { userProfile } = useUserProfile();
+    const { data: latestMeasurements } = useCollection<BodyMeasurement>(
+        user ? 'bodyMeasurements' : null,
+        { ownerId: user?.uid },
+        { sort: { date: -1 }, limit: 1 }
+    );
+    const { data: healthStatus } = useHealthStatus();
+    const { data: healthSummary } = useHealthSummary({ enabled: hasHealthSource(healthStatus) });
+
+    const profileGender: EnergyProfile['gender'] | null =
+        userProfile?.gender === 'male' || userProfile?.gender === 'female' ? userProfile.gender : null;
+    const profileAge = ageFrom(userProfile?.dateOfBirth);
+    const profileHeight = formatBodyValue(userProfile?.height);
+    const profileWeight = formatBodyValue(
+        resolveLatestWeight(latestMeasurements?.[0], healthSummary?.latestWeight, userProfile?.weight)
+    );
 
     const [calories, setCalories] = useState(goal?.dailyCalories ?? DEFAULT_KCAL);
     const [caloriesText, setCaloriesText] = useState(String(goal?.dailyCalories ?? DEFAULT_KCAL));
@@ -119,14 +162,27 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
     const [isSaving, setIsSaving] = useState(false);
 
     const [calculatorOpen, setCalculatorOpen] = useState(!goal);
-    const [gender, setGender] = useState<EnergyProfile['gender'] | null>(
-        userProfile?.gender === 'male' || userProfile?.gender === 'female' ? userProfile.gender : null
-    );
-    const [age, setAge] = useState(() => ageFrom(userProfile?.dateOfBirth));
-    const [height, setHeight] = useState(userProfile?.height ? String(userProfile.height) : '');
-    const [weight, setWeight] = useState(userProfile?.weight ? String(userProfile.weight) : '');
+    const touched = useRef({ gender: false, age: false, height: false, weight: false });
+    const [gender, setGender] = useState<EnergyProfile['gender'] | null>(profileGender);
+    const [age, setAge] = useState(profileAge);
+    const [height, setHeight] = useState(profileHeight);
+    const [weight, setWeight] = useState(profileWeight);
     const [activity, setActivity] = useState<EnergyProfile['activity']>('medium');
     const [direction, setDirection] = useState<EnergyProfile['direction']>('keep');
+
+    // Sync profile, measurements and health weight if they arrive or refresh after mount.
+    useEffect(() => {
+        if (!touched.current.gender && profileGender) setGender(profileGender);
+    }, [profileGender]);
+    useEffect(() => {
+        if (!touched.current.age && profileAge) setAge(profileAge);
+    }, [profileAge]);
+    useEffect(() => {
+        if (!touched.current.height && profileHeight) setHeight(profileHeight);
+    }, [profileHeight]);
+    useEffect(() => {
+        if (!touched.current.weight && profileWeight) setWeight(profileWeight);
+    }, [profileWeight]);
 
     const applyCalories = (next: number, nextSplit: MacroSplitId | null = split) => {
         const clamped = Math.min(MAX_KCAL, Math.max(MIN_KCAL, Math.round(next)));
@@ -275,17 +331,55 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
                 {calculatorOpen && (
                     <div className="space-y-3 px-3 pb-3">
                         <div className="grid grid-cols-2 gap-2">
-                            <Chip active={gender === 'female'} onClick={() => setGender('female')} inset>
+                            <Chip
+                                active={gender === 'female'}
+                                onClick={() => {
+                                    touched.current.gender = true;
+                                    setGender('female');
+                                }}
+                                inset
+                            >
                                 <span className="block text-center text-[13px] font-semibold">{t('Kobieta')}</span>
                             </Chip>
-                            <Chip active={gender === 'male'} onClick={() => setGender('male')} inset>
+                            <Chip
+                                active={gender === 'male'}
+                                onClick={() => {
+                                    touched.current.gender = true;
+                                    setGender('male');
+                                }}
+                                inset
+                            >
                                 <span className="block text-center text-[13px] font-semibold">{t('Mężczyzna')}</span>
                             </Chip>
                         </div>
                         <div className="grid grid-cols-3 gap-2">
-                            <NumberField label={t('Wiek')} unit={tc('wiek w latach', 'lat')} value={age} onChange={setAge} />
-                            <NumberField label={t('Wzrost')} unit="cm" value={height} onChange={setHeight} />
-                            <NumberField label={t('Waga')} unit="kg" value={weight} onChange={setWeight} />
+                            <NumberField
+                                label={t('Wiek')}
+                                unit={tc('wiek w latach', 'lat')}
+                                value={age}
+                                onChange={(value) => {
+                                    touched.current.age = true;
+                                    setAge(value);
+                                }}
+                            />
+                            <NumberField
+                                label={t('Wzrost')}
+                                unit="cm"
+                                value={height}
+                                onChange={(value) => {
+                                    touched.current.height = true;
+                                    setHeight(value);
+                                }}
+                            />
+                            <NumberField
+                                label={t('Waga')}
+                                unit="kg"
+                                value={weight}
+                                onChange={(value) => {
+                                    touched.current.weight = true;
+                                    setWeight(value);
+                                }}
+                            />
                         </div>
                         <div>
                             <p className="eyebrow mb-1.5">{t('Aktywność')}</p>

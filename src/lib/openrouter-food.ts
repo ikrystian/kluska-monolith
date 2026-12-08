@@ -1,3 +1,5 @@
+import { sanitizeServings, type FoodServing } from '@/lib/food-servings';
+
 export interface AIFoodResult {
     name: string;
     calories: number;
@@ -8,14 +10,20 @@ export interface AIFoodResult {
     brand?: string;
     /** Product photo (e.g. from Open Food Facts); AI results don't have one. */
     imageUrl?: string;
+    /** Household portions with their weight in grams, so the athlete can log "1 sztuka" instead of weighing. */
+    servings?: FoodServing[];
 }
 
 const JSON_FORMAT_RULES = `Zwróć WYŁĄCZNIE poprawny JSON (bez markdown, bez komentarzy) w formacie:
-{"products":[{"name":"nazwa po polsku","brand":"marka lub pusty string","calories":liczba,"protein":liczba,"carbs":liczba,"fat":liczba,"unit":"g"}]}
+{"products":[{"name":"nazwa po polsku","brand":"marka lub pusty string","calories":liczba,"protein":liczba,"carbs":liczba,"fat":liczba,"unit":"g","servings":[{"label":"sztuka (średnia)","grams":liczba}]}]}
 Zasady:
 - wartości odżywcze ZAWSZE w przeliczeniu na 100 g produktu (kalorie w kcal, makroskładniki w gramach)
-- przykład: twaróg półtłusty o wartości 120 kcal, 17 g białka, 4 g węglowodanów, 4 g tłuszczu na 100 g to {"name":"Twaróg półtłusty","brand":"","calories":120,"protein":17,"carbs":4,"fat":4,"unit":"g"}
+- przykład: twaróg półtłusty o wartości 120 kcal, 17 g białka, 4 g węglowodanów, 4 g tłuszczu na 100 g to {"name":"Twaróg półtłusty","brand":"","calories":120,"protein":17,"carbs":4,"fat":4,"unit":"g","servings":[{"label":"kostka (250 g)","grams":250},{"label":"łyżka","grams":25}]}
 - kalorie na 100 g mieszczą się w zakresie 0-900, makroskładniki w zakresie 0-100
+- "servings" to typowe miary domowe produktu, od 1 do 5 pozycji, najczęściej używana pierwsza; "grams" to waga JEDNEJ takiej miary w gramach
+- "label" to nazwa miary w liczbie pojedynczej, BEZ liczby na początku (użytkownik wybierze ilość osobno), np. "sztuka (średnia)", "kromka", "szklanka", "łyżka", "plasterek", "porcja"
+- miary dobieraj do rodzaju produktu: owoce i warzywa "sztuka (mała/średnia/duża)", pieczywo "kromka"/"bułka", jajka "jajko (M)", napoje "szklanka (250 ml)", płatki/ryż/mąka "szklanka"/"łyżka", nabiał "opakowanie"/"kubek", słodycze "kostka"/"batonik", produkt w opakowaniu "porcja (zgodnie z etykietą)"
+- w "label" nie podawaj samej wagi (np. "100 g"); jeśli produkt nie ma sensownej miary domowej, zwróć "servings":[]
 - liczby jako number, nie string; kropka jako separator dziesiętny; bez wartości null
 - pomiń produkty, dla których nie znalazłeś wiarygodnych danych; jeśli brak jakichkolwiek, zwróć {"products":[]}`;
 
@@ -74,6 +82,7 @@ async function runFoodPrompt(systemPrompt: string, userContent: string): Promise
                 carbs: Number(p.carbs) || 0,
                 fat: Number(p.fat) || 0,
                 unit: typeof p.unit === 'string' ? p.unit : 'g',
+                servings: sanitizeServings(p.servings),
             }))
             // Sanity check: plausible values per 100g only, so bad AI data never lands in the DB
             .filter((p: AIFoodResult) =>

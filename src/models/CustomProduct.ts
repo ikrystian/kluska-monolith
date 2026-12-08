@@ -1,5 +1,10 @@
 import mongoose, { Schema, Document, Model } from 'mongoose';
 
+export interface IProductServing {
+    label: string;
+    grams: number;
+}
+
 export interface ICustomProduct extends Document {
     name: string;
     calories: number;
@@ -12,6 +17,8 @@ export interface ICustomProduct extends Document {
     brand?: string;
     /** Product photo URL (from Open Food Facts) when available. */
     imageUrl?: string;
+    /** Household portions ("1 sztuka", "1 szklanka") with their weight in grams. */
+    servings?: IProductServing[];
     trainerId?: string;
     source: 'manual' | 'ai';
     createdAt: Date;
@@ -29,6 +36,10 @@ const CustomProductSchema: Schema = new Schema(
         barcode: { type: String, index: true, sparse: true },
         brand: { type: String },
         imageUrl: { type: String },
+        servings: {
+            type: [new Schema({ label: { type: String, required: true }, grams: { type: Number, required: true } }, { _id: false })],
+            default: undefined,
+        },
         // AI-sourced products are global (no trainerId) so every trainer can reuse them
         trainerId: { type: String, index: true },
         source: { type: String, enum: ['manual', 'ai'], default: 'manual' },
