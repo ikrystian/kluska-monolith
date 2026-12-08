@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { ArrowUpRight, Copy, Info, Link2, Loader2, Save, Trash2 } from 'lucide-react';
 import {
   AlertDialog,
@@ -83,6 +84,7 @@ interface RecordSheetProps {
 /** Create / edit form of any admin resource, with its relations and raw data. */
 export function RecordSheet({ resourceKey, recordId, open, onOpenChange, preset, onSaved, onDeleted }: RecordSheetProps) {
   const resource = getAdminResource(resourceKey);
+  const pathname = usePathname();
   const { toast } = useToast();
   const { fields } = useAdminSchema(open ? resourceKey : null);
   const { data, isLoading, mutate } = useAdminRecord(open && recordId ? resourceKey : null, recordId, true);
@@ -249,6 +251,7 @@ export function RecordSheet({ resourceKey, recordId, open, onOpenChange, preset,
   };
 
   const relations = data?.relations ?? [];
+  const showPageHint = Boolean(resource.page && pathname !== resource.page.href);
 
   return (
     <>
@@ -306,12 +309,12 @@ export function RecordSheet({ resourceKey, recordId, open, onOpenChange, preset,
 
               <TabsContent value="form" className="mt-0 min-h-0 flex-1 overflow-y-auto px-6 py-4">
                 <div key={formKey} className="space-y-6">
-                  {(resource.note || resource.page) && (
+                  {(resource.note || showPageHint) && (
                     <div className="flex gap-2 rounded-md border bg-muted/40 p-3 text-sm text-muted-foreground">
                       <Info className="mt-0.5 h-4 w-4 shrink-0" />
                       <div className="space-y-1">
                         {resource.note && <p>{resource.note}</p>}
-                        {resource.page && (
+                        {showPageHint && resource.page && (
                           <p>
                             Ten zasób ma też wygodniejszy edytor:{' '}
                             <Link href={resource.page.href} className="font-medium text-foreground underline underline-offset-2">
