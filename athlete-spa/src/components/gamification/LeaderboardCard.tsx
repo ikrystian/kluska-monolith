@@ -1,10 +1,12 @@
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Crown, Medal, Award } from 'lucide-react';
 import { LeaderboardEntry } from '@/hooks/useGamification';
+import { resolveMediaUrl } from '@/lib/api-client';
+import { resolveStoredImageUrl } from '@/lib/upload';
 import { formatNumber, t } from '@/i18n';
 
 interface LeaderboardCardProps {
@@ -94,6 +96,9 @@ export function LeaderboardCard({
           {leaderboard.map((entry) => {
             const isCurrentUser = entry.userId === currentUserId;
             const rankIcon = getRankIcon(entry.rank);
+            const avatarSrc = entry.avatarUrl
+              ? resolveMediaUrl(resolveStoredImageUrl(entry.avatarUrl))
+              : undefined;
 
             return (
               <div
@@ -113,6 +118,9 @@ export function LeaderboardCard({
 
                 {/* Avatar */}
                 <Avatar className="h-8 w-8">
+                  {avatarSrc && (
+                    <AvatarImage src={avatarSrc} alt={entry.userName} className="object-cover" />
+                  )}
                   <AvatarFallback className="text-xs">
                     {entry.userName.slice(0, 2).toUpperCase()}
                   </AvatarFallback>

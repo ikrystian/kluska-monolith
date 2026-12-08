@@ -4,6 +4,7 @@ import { GamificationProfile, IGamificationProfile, IPointTransaction } from '@/
 import { Goal } from '@/models/Goal';
 import { Reward, IReward } from '@/models/Reward';
 import { User } from '@/models/User';
+import { SocialProfile } from '@/models/SocialProfile';
 import { dayKey, effectiveStreak } from './streaks';
 import {
   calculatePoints,
@@ -36,6 +37,7 @@ export interface LeaderboardEntry {
   rank: number;
   userId: string;
   userName: string;
+  avatarUrl?: string;
   totalPoints: number;
   level: number;
 }
@@ -348,23 +350,44 @@ export async function getLeaderboard(
 
     // Konta gości nie trafiają do rankingu; opcjonalnie tylko podopieczni trenera.
     const eligible = await User.find({ isGuest: { $ne: true }, ...(trainerId ? { trainerId } : {}) })
-      .select('_id name')
+      .select('_id name avatarUrl')
       .lean();
-    const names = new Map(eligible.map(u => [String(u._id), u.name]));
+    const usersById = new Map(eligible.map(u => [String(u._id), u]));
 
-    const profiles = await GamificationProfile.find({ userId: { $in: [...names.keys()] } })
+    const profiles = await GamificationProfile.find({ userId: { $in: [...usersById.keys()] } })
       .sort({ totalPointsEarned: -1 })
       .limit(safeLimit)
       .select('userId totalPointsEarned experiencePoints')
       .lean();
 
-    return profiles.map((profile, index) => ({
-      rank: index + 1,
-      userId: profile.userId,
-      userName: names.get(profile.userId) || 'Sportowiec',
-      totalPoints: profile.totalPointsEarned,
-      level: calculateLevelFromXP(profile.experiencePoints).level,
-    }));
+    const missingAvatarIds = profiles
+      .filter(p => !usersById.get(p.userId)?.avatarUrl)
+      .map(p => p.userId);
+    const socialAvatars = new Map<string, string>();
+    if (missingAvatarIds.length > 0) {
+      const socialProfiles = await SocialProfile.find({
+        userId: { $in: missingAvatarIds },
+        avatarUrl: { $exists: true, $ne: '' },
+      })
+        .select('userId avatarUrl')
+        .lean();
+      for (const sp of socialProfiles) {
+        if (sp.avatarUrl) socialAvatars.set(sp.userId, sp.avatarUrl);
+      }
+    }
+
+    return profiles.map((profile, index) => {
+      const user = usersById.get(profile.userId);
+      const avatarUrl = user?.avatarUrl || socialAvatars.get(profile.userId) || undefined;
+      return {
+        rank: index + 1,
+        userId: profile.userId,
+        userName: user?.name || 'Sportowiec',
+        ...(avatarUrl ? { avatarUrl } : {}),
+        totalPoints: profile.totalPointsEarned,
+        level: calculateLevelFromXP(profile.experiencePoints).level,
+      };
+    });
   });
 }
 

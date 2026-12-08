@@ -23,6 +23,7 @@ export interface LeaderboardEntry {
   rank: number;
   userId: string;
   userName: string;
+  avatarUrl?: string;
   totalPoints: number;
   level: number;
 }
