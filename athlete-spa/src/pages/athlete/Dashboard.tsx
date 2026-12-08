@@ -30,6 +30,7 @@ import { HabitsToday } from '@/components/dashboard/HabitsToday';
 import { NutritionToday } from '@/components/dashboard/NutritionToday';
 import { PetCard } from '@/components/pet/PetCard';
 import { KnowledgeSlider } from '@/components/dashboard/KnowledgeSlider';
+import { PlanImageThumb } from '@/components/workout/PlanImage';
 import { todayISO, type DiaryResponse } from '@/lib/nutrition';
 import { exercisesLabel } from '@/lib/plural';
 import { dateLocale, formatDate, localeTag, plural, t } from '@/i18n';
@@ -465,9 +466,14 @@ export default function AthleteDashboardPage() {
         <div className="divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
           {activePlan && (
             <Link to="/athlete/log" className="row-tap flex items-center gap-3 px-3.5 py-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
-                <CalendarIcon className="h-5 w-5" />
-              </span>
+              <PlanImageThumb
+                imageUrl={activePlan.imageUrl}
+                fallback={
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
+                    <CalendarIcon className="h-5 w-5" />
+                  </span>
+                }
+              />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px] font-semibold leading-tight">{activePlan.name}</span>
                 <span className="block truncate text-xs text-muted-foreground">
@@ -481,9 +487,14 @@ export default function AthleteDashboardPage() {
             const totalWeeks = plan.stages.reduce((acc, stage) => acc + stage.weeks.length, 0);
             return (
               <Link key={plan.id} to="/athlete/workout-plans" className="row-tap flex items-center gap-3 px-3.5 py-3">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-social">
-                  <Award className="h-5 w-5" />
-                </span>
+                <PlanImageThumb
+                  imageUrl={plan.imageUrl}
+                  fallback={
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-social">
+                      <Award className="h-5 w-5" />
+                    </span>
+                  }
+                />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[15px] font-semibold leading-tight">{plan.name}</span>
                   <span className="block truncate text-xs text-muted-foreground">

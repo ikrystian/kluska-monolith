@@ -26,6 +26,7 @@ interface CoverImageFieldProps {
   onChange: (value: string) => void;
   disabled?: boolean;
   placeholder?: string;
+  alt?: string;
 }
 
 /**
@@ -36,6 +37,7 @@ export function CoverImageField({
   onChange,
   disabled = false,
   placeholder = '/upload-data/... lub https://example.com/image.jpg',
+  alt = 'Podgląd okładki artykułu',
 }: CoverImageFieldProps) {
   const { toast } = useToast();
   const [broken, setBroken] = useState(false);
@@ -58,7 +60,7 @@ export function CoverImageField({
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={resolvedUrl}
-              alt="Podgląd okładki artykułu"
+              alt={alt}
               className="aspect-[16/9] max-h-52 w-full rounded-lg border object-cover"
               onError={() => setBroken(true)}
             />

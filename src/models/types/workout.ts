@@ -42,6 +42,7 @@ export interface TrainingPlan {
   name: string;
   level: TrainingLevel;
   description?: string;
+  imageUrl?: string;
   /** Cały plan jest challenge — każdy dzień treningowy liczy się do postępu. Brak wartości = stary plan. */
   isChallenge?: boolean;
   stages: TrainingStage[];

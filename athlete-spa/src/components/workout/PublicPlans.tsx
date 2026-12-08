@@ -20,6 +20,7 @@ import { exercisesLabel, pluralForm, workoutsLabel } from '@/lib/plural';
 import { cn } from '@/lib/utils';
 import { apiFetch } from '@/lib/api-client';
 import { SetType, type DayPlan, type PlanDayRef, type TrainingPlan, type Workout } from '@/lib/types';
+import { PlanImageBanner, PlanImageThumb } from '@/components/workout/PlanImage';
 import {
   DEFAULT_PLAN_WEEKS,
   MAX_PLAN_WEEKS,
@@ -151,6 +152,7 @@ export function StartPublicPlanSheet({ plan, activePlan, open, onOpenChange, onS
         </SheetHeader>
 
         <div className="no-scrollbar min-h-0 flex-1 space-y-5 overflow-y-auto pt-2">
+          <PlanImageBanner imageUrl={plan?.imageUrl} planName={plan?.name ?? ''} className="rounded-xl" />
           <section>
             <h3 className="eyebrow mb-1.5">{t('Liczba tygodni')}</h3>
             <div className="flex items-center gap-3 rounded-xl bg-secondary/50 p-2">
@@ -368,9 +370,14 @@ export function PublicPlansList({ plans, onSelect }: { plans: TrainingPlan[]; on
         const perWeek = trainingDaysCount(publicPlanWeek(plan)?.days);
         return (
           <button key={plan.id} type="button" onClick={() => onSelect(plan)} className="row-tap flex w-full items-center gap-3 px-3.5 py-3 text-left">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
-              <CalendarRange className="h-5 w-5" />
-            </span>
+            <PlanImageThumb
+              imageUrl={plan.imageUrl}
+              fallback={
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
+                  <CalendarRange className="h-5 w-5" />
+                </span>
+              }
+            />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[15px] font-semibold leading-tight">{plan.name}</span>
               <span className="block text-xs text-muted-foreground">

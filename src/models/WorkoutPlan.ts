@@ -5,6 +5,7 @@ export interface IWorkoutPlan extends Document {
   name: string;
   level: string;
   description?: string;
+  imageUrl?: string;
   trainerId: string;
   assignedAthleteIds: string[];
   stages: {
@@ -35,6 +36,7 @@ const WorkoutPlanSchema = new Schema<IWorkoutPlan>(
     name: { type: String, required: true },
     level: { type: String, required: true },
     description: { type: String },
+    imageUrl: { type: String },
     trainerId: { type: String, required: true },
     assignedAthleteIds: [{ type: String }],
     stages: [

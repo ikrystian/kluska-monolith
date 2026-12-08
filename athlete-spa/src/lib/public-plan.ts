@@ -53,6 +53,7 @@ export function buildPlanCopy(
     name: plan.name,
     level: plan.level,
     description: plan.description,
+    ...(plan.imageUrl ? { imageUrl: plan.imageUrl } : {}),
     isChallenge: plan.isChallenge,
     trainerId: athleteId,
     sourcePlanId: plan.id,

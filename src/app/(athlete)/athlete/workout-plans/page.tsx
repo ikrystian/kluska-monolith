@@ -12,6 +12,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { Dumbbell, MessageSquare, User, CheckCircle2, Star, Calendar, Clock, Layers } from 'lucide-react';
 import Link from 'next/link';
 import { placeholderImages } from '@/lib/placeholder-images';
+import { resolveStoredImageUrl } from '@/lib/upload';
 
 // Component: Trainer Info Card
 function TrainerInfoCard({ trainer }: { trainer: UserProfile }) {
@@ -66,7 +67,15 @@ function WorkoutPlanCard({ plan }: { plan: TrainingPlan }) {
   );
 
   return (
-    <Card className="hover:shadow-lg transition-all duration-300 border-primary/10">
+    <Card className="overflow-hidden hover:shadow-lg transition-all duration-300 border-primary/10">
+      {plan.imageUrl && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={resolveStoredImageUrl(plan.imageUrl)}
+          alt={plan.name}
+          className="h-48 w-full object-cover"
+        />
+      )}
       <CardHeader>
         <div className="flex justify-between items-start">
           <div>

@@ -9,6 +9,7 @@ import { PlusCircle, Edit, Trash2, Loader2, Dumbbell, Calendar } from 'lucide-re
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { WorkoutForm } from '@/components/admin/workout-form';
 import { PlanForm } from '@/components/admin/plan-form';
+import { PlanImageBanner } from '@/components/workout/PlanImage';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -263,7 +264,8 @@ export default function AthleteTemplatesPage() {
                   const isMyPlan = plan.trainerId === user?.uid;
                   return (
                     <motion.div key={plan.id} {...cardItemMotion}>
-                    <Card>
+                    <Card className="overflow-hidden">
+                      <PlanImageBanner imageUrl={plan.imageUrl} planName={plan.name} />
                       <CardHeader>
                         <CardTitle className="flex justify-between items-start">
                           <span>{plan.name}</span>

@@ -11,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { tint } from '@/components/profile/profile-ui';
 import { TrainerAvatar } from '@/components/trainers/TrainerAvatar';
+import { PlanImageBanner, PlanImageThumb } from '@/components/workout/PlanImage';
 import { exerciseCount, levelColor, levelLabel, seriesTarget, topWeight } from '@/components/workouts/workout-format';
 import { pluralForm, t, tc } from '@/i18n';
 
@@ -196,6 +197,7 @@ function PlanCard({ plan }: { plan: TrainingPlan }) {
 
   return (
     <article className="overflow-hidden rounded-2xl bg-card">
+      <PlanImageBanner imageUrl={plan.imageUrl} planName={plan.name} />
       <header className="bg-primary text-primary-foreground relative overflow-hidden p-5">
         <div className="relative">
           <Pill className="bg-primary-foreground/20 backdrop-blur-sm">{levelLabel(plan.level)}</Pill>
@@ -242,9 +244,14 @@ function ActivePublicPlanLink({ plan }: { plan: TrainingPlan }) {
   const { workouts } = planStats(plan);
   return (
     <Link to="/athlete/log" className="row-tap flex items-center gap-3 rounded-2xl bg-card px-3.5 py-3">
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
-        <Calendar className="h-5 w-5" />
-      </span>
+      <PlanImageThumb
+        imageUrl={plan.imageUrl}
+        fallback={
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
+            <Calendar className="h-5 w-5" />
+          </span>
+        }
+      />
       <span className="min-w-0 flex-1">
         <span className="block text-xs font-semibold text-muted-foreground">{t('Twój aktywny plan')}</span>
         <span className="block truncate text-[15px] font-semibold leading-tight">{plan.name}</span>

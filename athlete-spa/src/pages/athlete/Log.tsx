@@ -36,6 +36,7 @@ import { useRestTimer } from '@/hooks/useRestTimer';
 import { useWakeLock } from '@/hooks/useWakeLock';
 import { useWorkoutGym } from '@/hooks/useWorkoutGym';
 import { DetectedGym } from '@/components/workout/DetectedGym';
+import { PlanImageBanner, PlanImageThumb } from '@/components/workout/PlanImage';
 import { useLiveWidget } from '@/hooks/useLiveWidget';
 import { useWidgetCommands } from '@/hooks/useWidgetCommands';
 import {
@@ -2144,6 +2145,7 @@ function ActivePlanCard({ plan, completedDays, quickLogs, onStartWorkout }: {
 
   return (
     <section data-tour="log-active-plan" className="overflow-hidden rounded-2xl bg-card">
+      <PlanImageBanner imageUrl={plan.imageUrl} planName={plan.name} />
       <div className="bg-primary p-4 text-primary-foreground">
         <p className="text-xs font-semibold opacity-80">{t('Twój aktywny plan')}</p>
         <h2 className="mt-1 font-display text-3xl font-bold uppercase leading-none">{plan.name}</h2>
@@ -2454,6 +2456,7 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
         <section data-tour="log-assigned-plan" className="space-y-3">
           {assignedPlans.map(plan => (
             <div key={plan.id} className="overflow-hidden rounded-2xl bg-card">
+              <PlanImageBanner imageUrl={plan.imageUrl} planName={plan.name} />
               <div className="bg-primary p-4 text-primary-foreground">
                 <p className="text-xs font-semibold opacity-80">{t('Twój plan od trenera')}</p>
                 <h2 className="mt-1 font-display text-3xl font-bold uppercase leading-none">{plan.name}</h2>
@@ -2630,9 +2633,14 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
                 <Sheet key={plan.id}>
                   <SheetTrigger asChild>
                     <button type="button" className="row-tap flex w-full items-center gap-3 px-3.5 py-3 text-left">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
-                        <Calendar className="h-5 w-5" />
-                      </span>
+                      <PlanImageThumb
+                        imageUrl={plan.imageUrl}
+                        fallback={
+                          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
+                            <Calendar className="h-5 w-5" />
+                          </span>
+                        }
+                      />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-[15px] font-semibold leading-tight">{plan.name}</span>
                         <span className="block text-xs text-muted-foreground">{plural(plan.stages?.length || 0, 'etap', 'etapy', 'etapów')}</span>
@@ -2645,6 +2653,7 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
                       <SheetTitle>{plan.name}</SheetTitle>
                       <SheetDescription>{t('Wybierz trening z planu.')}</SheetDescription>
                     </SheetHeader>
+                    <PlanImageBanner imageUrl={plan.imageUrl} planName={plan.name} className="my-3 rounded-xl" />
                     <PlanStagesAccordion plan={plan} onStartWorkout={handleStartWorkout} completedDays={completedByPlan.get(plan.id)} />
                   </SheetContent>
                 </Sheet>

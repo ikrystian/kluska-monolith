@@ -11,11 +11,13 @@ import { Textarea } from '@/components/ui/textarea';
 import {
     Form,
     FormControl,
+    FormDescription,
     FormField,
     FormItem,
     FormLabel,
     FormMessage,
 } from '@/components/ui/form';
+import { CoverImageField, isValidImageUrl } from '@/components/shared/CoverImageField';
 import {
     Select,
     SelectContent,
@@ -41,6 +43,12 @@ const planSchema = z.object({
     name: z.string().min(1, 'Nazwa jest wymagana.'),
     level: z.nativeEnum(TrainingLevel, { error: 'Poziom jest wymagany.' }),
     description: z.string().optional(),
+    imageUrl: z
+        .string()
+        .optional()
+        .refine((value) => isValidImageUrl(value), {
+            message: 'Podaj prawidłowy adres URL obrazka lub prześlij plik z dysku.',
+        }),
     isChallenge: z.boolean(),
     isPublic: z.boolean(),
     stages: z.array(z.object({
@@ -159,6 +167,7 @@ export function PlanForm({ initialData, onSubmit, isLoading, allowCustomDays = f
             name: initialData?.name || '',
             level: initialData?.level || TrainingLevel.Beginner,
             description: initialData?.description || '',
+            imageUrl: initialData?.imageUrl || '',
             isChallenge: initialData ? isChallengePlan(initialData) : false,
             isPublic: initialData?.isPublic ?? false,
             stages: initialData?.stages?.map(stage => ({
@@ -207,11 +216,13 @@ export function PlanForm({ initialData, onSubmit, isLoading, allowCustomDays = f
             }))
         }));
 
+        const trimmedImageUrl = data.imageUrl?.trim();
         const planData: any = {
             ...initialData,
             name: data.name,
             level: data.level,
             description: data.description,
+            imageUrl: trimmedImageUrl || (initialData?.imageUrl ? '' : undefined),
             isChallenge: data.isChallenge,
             isPublic: data.isPublic,
             stages: mappedStages,
@@ -270,6 +281,27 @@ export function PlanForm({ initialData, onSubmit, isLoading, allowCustomDays = f
                                 <FormItem className="sm:col-span-2">
                                     <FormLabel>Opis (opcjonalny)</FormLabel>
                                     <FormControl><Textarea {...field} disabled={isLoading} /></FormControl>
+                                    <FormMessage />
+                                </FormItem>
+                            )}
+                        />
+                        <FormField
+                            control={form.control}
+                            name="imageUrl"
+                            render={({ field }) => (
+                                <FormItem className="sm:col-span-2">
+                                    <FormLabel>Zdjęcie planu treningowego (opcjonalne)</FormLabel>
+                                    <FormControl>
+                                        <CoverImageField
+                                            value={field.value || ''}
+                                            onChange={field.onChange}
+                                            disabled={isLoading}
+                                            alt="Podgląd zdjęcia planu treningowego"
+                                        />
+                                    </FormControl>
+                                    <FormDescription>
+                                        Prześlij zdjęcie planu z dysku lub podaj adres URL — wyświetli się sportowcom przy tym planie.
+                                    </FormDescription>
                                     <FormMessage />
                                 </FormItem>
                             )}
