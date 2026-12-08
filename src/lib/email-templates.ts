@@ -126,9 +126,15 @@ interface LayoutOptions {
   /** Any link of the e-mail; its origin locates the logo and the legal pages. */
   appLink: string;
   blocks: string[];
+  /** Language of the message; defaults to Polish. */
+  lang?: string;
+  /** Extra footer lines (trusted HTML), e.g. why the e-mail was sent and how to opt out. */
+  footer?: string;
+  /** Replaces the Polish „sent automatically, do not reply” line. */
+  autoNote?: string;
 }
 
-function renderLayout({ preheader, title, appLink, blocks }: LayoutOptions): string {
+function renderLayout({ preheader, title, appLink, blocks, lang = 'pl', footer = '', autoNote = 'Ta wiadomość została wysłana automatycznie — nie odpowiadaj na nią.' }: LayoutOptions): string {
   const origin = originOf(appLink);
   const [titleTop, titleBottom] = title.map(escapeHtml);
 
@@ -149,7 +155,7 @@ function renderLayout({ preheader, title, appLink, blocks }: LayoutOptions): str
     : '';
 
   return `<!doctype html>
-<html lang="pl">
+<html lang="${escapeHtml(lang)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -194,7 +200,8 @@ function renderLayout({ preheader, title, appLink, blocks }: LayoutOptions): str
         <tr><td align="center" style="padding:24px 8px 0;font-size:12px;line-height:19px;color:${COLOR.muted};">
           <p style="margin:0 0 10px;">Lightweight, baby!</p>
           <p style="margin:0;">&copy; ${new Date().getFullYear()} ${BRAND}${legal}</p>
-          <p style="margin:0;">Ta wiadomość została wysłana automatycznie — nie odpowiadaj na nią.</p>
+          <p style="margin:0;">${escapeHtml(autoNote)}</p>
+          ${footer}
         </td></tr>
       </table>
     </td></tr>
@@ -362,5 +369,141 @@ export function passwordChangedEmail(params: { to: string; name: string; resetUr
       'Hasło do Twojego konta zostało zmienione. Jeśli to nie Ty, natychmiast zresetuj hasło:',
       params.resetUrl,
     ]),
+  };
+}
+
+/* ------------------------------------------------- feature announcements */
+
+type AnnouncementLanguage = 'pl' | 'en' | 'de';
+
+const ANNOUNCEMENT_COPY: Record<
+  AnnouncementLanguage,
+  { headline: [string, string]; greeting: (name: string) => string; intro: string; cta: string; reason: string; unsubscribe: string; fallback: string; autoNote: string }
+> = {
+  pl: {
+    headline: ['Nowość', 'w aplikacji'],
+    greeting: (name) => `Cześć ${name}!`,
+    intro: 'Mamy dla Ciebie nowość w #leniwakluska.',
+    cta: 'Zobacz w aplikacji',
+    reason: 'Dostajesz tę wiadomość, bo masz konto w Leniwej Klusce.',
+    unsubscribe: 'Nie chcę e-maili o nowościach',
+    fallback: 'Przycisk nie działa? Skopiuj ten link do przeglądarki:',
+    autoNote: 'Ta wiadomość została wysłana automatycznie — nie odpowiadaj na nią.',
+  },
+  en: {
+    headline: ['New in', 'the app'],
+    greeting: (name) => `Hi ${name}!`,
+    intro: 'There is something new in #leniwakluska.',
+    cta: 'See it in the app',
+    reason: 'You are getting this e-mail because you have a Leniwa Kluska account.',
+    unsubscribe: 'Stop e-mails about new features',
+    fallback: 'The button does not work? Copy this link into your browser:',
+    autoNote: 'This message was sent automatically — please do not reply.',
+  },
+  de: {
+    headline: ['Neu in', 'der App'],
+    greeting: (name) => `Hallo ${name}!`,
+    intro: 'Es gibt etwas Neues in #leniwakluska.',
+    cta: 'In der App ansehen',
+    reason: 'Du erhältst diese E-Mail, weil du ein Leniwa-Kluska-Konto hast.',
+    unsubscribe: 'Keine E-Mails über Neuigkeiten mehr',
+    fallback: 'Die Schaltfläche funktioniert nicht? Kopiere diesen Link in deinen Browser:',
+    autoNote: 'Diese Nachricht wurde automatisch versendet — bitte nicht antworten.',
+  },
+};
+
+/** Plain text of an announcement as HTML: blank-line separated paragraphs, "- " lines as a list. */
+function announcementBody(body: string): string {
+  return body
+    .split(/\n\s*\n/)
+    .map((block) => block.trim())
+    .filter(Boolean)
+    .map((block) => {
+      const lines = block.split('\n').map((line) => line.trim());
+      if (lines.every((line) => /^[-•]\s+/.test(line))) {
+        const items = lines
+          .map((line) => `<li style="margin:0 0 6px;">${escapeHtml(line.replace(/^[-•]\s+/, ''))}</li>`)
+          .join('');
+        return `<ul style="margin:0;padding:0 0 0 20px;font-size:16px;line-height:25px;color:${COLOR.body};">${items}</ul>`;
+      }
+      return paragraph(lines.map(escapeHtml).join('<br>'));
+    })
+    .join('<div style="height:12px;line-height:12px;">&nbsp;</div>');
+}
+
+export interface AnnouncementEmailParams {
+  to: string;
+  name: string;
+  language: string;
+  title: string;
+  summary?: string;
+  body?: string;
+  /** Text of the button; the language's default when empty. */
+  ctaLabel?: string;
+  /** Absolute address of the picture, if the announcement has one. */
+  imageUrl?: string;
+  /** Where the button leads. */
+  url: string;
+  unsubscribeUrl: string;
+}
+
+export function productUpdateEmail(params: AnnouncementEmailParams): EmailMessage {
+  const lang: AnnouncementLanguage = params.language === 'en' || params.language === 'de' ? params.language : 'pl';
+  const copy = ANNOUNCEMENT_COPY[lang];
+  const cta = params.ctaLabel?.trim() || copy.cta;
+
+  const image = params.imageUrl
+    ? `<img src="${escapeHtml(params.imageUrl)}" width="100%" alt="" style="display:block;width:100%;max-width:100%;height:auto;border:0;border-radius:12px;">`
+    : '';
+  const heading = `<p style="margin:0;font-size:20px;line-height:26px;font-weight:700;color:${COLOR.foreground};">${escapeHtml(params.title)}</p>`;
+  const summary = params.summary ? paragraph(escapeHtml(params.summary)) : '';
+  const body = params.body ? announcementBody(params.body) : '';
+
+  const blocks = [
+    `<p style="margin:0 0 8px;font-size:18px;line-height:26px;font-weight:600;color:${COLOR.foreground};">${escapeHtml(copy.greeting(params.name))}</p>
+          <p style="margin:0;font-size:16px;line-height:25px;color:${COLOR.body};">${escapeHtml(copy.intro)}</p>`,
+    ...(image ? [image] : []),
+    heading,
+    ...(summary ? [summary] : []),
+    ...(body ? [body] : []),
+    button(cta, params.url),
+    `<p style="margin:0;padding-top:18px;border-top:1px solid ${COLOR.border};font-size:13px;line-height:19px;color:${COLOR.muted};">${escapeHtml(copy.fallback)}<br>
+            <a href="${escapeHtml(params.url)}" target="_blank" style="color:${COLOR.primary};text-decoration:none;word-break:break-all;">${escapeHtml(params.url)}</a>
+          </p>`,
+  ];
+
+  const footer = `<p style="margin:10px 0 0;">${escapeHtml(copy.reason)} <a href="${escapeHtml(params.unsubscribeUrl)}" target="_blank" style="color:${COLOR.muted};text-decoration:underline;">${escapeHtml(copy.unsubscribe)}</a></p>`;
+
+  return {
+    to: params.to,
+    subject: `${params.title} — Leniwa Kluska`,
+    html: renderLayout({
+      preheader: params.summary || params.title,
+      title: copy.headline,
+      appLink: params.url,
+      blocks,
+      lang,
+      footer,
+      autoNote: copy.autoNote,
+    }),
+    text: [
+      copy.greeting(params.name),
+      '',
+      copy.intro,
+      '',
+      params.title,
+      ...(params.summary ? ['', params.summary] : []),
+      ...(params.body ? ['', params.body] : []),
+      '',
+      `${cta}: ${params.url}`,
+      '',
+      `${copy.reason} ${copy.unsubscribe}: ${params.unsubscribeUrl}`,
+      '',
+      `— ${BRAND}`,
+    ].join('\n'),
+    headers: {
+      'List-Unsubscribe': `<${params.unsubscribeUrl}>`,
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+    },
   };
 }

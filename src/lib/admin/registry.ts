@@ -3,6 +3,7 @@ import type { RequestUser } from '@/lib/api-auth';
 import { AdminApiError } from '@/lib/admin/guard';
 import { adInputSchema } from '@/lib/ads';
 import { promoInputSchema } from '@/lib/dashboard-promos';
+import { productUpdateInputSchema } from '@/lib/product-updates';
 import { cascadeDeleteUserData } from '@/lib/user-cascade-delete';
 import {
   Achievement,
@@ -32,6 +33,7 @@ import {
   Pet,
   PetProfile,
   PlannedWorkout,
+  ProductUpdate,
   PushSubscription,
   Reward,
   RunningProgram,
@@ -264,6 +266,16 @@ export const SERVER_RESOURCES: Record<string, ServerResource> = {
   dashboardPromos: {
     model: DashboardPromo,
     prepare: (input) => validateWhole(promoInputSchema, input),
+  },
+  productUpdates: {
+    model: ProductUpdate,
+    prepare: (input) => validateWhole(productUpdateInputSchema, input),
+    async beforeDelete(record) {
+      if (record.delivery?.state === 'running') {
+        throw new AdminApiError(409, 'Nowość jest właśnie rozsyłana. Poczekaj, aż wysyłka się skończy.');
+      }
+      await Notification.deleteMany({ 'metadata.updateId': String(record._id) });
+    },
   },
 
   appSettings: { model: AppSettings },

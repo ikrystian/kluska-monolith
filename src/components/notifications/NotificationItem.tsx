@@ -64,9 +64,12 @@ export function NotificationItem({ notification, onRead, onClick }: Notification
         </div>
     );
 
-    if (notification.link) {
+    // "Nowości" exist only in the athlete app (athlete-spa); this web app has no such page.
+    const link = notification.link === '/athlete/whats-new' ? undefined : notification.link;
+
+    if (link) {
         return (
-            <Link href={notification.link} onClick={handleClick} className="block">
+            <Link href={link} onClick={handleClick} className="block">
                 {content}
             </Link>
         );

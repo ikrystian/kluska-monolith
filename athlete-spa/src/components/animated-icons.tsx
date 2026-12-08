@@ -36,6 +36,7 @@ import {
   ShoppingBagIcon,
   ShoppingCartIcon,
   SlidersHorizontalIcon,
+  SparklesIcon,
   SquareCheckIcon,
   SquarePenIcon,
   SquarePlusIcon,
@@ -146,6 +147,7 @@ export const ClipboardCheck = animated(ClipboardCheckIcon, 'ClipboardCheck');
 export const ClipboardList = animated(ClipboardListIcon, 'ClipboardList');
 export const Clock = animated(ClockIcon, 'Clock');
 export const Compass = animated(CompassIcon, 'Compass');
+export const Sparkles = animated(SparklesIcon, 'Sparkles');
 export const Dumbbell = animated(DumbbellIcon, 'Dumbbell');
 export const Eye = animated(EyeIcon, 'Eye');
 export const EyeOff = animated(EyeOffIcon, 'EyeOff');

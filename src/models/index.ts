@@ -61,6 +61,8 @@ export * from './PetProfile';
 export * from './AppSettings';
 // Admin-defined content on the athlete's home screen
 export * from './DashboardPromo';
+// Announcements of new features ("Nowości")
+export * from './ProductUpdate';
 // Ads shown in the athlete app's ad slots
 export * from './Ad';
 // Trail of changes made in the admin panel

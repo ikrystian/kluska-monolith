@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
+import { readFileSync } from 'node:fs';
 
 /**
  * Pin a handful of heavy libraries to dedicated chunks so they:
@@ -94,6 +95,10 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), tailwindcss()],
+    define: {
+      // The build's own version (package.json), shown in the menu and compared with an announcement's required version.
+      __APP_VERSION__: JSON.stringify(JSON.parse(readFileSync(path.resolve(__dirname, 'package.json'), 'utf8')).version),
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, './src'),

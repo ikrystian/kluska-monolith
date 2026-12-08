@@ -21,6 +21,7 @@ import { TrainerAvatar } from '@/components/trainers/TrainerAvatar';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRecentRoutes } from '@/hooks/useRecentRoutes';
 import { useGamificationProfile } from '@/hooks/useGamification';
+import { useProductUpdates } from '@/lib/product-updates';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import {
   findNavGroup,
@@ -36,7 +37,7 @@ import { cn } from '@/lib/utils';
 import { AdSlot } from '@/components/ads/AdSlot';
 import { plural, t } from '@/i18n';
 
-const APP_VERSION = '0.9.3';
+const APP_VERSION = __APP_VERSION__;
 
 /**
  * The nav group the menu draws at the bottom as "Konto", next to the theme and logout.
@@ -88,13 +89,19 @@ function SectionTitle({ id, children }: { id?: string; children: ReactNode }) {
 }
 
 /** One destination of the directory: icon and name, two to a row. */
-function DirectoryCell({ leaf, wide }: { leaf: NavLeaf; wide?: boolean }) {
+function DirectoryCell({ leaf, wide, badge }: { leaf: NavLeaf; wide?: boolean; badge?: number }) {
   const Icon = leaf.icon;
   return (
     <li className={cn('min-w-0', wide && 'xl:col-span-2')}>
       <Link to={leaf.href} onClick={() => haptic('tap')} className={cn(CELL, 'flex h-14 items-center gap-3 px-3.5')}>
         <Icon className={ICON} />
-        <span className="line-clamp-2 min-w-0 text-[15px] font-semibold leading-[1.2]">{tidyLabel(leaf.label)}</span>
+        <span className="line-clamp-2 min-w-0 flex-1 text-[15px] font-semibold leading-[1.2]">{tidyLabel(leaf.label)}</span>
+        {badge ? (
+          <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-bold leading-none tabular-nums text-primary-foreground">
+            <span className="sr-only">{t('Nowe')}: </span>
+            {badge}
+          </span>
+        ) : null}
       </Link>
     </li>
   );
@@ -103,12 +110,18 @@ function DirectoryCell({ leaf, wide }: { leaf: NavLeaf; wide?: boolean }) {
 /** A nav group as a titled card of destinations. An odd last one takes the full row. */
 function DirectorySection({ title, leaves }: { title: string; leaves: NavLeaf[] }) {
   const id = useId();
+  const { unreadCount: unreadUpdates } = useProductUpdates();
   return (
     <section data-tour="menu-directory" aria-labelledby={id}>
       <SectionTitle id={id}>{title}</SectionTitle>
       <ul className={cn(CARD, 'grid grid-cols-2 sm:grid-cols-1  lg:grid-cols-2 gap-px')}>
         {leaves.map((leaf, index) => (
-          <DirectoryCell key={leaf.href} leaf={leaf} wide={leaves.length % 2 === 1 && index === leaves.length - 1} />
+          <DirectoryCell
+            key={leaf.href}
+            leaf={leaf}
+            wide={leaves.length % 2 === 1 && index === leaves.length - 1}
+            badge={leaf.href === '/athlete/whats-new' ? unreadUpdates : undefined}
+          />
         ))}
       </ul>
     </section>

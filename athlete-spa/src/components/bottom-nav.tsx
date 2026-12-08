@@ -9,10 +9,11 @@ import { keepsChromeVisible } from '@/lib/athlete-nav';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { haptic } from '@/lib/haptics';
 import { useIsTablet } from '@/hooks/useIsTablet';
+import { useProductUpdates } from '@/lib/product-updates';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
 
-function TabLink({ href, label, icon: Icon, isActive, children }: { href: string; label: string; icon?: LucideIcon; isActive: boolean; children?: React.ReactNode }) {
+function TabLink({ href, label, icon: Icon, isActive, dot, children }: { href: string; label: string; icon?: LucideIcon; isActive: boolean; dot?: boolean; children?: React.ReactNode }) {
   return (
     <Link
       to={href}
@@ -32,6 +33,7 @@ function TabLink({ href, label, icon: Icon, isActive, children }: { href: string
         />
       )}
       {Icon ? <Icon className="h-[22px] w-[22px]" strokeWidth={isActive ? 2.4 : 2} /> : children}
+      {dot && <span aria-hidden className="absolute left-1/2 top-2.5 ml-2.5 h-2 w-2 rounded-full bg-primary ring-2 ring-background" />}
       <span className={cn('max-w-full truncate px-0.5 text-[11px] leading-none', isActive ? 'font-semibold' : 'font-medium')}>{label}</span>
     </Link>
   );
@@ -42,6 +44,7 @@ export function BottomNav() {
   const { userProfile } = useUserProfile();
   const [addOpen, setAddOpen] = useState(false);
   const isTablet = useIsTablet();
+  const { unreadCount: unreadUpdates } = useProductUpdates();
 
   // During an active workout session (/athlete/log?logId=...) the nav is
   // hidden so it doesn't cover the workout controls.
@@ -96,7 +99,7 @@ export function BottomNav() {
           {isTablet ? (
             <TabLink href="/athlete/calendar" label={t('Grafik')} icon={CalendarDays} isActive={pathname.startsWith('/athlete/calendar')} />
           ) : (
-            <TabLink href="/athlete/menu" label={t('Menu')} icon={LayoutGrid} isActive={menuActive} />
+            <TabLink href="/athlete/menu" label={t('Menu')} icon={LayoutGrid} isActive={menuActive} dot={unreadUpdates > 0} />
           )}
           <TabLink href="/athlete/you" label={''} isActive={youActive}>
             <Avatar className={cn('h-[36px] w-[36px]', youActive && 'ring-2 ring-foreground ring-offset-1 ring-offset-background')}>

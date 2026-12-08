@@ -3516,5 +3516,20 @@
   "Nie znaleźliśmy tego podopiecznego": "We couldn't find this athlete",
   "Możesz oglądać tylko sportowców przypisanych do Ciebie.": "You can only view athletes assigned to you.",
   "Komentarz trenera": "Trainer's comment",
-  "dnia|dni|dni": "day|days"
+  "dnia|dni|dni": "day|days",
+  "Nowości e-mailem": "News by e-mail",
+  "Wiadomość, gdy w aplikacji pojawi się nowa funkcja.": "An e-mail when a new feature arrives in the app.",
+  "Ta funkcja będzie dostępna po aktualizacji aplikacji.": "This feature will be available after you update the app.",
+  "Co nowego": "What's new",
+  "Co nowego w aplikacji": "What's new in the app",
+  "Nowe funkcje w aplikacji": "New features in the app",
+  "Zobacz wszystkie nowości (jeszcze {more})": "See all news ({more} more)",
+  "Rozumiem": "Got it",
+  "Nowości": "News",
+  "nowe funkcje": "new features",
+  "aktualizacje": "updates",
+  "zmiany": "changes",
+  "co nowego": "what's new",
+  "Na razie bez nowości": "No news yet",
+  "Napiszemy tutaj, gdy w aplikacji pojawi się coś nowego.": "We'll post here when something new arrives in the app."
 }

@@ -3515,5 +3515,20 @@
   "Nie znaleźliśmy tego podopiecznego": "Athlet nicht gefunden",
   "Możesz oglądać tylko sportowców przypisanych do Ciebie.": "Du kannst nur dir zugewiesene Athleten ansehen.",
   "Komentarz trenera": "Kommentar des Trainers",
-  "dnia|dni|dni": "Tag|Tagen"
+  "dnia|dni|dni": "Tag|Tagen",
+  "Nowości e-mailem": "Neuigkeiten per E-Mail",
+  "Wiadomość, gdy w aplikacji pojawi się nowa funkcja.": "Eine E-Mail, wenn es eine neue Funktion in der App gibt.",
+  "Ta funkcja będzie dostępna po aktualizacji aplikacji.": "Diese Funktion ist nach einem Update der App verfügbar.",
+  "Co nowego": "Was ist neu",
+  "Co nowego w aplikacji": "Was ist neu in der App",
+  "Nowe funkcje w aplikacji": "Neue Funktionen in der App",
+  "Zobacz wszystkie nowości (jeszcze {more})": "Alle Neuigkeiten ansehen (noch {more})",
+  "Rozumiem": "Verstanden",
+  "Nowości": "Neuigkeiten",
+  "nowe funkcje": "neue Funktionen",
+  "aktualizacje": "Updates",
+  "zmiany": "Änderungen",
+  "co nowego": "was ist neu",
+  "Na razie bez nowości": "Noch keine Neuigkeiten",
+  "Napiszemy tutaj, gdy w aplikacji pojawi się coś nowego.": "Wir schreiben hier, sobald es etwas Neues in der App gibt."
 }

@@ -61,6 +61,7 @@ export const PROMO_LINK_PRESETS = [
   { href: '/athlete/progress', label: 'Postępy' },
   { href: '/athlete/social', label: 'Ekipa' },
   { href: '/athlete/profile', label: 'Profil' },
+  { href: '/athlete/whats-new', label: 'Nowości' },
 ] as const;
 
 export const PROMO_LIMITS = { title: 60, text: 160, ctaLabel: 24, link: 500 } as const;

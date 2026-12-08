@@ -149,6 +149,7 @@ export const cacheKeys = {
   gyms: 'gyms:',
   appSettings: 'app-settings',
   dashboardPromos: 'dashboard-promos',
+  productUpdates: 'product-updates',
   ads: 'ads:',
   leaderboard: 'leaderboard:',
   publicExercise: (id: string) => `public-exercise:${id}`,

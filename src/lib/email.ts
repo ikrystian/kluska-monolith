@@ -16,10 +16,12 @@ export interface EmailMessage {
     subject: string;
     html: string;
     text: string;
+    /** Extra message headers, e.g. `List-Unsubscribe`. */
+    headers?: Record<string, string>;
 }
 
 /** Returns false when the message could not be handed to the SMTP server. */
-export const sendEmail = async ({ to, subject, html, text }: EmailMessage): Promise<boolean> => {
+export const sendEmail = async ({ to, subject, html, text, headers }: EmailMessage): Promise<boolean> => {
     if (!process.env.SMTP_HOST) {
         console.warn('SMTP_HOST not set. Email not sent.', { to, subject });
         return false;
@@ -32,6 +34,7 @@ export const sendEmail = async ({ to, subject, html, text }: EmailMessage): Prom
             subject,
             html,
             text,
+            headers,
         });
         return true;
     } catch (error) {
@@ -43,4 +46,13 @@ export const sendEmail = async ({ to, subject, html, text }: EmailMessage): Prom
 /** Base URL used in links inside e-mails (pages served by this Next.js app). */
 export function getAppUrl(): string {
     return (process.env.APP_URL || process.env.NEXTAUTH_URL || 'http://localhost:3001').replace(/\/$/, '');
+}
+
+/**
+ * Where links to athlete-app screens point: the SPA's own address when it has
+ * one (`ATHLETE_APP_URL`), otherwise this Next.js app, which redirects signed-in
+ * users to their panel.
+ */
+export function getAthleteAppUrl(): string {
+    return (process.env.ATHLETE_APP_URL || getAppUrl()).replace(/\/$/, '');
 }

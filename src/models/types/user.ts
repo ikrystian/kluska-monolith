@@ -54,6 +54,10 @@ export interface UserProfile {
   favoriteGymIds?: string[];
   /** Exercises the athlete starred; listed first in the exercise library and picker. */
   favoriteExerciseIds?: string[];
+  /** Language the app runs in; picks the language of notifications and e-mails. */
+  language?: 'pl' | 'en' | 'de';
+  /** Feature-announcement e-mails; on unless explicitly `false`. */
+  emailProductUpdates?: boolean;
   /** Marketing profile shown to athletes on the trainer's detail page. */
   trainerCard?: TrainerCard;
   // Onboarding fields

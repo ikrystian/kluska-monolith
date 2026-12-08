@@ -50,7 +50,7 @@ Aplikacja webowa woła API tą samą domeną i korzysta z ciasteczka sesji NextA
 
 **Trener** (`/trainer/*`): podopieczni i ich statystyki, plany treningowe i diety, ankiety, zapytania od sportowców, wizytówka, czat, harmonogram.
 
-**Administrator** (`/admin/*`): użytkownicy, ćwiczenia, siłownie, plany, artykuły i kategorie, odznaki, programy biegowe, powiadomienia, ustawienia globalne, podgląd logów treningowych.
+**Administrator** (`/admin/*`): użytkownicy, ćwiczenia, siłownie, plany, artykuły i kategorie, odznaki, programy biegowe, powiadomienia, ustawienia globalne, podgląd logów treningowych, nowości (zapowiedzi nowych funkcji: okno „Co nowego” w aplikacji, wpis w dzwonku i e-mail, publikacja od razu albo na wybrany termin).
 
 ## Stack
 
@@ -141,6 +141,8 @@ npm run db:seed:running -- --dry-run   # podgląd zmian bez zapisu
 | `OPEN_ROUTER_API_KEY` | nie | AI przez OpenRouter (podsumowania biegów, posiłki) |
 | `GEMINI_API_KEY` | nie | Genkit / Gemini |
 | `WELCOME_MESSAGE_ADMIN_EMAIL`, `WELCOME_MESSAGE_SCHEDULER` | nie | Wiadomość powitalna na czacie godzinę po rejestracji: e-mail admina-nadawcy (domyślnie najstarsze konto admina) oraz włącznik zadania (`1`/`0`; domyślnie działa tylko w produkcji) |
+| `PRODUCT_UPDATES_SCHEDULER` | nie | Włącznik zadania w tle dla Nowości: publikuje zaplanowane wpisy i dokańcza rozsyłkę po restarcie (`1`/`0`; domyślnie działa tylko w produkcji). Publikacja „od razu” rozsyła wpisy i e-maile niezależnie od tej zmiennej |
+| `ATHLETE_APP_URL` | nie | Adres aplikacji `athlete-spa`, na który prowadzą przyciski w e-mailach o nowościach (domyślnie adres tej aplikacji, `APP_URL`/`NEXTAUTH_URL`) |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | nie | Web Push dla PWA (publiczny klucz trafia też do `athlete-spa` jako `VITE_VAPID_PUBLIC_KEY`) |
 | `FIREBASE_SERVICE_ACCOUNT_KEY` lub `FIREBASE_PROJECT_ID` + `FIREBASE_CLIENT_EMAIL` + `FIREBASE_PRIVATE_KEY` (albo `GOOGLE_APPLICATION_CREDENTIALS`) | nie | Firebase Admin (powiadomienia push FCM na Androida) |
 | `NEXT_PUBLIC_PLAY_STORE_URL`, `NEXT_PUBLIC_APP_STORE_URL` | nie | Linki do sklepów w interfejsie |

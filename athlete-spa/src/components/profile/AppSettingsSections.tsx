@@ -3,7 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
 import { Camera as CameraPlugin } from '@capacitor/camera';
 import { useTheme } from 'next-themes';
-import { Bell, CalendarClock, Camera, Languages, Lightbulb, MapPin, Monitor, Moon, Palette, RotateCcw, Smartphone, Sun, SwatchBook, TimerOff, TrendingUp, Vibrate, Volume2, VolumeX, type LucideIcon } from 'lucide-react';
+import { Bell, CalendarClock, Camera, Languages, Lightbulb, Mail, MapPin, Monitor, Moon, Palette, RotateCcw, Smartphone, Sun, SwatchBook, TimerOff, TrendingUp, Vibrate, Volume2, VolumeX, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { ColorSchemePicker } from '@/components/color-scheme-picker';
@@ -37,6 +37,7 @@ import { isNativeCueAudioAvailable, playVibrationCue } from '@/lib/cue-audio';
 import { useDoc, useUser } from '@/lib/db-hooks';
 import type { UserProfile } from '@/models/types';
 import { areToursEnabled, saveTourPrefs } from '@/lib/tours/storage';
+import { saveProfileFields } from '@/lib/profile-fields';
 import { getLanguage, LANGUAGES, setLanguage, t, tc, type Language } from '@/i18n';
 import { SettingsGroup, SettingsRow, tint } from './profile-ui';
 
@@ -200,9 +201,13 @@ export function AppSettingsSections() {
   const [hapticsOn, setHapticsOn] = useState(() => isHapticsEnabled());
   const keepAwakeSupported = useMemo(() => isKeepAwakeSupported(), []);
   const [keepAwakeOn, setKeepAwakeOn] = useState(() => isKeepAwakeEnabled());
-  const uid = useUser().user?.uid;
+  const account = useUser().user;
+  const uid = account?.uid;
   const { data: profile } = useDoc<UserProfile>('users', uid ?? null);
   const toursOn = areToursEnabled(profile);
+  // On unless switched off; guests have no address to write to.
+  const emailUpdatesOn = profile?.emailProductUpdates !== false;
+  const canGetEmail = Boolean(uid) && !account?.isGuest;
   const [restCue, setRestCueState] = useState<RestCue>(() => getRestCue());
   // Natively the rest-over vibration doesn't go through navigator.vibrate.
   const restVibrationSupported = useMemo(() => hapticsSupported || isNativeCueAudioAvailable(), [hapticsSupported]);
@@ -520,6 +525,24 @@ export function AppSettingsSections() {
       )}
 
       <SettingsGroup title={t('Powiadomienia')}>
+        {canGetEmail && (
+          <SettingsRow
+            icon={Mail}
+            color={C.notify}
+            htmlFor="email-product-updates"
+            title={t('Nowości e-mailem')}
+            description={t('Wiadomość, gdy w aplikacji pojawi się nowa funkcja.')}
+            control={
+              <Switch
+                id="email-product-updates"
+                checked={emailUpdatesOn}
+                onCheckedChange={(checked) => {
+                  if (uid) void saveProfileFields(uid, { emailProductUpdates: checked });
+                }}
+              />
+            }
+          />
+        )}
         <SettingsRow
           icon={Bell}
           color={C.notify}

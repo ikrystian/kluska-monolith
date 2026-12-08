@@ -229,6 +229,7 @@ const adminNavItems = [
     items: [
       { href: '/admin/ads', label: 'Reklamy' },
       { href: '/admin/home-content', label: 'Ekran główny' },
+      { href: '/admin/product-updates', label: 'Nowości' },
     ],
   },
   {

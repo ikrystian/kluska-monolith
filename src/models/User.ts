@@ -71,6 +71,12 @@ export interface IUser extends Document {
   /** Tour id → version already shown; see athlete-spa `lib/tours/storage.ts`. */
   seenTours?: Record<string, number>;
   toursDisabled?: boolean;
+  /** Language the app runs in (reported by the app); picks the language of notifications and e-mails. */
+  language?: 'pl' | 'en' | 'de';
+  /** Everything published up to this moment has been seen in „Co nowego” (lib/product-updates-server). */
+  productUpdatesSeenAt?: Date;
+  /** Feature-announcement e-mails; on unless explicitly `false`, so existing accounts need no migration. */
+  emailProductUpdates?: boolean;
   trainerCard?: ITrainerCard;
   assignedDietPlanId?: string;
   // Onboarding fields
@@ -129,6 +135,10 @@ const UserSchema = new Schema<IUser>(
     favoriteExerciseIds: [{ type: String }],
     seenTours: { type: Schema.Types.Mixed },
     toursDisabled: { type: Boolean },
+    language: { type: String, enum: ['pl', 'en', 'de'] },
+    productUpdatesSeenAt: { type: Date },
+    // No default on purpose: absent means "on" (see the interface).
+    emailProductUpdates: { type: Boolean },
     trainerCard: {
       type: new Schema(
         {

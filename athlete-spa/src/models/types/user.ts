@@ -57,6 +57,10 @@ export interface UserProfile {
   /** Tour id → version already shown; see `lib/tours/storage.ts`. */
   seenTours?: Record<string, number>;
   toursDisabled?: boolean;
+  /** Language the app runs in; picks the language of notifications and e-mails. */
+  language?: 'pl' | 'en' | 'de';
+  /** Feature-announcement e-mails; on unless explicitly `false`. */
+  emailProductUpdates?: boolean;
   /** Marketing profile shown to athletes on the trainer's detail page. */
   trainerCard?: TrainerCard;
   // Onboarding fields

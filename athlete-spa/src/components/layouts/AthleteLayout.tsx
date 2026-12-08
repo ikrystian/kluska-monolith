@@ -24,6 +24,7 @@ import { MENU_PATH, SidePane, getSidePanePath } from '@/components/layouts/SideP
 import { PullToRefreshIndicator } from '@/components/pull-to-refresh-indicator';
 import { OfflineBanner } from '@/components/offline-banner';
 import { TourHost } from '@/components/tour/TourHost';
+import { WhatsNewHost } from '@/components/whats-new/WhatsNewHost';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
 
@@ -152,6 +153,7 @@ function AthleteLayoutContent() {
         <PetNotificationsBridge />
         <PetWidgetBridge />
         <TourHost />
+        <WhatsNewHost />
         <div className="app-shell" data-split={isTablet ? '' : undefined}>
         {isTablet && <SidePane path={getSidePanePath(location.pathname)} />}
         <main

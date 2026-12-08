@@ -10,4 +10,7 @@ export async function register() {
 
   const { startHealthSyncScheduler } = await import('@/lib/health/scheduler');
   startHealthSyncScheduler();
+
+  const { startProductUpdatesScheduler } = await import('@/lib/product-updates-delivery');
+  startProductUpdatesScheduler();
 }

@@ -12,6 +12,7 @@ import {
     Footprints,
     Heart,
     MessageCircle,
+    Sparkles,
     Target,
     Trophy,
     Users,
@@ -35,6 +36,7 @@ type Look = { icon: LucideIcon; color: string };
 
 /** Where the notification leads says more than its severity, so the link picks the icon first. */
 const LINK_LOOKS: [RegExp, Look][] = [
+    [/whats-new/, { icon: Sparkles, color: '--primary' }],
     [/social|friend/, { icon: Users, color: '--social' }],
     [/challenge|achievement|gamification/, { icon: Trophy, color: '--food' }],
     [/chat|message/, { icon: MessageCircle, color: '--social' }],

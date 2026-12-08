@@ -156,6 +156,8 @@ const USER_PROTECTED_FIELDS = [
   'passwordResetSentAt',
   'termsAcceptedAt',
   'termsVersion',
+  // Moved only by POST /api/product-updates/seen, which clamps it to "now".
+  'productUpdatesSeenAt',
   // The e-mail changes only through the confirmation link (api/account/email).
   'email',
   'googleId',

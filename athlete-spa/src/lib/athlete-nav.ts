@@ -36,6 +36,7 @@ import {
   Users,
   UtensilsCrossed,
   Users2,
+  Sparkles,
 } from '@/components/animated-icons';
 import type { AnimatedIcon } from '@/components/animated-icons';
 import type { UserProfile } from '@/lib/types';
@@ -161,6 +162,7 @@ export const athleteNavItems: NavEntry[] = [
     items: [
       { href: '/athlete/knowledge-zone', label: t('Strefa wiedzy'), icon: BookOpen, color: 'hsl(var(--run))', description: t('Artykuły i porady'), keywords: [t('artykuły'), t('porady'), t('blog'), t('wiedza')] },
       { href: '/athlete/map', label: t('Mapa siłowni'), icon: Map, color: 'hsl(var(--primary))', description: t('Siłownie w okolicy'), keywords: [t('siłownie'), t('gym'), t('mapa')] },
+      { href: '/athlete/whats-new', label: t('Nowości'), icon: Sparkles, color: 'hsl(var(--primary))', description: t('Co nowego w aplikacji'), keywords: [t('nowe funkcje'), t('aktualizacje'), t('zmiany'), t('co nowego'), 'changelog'] },
       { href: '/athlete/shop', label: t('Sklep'), icon: ShoppingBag, color: 'hsl(var(--volt))', description: t('Bluzy i koszulki leniwakluska'), keywords: [t('sklep'), t('merch'), t('bluzy'), t('bluza'), t('koszulki'), t('koszulka'), t('ubrania'), t('odzież'), t('t-shirt'), t('hoodie'), t('zakupy')] },
     ],
   },
