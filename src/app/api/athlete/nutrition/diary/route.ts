@@ -9,6 +9,7 @@ import { SavedMeal } from '@/models/SavedMeal';
 import { User } from '@/models/User';
 import { visibleMealsFilter } from '@/lib/meal-catalog';
 import { servingsUnit } from '@/lib/food-diary';
+import { parseServing } from '@/lib/food-servings';
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const MEAL_TYPES = ['Breakfast', 'Lunch', 'Dinner', 'Snack'] as const;
@@ -133,6 +134,7 @@ export async function POST(request: NextRequest) {
             name: name.trim(),
             amount: parsedAmount,
             unit: 'g',
+            serving: parseServing(body.serving) ?? undefined,
             calories: Math.round(per100Values.calories * factor),
             protein: round1(per100Values.protein * factor),
             carbs: round1(per100Values.carbs * factor),
@@ -294,6 +296,7 @@ async function addRawEntry(userId: string, date: string, mealType: FoodDiaryMeal
         name: name || 'Szybki wpis',
         amount,
         unit: inGrams ? 'g' : servingsUnit(amount),
+        serving: inGrams ? parseServing(input.serving) ?? undefined : undefined,
         calories: Math.round(calories),
         protein: round1(protein),
         carbs: round1(carbs),

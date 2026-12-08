@@ -45,6 +45,7 @@ export async function POST(request: NextRequest) {
                 name: entry.name,
                 amount: entry.amount,
                 unit: entry.unit,
+                serving: entry.serving,
                 calories: entry.calories,
                 protein: entry.protein,
                 carbs: entry.carbs,

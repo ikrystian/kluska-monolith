@@ -46,9 +46,20 @@ export interface DiaryEntry {
     protein: number;
     carbs: number;
     fat: number;
+    /** Household unit the weight was picked in; `amount` is still in grams. */
+    serving?: FoodServing;
     /** SavedMeal id ('meal'), article id ('recipe') or product id. */
     productId?: string;
     source?: RecentFood['source'];
+}
+
+/** How many of its household units a weighed entry is: 360 g of a 180 g "sztuka" is 2. */
+export const servingCount = (entry: { amount: number; serving: FoodServing }) => Math.round((entry.amount / entry.serving.grams) * 100) / 100;
+
+/** "2 × sztuka (średnia) · 360 g" for an entry logged in a household unit, `null` for a plain weight. */
+export function formatServingAmount(entry: { amount: number; unit: string; serving?: FoodServing }): string | null {
+    if (!entry.serving || entry.unit !== 'g') return null;
+    return `${formatNumber(servingCount({ amount: entry.amount, serving: entry.serving }), { maximumFractionDigits: 2 })} × ${entry.serving.label} · ${formatNumber(Math.round(entry.amount))} g`;
 }
 
 export interface DiaryTotals {
@@ -199,6 +210,10 @@ export interface RecentFood {
     protein: number;
     carbs: number;
     fat: number;
+    /** Household unit of the last logging, when it was picked in one. */
+    serving?: FoodServing;
+    /** All household units of the product, so reopening it offers them again. */
+    servings?: FoodServing[];
     /** 'recipe' — dish from a knowledge-zone recipe; productId is the article id. */
     source: 'search' | 'barcode' | 'manual' | 'meal' | 'recipe';
     productId?: string;
@@ -234,13 +249,14 @@ export function relogBody(food: RecentFood, date: string, mealType: MealType) {
         name: food.name,
         amount: food.amount,
         per100: { calories: per(food.calories), protein: per(food.protein), carbs: per(food.carbs), fat: per(food.fat) },
+        serving: food.serving,
         productId: food.productId,
         barcode: food.barcode,
         source: food.source === 'meal' || food.source === 'recipe' ? 'manual' : food.source,
     };
 }
 
-type EntryLike = Pick<DiaryEntry, 'name' | 'amount' | 'unit' | 'calories' | 'protein' | 'carbs' | 'fat' | 'source' | 'productId'> & { barcode?: string };
+type EntryLike = Pick<DiaryEntry, 'name' | 'amount' | 'unit' | 'serving' | 'calories' | 'protein' | 'carbs' | 'fat' | 'source' | 'productId'> & { barcode?: string };
 
 /** The `entry` object of a diary POST that stores ready totals as they are. */
 export function entryPayload(entry: EntryLike) {
@@ -248,6 +264,7 @@ export function entryPayload(entry: EntryLike) {
         name: entry.name,
         amount: entry.amount,
         unit: entry.unit === 'g' ? 'g' : 'porcja',
+        serving: entry.unit === 'g' ? entry.serving : undefined,
         calories: entry.calories,
         protein: entry.protein,
         carbs: entry.carbs,

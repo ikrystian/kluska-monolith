@@ -12,6 +12,12 @@ export interface IFoodDiaryEntry {
   /** Eaten amount in `unit` (grams by default). */
   amount: number;
   unit: string;
+  /**
+   * Household unit the amount was picked in ("sztuka (średnia)" of 180 g). `amount` stays in
+   * grams, so the macros and every rescaling work as for any other weighed entry; the unit
+   * only tells the client how to show it (2 × sztuka = 360 g).
+   */
+  serving?: { label: string; grams: number };
   /** Macros already computed for `amount` (not per 100 g). */
   calories: number;
   protein: number;
@@ -33,6 +39,10 @@ const FoodDiaryEntrySchema = new Schema<IFoodDiaryEntry>(
     name: { type: String, required: true },
     amount: { type: Number, required: true, min: 0 },
     unit: { type: String, default: 'g' },
+    serving: {
+      type: new Schema({ label: { type: String, required: true }, grams: { type: Number, required: true, min: 0 } }, { _id: false }),
+      default: undefined,
+    },
     calories: { type: Number, required: true, min: 0 },
     protein: { type: Number, required: true, min: 0 },
     carbs: { type: Number, required: true, min: 0 },

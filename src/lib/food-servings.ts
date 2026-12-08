@@ -11,6 +11,11 @@ const MAX_GRAMS = 2000;
 /** A label that only restates a weight ("100 g", "50 gramów") adds nothing next to the gram input. */
 const WEIGHT_ONLY_LABEL = /^\s*[\d.,\s]*\s*(g|gr|gram|gramy|gramów|ml)\s*$/i;
 
+/** A single household unit from untrusted input, or `null` when it isn't plausible. */
+export function parseServing(input: unknown): FoodServing | null {
+    return sanitizeServings([input])[0] ?? null;
+}
+
 /**
  * Keeps only plausible portions from untrusted input (AI output, Open Food
  * Facts): non-empty short label, weight above 0 and up to 2 kg, no duplicates.

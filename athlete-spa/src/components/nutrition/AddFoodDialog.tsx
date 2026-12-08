@@ -9,13 +9,16 @@ import {
     MACROS,
     formatGrams,
     formatKcal,
+    formatServingAmount,
     isServingsUnit,
+    servingCount,
     productId,
     relogBody,
     type DiaryEntry,
     type DiaryGoal,
     type DiaryTotals,
     type FoodProduct,
+    type FoodServing,
     type MealType,
     type ReadyMeal,
     type RecentFood,
@@ -62,7 +65,13 @@ interface AddFoodDialogProps {
 
 /** Full-sheet steps reached from the list; picking a product or a dish opens its portion view on top of any of them. */
 type View = 'home' | 'dishes' | 'scan' | 'manual';
-type SelectedProduct = FoodProduct & { entrySource: 'search' | 'barcode' | 'manual'; initialAmount?: number };
+type SelectedProduct = FoodProduct & {
+    entrySource: 'search' | 'barcode' | 'manual';
+    /** Grams of the logged portion a product opened from history starts with. */
+    initialAmount?: number;
+    /** The household unit that portion was logged in, when it was. */
+    initialServing?: FoodServing;
+};
 
 const VIEW_TITLES: Record<View, string> = {
     home: t('Dodaj jedzenie'),
@@ -123,7 +132,7 @@ async function localProductsFetcher(url: string): Promise<FoodProduct[]> {
 // Servings are stored under a Polish plural form; show the one that fits the amount (a fraction takes the genitive plural).
 const unitLabel = (food: { amount: number; unit: string }) =>
     isServingsUnit(food.unit) ? pluralForm(Number.isInteger(food.amount) ? food.amount : 5, 'porcja', 'porcje', 'porcji') : food.unit;
-const formatAmount = (food: { amount: number; unit: string }) => `${formatNumber(food.amount)} ${unitLabel(food)}`;
+const formatAmount = (food: { amount: number; unit: string; serving?: FoodServing }) => formatServingAmount(food) ?? `${formatNumber(food.amount)} ${unitLabel(food)}`;
 const macroLine = (food: { protein: number; carbs: number; fat: number }) => MACROS.map((macro) => `${macro.short} ${formatGrams(Math.round(food[macro.key]))}`).join(' · ');
 const productMacros = (product: FoodProduct) => MACROS.map((macro) => `${macro.short} ${formatGrams(product[macro.key])}`).join(' · ');
 const isDish = (food: RecentFood) => food.source === 'meal' || food.source === 'recipe';
@@ -274,6 +283,9 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
             return;
         }
         const per = (value: number) => Math.round((value / Math.max(food.amount, 0.1)) * 1000) / 10;
+        const servings = food.servings ?? [];
+        // A unit the product's own list no longer has (or never had) still has to stay selectable
+        const known = food.serving ? [food.serving, ...servings.filter((item) => item.label.toLowerCase() !== food.serving?.label.toLowerCase())] : servings;
         setSelected({
             id: food.productId,
             name: food.name,
@@ -285,6 +297,8 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
             barcode: food.barcode,
             entrySource: food.source === 'barcode' ? 'barcode' : food.source === 'manual' ? 'manual' : 'search',
             initialAmount: food.amount,
+            initialServing: food.serving,
+            servings: known,
         });
     };
 
@@ -799,9 +813,16 @@ function ProductDetail({
     onSaved: (entry: DiaryEntry) => void;
 }) {
     const servings = product.servings ?? [];
-    // `null` measures in grams; otherwise the index of the household unit. A product opened from history repeats its logged weight.
-    const [unitIndex, setUnitIndex] = useState<number | null>(servings.length > 0 && product.initialAmount === undefined ? 0 : null);
-    const [amount, setAmount] = useState(unitIndex === null ? String(product.initialAmount ?? 100) : '1');
+    // `null` measures in grams; otherwise the index of the household unit. A product opened from history repeats how it was logged.
+    const loggedIndex = product.initialServing ? servings.findIndex((item) => item.label.toLowerCase() === product.initialServing?.label.toLowerCase()) : -1;
+    const [unitIndex, setUnitIndex] = useState<number | null>(loggedIndex >= 0 ? loggedIndex : servings.length > 0 && product.initialAmount === undefined ? 0 : null);
+    const [amount, setAmount] = useState(
+        unitIndex === null
+            ? String(product.initialAmount ?? 100)
+            : product.initialAmount !== undefined
+              ? String(servingCount({ amount: product.initialAmount, serving: servings[unitIndex] }))
+              : '1'
+    );
     const [isSaving, setIsSaving] = useState(false);
     const serving = unitIndex === null ? null : servings[unitIndex];
     const quantity = Number(amount.replace(',', '.')) || 0;
@@ -851,6 +872,7 @@ function ProductDetail({
                     mealType,
                     name,
                     amount: grams,
+                    serving: serving ?? undefined,
                     per100: { calories: product.calories, protein: product.protein, carbs: product.carbs, fat: product.fat },
                     productId: productId(product),
                     barcode: product.barcode,

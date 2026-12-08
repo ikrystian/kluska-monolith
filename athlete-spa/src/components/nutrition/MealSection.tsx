@@ -1,6 +1,6 @@
 import { BookmarkPlus, CopyPlus, Loader2, Plus } from 'lucide-react';
 
-import { MACROS, MEAL_TYPE_LABELS, formatGrams, formatKcal, isServingsUnit, sumTotals, type DiaryEntry, type MealType } from '@/lib/nutrition';
+import { MACROS, MEAL_TYPE_LABELS, formatGrams, formatKcal, formatServingAmount, isServingsUnit, sumTotals, type DiaryEntry, type MealType } from '@/lib/nutrition';
 import { formatNumber, plural, pluralForm, t } from '@/i18n';
 import { MEAL_TYPE_ICONS } from '@/components/nutrition/FoodParts';
 import { cn } from '@/lib/utils';
@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 // Servings are stored under a Polish plural form; show the one that fits the amount (a fraction takes the genitive plural).
 const unitLabel = (entry: DiaryEntry) =>
     isServingsUnit(entry.unit) ? pluralForm(Number.isInteger(entry.amount) ? entry.amount : 5, 'porcja', 'porcje', 'porcji') : entry.unit;
-const formatAmount = (entry: DiaryEntry) => `${formatNumber(entry.amount, { maximumFractionDigits: 2 })} ${unitLabel(entry)}`;
+const formatAmount = (entry: DiaryEntry) => formatServingAmount(entry) ?? `${formatNumber(entry.amount, { maximumFractionDigits: 2 })} ${unitLabel(entry)}`;
 const macroLine = (totals: { protein: number; carbs: number; fat: number }) =>
     MACROS.map((macro) => `${macro.short} ${formatGrams(totals[macro.key])}`).join(' · ');
 

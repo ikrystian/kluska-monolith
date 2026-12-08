@@ -3,6 +3,7 @@ import { getRequestUser } from '@/lib/api-auth';
 import { connectToDatabase } from '@/lib/mongodb';
 import { FoodDiaryEntry } from '@/models/FoodDiaryEntry';
 import { DIARY_MEAL_TYPES, escapeRegex } from '@/lib/food-diary';
+import CustomProduct from '@/models/CustomProduct';
 
 // GET /api/athlete/nutrition/recent[?query=...][&mealType=Breakfast]
 // Foods the athlete logged in the last 30 days, one row per name (latest
@@ -48,12 +49,23 @@ export async function GET(request: NextRequest) {
             { $limit: query || mealType ? 6 : 12 },
         ]);
 
+        // Products logged from the search carry their household units along, so reopening one offers "sztuka" again
+        const productIds: string[] = rows
+            .filter(({ latest }) => ['search', 'barcode'].includes(latest.source) && /^[a-f\d]{24}$/i.test(latest.productId ?? ''))
+            .map(({ latest }) => latest.productId);
+        const products = productIds.length
+            ? await CustomProduct.find({ _id: { $in: productIds }, servings: { $exists: true, $ne: [] } }, { servings: 1 }).lean()
+            : [];
+        const servingsById = new Map(products.map((product) => [String(product._id), product.servings]));
+
         return NextResponse.json({
             mealType,
             foods: rows.map(({ latest, count }) => ({
                 name: latest.name,
                 amount: latest.amount,
                 unit: latest.unit,
+                serving: latest.serving,
+                servings: latest.productId ? servingsById.get(latest.productId) : undefined,
                 calories: latest.calories,
                 protein: latest.protein,
                 carbs: latest.carbs,

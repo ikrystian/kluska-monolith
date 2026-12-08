@@ -3,6 +3,7 @@ import { getRequestUser } from '@/lib/api-auth';
 import { connectToDatabase } from '@/lib/mongodb';
 import { FoodDiaryEntry } from '@/models/FoodDiaryEntry';
 import { DIARY_MEAL_TYPES, isServingsUnit, servingsUnit } from '@/lib/food-diary';
+import { parseServing } from '@/lib/food-servings';
 
 // DELETE /api/athlete/nutrition/diary/[id] — removes the athlete's own entry
 export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -32,8 +33,10 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
 }
 
 // PATCH /api/athlete/nutrition/diary/[id]
-// Body: { amount?, mealType? } — a new eaten amount rescales the macros, a new
-// meal type moves the entry to another section of the same day.
+// Body: { amount?, mealType?, serving? } — a new eaten amount (always in grams
+// for weighed entries) rescales the macros, a new meal type moves the entry to
+// another section of the same day, `serving` (a household unit, or null for
+// plain grams) changes how a weighed entry is shown.
 export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     try {
         const user = await getRequestUser(request);
@@ -44,7 +47,8 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
         const body = await request.json();
         const hasAmount = body.amount !== undefined;
         const hasMealType = body.mealType !== undefined;
-        if (!hasAmount && !hasMealType) {
+        const hasServing = body.serving !== undefined;
+        if (!hasAmount && !hasMealType && !hasServing) {
             return NextResponse.json({ error: 'Nothing to update' }, { status: 400 });
         }
         if (hasMealType && !DIARY_MEAL_TYPES.includes(body.mealType)) {
@@ -79,6 +83,13 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
             entry.fat = round1(entry.fat * factor);
             entry.amount = newAmount;
             if (servings) entry.unit = servingsUnit(newAmount);
+        }
+        if (hasServing && entry.unit === 'g') {
+            const serving = body.serving === null ? null : parseServing(body.serving);
+            if (body.serving !== null && !serving) {
+                return NextResponse.json({ error: 'Invalid serving' }, { status: 400 });
+            }
+            entry.serving = serving ?? undefined;
         }
         if (hasMealType) entry.mealType = body.mealType;
         await entry.save();

@@ -4,8 +4,8 @@ import toast from 'react-hot-toast';
 
 import { apiFetch } from '@/lib/api-client';
 import { haptic } from '@/lib/haptics';
-import { isServingsUnit, type DiaryEntry, type DiaryGoal, type DiaryTotals, type MealType } from '@/lib/nutrition';
-import { GoalImpact, GramsStepper, MacroSummary, MealTypePicker, ServingsStepper } from '@/components/nutrition/FoodParts';
+import { isServingsUnit, servingCount, type DiaryEntry, type DiaryGoal, type DiaryTotals, type MealType } from '@/lib/nutrition';
+import { GoalImpact, GramsStepper, MacroSummary, MealTypePicker, ServingsStepper, UnitPicker, UnitStepper } from '@/components/nutrition/FoodParts';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { t } from '@/i18n';
@@ -41,10 +41,14 @@ export function EntrySheet({ entry, onClose, onSaved, onDelete, goal, totals }: 
 function EntryEditor({ entry, onSaved, onDelete, onClose, goal, totals }: Omit<EntrySheetProps, 'entry'> & { entry: DiaryEntry }) {
     const servings = isServingsUnit(entry.unit);
     const [mealType, setMealType] = useState<MealType>(entry.mealType);
-    const [amountText, setAmountText] = useState(String(entry.amount));
+    // A weighed entry logged in a household unit (2 × sztuka) is edited in that unit; its stored amount stays in grams.
+    const serving = !servings && entry.unit === 'g' ? entry.serving : undefined;
+    const [inServing, setInServing] = useState(serving !== undefined);
+    const [amountText, setAmountText] = useState(serving ? String(servingCount({ amount: entry.amount, serving })) : String(entry.amount));
     const [isSaving, setIsSaving] = useState(false);
 
-    const amount = Number(amountText.replace(',', '.')) || 0;
+    const typed = Number(amountText.replace(',', '.')) || 0;
+    const amount = serving && inServing ? Math.round(typed * serving.grams * 10) / 10 : typed;
     const factor = entry.amount > 0 ? amount / entry.amount : 1;
     const scaled = {
         calories: Math.round(entry.calories * factor),
@@ -52,9 +56,16 @@ function EntryEditor({ entry, onSaved, onDelete, onClose, goal, totals }: Omit<E
         carbs: entry.carbs * factor,
         fat: entry.fat * factor,
     };
-    const amountChanged = amount !== entry.amount;
-    const changed = amountChanged || mealType !== entry.mealType;
+    const amountChanged = Math.abs(amount - entry.amount) > 0.05;
+    const servingDropped = serving !== undefined && !inServing;
+    const changed = amountChanged || servingDropped || mealType !== entry.mealType;
     const valid = amount > 0 && amount <= (servings ? 10 : 5000);
+
+    const changeUnit = (index: number | null) => {
+        if (!serving || (index === 0) === inServing) return;
+        setAmountText(index === 0 ? String(servingCount({ amount, serving })) : String(Math.max(1, Math.round(amount))));
+        setInServing(index === 0);
+    };
 
     const handleSave = async () => {
         if (!changed) {
@@ -70,12 +81,12 @@ function EntryEditor({ entry, onSaved, onDelete, onClose, goal, totals }: Omit<E
             const response = await apiFetch(`/api/athlete/nutrition/diary/${entry.id}`, {
                 method: 'PATCH',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ ...(amountChanged ? { amount } : {}), ...(mealType !== entry.mealType ? { mealType } : {}) }),
+                body: JSON.stringify({ ...(amountChanged ? { amount } : {}), ...(servingDropped ? { serving: null } : {}), ...(mealType !== entry.mealType ? { mealType } : {}) }),
             });
             if (!response.ok) throw new Error('Request failed');
             const data = await response.json();
             haptic('tap');
-            onSaved(data.entry ?? { ...entry, ...scaled, amount, mealType });
+            onSaved(data.entry ?? { ...entry, ...scaled, amount, mealType, serving: servingDropped ? undefined : entry.serving });
             onClose();
         } catch {
             toast.error(t('Nie udało się zapisać zmian. Spróbuj ponownie.'));
@@ -93,8 +104,12 @@ function EntryEditor({ entry, onSaved, onDelete, onClose, goal, totals }: Omit<E
 
             <MealTypePicker value={mealType} onChange={setMealType} />
 
+            {serving && <UnitPicker servings={[serving]} value={inServing ? 0 : null} onChange={changeUnit} />}
+
             {servings ? (
                 <ServingsStepper value={amount || 0.5} onChange={(next) => setAmountText(String(next))} />
+            ) : serving && inServing ? (
+                <UnitStepper value={amountText} onChange={setAmountText} serving={serving} />
             ) : (
                 <GramsStepper value={amountText} onChange={setAmountText} />
             )}
