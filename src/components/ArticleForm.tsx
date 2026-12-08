@@ -37,6 +37,8 @@ interface ArticleFormProps {
   categories: ArticleCategory[];
   onSubmit: (data: ArticleFormValues) => Promise<void>;
   isLoading?: boolean;
+  backHref?: string;
+  backLabel?: string;
 }
 
 const articleSchema = z.object({
@@ -93,7 +95,14 @@ const RECIPE_NUMBER_FIELDS = [
 
 const asText = (value: number | undefined) => (value === undefined || value === null ? '' : String(value));
 
-export function ArticleForm({ article, categories, onSubmit, isLoading }: ArticleFormProps) {
+export function ArticleForm({
+  article,
+  categories,
+  onSubmit,
+  isLoading,
+  backHref = '/trainer/knowledge-zone/manage',
+  backLabel = 'Powrót do listy artykułów',
+}: ArticleFormProps) {
   const router = useRouter();
   const { toast } = useToast();
 
@@ -133,16 +142,16 @@ export function ArticleForm({ article, categories, onSubmit, isLoading }: Articl
   };
 
   const handleCancel = () => {
-    router.push('/trainer/knowledge-zone/manage');
+    router.push(backHref);
   };
 
   return (
     <div className="max-w-5xl mx-auto">
       <div className="mb-6">
         <Button variant="ghost" asChild>
-          <Link href="/trainer/knowledge-zone/manage">
+          <Link href={backHref}>
             <ArrowLeft className="mr-2 h-4 w-4" />
-            Powrót do listy artykułów
+            {backLabel}
           </Link>
         </Button>
       </div>
