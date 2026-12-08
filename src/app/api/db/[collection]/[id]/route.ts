@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestUser } from '@/lib/api-auth';
-import { describeFinishedActivity, notifyFriendsOfActivity } from '@/lib/friends';
+import { activityDetailsLink, describeFinishedActivity, notifyFriendsOfActivity } from '@/lib/friends';
 import { notifyLike } from '@/lib/social-likes';
 import { connectToDatabase } from '@/lib/mongodb';
 import { isValidObjectId } from 'mongoose';
@@ -44,6 +44,7 @@ import {
   SocialPost,
   Habit,
   HabitLog,
+  ShoppingItem,
   Survey,
   SurveyResponse
 } from '@/models';
@@ -72,6 +73,7 @@ const modelMap: Record<string, any> = {
   socialPosts: SocialPost,
   habits: Habit,
   habitlogs: HabitLog,
+  shoppingItems: ShoppingItem,
   surveys: Survey,
   surveyResponses: SurveyResponse,
 };
@@ -239,7 +241,7 @@ export async function PATCH(
 
     if (!wasCompleted && doc.athleteId === user.id) {
       const activity = describeFinishedActivity(collection, doc.toObject());
-      if (activity) void notifyFriendsOfActivity(user.id, activity);
+      if (activity) void notifyFriendsOfActivity(user.id, activity, activityDetailsLink(collection, doc.toObject()));
     }
 
     // Nagrody za przejście in-progress -> completed (także gdy trening zamyka trener).

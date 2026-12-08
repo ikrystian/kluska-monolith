@@ -12,6 +12,8 @@ export interface Notification {
     link?: string;
     isRead: boolean;
     createdAt: string;
+    /** Set when the notification is about a person: their name and picture. */
+    actor?: { id: string; name: string; avatarUrl?: string };
     metadata?: { kind?: string };
 }
 

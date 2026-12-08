@@ -4,7 +4,7 @@ import { getRequestUser } from '@/lib/api-auth';
 import { connectToDatabase } from '@/lib/mongodb';
 import { byteSize, compact, sendSerialized, serializeJson, type SerializedJson } from '@/lib/http-cache';
 import { cached, cacheKeys } from '@/lib/server-cache';
-import { describeFinishedActivity, notifyFriendsOfActivity } from '@/lib/friends';
+import { activityDetailsLink, describeFinishedActivity, notifyFriendsOfActivity } from '@/lib/friends';
 import { refreshUserChallenges } from '@/lib/challenges';
 import { notifyAssignedAthletes, validateSurveyAnswers } from '@/lib/surveys';
 import { AccessContext, AccessError, isPublicCollection, sanitizeBody, scopeRead } from '@/lib/db-access';
@@ -38,6 +38,7 @@ import {
   TrainingSession,
   Habit,
   HabitLog,
+  ShoppingItem,
   Survey,
   SurveyResponse,
   StravaActivity,
@@ -69,6 +70,7 @@ const modelMap: Record<string, any> = {
   trainingSessions: TrainingSession,
   habits: Habit,
   habitlogs: HabitLog,
+  shoppingItems: ShoppingItem,
   surveys: Survey,
   surveyResponses: SurveyResponse,
   stravaActivities: StravaActivity,
@@ -296,7 +298,7 @@ export async function POST(
 
     // A workout saved as already completed, or a recorded run: tell friends.
     const activity = describeFinishedActivity(collection, doc.toObject());
-    if (activity) void notifyFriendsOfActivity(user.id, activity);
+    if (activity) void notifyFriendsOfActivity(user.id, activity, activityDetailsLink(collection, doc.toObject()));
 
     // Nagrody: trening zapisany od razu jako ukończony, bieg albo pomiar.
     if (collection === 'workoutLogs' && doc.status === 'completed') {

@@ -14,6 +14,7 @@ import { GamificationProfile } from '@/models/GamificationProfile';
 import { Goal } from '@/models/Goal';
 import { Habit } from '@/models/Habit';
 import { HabitLog } from '@/models/HabitLog';
+import { ShoppingItem } from '@/models/ShoppingItem';
 import { Meal } from '@/models/Meal';
 import { Message } from '@/models/Message';
 import { Notification } from '@/models/Notification';
@@ -85,6 +86,7 @@ export async function cascadeDeleteUserData(userId: string): Promise<void> {
     Goal.deleteMany({ ownerId: userId }),
     Habit.deleteMany({ ownerId: userId }),
     HabitLog.deleteMany({ ownerId: userId }),
+    ShoppingItem.deleteMany({ ownerId: userId }),
     Meal.deleteMany({ $or: [{ ownerId: userId }, { trainerId: userId }] }),
     Notification.deleteMany({ userId }),
     NutritionGoal.deleteMany({ $or: [{ ownerId: userId }, { trainerId: userId }] }),

@@ -20,6 +20,8 @@ import {
     type LucideIcon,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { resolveMediaUrl } from '@/lib/api-client';
 import { differenceInMinutes, format, isToday, isYesterday } from 'date-fns';
 import { formatDate, t } from '@/i18n';
 
@@ -38,7 +40,7 @@ const LINK_LOOKS: [RegExp, Look][] = [
     [/chat|message/, { icon: MessageCircle, color: '--social' }],
     [/check-?in/, { icon: ClipboardCheck, color: '--volt' }],
     [/run/, { icon: Footprints, color: '--run' }],
-    [/workout|training|plan|exercise/, { icon: Dumbbell, color: '--primary' }],
+    [/workout|training|history|plan|exercise/, { icon: Dumbbell, color: '--primary' }],
     [/diet|nutrition|meal|recipe/, { icon: Utensils, color: '--food' }],
     [/goal/, { icon: Target, color: '--volt' }],
 ];
@@ -74,6 +76,7 @@ function timeLabel(date: Date, now = new Date()): string {
 
 export function NotificationItem({ notification, onRead, onClick }: NotificationItemProps) {
     const { icon: Icon, color } = lookFor(notification);
+    const actor = notification.actor;
     const unread = !notification.isRead;
     const createdAt = new Date(notification.createdAt);
 
@@ -84,13 +87,22 @@ export function NotificationItem({ notification, onRead, onClick }: Notification
 
     const content = (
         <>
-            <span
-                aria-hidden
-                className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-xl', !unread && 'opacity-60')}
-                style={{ backgroundColor: `hsl(var(${color}) / 0.14)`, color: `hsl(var(${color}))` }}
-            >
-                <Icon className="h-5 w-5" />
-            </span>
+            {actor ? (
+                <Avatar className={cn('h-10 w-10 shrink-0 rounded-xl', !unread && 'opacity-60')}>
+                    {actor.avatarUrl && <AvatarImage src={resolveMediaUrl(actor.avatarUrl)} alt={actor.name} className="object-cover" />}
+                    <AvatarFallback className="rounded-xl bg-secondary text-sm font-bold">
+                        {actor.name.trim().charAt(0).toUpperCase()}
+                    </AvatarFallback>
+                </Avatar>
+            ) : (
+                <span
+                    aria-hidden
+                    className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-xl', !unread && 'opacity-60')}
+                    style={{ backgroundColor: `hsl(var(${color}) / 0.14)`, color: `hsl(var(${color}))` }}
+                >
+                    <Icon className="h-5 w-5" />
+                </span>
+            )}
             <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-3">
                     <span

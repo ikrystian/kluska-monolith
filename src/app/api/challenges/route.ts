@@ -139,7 +139,7 @@ export async function POST(request: NextRequest) {
       'Wyzwanie biegowe 🏃',
       `${me.displayName} rzuca Ci wyzwanie: kto pierwszy przebiegnie ${formatKm(targetKm)} km (do ${formatDeadline(endDate)}).${note}`,
       challengeLink(String(challenge._id)),
-      { push: true }
+      { push: true, actorId: user.id }
     );
 
     const [view] = await toChallengeViews([challenge]);

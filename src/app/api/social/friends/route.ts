@@ -92,7 +92,8 @@ export async function POST(request: NextRequest) {
         friendship.requesterId,
         'Nowy znajomy',
         `Ty i ${myName} jesteście teraz znajomymi.`,
-        FRIENDS_LINK
+        FRIENDS_LINK,
+        { actorId: user.id }
       );
       return NextResponse.json({ data: friendship.toJSON() });
     }
@@ -122,7 +123,8 @@ export async function POST(request: NextRequest) {
       userId,
       'Zaproszenie do znajomych',
       `${myName} zaprasza Cię do grona znajomych.`,
-      FRIENDS_LINK
+      FRIENDS_LINK,
+      { actorId: user.id }
     );
 
     return NextResponse.json({ data: friendship.toJSON() }, { status: 201 });

@@ -24,6 +24,7 @@ import {
   Play,
   Ruler,
   ShoppingBag,
+  ShoppingCart,
   SlidersHorizontal,
   SquarePen,
   SquarePlus,
@@ -111,6 +112,7 @@ export const athleteNavItems: NavEntry[] = [
     color: 'hsl(var(--volt))',
     items: [
       { href: '/athlete/nutrition', label: t('Kalorie'), icon: NotebookPen, color: 'hsl(var(--food))', description: t('Dziennik posiłków i makro'), keywords: [t('jedzenie'), t('posiłki'), t('makro'), 'kcal', t('białko'), t('dieta')] },
+      { href: '/athlete/shopping-list', label: t('Lista zakupów'), icon: ShoppingCart, color: 'hsl(var(--food))', description: t('Składniki z przepisów i własne pozycje'), keywords: [t('zakupy'), t('sklep'), t('składniki'), t('przepisy'), t('produkty'), t('lista')] },
       { href: '/athlete/habits', label: t('Nawyki'), icon: CheckSquare, description: t('Codzienne nawyki i serie'), keywords: [t('rutyna'), t('woda'), t('sen'), t('codziennie')] },
       { href: '/athlete/calendar', label: t('Kalendarz'), icon: CalendarDays, description: t('Zaplanowane sesje'), keywords: [t('dziennik'), t('terminarz'), t('harmonogram'), t('plan'), t('treningi')] },
       { href: '/athlete/diet', label: t('Plan diety'), icon: UtensilsCrossed, color: 'hsl(var(--food))', description: t('Jadłospis od trenera'), keywords: [t('jadłospis'), t('przepisy'), t('menu'), t('dieta')] },

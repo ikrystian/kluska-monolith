@@ -26,6 +26,27 @@ export interface ArticleRecipe {
   protein: number;
   carbs: number;
   fat: number;
+  /** Shopping-list items; amounts are for the whole recipe. */
+  ingredients?: RecipeIngredient[];
+}
+
+export interface RecipeIngredient {
+  name: string;
+  amount?: number;
+  unit?: string;
+}
+
+export interface ShoppingItem {
+  id: string;
+  ownerId: string;
+  name: string;
+  amount?: number;
+  unit?: string;
+  checked: boolean;
+  /** Recipe article the item came from. */
+  articleId?: string | null;
+  articleTitle?: string | null;
+  createdAt: string;
 }
 
 export interface ArticleCategory {

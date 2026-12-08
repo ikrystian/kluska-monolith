@@ -170,6 +170,7 @@ export async function PATCH(
                     title: 'Check-in wypełniony',
                     message: `${(athlete as any)?.name || 'Sportowiec'} wypełnił tygodniowy check-in.`,
                     link: '/trainer/command-center',
+                    actorId: checkIn.athleteId,
                     isRead: false,
                 });
             }

@@ -122,7 +122,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
               ? `${challenge.challengedName} przyjmuje wyzwanie na ${target} km. Start — liczą się biegi od teraz!`
               : `${challenge.challengedName} odrzuca wyzwanie na ${target} km.`,
             link,
-            { push: action === 'accept' }
+            { push: action === 'accept', actorId: challenge.challengedId }
           );
         }
         break;
@@ -141,7 +141,8 @@ export async function PATCH(request: NextRequest, { params }: Params) {
             challenge.challengedId,
             'Wyzwanie wycofane',
             `${challenge.challengerName} wycofuje wyzwanie na ${target} km.`,
-            link
+            link,
+            { actorId: challenge.challengerId }
           );
         }
         break;

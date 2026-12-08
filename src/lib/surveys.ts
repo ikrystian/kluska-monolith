@@ -29,11 +29,11 @@ export function validateSurveyAnswers(survey: Pick<ISurvey, 'questions'>, answer
  * Informuje sportowców o aktywnej ankiecie. `alreadyNotified` to osoby, które
  * dostały powiadomienie wcześniej (np. przy zmianie samych odpowiedzi nie wysyłamy go drugi raz).
  */
-export function notifyAssignedAthletes(survey: Pick<ISurvey, '_id' | 'title' | 'trainerName' | 'status' | 'assignedAthleteIds'>, alreadyNotified: string[] = []) {
+export function notifyAssignedAthletes(survey: Pick<ISurvey, '_id' | 'title' | 'trainerId' | 'trainerName' | 'status' | 'assignedAthleteIds'>, alreadyNotified: string[] = []) {
   if (survey.status !== 'active') return;
   const link = `/athlete/surveys/${String(survey._id)}`;
   const targets = survey.assignedAthleteIds.filter(id => !alreadyNotified.includes(id));
   for (const athleteId of targets) {
-    void notifyUser(athleteId, 'Nowa ankieta od trenera', `${survey.trainerName} przypisał(a) Ci ankietę: ${survey.title}`, link, { push: true });
+    void notifyUser(athleteId, 'Nowa ankieta od trenera', `${survey.trainerName} przypisał(a) Ci ankietę: ${survey.title}`, link, { push: true, actorId: survey.trainerId });
   }
 }

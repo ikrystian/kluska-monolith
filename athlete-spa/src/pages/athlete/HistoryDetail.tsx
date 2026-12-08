@@ -30,7 +30,7 @@ import { useDoc, useUser, useCreateDoc } from '@/lib/db-hooks';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { WorkoutRewards } from '@/components/rewards/WorkoutRewards';
 import { PetCheer } from '@/components/pet/PetCheer';
-import type { WorkoutLog, Workout } from '@/lib/types';
+import type { WorkoutLog, Workout, UserProfile } from '@/lib/types';
 import { TrainingLevel } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
@@ -88,6 +88,10 @@ export default function HistoryDetailPage() {
   };
 
   const { data: workoutLog, isLoading } = useDoc<WorkoutLog>('workoutLogs', sessionId);
+
+  // A trainer opens an athlete's workout from a notification: same details, minus the owner's own actions.
+  const isOwn = !workoutLog || !user || workoutLog.athleteId === user.uid;
+  const { data: athlete } = useDoc<UserProfile>('users', isOwn ? null : workoutLog?.athleteId ?? null);
 
   useHeaderTitle(workoutLog?.workoutName);
 
@@ -344,7 +348,7 @@ export default function HistoryDetailPage() {
         <div className="flex items-stretch gap-3">
           <div className="flex min-w-0 flex-1 flex-col">
             <p className="flex items-center gap-1.5 text-[13px] font-semibold text-volt">
-              <CheckCircle2 className="h-4 w-4" /> {t('Ukończono')}
+              <CheckCircle2 className="h-4 w-4" /> {t('Ukończono')}{!isOwn && athlete?.name ? ` · ${athlete.name}` : ''}
             </p>
             <h1
               className={cn(
@@ -366,14 +370,16 @@ export default function HistoryDetailPage() {
               </p>
             )}
 
-            <div className="-ml-2.5 mt-auto flex pt-2">
-              <Button onClick={handleShare} variant="ghost" size="icon" aria-label={t('Udostępnij trening')}>
-                <Share2 className="h-4 w-4" />
-              </Button>
-              <Button onClick={handleSaveAsTemplate} disabled={isSavingTemplate} variant="ghost" size="icon" aria-label={t('Zapisz jako szablon treningu')}>
-                <Copy className="h-4 w-4" />
-              </Button>
-            </div>
+            {isOwn && (
+              <div className="-ml-2.5 mt-auto flex pt-2">
+                <Button onClick={handleShare} variant="ghost" size="icon" aria-label={t('Udostępnij trening')}>
+                  <Share2 className="h-4 w-4" />
+                </Button>
+                <Button onClick={handleSaveAsTemplate} disabled={isSavingTemplate} variant="ghost" size="icon" aria-label={t('Zapisz jako szablon treningu')}>
+                  <Copy className="h-4 w-4" />
+                </Button>
+              </div>
+            )}
           </div>
 
           {/* Workout Photo */}
@@ -392,21 +398,23 @@ export default function HistoryDetailPage() {
                   loading="lazy"
                 />
               </button>
-              <button
+              {isOwn && <button
                 type="button"
                 onClick={() => setIsStoryOpen(true)}
                 aria-label={t('Udostępnij zdjęcie jako Story na Instagramie')}
                 className="absolute inset-x-2 bottom-2 flex h-9 items-center justify-center gap-1.5 rounded-full bg-black/60 text-xs font-semibold text-white backdrop-blur-md transition-transform active:scale-95"
               >
                 <Aperture className="h-3.5 w-3.5" /> {t('Story')}
-              </button>
+              </button>}
             </div>
           )}
         </div>
 
-        <Button variant="secondary" className="mt-3 w-full gap-2" onClick={() => setIsSummaryOpen(true)}>
-          <Sparkles className="h-4 w-4" /> {t('Zobacz podsumowanie')}
-        </Button>
+        {isOwn && (
+          <Button variant="secondary" className="mt-3 w-full gap-2" onClick={() => setIsSummaryOpen(true)}>
+            <Sparkles className="h-4 w-4" /> {t('Zobacz podsumowanie')}
+          </Button>
+        )}
       </section>
 
       {/* Key Performance Indicators (KPIs) 4-tile grid */}
@@ -493,9 +501,9 @@ export default function HistoryDetailPage() {
         </div>
       </section>
 
-      {workoutLog.rewards && workoutLog.rewards.xp > 0 && <WorkoutRewards rewards={workoutLog.rewards} />}
+      {isOwn && workoutLog.rewards && workoutLog.rewards.xp > 0 && <WorkoutRewards rewards={workoutLog.rewards} />}
 
-      {workoutLog.rewards?.coins !== undefined && (
+      {isOwn && workoutLog.rewards?.coins !== undefined && (
         <PetCheer
           pet={workoutLog.rewards.pet ?? null}
           coins={workoutLog.rewards.coins}
@@ -785,38 +793,42 @@ export default function HistoryDetailPage() {
       {/* Bottom Actions Card / Thumb Zone. #outlet reserves room for the tab
           bar, so when the bar slides away the card follows it down instead of
           leaving an empty strip. */}
-      <section
-        id="thumb-zone"
-        className="sticky bottom-4 z-20 rounded-2xl border border-border/80 bg-background/90 p-3 backdrop-blur-md transition-transform duration-300 ease-out group-data-[chrome=hidden]/chrome:translate-y-[var(--tabbar-h)]"
-      >
-        <div className="flex items-center gap-2.5">
-          <Button
-            onClick={handleRepeatWorkout}
-            className="flex-1 h-12 gap-2 rounded-xl text-sm font-bold"
-          >
-            <RotateCcw className="h-4 w-4" />
-            {t('Powtórz ten trening')}
-          </Button>
+      {isOwn && (
+        <section
+          id="thumb-zone"
+          className="sticky bottom-4 z-20 rounded-2xl border border-border/80 bg-background/90 p-3 backdrop-blur-md transition-transform duration-300 ease-out group-data-[chrome=hidden]/chrome:translate-y-[var(--tabbar-h)]"
+        >
+          <div className="flex items-center gap-2.5">
+            <Button
+              onClick={handleRepeatWorkout}
+              className="flex-1 h-12 gap-2 rounded-xl text-sm font-bold"
+            >
+              <RotateCcw className="h-4 w-4" />
+              {t('Powtórz ten trening')}
+            </Button>
 
-          <Button
-            onClick={handleSaveAsTemplate}
-            disabled={isSavingTemplate}
-            variant="outline"
-            className="h-12 gap-2 rounded-xl text-sm font-medium border-border/70"
-          >
-            <Copy className="h-4 w-4" />
-            <span className="sr-only">{t('Zapisz jako szablon')}</span>
-            <span >{t('Szablon')}</span>
-          </Button>
-        </div>
-      </section>
+            <Button
+              onClick={handleSaveAsTemplate}
+              disabled={isSavingTemplate}
+              variant="outline"
+              className="h-12 gap-2 rounded-xl text-sm font-medium border-border/70"
+            >
+              <Copy className="h-4 w-4" />
+              <span className="sr-only">{t('Zapisz jako szablon')}</span>
+              <span >{t('Szablon')}</span>
+            </Button>
+          </div>
+        </section>
+      )}
 
-      <CoachSummaryDialog
-        workoutLogId={workoutLog.id}
-        savedSummary={workoutLog.aiSummary}
-        open={isSummaryOpen}
-        onOpenChange={handleSummaryOpenChange}
-      />
+      {isOwn && (
+        <CoachSummaryDialog
+          workoutLogId={workoutLog.id}
+          savedSummary={workoutLog.aiSummary}
+          open={isSummaryOpen}
+          onOpenChange={handleSummaryOpenChange}
+        />
+      )}
 
       {photoUrl && storyData && (
         <ShareWorkoutDialog

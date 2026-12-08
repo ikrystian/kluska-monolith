@@ -241,6 +241,7 @@ const policies: Record<string, CollectionPolicy> = {
   achievements: owned('ownerId'),
   habits: owned('ownerId'),
   habitlogs: owned('ownerId'),
+  shoppingItems: owned('ownerId'),
   stravaActivities: owned('ownerId'),
   surveyResponses: owned('athleteId'),
 

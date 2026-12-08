@@ -68,10 +68,10 @@ export async function notifyUser(
   title: string,
   message: string,
   link: string,
-  options: { push?: boolean; metadata?: Record<string, string> } = {}
+  options: { push?: boolean; metadata?: Record<string, string>; actorId?: string } = {}
 ) {
   try {
-    await Notification.create({ userId, type: 'info', title, message, link, isRead: false, metadata: options.metadata });
+    await Notification.create({ userId, type: 'info', title, message, link, isRead: false, metadata: options.metadata, actorId: options.actorId });
     if (options.push) await pushToUsers([userId], { title, body: message, url: link });
   } catch (error) {
     console.error('Failed to notify user:', error);
@@ -79,28 +79,61 @@ export async function notifyUser(
 }
 
 /**
- * Tells every accepted friend of `userId` about a finished activity: an in-app
- * notification plus a push to their registered devices. Never throws — a
- * failed fan-out must not fail the save that triggered it.
+ * Tells the people around `userId` about a finished activity: an in-app
+ * notification plus a push to their registered devices. The athlete's trainer
+ * gets it with a link straight to the activity's details (`detailsLink`);
+ * friends, who can't open someone else's workout, land on the dashboard.
+ * Never throws — a failed fan-out must not fail the save that triggered it.
  */
-export async function notifyFriendsOfActivity(userId: string, message: string) {
+export async function notifyFriendsOfActivity(userId: string, message: string, detailsLink?: string) {
   try {
-    const friendIds = await getFriendIds(userId);
-    if (friendIds.length === 0) return;
+    const [friendIds, account] = await Promise.all([
+      getFriendIds(userId),
+      User.findById(userId).select('name trainerId').lean<{ name?: string; trainerId?: string }>(),
+    ]);
+    const trainerId = account?.trainerId;
+    const recipients = trainerId ? friendIds.filter(id => id !== trainerId) : friendIds;
+    if (recipients.length === 0 && !trainerId) return;
 
     const name = (await getUserSummaries([userId])).get(userId)?.displayName ?? 'Znajomy';
     const title = `${name}: nowa aktywność`;
     const body = `${name} ${message}`;
     const url = '/athlete/dashboard';
 
-    await Notification.insertMany(
-      friendIds.map(id => ({ userId: id, type: 'info', title, message: body, link: url, isRead: false }))
-    );
+    const notifications = recipients.map(id => ({ userId: id, type: 'info', title, message: body, link: url, isRead: false, actorId: userId }));
+    if (trainerId) {
+      notifications.push({
+        userId: trainerId,
+        type: 'info',
+        title: `${account?.name || name}: nowa aktywność`,
+        message: `${account?.name || name} ${message}`,
+        link: detailsLink ?? url,
+        isRead: false,
+        actorId: userId,
+      });
+    }
+    await Notification.insertMany(notifications);
 
-    await pushToUsers(friendIds, { title, body, url });
+    await pushToUsers(recipients, { title, body, url });
+    if (trainerId) {
+      await pushToUsers([trainerId], {
+        title: `${account?.name || name}: nowa aktywność`,
+        body: `${account?.name || name} ${message}`,
+        url: detailsLink ?? url,
+      });
+    }
   } catch (error) {
     console.error('Failed to notify friends of activity:', error);
   }
+}
+
+/** Where a trainer lands from the notification: the saved workout or run, or null for anything else. */
+export function activityDetailsLink(collection: string, doc: Record<string, any>): string | undefined {
+  const id = doc._id ?? doc.id;
+  if (!id) return undefined;
+  if (collection === 'workoutLogs') return `/athlete/history/${id}`;
+  if (collection === 'runningSessions') return `/athlete/running/${id}`;
+  return undefined;
 }
 
 /** Describes a saved workout/run for the friends' notification, or null if it isn't a finished activity. */

@@ -42,7 +42,8 @@ export async function PATCH(
         friendship.requesterId,
         'Nowy znajomy',
         `Ty i ${myName} jesteście teraz znajomymi.`,
-        '/athlete/social?tab=friends'
+        '/athlete/social?tab=friends',
+        { actorId: user.id }
       );
     }
 

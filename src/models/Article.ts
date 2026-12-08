@@ -1,6 +1,6 @@
 import mongoose, { Schema, Model } from 'mongoose';
 import { cacheKeys, invalidateOnWrite } from '../lib/server-cache';
-import { RECIPE_LIMITS, RECIPE_MEAL_TYPES, type ArticleRecipe } from '../lib/article-recipe';
+import { RECIPE_LIMITS, RECIPE_MEAL_TYPES, type ArticleRecipe, type RecipeIngredient } from '../lib/article-recipe';
 
 export interface IArticle {
   _id: string;
@@ -18,6 +18,15 @@ export interface IArticle {
   updatedAt: Date;
 }
 
+const IngredientSchema = new Schema<RecipeIngredient>(
+  {
+    name: { type: String, required: true, trim: true, maxlength: RECIPE_LIMITS.ingredientName },
+    amount: { type: Number, min: 0, max: RECIPE_LIMITS.ingredientAmount },
+    unit: { type: String, trim: true, maxlength: 20 },
+  },
+  { _id: false }
+);
+
 const RecipeSchema = new Schema<ArticleRecipe>(
   {
     dishName: { type: String, trim: true, maxlength: 120 },
@@ -28,6 +37,7 @@ const RecipeSchema = new Schema<ArticleRecipe>(
     protein: { type: Number, required: true, min: 0, max: RECIPE_LIMITS.protein },
     carbs: { type: Number, required: true, min: 0, max: RECIPE_LIMITS.carbs },
     fat: { type: Number, required: true, min: 0, max: RECIPE_LIMITS.fat },
+    ingredients: { type: [IngredientSchema], default: undefined },
   },
   { _id: false }
 );

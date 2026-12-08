@@ -3,6 +3,7 @@ import { getRequestUser } from '@/lib/api-auth';
 import dbConnect from '@/lib/db';
 import { Notification } from '@/models';
 import { jsonWithEtag } from '@/lib/http-cache';
+import { getUserSummaries } from '@/lib/friends';
 
 export async function GET(req: NextRequest) {
     try {
@@ -32,9 +33,19 @@ export async function GET(req: NextRequest) {
             Notification.countDocuments({ userId: user.id, isRead: false }),
         ]);
 
+        // Notifications about a person carry their picture and name for the row.
+        const actors = await getUserSummaries(notifications.flatMap(n => (n.actorId ? [n.actorId] : [])));
+        const data = notifications.map(n => {
+            const actor = n.actorId ? actors.get(n.actorId) : undefined;
+            return {
+                ...n.toJSON(),
+                ...(actor ? { actor: { id: actor.userId, name: actor.displayName, avatarUrl: actor.avatarUrl } } : {}),
+            };
+        });
+
         // Polled by every open app: an unchanged list goes back as an empty 304.
         return jsonWithEtag(req, {
-            data: notifications,
+            data,
             meta: {
                 total,
                 unreadCount,

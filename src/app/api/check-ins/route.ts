@@ -160,6 +160,7 @@ export async function POST(request: NextRequest) {
                         title: 'Nowy Check-in',
                         message: 'Twój trener wysłał Ci tygodniowy check-in do wypełnienia.',
                         link: '/athlete/check-in',
+                        actorId: authUser.id,
                         isRead: false,
                     });
                 }

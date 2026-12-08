@@ -39,6 +39,8 @@ export * from './Notification';
 // Habits models
 export * from './Habit';
 export * from './HabitLog';
+// Shopping list
+export * from './ShoppingItem';
 // Survey models
 export * from './Survey';
 export * from './SurveyResponse';

@@ -124,7 +124,9 @@ export async function GET(request: NextRequest) {
           status: 'published (domyślnie) | draft',
           type: 'article (domyślnie, wpis bazy wiedzy) | social (post społecznościowy)',
           recipe:
-            'Opcjonalnie, dla przepisów (kategoria "Przepisy"): { dishName?, servings?, prepMinutes?, mealType?: Breakfast|Lunch|Dinner|Snack, calories, protein, carbs, fat } — makro na 1 porcję; pozwala dodać danie do dzienniczka kalorii',
+            'Opcjonalnie, dla przepisów (kategoria "Przepisy"): { dishName?, servings?, prepMinutes?, mealType?: Breakfast|Lunch|Dinner|Snack, calories, protein, carbs, fat, ingredients? } — makro na 1 porcję; pozwala dodać danie do dzienniczka kalorii. Samo "ingredients" (bez makro) też jest poprawnym przepisem.',
+          'recipe.ingredients':
+            'Opcjonalnie: lista składników, z których sportowiec doda pozycje do listy zakupów (wszystkie naraz lub pojedynczo). Elementy: obiekt { name, amount?, unit? } (np. { "name": "pierś z kurczaka", "amount": 300, "unit": "g" }) albo tekst ("300 g pierś z kurczaka", "sól"). Ilości dotyczą całego przepisu (wszystkich porcji). Można też podać jako tekst z jednym składnikiem w linii. Pole "ingredients" można przesłać także na najwyższym poziomie ciała zapytania.',
         },
       },
     },
@@ -240,7 +242,11 @@ export async function POST(request: NextRequest) {
       postData.coverImageUrl || postData.imageUrl || postData.image;
     const imageHint = postData.imageHint;
     const status = postData.status === 'draft' ? 'draft' : 'published';
-    const recipe = parseRecipe(postData.recipe ?? rawBody.recipe);
+    const recipeInput = postData.recipe ?? rawBody.recipe;
+    const recipe = parseRecipe({
+      ...(recipeInput && typeof recipeInput === 'object' ? recipeInput : {}),
+      ingredients: recipeInput?.ingredients ?? postData.ingredients ?? rawBody.ingredients,
+    });
 
     if (!title || typeof title !== 'string' || !title.trim()) {
       return NextResponse.json(

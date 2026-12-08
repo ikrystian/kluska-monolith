@@ -2,12 +2,13 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { BookOpen, Check, ChefHat, Clock, Plus, Share2, Users } from 'lucide-react';
+import { BookOpen, Check, ChefHat, Clock, Loader2, Plus, Share2, ShoppingCart, Users } from 'lucide-react';
 import { useCollection, useDoc } from '@/lib/db-hooks';
-import type { Article, ArticleCategory } from '@/lib/types';
+import type { Article, ArticleCategory, RecipeIngredient } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
+import hotToast from 'react-hot-toast';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
 import { ArticleRow, CategoryPill } from '@/components/knowledge/ArticleCards';
@@ -22,6 +23,7 @@ import {
 } from '@/components/knowledge/knowledge-utils';
 import { AddRecipeSheet } from '@/components/nutrition/AddRecipeSheet';
 import { MEAL_TYPE_LABELS } from '@/lib/nutrition';
+import { formatShoppingEntry, useShoppingList, type AddResult } from '@/lib/shopping';
 import { plural } from '@/lib/plural';
 import { formatDate, inSentence, t, tx } from '@/i18n';
 import { AdSlot } from '@/components/ads/AdSlot';
@@ -226,6 +228,7 @@ export default function ArticlePage() {
         </header>
 
         {isRecipe && <RecipeCard article={article} onAdd={openRecipeSheet} />}
+        {isRecipe && <IngredientsCard article={article} />}
 
         <div id="knowledge-zone-article" className="article-body mt-6" dangerouslySetInnerHTML={{ __html: article.content }} />
 
@@ -365,6 +368,98 @@ function RecipeCard({ article, onAdd }: { article: Article; onAdd: () => void })
           })}
         </p>
       )}
+    </section>
+  );
+}
+
+/** What a batch of ingredients did to the list, in one sentence for the toast. */
+function addedMessage({ added, merged, skipped }: AddResult): string {
+  if (added + merged === 0 && skipped > 0) return t('Te składniki są już na liście zakupów');
+  return t('Dodano do listy zakupów: {count}', { count: added + merged });
+}
+
+/** Ingredients of a recipe with a way onto the shopping list — all at once or one by one. */
+function IngredientsCard({ article }: { article: Article }) {
+  const ingredients = article.recipe?.ingredients ?? [];
+  const { toBuy, isOnList, addItems } = useShoppingList();
+  const [busy, setBusy] = useState<string | 'all' | null>(null);
+
+  if (ingredients.length === 0) return null;
+
+  const source = { articleId: article.id, articleTitle: article.recipe?.dishName || article.title };
+  const missing = ingredients.filter(ingredient => !isOnList(ingredient));
+
+  const add = async (entries: RecipeIngredient[], target: string | 'all') => {
+    if (busy) return;
+    haptic('tap');
+    setBusy(target);
+    try {
+      hotToast.success(addedMessage(await addItems(entries, source)));
+    } catch {
+      haptic('warning');
+      hotToast.error(t('Nie udało się dodać do listy zakupów. Spróbuj ponownie.'));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  return (
+    <section className="mt-3 rounded-2xl bg-card p-4" aria-label={t('Składniki')}>
+      <div className="flex items-center justify-between gap-3">
+        <p className="flex items-center gap-2 text-[15px] font-semibold">
+          <ShoppingCart className="h-4 w-4 text-food" />
+          {t('Składniki')}
+        </p>
+        {toBuy.length > 0 && (
+          <Link to="/athlete/shopping-list" className="text-sm font-semibold text-primary hover:underline">
+            {t('Lista zakupów ({count})', { count: toBuy.length })}
+          </Link>
+        )}
+      </div>
+
+      <ul className="mt-2 divide-y divide-border/60">
+        {ingredients.map((ingredient, index) => {
+          const onList = isOnList(ingredient);
+          const key = String(index);
+          return (
+            <li key={key} className="flex items-center gap-3 py-1.5">
+              <span className="min-w-0 flex-1 text-[15px] leading-snug">{formatShoppingEntry(ingredient)}</span>
+              <button
+                type="button"
+                onClick={() => add([ingredient], key)}
+                disabled={onList || busy !== null}
+                aria-label={
+                  onList
+                    ? t('Na liście zakupów: {name}', { name: ingredient.name })
+                    : t('Dodaj do listy zakupów: {name}', { name: ingredient.name })
+                }
+                className={cn(
+                  'grid h-10 w-10 shrink-0 place-items-center rounded-full transition-colors',
+                  onList ? 'text-volt' : 'text-food active:bg-secondary'
+                )}
+              >
+                {busy === key ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : onList ? (
+                  <Check className="h-5 w-5" />
+                ) : (
+                  <Plus className="h-5 w-5" />
+                )}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+
+      <Button
+        variant="secondary"
+        className="mt-3 h-12 w-full rounded-2xl text-[15px]"
+        onClick={() => add(missing, 'all')}
+        disabled={missing.length === 0 || busy !== null}
+      >
+        {busy === 'all' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShoppingCart className="mr-2 h-4 w-4" />}
+        {missing.length === 0 ? t('Wszystkie składniki są na liście') : t('Dodaj wszystkie do listy zakupów')}
+      </Button>
     </section>
   );
 }

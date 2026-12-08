@@ -7,6 +7,8 @@ export interface INotification extends Document {
     title: string;
     message: string;
     link?: string;
+    /** The user the notification is about (who liked, invited, finished a workout); shown as the row's picture. */
+    actorId?: string;
     isRead: boolean;
     createdAt: Date;
     updatedAt: Date;
@@ -24,6 +26,7 @@ const NotificationSchema = new Schema<INotification>(
         title: { type: String, required: true },
         message: { type: String, required: true },
         link: { type: String },
+        actorId: { type: String },
         isRead: { type: Boolean, default: false },
         metadata: { type: Map, of: Schema.Types.Mixed },
     },

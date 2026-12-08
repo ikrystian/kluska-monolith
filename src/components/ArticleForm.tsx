@@ -8,12 +8,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { RichTextEditor } from '@/components/RichTextEditor';
 import { Loader2, ArrowLeft, ChefHat } from 'lucide-react';
 import Link from 'next/link';
-import { isRecipeCategory, parseRecipe, type ArticleRecipe } from '@/lib/article-recipe';
+import { formatIngredient, isRecipeCategory, parseRecipe, type ArticleRecipe } from '@/lib/article-recipe';
 
 interface Article {
   id: string;
@@ -54,11 +55,13 @@ const articleSchema = z.object({
   recipeProtein: z.string().optional(),
   recipeCarbs: z.string().optional(),
   recipeFat: z.string().optional(),
+  // One ingredient per line, e.g. "300 g pierś z kurczaka".
+  recipeIngredients: z.string().optional(),
 });
 
 export type ArticleFormValues = z.infer<typeof articleSchema>;
 
-/** Recipe block to save with the article, or null when it is not a recipe / has no kcal. */
+/** Recipe block to save with the article, or null when it is not a recipe / has neither kcal nor ingredients. */
 export function recipeFromForm(data: ArticleFormValues): ArticleRecipe | null {
   if (!isRecipeCategory(data.category)) return null;
   return parseRecipe({
@@ -70,6 +73,7 @@ export function recipeFromForm(data: ArticleFormValues): ArticleRecipe | null {
     protein: data.recipeProtein || 0,
     carbs: data.recipeCarbs || 0,
     fat: data.recipeFat || 0,
+    ingredients: data.recipeIngredients,
   });
 }
 
@@ -110,6 +114,7 @@ export function ArticleForm({ article, categories, onSubmit, isLoading }: Articl
       recipeProtein: asText(article?.recipe?.protein),
       recipeCarbs: asText(article?.recipe?.carbs),
       recipeFat: asText(article?.recipe?.fat),
+      recipeIngredients: (article?.recipe?.ingredients ?? []).map(formatIngredient).join('\n'),
     },
   });
   const isRecipe = isRecipeCategory(form.watch('category'));
@@ -322,6 +327,27 @@ export function ArticleForm({ article, categories, onSubmit, isLoading }: Articl
                       />
                     ))}
                   </div>
+
+                  <FormField
+                    control={form.control}
+                    name="recipeIngredients"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Składniki (lista zakupów)</FormLabel>
+                        <FormControl>
+                          <Textarea
+                            {...field}
+                            rows={6}
+                            placeholder={'300 g pierś z kurczaka\n2 jajka\n1 łyżka oliwy\nsól'}
+                          />
+                        </FormControl>
+                        <FormDescription>
+                          Jeden składnik w linii, najlepiej z ilością na cały przepis. Podopieczni dodadzą je do listy zakupów — wszystkie naraz lub pojedynczo.
+                        </FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
               )}
 

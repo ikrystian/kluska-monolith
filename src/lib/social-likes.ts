@@ -78,6 +78,7 @@ export async function notifyLike(likerId: string, target: LikeTarget, targetKey:
     await notifyUser(target.ownerId, 'Nowe polubienie', `${name} lubi ${target.label}.`, target.link, {
       push: true,
       metadata: { kind: 'like', likeKey },
+      actorId: likerId,
     });
   } catch (error) {
     console.error('Failed to notify about a like:', error);

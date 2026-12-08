@@ -66,6 +66,7 @@ const SocialPage = lazy(() => import('@/pages/athlete/Social'));
 const PublicProfilePage = lazy(() => import('@/pages/athlete/PublicProfile'));
 const ChallengesPage = lazy(() => import('@/pages/athlete/Challenges'));
 const ChallengeDetailPage = lazy(() => import('@/pages/athlete/ChallengeDetail'));
+const ShoppingListPage = lazy(() => import('@/pages/athlete/ShoppingList'));
 const ShopPage = lazy(() => import('@/pages/athlete/Shop'));
 const SettingsPage = lazy(() => import('@/pages/athlete/Settings'));
 const YouPage = lazy(() => import('@/pages/athlete/You'));
@@ -208,6 +209,7 @@ export default function App() {
                 <Route path="workout-plans" element={<WorkoutPlansPage />} />
                 <Route path="settings" element={<SettingsPage />} />
                 <Route path="shop" element={<ShopPage />} />
+                <Route path="shopping-list" element={<ShoppingListPage />} />
                 <Route path="you" element={<YouPage />} />
                 <Route path="you/edit" element={<ProfileEditPage />} />
 
