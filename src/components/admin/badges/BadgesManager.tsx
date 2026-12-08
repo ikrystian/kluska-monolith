@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { BadgeList, AchievementBadgeDoc } from './BadgeList';
+import { BadgeList, AchievementBadgeDoc, ALL_TRACKS } from './BadgeList';
 import { BadgeForm, BadgeFormValues } from './BadgeForm';
 import { Button } from '@/components/ui/button';
 import { Loader2, Plus } from 'lucide-react';
@@ -24,6 +24,8 @@ export function BadgesManager() {
     const [view, setView] = useState<'list' | 'create' | 'edit'>('list');
     const [editingBadge, setEditingBadge] = useState<AchievementBadgeDoc | undefined>(undefined);
     const [deleteId, setDeleteId] = useState<string | null>(null);
+    const [trackFilter, setTrackFilter] = useState<string>(ALL_TRACKS);
+    const [trackSearch, setTrackSearch] = useState<string>('');
 
     const fetchBadges = async () => {
         setIsLoading(true);
@@ -134,6 +136,10 @@ export function BadgesManager() {
             ) : view === 'list' ? (
                 <BadgeList
                     badges={badges}
+                    trackFilter={trackFilter}
+                    trackSearch={trackSearch}
+                    onTrackFilterChange={setTrackFilter}
+                    onTrackSearchChange={setTrackSearch}
                     onEdit={(badge) => {
                         setEditingBadge(badge);
                         setView('edit');

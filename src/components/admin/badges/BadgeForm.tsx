@@ -1,12 +1,14 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { Loader2 } from 'lucide-react';
+import { ImageIcon, ImageOff, Loader2, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { LocalUploadButton } from '@/components/shared/LocalUploadButton';
+import { resolveStoredImageUrl, uploadClientFiles } from '@/lib/upload';
 import {
     Form,
     FormControl,
@@ -52,6 +54,110 @@ const badgeSchema = z.object({
 
 export type BadgeFormValues = z.infer<typeof badgeSchema>;
 
+const BADGE_ICON_ACCEPT = '.jpg,.jpeg,.png,.webp,.svg,image/jpeg,image/png,image/webp,image/svg+xml';
+const ALLOWED_ICON_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml']);
+const ALLOWED_ICON_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'webp', 'svg']);
+
+function isAllowedBadgeIconFile(file: File): boolean {
+    const ext = file.name.includes('.') ? file.name.split('.').pop()!.toLowerCase() : '';
+    if (file.type) {
+        return ALLOWED_ICON_MIME_TYPES.has(file.type.toLowerCase()) && (!ext || ALLOWED_ICON_EXTENSIONS.has(ext));
+    }
+    return ALLOWED_ICON_EXTENSIONS.has(ext);
+}
+
+interface BadgeIconUploadFieldProps {
+    value: string;
+    onChange: (value: string) => void;
+    disabled?: boolean;
+    onUploadingChange?: (uploading: boolean) => void;
+}
+
+/** Upload control for badge icons accepting JPG, PNG, WebP, or SVG files. */
+function BadgeIconUploadField({ value, onChange, disabled = false, onUploadingChange }: BadgeIconUploadFieldProps) {
+    const [broken, setBroken] = useState(false);
+    const [isUploading, setIsUploading] = useState(false);
+
+    useEffect(() => {
+        setBroken(false);
+    }, [value]);
+
+    const setUploading = (uploading: boolean) => {
+        setIsUploading(uploading);
+        onUploadingChange?.(uploading);
+    };
+
+    const handleFiles = async (files: File[]) => {
+        const file = files[0];
+        if (!file) return;
+
+        if (!isAllowedBadgeIconFile(file)) {
+            toast.error('Unsupported file format. Upload a JPG, PNG, WebP, or SVG image.');
+            return;
+        }
+
+        setUploading(true);
+        try {
+            const [uploaded] = await uploadClientFiles([file]);
+            if (uploaded) {
+                onChange(uploaded.url);
+                toast.success('Badge icon uploaded');
+            }
+        } catch (error) {
+            toast.error(error instanceof Error ? error.message : 'Failed to upload badge icon');
+        } finally {
+            setUploading(false);
+        }
+    };
+
+    const resolvedUrl = resolveStoredImageUrl(value);
+
+    return (
+        <div className="flex flex-col sm:flex-row items-start gap-4">
+            <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted/40">
+                {value && !broken ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                        src={resolvedUrl}
+                        alt="Badge icon preview"
+                        className="h-full w-full object-contain p-1"
+                        onError={() => setBroken(true)}
+                    />
+                ) : value && broken ? (
+                    <ImageOff className="h-6 w-6 text-muted-foreground" />
+                ) : (
+                    <ImageIcon className="h-6 w-6 text-muted-foreground/60" />
+                )}
+            </div>
+
+            <div className="w-full flex-1 space-y-2">
+                <LocalUploadButton
+                    dropzone
+                    accept={BADGE_ICON_ACCEPT}
+                    disabled={disabled || isUploading}
+                    label={isUploading ? 'Uploading...' : value ? 'Replace icon' : 'Upload icon'}
+                    onSelect={(files) => {
+                        void handleFiles(files);
+                    }}
+                    onError={() => toast.error('Unsupported file format. Upload a JPG, PNG, WebP, or SVG image.')}
+                />
+                {value && !disabled && (
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={isUploading}
+                        onClick={() => onChange('')}
+                    >
+                        <Trash2 className="mr-2 h-3.5 w-3.5" />
+                        Remove icon
+                    </Button>
+                )}
+            </div>
+        </div>
+    );
+}
+
 interface BadgeFormProps {
     initialData?: BadgeFormValues & { _id?: string };
     onSubmit: (data: BadgeFormValues) => Promise<void>;
@@ -60,6 +166,8 @@ interface BadgeFormProps {
 }
 
 export function BadgeForm({ initialData, onSubmit, onCancel, isLoading }: BadgeFormProps) {
+    const [isUploadingIcon, setIsUploadingIcon] = useState(false);
+
     // Pola z `.default()` są opcjonalne na wejściu schematu, więc typ wejścia i wyjścia się różnią.
     const form = useForm<z.input<typeof badgeSchema>, unknown, BadgeFormValues>({
         resolver: zodResolver(badgeSchema),
@@ -99,35 +207,41 @@ export function BadgeForm({ initialData, onSubmit, onCancel, isLoading }: BadgeF
     return (
         <Form {...form}>
             <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6 bg-card p-6 rounded-lg border">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <FormField
-                        control={form.control}
-                        name="name"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Name</FormLabel>
-                                <FormControl>
-                                    <Input placeholder="Early Bird" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
+                <FormField
+                    control={form.control}
+                    name="name"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Name</FormLabel>
+                            <FormControl>
+                                <Input placeholder="Early Bird" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
 
-                    <FormField
-                        control={form.control}
-                        name="iconUrl"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Icon URL (Optional)</FormLabel>
-                                <FormControl>
-                                    <Input placeholder="https://example.com/icon.png" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                </div>
+                <FormField
+                    control={form.control}
+                    name="iconUrl"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Icon (Optional)</FormLabel>
+                            <FormControl>
+                                <BadgeIconUploadField
+                                    value={field.value ?? ''}
+                                    onChange={field.onChange}
+                                    disabled={isLoading}
+                                    onUploadingChange={setIsUploadingIcon}
+                                />
+                            </FormControl>
+                            <FormDescription>
+                                Upload a badge icon in JPG, PNG, WebP, or SVG format.
+                            </FormDescription>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
 
                 <FormField
                     control={form.control}
@@ -331,10 +445,10 @@ export function BadgeForm({ initialData, onSubmit, onCancel, isLoading }: BadgeF
                 />
 
                 <div className="flex justify-end gap-4">
-                    <Button type="button" variant="outline" onClick={onCancel} disabled={isLoading}>
+                    <Button type="button" variant="outline" onClick={onCancel} disabled={isLoading || isUploadingIcon}>
                         Cancel
                     </Button>
-                    <Button type="submit" disabled={isLoading}>
+                    <Button type="submit" disabled={isLoading || isUploadingIcon}>
                         {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                         Save Badge
                     </Button>
