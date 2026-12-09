@@ -15,6 +15,8 @@
     "db:seed": "npx tsx scripts/seed.ts",
     "db:export": "npx tsx scripts/db-export.ts",
     "db:import": "npx tsx scripts/db-import.ts",
+    "db:exercises:export": "npx tsx scripts/exercises-export.ts",
+    "db:exercises:import": "npx tsx scripts/exercises-import.ts",
     "media:download": "npx tsx src/lib/import-exercise-media.ts",
     "db:seed:workouts": "npx tsx scripts/seed-popular-workouts.ts",
     "db:seed:running": "npx tsx scripts/seed-running.ts",
