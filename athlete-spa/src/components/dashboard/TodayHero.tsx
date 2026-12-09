@@ -9,6 +9,7 @@ import type { PlannedWorkout, Workout, WorkoutLog } from '@/lib/types';
 import { localeTag, t } from '@/i18n';
 import { useSnow } from '@/hooks/useSnow';
 import { CardCornerSnow, CardFrostHighlight, SnowflakeMark } from '@/components/winter/WinterAccents';
+import { resolveWorkoutImageUrl } from '@/components/workout/template-meta';
 
 const volumeOf = (log: WorkoutLog) =>
   log.exercises.reduce(
@@ -32,7 +33,7 @@ export function TodayHero({ active, planned, doneToday, lastWorkout }: TodayHero
   const snow = useSnow();
   // A workout started from a template wears that template's picture.
   const { data: template } = useDoc<Workout>('workouts', doneToday?.sourceWorkoutId ?? null);
-  const doneImage = doneToday?.sourceWorkoutId ? template?.imageUrl : undefined;
+  const doneImage = doneToday?.sourceWorkoutId ? resolveWorkoutImageUrl(template?.imageUrl) : undefined;
 
   if (active) {
     const total = active.exercises.reduce((sum, ex) => sum + ex.sets.length, 0);

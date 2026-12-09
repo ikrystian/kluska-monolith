@@ -30,10 +30,11 @@ type CreatePostFormValues = z.infer<typeof createPostSchema>;
 interface CreatePostDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  authorNickname?: string;
   onSuccess?: () => void;
 }
 
-export function CreatePostDialog({ open, onOpenChange, onSuccess }: CreatePostDialogProps) {
+export function CreatePostDialog({ open, onOpenChange, authorNickname, onSuccess }: CreatePostDialogProps) {
   const { toast } = useToast();
   const { user } = useUser();
   const { userProfile } = useUserProfile();
@@ -104,7 +105,7 @@ export function CreatePostDialog({ open, onOpenChange, onSuccess }: CreatePostDi
       // Create post
       await createDoc('socialPosts', {
         authorId: user.uid,
-        authorNickname: user.name || 'Anonymous', // This should be replaced with actual nickname
+        authorNickname: authorNickname || user.name || 'Anonymous',
         authorAvatarUrl: userProfile?.avatarUrl || undefined,
         imageUrl,
         description: data.description,

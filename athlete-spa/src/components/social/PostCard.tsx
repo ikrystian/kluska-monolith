@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { MoreVertical, Edit, Trash2 } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -14,10 +13,10 @@ import {
 import { useUser } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { SocialPost } from '@/lib/types';
-import { placeholderImages } from '@/lib/placeholder-images';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { resolveStoredImageUrl } from '@/lib/upload';
 import { LikeButton } from './LikeButton';
+import { SocialAvatar } from './SocialAvatar';
 import { dateLocale, t } from '@/i18n';
 
 interface PostCardProps {
@@ -73,15 +72,17 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
     }
   };
 
-  const getInitials = (nickname: string) => {
-    return nickname.charAt(0).toUpperCase();
-  };
-
-  const formatTimeAgo = (date: Date) => {
+  const formatTimeAgo = (date: SocialPost['createdAt']) => {
     try {
-      return formatDistanceToNow(new Date(date), {
+      const parsed =
+        date instanceof Date
+          ? date
+          : typeof date === 'object' && date !== null && 'toDate' in date && typeof date.toDate === 'function'
+            ? date.toDate()
+            : new Date(String(date));
+      return formatDistanceToNow(parsed, {
         addSuffix: true,
-        locale: dateLocale()
+        locale: dateLocale(),
       });
     } catch {
       return t('niedawno');
@@ -89,7 +90,7 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
   };
 
   return (
-    <article className="overflow-hidden rounded-2xl bg-card">
+    <article className="overflow-hidden rounded-2xl border border-border/50 bg-card">
       {/* Header */}
       <div className="flex items-center gap-3 px-4 pb-3 pt-4">
         <button
@@ -97,16 +98,15 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
           className="flex min-w-0 flex-1 items-center gap-3 text-left transition-opacity hover:opacity-80"
           onClick={() => onProfileClick(post.authorId)}
         >
-          <Avatar className="h-10 w-10 ring-2 ring-primary/20">
-            {post.authorAvatarUrl ? (
-              <AvatarImage src={post.authorAvatarUrl} alt={post.authorNickname} className="object-cover" />
-            ) : (
-              <AvatarImage src={placeholderImages.find(img => img.id === 'avatar-male')?.imageUrl} />
-            )}
-            <AvatarFallback className="bg-secondary font-semibold text-primary">
-              {getInitials(post.authorNickname)}
-            </AvatarFallback>
-          </Avatar>
+          <SocialAvatar
+            user={{
+              userId: post.authorId,
+              displayName: post.authorNickname,
+              nickname: post.authorNickname,
+              avatarUrl: post.authorAvatarUrl,
+            }}
+            className="h-10 w-10 ring-2 ring-social/25"
+          />
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold">@{post.authorNickname}</p>
             <p className="text-xs text-muted-foreground">{formatTimeAgo(post.createdAt)}</p>
@@ -116,7 +116,7 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
         {(isAuthor || isAdmin) && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0 text-muted-foreground" aria-label={t('Opcje posta')}>
+              <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0 rounded-full text-muted-foreground" aria-label={t('Opcje posta')}>
                 <MoreVertical className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -143,18 +143,18 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
 
       {/* Image */}
       <div className="px-3">
-        <div className="overflow-hidden rounded-2xl bg-secondary">
+        <div className="overflow-hidden rounded-xl bg-secondary">
           <img
             src={resolveMediaUrl(resolveStoredImageUrl(post.imageUrl))}
             alt={post.description ? t('Zdjęcie: {description}', { description: post.description }) : t('Zdjęcie z treningu')}
-            className="block max-h-[32rem] w-full object-cover"
+            className="block max-h-[30rem] w-full object-cover"
             loading="lazy"
           />
         </div>
       </div>
 
       {/* Action bar */}
-      <div className="flex items-center gap-2 px-3 pb-3 pt-2">
+      <div className="mt-2 flex items-center justify-between border-t border-border/40 px-2 py-1.5">
         <LikeButton liked={isLiked} count={post.likes?.length || 0} disabled={isLiking} onClick={handleLike} />
       </div>
     </article>

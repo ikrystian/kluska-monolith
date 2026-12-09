@@ -12,6 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { tint } from '@/components/profile/profile-ui';
 import { ScheduleWorkoutDialog } from '@/components/workouts/ScheduleWorkoutDialog';
+import { resolveWorkoutImageUrl } from '@/components/workout/template-meta';
 import {
     exerciseCount, exerciseTypeInfo, levelColor, levelLabel, seriesTarget, topWeight, totalSets,
 } from '@/components/workouts/workout-format';
@@ -96,12 +97,13 @@ export default function WorkoutDetailsPage() {
     const color = levelColor(workout.level);
     const isPublic = workout.ownerId === 'public';
     const sets = totalSets(workout.exerciseSeries);
+    const coverUrl = resolveWorkoutImageUrl(workout.imageUrl);
 
     return (
         <div className="page space-y-4">
             {/* Hero: what it is, and the one thing to do with it */}
             <section className="overflow-hidden rounded-2xl bg-primary text-primary-foreground">
-                {workout.imageUrl && <img src={workout.imageUrl} alt="" className="h-40 w-full object-cover" />}
+                {coverUrl && <img src={coverUrl} alt="" className="h-40 w-full object-cover" />}
                 <div className="p-4">
                     <p className="text-[13px] font-semibold opacity-80">
                         {levelLabel(workout.level)}

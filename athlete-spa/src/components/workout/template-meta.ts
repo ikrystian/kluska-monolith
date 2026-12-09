@@ -1,4 +1,6 @@
 import { differenceInCalendarDays } from 'date-fns';
+import { resolveMediaUrl } from '@/lib/api-client';
+import { resolveStoredImageUrl } from '@/lib/upload';
 import type { ExerciseSeries, Workout, WorkoutLog } from '@/lib/types';
 import { areaOfMuscle, areaReadiness, MUSCLE_AREAS, type MuscleAreaId } from '@/lib/muscle-areas';
 import { inSentence, t } from '@/i18n';
@@ -77,8 +79,15 @@ export function templateAreaLabels(series: ExerciseSeries[] | undefined, max = 3
     .filter(Boolean);
 }
 
+/** Resolves a stored workout/template image path (`/upload-data/...`, key, or URL) against the backend URL. */
+export function resolveWorkoutImageUrl(imageUrl?: string | null): string | undefined {
+  if (!imageUrl) return undefined;
+  const normalized = resolveStoredImageUrl(imageUrl);
+  return normalized ? resolveMediaUrl(normalized) : undefined;
+}
+
 export const templateCover = (workout: Pick<Workout, 'imageUrl' | 'exerciseSeries'>) =>
-  workout.imageUrl || FOCUS_META[templateFocus(workout.exerciseSeries)].cover;
+  resolveWorkoutImageUrl(workout.imageUrl) || FOCUS_META[templateFocus(workout.exerciseSeries)].cover;
 
 export const totalSetCount = (series: ExerciseSeries[] | undefined) =>
   (series ?? []).reduce((sum, s) => sum + (s.sets?.length ?? 0), 0);

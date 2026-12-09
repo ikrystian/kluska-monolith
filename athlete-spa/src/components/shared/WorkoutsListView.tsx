@@ -12,6 +12,7 @@ import { PlusCircle, Dumbbell, Clock, Signal, Search, Plus, Edit, Trash2, BarCha
 import { Link } from 'react-router-dom';
 import { useToast } from '@/hooks/use-toast';
 import { AnimatePresence, AnimatedCard } from '@/components/motion';
+import { resolveWorkoutImageUrl } from '@/components/workout/template-meta';
 import { plural, t } from '@/i18n';
 import {
     AlertDialog,
@@ -269,11 +270,13 @@ export function WorkoutsListView({
                     {filteredWorkouts.map((workout) => (
                         <AnimatedCard key={workout.id} className="overflow-hidden flex flex-col transition-shadow">
                             {/* Image section - not shown for admin */}
-                            {role !== 'admin' && (
+                            {role !== 'admin' && (() => {
+                                const imageUrl = resolveWorkoutImageUrl(workout.imageUrl);
+                                return (
                                 <div className="relative h-48 w-full bg-muted">
-                                    {workout.imageUrl ? (
+                                    {imageUrl ? (
                                         <img
-                                            src={workout.imageUrl}
+                                            src={imageUrl}
                                             alt={workout.name}
                                             loading="lazy"
                                             decoding="async"
@@ -295,7 +298,8 @@ export function WorkoutsListView({
                                         </div>
                                     )}
                                 </div>
-                            )}
+                                );
+                            })()}
 
                             <CardHeader>
                                 <CardTitle className={role === 'admin' ? 'font-headline' : 'line-clamp-1'}>

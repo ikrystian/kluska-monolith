@@ -4,12 +4,15 @@ import { format } from 'date-fns';
 import {
   Activity,
   Bike,
+  Camera,
   ChevronRight,
   Dumbbell,
+  Flame,
   Footprints,
   Loader2,
   Plus,
   Send,
+  Sparkles,
   Target,
   Trash2,
   Users,
@@ -20,9 +23,11 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
-import { apiFetch } from '@/lib/api-client';
+import { apiFetch, resolveMediaUrl } from '@/lib/api-client';
+import { resolveStoredImageUrl } from '@/lib/upload';
 import { useUser } from '@/lib/db-hooks';
 import { toast } from '@/hooks/use-toast';
+import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
 import {
   SOCIAL_KEYS,
@@ -44,18 +49,23 @@ import { TourAnchor } from '@/components/tour/TourAnchor';
 
 const MAX_STATUS_LENGTH = 280;
 const STRAVA_COLOR = '#FC4C02';
+const ACTIVE_WINDOW_MS = 48 * 60 * 60 * 1000;
+
+type FeedFilter = 'all' | 'activity' | 'status' | 'goal';
 
 type FeedEntry =
-  | { kind: 'activity'; key: string; date: string; item: FriendActivityItem }
-  | { kind: 'status'; key: string; date: string; status: FriendStatusPost }
-  | { kind: 'goal'; key: string; date: string; goal: FriendGoalPost };
+  | { kind: 'activity'; key: string; date: string; userId: string; item: FriendActivityItem }
+  | { kind: 'status'; key: string; date: string; userId: string; status: FriendStatusPost }
+  | { kind: 'goal'; key: string; date: string; userId: string; goal: FriendGoalPost };
 
 interface FriendsFeedProps {
+  meSummary?: SocialUserSummary;
   onProfileClick: (userId: string) => void;
   onOpenPeople: () => void;
+  onCreatePost?: () => void;
 }
 
-export function FriendsFeed({ onProfileClick, onOpenPeople }: FriendsFeedProps) {
+export function FriendsFeed({ meSummary, onProfileClick, onOpenPeople, onCreatePost }: FriendsFeedProps) {
   const { data: friendsData, isLoading: friendsLoading } = useFriends();
   const { data: activity, isLoading: activityLoading, error: activityError, mutate: refetchActivity } =
     useFriendsActivity();
@@ -63,42 +73,80 @@ export function FriendsFeed({ onProfileClick, onOpenPeople }: FriendsFeedProps) 
     useFriendStatuses();
   // Goals only enrich the feed, so a failed request (e.g. a backend without the endpoint yet) just leaves them out.
   const { data: goals, isLoading: goalsLoading, mutate: refetchGoals } = useFriendGoals();
+  const [filter, setFilter] = useState<FeedFilter>('all');
 
   const friends = friendsData?.friends ?? [];
   const incoming = friendsData?.incoming ?? [];
 
   // Activity covers friends only; statuses also include the caller's own, so they come from their own endpoint.
-  const days = useMemo(() => {
-    const entries: FeedEntry[] = [
+  const { allEntries, activeFriendIds, counts } = useMemo(() => {
+    const combined: FeedEntry[] = [
       ...(activity ?? [])
         .filter(item => item.type !== 'status')
-        .map(item => ({ kind: 'activity' as const, key: `${item.type}-${item.id}`, date: item.date, item })),
+        .map(item => ({
+          kind: 'activity' as const,
+          key: `${item.type}-${item.id}`,
+          date: item.date,
+          userId: item.userId,
+          item,
+        })),
       ...(statuses ?? []).map(status => ({
         kind: 'status' as const,
         key: `status-${status.id}`,
         date: status.createdAt,
+        userId: status.authorId,
         status,
       })),
-      ...(goals ?? []).map(goal => ({ kind: 'goal' as const, key: `goal-${goal.id}`, date: goal.createdAt, goal })),
+      ...(goals ?? []).map(goal => ({
+        kind: 'goal' as const,
+        key: `goal-${goal.id}`,
+        date: goal.createdAt,
+        userId: goal.ownerId,
+        goal,
+      })),
     ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
+    const now = Date.now();
+    const activeIds = new Set<string>();
+    const categoryCounts = { all: combined.length, activity: 0, status: 0, goal: 0 };
+
+    for (const entry of combined) {
+      categoryCounts[entry.kind] += 1;
+      const age = now - new Date(entry.date).getTime();
+      if (age >= 0 && age <= ACTIVE_WINDOW_MS) activeIds.add(entry.userId);
+    }
+
+    return { allEntries: combined, activeFriendIds: activeIds, counts: categoryCounts };
+  }, [activity, statuses, goals]);
+
+  const days = useMemo(() => {
+    const filtered = filter === 'all' ? allEntries : allEntries.filter(entry => entry.kind === filter);
     const groups: { day: string; label: string; entries: FeedEntry[] }[] = [];
-    for (const entry of entries) {
+    for (const entry of filtered) {
       const day = format(new Date(entry.date), 'yyyy-MM-dd');
       const last = groups[groups.length - 1];
       if (last?.day === day) last.entries.push(entry);
       else groups.push({ day, label: dayLabel(entry.date), entries: [entry] });
     }
     return groups;
-  }, [activity, statuses, goals]);
+  }, [allEntries, filter]);
 
   const isFeedLoading = (activityLoading && !activity) || (statusesLoading && !statuses) || (goalsLoading && !goals);
   const hasError = activityError || statusesError;
 
+  const allFilterChips: { id: FeedFilter; label: string; count: number }[] = [
+    { id: 'all', label: t('Wszystko'), count: counts.all },
+    { id: 'activity', label: t('Treningi'), count: counts.activity },
+    { id: 'status', label: t('Statusy'), count: counts.status },
+    { id: 'goal', label: t('Cele'), count: counts.goal },
+  ];
+  const filterChips = allFilterChips.filter(c => c.id === 'all' || c.count > 0);
+
   return (
-    <div className="space-y-5">
+    <div className="stagger-rise space-y-5">
       <FriendsStrip
         friends={friends.map(f => f.user)}
+        activeIds={activeFriendIds}
         isLoading={friendsLoading && !friendsData}
         onProfileClick={onProfileClick}
         onAdd={onOpenPeople}
@@ -108,7 +156,7 @@ export function FriendsFeed({ onProfileClick, onOpenPeople }: FriendsFeedProps) 
         <button
           type="button"
           onClick={onOpenPeople}
-          className="flex w-full items-center gap-3 rounded-2xl border border-primary/25 bg-primary/5 p-3 text-left transition-transform active:scale-[0.99]"
+          className="flex w-full items-center gap-3 rounded-2xl border border-primary/30 bg-primary/10 p-3.5 text-left transition-transform active:scale-[0.99]"
         >
           <div className="flex -space-x-3">
             {incoming.slice(0, 3).map(invite => (
@@ -123,15 +171,51 @@ export function FriendsFeed({ onProfileClick, onOpenPeople }: FriendsFeedProps) 
               {incoming.map(i => socialName(i.user)).join(', ')}
             </span>
           </p>
-          <ChevronRight className="h-4 w-4 shrink-0 text-primary" />
+          <span className="flex shrink-0 items-center gap-1 rounded-full bg-primary/15 px-2.5 py-1 text-xs font-semibold text-primary">
+            {t('Sprawdź')}
+            <ChevronRight className="h-3.5 w-3.5" />
+          </span>
         </button>
       )}
 
       {friends.length > 0 && <ChallengesBanner />}
 
       <TourAnchor name="social-composer">
-        <StatusComposer />
+        <StatusComposer meSummary={meSummary} onCreatePost={onCreatePost} />
       </TourAnchor>
+
+      {!isFeedLoading && !hasError && filterChips.length > 2 && (
+        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4" role="tablist" aria-label={t('Filtruj aktywność')}>
+          {filterChips.map(chip => {
+            const active = filter === chip.id;
+            return (
+              <button
+                key={chip.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setFilter(chip.id)}
+                className={cn(
+                  'flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-colors active:scale-95',
+                  active
+                    ? 'bg-primary text-primary-foreground'
+                    : 'border border-border/60 bg-card text-muted-foreground hover:text-foreground'
+                )}
+              >
+                <span>{chip.label}</span>
+                <span
+                  className={cn(
+                    'tabular-nums text-[11px]',
+                    active ? 'text-primary-foreground/80' : 'text-muted-foreground/70'
+                  )}
+                >
+                  {chip.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {hasError ? (
         <EmptyCard
@@ -155,7 +239,7 @@ export function FriendsFeed({ onProfileClick, onOpenPeople }: FriendsFeedProps) 
       ) : isFeedLoading ? (
         <div className="space-y-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className="h-36 w-full rounded-2xl" />
+            <Skeleton key={i} className="h-40 w-full rounded-2xl" />
           ))}
         </div>
       ) : days.length === 0 ? (
@@ -165,14 +249,25 @@ export function FriendsFeed({ onProfileClick, onOpenPeople }: FriendsFeedProps) 
             title={t('Trenuj w towarzystwie')}
             text={t('Dodaj znajomych, aby widzieć tutaj ich treningi, biegi, cele i statusy.')}
             action={
-              <Button size="sm"  onClick={onOpenPeople}>
+              <Button size="sm" className="rounded-full px-5" onClick={onOpenPeople}>
                 {t('Znajdź znajomych')}
+              </Button>
+            }
+          />
+        ) : filter !== 'all' ? (
+          <EmptyCard
+            icon={Activity}
+            text={t('Brak wpisów w tej kategorii w ostatnich 14 dniach.')}
+            action={
+              <Button size="sm" variant="outline" className="rounded-full" onClick={() => setFilter('all')}>
+                {t('Pokaż wszystko')}
               </Button>
             }
           />
         ) : (
           <EmptyCard
-            icon={Activity}
+            icon={Sparkles}
+            title={t('Cisza na tablicy')}
             text={t('Twoi znajomi nie mieli ostatnio żadnej aktywności. Napisz pierwszy status!')}
           />
         )
@@ -180,9 +275,15 @@ export function FriendsFeed({ onProfileClick, onOpenPeople }: FriendsFeedProps) 
         <div className="space-y-6">
           {days.map(group => (
             <section key={group.day} aria-label={group.label}>
-              <h3 className="mb-2.5 px-1 text-xs font-semibold text-muted-foreground first-letter:uppercase">
-                {group.label}
-              </h3>
+              <div className="mb-2.5 flex items-center gap-2 px-1">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  {group.label}
+                </h3>
+                <span className="h-px flex-1 bg-border/50" aria-hidden="true" />
+                <span className="text-[11px] font-semibold tabular-nums text-muted-foreground/80">
+                  {group.entries.length}
+                </span>
+              </div>
               <ul className="space-y-3">
                 {group.entries.map(entry => {
                   switch (entry.kind) {
@@ -218,7 +319,7 @@ function EmptyCard({
   action?: ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border border-dashed border-border bg-card/50 p-8 text-center">
+    <div className="rounded-2xl border border-dashed border-border bg-card/60 p-8 text-center">
       <span className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-secondary text-primary">
         <Icon className="h-7 w-7" />
       </span>
@@ -231,54 +332,81 @@ function EmptyCard({
 
 function FriendsStrip({
   friends,
+  activeIds,
   isLoading,
   onProfileClick,
   onAdd,
 }: {
   friends: SocialUserSummary[];
+  activeIds: Set<string>;
   isLoading: boolean;
   onProfileClick: (userId: string) => void;
   onAdd: () => void;
 }) {
   return (
-    <ul className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4 pb-1" aria-label={t('Twoi znajomi')}>
-      <li className="shrink-0">
-        <button
-          type="button"
-          onClick={onAdd}
-          className="flex w-16 flex-col items-center gap-1.5 transition-transform active:scale-95"
-        >
-          <span className="grid h-[3.875rem] w-[3.875rem] place-items-center rounded-full border-2 border-dashed border-primary/50 text-primary">
-            <Plus className="h-6 w-6" />
+    <section aria-label={t('Twoi znajomi')}>
+      {friends.length > 0 && (
+        <div className="mb-2 flex items-center justify-between px-1">
+          <span className="text-xs font-semibold text-muted-foreground">
+            {t('Twoja ekipa')} · {friends.length}
           </span>
-          <span className="text-xs font-medium text-muted-foreground">{t('Dodaj')}</span>
-        </button>
-      </li>
-      {isLoading
-        ? Array.from({ length: 4 }).map((_, i) => (
-            <li key={i} className="shrink-0">
-              <Skeleton className="h-[3.875rem] w-[3.875rem] rounded-full" />
-            </li>
-          ))
-        : friends.map(friend => (
-            <li key={friend.userId} className="shrink-0">
-              <button
-                type="button"
-                disabled={!friend.nickname}
-                onClick={() => onProfileClick(friend.userId)}
-                className="flex w-16 flex-col items-center gap-1.5 transition-transform enabled:active:scale-95"
-                aria-label={t('Profil {name}', { name: socialName(friend) })}
-              >
-                <span className="rounded-full bg-primary p-[2px]">
-                  <span className="block rounded-full border-[3px] border-background">
-                    <SocialAvatar user={friend} className="h-12 w-12" />
-                  </span>
-                </span>
-                <span className="w-full truncate text-center text-xs font-medium">{friend.displayName}</span>
-              </button>
-            </li>
-          ))}
-    </ul>
+          <button
+            type="button"
+            onClick={onAdd}
+            className="flex items-center gap-0.5 text-xs font-semibold text-primary active:opacity-70"
+          >
+            {t('Zarządzaj')}
+            <ChevronRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+      <ul className="no-scrollbar -mx-4 flex gap-3.5 overflow-x-auto px-4 pb-1">
+        <li className="shrink-0">
+          <button
+            type="button"
+            onClick={onAdd}
+            className="flex w-16 flex-col items-center gap-1.5 transition-transform active:scale-95"
+          >
+            <span className="grid h-[3.75rem] w-[3.75rem] place-items-center rounded-full border-2 border-dashed border-primary/50 bg-primary/5 text-primary">
+              <Plus className="h-6 w-6" />
+            </span>
+            <span className="text-xs font-medium text-muted-foreground">{t('Dodaj')}</span>
+          </button>
+        </li>
+        {isLoading
+          ? Array.from({ length: 4 }).map((_, i) => (
+              <li key={i} className="shrink-0">
+                <Skeleton className="h-[3.75rem] w-[3.75rem] rounded-full" />
+              </li>
+            ))
+          : friends.map(friend => {
+              const isActive = activeIds.has(friend.userId);
+              return (
+                <li key={friend.userId} className="shrink-0">
+                  <button
+                    type="button"
+                    disabled={!friend.nickname}
+                    onClick={() => onProfileClick(friend.userId)}
+                    className="flex w-16 flex-col items-center gap-1.5 transition-transform enabled:active:scale-95"
+                    aria-label={t('Profil {name}', { name: socialName(friend) })}
+                  >
+                    <span
+                      className={cn(
+                        'rounded-full p-[2.5px]',
+                        isActive ? 'bg-gradient-to-tr from-primary via-social to-lime' : 'bg-border/70'
+                      )}
+                    >
+                      <span className="block rounded-full border-[2.5px] border-background">
+                        <SocialAvatar user={friend} className="h-12 w-12" />
+                      </span>
+                    </span>
+                    <span className="w-full truncate text-center text-xs font-medium">{friend.displayName}</span>
+                  </button>
+                </li>
+              );
+            })}
+      </ul>
+    </section>
   );
 }
 
@@ -381,8 +509,11 @@ function CardHeader({
 
 function ActivityCard({ item, onProfileClick }: { item: FriendActivityItem; onProfileClick: (userId: string) => void }) {
   const { icon: Icon, color, kind, title, stats } = activityView(item);
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const photo = item.photoUrl && !photoFailed ? resolveMediaUrl(resolveStoredImageUrl(item.photoUrl)) : undefined;
+
   return (
-    <li className="overflow-hidden rounded-2xl bg-card">
+    <li className="overflow-hidden rounded-2xl border border-border/50 bg-card">
       <div className="p-4 pb-3">
         <CardHeader
           user={item.user}
@@ -398,27 +529,54 @@ function ActivityCard({ item, onProfileClick }: { item: FriendActivityItem; onPr
             </span>
           }
         />
-        <p className="mt-3 text-xs font-semibold" style={{ color }}>
-          {kind}
-        </p>
-        <h4 className="mt-0.5 font-headline text-lg font-bold leading-snug tracking-tight">{title}</h4>
+
+        <div className="mt-3">
+          <span
+            className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+            style={{ backgroundColor: `color-mix(in srgb, ${color} 14%, transparent)`, color }}
+          >
+            {kind}
+          </span>
+          <h4 className="mt-1.5 font-headline text-lg font-bold leading-snug tracking-tight">{title}</h4>
+        </div>
+
+        {photo && (
+          <div className="relative isolate mt-3 aspect-[4/3] w-full overflow-hidden rounded-xl bg-secondary">
+            <img
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 -z-10 h-full w-full scale-110 object-cover blur-xl"
+              src={photo}
+              alt=""
+              loading="lazy"
+            />
+            <img
+              className="m-auto max-h-full object-contain"
+              src={photo}
+              alt={t('Zdjęcie z treningu: {name}', { name: title })}
+              loading="lazy"
+              onError={() => setPhotoFailed(true)}
+            />
+          </div>
+        )}
       </div>
+
       {stats.length > 0 && (
         <dl
           className={cn(
-            'grid divide-x divide-border/60 border-t border-border/60 bg-secondary/30',
+            'mx-4 mb-3 grid divide-x divide-border/60 rounded-xl bg-secondary/45',
             stats.length === 3 ? 'grid-cols-3' : stats.length === 2 ? 'grid-cols-2' : 'grid-cols-1'
           )}
         >
           {stats.map(s => (
-            <div key={s.label} className="px-4 py-3">
-              <dt className="text-xs font-semibold text-muted-foreground">{s.label}</dt>
+            <div key={s.label} className="px-3.5 py-2.5">
+              <dt className="text-[11px] font-semibold text-muted-foreground">{s.label}</dt>
               <dd className="mt-0.5 truncate font-display text-2xl font-extrabold tabular-nums">{s.value}</dd>
             </div>
           ))}
         </dl>
       )}
-      <FeedLikeButton type={item.type} item={item} className="px-2 py-1.5" />
+
+      <FeedLikeButton type={item.type} item={item} className="border-t border-border/40 px-2 py-1.5" />
     </li>
   );
 }
@@ -436,7 +594,7 @@ function GoalCard({ goal, onProfileClick }: { goal: FriendGoalPost; onProfileCli
   ];
 
   return (
-    <li className="overflow-hidden rounded-2xl bg-card">
+    <li className="overflow-hidden rounded-2xl border border-border/50 bg-card">
       <div className="p-4 pb-3">
         <CardHeader
           user={goal.author}
@@ -452,26 +610,42 @@ function GoalCard({ goal, onProfileClick }: { goal: FriendGoalPost; onProfileCli
             </span>
           }
         />
-        <p className="mt-3 text-xs font-semibold" style={{ color }}>
-          {completed ? t('Cel osiągnięty') : t('Nowy cel')}
-        </p>
-        <h4 className="mt-0.5 font-headline text-lg font-bold leading-snug tracking-tight">{goal.title}</h4>
-        <Progress value={progress} className="mt-3 h-2" aria-label={t('{title}: {percent}% ukończono', { title: goal.title, percent: Math.round(progress) })} />
+
+        <div className="mt-3 flex items-center justify-between gap-2">
+          <span
+            className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
+            style={{ backgroundColor: `color-mix(in srgb, ${color} 14%, transparent)`, color }}
+          >
+            {completed ? t('Cel osiągnięty') : t('Nowy cel')}
+          </span>
+          <span className="text-xs font-bold tabular-nums" style={{ color }}>
+            {Math.round(progress)}%
+          </span>
+        </div>
+
+        <h4 className="mt-1.5 font-headline text-lg font-bold leading-snug tracking-tight">{goal.title}</h4>
+        <Progress
+          value={progress}
+          className="mt-3 h-2"
+          aria-label={t('{title}: {percent}% ukończono', { title: goal.title, percent: Math.round(progress) })}
+        />
       </div>
+
       <dl
         className={cn(
-          'grid divide-x divide-border/60 border-t border-border/60 bg-secondary/30',
+          'mx-4 mb-3 grid divide-x divide-border/60 rounded-xl bg-secondary/45',
           stats.length === 2 ? 'grid-cols-2' : 'grid-cols-1'
         )}
       >
         {stats.map(s => (
-          <div key={s.label} className="px-4 py-3">
-            <dt className="text-xs font-semibold text-muted-foreground">{s.label}</dt>
+          <div key={s.label} className="px-3.5 py-2.5">
+            <dt className="text-[11px] font-semibold text-muted-foreground">{s.label}</dt>
             <dd className="mt-0.5 truncate font-display text-2xl font-extrabold tabular-nums">{s.value}</dd>
           </div>
         ))}
       </dl>
-      <FeedLikeButton type="goal" item={goal} className="px-2 py-1.5" />
+
+      <FeedLikeButton type="goal" item={goal} className="border-t border-border/40 px-2 py-1.5" />
     </li>
   );
 }
@@ -497,39 +671,50 @@ function StatusCard({ status, onProfileClick }: { status: FriendStatusPost; onPr
   };
 
   return (
-    <li className="rounded-2xl bg-card p-4">
-      <CardHeader
-        user={status.author}
-        date={status.createdAt}
-        onProfileClick={onProfileClick}
-        badge={isOwn ? ` · ${t('Ty')}` : undefined}
-        trailing={
-          canDelete && (
-            <Button
-              size="icon"
-              variant="ghost"
-              className="h-8 w-8 shrink-0 text-muted-foreground"
-              disabled={isDeleting}
-              aria-label={t('Usuń status')}
-              onClick={handleDelete}
-            >
-              {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-            </Button>
-          )
-        }
-      />
-      <p className="mt-3 whitespace-pre-wrap break-words text-[15px] leading-relaxed">{status.text}</p>
-      <FeedLikeButton type="status" item={status} className="-mx-2 -mb-2.5 mt-1.5" />
+    <li className="overflow-hidden rounded-2xl border border-border/50 bg-card">
+      <div className="p-4 pb-3">
+        <CardHeader
+          user={status.author}
+          date={status.createdAt}
+          onProfileClick={onProfileClick}
+          badge={isOwn ? ` · ${t('Ty')}` : undefined}
+          trailing={
+            canDelete && (
+              <Button
+                size="icon"
+                variant="ghost"
+                className="h-9 w-9 shrink-0 rounded-full text-muted-foreground"
+                disabled={isDeleting}
+                aria-label={t('Usuń status')}
+                onClick={handleDelete}
+              >
+                {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+              </Button>
+            )
+          }
+        />
+        <p className="mt-3 whitespace-pre-wrap break-words text-[15px] leading-relaxed">{status.text}</p>
+      </div>
+      <FeedLikeButton type="status" item={status} className="border-t border-border/40 px-2 py-1.5" />
     </li>
   );
 }
 
-function StatusComposer() {
+const QUICK_PROMPTS = [
+  t('🔥 Mocny trening za mną!'),
+  t('🏃 Bieg zaliczony'),
+  t('💪 Nowy rekord życiowy!'),
+  t('🔋 Dzień regeneracji'),
+];
+
+function StatusComposer({ meSummary, onCreatePost }: { meSummary?: SocialUserSummary; onCreatePost?: () => void }) {
   const { mutate } = useSWRConfig();
   const [text, setText] = useState('');
+  const [focused, setFocused] = useState(false);
   const [isPosting, setIsPosting] = useState(false);
   const trimmed = text.trim();
   const remaining = MAX_STATUS_LENGTH - text.length;
+  const expanded = focused || text.length > 0;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -543,7 +728,9 @@ function StatusComposer() {
         body: JSON.stringify({ text: trimmed }),
       });
       if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+      haptic('tap');
       setText('');
+      setFocused(false);
       await mutate(SOCIAL_KEYS.statuses);
     } catch (error) {
       console.error('Failed to post status:', error);
@@ -557,32 +744,85 @@ function StatusComposer() {
     }
   };
 
+  const applyQuickPrompt = (prompt: string) => {
+    setText(prev => {
+      const next = prev.trim() ? `${prev.trim()} ${prompt}` : prompt;
+      return next.slice(0, MAX_STATUS_LENGTH);
+    });
+    setFocused(true);
+  };
+
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl bg-card p-3 transition-colors focus-within:border-primary/40"
+      className="rounded-2xl border border-border/50 bg-card p-3.5 transition-colors focus-within:border-primary/40"
     >
-      <label htmlFor="friends-status" className="sr-only">
-        {t('Twój status')}
-      </label>
-      <Textarea
-        id="friends-status"
-        value={text}
-        onChange={e => setText(e.target.value)}
-        maxLength={MAX_STATUS_LENGTH}
-        rows={text ? 3 : 1}
-        placeholder={t('Jak poszedł trening? Napisz znajomym…')}
-        className="min-h-0 resize-none border-0 bg-transparent px-2 py-2 shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
-      />
-      {text && (
-        <div className="mt-1 flex items-center justify-between gap-3 px-1">
-          <span className={cn('text-xs tabular-nums', remaining < 20 ? 'text-primary' : 'text-muted-foreground')}>
-            {remaining}
-          </span>
-          <Button type="submit" size="sm" disabled={!trimmed || isPosting} className="gap-1.5 px-4">
-            {isPosting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-            {t('Opublikuj')}
-          </Button>
+      <div className="flex items-start gap-3">
+        {meSummary && <SocialAvatar user={meSummary} className="mt-0.5 h-9 w-9 shrink-0" />}
+        <div className="min-w-0 flex-1">
+          <label htmlFor="friends-status" className="sr-only">
+            {t('Twój status')}
+          </label>
+          <Textarea
+            id="friends-status"
+            value={text}
+            onFocus={() => setFocused(true)}
+            onChange={e => setText(e.target.value)}
+            maxLength={MAX_STATUS_LENGTH}
+            rows={expanded ? 2 : 1}
+            placeholder={t('Jak poszedł trening? Napisz znajomym…')}
+            className="min-h-0 resize-none border-0 bg-transparent px-0 py-1.5 text-sm shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
+          />
+        </div>
+      </div>
+
+      {expanded && (
+        <div className="no-scrollbar mt-2 flex gap-1.5 overflow-x-auto pb-1">
+          {QUICK_PROMPTS.map(prompt => (
+            <button
+              key={prompt}
+              type="button"
+              onClick={() => applyQuickPrompt(prompt)}
+              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-border/60 bg-secondary/50 px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground active:scale-95"
+            >
+              <Flame className="h-3 w-3 text-primary" />
+              {prompt}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {(expanded || onCreatePost) && (
+        <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-border/40 pt-2.5">
+          {onCreatePost ? (
+            <button
+              type="button"
+              onClick={onCreatePost}
+              className="flex h-9 items-center gap-1.5 rounded-full bg-secondary/70 px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary active:scale-95"
+            >
+              <Camera className="h-3.5 w-3.5 text-social" />
+              {t('Dodaj zdjęcie')}
+            </button>
+          ) : (
+            <span />
+          )}
+
+          <div className="flex items-center gap-2.5">
+            {text.length > 0 && (
+              <span className={cn('text-xs tabular-nums', remaining < 20 ? 'text-primary' : 'text-muted-foreground')}>
+                {remaining}
+              </span>
+            )}
+            <Button
+              type="submit"
+              size="sm"
+              disabled={!trimmed || isPosting}
+              className="h-9 gap-1.5 rounded-full px-4"
+            >
+              {isPosting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+              {t('Opublikuj')}
+            </Button>
+          </div>
         </div>
       )}
     </form>

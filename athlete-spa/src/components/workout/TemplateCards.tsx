@@ -16,6 +16,7 @@ import {
   lastSessionOf,
   relativeDay,
   templateAreaLabels,
+  templateCover,
   templateFocus,
   totalSetCount,
 } from './template-meta';
@@ -145,8 +146,7 @@ export function WorkoutExercisesPreview({
 
 /** Template artwork: its own photo when the coach set one, else the illustration for its focus. */
 export function TemplateCover({ workout, className, children }: { workout: Pick<Workout, 'imageUrl' | 'exerciseSeries'>; className?: string; children?: ReactNode }) {
-  const focus = templateFocus(workout.exerciseSeries);
-  const src = workout.imageUrl || FOCUS_META[focus].cover;
+  const src = templateCover(workout);
   return (
     <div className={cn('relative overflow-hidden bg-[#111316]', className)}>
       <img src={src} alt="" loading="lazy" decoding="async" draggable={false} className="absolute inset-0 h-full w-full select-none object-cover" />
