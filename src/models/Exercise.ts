@@ -187,7 +187,7 @@ ExerciseSchema.post('findOneAndDelete', async function (doc: IExercise | null) {
 });
 
 // Cached reads of this collection (lib/server-cache) are dropped on every write.
-invalidateOnWrite(ExerciseSchema, cacheKeys.collection('exercises'));
+invalidateOnWrite(ExerciseSchema, cacheKeys.collection('exercises'), cacheKeys.exerciseWorkoutUsage);
 
 export const Exercise: Model<IExercise> =
   mongoose.models.Exercise || mongoose.model<IExercise>('Exercise', ExerciseSchema);

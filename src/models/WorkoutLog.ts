@@ -1,4 +1,5 @@
 import mongoose, { Schema, Model, Document } from 'mongoose';
+import { cacheKeys, invalidateOnWrite } from '../lib/server-cache';
 import { IExercise } from './Exercise';
 
 // Define the nested structures
@@ -161,6 +162,8 @@ WorkoutLogSchema.index({ status: 1 });
 WorkoutLogSchema.index({ startTime: -1 });
 WorkoutLogSchema.index({ gymId: 1, status: 1, endTime: -1 });
 WorkoutLogSchema.index({ 'exercises.exerciseId': 1, status: 1 });
+
+invalidateOnWrite(WorkoutLogSchema, cacheKeys.exerciseWorkoutUsage);
 
 export const WorkoutLog: Model<IWorkoutLog> =
   mongoose.models.WorkoutLog || mongoose.model<IWorkoutLog>('WorkoutLog', WorkoutLogSchema);

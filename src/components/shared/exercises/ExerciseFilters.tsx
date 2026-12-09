@@ -36,8 +36,9 @@ const TYPE_OPTIONS = [
   { value: 'duration', label: 'Na czas' },
 ];
 
-const SORT_OPTIONS: { value: ExerciseSort; label: string; shortLabel: string }[] = [
+const SORT_OPTIONS: { value: ExerciseSort; label: string; shortLabel: string; usageOnly?: boolean }[] = [
   { value: 'popularity', label: 'Najpopularniejsze', shortLabel: 'Popularne' },
+  { value: 'workoutUsage', label: 'Najczęściej w treningach', shortLabel: 'W treningach', usageOnly: true },
   { value: 'name', label: 'Nazwa (A–Z)', shortLabel: 'A–Z' },
   { value: 'updatedAt', label: 'Ostatnio edytowane', shortLabel: 'Ostatnie' },
 ];
@@ -73,6 +74,19 @@ const SHEET_GROUPS: SheetGroup[] = [
     options: toOptions(SETUP_SUGGESTIONS.equipment),
   },
 ];
+
+function ChipCount({ count, active }: { count: number; active: boolean }) {
+  return (
+    <span
+      className={cn(
+        'rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums leading-none',
+        active ? 'bg-background/80 text-foreground' : 'bg-secondary text-muted-foreground',
+      )}
+    >
+      {count}
+    </span>
+  );
+}
 
 function Chip({
   active,
@@ -114,14 +128,18 @@ export function ExerciseFilters({
   onChange,
   muscleGroupOptions,
   resultCount,
+  nonVariantCount,
+  nonVariantFacets,
   sort,
   onSortChange,
+  showUsageSort = false,
 }: ExerciseFiltersProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const extraCount = countExtraFilters(filters);
   const narrowed = hasActiveExerciseFilters(filters);
   const hasSearch = filters.search.length > 0;
   const showCount = narrowed && resultCount !== undefined;
+  const hasDualCount = showCount && nonVariantCount !== undefined;
 
   const set = (patch: Partial<ExerciseLibraryFilters>) => onChange({ ...filters, ...patch });
 
@@ -133,7 +151,8 @@ export function ExerciseFilters({
     }))
   );
 
-  const currentSortMeta = SORT_OPTIONS.find((opt) => opt.value === sort);
+  const visibleSortOptions = SORT_OPTIONS.filter((opt) => showUsageSort || !opt.usageOnly);
+  const currentSortMeta = visibleSortOptions.find((opt) => opt.value === sort);
 
   return (
     <div className="flex w-full flex-col gap-2.5">
@@ -146,7 +165,17 @@ export function ExerciseFilters({
           placeholder="Szukaj po nazwie, partii, sprzęcie…"
           className={cn(
             'h-10 rounded-full bg-card pl-10',
-            showCount && hasSearch ? 'pr-24' : showCount ? 'pr-16' : hasSearch ? 'pr-10' : 'pr-4',
+            hasDualCount && hasSearch
+              ? 'pr-32'
+              : hasDualCount
+                ? 'pr-24'
+                : showCount && hasSearch
+                  ? 'pr-24'
+                  : showCount
+                    ? 'pr-16'
+                    : hasSearch
+                      ? 'pr-10'
+                      : 'pr-4',
           )}
           value={filters.search}
           onChange={(e) => set({ search: e.target.value })}
@@ -154,12 +183,17 @@ export function ExerciseFilters({
         {showCount && (
           <span
             role="status"
+            title={
+              nonVariantCount !== undefined
+                ? `Znaleziono: ${resultCount} (niebędących wariantami: ${nonVariantCount})`
+                : undefined
+            }
             className={cn(
               'pointer-events-none absolute top-1/2 -translate-y-1/2 select-none rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold tabular-nums text-muted-foreground',
               hasSearch ? 'right-10' : 'right-2.5',
             )}
           >
-            {resultCount}
+            {nonVariantCount !== undefined ? `${resultCount} (${nonVariantCount})` : resultCount}
           </span>
         )}
         {hasSearch && (
@@ -216,7 +250,7 @@ export function ExerciseFilters({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
               <DropdownMenuRadioGroup value={sort} onValueChange={(val) => onSortChange(val as ExerciseSort)}>
-                {SORT_OPTIONS.map((opt) => (
+                {visibleSortOptions.map((opt) => (
                   <DropdownMenuRadioItem key={opt.value} value={opt.value}>
                     {opt.label}
                   </DropdownMenuRadioItem>
@@ -226,19 +260,24 @@ export function ExerciseFilters({
           </DropdownMenu>
         )}
 
-        {activeMultiChips.map(({ key, value, label }) => (
-          <Chip
-            key={`${key}:${value}`}
-            active
-            onClick={() => set({ [key]: filters[key].filter((item) => item !== value) })}
-          >
-            {label}
-            <X className="h-3.5 w-3.5 text-muted-foreground" />
-          </Chip>
-        ))}
+        {activeMultiChips.map(({ key, value, label }) => {
+          const count = nonVariantFacets ? (nonVariantFacets[key][value] ?? 0) : undefined;
+          return (
+            <Chip
+              key={`${key}:${value}`}
+              active
+              onClick={() => set({ [key]: filters[key].filter((item) => item !== value) })}
+            >
+              <span>{label}</span>
+              {count !== undefined && <ChipCount count={count} active />}
+              <X className="h-3.5 w-3.5 text-muted-foreground" />
+            </Chip>
+          );
+        })}
 
         {muscleGroupOptions.map((option) => {
           const active = filters.muscleGroup === option.value;
+          const count = nonVariantFacets ? (nonVariantFacets.muscleGroup[option.value] ?? 0) : undefined;
           return (
             <Chip
               key={option.value}
@@ -246,7 +285,8 @@ export function ExerciseFilters({
               revealWhenActive
               onClick={() => set({ muscleGroup: active ? 'all' : option.value })}
             >
-              {option.label}
+              <span>{option.label}</span>
+              {count !== undefined && <ChipCount count={count} active={active} />}
               {active && <X className="h-3.5 w-3.5 text-muted-foreground" />}
             </Chip>
           );
@@ -268,17 +308,25 @@ export function ExerciseFilters({
                   <h3 className="text-xs font-semibold text-muted-foreground">{label}</h3>
                   <div className="flex flex-wrap gap-2">
                     <Chip active={selected.length === 0} onClick={() => set({ [key]: [] })}>
-                      {anyLabel}
+                      <span>{anyLabel}</span>
+                      {nonVariantFacets?.totals?.[key] !== undefined && (
+                        <ChipCount count={nonVariantFacets.totals[key]} active={selected.length === 0} />
+                      )}
                     </Chip>
-                    {options.map((option) => (
-                      <Chip
-                        key={option.value}
-                        active={selected.includes(option.value)}
-                        onClick={() => set({ [key]: toggleFilterPick(selected, option.value) })}
-                      >
-                        {option.label}
-                      </Chip>
-                    ))}
+                    {options.map((option) => {
+                      const active = selected.includes(option.value);
+                      const count = nonVariantFacets ? (nonVariantFacets[key][option.value] ?? 0) : undefined;
+                      return (
+                        <Chip
+                          key={option.value}
+                          active={active}
+                          onClick={() => set({ [key]: toggleFilterPick(selected, option.value) })}
+                        >
+                          <span>{option.label}</span>
+                          {count !== undefined && <ChipCount count={count} active={active} />}
+                        </Chip>
+                      );
+                    })}
                   </div>
                 </section>
               );
@@ -302,7 +350,11 @@ export function ExerciseFilters({
               Wyczyść filtry
             </Button>
             <Button type="button" className="h-10 flex-[2] rounded-full" onClick={() => setSheetOpen(false)}>
-              {resultCount === undefined ? 'Gotowe' : `Pokaż wyniki (${resultCount})`}
+              {resultCount === undefined
+                ? 'Gotowe'
+                : nonVariantCount !== undefined
+                  ? `Pokaż wyniki (${resultCount} · nie wariantów: ${nonVariantCount})`
+                  : `Pokaż wyniki (${resultCount})`}
             </Button>
           </div>
         </SheetContent>

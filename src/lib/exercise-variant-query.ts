@@ -9,7 +9,7 @@ import { isValidObjectId, type Model } from 'mongoose';
 type Filter = Record<string, unknown>;
 
 /** Ćwiczenie, które nie jest wariantem innego. */
-const IS_MAIN: Filter = { variantOf: { $in: [null, ''] } };
+export const IS_MAIN: Filter = { variantOf: { $in: [null, ''] } };
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);

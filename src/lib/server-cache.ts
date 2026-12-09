@@ -155,4 +155,5 @@ export const cacheKeys = {
   leaderboard: 'leaderboard:',
   publicExercise: (id: string) => `public-exercise:${id}`,
   publicProfile: (id: string) => `public-profile:${id}`,
+  exerciseWorkoutUsage: 'exercise-workout-usage',
 };

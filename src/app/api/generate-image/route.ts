@@ -7,8 +7,8 @@ import mongoose from 'mongoose';
 
 export const runtime = 'nodejs';
 
-const OPENROUTER_CHAT_URL = 'https://openrouter.ai/api/v1/chat/completions';
-const IMAGE_MODEL = 'google/gemini-2.5-flash-image';
+const OPENROUTER_IMAGES_URL = 'https://openrouter.ai/api/v1/images';
+const IMAGE_MODEL = 'black-forest-labs/flux-3-1-image';
 const PERSON_IMAGE_URL = 'https://bpcoders.pl/20261020_065019.jpg';
 
 const UPLOAD_DIR = path.join(/* turbopackIgnore: true */ process.cwd(), 'upload-data');
@@ -304,58 +304,63 @@ async function loadImageAsDataUrl(source: string, request: Request, label: strin
   return `data:${mime};base64,${buffer.toString('base64')}`;
 }
 
-function extractRawImageUrl(data: Record<string, unknown>): string | null {
-  const choices = Array.isArray(data.choices) ? data.choices : [];
-  const message = (choices[0] as Record<string, unknown> | undefined)?.message as
-    | Record<string, unknown>
-    | undefined;
-  if (!message) return null;
+type ExtractedImage = {
+  b64Json?: string;
+  url?: string;
+  mediaType?: string;
+};
 
-  const images = Array.isArray(message.images) ? message.images : [];
-  const firstImage = images[0] as Record<string, unknown> | undefined;
-  const nestedUrl = (firstImage?.image_url as Record<string, unknown> | undefined)?.url;
-  if (typeof nestedUrl === 'string' && nestedUrl) return nestedUrl;
-  if (typeof firstImage?.url === 'string' && firstImage.url) return firstImage.url;
-
-  const content = message.content;
-  if (Array.isArray(content)) {
-    for (const part of content) {
-      if (part && typeof part === 'object' && (part as Record<string, unknown>).type === 'image_url') {
-        const partUrl = ((part as Record<string, unknown>).image_url as Record<string, unknown> | undefined)?.url;
-        if (typeof partUrl === 'string' && partUrl) return partUrl;
-      }
-    }
+function decodeDataImageUrl(dataUrl: string): { buffer: Buffer; mime: string | null } {
+  const match = dataUrl.match(/^data:(image\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=\s]+)$/i);
+  if (!match) {
+    throw new Error('Model zwrócił nieprawidłowy data URL obrazka.');
   }
+  const buffer = Buffer.from(match[2].replace(/\s+/g, ''), 'base64');
+  return { buffer, mime: detectImageMime(buffer, match[1].toLowerCase()) };
+}
 
-  if (typeof content === 'string') {
-    const markdownMatch = content.match(/!\[.*?\]\((data:image\/[^)]+|https?:\/\/[^)]+)\)/);
-    if (markdownMatch?.[1]) return markdownMatch[1];
-
-    const dataMatch = content.match(/(data:image\/[a-z0-9.+-]+;base64,[A-Za-z0-9+/=]+)/i);
-    if (dataMatch?.[1]) return dataMatch[1];
-
-    const urlMatch = content.match(/(https?:\/\/[^\s)]+)/);
-    if (urlMatch?.[1]) return urlMatch[1];
+function extractGeneratedImage(data: Record<string, unknown>): ExtractedImage | null {
+  const items = Array.isArray(data.data) ? data.data : [];
+  const firstItem = items[0] as Record<string, unknown> | undefined;
+  if (firstItem) {
+    const mediaType =
+      typeof firstItem.media_type === 'string' && firstItem.media_type ? firstItem.media_type : undefined;
+    if (typeof firstItem.b64_json === 'string' && firstItem.b64_json) {
+      return { b64Json: firstItem.b64_json, mediaType };
+    }
+    if (typeof firstItem.url === 'string' && firstItem.url) {
+      return { url: firstItem.url, mediaType };
+    }
   }
 
   return null;
 }
 
-async function persistGeneratedImage(rawImageUrl: string): Promise<string> {
+async function persistGeneratedImage(image: ExtractedImage): Promise<string> {
   let buffer: Buffer;
   let mime: string | null = null;
 
-  if (rawImageUrl.startsWith('data:')) {
-    const match = rawImageUrl.match(/^data:(image\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/=\s]+)$/i);
-    if (!match) {
-      throw new Error('Model zwrócił nieprawidłowy data URL obrazka.');
+  if (image.b64Json) {
+    if (image.b64Json.startsWith('data:')) {
+      ({ buffer, mime } = decodeDataImageUrl(image.b64Json));
+    } else {
+      buffer = Buffer.from(image.b64Json.replace(/\s+/g, ''), 'base64');
+      mime = detectImageMime(buffer, image.mediaType);
     }
-    buffer = Buffer.from(match[2].replace(/\s+/g, ''), 'base64');
-    mime = detectImageMime(buffer, match[1].toLowerCase());
+  } else if (image.url) {
+    if (image.url.startsWith('data:')) {
+      ({ buffer, mime } = decodeDataImageUrl(image.url));
+    } else {
+      const downloaded = await fetchExternalBuffer(image.url, 'Wygenerowany obrazek');
+      buffer = downloaded.buffer;
+      mime = detectImageMime(buffer, downloaded.contentType ?? image.mediaType);
+    }
   } else {
-    const downloaded = await fetchExternalBuffer(rawImageUrl, 'Wygenerowany obrazek');
-    buffer = downloaded.buffer;
-    mime = detectImageMime(buffer, downloaded.contentType);
+    throw new Error('Model nie zwrócił danych obrazka.');
+  }
+
+  if (buffer.length === 0) {
+    throw new Error('Model zwrócił pusty obrazek.');
   }
 
   const ext = (mime && EXT_BY_MIME[mime]) || 'png';
@@ -367,9 +372,9 @@ async function persistGeneratedImage(rawImageUrl: string): Promise<string> {
 
 /**
  * POST /api/generate-image
- * Expects JSON body: { exerciseName?: string, currentImageUrl?: string, prompt?: string }
+ * Expects JSON body: { exerciseName?: string, description?: string, currentImageUrl?: string, prompt?: string }
  * Returns: { imageUrl: string }
- * Uses OpenRouter (google/gemini-2.5-flash-image) with direct inline image files.
+ * Uses OpenRouter Images API (`black-forest-labs/flux-3-1-image`) with reference images.
  */
 export async function POST(request: Request) {
   try {
@@ -381,11 +386,16 @@ export async function POST(request: Request) {
           ? body.prompt
           : ''
     ).trim();
+    const description =
+      typeof body?.description === 'string' ? body.description.trim() : '';
     const currentImageUrl =
       typeof body?.currentImageUrl === 'string' ? body.currentImageUrl.trim() : '';
 
-    if (!exerciseName) {
-      return NextResponse.json({ error: 'Nazwa ćwiczenia jest wymagana.' }, { status: 400 });
+    if (!exerciseName && !description) {
+      return NextResponse.json(
+        { error: 'Nazwa lub opis ćwiczenia są wymagane.' },
+        { status: 400 }
+      );
     }
 
     const apiKey = process.env.OPEN_ROUTER_API_KEY;
@@ -400,21 +410,24 @@ export async function POST(request: Request) {
       loadImageAsDataUrl(PERSON_IMAGE_URL, request, 'Zdjęcie osoby'),
     ]);
 
+    const exerciseDetails = [
+      exerciseName ? `nazwa ćwiczenia: ${exerciseName}` : '',
+      description ? `opis ćwiczenia: ${description}` : '',
+    ]
+      .filter(Boolean)
+      .join('. ');
+
     const promptText = currentImageDataUrl
-      ? `wygeneruj realistyczne zdjęcie (nie ilustrację ani rysunek) jako miniaturkę do ćwiczenia. Z pierwszego załączonego obrazu weź wyłącznie pozycję ciała, ruch, sprzęt i informację które mięśnie pracują; ignoruj jego styl graficzny i kolory. Ćwiczenie ma wykonywać osoba z drugiego załączonego zdjęcia — zachowaj dokładnie tę osobę, fotorealizm, kolorystykę, oświetlenie i estetykę z drugiego załączonego zdjęcia. Na czerwono zaznacz na ciele mięśnie, które pracują przy tym ćwiczeniu. ćwiczenie to: ${exerciseName}`
-      : `wygeneruj realistyczne zdjęcie (nie ilustrację ani rysunek) jako miniaturkę do ćwiczenia. Ćwiczenie ma wykonywać osoba z załączonego zdjęcia — zachowaj dokładnie tę osobę, fotorealizm, kolorystykę, oświetlenie i estetykę z załączonego zdjęcia. Na czerwono zaznacz na ciele mięśnie, które pracują przy tym ćwiczeniu. ćwiczenie to: ${exerciseName}`;
+      ? `wygeneruj realistyczne zdjęcie (nie ilustrację ani rysunek) jako miniaturkę do ćwiczenia. Z pierwszego załączonego zdjęcia zachowaj jedynie układ kadru i pozycję ciała; ignoruj osobę, styl graficzny, tło i kolory z pierwszego zdjęcia. Ćwiczenie ma wykonywać osoba z drugiego załączonego zdjęcia — zachowaj dokładnie tę osobę, fotorealizm, kolorystykę, oświetlenie i estetykę z drugiego załączonego zdjęcia. Na czerwono zaznacz na ciele mięśnie, które pracują przy tym ćwiczeniu. Nie dodawaj do obrazka zadnych napisow. ${exerciseDetails}`
+      : `wygeneruj realistyczne zdjęcie (nie ilustrację ani rysunek) jako miniaturkę do ćwiczenia. Ćwiczenie ma wykonywać osoba z załączonego zdjęcia — zachowaj dokładnie tę osobę, fotorealizm, kolorystykę, oświetlenie i estetykę z załączonego zdjęcia. Na czerwono zaznacz na ciele mięśnie, które pracują przy tym ćwiczeniu. Nie dodawaj do obrazka zadnych napisow. ${exerciseDetails}`;
 
-    const messageContent: Array<
-      | { type: 'text'; text: string }
-      | { type: 'image_url'; image_url: { url: string } }
-    > = [{ type: 'text', text: promptText }];
-
+    const inputReferences: Array<{ type: 'image_url'; image_url: { url: string } }> = [];
     if (currentImageDataUrl) {
-      messageContent.push({ type: 'image_url', image_url: { url: currentImageDataUrl } });
+      inputReferences.push({ type: 'image_url', image_url: { url: currentImageDataUrl } });
     }
-    messageContent.push({ type: 'image_url', image_url: { url: personImageDataUrl } });
+    inputReferences.push({ type: 'image_url', image_url: { url: personImageDataUrl } });
 
-    const response = await fetch(OPENROUTER_CHAT_URL, {
+    const response = await fetch(OPENROUTER_IMAGES_URL, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -422,14 +435,12 @@ export async function POST(request: Request) {
       },
       body: JSON.stringify({
         model: IMAGE_MODEL,
-        provider: { require_parameters: true },
-        modalities: ['image', 'text'],
-        messages: [
-          {
-            role: 'user',
-            content: messageContent,
-          },
-        ],
+        prompt: promptText,
+        n: 1,
+        aspect_ratio: '1:1',
+        resolution: '1K',
+        response_format: 'b64_json',
+        input_references: inputReferences,
       }),
     });
 
@@ -443,13 +454,13 @@ export async function POST(request: Request) {
     }
 
     const data = (await response.json()) as Record<string, unknown>;
-    const rawImageUrl = extractRawImageUrl(data);
-    if (!rawImageUrl) {
-      console.error('Could not extract image URL from OpenRouter response');
+    const generatedImage = extractGeneratedImage(data);
+    if (!generatedImage) {
+      console.error('Could not extract image from OpenRouter response');
       return NextResponse.json({ error: 'Model nie zwrócił obrazka.' }, { status: 502 });
     }
 
-    const imageUrl = await persistGeneratedImage(rawImageUrl);
+    const imageUrl = await persistGeneratedImage(generatedImage);
     return NextResponse.json({ imageUrl });
   } catch (err) {
     if (err instanceof ImageInputError) {

@@ -12,7 +12,8 @@ import { linkWorkoutLogExercises } from '@/lib/workout-log-exercises';
 import { onActivityLogged, onRunLogged, onWorkoutCompleted } from '@/lib/gamification';
 import { syncProfileWeight } from '@/lib/body-weight';
 import { syncRecipeMeal } from '@/lib/recipe-meal';
-import { attachVariantCounts, extractMuscleGroupFilter, mainExercisesQuery } from '@/lib/exercise-variant-query';
+import { attachVariantCounts, extractMuscleGroupFilter, IS_MAIN, mainExercisesQuery } from '@/lib/exercise-variant-query';
+import { attachWorkoutUsage, getExerciseWorkoutUsage, workoutUsageScore } from '@/lib/exercise-usage';
 
 import {
   User,
@@ -158,6 +159,11 @@ export async function GET(
     const isExercises = collection === 'exercises';
     const groupVariants = isExercises && searchParams.get('groupVariants') === '1';
     const variantCounts = isExercises && (groupVariants || searchParams.get('variantCounts') === '1');
+    const nonVariantCount = isExercises && countParam === '1' && searchParams.get('nonVariantCount') === '1';
+    const parsedSort = sortParam ? JSON.parse(sortParam) : null;
+    const sortByUsage =
+      isExercises && (searchParams.get('sortBy') === 'workoutUsage' || Boolean(parsedSort && 'workoutUsage' in parsedSort));
+    const usageCounts = isExercises && (sortByUsage || searchParams.get('usageCounts') === '1');
 
     // The client's filter is narrowed to the documents this user may read.
     const filter = await scopeRead(new AccessContext(user), collection, queryParam ? JSON.parse(queryParam) : {});
@@ -170,15 +176,55 @@ export async function GET(
       // count=1 → return only the number of documents matching the filter.
       // Used for "all vs filtered" totals in paged views (e.g. exercise library).
       if (countParam === '1') {
-        const total = await Model.countDocuments(effectiveFilter);
-        return serializeJson({ total });
+        const nonVariantFilter = Object.keys(filter).length > 0 ? { $and: [filter, IS_MAIN] } : IS_MAIN;
+        const [total, nonVariantTotal] = await Promise.all([
+          Model.countDocuments(effectiveFilter),
+          nonVariantCount ? Model.countDocuments(nonVariantFilter) : Promise.resolve(undefined),
+        ]);
+        return serializeJson(nonVariantTotal !== undefined ? { total, nonVariantTotal } : { total });
+      }
+
+      const shape = LEAN_SHAPERS[collection];
+
+      if (sortByUsage && shape) {
+        const usage = await getExerciseWorkoutUsage();
+        const orderedIds = (
+          await Model.find(effectiveFilter)
+            .sort({ popularity: -1, name: 1, _id: 1 })
+            .select('_id')
+            .lean()
+        ).map((doc: { _id: unknown }) => String(doc._id));
+
+        orderedIds.sort(
+          (a: string, b: string) => workoutUsageScore(b, usage, groupVariants) - workoutUsageScore(a, usage, groupVariants)
+        );
+
+        const skipNum = Math.max(0, parseInt(skipParam ?? '0', 10) || 0);
+        const rawLimit = limitParam !== null ? parseInt(limitParam, 10) : NaN;
+        const limitNum = Number.isFinite(rawLimit) && rawLimit > 0 ? rawLimit : orderedIds.length;
+        const pageIds = orderedIds.slice(skipNum, skipNum + limitNum);
+
+        if (pageIds.length === 0) {
+          return serializeJson({ data: [] });
+        }
+
+        let pageQuery = Model.find({ _id: { $in: pageIds } });
+        if (omit.length > 0) {
+          pageQuery = pageQuery.select(omit.map((field) => `-${field}`).join(' '));
+        }
+        const rawDocs = await pageQuery.lean().exec();
+        const byId = new Map(rawDocs.map((doc: any) => [String(doc._id), shape(doc, omit)]));
+        const docs = pageIds.map((id: string) => byId.get(id)).filter(Boolean);
+        const withVariants = variantCounts
+          ? await attachVariantCounts(Model, docs, grouped?.matchingVariants, muscleFilter)
+          : docs;
+        return serializeJson({ data: attachWorkoutUsage(withVariants, usage, groupVariants) });
       }
 
       let query = Model.find(effectiveFilter);
 
-      if (sortParam) {
-        const sortObj = JSON.parse(sortParam);
-        query = query.sort(sortObj);
+      if (parsedSort) {
+        query = query.sort(parsedSort);
       }
 
       if (skipParam) {
@@ -193,12 +239,15 @@ export async function GET(
         query = query.select(omit.map((field) => `-${field}`).join(' '));
       }
 
-      const shape = LEAN_SHAPERS[collection];
       if (shape) {
         const docs = (await query.lean().exec()).map((doc: any) => shape(doc, omit));
-        return serializeJson({
-          data: variantCounts ? await attachVariantCounts(Model, docs, grouped?.matchingVariants, muscleFilter) : docs,
-        });
+        const withVariants = variantCounts
+          ? await attachVariantCounts(Model, docs, grouped?.matchingVariants, muscleFilter)
+          : docs;
+        const data = usageCounts
+          ? attachWorkoutUsage(withVariants, await getExerciseWorkoutUsage(), groupVariants)
+          : withVariants;
+        return serializeJson({ data });
       }
 
       const data = await query.exec();
@@ -226,10 +275,23 @@ export async function GET(
 
     // Reference data: the answer depends only on the effective filter (which is
     // part of the key), so one computed response serves every caller.
+    const cachePrefix = usageCounts ? `${cacheKeys.exerciseWorkoutUsage}:list:` : cacheKeys.collection(collection);
     const result = SHARED_COLLECTIONS.has(collection)
       ? await cached(
-          cacheKeys.collection(collection) +
-            JSON.stringify([filter, sortParam, skipParam, limitParam, countParam, omit, groupVariants, variantCounts]),
+          cachePrefix +
+            JSON.stringify([
+              filter,
+              sortParam,
+              skipParam,
+              limitParam,
+              countParam,
+              omit,
+              groupVariants,
+              variantCounts,
+              nonVariantCount,
+              sortByUsage,
+              usageCounts,
+            ]),
           { ttlMs: SHARED_READ_TTL_MS, sizeOf: byteSize },
           async () => compact(await load())
         )

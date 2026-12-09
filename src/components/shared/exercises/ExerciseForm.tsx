@@ -236,13 +236,17 @@ export function ExerciseFormDialog({
     }
   };
 
-  const generateAiImage = async (exerciseName: string, currentImageUrl: string): Promise<string> => {
+  const generateAiImage = async (
+    exerciseName: string,
+    description: string,
+    currentImageUrl: string
+  ): Promise<string> => {
     setIsGeneratingImage(true);
     try {
       const res = await fetch('/api/generate-image', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ exerciseName, currentImageUrl }),
+        body: JSON.stringify({ exerciseName, description, currentImageUrl }),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.imageUrl) {
@@ -255,19 +259,24 @@ export function ExerciseFormDialog({
   };
 
   const handleGenerateImage = async () => {
-    const exerciseName = form.getValues('name')?.trim();
-    if (!exerciseName) {
+    const exerciseName = form.getValues('name')?.trim() || '';
+    const description = form.getValues('description')?.trim() || '';
+    if (!exerciseName && !description) {
       toast({
         title: "Błąd",
-        description: "Wprowadź najpierw nazwę ćwiczenia.",
+        description: "Wprowadź najpierw nazwę lub opis ćwiczenia.",
         variant: "destructive"
       });
       return;
     }
     const exerciseKey = exercise?.id ?? 'new';
-    const currentImageUrl = resolveCurrentImageUrl(uploadedImageUrl || form.getValues('mediaUrl') || '');
+    const rawCurrentImage = (uploadedImageUrl || form.getValues('mediaUrl') || '').trim();
+    const currentImageUrl =
+      rawCurrentImage && !isVideoFileUrl(rawCurrentImage)
+        ? resolveCurrentImageUrl(rawCurrentImage)
+        : '';
     try {
-      const imageUrl = await generateAiImage(exerciseName, currentImageUrl);
+      const imageUrl = await generateAiImage(exerciseName, description, currentImageUrl);
       if (openExerciseKeyRef.current === exerciseKey) {
         setUploadedImageUrl(imageUrl);
         form.setValue('mediaUrl', imageUrl, { shouldDirty: true, shouldValidate: true });
@@ -741,7 +750,7 @@ export function ExerciseFormDialog({
                     <TabsContent value="ai" className="mt-3">
                       <div className="space-y-2">
                         <p className="text-xs text-muted-foreground">
-                          Wygeneruj miniaturkę AI na podstawie obecnego zdjęcia i nazwy ćwiczenia.
+                          Wygeneruj miniaturkę AI na podstawie obecnego zdjęcia, nazwy i opisu ćwiczenia.
                         </p>
                         <Button
                           type="button"

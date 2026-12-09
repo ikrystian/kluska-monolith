@@ -19,6 +19,7 @@ import {
   PlayCircle,
   Repeat,
   Timer,
+  Activity,
 } from 'lucide-react';
 import { ExerciseCardProps } from './types';
 
@@ -29,6 +30,8 @@ export function ExerciseCardHorizontal({
   canDelete,
   showProgress,
   showOwnerBadge,
+  showUsageCount = false,
+  showZeroUsage = false,
   allowNonOwnerEdit = true,
   allowNonOwnerDelete = true,
   onEdit,
@@ -156,6 +159,17 @@ export function ExerciseCardHorizontal({
           )}
           {showOwnerBadge && getOwnerBadge(exercise.ownerId)}
           {!showOwnerBadge && isOwner && <Badge variant="outline" className="text-[10px]">Własne</Badge>}
+          {showUsageCount &&
+            exercise.workoutUsageCount !== undefined &&
+            (exercise.workoutUsageCount > 0 || (exercise.variantWorkoutUsageCount ?? 0) > 0 || showZeroUsage) && (
+              <Badge variant="outline" className="text-[10px] gap-1 tabular-nums">
+                <Activity className="h-2.5 w-2.5" />
+                <span>W treningach: {exercise.workoutUsageCount}</span>
+                {(exercise.variantWorkoutUsageCount ?? 0) > 0 && (
+                  <span className="text-muted-foreground">(+{exercise.variantWorkoutUsageCount} war.)</span>
+                )}
+              </Badge>
+            )}
         </div>
 
         {/* Description Row */}

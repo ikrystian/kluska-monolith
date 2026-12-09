@@ -54,6 +54,9 @@ export function ExercisesListView(props: ExercisesListViewProps) {
   const showBulkDelete = props.showBulkDelete ?? defaults.showBulkDelete ?? false;
   const showImport = props.showImport ?? defaults.showImport ?? false;
   const showSort = props.showSort ?? defaults.showSort ?? false;
+  const showUsageSort = props.showUsageSort ?? defaults.showUsageSort ?? false;
+  const showUsageCount = props.showUsageCount ?? defaults.showUsageCount ?? false;
+  const showNonVariantCounts = props.showNonVariantCounts ?? defaults.showNonVariantCounts ?? false;
   const showQr = props.showQr ?? defaults.showQr ?? false;
   const groupVariants = props.groupVariants ?? false;
   const title = props.title ?? defaults.title ?? 'Biblioteka Ćwiczeń';
@@ -128,10 +131,23 @@ export function ExercisesListView(props: ExercisesListViewProps) {
     hasMore,
     totalAll,
     totalFiltered,
+    nonVariantAll,
+    nonVariantFiltered,
+    nonVariantFacets,
     queryKey,
     loadMore,
     refetch: refetchExercises,
-  } = useExerciseLibrary({ ...filters, search: debouncedSearch }, Boolean(user?.uid), sort, groupVariants);
+  } = useExerciseLibrary(
+    { ...filters, search: debouncedSearch },
+    Boolean(user?.uid),
+    sort,
+    groupVariants,
+    {
+      includeNonVariantCount: showNonVariantCounts,
+      includeUsageCounts: showUsageCount || sort === 'workoutUsage',
+      includeNonVariantFacets: showNonVariantCounts,
+    }
+  );
 
   const toggleVariants = (mainId: string) => {
     setExpandedMainIds(current => {
@@ -405,15 +421,32 @@ export function ExercisesListView(props: ExercisesListViewProps) {
           onChange={setFilters}
           muscleGroupOptions={muscleGroupOptions}
           resultCount={isLoading ? undefined : totalFiltered}
+          nonVariantCount={showNonVariantCounts && !isLoading ? nonVariantFiltered : undefined}
+          nonVariantFacets={showNonVariantCounts ? nonVariantFacets : undefined}
           sort={sort}
           onSortChange={setSort}
+          showUsageSort={showUsageSort}
         />
         {!isLoading && (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted-foreground">
             {isRefreshing && <Loader2 className="h-3 w-3 animate-spin" />}
-            {totalFiltered === totalAll
-              ? `Ćwiczeń: ${totalAll}`
-              : `Znaleziono ${totalFiltered} z ${totalAll} ćwiczeń`}
+            {totalFiltered === totalAll && (!showNonVariantCounts || nonVariantFiltered === nonVariantAll) ? (
+              <>
+                <span>Ćwiczeń: {totalAll}</span>
+                {showNonVariantCounts && (
+                  <span className="tabular-nums">· Niebędących wariantami: {nonVariantAll}</span>
+                )}
+              </>
+            ) : (
+              <>
+                <span>Znaleziono {totalFiltered} z {totalAll} ćwiczeń</span>
+                {showNonVariantCounts && (
+                  <span className="tabular-nums">
+                    · Niebędących wariantami: {nonVariantFiltered} z {nonVariantAll}
+                  </span>
+                )}
+              </>
+            )}
           </p>
         )}
       </div>
@@ -478,6 +511,8 @@ export function ExercisesListView(props: ExercisesListViewProps) {
                   canDelete={canDelete}
                   showProgress={showProgress}
                   showOwnerBadge={showOwnerBadge}
+                  showUsageCount={showUsageCount || sort === 'workoutUsage'}
+                  showZeroUsage={sort === 'workoutUsage'}
                   onEdit={handleEdit}
                   onDelete={handleDelete}
                   onShowProgress={handleShowProgress}
@@ -514,6 +549,7 @@ export function ExercisesListView(props: ExercisesListViewProps) {
                       searchTerm={debouncedSearch}
                       muscleGroup={filters.muscleGroup}
                       sort={sort}
+                      showUsageCount={showUsageCount || sort === 'workoutUsage'}
                       expanded={expandedMainIds.has(exercise.id)}
                       onToggle={() => toggleVariants(exercise.id)}
                       renderCard={renderCard}

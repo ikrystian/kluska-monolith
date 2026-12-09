@@ -1,6 +1,6 @@
 // Types for the shared ExercisesListView component
 import { Exercise, MuscleGroup, MuscleGroupName, WorkoutLog } from '@/lib/types';
-import type { ExerciseLibraryFilters, ExerciseSort } from '@/hooks/useExerciseLibrary';
+import type { ExerciseLibraryFilters, ExerciseNonVariantFacets, ExerciseSort } from '@/hooks/useExerciseLibrary';
 
 export type ExercisesRole = 'athlete' | 'trainer' | 'admin';
 
@@ -32,6 +32,15 @@ export interface ExercisesListViewProps {
   /** Show the sort selector (name / recently edited) - admin feature (default: false) */
   showSort?: boolean;
 
+  /** Show the "Najczęściej w treningach" sort option - admin feature (default: false) */
+  showUsageSort?: boolean;
+
+  /** Show workout usage count badge on exercise cards - admin feature (default: false) */
+  showUsageCount?: boolean;
+
+  /** Show non-variant counts in summary and filter badges - admin feature (default: false) */
+  showNonVariantCounts?: boolean;
+
   /** Show the QR code for the public exercise page in the details - admin feature (default: false) */
   showQr?: boolean;
 
@@ -52,6 +61,8 @@ export interface ExerciseCardProps {
   canDelete: boolean;
   showProgress: boolean;
   showOwnerBadge: boolean;
+  showUsageCount?: boolean;
+  showZeroUsage?: boolean;
   allowNonOwnerEdit?: boolean;
   allowNonOwnerDelete?: boolean;
   onEdit: (exercise: Exercise) => void;
@@ -96,8 +107,11 @@ export interface ExerciseFiltersProps {
   onChange: (filters: ExerciseLibraryFilters) => void;
   muscleGroupOptions: { label: string; value: string }[];
   resultCount?: number;
+  nonVariantCount?: number;
+  nonVariantFacets?: ExerciseNonVariantFacets;
   sort?: ExerciseSort;
   onSortChange?: (sort: ExerciseSort) => void;
+  showUsageSort?: boolean;
 }
 
 export interface ProgressDialogProps {
@@ -136,6 +150,9 @@ export const roleDefaults: Record<ExercisesRole, Partial<ExercisesListViewProps>
     showBulkDelete: true,
     showImport: true,
     showSort: true,
+    showUsageSort: true,
+    showUsageCount: true,
+    showNonVariantCounts: true,
     showQr: true,
     title: 'Wszystkie Ćwiczenia',
     emptyMessage: 'Brak ćwiczeń spełniających kryteria.',

@@ -19,6 +19,8 @@ interface ExerciseVariantGroupProps {
   muscleGroup?: string;
   /** Kolejność wariantów zgodna z listą główną. */
   sort?: ExerciseSort;
+  /** Czy pobierać też liczniki użyć w treningach dla rozwiniętych wariantów. */
+  showUsageCount?: boolean;
   expanded: boolean;
   onToggle: () => void;
   /** Rysuje kartę ćwiczenia (tę samą co na liście głównej). */
@@ -47,6 +49,7 @@ export function ExerciseVariantGroup({
   searchTerm,
   muscleGroup,
   sort = 'name',
+  showUsageCount = false,
   expanded,
   onToggle,
   renderCard,
@@ -61,11 +64,17 @@ export function ExerciseVariantGroup({
       ? { updatedAt: -1, _id: -1 }
       : sort === 'popularity'
         ? { popularity: -1, name: 1, _id: 1 }
-        : { name: 1, _id: 1 };
+        : sort === 'workoutUsage'
+          ? { workoutUsage: -1, popularity: -1, name: 1, _id: 1 }
+          : { name: 1, _id: 1 };
+  const variantParams: Record<string, string> | undefined =
+    showUsageCount || sort === 'workoutUsage'
+      ? { usageCounts: '1', ...(sort === 'workoutUsage' ? { sortBy: 'workoutUsage' } : {}) }
+      : undefined;
   const { data: variants, isLoading, error, refetch } = useCollection<Exercise>(
     shouldFetch ? 'exercises' : null,
     variantQuery,
-    { sort: variantSort }
+    { sort: variantSort, ...(variantParams ? { params: variantParams } : {}) }
   );
 
   const term = searchTerm.trim().toLowerCase();

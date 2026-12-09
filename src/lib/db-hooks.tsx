@@ -21,7 +21,7 @@ export interface UseDocResult<T> {
 function buildCollectionKey(
   collection: string,
   query?: Record<string, any>,
-  options?: { sort?: Record<string, 1 | -1>; limit?: number }
+  options?: { sort?: Record<string, 1 | -1>; limit?: number; params?: Record<string, string> }
 ): string {
   const params = new URLSearchParams();
   if (query && Object.keys(query).length > 0) {
@@ -29,6 +29,11 @@ function buildCollectionKey(
   }
   if (options?.sort) params.append('sort', JSON.stringify(options.sort));
   if (options?.limit) params.append('limit', options.limit.toString());
+  if (options?.params) {
+    for (const [k, v] of Object.entries(options.params)) {
+      params.append(k, v);
+    }
+  }
   return `/api/db/${collection}?${params.toString()}`;
 }
 
@@ -104,7 +109,7 @@ export function preloadDoc(collection: string, id: string) {
 export function useCollection<T>(
   collection: string | null,
   query?: Record<string, any>,
-  options?: { sort?: Record<string, 1 | -1>; limit?: number }
+  options?: { sort?: Record<string, 1 | -1>; limit?: number; params?: Record<string, string> }
 ): UseCollectionResult<T> {
   const key = collection ? buildCollectionKey(collection, query, options) : null;
 

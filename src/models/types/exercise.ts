@@ -53,6 +53,10 @@ export interface Exercise {
   variantCount?: number;
   /** Ile wariantów pasuje do wyszukiwania i filtrów — tylko z API z `groupVariants=1`. */
   matchingVariantCount?: number;
+  /** Liczba ukończonych treningów, w których użyto tego ćwiczenia — tylko z API z `usageCounts=1` / `sortBy=workoutUsage`. */
+  workoutUsageCount?: number;
+  /** Suma użyć w treningach wszystkich wariantów tego ćwiczenia głównego — tylko z API z `groupVariants=1` i `usageCounts=1`. */
+  variantWorkoutUsageCount?: number;
   // openGym catalogue metadata & multilingual packs
   openGymId?: string;
   original_name?: string;

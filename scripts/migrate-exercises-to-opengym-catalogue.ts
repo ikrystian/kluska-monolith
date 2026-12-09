@@ -170,6 +170,9 @@ async function main() {
       name: d.name,
       original_name: d.original_name,
       popularity: d.popularity,
+      bodyPart: d.bodyPart,
+      target: d.target,
+      category: d.category,
     }))
   );
   const variantTargetById = new Map<string, string>();
