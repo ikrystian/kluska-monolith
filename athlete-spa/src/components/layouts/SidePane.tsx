@@ -5,6 +5,9 @@ import { ScreenErrorBoundary } from '@/components/error-boundary';
 import { RequireFullAccount } from '@/components/guest-gate';
 import { RequireRole } from '@/components/role-gate';
 import { getScreenTitle } from '@/lib/athlete-nav';
+import { useSnow } from '@/hooks/useSnow';
+import { cn } from '@/lib/utils';
+import { FrostSparkle, WinterAmbientGlow } from '@/components/winter/WinterAccents';
 
 // Same modules as the routes in App.tsx, so each is still one shared chunk.
 const MenuPage = lazy(() => import('@/pages/athlete/Menu'));
@@ -48,14 +51,29 @@ export function getSidePanePath(pathname: string): string {
  */
 export function SidePane({ path }: { path: string }) {
   const title = getScreenTitle(path);
+  const snow = useSnow();
 
   return (
-    <aside className="flex h-dvh min-w-0 flex-col overflow-hidden border-r border-border/70 bg-background">
-      <header className="h-[var(--app-top)] shrink-0 pt-[env(safe-area-inset-top)] sm:hidden">
+    <aside
+      className={cn(
+        'relative flex h-dvh min-w-0 flex-col overflow-hidden border-r border-border/70 bg-background',
+        snow && 'border-r-sky-300/30 dark:border-r-sky-200/15'
+      )}
+    >
+      {snow && <WinterAmbientGlow />}
+      <header
+        className={cn(
+          'relative z-10 h-[var(--app-top)] shrink-0 pt-[env(safe-area-inset-top)] sm:hidden',
+          snow && 'border-b border-sky-300/25 dark:border-sky-200/15'
+        )}
+      >
         <div className="flex h-[var(--header-h)] items-center px-4">
-          <h2 className="truncate font-display text-[1.75rem] font-bold uppercase leading-none">
-            <span className="text-volt">#</span>
-            {title}
+          <h2 className="inline-flex min-w-0 items-center gap-1.5 font-display text-[1.75rem] font-bold uppercase leading-none">
+            <span className="truncate">
+              <span className="text-volt">#</span>
+              {title}
+            </span>
+            {snow && <FrostSparkle className="h-3.5 w-3.5 shrink-0 text-sky-400/80 dark:text-sky-200/80" />}
           </h2>
         </div>
       </header>

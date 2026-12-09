@@ -32,6 +32,8 @@ import { MEAL_TYPE_LABELS, formatKcal, mealForNow, todayISO, type DiaryResponse 
 import { cn } from '@/lib/utils';
 import type { BodyMeasurement, RunningProgram } from '@/lib/types';
 import { formatDate, localeTag, t, tc } from '@/i18n';
+import { useSnow } from '@/hooks/useSnow';
+import { CardFrostHighlight, SnowflakeMark } from '@/components/winter/WinterAccents';
 
 function formatKg(value: number) {
   return value.toLocaleString(localeTag(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -49,16 +51,26 @@ function whenLabel(date: string): string {
 /* ───────────────────────── Building blocks ───────────────────────── */
 
 /** The two things the app is for, as big coloured tiles. */
-function HeroTile({ className, icon: Icon, title, hint, onClick }: { className: string; icon: LucideIcon; title: string; hint: ReactNode; onClick: () => void }) {
+function HeroTile({ className, icon: Icon, title, hint, onClick, snow }: { className: string; icon: LucideIcon; title: string; hint: ReactNode; onClick: () => void; snow?: boolean }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className={cn('relative flex h-24 min-w-0 flex-col justify-between rounded-2xl p-3.5 text-left transition-transform active:scale-[0.97]', className)}
+      className={cn(
+        'relative flex h-24 min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-3.5 text-left transition-transform active:scale-[0.97]',
+        snow && 'ring-1 ring-inset ring-sky-200/35',
+        className
+      )}
     >
-      <Icon className="h-6 w-6" />
+      {snow && (
+        <>
+          <CardFrostHighlight />
+          <SnowflakeMark className="absolute -bottom-4 -right-4 h-20 w-20 text-primary-foreground/15" />
+        </>
+      )}
+      <Icon className="relative h-6 w-6" />
       <ArrowUpRight aria-hidden className="absolute right-3 top-3 h-4 w-4 opacity-60" />
-      <span className="min-w-0">
+      <span className="relative min-w-0">
         <span className="block font-display text-[1.625rem] font-bold uppercase leading-none">{title}</span>
         <span className="mt-1 block truncate text-xs font-medium opacity-80">{hint}</span>
       </span>
@@ -273,6 +285,7 @@ const MORE_ACTIONS = [
 export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const navigate = useNavigate();
   const { activeWorkout, hasActiveWorkout } = useActiveWorkout();
+  const snow = useSnow();
   const [runOpen, setRunOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -304,6 +317,7 @@ export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenCha
               icon={Dumbbell}
               title={hasActiveWorkout ? tc('powrót do treningu', 'Wróć') : t('Trening')}
               hint={hasActiveWorkout ? activeWorkout?.workoutName ?? t('Trwa sesja') : t('Szablon albo od zera')}
+              snow={snow}
               onClick={() => go(hasActiveWorkout ? `/athlete/log?logId=${activeWorkout?.id}` : '/athlete/log')}
             />
             <HeroTile
@@ -311,6 +325,7 @@ export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenCha
               icon={Footprints}
               title={t('Bieg')}
               hint={t('Trasa z GPS')}
+              snow={snow}
               onClick={() => {
                 haptic('tap');
                 onOpenChange(false);

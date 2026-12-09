@@ -6,6 +6,9 @@ import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import { Button } from '@/components/ui/button';
 import { haptic } from '@/lib/haptics';
 import { t } from '@/i18n';
+import { useSnow } from '@/hooks/useSnow';
+import { cn } from '@/lib/utils';
+import { CardFrostHighlight, SnowflakeMark } from '@/components/winter/WinterAccents';
 
 function formatElapsed(startTime: Date): string {
   const diffMs = Math.max(0, Date.now() - startTime.getTime());
@@ -28,6 +31,7 @@ export function ActiveWorkoutWidget() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [elapsedTime, setElapsedTime] = useState('00:00');
+  const snow = useSnow();
 
   const startTime = activeWorkout?.startTime;
 
@@ -71,8 +75,14 @@ export function ActiveWorkoutWidget() {
       id="mini-player"
       className="app-column fixed inset-x-0 bottom-[var(--app-bottom)] z-40 animate-in slide-in-from-bottom-4 fade-in duration-300"
     >
-      <div className="relative mx-2 mb-2 overflow-hidden rounded-2xl bg-primary text-primary-foreground">
-        <div className="flex items-center gap-2 py-2 pl-3 pr-2">
+      <div className={cn('relative mx-2 mb-2 overflow-hidden rounded-2xl bg-primary text-primary-foreground', snow && 'ring-1 ring-inset ring-sky-200/40')}>
+        {snow && (
+          <>
+            <CardFrostHighlight />
+            <SnowflakeMark className="absolute -bottom-3 right-12 h-14 w-14 text-primary-foreground/15" />
+          </>
+        )}
+        <div className="relative flex items-center gap-2 py-2 pl-3 pr-2">
           <button
             type="button"
             onClick={returnToWorkout}

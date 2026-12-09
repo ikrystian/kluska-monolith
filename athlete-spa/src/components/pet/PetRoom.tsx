@@ -1,4 +1,6 @@
 import { useId, type ReactNode } from 'react';
+import { useSnow } from '@/hooks/useSnow';
+import { cn } from '@/lib/utils';
 import './pet.css';
 
 /**
@@ -1125,15 +1127,42 @@ export function PetRoom({
   overlay?: ReactNode;
 }) {
   const uid = `room${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const snow = useSnow();
   const ordered = [...furniture].sort((a, b) => FURNITURE_ORDER.indexOf(a) - FURNITURE_ORDER.indexOf(b));
   return (
-    <div className="relative overflow-hidden rounded-3xl bg-card" style={{ aspectRatio: '320 / 220' }}>
+    <div
+      className={cn(
+        'relative overflow-hidden rounded-3xl bg-card',
+        snow && 'ring-1 ring-inset ring-sky-300/40 dark:ring-sky-200/25'
+      )}
+      style={{ aspectRatio: '320 / 220' }}
+    >
       <svg viewBox="0 0 320 220" className="pet-room absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice">
         <Background bg={background} id={uid} />
         {ordered.map(item => (
           <Furniture key={item} item={item} bg={background} />
         ))}
         {children}
+        {snow && (
+          <g pointerEvents="none" aria-hidden="true">
+            {/* Frosted corners */}
+            <path d="M0 0 H54 C42 7 31 5 21 12 C12 18 6 24 0 32 Z" fill="#fff" opacity={0.45} />
+            <path d="M320 0 H266 C278 7 289 5 299 12 C308 18 314 24 320 32 Z" fill="#fff" opacity={0.45} />
+            {/* Soft snow speckles */}
+            {[
+              [28, 38, 1.8],
+              [72, 24, 1.3],
+              [122, 46, 1.6],
+              [176, 20, 1.4],
+              [228, 44, 1.9],
+              [286, 30, 1.5],
+              [48, 86, 1.2],
+              [274, 78, 1.4],
+            ].map(([cx, cy, r], i) => (
+              <circle key={i} cx={cx} cy={cy} r={r} fill="#fff" opacity={0.75} />
+            ))}
+          </g>
+        )}
       </svg>
       {overlay}
     </div>

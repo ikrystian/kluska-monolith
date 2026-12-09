@@ -4,6 +4,8 @@ import type { ReactNode } from 'react';
 import { Beef, Check, ChevronRight, Dumbbell, Flame, ListChecks, Target, Utensils, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { plural, t } from '@/i18n';
+import { useSnow } from '@/hooks/useSnow';
+import { CardFrostHighlight, SnowflakeMark } from '@/components/winter/WinterAccents';
 import trainingBg from '@/assets/goals/training.webp';
 import caloriesBg from '@/assets/goals/calories.webp';
 import mealsBg from '@/assets/goals/meals.webp';
@@ -127,6 +129,7 @@ const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
  * Tapping a tile opens the screen where the goal gets done.
  */
 export function DailyGoals({ goals }: { goals: DailyGoal[] }) {
+  const snow = useSnow();
   if (goals.length === 0) return null;
 
   const doneCount = goals.filter(isDone).length;
@@ -136,10 +139,19 @@ export function DailyGoals({ goals }: { goals: DailyGoal[] }) {
   const hasWideTile = goals.length % 2 === 1;
 
   return (
-    <section className={cn('rounded-2xl bg-card p-4', allDone && 'ring-1 ring-inset ring-volt/40')}>
+    <section
+      className={cn(
+        'relative overflow-hidden rounded-2xl bg-card p-4',
+        allDone ? 'ring-1 ring-inset ring-volt/40' : snow && 'ring-1 ring-inset ring-sky-300/25 dark:ring-sky-200/15'
+      )}
+    >
+      {snow && <CardFrostHighlight />}
       <div className="flex items-end justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-[15px] font-semibold">{t('Cele dnia')}</h2>
+          <h2 className="flex items-center gap-1.5 text-[15px] font-semibold">
+            <span>{t('Cele dnia')}</span>
+            {snow && <SnowflakeMark className="h-3.5 w-3.5 shrink-0 text-sky-400/80 dark:text-sky-300/80" />}
+          </h2>
           <p className={cn('mt-0.5 truncate text-xs', allDone ? 'font-semibold text-volt' : 'text-muted-foreground')}>
             {allDone
               ? t('Komplet. Dobra robota!')

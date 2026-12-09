@@ -36,6 +36,8 @@ import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
 import { AdSlot } from '@/components/ads/AdSlot';
 import { plural, t } from '@/i18n';
+import { useSnow } from '@/hooks/useSnow';
+import { SnowflakeMark } from '@/components/winter/WinterAccents';
 
 const APP_VERSION = __APP_VERSION__;
 
@@ -132,11 +134,11 @@ function DirectorySection({ title, leaves }: { title: string; leaves: NavLeaf[] 
  * The screens this athlete actually uses, one tap from the top. Always a full
  * row in the menu's own order, so a shortcut keeps its place between visits.
  */
-function Shortcuts({ leaves }: { leaves: NavLeaf[] }) {
+function Shortcuts({ leaves, snow }: { leaves: NavLeaf[]; snow: boolean }) {
   return (
     <section data-tour="menu-shortcuts" aria-labelledby="menu-shortcuts">
       <SectionTitle id="menu-shortcuts">{t('Szybki dostęp')}</SectionTitle>
-      <ul className={cn(CARD, 'grid grid-cols-4 sm:grid-cols-4 md:grid-cols-2 lg:grid-cols-4 gap-px')}>
+      <ul className={cn(CARD, 'grid grid-cols-4 sm:grid-cols-4 md:grid-cols-2 lg:grid-cols-4 gap-px', snow && 'ring-1 ring-sky-300/35 dark:ring-sky-200/20')}>
         {leaves.map(leaf => {
           const Icon = leaf.icon;
           return (
@@ -178,7 +180,7 @@ function DetailRow({ leaf, description = leaf.description }: { leaf: NavLeaf; de
 }
 
 /** Who is signed in, with level and streak at a glance; opens the profile. */
-function ProfileRow() {
+function ProfileRow({ snow }: { snow: boolean }) {
   const { userProfile } = useUserProfile();
   const { stats } = useGamificationProfile();
 
@@ -198,7 +200,7 @@ function ProfileRow() {
 
   return (
     <Link to={PROFILE_HREF} onClick={() => haptic('tap')} className={cn(CELL, 'flex items-center gap-3 px-3.5 py-3')}>
-      <Avatar className="h-10 w-10">
+      <Avatar className={cn('h-10 w-10', snow && 'ring-2 ring-sky-300/55 dark:ring-sky-200/35')}>
         {userProfile?.avatarUrl && (
           <AvatarImage src={resolveMediaUrl(userProfile.avatarUrl)} alt="" className="object-cover" />
         )}
@@ -324,6 +326,7 @@ export default function MenuPage() {
   const navigate = useNavigate();
   const recentRoutes = useRecentRoutes();
   const isOnline = useOnlineStatus();
+  const snow = useSnow();
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [query, setQuery] = useState('');
@@ -484,7 +487,7 @@ export default function MenuPage() {
         )
       ) : (
         <div className="stagger-rise space-y-6">
-          {shortcutLeaves.length === SHORTCUT_COUNT && <Shortcuts leaves={shortcutLeaves} />}
+          {shortcutLeaves.length === SHORTCUT_COUNT && <Shortcuts leaves={shortcutLeaves} snow={snow} />}
           {trainerId && <TrainerBanner trainerId={trainerId} />}
 
           {groups.map(group => (
@@ -494,7 +497,7 @@ export default function MenuPage() {
           <section aria-labelledby="menu-account">
             <SectionTitle id="menu-account">{t('Konto')}</SectionTitle>
             <div className={cn(CARD, 'grid grid-cols-1 gap-px')}>
-              <ProfileRow />
+              <ProfileRow snow={snow} />
               {settingsLeaf && (
                 <Link
                   to={settingsLeaf.href}
@@ -521,6 +524,7 @@ export default function MenuPage() {
             </div>
 
             <p className="mt-4 flex items-center justify-center gap-2 text-xs text-muted-foreground">
+              {snow && <SnowflakeMark className="h-3.5 w-3.5 text-sky-400/80 dark:text-sky-300/80" />}
               <span>Leniwa Kluska {APP_VERSION}</span>
               <span aria-hidden>·</span>
               <span className="flex items-center gap-1.5">

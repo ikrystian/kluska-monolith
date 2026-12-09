@@ -3,19 +3,35 @@ import { ChevronRight, Gift } from 'lucide-react';
 import { SectionHeader } from '@/components/ui/section';
 import { usePet } from '@/hooks/usePet';
 import { t } from '@/i18n';
+import { useSnow } from '@/hooks/useSnow';
+import { cn } from '@/lib/utils';
+import { CardFrostHighlight, SnowflakeMark } from '@/components/winter/WinterAccents';
 import { PetAvatar } from './PetAvatar';
 import { MOOD_LABEL, petLine, THOUGHT_ICON } from './pet-meta';
 
 /** Zwierzak na ekranie „Dziś”: nastrój, dymek z myślą i wejście do pokoju. */
 export function PetCard() {
   const { state, pet, isLoading } = usePet();
+  const snow = useSnow();
   if (isLoading || !state) return null;
 
   if (!pet) {
     return (
       <section>
         <SectionHeader title={t('Zwierzak')} />
-        <Link to="/athlete/pet" className="row-tap flex items-center gap-3 rounded-2xl bg-card p-3 pr-4">
+        <Link
+          to="/athlete/pet"
+          className={cn(
+            'row-tap relative flex items-center gap-3 overflow-hidden rounded-2xl bg-card p-3 pr-4',
+            snow && 'ring-1 ring-inset ring-sky-300/25 dark:ring-sky-200/15'
+          )}
+        >
+          {snow && (
+            <>
+              <CardFrostHighlight />
+              <SnowflakeMark className="absolute -bottom-4 -right-3 h-16 w-16 text-sky-500/10 dark:text-sky-200/10" />
+            </>
+          )}
           <PetAvatar species="hamster" stage="baby" mood="happy" size={72} />
           <span className="min-w-0 flex-1">
             <span className="block text-[15px] font-semibold">{t('Adoptuj towarzysza treningów')}</span>
@@ -32,7 +48,19 @@ export function PetCard() {
   return (
     <section>
       <SectionHeader title={t('Zwierzak')} href="/athlete/pet" linkLabel={t('Pokój')} />
-      <Link to="/athlete/pet" className="row-tap flex items-center gap-3 rounded-2xl bg-card p-3 pr-4">
+      <Link
+        to="/athlete/pet"
+        className={cn(
+          'row-tap relative flex items-center gap-3 overflow-hidden rounded-2xl bg-card p-3 pr-4',
+          snow && 'ring-1 ring-inset ring-sky-300/25 dark:ring-sky-200/15'
+        )}
+      >
+        {snow && (
+          <>
+            <CardFrostHighlight />
+            <SnowflakeMark className="absolute -bottom-4 -right-3 h-16 w-16 text-sky-500/10 dark:text-sky-200/10" />
+          </>
+        )}
         <span className="relative shrink-0">
           <PetAvatar species={pet.species} stage={pet.progress.stage} build={pet.progress.build} mood={pet.mood} equipped={pet.equipped} shiny={pet.shiny} size={84} />
           {ThoughtIcon && (

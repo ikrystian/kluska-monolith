@@ -27,6 +27,8 @@ import { TourHost } from '@/components/tour/TourHost';
 import { WhatsNewHost } from '@/components/whats-new/WhatsNewHost';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
+import { useSnow } from '@/hooks/useSnow';
+import { WinterAmbientGlow } from '@/components/winter/WinterAccents';
 
 function WrongRoleScreen() {
   const { logout } = useAuth();
@@ -68,6 +70,7 @@ function AthleteLayoutContent() {
   // Tablets and unfolded foldables split the screen: menu or parent list on
   // the left, the current screen on the right.
   const isTablet = useIsTablet();
+  const snow = useSnow();
 
   useAndroidBackButton();
 
@@ -161,6 +164,7 @@ function AthleteLayoutContent() {
           data-chrome={chromeHidden ? 'hidden' : 'visible'}
           className="group/chrome app-column relative flex h-dvh flex-col overflow-hidden bg-background"
         >
+          {snow && <WinterAmbientGlow />}
           {!isActiveWorkoutSession && <AppHeader />}
           <OfflineBanner />
           <PullToRefreshIndicator ref={indicatorRef} />

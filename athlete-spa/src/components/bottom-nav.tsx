@@ -12,6 +12,8 @@ import { useIsTablet } from '@/hooks/useIsTablet';
 import { useProductUpdates } from '@/lib/product-updates';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
+import { useSnow } from '@/hooks/useSnow';
+import { NavSnowTrim, QuickAddSnowCap } from '@/components/winter/WinterAccents';
 
 function TabLink({ href, label, icon: Icon, isActive, dot, children }: { href: string; label: string; icon?: LucideIcon; isActive: boolean; dot?: boolean; children?: React.ReactNode }) {
   return (
@@ -45,6 +47,7 @@ export function BottomNav() {
   const [addOpen, setAddOpen] = useState(false);
   const isTablet = useIsTablet();
   const { unreadCount: unreadUpdates } = useProductUpdates();
+  const snow = useSnow();
 
   // During an active workout session (/athlete/log?logId=...) the nav is
   // hidden so it doesn't cover the workout controls.
@@ -68,9 +71,11 @@ export function BottomNav() {
         id="bottom-nav"
         className={cn(
           'app-column fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl transition-transform duration-300 ease-out',
+          snow && 'border-sky-300/40 bg-gradient-to-t from-background/95 via-background/95 to-sky-100/20 dark:border-sky-200/20 dark:to-sky-950/20',
           !keepNavVisible && 'group-data-[chrome=hidden]/chrome:translate-y-full'
         )}
       >
+        {snow && <NavSnowTrim className="absolute inset-x-0 -top-[7px]" />}
         <div data-tour="tab-bar" className="grid h-[var(--tabbar-h)] grid-cols-7">
           <TabLink href="/athlete/dashboard" label={t('Dziś')} icon={House} isActive={pathname === '/athlete/dashboard'} />
           <TabLink href="/athlete/log" label={t('Trening')} icon={Dumbbell} isActive={pathname.startsWith('/athlete/log')} />
@@ -87,9 +92,13 @@ export function BottomNav() {
               aria-label={t('Dodaj')}
               aria-expanded={addOpen}
               data-tour="quick-add"
-              className="absolute left-1/2 top-0 grid h-[3.25rem] w-[3.25rem] -translate-x-1/2 -translate-y-3 place-items-center rounded-full bg-primary text-primary-foreground ring-4 ring-background transition-transform active:scale-90"
+              className={cn(
+                'absolute left-1/2 top-0 grid h-[3.25rem] w-[3.25rem] -translate-x-1/2 -translate-y-3 place-items-center rounded-full bg-primary text-primary-foreground ring-4 ring-background transition-transform active:scale-90',
+                snow && 'shadow-[0_0_16px_-2px_rgba(125,211,252,0.55)]'
+              )}
             >
               <span aria-hidden className="absolute inset-[5px] rounded-full border border-black/15 dark:border-black/20" />
+              {snow && <QuickAddSnowCap className="absolute -top-[5px] left-1/2 w-[3.25rem] -translate-x-1/2" />}
               <Plus className={cn('h-6 w-6 transition-transform duration-200', addOpen && 'rotate-45')} strokeWidth={2.6} />
             </button>
           </div>

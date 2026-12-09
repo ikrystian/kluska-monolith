@@ -13,6 +13,9 @@ import { haptic } from '@/lib/haptics';
 import { pluralForm } from '@/lib/plural';
 import { fmtNumber } from '@/components/dashboard/summary-visuals';
 import { t } from '@/i18n';
+import { useSnow } from '@/hooks/useSnow';
+import { cn } from '@/lib/utils';
+import { AvatarWinterBeanie, CardCornerSnow, CardFrostHighlight, SnowflakeMark } from '@/components/winter/WinterAccents';
 import { tint } from './profile-ui';
 
 const ROLE_LABELS: Record<string, string> = {
@@ -40,6 +43,7 @@ function StatTile({
   label,
   isLoading,
   href,
+  snow,
 }: {
   href: string;
   icon: ComponentType<{ className?: string }>;
@@ -47,13 +51,18 @@ function StatTile({
   value: number;
   label: string;
   isLoading: boolean;
+  snow?: boolean;
 }) {
   return (
     <Link
       to={href}
       onClick={() => haptic('tap')}
-      className="pressable flex min-w-0 flex-col rounded-2xl bg-card p-3"
+      className={cn(
+        'pressable relative flex min-w-0 flex-col overflow-hidden rounded-2xl bg-card p-3',
+        snow && 'ring-1 ring-inset ring-sky-300/25 dark:ring-sky-200/15'
+      )}
     >
+      {snow && <CardFrostHighlight />}
       <span className="grid h-7 w-7 place-items-center rounded-lg" style={{ backgroundColor: tint(color, 16), color }}>
         <Icon className="h-4 w-4" />
       </span>
@@ -75,6 +84,7 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
   const { user } = useUser();
   const { userProfile, isLoading } = useUserProfile();
   const { stats, isLoading: statsLoading } = useGamificationProfile();
+  const snow = useSnow();
 
   const fallbackAvatar = placeholderImages.find(img => img.id === 'avatar-male');
   const avatarSrc = userProfile?.avatarUrl ? resolveMediaUrl(userProfile.avatarUrl) : fallbackAvatar?.imageUrl;
@@ -95,22 +105,30 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
 
   return (
     <section className="space-y-2.5">
-      <div className="relative overflow-hidden rounded-3xl bg-card p-4">
+      <div className={cn('relative overflow-hidden rounded-3xl bg-card p-4', snow && 'ring-1 ring-inset ring-sky-300/30 dark:ring-sky-200/20')}>
+        {snow && (
+          <>
+            <CardFrostHighlight />
+            <CardCornerSnow className="absolute left-0 top-0 w-24 opacity-90" />
+          </>
+        )}
         {/* Barbell plate peeking from the corner — the app's signature shape. */}
         <svg viewBox="0 0 200 200" aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 text-foreground opacity-[0.05]">
           <circle cx="100" cy="100" r="96" fill="none" stroke="currentColor" strokeWidth="3" />
           <circle cx="100" cy="100" r="68" fill="none" stroke="currentColor" strokeWidth="3" />
           <circle cx="100" cy="100" r="40" fill="none" stroke="currentColor" strokeWidth="3" />
         </svg>
+        {snow && <SnowflakeMark className="absolute -right-6 -top-6 h-32 w-32 text-sky-500/15 dark:text-sky-200/15" />}
 
         <div className="relative flex items-center gap-4">
           <div className="relative shrink-0">
-            <Avatar className="h-[84px] w-[84px] rounded-[1.5rem]">
+            <Avatar className={cn('h-[84px] w-[84px] rounded-[1.5rem]', snow && 'ring-2 ring-sky-300/60 dark:ring-sky-200/45')}>
               {avatarSrc && <AvatarImage src={avatarSrc} alt={t('Awatar użytkownika')} className="object-cover" />}
               <AvatarFallback className="rounded-[1.5rem] bg-secondary font-display text-3xl font-bold">
                 {isLoading ? '' : getInitials(userProfile?.name)}
               </AvatarFallback>
             </Avatar>
+            {snow && <AvatarWinterBeanie className="absolute -left-1.5 -top-3.5 h-9 w-12 -rotate-12" />}
             <button
               type="button"
               onClick={onEditAvatar}
@@ -192,9 +210,9 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
       </div>
 
       <div className="grid grid-cols-3 gap-2.5">
-        <StatTile href="/athlete/goals" icon={Flame} color="hsl(var(--primary))" value={streak} label={pluralForm(streak, 'dzień serii', 'dni serii', 'dni serii')} isLoading={statsPending} />
-        <StatTile href="/athlete/goals?tab=rewards" icon={Coins} color="hsl(var(--food))" value={stats?.currentFitCoins ?? 0} label="FitCoins" isLoading={statsPending} />
-        <StatTile href="/athlete/goals?tab=achievements" icon={Medal} color="hsl(var(--social))" value={badges} label={pluralForm(badges, 'odznaka', 'odznaki', 'odznak')} isLoading={statsPending} />
+        <StatTile href="/athlete/goals" icon={Flame} color="hsl(var(--primary))" value={streak} label={pluralForm(streak, 'dzień serii', 'dni serii', 'dni serii')} isLoading={statsPending} snow={snow} />
+        <StatTile href="/athlete/goals?tab=rewards" icon={Coins} color="hsl(var(--food))" value={stats?.currentFitCoins ?? 0} label="FitCoins" isLoading={statsPending} snow={snow} />
+        <StatTile href="/athlete/goals?tab=achievements" icon={Medal} color="hsl(var(--social))" value={badges} label={pluralForm(badges, 'odznaka', 'odznaki', 'odznak')} isLoading={statsPending} snow={snow} />
       </div>
     </section>
   );
