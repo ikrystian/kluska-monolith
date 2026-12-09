@@ -45,6 +45,7 @@ import {
   Link,
   X,
   Camera,
+  Crop,
 } from 'lucide-react';
 import { ExerciseFormData, ExerciseFormProps } from './types';
 import { SETUP_GROUPS, SETUP_SUGGESTIONS, getSetupValue, isVideoFileUrl } from './setup';
@@ -152,6 +153,7 @@ export function ExerciseFormDialog({
   );
   const [animationSourceTab, setAnimationSourceTab] = useState<string>('upload');
   const [imageToCrop, setImageToCrop] = useState<File | null>(null);
+  const [isLoadingCropImage, setIsLoadingCropImage] = useState(false);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [frameVideoUrl, setFrameVideoUrl] = useState<string | null>(null);
   /** Id ćwiczenia (lub 'new'), dla którego trwa generowanie animacji. */
@@ -187,6 +189,8 @@ export function ExerciseFormDialog({
     if (isOpen) {
       form.reset(getDefaultValues(exercise));
       setUploadedImageUrl(exercise?.mediaUrl || exercise?.image || '');
+      setImageToCrop(null);
+      setIsLoadingCropImage(false);
       syncedVariantsKeyRef.current = null;
       if (!exercise?.id || exercise.variantOf) {
         setSelectedVariants([]);
@@ -221,18 +225,29 @@ export function ExerciseFormDialog({
     await onSubmit(finalData);
   };
 
-  const generateAiImage = async (prompt: string): Promise<string> => {
+  const resolveCurrentImageUrl = (rawUrl: string): string => {
+    const trimmed = rawUrl.trim();
+    if (!trimmed) return '';
+    if (/^(https?:|data:)/i.test(trimmed)) return trimmed;
+    try {
+      return new URL(trimmed, window.location.origin).href;
+    } catch {
+      return trimmed;
+    }
+  };
+
+  const generateAiImage = async (exerciseName: string, currentImageUrl: string): Promise<string> => {
     setIsGeneratingImage(true);
     try {
       const res = await fetch('/api/generate-image', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt }),
+        body: JSON.stringify({ exerciseName, currentImageUrl }),
       });
-      if (!res.ok) {
-        throw new Error('Failed to generate image');
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.imageUrl) {
+        throw new Error(data?.error || 'Nie udało się wygenerować obrazka.');
       }
-      const data = await res.json();
       return data.imageUrl;
     } finally {
       setIsGeneratingImage(false);
@@ -240,7 +255,7 @@ export function ExerciseFormDialog({
   };
 
   const handleGenerateImage = async () => {
-    const exerciseName = form.getValues('name');
+    const exerciseName = form.getValues('name')?.trim();
     if (!exerciseName) {
       toast({
         title: "Błąd",
@@ -249,15 +264,19 @@ export function ExerciseFormDialog({
       });
       return;
     }
+    const exerciseKey = exercise?.id ?? 'new';
+    const currentImageUrl = resolveCurrentImageUrl(uploadedImageUrl || form.getValues('mediaUrl') || '');
     try {
-      const imageUrl = await generateAiImage(exerciseName);
-      setUploadedImageUrl(imageUrl);
-      form.setValue('mediaUrl', imageUrl);
+      const imageUrl = await generateAiImage(exerciseName, currentImageUrl);
+      if (openExerciseKeyRef.current === exerciseKey) {
+        setUploadedImageUrl(imageUrl);
+        form.setValue('mediaUrl', imageUrl, { shouldDirty: true, shouldValidate: true });
+      }
       toast({ title: "Sukces!", description: "Obrazek został wygenerowany." });
     } catch (error) {
       toast({
         title: "Błąd",
-        description: "Nie udało się wygenerować obrazka.",
+        description: error instanceof Error && error.message ? error.message : "Nie udało się wygenerować obrazka.",
         variant: "destructive"
       });
     }
@@ -266,6 +285,37 @@ export function ExerciseFormDialog({
   const clearImage = () => {
     setUploadedImageUrl('');
     form.setValue('mediaUrl', '');
+  };
+
+  const handleCropCurrentImage = async () => {
+    if (!uploadedImageUrl || isVideoFileUrl(uploadedImageUrl)) return;
+    const exerciseKey = exercise?.id ?? 'new';
+    setIsLoadingCropImage(true);
+    try {
+      const response = await fetch(uploadedImageUrl);
+      if (!response.ok) {
+        throw new Error(`Nie udało się pobrać obrazka (HTTP ${response.status}).`);
+      }
+      const blob = await response.blob();
+      if (blob.type && !blob.type.startsWith('image/') && blob.type !== 'application/octet-stream') {
+        throw new Error('Obecnie ustawiony plik nie jest obsługiwanym obrazkiem.');
+      }
+      if (openExerciseKeyRef.current !== exerciseKey) return;
+      const mimeType = blob.type.startsWith('image/') ? blob.type : 'image/png';
+      const ext = mimeType.split('/')[1]?.split('+')[0] || 'png';
+      setImageToCrop(new File([blob], `exercise-crop.${ext}`, { type: mimeType }));
+    } catch (error) {
+      toast({
+        title: "Błąd",
+        description:
+          error instanceof Error && error.message && !error.message.includes('Failed to fetch')
+            ? error.message
+            : "Nie udało się wczytać obecnego obrazka do kadrowania.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoadingCropImage(false);
+    }
   };
 
   // Przycięty i skonwertowany obrazek trafia na serwer dopiero po potwierdzeniu.
@@ -622,23 +672,41 @@ export function ExerciseFormDialog({
 
                   {/* Image Preview */}
                   {uploadedImageUrl && (
-                    <div className="relative w-full h-40 mb-3 rounded-lg overflow-hidden bg-muted">
-                      <Image
-                        src={uploadedImageUrl}
-                        alt="Podgląd obrazka"
-                        fill
-                        className="object-cover"
-                      />
-                      <Button
-                        type="button"
-                        variant="destructive"
-                        size="icon"
-                        className="absolute top-2 right-2 h-8 w-8"
-                        onClick={clearImage}
-                      >
-                        <X className="h-4 w-4" />
-                      </Button>
-                    </div>
+                    <>
+                      <div className="relative w-full h-40 mb-2 rounded-lg overflow-hidden bg-muted">
+                        <Image
+                          src={uploadedImageUrl}
+                          alt="Podgląd obrazka"
+                          fill
+                          className="object-cover"
+                        />
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="icon"
+                          className="absolute top-2 right-2 h-8 w-8"
+                          onClick={clearImage}
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                      {!isVideoFileUrl(uploadedImageUrl) && (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="mb-3 w-full"
+                          disabled={isSubmitting || isUploadingImage || isLoadingCropImage || isGeneratingImage}
+                          onClick={handleCropCurrentImage}
+                        >
+                          {isLoadingCropImage ? (
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          ) : (
+                            <Crop className="mr-2 h-4 w-4" />
+                          )}
+                          Wykadruj obecne zdjęcie
+                        </Button>
+                      )}
+                    </>
                   )}
 
                   <Tabs value={imageSourceTab} onValueChange={setImageSourceTab} className="w-full">
@@ -673,7 +741,7 @@ export function ExerciseFormDialog({
                     <TabsContent value="ai" className="mt-3">
                       <div className="space-y-2">
                         <p className="text-xs text-muted-foreground">
-                          Wygeneruj obrazek na podstawie nazwy ćwiczenia używając AI.
+                          Wygeneruj miniaturkę AI na podstawie obecnego zdjęcia i nazwy ćwiczenia.
                         </p>
                         <Button
                           type="button"

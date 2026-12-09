@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import ReactCrop, { Crop, PixelCrop, centerCrop, makeAspectCrop } from 'react-image-crop';
+import ReactCrop, { Crop, PixelCrop, centerCrop, convertToPixelCrop, makeAspectCrop } from 'react-image-crop';
 import 'react-image-crop/dist/ReactCrop.css';
 import { Loader2 } from 'lucide-react';
 import {
@@ -91,7 +91,13 @@ export function ExerciseImageCropDialog({
 
   // Podgląd wybranego pliku; nowy plik resetuje zaznaczenie.
   useEffect(() => {
-    if (!file) return;
+    if (!file) {
+      setSrc('');
+      setCrop(undefined);
+      setCompletedCrop(undefined);
+      setError(null);
+      return;
+    }
     const url = URL.createObjectURL(file);
     setSrc(url);
     setCrop(undefined);
@@ -141,7 +147,12 @@ export function ExerciseImageCropDialog({
                 ref={imgRef}
                 alt="Obrazek do przycięcia"
                 src={src}
-                onLoad={(e) => setCrop(centerSquareCrop(e.currentTarget.width, e.currentTarget.height))}
+                onLoad={(e) => {
+                  const { width, height } = e.currentTarget;
+                  const next = centerSquareCrop(width, height);
+                  setCrop(next);
+                  setCompletedCrop(convertToPixelCrop(next, width, height));
+                }}
                 className="max-w-full"
               />
             </ReactCrop>

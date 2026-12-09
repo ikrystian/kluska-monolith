@@ -1,6 +1,6 @@
 'use client';
 
-import { apiFetch, resolveMediaUrl } from '@/lib/api-client';
+import { apiFetch, resolveMediaUrl, toAbsoluteMediaUrl } from '@/lib/api-client';
 import { LocalUploadButton } from '@/components/shared/LocalUploadButton';
 import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
@@ -153,18 +153,18 @@ export function ExerciseFormDialog({
     await onSubmit(finalData);
   };
 
-  const generateAiImage = async (prompt: string): Promise<string> => {
+  const generateAiImage = async (exerciseName: string, currentImageUrl: string): Promise<string> => {
     setIsGeneratingImage(true);
     try {
       const res = await apiFetch('/api/generate-image', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt }),
+        body: JSON.stringify({ exerciseName, currentImageUrl }),
       });
-      if (!res.ok) {
-        throw new Error('Failed to generate image');
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.imageUrl) {
+        throw new Error(data?.error || 'Failed to generate image');
       }
-      const data = await res.json();
       return data.imageUrl;
     } finally {
       setIsGeneratingImage(false);
@@ -172,7 +172,7 @@ export function ExerciseFormDialog({
   };
 
   const handleGenerateImage = async () => {
-    const exerciseName = form.getValues('name');
+    const exerciseName = form.getValues('name')?.trim();
     if (!exerciseName) {
       toast({
         title: t('Błąd'),
@@ -181,10 +181,12 @@ export function ExerciseFormDialog({
       });
       return;
     }
+    const rawCurrentImage = (uploadedImageUrl || form.getValues('mediaUrl') || '').trim();
+    const currentImageUrl = rawCurrentImage ? toAbsoluteMediaUrl(rawCurrentImage) : '';
     try {
-      const imageUrl = await generateAiImage(exerciseName);
+      const imageUrl = await generateAiImage(exerciseName, currentImageUrl);
       setUploadedImageUrl(imageUrl);
-      form.setValue('mediaUrl', imageUrl);
+      form.setValue('mediaUrl', imageUrl, { shouldDirty: true, shouldValidate: true });
       toast({ title: t('Sukces!'), description: t('Obrazek został wygenerowany.') });
     } catch (error) {
       toast({
