@@ -986,9 +986,14 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
         throw new Error('Failed to save workout');
       }
 
+      const saved = await response.json().catch(() => null);
+      const archivedPlan = saved?.data?.archivedPlan as { name?: string } | undefined;
+
       toast({
-        title: t('Trening Zapisany!'),
-        description: t('{name} został zapisany w Twojej historii.', { name: data.workoutName }),
+        title: archivedPlan ? t('Plan ukończony!') : t('Trening Zapisany!'),
+        description: archivedPlan
+          ? t('Plan „{name}” trafił do archiwum w zakładce „Mój program”.', { name: archivedPlan.name ?? '' })
+          : t('{name} został zapisany w Twojej historii.', { name: data.workoutName }),
       });
 
       // Notify the ActiveWorkoutContext that the workout has been completed
@@ -2672,8 +2677,8 @@ function ActivePlanCard({ plan, completedDays, quickLogs, onStartWorkout }: {
 
   const handleEnd = async () => {
     try {
-      await updateDoc('workoutPlans', plan.id, { isActive: false });
-      toast({ title: t('Plan zakończony') });
+      await updateDoc('workoutPlans', plan.id, { isActive: false, completedAt: new Date().toISOString() });
+      toast({ title: t('Plan przeniesiony do archiwum') });
     } catch (error) {
       console.error('Failed to end plan:', error);
       toast({ title: t('Błąd'), description: t('Nie udało się zakończyć planu.'), variant: 'destructive' });
@@ -2748,7 +2753,7 @@ function ActivePlanCard({ plan, completedDays, quickLogs, onStartWorkout }: {
             <AlertDialogContent>
               <AlertDialogHeader>
                 <AlertDialogTitle>{t('Zakończyć plan?')}</AlertDialogTitle>
-                <AlertDialogDescription>{t('Plan zniknie z ekranu treningu. Wykonane treningi zostaną w historii.')}</AlertDialogDescription>
+                <AlertDialogDescription>{t('Plan trafi do archiwum w zakładce „Mój program” i zniknie ze strony głównej oraz ekranu treningu. Wykonane treningi zostaną w historii.')}</AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
                 <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
@@ -2821,7 +2826,7 @@ function TrainerPlanCard({
 
   // Z początkiem nowego tygodnia automatycznie dopisuje kolejny tydzień ze skopiowanymi danymi z poprzedniego.
   useEffect(() => {
-    if (!canEdit) return;
+    if (!canEdit || effectivePlan.isActive === false) return;
     const nextStages = buildNextWeeksIfNeeded(effectivePlan);
     if (!nextStages) return;
     const nextCount = nextStages.reduce((sum, st) => sum + st.weeks.length, 0);
@@ -2842,6 +2847,7 @@ function TrainerPlanCard({
   const [selectedLinearWeek, setSelectedLinearWeek] = useState(currentPos.linearWeek);
   const [quickTarget, setQuickTarget] = useState<{ workout: Workout; planDay: PlanDayRef } | null>(null);
   const [reorderOpen, setReorderOpen] = useState(false);
+  const [endOpen, setEndOpen] = useState(false);
   const weekdays = WEEKDAY_LABELS();
 
   useEffect(() => {
@@ -2924,6 +2930,20 @@ function TrainerPlanCard({
     }
   };
 
+  const handleEnd = async () => {
+    if (!canEdit) return;
+    try {
+      await updateDoc('workoutPlans', effectivePlan.id, {
+        isActive: false,
+        completedAt: new Date().toISOString(),
+      });
+      toast({ title: t('Plan przeniesiony do archiwum') });
+    } catch (error) {
+      console.error('Failed to end trainer plan:', error);
+      toast({ title: t('Błąd'), description: t('Nie udało się zakończyć planu.'), variant: 'destructive' });
+    }
+  };
+
   return (
     <div className="overflow-hidden rounded-2xl bg-card">
       <PlanImageBanner imageUrl={effectivePlan.imageUrl} planName={effectivePlan.name} playGifOnce />
@@ -2992,9 +3012,26 @@ function TrainerPlanCard({
           />
         )}
 
-        <Button variant="secondary" size="sm" className="w-full" onClick={() => setReorderOpen(true)} disabled={!canEdit || !selectedEntry}>
-          {t('Zmień kolejność dni')}
-        </Button>
+        <div className="grid grid-cols-2 gap-2">
+          <Button variant="secondary" size="sm" onClick={() => setReorderOpen(true)} disabled={!canEdit || !selectedEntry}>
+            {t('Zmień kolejność dni')}
+          </Button>
+          <AlertDialog open={endOpen} onOpenChange={setEndOpen}>
+            <AlertDialogTrigger asChild>
+              <Button variant="ghost" size="sm" className="text-destructive" disabled={!canEdit}>{t('Zakończ plan')}</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>{t('Zakończyć plan?')}</AlertDialogTitle>
+                <AlertDialogDescription>{t('Plan trafi do archiwum w zakładce „Mój program” i zniknie ze strony głównej oraz ekranu treningu. Wykonane treningi zostaną w historii.')}</AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
+                <AlertDialogAction onClick={handleEnd}>{t('Zakończ plan')}</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
       </div>
 
       <QuickCompleteDialog
@@ -3194,8 +3231,13 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
   }
 
   const plansLoading = assignedPlansLoading || myPlansLoading;
-  // Plany przypisane przez trenera są na górze; w sekcji „Plany” zostają pozostałe.
+  // Plany przypisane przez trenera są na górze (pomijamy zarchiwizowane przez sportowca); w sekcji „Plany” zostają pozostałe.
   const assignedPlanIds = useMemo(() => new Set((assignedPlans ?? []).map(plan => plan.id)), [assignedPlans]);
+  const activeAssignedPlans = useMemo(() => {
+    if (!assignedPlans || assignedPlans.length === 0) return [];
+    if (myPlansLoading && !myPlans) return [];
+    return assignedPlans.filter(plan => plan.isActive !== false && trainerPlanCopies.get(plan.id)?.isActive !== false);
+  }, [assignedPlans, trainerPlanCopies, myPlansLoading, myPlans]);
   const otherPlans = workoutPlans.filter(plan => !assignedPlanIds.has(plan.id));
 
   // Dni planów, które sportowiec już wykonał (z zakończonych treningów zaczętych z planu).
@@ -3239,9 +3281,9 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
         />
       )}
 
-      {assignedPlans && assignedPlans.length > 0 && (
+      {activeAssignedPlans.length > 0 && (
         <section data-tour="log-assigned-plan" className="space-y-3">
-          {assignedPlans.map(plan => (
+          {activeAssignedPlans.map(plan => (
             <TrainerPlanCard
               key={plan.id}
               assignedPlan={plan}

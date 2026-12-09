@@ -26,6 +26,8 @@ export interface IWorkoutPlan extends Document {
   startedAt?: Date;
   /** Aktywna kopia planu publicznego (sportowiec prowadzi naraz jedną). */
   isActive?: boolean;
+  /** Data przeniesienia planu do archiwum (ukończenie lub ręczne zakończenie). */
+  completedAt?: Date;
   /** Kolejność dni wybrana przez sportowca: `dayOrder[i]` = indeks dnia oryginału na pozycji `i`. */
   dayOrder?: number[];
   isDraft: boolean;
@@ -57,6 +59,7 @@ const WorkoutPlanSchema = new Schema<IWorkoutPlan>(
     assignedFromTrainerId: { type: String },
     startedAt: { type: Date },
     isActive: { type: Boolean },
+    completedAt: { type: Date },
     dayOrder: { type: [Number], default: undefined },
     isDraft: { type: Boolean, default: true },
   },

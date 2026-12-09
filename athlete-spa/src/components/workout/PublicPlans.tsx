@@ -336,7 +336,14 @@ export function QuickCompleteDialog({ workout, planDay, open, onOpenChange, onDo
         }),
       });
       if (!response.ok) throw new Error(`Failed to mark plan day: ${response.status}`);
-      toast({ title: t('Oznaczono jako wykonany'), description: workout.name });
+      const saved = await response.json().catch(() => null);
+      const archivedPlan = saved?.data?.archivedPlan as { name?: string } | undefined;
+      toast({
+        title: archivedPlan ? t('Plan ukończony!') : t('Oznaczono jako wykonany'),
+        description: archivedPlan
+          ? t('Plan „{name}” trafił do archiwum w zakładce „Mój program”.', { name: archivedPlan.name ?? workout.name })
+          : workout.name,
+      });
       onOpenChange(false);
       onDone?.();
     } catch (error) {

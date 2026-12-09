@@ -58,8 +58,11 @@ export interface TrainingPlan {
   startedAt?: string;
   /** Aktywna kopia planu publicznego. */
   isActive?: boolean;
+  /** Data zakończenia/przeniesienia planu do archiwum. */
+  completedAt?: string;
   /** Kolejność dni: `dayOrder[i]` = indeks dnia oryginału na pozycji `i`. */
   dayOrder?: number[];
+  updatedAt?: string;
 }
 
 // Updated to match ExerciseSeries structure

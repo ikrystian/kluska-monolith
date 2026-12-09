@@ -10,6 +10,7 @@ import { notifyAssignedAthletes, validateSurveyAnswers } from '@/lib/surveys';
 import { AccessContext, AccessError, assertSingleActivePublicPlan, isPublicCollection, sanitizeBody, scopeRead } from '@/lib/db-access';
 import { linkWorkoutLogExercises } from '@/lib/workout-log-exercises';
 import { onActivityLogged, onRunLogged, onWorkoutCompleted } from '@/lib/gamification';
+import { maybeArchiveCompletedPublicPlan } from '@/lib/plan-completion';
 import { syncProfileWeight } from '@/lib/body-weight';
 import { syncRecipeMeal } from '@/lib/recipe-meal';
 import { attachVariantCounts, extractMuscleGroupFilter, IS_MAIN, mainExercisesQuery } from '@/lib/exercise-variant-query';
@@ -371,13 +372,24 @@ export async function POST(
 
     // Nagrody: trening zapisany od razu jako ukończony, bieg albo pomiar.
     if (collection === 'workoutLogs' && doc.status === 'completed') {
+      let rewards = null;
       try {
-        const rewards = await onWorkoutCompleted(doc.toObject(), { actorId: user.id });
-        if (rewards) {
-          return NextResponse.json({ data: { ...doc.toJSON(), rewards, newRecords: rewards.newRecords } }, { status: 201 });
-        }
+        rewards = await onWorkoutCompleted(doc.toObject(), { actorId: user.id });
       } catch (error) {
         console.error('Failed to award workout rewards:', error);
+      }
+      const archived = await maybeArchiveCompletedPublicPlan(doc.toObject());
+      if (rewards || archived.archived) {
+        return NextResponse.json(
+          {
+            data: {
+              ...doc.toJSON(),
+              ...(rewards ? { rewards, newRecords: rewards.newRecords } : {}),
+              ...(archived.archived ? { archivedPlan: { id: archived.planId, name: archived.planName } } : {}),
+            },
+          },
+          { status: 201 }
+        );
       }
     } else if (collection === 'runningSessions' && doc.ownerId) {
       // A run may decide a challenge (or take the lead in one) — settle it now, not on the next read.

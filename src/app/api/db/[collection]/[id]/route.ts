@@ -9,6 +9,7 @@ import { cascadeDeleteUserData } from '@/lib/user-cascade-delete';
 import { linkWorkoutLogExercises } from '@/lib/workout-log-exercises';
 import { notifyAssignedAthletes } from '@/lib/surveys';
 import { onActivityLogged, onWorkoutCompleted } from '@/lib/gamification';
+import { maybeArchiveCompletedPublicPlan } from '@/lib/plan-completion';
 import { syncProfileWeight } from '@/lib/body-weight';
 import { removeRecipeMeal, syncRecipeMeal } from '@/lib/recipe-meal';
 import {
@@ -282,11 +283,21 @@ export async function PATCH(
     // Czekamy na wynik, żeby ekran podsumowania od razu miał `rewards`; błąd nagród
     // nie może wywrócić zapisanego już treningu.
     if (collection === 'workoutLogs' && !wasCompleted) {
+      let rewards = null;
       try {
-        const rewards = await onWorkoutCompleted(doc.toObject(), { actorId: user.id });
-        if (rewards) return NextResponse.json({ data: { ...doc.toJSON(), rewards, newRecords: rewards.newRecords } });
+        rewards = await onWorkoutCompleted(doc.toObject(), { actorId: user.id });
       } catch (error) {
         console.error('Failed to award workout rewards:', error);
+      }
+      const archived = await maybeArchiveCompletedPublicPlan(doc.toObject());
+      if (rewards || archived.archived) {
+        return NextResponse.json({
+          data: {
+            ...doc.toJSON(),
+            ...(rewards ? { rewards, newRecords: rewards.newRecords } : {}),
+            ...(archived.archived ? { archivedPlan: { id: archived.planId, name: archived.planName } } : {}),
+          },
+        });
       }
     } else if (collection === 'bodyMeasurements' && doc.ownerId) {
       void onActivityLogged(doc.ownerId);
@@ -358,6 +369,21 @@ export async function DELETE(
     // Messages only exist inside their conversation.
     if (collection === 'conversations') {
       await Message.deleteMany({ conversationId: id }).exec();
+    }
+
+    // Deleting an archived copy of a trainer-assigned plan detaches the athlete
+    // from the source plan so it does not reappear as an active assigned plan.
+    if (
+      collection === 'workoutPlans' &&
+      doc.assignedFromTrainerId &&
+      doc.sourcePlanId &&
+      String(doc.trainerId) === user.id &&
+      isValidObjectId(String(doc.sourcePlanId))
+    ) {
+      await WorkoutPlan.updateOne(
+        { _id: doc.sourcePlanId },
+        { $pull: { assignedAthleteIds: user.id } }
+      ).exec();
     }
 
     return NextResponse.json({ message: 'Document deleted successfully' });

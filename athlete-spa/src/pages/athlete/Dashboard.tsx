@@ -201,6 +201,24 @@ export default function AthleteDashboardPage() {
     { assignedAthleteIds: user?.uid }
   );
 
+  // Osobiste kopie planów przypisanych przez trenera — potrzebne, żeby ukryć zarchiwizowane
+  const { data: trainerPlanCopies, isLoading: copiesLoading } = useCollection<TrainingPlan>(
+    user ? 'workoutPlans' : null,
+    { trainerId: user?.uid, assignedFromTrainerId: { $exists: true } },
+    { omit: ['stages'] }
+  );
+
+  const activeAssignedPlans = useMemo(() => {
+    if (!assignedPlans || assignedPlans.length === 0) return [];
+    if (copiesLoading && !trainerPlanCopies) return [];
+    const archivedSourceIds = new Set(
+      (trainerPlanCopies ?? [])
+        .filter(copy => copy.isActive === false && copy.sourcePlanId)
+        .map(copy => copy.sourcePlanId!)
+    );
+    return assignedPlans.filter(plan => plan.isActive !== false && !archivedSourceIds.has(plan.id));
+  }, [assignedPlans, trainerPlanCopies, copiesLoading]);
+
   // Aktywna kopia planu publicznego, prowadzona przez samego sportowca
   const { data: activePlans } = useCollection<TrainingPlan>(
     user ? 'workoutPlans' : null,
@@ -453,9 +471,9 @@ export default function AthleteDashboardPage() {
       </section>
     ),
 
-    plans: (assignedPlans && assignedPlans.length > 0) || activePlan ? (
+    plans: activeAssignedPlans.length > 0 || activePlan ? (
       <section>
-        <SectionHeader title={assignedPlans && assignedPlans.length > 0 ? t('Program od trenera') : t('Twój aktywny plan')} />
+        <SectionHeader title={activeAssignedPlans.length > 0 ? t('Program od trenera') : t('Twój aktywny plan')} />
         <div className="divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
           {activePlan && (
             <Link to="/athlete/log" className="row-tap flex items-center gap-3 px-3.5 py-3">
@@ -476,7 +494,7 @@ export default function AthleteDashboardPage() {
               <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
             </Link>
           )}
-          {(assignedPlans ?? []).slice(0, 2).map(plan => {
+          {activeAssignedPlans.slice(0, 2).map(plan => {
             const totalWeeks = plan.stages.reduce((acc, stage) => acc + stage.weeks.length, 0);
             return (
               <Link key={plan.id} to="/athlete/workout-plans" className="row-tap flex items-center gap-3 px-3.5 py-3">
