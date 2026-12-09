@@ -1,6 +1,7 @@
 // Types for the shared ExercisesListView component
+import type { ReactNode } from 'react';
 import { Exercise, MuscleGroup, MuscleGroupName, WorkoutLog } from '@/lib/types';
-import type { ExerciseLibraryFilters } from '@/hooks/useExerciseLibrary';
+import type { ExerciseLibraryFilters, ExerciseSort } from '@/hooks/useExerciseLibrary';
 import { t } from '@/i18n';
 
 export type ExercisesRole = 'athlete' | 'trainer' | 'admin';
@@ -78,8 +79,13 @@ export interface ExerciseFiltersProps {
   filters: ExerciseLibraryFilters;
   onChange: (filters: ExerciseLibraryFilters) => void;
   muscleGroupOptions: { label: string; value: string }[];
-  /** Liczba wyników dla bieżących filtrów (przycisk w arkuszu filtrów) */
+  /** Liczba wyników dla bieżących filtrów (pokazywana w pasku szukania i na przycisku arkusza). */
   resultCount?: number;
+  /** Aktywne sortowanie listy (opcjonalne — gdy podane, w pasku pojawia się chip sortowania). */
+  sort?: ExerciseSort;
+  onSortChange?: (sort: ExerciseSort) => void;
+  /** Dodatkowy element po prawej stronie pola wyszukiwania (np. przełącznik lista/siatka). */
+  trailing?: ReactNode;
 }
 
 export interface ProgressDialogProps {

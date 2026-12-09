@@ -26,29 +26,45 @@ import { getLanguage } from '@/i18n';
 
 export const EXERCISE_PAGE_SIZE = 30;
 
-/** Wartość "all" oznacza brak filtra dla danego pola. */
+/** Wartość "all" oznacza brak filtra; pola wielokrotnego wyboru są tablicami (puste = bez filtra). */
 export interface ExerciseLibraryFilters {
   search: string;
   muscleGroup: string;
-  type: string;
+  type: string[];
   bodyPart: string;
-  equipment: string;
-  category: string;
+  equipment: string[];
+  category: string[];
 }
 
 export const EMPTY_EXERCISE_FILTERS: ExerciseLibraryFilters = {
   search: '',
   muscleGroup: 'all',
-  type: 'all',
+  type: [],
   bodyPart: 'all',
-  equipment: 'all',
-  category: 'all',
+  equipment: [],
+  category: [],
 };
 
-/** Liczba aktywnych filtrów z arkusza (wszystko poza wyszukiwaniem). */
+/** Kolejność listy: najpopularniejsze (+ ulubione na górze), alfabetycznie albo ostatnio edytowane. */
+export type ExerciseSort = 'popularity' | 'name' | 'updatedAt';
+
+/** Liczba aktywnych wyborów z arkusza filtrów (typ, kategoria, sprzęt). */
 export function countExtraFilters(filters: ExerciseLibraryFilters): number {
-  return (['muscleGroup', 'type', 'equipment', 'category'] as const)
-    .filter((key) => filters[key] !== EMPTY_EXERCISE_FILTERS[key]).length;
+  return filters.type.length + filters.category.length + filters.equipment.length;
+}
+
+/** Czy jakikolwiek filtr lub fraza wyszukiwania zawęża listę. */
+export function hasActiveExerciseFilters(filters: ExerciseLibraryFilters): boolean {
+  return (
+    filters.search.trim() !== '' ||
+    isSet(filters.muscleGroup) ||
+    isSet(filters.bodyPart) ||
+    countExtraFilters(filters) > 0
+  );
+}
+
+export function toggleFilterPick(picks: string[], value: string): string[] {
+  return picks.includes(value) ? picks.filter((item) => item !== value) : [...picks, value];
 }
 
 const isSet = (value: string) => Boolean(value) && value !== 'all';
@@ -110,17 +126,31 @@ export function buildExerciseFilter(
     });
   }
 
-  if (isSet(filters.type)) {
-    conds.push({ type: filters.type });
+  if (filters.type.length > 0) {
+    conds.push({
+      type: filters.type.length === 1 ? filters.type[0] : { $in: filters.type },
+    });
   }
 
-  const setupFilters: [string, string][] = [
-    [SETUP_GROUPS.bodyPart, filters.bodyPart],
+  if (isSet(filters.bodyPart)) {
+    conds.push({ setup: { $elemMatch: { group: SETUP_GROUPS.bodyPart, value: filters.bodyPart } } });
+  }
+
+  const setupMultiFilters: [string, string[]][] = [
     [SETUP_GROUPS.equipment, filters.equipment],
     [SETUP_GROUPS.category, filters.category],
   ];
-  for (const [group, value] of setupFilters) {
-    if (isSet(value)) conds.push({ setup: { $elemMatch: { group, value } } });
+  for (const [group, values] of setupMultiFilters) {
+    if (values.length > 0) {
+      conds.push({
+        setup: {
+          $elemMatch: {
+            group,
+            value: values.length === 1 ? values[0] : { $in: values },
+          },
+        },
+      });
+    }
   }
 
   return conds.length ? { $and: conds } : {};
@@ -130,10 +160,14 @@ interface ExercisePage {
   data: Exercise[];
 }
 
-/** Najpopularniejsze najpierw; ćwiczenia bez oceny (np. świeżo dodane własne) lądują na końcu. */
-const SORT = JSON.stringify({ popularity: -1, name: 1, _id: 1 });
+/** Kolejność zapytania w Mongo dla wybranego sortowania. */
+const SORT_QUERY: Record<ExerciseSort, Record<string, 1 | -1>> = {
+  popularity: { popularity: -1, name: 1, _id: 1 },
+  name: { name: 1, _id: 1 },
+  updatedAt: { updatedAt: -1, _id: -1 },
+};
 
-/** Ta sama kolejność co `SORT`, po stronie klienta (dla listy ulubionych). */
+/** Ta sama kolejność co `SORT_QUERY.popularity`, po stronie klienta (dla listy ulubionych). */
 function byPopularity(a: Exercise, b: Exercise): number {
   return (b.popularity ?? -1) - (a.popularity ?? -1) || getExerciseName(a).localeCompare(getExerciseName(b), getLanguage());
 }
@@ -152,10 +186,14 @@ async function countFetcher(url: string): Promise<number> {
   return payload.total ?? 0;
 }
 
-export function collectionUrl(query: Record<string, unknown>, params: Record<string, string> = {}): string {
+export function collectionUrl(
+  query: Record<string, unknown>,
+  params: Record<string, string> = {},
+  sort: ExerciseSort = 'popularity'
+): string {
   const qs = new URLSearchParams({
     query: JSON.stringify(query),
-    sort: SORT,
+    sort: JSON.stringify(SORT_QUERY[sort]),
     ...params,
   });
   return `/api/db/exercises?${qs.toString()}`;
@@ -184,6 +222,8 @@ export interface ExerciseLibraryOptions {
    * ulubiony wariant jest na górze listy.
    */
   groupVariants?: boolean;
+  /** Kolejność listy (domyślnie `popularity`, czyli ulubione i najpopularniejsze). */
+  sort?: ExerciseSort;
 }
 
 /**
@@ -196,7 +236,7 @@ export function useExerciseLibrary(
   enabled = true,
   scope?: Record<string, unknown>,
   favoriteIds: string[] = [],
-  { groupVariants = false }: ExerciseLibraryOptions = {}
+  { groupVariants = false, sort = 'popularity' }: ExerciseLibraryOptions = {}
 ): ExerciseLibraryResult {
   const listParams: Record<string, string> = groupVariants ? { groupVariants: '1' } : {};
 
@@ -210,11 +250,15 @@ export function useExerciseLibrary(
   const getKey = (pageIndex: number, previousPageData: ExercisePage | null): string | null => {
     if (!query) return null;
     if (pageIndex > 0 && (!previousPageData?.data || previousPageData.data.length === 0)) return null;
-    return collectionUrl(query, {
-      ...listParams,
-      limit: String(EXERCISE_PAGE_SIZE),
-      skip: String(pageIndex * EXERCISE_PAGE_SIZE),
-    });
+    return collectionUrl(
+      query,
+      {
+        ...listParams,
+        limit: String(EXERCISE_PAGE_SIZE),
+        skip: String(pageIndex * EXERCISE_PAGE_SIZE),
+      },
+      sort
+    );
   };
 
   const { data, size, setSize, isLoading, isValidating, error, mutate } = useSWRInfinite<ExercisePage>(
@@ -227,13 +271,17 @@ export function useExerciseLibrary(
     [data]
   );
 
-  // Ulubione pasujące do filtrów — zwykle kilka-kilkanaście, więc bez stronicowania.
-  // Klucz od posortowanych ID: kolejność oznaczania nie wywołuje nowego zapytania.
+  // Ulubione pasujące do filtrów — w trybie `popularity` lądują na początku listy.
+  const pinFavorites = sort === 'popularity' && favoriteIds.length > 0;
   const favoriteKey = useMemo(() => {
-    if (!query || favoriteIds.length === 0) return null;
+    if (!query || !pinFavorites) return null;
     const ids = [...favoriteIds].sort();
-    return collectionUrl({ $and: [query, { _id: { $in: ids } }] }, groupVariants ? { variantCounts: '1' } : {});
-  }, [query, favoriteIds, groupVariants]);
+    return collectionUrl(
+      { $and: [query, { _id: { $in: ids } }] },
+      groupVariants ? { variantCounts: '1' } : {},
+      sort
+    );
+  }, [query, favoriteIds, pinFavorites, groupVariants, sort]);
   const { data: favoritePage } = useSWR<ExercisePage>(favoriteKey, pageFetcher);
   // Zmiana samych ulubionych (nie filtrów) zostawia poprzedni wynik do czasu nowego,
   // żeby gwiazdka nie powodowała mignięcia listy.
@@ -243,8 +291,8 @@ export function useExerciseLibrary(
     favoriteKey && lastFavoritesRef.current.queryJson === queryJson ? lastFavoritesRef.current.data : [];
 
   const exercises = useMemo(() => {
+    if (!pinFavorites) return pagedExercises;
     const favoriteSet = new Set(favoriteIds);
-    if (favoriteSet.size === 0) return pagedExercises;
     // Świeżo oznaczone mogą jeszcze nie wrócić z zapytania o ulubione — bierzemy je z już pobranych stron.
     const favorites = new Map<string, Exercise>();
     for (const ex of [...favoriteDocs, ...pagedExercises]) {
@@ -252,7 +300,7 @@ export function useExerciseLibrary(
     }
     const sortedFavorites = [...favorites.values()].sort(byPopularity);
     return [...sortedFavorites, ...pagedExercises.filter((ex) => !favoriteSet.has(ex.id))];
-  }, [pagedExercises, favoriteDocs, favoriteIds]);
+  }, [pagedExercises, favoriteDocs, favoriteIds, pinFavorites]);
 
   const hasMore = useMemo(() => {
     if (!query || !data) return false;
@@ -283,7 +331,7 @@ export function useExerciseLibrary(
     hasMore,
     totalAll: totalAllData ?? 0,
     totalFiltered: totalFilteredData ?? 0,
-    queryKey: queryJson,
+    queryKey: `${sort}:${queryJson}`,
     loadMore,
     refetch: () => {
       void mutate();

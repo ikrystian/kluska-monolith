@@ -4,6 +4,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import {
   Sheet,
   SheetContent,
   SheetDescription,
@@ -11,11 +18,14 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
-import { Search, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowUpDown, Search, SlidersHorizontal, X } from 'lucide-react';
 import {
   EMPTY_EXERCISE_FILTERS,
   ExerciseLibraryFilters,
+  ExerciseSort,
   countExtraFilters,
+  hasActiveExerciseFilters,
+  toggleFilterPick,
 } from '@/hooks/useExerciseLibrary';
 import { SETUP_GROUPS, SETUP_SUGGESTIONS } from './setup';
 import { ExerciseFiltersProps } from './types';
@@ -27,16 +37,42 @@ const TYPE_OPTIONS = [
   { value: 'duration', label: t('Na czas') },
 ];
 
+const SORT_OPTIONS: { value: ExerciseSort; label: string; shortLabel: string }[] = [
+  { value: 'popularity', label: t('Najpopularniejsze'), shortLabel: t('Popularne') },
+  { value: 'name', label: t('Nazwa (A–Z)'), shortLabel: t('A–Z') },
+  { value: 'updatedAt', label: t('Ostatnio edytowane'), shortLabel: t('Ostatnie') },
+];
+
 const toOptions = (values: string[]) => values.map((value) => ({ value, label: tv(value) }));
 
-type SheetFilterKey = 'muscleGroup' | 'type' | 'equipment' | 'category';
+type MultiFilterKey = 'category' | 'type' | 'equipment';
 
-type SheetGroup = { key: SheetFilterKey; label: string; options: { value: string; label: string }[] };
+type SheetGroup = {
+  key: MultiFilterKey;
+  label: string;
+  anyLabel: string;
+  options: { value: string; label: string }[];
+};
 
-const STATIC_GROUPS: SheetGroup[] = [
-  { key: 'type', label: t('Typ ćwiczenia'), options: TYPE_OPTIONS },
-  { key: 'category', label: tv(SETUP_GROUPS.category), options: toOptions(SETUP_SUGGESTIONS.category) },
-  { key: 'equipment', label: tv(SETUP_GROUPS.equipment), options: toOptions(SETUP_SUGGESTIONS.equipment) },
+const SHEET_GROUPS: SheetGroup[] = [
+  {
+    key: 'category',
+    label: tv(SETUP_GROUPS.category),
+    anyLabel: t('Dowolna kategoria'),
+    options: toOptions(SETUP_SUGGESTIONS.category),
+  },
+  {
+    key: 'type',
+    label: t('Typ ćwiczenia'),
+    anyLabel: t('Dowolny typ'),
+    options: TYPE_OPTIONS,
+  },
+  {
+    key: 'equipment',
+    label: tv(SETUP_GROUPS.equipment),
+    anyLabel: t('Dowolny sprzęt'),
+    options: toOptions(SETUP_SUGGESTIONS.equipment),
+  },
 ];
 
 function Chip({
@@ -44,12 +80,14 @@ function Chip({
   onClick,
   children,
   revealWhenActive = false,
+  className,
 }: {
   active: boolean;
   onClick: () => void;
   children: React.ReactNode;
   /** W przewijanym rzędzie: aktywny chip (np. wybrany z zewnątrz) ma być widoczny. */
   revealWhenActive?: boolean;
+  className?: string;
 }) {
   const ref = useRef<HTMLButtonElement>(null);
 
@@ -64,10 +102,11 @@ function Chip({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        'h-8 flex-shrink-0 whitespace-nowrap rounded-full border px-3.5 text-xs font-medium transition-colors',
+        'inline-flex h-8 flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-medium transition-[transform,colors] active:scale-[0.97]',
         active
-          ? 'border-primary bg-primary text-primary-foreground'
-          : 'border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground',
+          ? 'border-foreground/20 bg-secondary text-foreground font-semibold'
+          : 'border-border bg-card text-muted-foreground hover:border-foreground/20 hover:text-foreground',
+        className,
       )}
     >
       {children}
@@ -75,39 +114,63 @@ function Chip({
   );
 }
 
-export function ExerciseFilters({ filters, onChange, muscleGroupOptions, resultCount }: ExerciseFiltersProps) {
+export function ExerciseFilters({
+  filters,
+  onChange,
+  muscleGroupOptions,
+  resultCount,
+  sort,
+  onSortChange,
+  trailing,
+}: ExerciseFiltersProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const extraCount = countExtraFilters(filters);
-  const sheetGroups: SheetGroup[] = [
-    { key: 'muscleGroup', label: t('Partia mięśniowa'), options: muscleGroupOptions },
-    ...STATIC_GROUPS,
-  ];
+  const narrowed = hasActiveExerciseFilters(filters);
+  const hasSearch = filters.search.length > 0;
+  const showCount = narrowed && resultCount !== undefined;
 
   const set = (patch: Partial<ExerciseLibraryFilters>) => onChange({ ...filters, ...patch });
 
-  // Ponowne kliknięcie aktywnego chipa w arkuszu zdejmuje filtr.
-  const toggle = (key: SheetFilterKey, value: string) =>
-    set({ [key]: filters[key] === value ? 'all' : value });
+  const activeMultiChips = SHEET_GROUPS.flatMap(({ key, options }) =>
+    filters[key].map((value) => ({
+      key,
+      value,
+      label: options.find((o) => o.value === value)?.label ?? tv(value),
+    }))
+  );
 
-  const activeExtras = sheetGroups.flatMap(({ key, options }) => {
-    const option = options.find((o) => o.value === filters[key]);
-    return option ? [{ key, label: option.label }] : [];
-  });
+  const currentSortMeta = SORT_OPTIONS.find((opt) => opt.value === sort);
 
   return (
-    <div className="flex w-full flex-col gap-3">
-      <div className="flex gap-2">
-        <div className="relative flex-1">
-          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+    <div className="flex w-full flex-col gap-2.5">
+      {/* Pasek wyszukiwania (z licznikiem wyników i przyciskiem wyczyść) + opcjonalny przełącznik widoku */}
+      <div className="flex items-center gap-2">
+        <div className="relative min-w-0 flex-1">
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             type="text"
             inputMode="search"
             placeholder={t('Szukaj ćwiczeń…')}
-            className="h-11 rounded-full bg-card pl-10 pr-10"
+            className={cn(
+              'h-11 rounded-full bg-card pl-10',
+              showCount && hasSearch ? 'pr-24' : showCount ? 'pr-16' : hasSearch ? 'pr-10' : 'pr-4',
+            )}
             value={filters.search}
             onChange={(e) => set({ search: e.target.value })}
           />
-          {filters.search && (
+          {showCount && (
+            <span
+              role="status"
+              aria-label={plural(resultCount, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}
+              className={cn(
+                'pointer-events-none absolute top-1/2 -translate-y-1/2 select-none rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold tabular-nums text-muted-foreground',
+                hasSearch ? 'right-10' : 'right-2.5',
+              )}
+            >
+              {resultCount}
+            </span>
+          )}
+          {hasSearch && (
             <button
               type="button"
               onClick={() => set({ search: '' })}
@@ -118,45 +181,87 @@ export function ExerciseFilters({ filters, onChange, muscleGroupOptions, resultC
             </button>
           )}
         </div>
-        {/* Wyraźny przycisk z etykietą: tu są wszystkie filtry (partia, typ, sprzęt…). */}
+        {trailing}
+      </div>
+
+      {/* Jedna przewijana linia chipów jak w openGym: Filtry -> Sortowanie -> aktywne filtry -> partie mięśniowe */}
+      <div className="no-scrollbar -mx-1 flex items-center gap-1.5 overflow-x-auto px-1 pb-0.5">
         <button
           type="button"
           onClick={() => setSheetOpen(true)}
+          aria-haspopup="dialog"
           aria-label={extraCount > 0 ? t('Filtry (aktywne: {count})', { count: extraCount }) : t('Filtry')}
           className={cn(
-            'flex h-11 flex-shrink-0 items-center gap-2 rounded-full border pl-3.5 pr-4 text-sm font-semibold transition-[transform,background-color] duration-150 active:scale-[0.97]',
+            'inline-flex h-8 flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-medium transition-[transform,colors] active:scale-[0.97]',
             extraCount > 0
-              ? 'border-primary bg-primary text-primary-foreground'
-              : 'border-primary/40 bg-primary/10 text-primary hover:bg-primary/15',
+              ? 'border-foreground/20 bg-secondary font-semibold text-foreground'
+              : 'border-border bg-card text-foreground hover:border-foreground/20',
           )}
         >
-          <SlidersHorizontal className="h-4 w-4" strokeWidth={2.5} />
+          <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={2.2} />
           {t('Filtry')}
           {extraCount > 0 && (
-            <span className="-mr-1.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary-foreground px-1 text-[11px] font-bold text-primary">
+            <span className="inline-grid h-[18px] min-w-[18px] place-items-center rounded-full bg-foreground px-1 text-[11px] font-semibold tabular-nums text-background">
               {extraCount}
             </span>
           )}
         </button>
-      </div>
 
-      {/* Aktywne filtry z arkusza — szybkie zdejmowanie bez otwierania go */}
-      {activeExtras.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {activeExtras.map(({ key, label }) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => set({ [key]: 'all' })}
-              className="flex h-7 items-center gap-1 rounded-full bg-primary/10 pl-3 pr-2 text-xs font-medium text-primary transition-colors hover:bg-primary/20"
+        {sort && onSortChange && (
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                type="button"
+                aria-label={t('Sortuj')}
+                className={cn(
+                  'inline-flex h-8 flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-medium transition-[transform,colors] active:scale-[0.97]',
+                  sort !== 'popularity'
+                    ? 'border-foreground/20 bg-secondary font-semibold text-foreground'
+                    : 'border-border bg-card text-muted-foreground hover:border-foreground/20 hover:text-foreground',
+                )}
+              >
+                <ArrowUpDown className="h-3.5 w-3.5" />
+                {sort === 'popularity' ? t('Sortuj') : currentSortMeta?.shortLabel}
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start">
+              <DropdownMenuRadioGroup value={sort} onValueChange={(val) => onSortChange(val as ExerciseSort)}>
+                {SORT_OPTIONS.map((opt) => (
+                  <DropdownMenuRadioItem key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </DropdownMenuRadioItem>
+                ))}
+              </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )}
+
+        {activeMultiChips.map(({ key, value, label }) => (
+          <Chip
+            key={`${key}:${value}`}
+            active
+            onClick={() => set({ [key]: filters[key].filter((item) => item !== value) })}
+          >
+            {label}
+            <X className="h-3.5 w-3.5 text-muted-foreground" />
+          </Chip>
+        ))}
+
+        {muscleGroupOptions.map((option) => {
+          const active = filters.muscleGroup === option.value;
+          return (
+            <Chip
+              key={option.value}
+              active={active}
+              revealWhenActive
+              onClick={() => set({ muscleGroup: active ? 'all' : option.value })}
             >
-              {label}
-              <X className="h-3.5 w-3.5" />
-              <span className="sr-only">{t('Usuń filtr')}</span>
-            </button>
-          ))}
-        </div>
-      )}
+              {option.label}
+              {active && <X className="h-3.5 w-3.5 text-muted-foreground" />}
+            </Chip>
+          );
+        })}
+      </div>
 
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
         <SheetContent
@@ -165,26 +270,32 @@ export function ExerciseFilters({ filters, onChange, muscleGroupOptions, resultC
         >
           <SheetHeader className="mb-2 px-5 text-left">
             <SheetTitle className="font-headline text-xl">{t('Filtry')}</SheetTitle>
-            <SheetDescription>{t('Zawęź bibliotekę po partii, typie, części ciała, kategorii i sprzęcie.')}</SheetDescription>
+            <SheetDescription>{t('Zawęź bibliotekę po kategorii, typie i sprzęcie.')}</SheetDescription>
           </SheetHeader>
 
           <div className="flex-1 space-y-5 overflow-y-auto px-5 py-3">
-            {sheetGroups.map(({ key, label, options }) => (
-              <section key={key} className="space-y-2">
-                <h3 className="text-xs font-semibold text-muted-foreground">{label}</h3>
-                <div className="flex flex-wrap gap-2">
-                  {options.map((option) => (
-                    <Chip
-                      key={option.value}
-                      active={filters[key] === option.value}
-                      onClick={() => toggle(key, option.value)}
-                    >
-                      {option.label}
+            {SHEET_GROUPS.map(({ key, label, anyLabel, options }) => {
+              const selected = filters[key];
+              return (
+                <section key={key} className="space-y-2">
+                  <h3 className="text-xs font-semibold text-muted-foreground">{label}</h3>
+                  <div className="flex flex-wrap gap-2">
+                    <Chip active={selected.length === 0} onClick={() => set({ [key]: [] })}>
+                      {anyLabel}
                     </Chip>
-                  ))}
-                </div>
-              </section>
-            ))}
+                    {options.map((option) => (
+                      <Chip
+                        key={option.value}
+                        active={selected.includes(option.value)}
+                        onClick={() => set({ [key]: toggleFilterPick(selected, option.value) })}
+                      >
+                        {option.label}
+                      </Chip>
+                    ))}
+                  </div>
+                </section>
+              );
+            })}
           </div>
 
           <div className="flex gap-2 border-t px-5 pt-4">
@@ -195,18 +306,17 @@ export function ExerciseFilters({ filters, onChange, muscleGroupOptions, resultC
               disabled={extraCount === 0}
               onClick={() =>
                 set({
-                  muscleGroup: EMPTY_EXERCISE_FILTERS.muscleGroup,
                   type: EMPTY_EXERCISE_FILTERS.type,
                   equipment: EMPTY_EXERCISE_FILTERS.equipment,
                   category: EMPTY_EXERCISE_FILTERS.category,
                 })
               }
             >
-              {t('Wyczyść')}
+              {t('Wyczyść filtry')}
             </Button>
-            <Button type="button" className="h-11 flex-[2]" onClick={() => setSheetOpen(false)}>
+            <Button type="button" className="h-11 flex-[2] rounded-full" onClick={() => setSheetOpen(false)}>
               {resultCount === undefined
-                ? t('Pokaż wyniki')
+                ? t('Gotowe')
                 : t('Pokaż {exercises}', { exercises: plural(resultCount, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń') })}
             </Button>
           </div>

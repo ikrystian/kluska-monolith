@@ -57,7 +57,11 @@ export function ExerciseVariantGroup({
     ? { $and: [{ variantOf: exercise.id }, { $or: [{ 'mainMuscleGroups.name': activeMuscle }, { muscleGroup: activeMuscle }] }] }
     : { variantOf: exercise.id };
   const variantSort: Record<string, 1 | -1> =
-    sort === 'updatedAt' ? { updatedAt: -1, _id: -1 } : { name: 1, _id: 1 };
+    sort === 'updatedAt'
+      ? { updatedAt: -1, _id: -1 }
+      : sort === 'popularity'
+        ? { popularity: -1, name: 1, _id: 1 }
+        : { name: 1, _id: 1 };
   const { data: variants, isLoading, error, refetch } = useCollection<Exercise>(
     shouldFetch ? 'exercises' : null,
     variantQuery,

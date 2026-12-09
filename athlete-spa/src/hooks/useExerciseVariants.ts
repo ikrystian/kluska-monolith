@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apiFetch } from '@/lib/api-client';
 import type { Exercise } from '@/lib/types';
-import { collectionUrl } from '@/hooks/useExerciseLibrary';
+import { collectionUrl, type ExerciseSort } from '@/hooks/useExerciseLibrary';
 
 type VariantsState = { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: Exercise[] };
 
@@ -14,7 +14,11 @@ type VariantsState = { status: 'loading' } | { status: 'error' } | { status: 're
  * Gdy podano `muscleGroup` (inną niż `'all'`), dociągane są tylko warianty
  * mające tę partię jako główną.
  */
-export function useExerciseVariants(scope?: Record<string, unknown>, muscleGroup?: string) {
+export function useExerciseVariants(
+  scope?: Record<string, unknown>,
+  muscleGroup?: string,
+  sort: ExerciseSort = 'popularity'
+) {
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
   const [variants, setVariants] = useState<ReadonlyMap<string, VariantsState>>(() => new Map());
   // Pobrania w toku/zakończone — bez czekania na kolejny render stanu.
@@ -36,7 +40,7 @@ export function useExerciseVariants(scope?: Record<string, unknown>, muscleGroup
       const query = conds.length === 1 ? conds[0] : { $and: conds };
       let next: VariantsState;
       try {
-        const res = await apiFetch(collectionUrl(query));
+        const res = await apiFetch(collectionUrl(query, {}, sort));
         if (!res.ok) throw new Error(res.statusText);
         next = { status: 'ready', data: ((await res.json()) as { data?: Exercise[] }).data ?? [] };
       } catch {
@@ -45,7 +49,7 @@ export function useExerciseVariants(scope?: Record<string, unknown>, muscleGroup
       }
       if (gen === generation.current) setVariants((current) => new Map(current).set(mainId, next));
     },
-    [scope, activeMuscle]
+    [scope, activeMuscle, sort]
   );
 
   const reset = useCallback(() => {
@@ -55,12 +59,13 @@ export function useExerciseVariants(scope?: Record<string, unknown>, muscleGroup
     setVariants(new Map());
   }, []);
 
-  const prevMuscle = useRef(activeMuscle);
+  const prevContext = useRef(`${activeMuscle ?? ''}:${sort}`);
   useEffect(() => {
-    if (prevMuscle.current === activeMuscle) return;
-    prevMuscle.current = activeMuscle;
+    const nextKey = `${activeMuscle ?? ''}:${sort}`;
+    if (prevContext.current === nextKey) return;
+    prevContext.current = nextKey;
     reset();
-  }, [activeMuscle, reset]);
+  }, [activeMuscle, sort, reset]);
 
   const toggle = useCallback(
     (mainId: string) => {

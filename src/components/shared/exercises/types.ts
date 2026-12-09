@@ -1,6 +1,6 @@
 // Types for the shared ExercisesListView component
 import { Exercise, MuscleGroup, MuscleGroupName, WorkoutLog } from '@/lib/types';
-import type { ExerciseLibraryFilters } from '@/hooks/useExerciseLibrary';
+import type { ExerciseLibraryFilters, ExerciseSort } from '@/hooks/useExerciseLibrary';
 
 export type ExercisesRole = 'athlete' | 'trainer' | 'admin';
 
@@ -95,6 +95,9 @@ export interface ExerciseFiltersProps {
   filters: ExerciseLibraryFilters;
   onChange: (filters: ExerciseLibraryFilters) => void;
   muscleGroupOptions: { label: string; value: string }[];
+  resultCount?: number;
+  sort?: ExerciseSort;
+  onSortChange?: (sort: ExerciseSort) => void;
 }
 
 export interface ProgressDialogProps {

@@ -4,10 +4,9 @@ import { useState, useEffect, useRef } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { Exercise, MuscleGroupName, MuscleGroup } from '@/lib/types';
 import { useUser, useUpdateDoc, useDeleteDoc, useCreateDoc, useDoc } from '@/lib/db-hooks';
-import { EMPTY_EXERCISE_FILTERS, ExerciseSort, useExerciseLibrary } from '@/hooks/useExerciseLibrary';
+import { EMPTY_EXERCISE_FILTERS, ExerciseSort, hasActiveExerciseFilters, useExerciseLibrary } from '@/hooks/useExerciseLibrary';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -67,7 +66,7 @@ export function ExercisesListView(props: ExercisesListViewProps) {
   const { createDoc } = useCreateDoc();
 
   const [filters, setFilters] = useState(EMPTY_EXERCISE_FILTERS);
-  const [sort, setSort] = useState<ExerciseSort>('name');
+  const [sort, setSort] = useState<ExerciseSort>('popularity');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [isFormDialogOpen, setFormDialogOpen] = useState(false);
   const [isProgressDialogOpen, setProgressDialogOpen] = useState(false);
@@ -405,28 +404,18 @@ export function ExercisesListView(props: ExercisesListViewProps) {
           filters={filters}
           onChange={setFilters}
           muscleGroupOptions={muscleGroupOptions}
+          resultCount={isLoading ? undefined : totalFiltered}
+          sort={sort}
+          onSortChange={setSort}
         />
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          {!isLoading && (
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              {isRefreshing && <Loader2 className="h-3 w-3 animate-spin" />}
-              {totalFiltered === totalAll
-                ? `Ćwiczeń: ${totalAll}`
-                : `Znaleziono ${totalFiltered} z ${totalAll} ćwiczeń`}
-            </p>
-          )}
-          {showSort && (
-            <Select value={sort} onValueChange={(value) => setSort(value as ExerciseSort)}>
-              <SelectTrigger aria-label="Sortowanie" className="h-8 w-auto gap-2 text-xs">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="name">Nazwa (A–Z)</SelectItem>
-                <SelectItem value="updatedAt">Ostatnio edytowane</SelectItem>
-              </SelectContent>
-            </Select>
-          )}
-        </div>
+        {!isLoading && (
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            {isRefreshing && <Loader2 className="h-3 w-3 animate-spin" />}
+            {totalFiltered === totalAll
+              ? `Ćwiczeń: ${totalAll}`
+              : `Znaleziono ${totalFiltered} z ${totalAll} ćwiczeń`}
+          </p>
+        )}
       </div>
 
       {/* Virtualized List Container */}
@@ -518,11 +507,7 @@ export function ExercisesListView(props: ExercisesListViewProps) {
                       exercise={exercise}
                       variantCount={exercise.variantCount ?? 0}
                       matchingCount={
-                        debouncedSearch.trim() ||
-                        filters.muscleGroup !== 'all' ||
-                        filters.type !== 'all' ||
-                        filters.equipment !== 'all' ||
-                        filters.category !== 'all'
+                        hasActiveExerciseFilters({ ...filters, search: debouncedSearch })
                           ? exercise.matchingVariantCount
                           : undefined
                       }

@@ -3663,5 +3663,14 @@
   "Zmień kolejność dni": "Reorder days",
   "Zrób ponownie": "Do again",
   "Oznaczono bez sesji": "Marked without a session",
-  "Powiększ zdjęcie planu": "Enlarge plan image"
+  "Powiększ zdjęcie planu": "Enlarge plan image",
+  "Najpopularniejsze": "Most popular",
+  "Popularne": "Popular",
+  "Nazwa (A–Z)": "Name (A–Z)",
+  "A–Z": "A–Z",
+  "Ostatnio edytowane": "Recently edited",
+  "Dowolna kategoria": "Any category",
+  "Dowolny typ": "Any type",
+  "Dowolny sprzęt": "Any equipment",
+  "Zawęź bibliotekę po kategorii, typie i sprzęcie.": "Filter the library by category, type, and equipment."
 }

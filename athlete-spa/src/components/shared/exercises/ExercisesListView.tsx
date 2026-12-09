@@ -3,7 +3,12 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Exercise, MuscleGroupName } from '@/lib/types';
 import { useUser, useUpdateDoc, useDeleteDoc, useCreateDoc } from '@/lib/db-hooks';
-import { EMPTY_EXERCISE_FILTERS, useExerciseLibrary } from '@/hooks/useExerciseLibrary';
+import {
+  EMPTY_EXERCISE_FILTERS,
+  type ExerciseSort,
+  hasActiveExerciseFilters,
+  useExerciseLibrary,
+} from '@/hooks/useExerciseLibrary';
 import { useExerciseVariants } from '@/hooks/useExerciseVariants';
 import { useFavoriteExercises } from '@/hooks/useFavoriteExercises';
 import { createExerciseSearchMatcher, wrapExerciseVariantCard } from '@/components/workout/ExerciseVariantsToggle';
@@ -54,6 +59,7 @@ export function ExercisesListView(props: ExercisesListViewProps) {
   const { createDoc } = useCreateDoc();
 
   const [filters, setFilters] = useState(EMPTY_EXERCISE_FILTERS);
+  const [sort, setSort] = useState<ExerciseSort>('popularity');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [isFormDialogOpen, setFormDialogOpen] = useState(false);
   const [isProgressDialogOpen, setProgressDialogOpen] = useState(false);
@@ -89,12 +95,11 @@ export function ExercisesListView(props: ExercisesListViewProps) {
     refetch: refetchExercises,
   } = useExerciseLibrary(libraryFilters, !!user?.uid, undefined, showFavorites ? favoriteIds : undefined, {
     groupVariants,
+    sort,
   });
 
-  const variants = useExerciseVariants(undefined, libraryFilters.muscleGroup);
-  const isFiltering = (Object.keys(EMPTY_EXERCISE_FILTERS) as (keyof typeof EMPTY_EXERCISE_FILTERS)[]).some(
-    (key) => libraryFilters[key].trim() !== EMPTY_EXERCISE_FILTERS[key]
-  );
+  const variants = useExerciseVariants(undefined, libraryFilters.muscleGroup, sort);
+  const isFiltering = hasActiveExerciseFilters(libraryFilters);
   const matchesSearch = useMemo(() => createExerciseSearchMatcher(debouncedSearch), [debouncedSearch]);
   const { rows, variantParent, matchingVariantIds } = useMemo(
     () =>
@@ -280,7 +285,6 @@ export function ExercisesListView(props: ExercisesListViewProps) {
         <div className="flex items-center justify-between gap-3">
           <p className="min-w-0 truncate text-sm text-muted-foreground">{countLabel}</p>
           <div data-tour="exercises-tools" className="flex flex-shrink-0 items-center gap-2">
-            <ViewModeToggle value={viewMode} onChange={setViewMode} />
             {showBulkDelete && allExercises && allExercises.length > 0 && (
               <Button
                 onClick={() => setBulkDeleteDialogOpen(true)}
@@ -305,6 +309,9 @@ export function ExercisesListView(props: ExercisesListViewProps) {
             onChange={setFilters}
             muscleGroupOptions={muscleGroupOptions}
             resultCount={isLoading ? undefined : totalFiltered}
+            sort={sort}
+            onSortChange={setSort}
+            trailing={<ViewModeToggle value={viewMode} onChange={setViewMode} />}
           />
         </TourAnchor>
       </div>

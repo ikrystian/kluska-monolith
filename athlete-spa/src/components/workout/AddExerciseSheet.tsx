@@ -11,7 +11,13 @@ import {
 } from '@/components/shared/exercises/ExerciseResults';
 import { ExercisePreviewPager } from '@/components/workout/ExercisePreviewPager';
 import { createExerciseSearchMatcher, wrapExerciseVariantCard } from '@/components/workout/ExerciseVariantsToggle';
-import { EMPTY_EXERCISE_FILTERS, useExerciseLibrary, visibleExercisesScope } from '@/hooks/useExerciseLibrary';
+import {
+  EMPTY_EXERCISE_FILTERS,
+  type ExerciseSort,
+  hasActiveExerciseFilters,
+  useExerciseLibrary,
+  visibleExercisesScope,
+} from '@/hooks/useExerciseLibrary';
 import { useExerciseVariants } from '@/hooks/useExerciseVariants';
 import { useFavoriteExercises } from '@/hooks/useFavoriteExercises';
 import { useDoc, useUser } from '@/lib/db-hooks';
@@ -59,6 +65,7 @@ export function AddExerciseSheet({
   const open = isControlled ? controlledOpen : internalOpen;
 
   const [filters, setFilters] = useState(EMPTY_EXERCISE_FILTERS);
+  const [sort, setSort] = useState<ExerciseSort>('popularity');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [viewMode, setViewMode] = useExerciseViewMode();
   /**
@@ -90,12 +97,11 @@ export function AddExerciseSheet({
   const { exercises, isLoading, isLoadingMore, error, hasMore, totalFiltered, queryKey, loadMore, refetch } =
     useExerciseLibrary(libraryFilters, open && !!user?.uid && !isProfileLoading, scope, favoriteIds, {
       groupVariants: true,
+      sort,
     });
 
-  const variants = useExerciseVariants(scope, libraryFilters.muscleGroup);
-  const isFiltering = (Object.keys(EMPTY_EXERCISE_FILTERS) as (keyof typeof EMPTY_EXERCISE_FILTERS)[]).some(
-    key => libraryFilters[key].trim() !== EMPTY_EXERCISE_FILTERS[key]
-  );
+  const variants = useExerciseVariants(scope, libraryFilters.muscleGroup, sort);
+  const isFiltering = hasActiveExerciseFilters(libraryFilters);
   // Variants named like the search go first in their group, highlighted — the
   // reason their main exercise is on the list.
   const matchesSearch = useMemo(() => createExerciseSearchMatcher(debouncedSearch), [debouncedSearch]);
@@ -113,6 +119,7 @@ export function AddExerciseSheet({
     }
     if (!next) {
       setFilters(EMPTY_EXERCISE_FILTERS);
+      setSort('popularity');
       setDebouncedSearch('');
       setPreview(null);
       variants.reset();
@@ -181,12 +188,9 @@ export function AddExerciseSheet({
         }}
       >
         <SheetHeader>
-          <div className="flex items-end justify-between gap-3">
-            <div className="min-w-0">
-              <SheetTitle>{title}</SheetTitle>
-              {description && <SheetDescription>{description}</SheetDescription>}
-            </div>
-            <ViewModeToggle value={viewMode} onChange={setViewMode} />
+          <div className="min-w-0">
+            <SheetTitle>{title}</SheetTitle>
+            {description && <SheetDescription>{description}</SheetDescription>}
           </div>
         </SheetHeader>
 
@@ -195,6 +199,9 @@ export function AddExerciseSheet({
           onChange={setFilters}
           muscleGroupOptions={muscleGroupOptions}
           resultCount={isLoading ? undefined : totalFiltered}
+          sort={sort}
+          onSortChange={setSort}
+          trailing={<ViewModeToggle value={viewMode} onChange={setViewMode} />}
         />
 
         <ExerciseResults
