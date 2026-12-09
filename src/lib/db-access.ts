@@ -1,6 +1,7 @@
 import { Conversation } from '@/models/Conversation';
 import { TrainerRequest } from '@/models/TrainerRequest';
 import { User } from '@/models/User';
+import { WorkoutPlan } from '@/models/WorkoutPlan';
 import type { RequestUser } from '@/lib/api-auth';
 
 /**
@@ -311,6 +312,32 @@ export function assertPublicPlanShape(plan: { isPublic?: unknown; stages?: unkno
   const stages = plan.stages as { weeks?: unknown[] }[] | undefined;
   if (!Array.isArray(stages) || stages.length !== 1 || !Array.isArray(stages[0]?.weeks) || stages[0].weeks.length !== 1) {
     throw new AccessError(400, 'Plan publiczny musi mieć dokładnie jeden etap i jeden tydzień');
+  }
+}
+
+/**
+ * Sportowiec może prowadzić naraz tylko jedną aktywną kopię planu publicznego.
+ * Przed rozpoczęciem nowego planu musi zakończyć lub porzucić poprzedni.
+ */
+export async function assertSingleActivePublicPlan(
+  athleteId: string,
+  plan: { isActive?: unknown; sourcePlanId?: unknown; assignedFromTrainerId?: unknown },
+  excludePlanId?: string
+): Promise<void> {
+  if (plan.isActive !== true || !plan.sourcePlanId || plan.assignedFromTrainerId) return;
+  const query: Filter = {
+    trainerId: athleteId,
+    isActive: true,
+    sourcePlanId: { $exists: true, $ne: null },
+    $or: [{ assignedFromTrainerId: { $exists: false } }, { assignedFromTrainerId: null }],
+  };
+  if (excludePlanId) query._id = { $ne: excludePlanId };
+  const existing = (await WorkoutPlan.findOne(query).select('name').lean().exec()) as { name?: string } | null;
+  if (existing) {
+    throw new AccessError(
+      409,
+      `Możesz prowadzić tylko jeden plan naraz. Najpierw zakończ lub porzuć poprzedni plan „${existing.name ?? ''}”.`
+    );
   }
 }
 

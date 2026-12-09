@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, CalendarRange, CheckCircle2, Loader2, Minus, Play, Plus } from 'lucide-react';
+import { AlertCircle, ArrowDown, ArrowUp, CalendarRange, CheckCircle2, Loader2, Minus, Play, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,7 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { useCreateDoc, useUpdateDoc, useUser } from '@/lib/db-hooks';
+import { useCreateDoc, useUser } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { t } from '@/i18n';
@@ -109,7 +109,6 @@ export function StartPublicPlanSheet({ plan, activePlan, open, onOpenChange, onS
   const { user } = useUser();
   const { toast } = useToast();
   const { createDoc } = useCreateDoc();
-  const { updateDoc } = useUpdateDoc();
   const [weeks, setWeeks] = useState(DEFAULT_PLAN_WEEKS);
   const [positions, setPositions] = useState(identityDayOrder);
   const [saving, setSaving] = useState(false);
@@ -126,17 +125,26 @@ export function StartPublicPlanSheet({ plan, activePlan, open, onOpenChange, onS
 
   const handleStart = async () => {
     if (!plan || !user?.uid) return;
+    if (activePlan) {
+      toast({
+        title: t('Masz już aktywny plan'),
+        description: t('Możesz prowadzić tylko jeden plan naraz. Najpierw zakończ lub porzuć poprzedni plan „{name}”.', { name: activePlan.name }),
+        variant: 'destructive',
+      });
+      return;
+    }
     setSaving(true);
     try {
-      // Sportowiec prowadzi naraz jeden plan publiczny — poprzedni kończymy.
-      if (activePlan) await updateDoc('workoutPlans', activePlan.id, { isActive: false });
       const copy = await createDoc('workoutPlans', buildPlanCopy(plan, { weeks, dayOrder: positions, athleteId: user.uid }));
       toast({ title: t('Plan rozpoczęty'), description: t('Powodzenia! Treningi znajdziesz na górze ekranu.') });
       onOpenChange(false);
       onStarted?.(copy);
     } catch (error) {
       console.error('Failed to start public plan:', error);
-      toast({ title: t('Błąd'), description: t('Nie udało się rozpocząć planu.'), variant: 'destructive' });
+      const description = error instanceof Error && error.message
+        ? error.message
+        : t('Nie udało się rozpocząć planu.');
+      toast({ title: t('Błąd'), description, variant: 'destructive' });
     } finally {
       setSaving(false);
     }
@@ -157,14 +165,14 @@ export function StartPublicPlanSheet({ plan, activePlan, open, onOpenChange, onS
           <section>
             <h3 className="eyebrow mb-1.5">{t('Liczba tygodni')}</h3>
             <div className="flex items-center gap-3 rounded-xl bg-secondary/50 p-2">
-              <Button type="button" size="icon" variant="secondary" aria-label={t('Mniej tygodni')} disabled={weeks <= MIN_PLAN_WEEKS || saving} onClick={() => setWeeks(w => clampPlanWeeks(w - 1))}>
+              <Button type="button" size="icon" variant="secondary" aria-label={t('Mniej tygodni')} disabled={weeks <= MIN_PLAN_WEEKS || saving || !!activePlan} onClick={() => setWeeks(w => clampPlanWeeks(w - 1))}>
                 <Minus className="h-4 w-4" />
               </Button>
               <div className="flex-1 text-center">
                 <span className="block font-display text-3xl font-bold leading-none">{weeks}</span>
                 <span className="text-xs text-muted-foreground">{pluralForm(weeks, 'tydzień', 'tygodnie', 'tygodni')}</span>
               </div>
-              <Button type="button" size="icon" variant="secondary" aria-label={t('Więcej tygodni')} disabled={weeks >= MAX_PLAN_WEEKS || saving} onClick={() => setWeeks(w => clampPlanWeeks(w + 1))}>
+              <Button type="button" size="icon" variant="secondary" aria-label={t('Więcej tygodni')} disabled={weeks >= MAX_PLAN_WEEKS || saving || !!activePlan} onClick={() => setWeeks(w => clampPlanWeeks(w + 1))}>
                 <Plus className="h-4 w-4" />
               </Button>
             </div>
@@ -176,17 +184,23 @@ export function StartPublicPlanSheet({ plan, activePlan, open, onOpenChange, onS
           <section>
             <h3 className="eyebrow mb-1.5">{t('Kolejność dni')}</h3>
             <p className="mb-2 text-xs text-muted-foreground">{t('Przesuń treningi na dni, które Ci pasują. Ta kolejność obowiązuje w każdym tygodniu.')}</p>
-            <DayOrderEditor days={days} positions={positions} onChange={setPositions} disabled={saving} />
+            <DayOrderEditor days={days} positions={positions} onChange={setPositions} disabled={saving || !!activePlan} />
           </section>
-
-          {activePlan && (
-            <p className="rounded-xl bg-destructive/10 p-3 text-sm">
-              {t('Rozpoczęcie zakończy Twój aktywny plan „{name}”. Wykonane treningi zostaną w historii.', { name: activePlan.name })}
-            </p>
-          )}
         </div>
 
-        <Button size="lg" className="mt-3 w-full shrink-0" onClick={handleStart} disabled={saving || !plan || perWeek === 0}>
+        {activePlan && (
+          <div
+            role="alert"
+            className="mt-3 flex shrink-0 items-start gap-2.5 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+          >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+            <p>
+              {t('Możesz prowadzić tylko jeden plan naraz. Najpierw zakończ lub porzuć poprzedni plan „{name}”.', { name: activePlan.name })}
+            </p>
+          </div>
+        )}
+
+        <Button size="lg" className="mt-3 w-full shrink-0" onClick={handleStart} disabled={saving || !plan || perWeek === 0 || !!activePlan}>
           {saving ? <Loader2 className="animate-spin" /> : <Play className="fill-current" />} {t('Rozpocznij plan')}
         </Button>
       </SheetContent>

@@ -19,6 +19,7 @@ import {
   scopeWrite,
   trainerAssignmentUpdate,
   assertPublicPlanShape,
+  assertSingleActivePublicPlan,
 } from '@/lib/db-access';
 
 // Import all models
@@ -215,12 +216,33 @@ export async function PATCH(
       }
     }
 
-    if (collection === 'workoutPlans' && ('isPublic' in body || 'stages' in body)) {
-      const existing = (await Model.findById(id).select('isPublic stages').lean()) as { isPublic?: boolean; stages?: unknown } | null;
+    if (collection === 'workoutPlans' && ('isPublic' in body || 'stages' in body || body.isActive === true)) {
+      const existing = (await Model.findById(id)
+        .select('isPublic stages trainerId sourcePlanId assignedFromTrainerId isActive')
+        .lean()) as {
+          isPublic?: boolean;
+          stages?: unknown;
+          trainerId?: string;
+          sourcePlanId?: string;
+          assignedFromTrainerId?: string;
+          isActive?: boolean;
+        } | null;
       assertPublicPlanShape({
         isPublic: 'isPublic' in body ? body.isPublic : existing?.isPublic,
         stages: 'stages' in body ? body.stages : existing?.stages,
       });
+      if (body.isActive === true && existing) {
+        await assertSingleActivePublicPlan(
+          String(existing.trainerId ?? user.id),
+          {
+            isActive: true,
+            sourcePlanId: 'sourcePlanId' in body ? body.sourcePlanId : existing.sourcePlanId,
+            assignedFromTrainerId:
+              'assignedFromTrainerId' in body ? body.assignedFromTrainerId : existing.assignedFromTrainerId,
+          },
+          id
+        );
+      }
     }
 
     if (collection === 'workoutLogs' && Array.isArray(body.exercises)) {

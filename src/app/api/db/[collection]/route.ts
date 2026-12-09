@@ -7,7 +7,7 @@ import { cached, cacheKeys } from '@/lib/server-cache';
 import { activityDetailsLink, describeFinishedActivity, notifyFriendsOfActivity } from '@/lib/friends';
 import { refreshUserChallenges } from '@/lib/challenges';
 import { notifyAssignedAthletes, validateSurveyAnswers } from '@/lib/surveys';
-import { AccessContext, AccessError, isPublicCollection, sanitizeBody, scopeRead } from '@/lib/db-access';
+import { AccessContext, AccessError, assertSingleActivePublicPlan, isPublicCollection, sanitizeBody, scopeRead } from '@/lib/db-access';
 import { linkWorkoutLogExercises } from '@/lib/workout-log-exercises';
 import { onActivityLogged, onRunLogged, onWorkoutCompleted } from '@/lib/gamification';
 import { syncProfileWeight } from '@/lib/body-weight';
@@ -337,6 +337,9 @@ export async function POST(
     }
 
     const body = await sanitizeBody(new AccessContext(user), collection, await request.json(), true);
+    if (collection === 'workoutPlans') {
+      await assertSingleActivePublicPlan(String(body.trainerId ?? user.id), body);
+    }
     if (collection === 'workoutLogs' && Array.isArray(body.exercises)) {
       body.exercises = await linkWorkoutLogExercises(body.exercises);
     }
