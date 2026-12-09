@@ -98,7 +98,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Pomiń duplikaty wewnątrz pliku oraz ćwiczenia już obecne w bazie.
+    // Pomiń duplikaty wewnątrz pliku (po openGymId lub nazwie) oraz ćwiczenia już obecne w bazie.
     const seen = new Set<string>();
     const candidates: {
       ex: ReturnType<typeof parseOpenGymExercises>[number];
@@ -106,22 +106,31 @@ export async function POST(request: NextRequest) {
     }[] = [];
     for (const ex of parsed) {
       if (!ex.name) continue;
-      const lower = ex.name.toLowerCase();
-      if (seen.has(lower)) continue;
-      seen.add(lower);
+      const key = ex.id ? `id:${ex.id}` : `name:${ex.name.toLowerCase()}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
       candidates.push({ ex, media: { id: ex.id, imageUrl: ex.image_url, animationUrl: ex.animation_url } });
     }
 
     const candidateDocs: BuiltExercise[] = candidates.map(c => buildExerciseDoc(c.ex));
 
-    const existingNames = await Exercise.distinct('name', {
-      name: { $in: candidateDocs.map(d => d.name) },
-    });
-    const existingSet = new Set(existingNames.map((n: unknown) => String(n).toLowerCase()));
+    const [existingIds, existingNames] = await Promise.all([
+      Exercise.distinct('openGymId', {
+        openGymId: { $in: candidateDocs.map(d => d.openGymId).filter(Boolean) },
+      }),
+      Exercise.distinct('name', {
+        name: { $in: candidateDocs.map(d => d.name) },
+      }),
+    ]);
+    const existingIdSet = new Set(existingIds.map((id: unknown) => String(id)));
+    const existingNameSet = new Set(existingNames.map((n: unknown) => String(n).toLowerCase()));
 
-    const candidatesToInsert = candidates.filter(
-      (c, i) => !existingSet.has(candidateDocs[i].name.toLowerCase())
-    );
+    const candidatesToInsert = candidates.filter((c, i) => {
+      const doc = candidateDocs[i];
+      if (doc.openGymId && existingIdSet.has(doc.openGymId)) return false;
+      if (!doc.openGymId && existingNameSet.has(doc.name.toLowerCase())) return false;
+      return true;
+    });
 
     // Pobierz obrazki i animacje lokalnie (tylko dla ćwiczeń, które wejdą do bazy).
     const mediaMap = await downloadAllExerciseMedia(

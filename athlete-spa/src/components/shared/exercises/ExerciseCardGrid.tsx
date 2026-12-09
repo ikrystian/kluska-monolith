@@ -3,6 +3,7 @@
 import { motion } from '@/components/motion';
 import { ExerciseCardProps } from './types';
 import { t, tv } from '@/i18n';
+import { getExerciseName } from '@/lib/exercise-localization';
 import {
   ExerciseActionsMenu,
   ExerciseThumb,
@@ -85,7 +86,7 @@ export function ExerciseCardGrid({
 
       {/* Treść */}
       <div className="flex flex-1 flex-col gap-0.5 p-3">
-        <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug">{exercise.name}</h3>
+        <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug">{getExerciseName(exercise)}</h3>
         <p className="line-clamp-1 text-xs text-muted-foreground">
           {muscles.length ? muscles.map((name) => tv(name)).join(' · ') : t('Brak partii')}
         </p>

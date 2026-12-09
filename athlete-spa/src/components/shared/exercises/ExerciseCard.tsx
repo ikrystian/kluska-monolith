@@ -34,6 +34,7 @@ import {
 } from 'lucide-react';
 import { ExerciseCardProps } from './types';
 import { t, tv } from '@/i18n';
+import { getExerciseDescription, getExerciseInstructions, getExerciseName } from '@/lib/exercise-localization';
 
 export function ExerciseCard({
   exercise,
@@ -91,7 +92,7 @@ export function ExerciseCard({
       </div>
       <CardHeader>
         <div className="flex justify-between items-start">
-          <CardTitle className="font-headline line-clamp-1">{exercise.name}</CardTitle>
+          <CardTitle className="font-headline line-clamp-1">{getExerciseName(exercise)}</CardTitle>
           {showActions && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -140,7 +141,7 @@ export function ExerciseCard({
       </CardHeader>
       <CardContent className="flex-grow">
         <CardDescription className="line-clamp-2">
-          {exercise.description || exercise.instructions}
+          {getExerciseDescription(exercise) || getExerciseInstructions(exercise)}
         </CardDescription>
       </CardContent>
       {showProgress && (

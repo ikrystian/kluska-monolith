@@ -5,6 +5,7 @@ import { ChevronRight } from 'lucide-react';
 import { motion } from '@/components/motion';
 import { ExerciseCardProps } from './types';
 import { t, tv } from '@/i18n';
+import { getExerciseName } from '@/lib/exercise-localization';
 import {
   ExerciseActionsMenu,
   ExerciseThumb,
@@ -51,7 +52,7 @@ export function ExerciseCardHorizontal({
 
       {/* Treść */}
       <div className="min-w-0 flex-1 py-1">
-        <h3 className=" text-sm font-semibold">{exercise.name}</h3>
+        <h3 className=" text-sm font-semibold">{getExerciseName(exercise)}</h3>
         <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
           {muscles.length ? muscles.map((name) => tv(name)).join(' · ') : t('Brak partii')}
         </p>

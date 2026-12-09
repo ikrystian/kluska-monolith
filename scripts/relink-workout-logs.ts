@@ -29,9 +29,13 @@ function snapshotOf(exercise: Record<string, any>) {
     secondaryMuscleGroups: exercise.secondaryMuscleGroups ?? [],
     setup: exercise.setup ?? [],
     instructions: exercise.instructions,
+    description: exercise.description,
     mediaUrl: exercise.mediaUrl,
     muscleGroup: exercise.muscleGroup,
     type: exercise.type,
+    ...(exercise.openGymId ? { openGymId: exercise.openGymId } : {}),
+    ...(exercise.original_name ? { original_name: exercise.original_name } : {}),
+    ...(exercise.translations ? { translations: exercise.translations } : {}),
   };
 }
 

@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Copy, Dumbbell, Edit, LineChart as ChartIcon, Target } from 'lucide-react';
 import { FavoriteButton, exerciseTypeMeta, getMainMuscleNames, isVideoUrl, useCopyExerciseId } from './ExerciseCardParts';
 import { t, tv } from '@/i18n';
+import { getExerciseDescription, getExerciseInstructions, getExerciseName } from '@/lib/exercise-localization';
 
 interface ExerciseDetailDialogProps {
     exercise: Exercise | null;
@@ -101,7 +102,8 @@ export function ExerciseDetailBody({ exercise }: { exercise: Exercise }) {
     const mainMuscles = getMainMuscleNames(exercise);
     const secondaryMuscles = exercise.secondaryMuscleGroups?.map((mg) => mg.name) ?? [];
     const setup = exercise.setup?.filter((item) => item.group !== 'Animacja' && item.group && item.value) ?? [];
-    const instructions = exercise.description || exercise.instructions || '';
+    const description = getExerciseDescription(exercise);
+    const instructions = getExerciseInstructions(exercise) || description;
     const steps = splitSteps(instructions);
 
     return (
@@ -156,6 +158,13 @@ export function ExerciseDetailBody({ exercise }: { exercise: Exercise }) {
                     </section>
                 )}
             </div>
+
+            {/* Opis (jeśli inny niż kroki instrukcji) */}
+            {description && description !== instructions && (
+                <section>
+                    <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
+                </section>
+            )}
 
             {/* Instrukcje */}
             <section>
@@ -214,7 +223,7 @@ export function ExerciseDetailDialog({
                 </span>
             )}
             <div className="flex items-start justify-between gap-2">
-                <SheetTitle className="font-display text-[2rem] font-bold uppercase leading-none">{exercise.name}</SheetTitle>
+                <SheetTitle className="font-display text-[2rem] font-bold uppercase leading-none">{getExerciseName(exercise)}</SheetTitle>
                 {onToggleFavorite && (
                     <FavoriteButton
                         active={isFavorite}

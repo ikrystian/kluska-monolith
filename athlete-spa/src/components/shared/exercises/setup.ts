@@ -26,7 +26,7 @@ export const SETUP_SUGGESTIONS = {
     msg('piłka lekarska'), msg('sztanga łamana'), msg('wałek'), msg('saneczki obciążeniowe'), msg('piłka do masażu'),
     msg('talara'), msg('lina'), msg('z odciążeniem'), msg('landmine'), msg('bosu'), msg('worek piaskowy'), msg('sztanga trap'),
     msg('sztanga olimpijska'), msg('orbitrek'), msg('rower stacjonarny'), msg('kółko do ćwiczeń'), msg('opona'),
-    msg('macebell'), msg('ergometr górnych partii ciała'), msg('młot'), msg('ergometr narciarski'), msg('stepmill'),
+    msg('macebell'), msg('clubbell'), msg('ergometr górnych partii ciała'), msg('młot'), msg('ergometr narciarski'), msg('stepmill'),
   ],
   category: [
     msg('siłowe'), msg('kalistenika'), msg('rozciąganie'), msg('mobilność'), msg('plyometria'), msg('izometria'), msg('cardio'),

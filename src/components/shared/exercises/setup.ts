@@ -25,7 +25,7 @@ export const SETUP_SUGGESTIONS = {
     'piłka lekarska', 'sztanga łamana', 'wałek', 'saneczki obciążeniowe', 'piłka do masażu',
     'talara', 'lina', 'z odciążeniem', 'landmine', 'bosu', 'worek piaskowy', 'sztanga trap',
     'sztanga olimpijska', 'orbitrek', 'rower stacjonarny', 'kółko do ćwiczeń', 'opona',
-    'macebell', 'ergometr górnych partii ciała', 'młot', 'ergometr narciarski', 'stepmill',
+    'macebell', 'clubbell', 'ergometr górnych partii ciała', 'młot', 'ergometr narciarski', 'stepmill',
   ],
   category: [
     'siłowe', 'kalistenika', 'rozciąganie', 'mobilność', 'plyometria', 'izometria', 'cardio',

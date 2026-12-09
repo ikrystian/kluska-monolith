@@ -12,6 +12,7 @@ import { useDoc } from '@/lib/db-hooks';
 import { haptic } from '@/lib/haptics';
 import type { Exercise } from '@/lib/types';
 import { t, tv } from '@/i18n';
+import { getExerciseInstructions, getExerciseName } from '@/lib/exercise-localization';
 
 const isVideoFileUrl = (url: string | undefined) =>
   !!url && (isOfflineVideoUrl(url) || /\.(mp4|webm)(\?|#|$)/i.test(url));
@@ -57,7 +58,8 @@ export default function ExerciseQuickViewPage() {
   const animationUrl = exercise.setup?.find(s => s.group === SETUP_GROUPS.animation)?.value;
   const mediaUrl = resolveMediaUrl(animationUrl || exercise.mediaUrl || exercise.image);
   const isVideo = isVideoFileUrl(mediaUrl);
-  const steps = exercise.instructions || exercise.description || '';
+  const displayName = getExerciseName(exercise);
+  const steps = getExerciseInstructions(exercise);
 
   return (
     <div className="page space-y-4">
@@ -66,13 +68,13 @@ export default function ExerciseQuickViewPage() {
           (isVideo ? (
             <video src={mediaUrl} className="h-full w-full object-contain" autoPlay loop muted playsInline controls />
           ) : (
-            <img src={mediaUrl} alt={exercise.name} className="h-full w-full object-contain" />
+            <img src={mediaUrl} alt={displayName} className="h-full w-full object-contain" />
           ))}
       </div>
 
       <div className="space-y-3">
         <p className="text-xs font-semibold text-muted-foreground">{t('Ćwiczenie z maszyny')}</p>
-        <h1 className="font-display text-5xl font-bold uppercase leading-tight">{exercise.name}</h1>
+        <h1 className="font-display text-5xl font-bold uppercase leading-tight">{displayName}</h1>
         <div className="flex flex-wrap gap-2">
           {exercise.mainMuscleGroups?.map(mg => (
             <Badge key={mg.name} variant="default">

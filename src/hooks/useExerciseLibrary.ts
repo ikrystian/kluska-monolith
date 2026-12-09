@@ -54,6 +54,10 @@ export function buildExerciseFilter(filters: ExerciseLibraryFilters): Record<str
       $or: [
         { name: rx },
         { original_name: rx },
+        { openGymId: rx },
+        { 'translations.en.name': rx },
+        { 'translations.pl.name': rx },
+        { 'translations.de.name': rx },
         { muscleGroup: rx },
         { 'mainMuscleGroups.name': rx },
         { 'secondaryMuscleGroups.name': rx },

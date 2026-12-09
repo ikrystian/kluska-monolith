@@ -73,9 +73,13 @@ const ExerciseSnapshotSchema = new Schema({
   secondaryMuscleGroups: [{ name: String, imageUrl: String }],
   setup: [{ group: String, value: String }],
   instructions: String,
+  description: String,
   mediaUrl: String,
   muscleGroup: String, // Legacy
-  type: String
+  type: String,
+  openGymId: String,
+  original_name: String,
+  translations: Schema.Types.Mixed,
 }, { _id: false }); // Don't create a separate _id for the snapshot if we store the original ID in _id field
 
 const ExerciseSeriesSchema = new Schema<IExerciseSeries>({

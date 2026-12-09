@@ -144,7 +144,14 @@ export function ExerciseDetailDialog({
                             </div>
                         )}
 
-                        {/* Instructions/Description */}
+                        {/* Description / Instructions */}
+                        {exercise.description && exercise.description !== exercise.instructions && (
+                            <div>
+                                <h3 className="font-semibold mb-2">Opis</h3>
+                                <p className="text-sm text-muted-foreground">{exercise.description}</p>
+                            </div>
+                        )}
+
                         <div>
                             <h3 className="font-semibold mb-2">Instrukcje</h3>
                             <div className="text-sm text-muted-foreground whitespace-pre-wrap bg-muted p-4 rounded-lg">

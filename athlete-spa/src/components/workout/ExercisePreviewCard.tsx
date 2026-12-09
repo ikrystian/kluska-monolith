@@ -5,6 +5,7 @@ import { X, Plus } from 'lucide-react';
 import { Exercise } from '@/lib/types';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { t, tv } from '@/i18n';
+import { getExerciseInstructions, getExerciseName } from '@/lib/exercise-localization';
 
 interface ExercisePreviewCardProps {
     exercise: Exercise;
@@ -14,6 +15,8 @@ interface ExercisePreviewCardProps {
 
 export function ExercisePreviewCard({ exercise, onClose, onSelect }: ExercisePreviewCardProps) {
     const mediaUrl = resolveMediaUrl(exercise.mediaUrl);
+    const displayName = getExerciseName(exercise);
+    const displayInstructions = getExerciseInstructions(exercise);
 
     return (
         <div className="flex flex-col">
@@ -21,7 +24,7 @@ export function ExercisePreviewCard({ exercise, onClose, onSelect }: ExercisePre
                 <div className="aspect-video w-full overflow-hidden rounded-t-2xl bg-muted">
                     <img
                         src={mediaUrl}
-                        alt={exercise.name}
+                        alt={displayName}
                         className="h-full w-full object-cover"
                     />
                 </div>
@@ -29,7 +32,7 @@ export function ExercisePreviewCard({ exercise, onClose, onSelect }: ExercisePre
 
             <div className="space-y-4 p-4">
                 <div className="flex items-start justify-between gap-2">
-                    <h3 className="text-lg font-bold leading-tight">{exercise.name}</h3>
+                    <h3 className="text-lg font-bold leading-tight">{displayName}</h3>
                     <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0 -mr-1 -mt-1" onClick={onClose} aria-label={t('Zamknij podgląd')}>
                         <X className="h-4 w-4" />
                     </Button>
@@ -58,10 +61,10 @@ export function ExercisePreviewCard({ exercise, onClose, onSelect }: ExercisePre
                     )}
                 </div>
 
-                {exercise.instructions && (
+                {displayInstructions && (
                     <div>
                         <Label className="text-xs text-muted-foreground">{t('Instrukcje')}</Label>
-                        <p className="mt-1 text-sm">{exercise.instructions}</p>
+                        <p className="mt-1 whitespace-pre-wrap text-sm">{displayInstructions}</p>
                     </div>
                 )}
 

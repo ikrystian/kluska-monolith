@@ -11,6 +11,25 @@ export interface ExerciseSetupItem {
   value: string;
 }
 
+export interface ExerciseTranslation {
+  name?: string;
+  description?: string;
+  instructions?: string[];
+}
+
+export interface ExerciseTranslations {
+  en?: ExerciseTranslation;
+  pl?: ExerciseTranslation;
+  de?: ExerciseTranslation;
+}
+
+export interface ExerciseMuscleMap {
+  bodyPart?: string;
+  primaries?: string[];
+  secondaries?: string[];
+  weights?: Record<string, number>;
+}
+
 export interface Exercise {
   id: string;
   name: string;
@@ -34,6 +53,25 @@ export interface Exercise {
   variantCount?: number;
   /** Ile wariantów pasuje do wyszukiwania i filtrów — tylko z API z `groupVariants=1`. */
   matchingVariantCount?: number;
+  // openGym catalogue metadata & multilingual packs
+  openGymId?: string;
+  original_name?: string;
+  original_description?: string;
+  bodyPart?: string;
+  equipment?: string;
+  machineKind?: string;
+  target?: string;
+  secondaryMuscles?: string[];
+  category?: string;
+  hold?: boolean;
+  assisted?: boolean;
+  track?: 'distance';
+  needs?: string[];
+  femaleVariant?: string;
+  maleVariant?: string;
+  textSource?: string;
+  muscleMap?: ExerciseMuscleMap;
+  translations?: ExerciseTranslations;
 }
 
 export interface WorkoutSet {

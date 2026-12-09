@@ -4,6 +4,8 @@ import useSWR from 'swr';
 import { apiFetch } from '@/lib/api-client';
 import { Exercise } from '@/lib/types';
 import { SETUP_GROUPS } from '@/components/shared/exercises/setup';
+import { getExerciseName } from '@/lib/exercise-localization';
+import { getLanguage } from '@/i18n';
 
 /**
  * Serwerowa biblioteka ćwiczeń z paginacją (30/str.) + filtrowaniem na serwerze.
@@ -89,6 +91,10 @@ export function buildExerciseFilter(
       $or: [
         { name: rx },
         { original_name: rx },
+        { openGymId: rx },
+        { 'translations.en.name': rx },
+        { 'translations.pl.name': rx },
+        { 'translations.de.name': rx },
         { muscleGroup: rx },
         { 'mainMuscleGroups.name': rx },
         { 'secondaryMuscleGroups.name': rx },
@@ -129,7 +135,7 @@ const SORT = JSON.stringify({ popularity: -1, name: 1, _id: 1 });
 
 /** Ta sama kolejność co `SORT`, po stronie klienta (dla listy ulubionych). */
 function byPopularity(a: Exercise, b: Exercise): number {
-  return (b.popularity ?? -1) - (a.popularity ?? -1) || a.name.localeCompare(b.name, 'pl');
+  return (b.popularity ?? -1) - (a.popularity ?? -1) || getExerciseName(a).localeCompare(getExerciseName(b), getLanguage());
 }
 
 function pageFetcher(url: string): Promise<ExercisePage> {

@@ -11,6 +11,25 @@ export interface ISetupItem {
   value: string;
 }
 
+export interface IExerciseTranslation {
+  name?: string;
+  description?: string;
+  instructions?: string[];
+}
+
+export interface IExerciseTranslations {
+  en?: IExerciseTranslation;
+  pl?: IExerciseTranslation;
+  de?: IExerciseTranslation;
+}
+
+export interface IExerciseMuscleMap {
+  bodyPart?: string;
+  primaries?: string[];
+  secondaries?: string[];
+  weights?: Record<string, number>;
+}
+
 export interface IExercise extends Document {
   _id: mongoose.Types.ObjectId;
   name: string;
@@ -35,6 +54,25 @@ export interface IExercise extends Document {
    */
   variantOf?: string;
   type: 'weight' | 'duration' | 'reps';
+  // openGym catalogue metadata & multilingual packs
+  openGymId?: string;
+  original_name?: string;
+  original_description?: string;
+  bodyPart?: string;
+  equipment?: string;
+  machineKind?: string;
+  target?: string;
+  secondaryMuscles?: string[];
+  category?: string;
+  hold?: boolean;
+  assisted?: boolean;
+  track?: 'distance';
+  needs?: string[];
+  femaleVariant?: string;
+  maleVariant?: string;
+  textSource?: string;
+  muscleMap?: IExerciseMuscleMap;
+  translations?: IExerciseTranslations;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -48,6 +86,34 @@ const SetupItemSchema = new Schema<ISetupItem>({
   group: { type: String, required: true },
   value: { type: String, required: true }
 });
+
+const ExerciseTranslationSchema = new Schema<IExerciseTranslation>(
+  {
+    name: { type: String },
+    description: { type: String },
+    instructions: [{ type: String }],
+  },
+  { _id: false }
+);
+
+const ExerciseTranslationsSchema = new Schema<IExerciseTranslations>(
+  {
+    en: { type: ExerciseTranslationSchema },
+    pl: { type: ExerciseTranslationSchema },
+    de: { type: ExerciseTranslationSchema },
+  },
+  { _id: false }
+);
+
+const ExerciseMuscleMapSchema = new Schema<IExerciseMuscleMap>(
+  {
+    bodyPart: { type: String },
+    primaries: [{ type: String }],
+    secondaries: [{ type: String }],
+    weights: { type: Schema.Types.Mixed },
+  },
+  { _id: false }
+);
 
 const ExerciseSchema = new Schema<IExercise>(
   {
@@ -72,6 +138,25 @@ const ExerciseSchema = new Schema<IExercise>(
       required: true,
       default: 'weight'
     },
+    // openGym catalogue metadata & multilingual packs
+    openGymId: { type: String },
+    original_name: { type: String },
+    original_description: { type: String },
+    bodyPart: { type: String },
+    equipment: { type: String },
+    machineKind: { type: String },
+    target: { type: String },
+    secondaryMuscles: [{ type: String }],
+    category: { type: String },
+    hold: { type: Boolean },
+    assisted: { type: Boolean },
+    track: { type: String, enum: ['distance'] },
+    needs: [{ type: String }],
+    femaleVariant: { type: String },
+    maleVariant: { type: String },
+    textSource: { type: String },
+    muscleMap: { type: ExerciseMuscleMapSchema },
+    translations: { type: ExerciseTranslationsSchema },
   },
   {
     timestamps: true,
@@ -93,6 +178,7 @@ ExerciseSchema.index({ name: 'text' });
 // Domyślna kolejność biblioteki: najpopularniejsze najpierw.
 ExerciseSchema.index({ popularity: -1, name: 1, _id: 1 });
 ExerciseSchema.index({ variantOf: 1 });
+ExerciseSchema.index({ openGymId: 1 }, { sparse: true });
 
 // Usunięte ćwiczenie główne: jego warianty wracają na listę jako samodzielne ćwiczenia.
 ExerciseSchema.post('findOneAndDelete', async function (doc: IExercise | null) {

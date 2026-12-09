@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import { fileURLToPath } from 'url';
 import type mongoose from 'mongoose';
 
 /**
@@ -170,11 +171,11 @@ function printSummary<T extends GroupableExercise>(groups: VariantGroup<T>[]) {
 
 function previewFromJson(file: string) {
   const raw = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), file), 'utf8')) as {
-    exercises: { id: string; name: string; name_pl?: string }[];
+    exercises: { id: string; name: string; name_pl?: string; translations?: { pl?: { name?: string } } }[];
   };
   const exercises = raw.exercises.map((e) => ({
     id: String(e.id),
-    name: e.name_pl || e.name,
+    name: e.translations?.pl?.name || e.name_pl || e.name,
     original_name: e.name,
   }));
   printSummary(groupExerciseVariants(exercises));
@@ -254,7 +255,9 @@ async function syncVariants(mongoose: typeof import('mongoose').default) {
   }
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  main().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+}

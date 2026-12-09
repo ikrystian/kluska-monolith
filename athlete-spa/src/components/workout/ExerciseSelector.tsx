@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { ExercisePreviewCard } from './ExercisePreviewCard';
 import { t, tv } from '@/i18n';
+import { getExerciseName } from '@/lib/exercise-localization';
 
 interface ExerciseSelectorProps {
     exercises: Exercise[];
@@ -48,8 +49,12 @@ export function ExerciseSelector({ exercises, selectedId, onSelect }: ExerciseSe
     const [previewExercise, setPreviewExercise] = useState<Exercise | null>(null);
 
     const filteredExercises = useMemo(() => {
+        const q = search.toLowerCase();
         return exercises.filter(ex => {
-            const matchesSearch = ex.name.toLowerCase().includes(search.toLowerCase());
+            const matchesSearch = !q ||
+                ex.name.toLowerCase().includes(q) ||
+                getExerciseName(ex).toLowerCase().includes(q) ||
+                Boolean(ex.original_name?.toLowerCase().includes(q));
             const matchesMuscle = filterMuscle === 'all' ||
                 ex.mainMuscleGroups?.some(mg => mg.name === filterMuscle);
             const matchesType = filterType === 'all' || (ex.type || 'weight') === filterType;
@@ -141,7 +146,7 @@ export function ExerciseSelector({ exercises, selectedId, onSelect }: ExerciseSe
                                         </div>
                                     )}
                                     <div className="min-w-0 flex-1">
-                                        <p className="truncate font-medium">{exercise.name}</p>
+                                        <p className="truncate font-medium">{getExerciseName(exercise)}</p>
                                         <div className="mt-0.5 flex flex-wrap gap-1">
                                             {exercise.mainMuscleGroups?.slice(0, 2).map(mg => (
                                                 <Badge key={mg.name} variant="secondary" className="h-4 px-1 py-0 text-[11px]">
@@ -156,7 +161,7 @@ export function ExerciseSelector({ exercises, selectedId, onSelect }: ExerciseSe
                                         variant="ghost"
                                         size="icon"
                                         className="h-10 w-10 shrink-0 text-muted-foreground"
-                                        aria-label={t('Podgląd: {name}', { name: exercise.name })}
+                                        aria-label={t('Podgląd: {name}', { name: getExerciseName(exercise) })}
                                         onClick={(e) => {
                                             e.stopPropagation();
                                             setPreviewExercise(exercise);
