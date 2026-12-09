@@ -76,11 +76,14 @@ export function DayStrip({
         });
     }, []);
 
-    // Wyśrodkuj wybrany dzień przy pierwszym renderze
+    const mountedRef = useRef(false);
+
+    // Wyśrodkuj wybrany dzień przy pierwszym renderze i po zewnętrznej zmianie daty
     useEffect(() => {
-        centerOnDate(selectedDate);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+        centerOnDate(selectedDate, mountedRef.current ? 'smooth' : 'auto');
+        setVisibleMonth(selectedDate);
+        mountedRef.current = true;
+    }, [selectedDate, centerOnDate]);
 
     // Aktualizuj etykietę miesiąca na podstawie dnia znajdującego się na środku widoku
     const handleScroll = useCallback(() => {

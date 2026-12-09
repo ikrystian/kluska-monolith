@@ -145,7 +145,7 @@ function toUpNext(planned: PlannedWorkout[]): UpNextWorkout[] {
         exercises: plan.exercises?.length ?? 0,
         openPath: workoutId
           ? `/athlete/log?workoutId=${workoutId}`
-          : `/athlete/calendar?date=${format(new Date(at), 'yyyy-MM-dd')}`,
+          : `/athlete/history?date=${format(new Date(at), 'yyyy-MM-dd')}`,
       };
     });
 }

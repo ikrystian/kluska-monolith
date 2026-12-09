@@ -52,7 +52,7 @@ const SETTINGS_HREF = '/athlete/settings';
 /** How many shortcuts the top strip holds: one row, never more. */
 const SHORTCUT_COUNT = 4;
 /** Shortcuts shown until the athlete has opened enough screens of their own. */
-const DEFAULT_SHORTCUTS = ['/athlete/nutrition', '/athlete/calendar', '/athlete/progress', '/athlete/exercises'];
+const DEFAULT_SHORTCUTS = ['/athlete/nutrition', '/athlete/history', '/athlete/progress', '/athlete/exercises'];
 
 /** Screens for finding a trainer; hidden from the menu once one is assigned. */
 const WITHOUT_TRAINER_HREFS = ['/athlete/trainers'];

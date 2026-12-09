@@ -310,19 +310,19 @@ export const TOURS: TourDef[] = [
     ],
   },
   {
-    id: 'calendar',
-    version: 1,
-    match: at('/athlete/calendar'),
+    id: 'history',
+    version: 2,
+    match: at('/athlete/history'),
     steps: [
       {
         target: 'calendar-strip',
-        title: t('Wybierz dzień'),
-        body: t('Przesuwaj pasek w bok i dotknij dnia. Kropki pod datą oznaczają, że coś jest na ten dzień wpisane.'),
+        title: t('Kalendarz i widoki'),
+        body: t('Przełączaj między siatką miesiąca a paskiem dni, zmieniaj miesiące i dotknij dnia, aby podejrzeć treningi i sesje z trenerem.'),
       },
       {
-        target: 'calendar-agenda',
-        title: t('Plan dnia'),
-        body: t('Treningi i sesje z trenerem na wybrany dzień. Dotknij wpisu, aby zobaczyć szczegóły.'),
+        target: 'history-list',
+        title: t('Historia i plan'),
+        body: t('Ukończone treningi, biegi, zaplanowane sesje oraz treningi z trenerem w jednym miejscu. Dotknij wpisu, aby zobaczyć szczegóły.'),
       },
     ],
   },
@@ -372,18 +372,6 @@ export const TOURS: TourDef[] = [
         target: 'measurements-photos',
         title: t('Zdjęcia sylwetki'),
         body: t('Porównaj dwa zdjęcia z różnych dni obok siebie i zobacz zmianę, której nie pokaże waga.'),
-      },
-    ],
-  },
-  {
-    id: 'history',
-    version: 1,
-    match: at('/athlete/history'),
-    steps: [
-      {
-        target: 'history-list',
-        title: t('Historia'),
-        body: t('Ukończone treningi i biegi w jednej osi czasu. Dotknij wpisu, aby zobaczyć szczegóły sesji.'),
       },
     ],
   },

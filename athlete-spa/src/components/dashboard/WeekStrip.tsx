@@ -18,7 +18,7 @@ export function WeekStrip({ days, doneCount, target, streak }: { days: WeekDay[]
   const snow = useSnow();
 
   return (
-    <Link to="/athlete/calendar" className="block active:opacity-80" aria-label={t('Otwórz kalendarz')}>
+    <Link to="/athlete/history" className="block active:opacity-80" aria-label={t('Otwórz kalendarz')}>
       <div className="grid grid-cols-7">
         {days.map(day => (
           <div key={day.label} className="flex flex-col items-center gap-1.5">

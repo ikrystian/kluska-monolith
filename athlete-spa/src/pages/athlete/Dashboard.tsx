@@ -279,7 +279,7 @@ export default function AthleteDashboardPage() {
           date: new Date(p.date),
           title: p.workoutName,
           meta: `${format(new Date(p.date), 'HH:mm')} · ${exercisesLabel(p.exercises.length)}`,
-          href: workoutId ? `/athlete/workouts/${workoutId}` : '/athlete/calendar',
+          href: workoutId ? `/athlete/workouts/${workoutId}` : '/athlete/history',
         };
       });
     const sessions = (trainerSessions ?? [])
@@ -292,7 +292,7 @@ export default function AthleteDashboardPage() {
         date: new Date(session.date),
         title: session.title,
         meta: `${format(new Date(session.date), 'HH:mm')} · ${session.trainerName}`,
-        href: '/athlete/calendar',
+        href: '/athlete/history',
       }));
     return [...planned, ...sessions].sort((a, b) => a.date.getTime() - b.date.getTime());
   }, [allPlannedWorkouts, trainerSessions, today, plannedRange]);
@@ -419,7 +419,7 @@ export default function AthleteDashboardPage() {
 
     upcoming: upcoming.length > 0 ? (
       <section>
-        <SectionHeader title={t('Nadchodzące')} href="/athlete/calendar" linkLabel={t('Kalendarz')} />
+        <SectionHeader title={t('Nadchodzące')} href="/athlete/history" linkLabel={t('Kalendarz')} />
         <div className="divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
           {upcoming.slice(0, 4).map(item => (
             <AgendaRow key={item.id} date={item.date} title={item.title} meta={item.meta} href={item.href} />

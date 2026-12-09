@@ -40,7 +40,6 @@ const SnowScene = lazy(() =>
 );
 
 const DietPage = lazy(() => import('@/pages/athlete/Diet'));
-const CalendarPage = lazy(() => import('@/pages/athlete/Calendar'));
 const ChatPage = lazy(() => import('@/pages/athlete/Chat'));
 const CheckInPage = lazy(() => import('@/pages/athlete/CheckIn'));
 const ExercisesPage = lazy(() => import('@/pages/athlete/Exercises'));
@@ -113,6 +112,12 @@ function LegacyProfileRedirect() {
   return <Navigate to={{ pathname: '/athlete/you', search }} replace />;
 }
 
+/** `/athlete/calendar` merged into `/athlete/history`; preserves `?date=` and other query params. */
+function LegacyCalendarRedirect() {
+  const { search } = useLocation();
+  return <Navigate to={{ pathname: '/athlete/history', search }} replace />;
+}
+
 /** Seasonal overlay; a component of its own because the SWR hook needs the provider above it. */
 function HalloweenOverlay() {
   return useHalloween() ? (
@@ -167,7 +172,7 @@ export default function App() {
                 </Route>
 
                 <Route path="dashboard" element={<DashboardPage />} />
-                <Route path="calendar" element={<CalendarPage />} />
+                <Route path="calendar" element={<LegacyCalendarRedirect />} />
 
                 {/* Features tied to a trainer/community need a full account; guests
               (per-device accounts) see an upgrade prompt instead. */}

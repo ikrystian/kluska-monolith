@@ -104,7 +104,7 @@ export const athleteNavItems: NavEntry[] = [
       { href: '/athlete/workouts/create', label: t('Nowy trening'), icon: SquarePlus, description: t('Stwórz własny szablon'), keywords: [t('kreator'), t('nowy'), t('stwórz'), t('szablon'), t('plan')] },
       { href: '/athlete/exercises', label: t('Ćwiczenia'), icon: Dumbbell, description: t('Baza z instrukcjami'), keywords: [t('atlas'), t('technika'), t('mięśnie'), t('baza')] },
       { href: '/athlete/running', label: t('Bieganie'), icon: Footprints, color: 'hsl(var(--run))', description: t('Biegi z GPS i Stravy'), keywords: [t('bieg'), 'strava', 'gps', t('trasa'), t('wyzwania')] },
-      { href: '/athlete/history', label: t('Historia'), icon: History, description: t('Ukończone treningi'), keywords: [t('dziennik'), t('log'), t('poprzednie')] },
+      { href: '/athlete/history', label: t('Historia i kalendarz'), icon: CalendarDays, description: t('Treningi, biegi, zaplanowane i z trenerem'), keywords: [t('dziennik'), t('log'), t('poprzednie'), t('kalendarz'), t('terminarz'), t('harmonogram'), t('plan'), t('treningi'), t('sesje')] },
     ],
   },
   {
@@ -115,7 +115,6 @@ export const athleteNavItems: NavEntry[] = [
       { href: '/athlete/nutrition', label: t('Kalorie'), icon: NotebookPen, color: 'hsl(var(--food))', description: t('Dziennik posiłków i makro'), keywords: [t('jedzenie'), t('posiłki'), t('makro'), 'kcal', t('białko'), t('dieta')] },
       { href: '/athlete/shopping-list', label: t('Lista zakupów'), icon: ShoppingCart, color: 'hsl(var(--food))', description: t('Składniki z przepisów i własne pozycje'), keywords: [t('zakupy'), t('sklep'), t('składniki'), t('przepisy'), t('produkty'), t('lista')] },
       { href: '/athlete/habits', label: t('Nawyki'), icon: CheckSquare, description: t('Codzienne nawyki i serie'), keywords: [t('rutyna'), t('woda'), t('sen'), t('codziennie')] },
-      { href: '/athlete/calendar', label: t('Kalendarz'), icon: CalendarDays, description: t('Zaplanowane sesje'), keywords: [t('dziennik'), t('terminarz'), t('harmonogram'), t('plan'), t('treningi')] },
       { href: '/athlete/diet', label: t('Plan diety'), icon: UtensilsCrossed, color: 'hsl(var(--food))', description: t('Jadłospis od trenera'), keywords: [t('jadłospis'), t('przepisy'), t('menu'), t('dieta')] },
     ],
   },

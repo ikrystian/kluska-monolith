@@ -1,8 +1,9 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { History as HistoryIcon } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { format, isSameDay, isSameMonth, isValid, parse, startOfMonth } from 'date-fns';
+import { CalendarDays, History as HistoryIcon, X } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -18,7 +19,7 @@ import { EmptyState } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
 import { RUN_LIST_OMIT, useCollection, useUser } from '@/lib/db-hooks';
 import { apiFetch } from '@/lib/api-client';
-import type { WorkoutLog, RunningSession, StravaActivity } from '@/lib/types';
+import type { PlannedWorkout, RunningSession, StravaActivity, WorkoutLog } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
@@ -26,22 +27,33 @@ import { AnimatePresence, motion } from '@/components/motion';
 import { formatKm, fromSession, fromStrava } from '@/components/running/running-format';
 import { HistorySummary } from '@/components/history/HistorySummary';
 import { HistoryRow } from '@/components/history/HistoryRow';
+import { AgendaCard } from '@/components/schedule/AgendaCard';
+import { EventSheet } from '@/components/schedule/EventSheet';
+import { SessionDetailsDialog, type TrainingSessionData } from '@/components/schedule/SessionDetailsDialog';
+import type { AgendaEvent } from '@/components/schedule/agenda';
 import {
   groupByMonth,
+  plannedItem,
   runItem,
+  toAgendaEvent,
   totalsOf,
+  trainerItem,
   workoutItem,
+  type CalendarViewMode,
   type HistoryFilter,
   type HistoryItem,
   type WorkoutHistoryItem,
 } from '@/components/history/history-model';
 import { AdSlot } from '@/components/ads/AdSlot';
-import { formatDate, localeTag, t } from '@/i18n';
+import { formatDate, localeTag, plural, t } from '@/i18n';
 
 const PAGE_SIZE = 20;
+const CALENDAR_VIEW_STORAGE_KEY = 'kluska:history-calendar-view';
 
 const FILTERS: { value: HistoryFilter; label: string }[] = [
   { value: 'all', label: t('Wszystko') },
+  { value: 'planned', label: t('Zaplanowane') },
+  { value: 'trainer', label: t('Z trenerem') },
   { value: 'workout', label: t('Siłownia') },
   { value: 'run', label: t('Biegi') },
 ];
@@ -49,7 +61,15 @@ const FILTERS: { value: HistoryFilter; label: string }[] = [
 const EMPTY_COPY: Record<HistoryFilter, { title: string; description: string }> = {
   all: {
     title: t('Jeszcze pusto'),
-    description: t('Ukończone treningi i biegi pojawią się tu w jednej osi czasu.'),
+    description: t('Ukończone i zaplanowane treningi, biegi oraz sesje z trenerem pojawią się tu w jednej osi czasu.'),
+  },
+  planned: {
+    title: t('Brak zaplanowanych treningów'),
+    description: t('Zaplanuj trening z poziomu szablonów, a zobaczysz go w kalendarzu i na liście.'),
+  },
+  trainer: {
+    title: t('Brak sesji z trenerem'),
+    description: t('Sesje umówione z trenerem pojawią się tutaj po ich zaplanowaniu.'),
   },
   workout: {
     title: t('Brak treningów siłowych'),
@@ -61,9 +81,50 @@ const EMPTY_COPY: Record<HistoryFilter, { title: string; description: string }> 
   },
 };
 
+const parseDateParam = (value: string | null): Date | null => {
+  if (!value) return null;
+  const date = parse(value, 'yyyy-MM-dd', new Date());
+  return isValid(date) ? date : null;
+};
+
+function readInitialView(viewParam: string | null): CalendarViewMode {
+  if (viewParam === 'month' || viewParam === 'strip') return viewParam;
+  try {
+    const saved = localStorage.getItem(CALENDAR_VIEW_STORAGE_KEY);
+    if (saved === 'month' || saved === 'strip') return saved;
+  } catch {
+    // Ignore storage errors (e.g. private mode).
+  }
+  return 'month';
+}
+
 export default function HistoryPage() {
   const { user } = useUser();
   const { toast } = useToast();
+  const [searchParams] = useSearchParams();
+  const dateParam = searchParams.get('date');
+  const viewParam = searchParams.get('view');
+
+  const [calendarView, setCalendarView] = useState<CalendarViewMode>(() => readInitialView(viewParam));
+  const [visibleMonth, setVisibleMonth] = useState<Date>(() => parseDateParam(dateParam) ?? new Date());
+  const [selectedDay, setSelectedDay] = useState<Date | null>(() => parseDateParam(dateParam));
+  const [stripDate, setStripDate] = useState<Date>(() => parseDateParam(dateParam) ?? new Date());
+
+  // Sync deep links (?date=yyyy-MM-dd or ?view=month|strip) even when already mounted.
+  useEffect(() => {
+    const parsed = parseDateParam(dateParam);
+    if (parsed) {
+      setVisibleMonth(parsed);
+      setSelectedDay(parsed);
+      setStripDate(parsed);
+    }
+  }, [dateParam]);
+
+  useEffect(() => {
+    if (viewParam === 'month' || viewParam === 'strip') {
+      setCalendarView(viewParam);
+    }
+  }, [viewParam]);
 
   const [filter, setFilter] = useState<HistoryFilter>('all');
   const [editMode, setEditMode] = useState(false);
@@ -73,27 +134,40 @@ export default function HistoryPage() {
   // Hidden right after a confirmed delete so the row leaves before the refetch lands.
   const [removedIds, setRemovedIds] = useState<ReadonlySet<string>>(new Set());
 
-  // Limit to 50 records per source to prevent loading too much data at once.
+  const [openEvent, setOpenEvent] = useState<AgendaEvent | null>(null);
+  const [selectedSession, setSelectedSession] = useState<TrainingSessionData | null>(null);
+  const [isDetailsDialogOpen, setIsDetailsDialogOpen] = useState(false);
+
   const { data: workoutLogs, isLoading, refetch } = useCollection<WorkoutLog>(
     user?.uid ? 'workoutLogs' : null,
     user?.uid ? { athleteId: user.uid } : undefined,
-    { sort: { endTime: -1 }, limit: 50 }
+    { sort: { endTime: -1 } }
+  );
+
+  const { data: plannedWorkouts, isLoading: plannedLoading } = useCollection<PlannedWorkout>(
+    user?.uid ? 'plannedWorkouts' : null,
+    user?.uid ? { ownerId: user.uid } : undefined
+  );
+
+  const { data: trainingSessions, isLoading: trainingSessionsLoading, refetch: refetchSessions } = useCollection<TrainingSessionData>(
+    user?.uid ? 'trainingSessions' : null,
+    user?.uid ? { athleteId: user.uid } : undefined
   );
 
   // Running sessions tracked in-app, plus activities imported from Strava —
-  // both show up in the same history feed as the strength workout logs.
+  // both show up in the same timeline as the strength workout logs.
   const { data: runningSessions, isLoading: runningLoading } = useCollection<RunningSession>(
     user?.uid ? 'runningSessions' : null,
     user?.uid ? { ownerId: user.uid } : undefined,
-    { sort: { date: -1 }, limit: 50, omit: RUN_LIST_OMIT }
+    { sort: { date: -1 }, omit: RUN_LIST_OMIT }
   );
   const { data: stravaActivities, isLoading: stravaLoading } = useCollection<StravaActivity>(
     user?.uid ? 'stravaActivities' : null,
     user?.uid ? { ownerId: user.uid } : undefined,
-    { sort: { date: -1 }, limit: 50 }
+    { sort: { date: -1 } }
   );
 
-  const isHistoryLoading = isLoading || runningLoading || stravaLoading;
+  const isHistoryLoading = isLoading || plannedLoading || trainingSessionsLoading || runningLoading || stravaLoading;
 
   const allItems = useMemo(() => {
     const items: HistoryItem[] = [];
@@ -103,15 +177,39 @@ export default function HistoryPage() {
     });
     runningSessions?.forEach(session => items.push(runItem(fromSession(session))));
     stravaActivities?.forEach(activity => items.push(runItem(fromStrava(activity))));
+    plannedWorkouts?.forEach(plan => items.push(plannedItem(plan)));
+    trainingSessions
+      ?.filter(ts => ts.status !== 'cancelled')
+      .forEach(session => items.push(trainerItem(session)));
     return items.sort((a, b) => b.date.getTime() - a.date.getTime());
-  }, [workoutLogs, runningSessions, stravaActivities, removedIds]);
+  }, [workoutLogs, runningSessions, stravaActivities, plannedWorkouts, trainingSessions, removedIds]);
 
   const filtered = useMemo(
     () => (filter === 'all' ? allItems : allItems.filter(item => item.kind === filter)),
     [allItems, filter]
   );
 
-  const visible = filtered.slice(0, limit);
+  const today = useMemo(() => new Date(), []);
+  const isViewingCurrentMonth = isSameMonth(visibleMonth, today);
+  const isDayAgendaMode = calendarView === 'strip' || selectedDay !== null;
+  const activeDay = calendarView === 'strip' ? stripDate : selectedDay;
+
+  const dayAgendaItems = useMemo(() => {
+    if (!activeDay) return [];
+    return filtered
+      .filter(item => isSameDay(item.date, activeDay))
+      .sort((a, b) => a.date.getTime() - b.date.getTime());
+  }, [filtered, activeDay]);
+
+  // When browsing a non-current month (without a selected day), show only that month's entries.
+  const monthScopedItems = useMemo(() => {
+    if (isDayAgendaMode) return [];
+    if (isViewingCurrentMonth) return filtered;
+    const targetKey = format(visibleMonth, 'yyyy-MM');
+    return filtered.filter(item => format(item.date, 'yyyy-MM') === targetKey);
+  }, [filtered, isDayAgendaMode, isViewingCurrentMonth, visibleMonth]);
+
+  const visible = isViewingCurrentMonth ? monthScopedItems.slice(0, limit) : monthScopedItems;
   const groups = useMemo(() => groupByMonth(visible), [visible]);
 
   // Month totals come from every loaded item, so a month cut off by paging still shows its full sum.
@@ -121,8 +219,38 @@ export default function HistoryPage() {
     return byMonth;
   }, [filtered]);
 
-  const canEdit = filtered.some(item => item.kind === 'workout');
+  const canEdit = calendarView === 'month' && (isDayAgendaMode ? dayAgendaItems : monthScopedItems).some(item => item.kind === 'workout');
   const editing = editMode && canEdit;
+
+  const handleCalendarViewChange = (next: CalendarViewMode) => {
+    if (next === calendarView) return;
+    if (next === 'strip') {
+      const target = selectedDay ?? (isViewingCurrentMonth ? new Date() : startOfMonth(visibleMonth));
+      setStripDate(target);
+    } else {
+      setVisibleMonth(stripDate);
+    }
+    setCalendarView(next);
+    try {
+      localStorage.setItem(CALENDAR_VIEW_STORAGE_KEY, next);
+    } catch {
+      // Ignore storage errors.
+    }
+  };
+
+  const handleMonthChange = (nextMonth: Date) => {
+    setVisibleMonth(nextMonth);
+    setSelectedDay(prev => (prev && isSameMonth(prev, nextMonth) ? prev : null));
+    setLimit(PAGE_SIZE);
+  };
+
+  const handleGoToday = () => {
+    const now = new Date();
+    setVisibleMonth(now);
+    setSelectedDay(null);
+    setStripDate(now);
+    setLimit(PAGE_SIZE);
+  };
 
   const handleDelete = async (target: WorkoutHistoryItem) => {
     if (!user) return;
@@ -156,14 +284,45 @@ export default function HistoryPage() {
     }
   };
 
+  const handleOpenItemEvent = (item: HistoryItem) => {
+    setOpenEvent(toAgendaEvent(item));
+  };
+
+  const openSessionDialog = (event: Extract<AgendaEvent, { kind: 'trainer' }>) => {
+    setOpenEvent(null);
+    setSelectedSession(event.session);
+    setIsDetailsDialogOpen(true);
+  };
+
   const selectFilter = (next: HistoryFilter) => {
     setFilter(next);
     setLimit(PAGE_SIZE);
   };
 
+  const emptyAction = (
+    <Link
+      to={filter === 'run' ? '/athlete/running' : filter === 'trainer' ? '/athlete/trainers' : '/athlete/workouts'}
+      className={buttonVariants({ size: 'sm' })}
+    >
+      {filter === 'run' ? t('Zacznij bieg') : filter === 'trainer' ? t('Znajdź trenera') : t('Wybierz trening')}
+    </Link>
+  );
+
   return (
     <div className="page space-y-4">
-      <HistorySummary items={allItems} isLoading={isHistoryLoading} />
+      <HistorySummary
+        items={allItems}
+        isLoading={isHistoryLoading}
+        calendarView={calendarView}
+        onCalendarViewChange={handleCalendarViewChange}
+        visibleMonth={visibleMonth}
+        onMonthChange={handleMonthChange}
+        selectedDay={selectedDay}
+        onSelectDay={setSelectedDay}
+        stripDate={stripDate}
+        onStripDateSelect={setStripDate}
+        onGoToday={handleGoToday}
+      />
 
       <AdSlot placement="history" />
 
@@ -213,18 +372,93 @@ export default function HistoryPage() {
               </div>
             ))}
           </div>
-        ) : filtered.length === 0 ? (
+        ) : isDayAgendaMode && activeDay ? (
+          <section data-tour="calendar-agenda" className="space-y-3">
+            <div className="flex items-center justify-between gap-2 px-1">
+              <h2 className="text-lg font-bold first-letter:uppercase">
+                {formatDate(activeDay, 'EEEE, d MMMM')}
+              </h2>
+              <div className="flex items-center gap-2">
+                {dayAgendaItems.length > 0 && (
+                  <span className="text-[13px] text-muted-foreground">
+                    {plural(dayAgendaItems.length, 'wpis', 'wpisy', 'wpisów')}
+                  </span>
+                )}
+                {calendarView === 'month' && selectedDay && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    className="h-7 gap-1 px-2 text-xs"
+                    onClick={() => setSelectedDay(null)}
+                  >
+                    <X className="h-3 w-3" />
+                    {t('Cały miesiąc')}
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            {dayAgendaItems.length === 0 ? (
+              <EmptyState
+                icon={CalendarDays}
+                title={t('Wolny dzień')}
+                description={t('Brak treningów. Czas na odpoczynek albo zaplanowanie czegoś.')}
+              />
+            ) : calendarView === 'strip' ? (
+              <ul className="space-y-2">
+                {dayAgendaItems.map(item => {
+                  const event = toAgendaEvent(item);
+                  return (
+                    <AgendaCard
+                      key={`${item.kind}-${item.id}`}
+                      event={event}
+                      onOpen={() => setOpenEvent(event)}
+                    />
+                  );
+                })}
+              </ul>
+            ) : (
+              <div className="divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
+                <AnimatePresence initial={false}>
+                  {dayAgendaItems.map(item => (
+                    <motion.div
+                      key={`${item.kind}-${item.id}`}
+                      layout
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.2, ease: 'easeOut' }}
+                      className="overflow-hidden"
+                    >
+                      <HistoryRow
+                        item={item}
+                        editing={editing}
+                        deleting={deletingId === item.id}
+                        onDelete={setPendingDelete}
+                        onOpenEvent={handleOpenItemEvent}
+                      />
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </div>
+            )}
+          </section>
+        ) : monthScopedItems.length === 0 ? (
           <EmptyState
             icon={HistoryIcon}
-            title={EMPTY_COPY[filter].title}
-            description={EMPTY_COPY[filter].description}
+            title={!isViewingCurrentMonth ? t('Brak wpisów w tym miesiącu') : EMPTY_COPY[filter].title}
+            description={
+              !isViewingCurrentMonth
+                ? t('W wybranym miesiącu nie ma jeszcze ukończonych ani zaplanowanych aktywności.')
+                : EMPTY_COPY[filter].description
+            }
             action={
-              <Link
-                to={filter === 'run' ? '/athlete/running' : '/athlete/workouts'}
-                className={buttonVariants({ size: 'sm' })}
-              >
-                {filter === 'run' ? t('Zacznij bieg') : t('Wybierz trening')}
-              </Link>
+              !isViewingCurrentMonth ? (
+                <Button size="sm" variant="secondary" onClick={handleGoToday}>
+                  {t('Wróć do bieżącego miesiąca')}
+                </Button>
+              ) : (
+                emptyAction
+              )
             }
           />
         ) : (
@@ -259,6 +493,7 @@ export default function HistoryPage() {
                             editing={editing}
                             deleting={deletingId === item.id}
                             onDelete={setPendingDelete}
+                            onOpenEvent={handleOpenItemEvent}
                           />
                         </motion.div>
                       ))}
@@ -268,14 +503,29 @@ export default function HistoryPage() {
               );
             })}
 
-            {filtered.length > limit && (
+            {isViewingCurrentMonth && monthScopedItems.length > limit && (
               <Button variant="outline" className="w-full" onClick={() => setLimit(l => l + PAGE_SIZE)}>
-                {t('Pokaż starsze ({count})', { count: filtered.length - limit })}
+                {t('Pokaż starsze ({count})', { count: monthScopedItems.length - limit })}
               </Button>
             )}
           </>
         )}
       </div>
+
+      <EventSheet
+        event={openEvent}
+        onOpenChange={open => !open && setOpenEvent(null)}
+        onOpenSession={openSessionDialog}
+      />
+
+      {/* Dialog zarządzania sesją z trenerem (potwierdzenie / anulowanie) */}
+      <SessionDetailsDialog
+        session={selectedSession}
+        open={isDetailsDialogOpen}
+        onOpenChange={setIsDetailsDialogOpen}
+        onUpdate={refetchSessions}
+        isTrainer={false}
+      />
 
       <AlertDialog open={pendingDelete !== null} onOpenChange={open => !open && setPendingDelete(null)}>
         <AlertDialogContent>

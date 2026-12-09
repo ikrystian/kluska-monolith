@@ -106,7 +106,7 @@ export function BottomNav() {
           <TabLink href="/athlete/social" label={t('Ekipa')} icon={Users} isActive={pathname.startsWith('/athlete/social')} />
           {/* On a tablet the menu is the left pane, so its slot goes to the calendar. */}
           {isTablet ? (
-            <TabLink href="/athlete/calendar" label={t('Grafik')} icon={CalendarDays} isActive={pathname.startsWith('/athlete/calendar')} />
+            <TabLink href="/athlete/history" label={t('Grafik')} icon={CalendarDays} isActive={pathname.startsWith('/athlete/history') || pathname.startsWith('/athlete/calendar')} />
           ) : (
             <TabLink href="/athlete/menu" label={t('Menu')} icon={LayoutGrid} isActive={menuActive} dot={unreadUpdates > 0} />
           )}

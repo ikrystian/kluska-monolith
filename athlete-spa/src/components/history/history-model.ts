@@ -1,7 +1,24 @@
-import { differenceInMinutes, format, startOfDay, startOfWeek, addDays, subDays } from 'date-fns';
-import type { WorkoutLog } from '@/lib/types';
+import {
+  addDays,
+  addMinutes,
+  differenceInMinutes,
+  eachDayOfInterval,
+  endOfMonth,
+  endOfWeek,
+  format,
+  isSameMonth,
+  startOfDay,
+  startOfMonth,
+  startOfWeek,
+  subDays,
+  subMonths,
+} from 'date-fns';
+import type { PlannedWorkout, WorkoutLog } from '@/lib/types';
 import type { RunActivity } from '@/components/running/running-format';
-import { formatDate } from '@/i18n';
+import type { CalendarEvent } from '@/components/schedule/FullCalendarWrapper';
+import type { TrainingSessionData } from '@/components/schedule/SessionDetailsDialog';
+import { KIND_COLOR, type AgendaEvent } from '@/components/schedule/agenda';
+import { formatDate, t } from '@/i18n';
 
 export interface WorkoutHistoryItem {
   kind: 'workout';
@@ -18,8 +35,23 @@ export interface RunHistoryItem {
   run: RunActivity;
 }
 
-export type HistoryItem = WorkoutHistoryItem | RunHistoryItem;
-export type HistoryFilter = 'all' | 'workout' | 'run';
+export interface PlannedHistoryItem {
+  kind: 'planned';
+  id: string;
+  date: Date;
+  plan: PlannedWorkout;
+}
+
+export interface TrainerHistoryItem {
+  kind: 'trainer';
+  id: string;
+  date: Date;
+  session: TrainingSessionData;
+}
+
+export type HistoryItem = WorkoutHistoryItem | RunHistoryItem | PlannedHistoryItem | TrainerHistoryItem;
+export type HistoryFilter = 'all' | 'planned' | 'trainer' | 'workout' | 'run';
+export type CalendarViewMode = 'month' | 'strip';
 
 export interface WorkoutStats {
   /** Σ reps × weight over weight exercises — the same number the detail screen shows. */
@@ -58,6 +90,14 @@ export function runItem(run: RunActivity): RunHistoryItem {
   return { kind: 'run', id: `${run.source}-${run.id}`, date: run.date, run };
 }
 
+export function plannedItem(plan: PlannedWorkout): PlannedHistoryItem {
+  return { kind: 'planned', id: plan.id, date: new Date(plan.date), plan };
+}
+
+export function trainerItem(session: TrainingSessionData): TrainerHistoryItem {
+  return { kind: 'trainer', id: session.id, date: new Date(session.date), session };
+}
+
 /* ------------------------------------------------------------------ */
 /* Month groups                                                        */
 /* ------------------------------------------------------------------ */
@@ -75,19 +115,25 @@ export function totalsOf(items: HistoryItem[]) {
   let km = 0;
   let workouts = 0;
   let runs = 0;
+  let planned = 0;
+  let trainer = 0;
   for (const item of items) {
     if (item.kind === 'workout') {
       workouts += 1;
       volume += item.stats.volume;
-    } else {
+    } else if (item.kind === 'run') {
       runs += 1;
       km += item.run.distanceKm;
+    } else if (item.kind === 'planned') {
+      planned += 1;
+    } else {
+      trainer += 1;
     }
   }
-  return { volume, km, workouts, runs };
+  return { volume, km, workouts, runs, planned, trainer };
 }
 
-/** Items (already newest first) bucketed by calendar month. */
+/** Items bucketed by calendar month (preserving caller order). */
 export function groupByMonth(items: HistoryItem[]): MonthGroup[] {
   const groups = new Map<string, MonthGroup>();
   for (const item of items) {
@@ -108,7 +154,7 @@ export function groupByMonth(items: HistoryItem[]): MonthGroup[] {
 }
 
 /* ------------------------------------------------------------------ */
-/* Last four weeks                                                     */
+/* Calendar grids & stats                                              */
 /* ------------------------------------------------------------------ */
 
 export interface CalendarDay {
@@ -116,34 +162,64 @@ export interface CalendarDay {
   key: string;
   workout: boolean;
   run: boolean;
+  planned: boolean;
+  trainer: boolean;
+  isCurrentMonth: boolean;
   isToday: boolean;
   isFuture: boolean;
 }
 
-/** 4 × 7 grid, Monday-first, ending on the week that contains `today`. */
-export function lastFourWeeks(items: HistoryItem[], today: Date): CalendarDay[] {
+/** Full Monday-first calendar grid covering `month`. */
+export function monthCalendarGrid(items: HistoryItem[], month: Date, today: Date): CalendarDay[] {
   const todayStart = startOfDay(today);
-  const gridStart = subDays(startOfWeek(todayStart, { weekStartsOn: 1 }), 21);
+  const monthStart = startOfMonth(month);
+  const gridStart = startOfWeek(monthStart, { weekStartsOn: 1 });
+  const gridEnd = endOfWeek(endOfMonth(month), { weekStartsOn: 1 });
 
-  const workoutDays = new Set<string>();
-  const runDays = new Set<string>();
+  const flagsByDay = new Map<string, { workout: boolean; run: boolean; planned: boolean; trainer: boolean }>();
   for (const item of items) {
     const key = format(item.date, 'yyyy-MM-dd');
-    (item.kind === 'workout' ? workoutDays : runDays).add(key);
+    let entry = flagsByDay.get(key);
+    if (!entry) {
+      entry = { workout: false, run: false, planned: false, trainer: false };
+      flagsByDay.set(key, entry);
+    }
+    entry[item.kind] = true;
   }
 
-  return Array.from({ length: 28 }, (_, i) => {
-    const date = addDays(gridStart, i);
+  return eachDayOfInterval({ start: gridStart, end: gridEnd }).map(date => {
     const key = format(date, 'yyyy-MM-dd');
+    const flags = flagsByDay.get(key);
     return {
       date,
       key,
-      workout: workoutDays.has(key),
-      run: runDays.has(key),
+      workout: flags?.workout ?? false,
+      run: flags?.run ?? false,
+      planned: flags?.planned ?? false,
+      trainer: flags?.trainer ?? false,
+      isCurrentMonth: isSameMonth(date, monthStart),
       isToday: date.getTime() === todayStart.getTime(),
       isFuture: date.getTime() > todayStart.getTime(),
     };
   });
+}
+
+/** Totals for `month` and the completed-session delta against the month before it. */
+export function monthStatsWithDelta(items: HistoryItem[], month: Date) {
+  const monthKey = format(month, 'yyyy-MM');
+  const prevMonthKey = format(subMonths(month, 1), 'yyyy-MM');
+  const currentItems: HistoryItem[] = [];
+  let prevCompleted = 0;
+
+  for (const item of items) {
+    const key = format(item.date, 'yyyy-MM');
+    if (key === monthKey) currentItems.push(item);
+    else if (key === prevMonthKey && (item.kind === 'workout' || item.kind === 'run')) prevCompleted += 1;
+  }
+
+  const totals = totalsOf(currentItems);
+  const currCompleted = totals.workouts + totals.runs;
+  return { totals, delta: currCompleted - prevCompleted };
 }
 
 /** Sessions in the 30 days up to `today`, and in the 30 days before that. */
@@ -160,4 +236,78 @@ export function rollingWindows(items: HistoryItem[], today: Date) {
     else if (t >= start && t < mid) previousCount += 1;
   }
   return { current, previousCount };
+}
+
+/* ------------------------------------------------------------------ */
+/* Agenda / DayStrip adapters                                          */
+/* ------------------------------------------------------------------ */
+
+export function toAgendaEvent(item: HistoryItem): AgendaEvent {
+  switch (item.kind) {
+    case 'workout':
+      return { kind: 'completed', id: item.id, date: item.date, log: item.log };
+    case 'planned':
+      return { kind: 'planned', id: item.id, date: item.date, plan: item.plan };
+    case 'trainer':
+      return { kind: 'trainer', id: item.id, date: item.date, session: item.session };
+    case 'run':
+      return {
+        kind: 'run',
+        id: item.id,
+        date: item.date,
+        run: {
+          id: item.run.id,
+          date: item.run.date,
+          title: item.run.title || (item.run.source === 'strava' ? t('Bieg (Strava)') : t('Bieg')),
+          distanceKm: item.run.distanceKm,
+          durationMin: item.run.durationMin,
+          avgPace: item.run.avgPace,
+          isClickable: Boolean(item.run.href),
+          href: item.run.href ?? '',
+        },
+      };
+  }
+}
+
+export function toCalendarEvents(items: HistoryItem[]): CalendarEvent[] {
+  return items.map(item => {
+    switch (item.kind) {
+      case 'trainer':
+        return {
+          id: `session-${item.id}`,
+          title: item.session.title,
+          start: item.date,
+          end: addMinutes(item.date, item.session.duration),
+          backgroundColor: KIND_COLOR.trainer,
+          borderColor: KIND_COLOR.trainer,
+        };
+      case 'workout':
+        return {
+          id: `workout-${item.id}`,
+          title: item.log.workoutName,
+          start: item.date,
+          allDay: true,
+          backgroundColor: KIND_COLOR.completed,
+          borderColor: KIND_COLOR.completed,
+        };
+      case 'planned':
+        return {
+          id: `planned-${item.id}`,
+          title: item.plan.workoutName,
+          start: item.date,
+          allDay: true,
+          backgroundColor: KIND_COLOR.planned,
+          borderColor: KIND_COLOR.planned,
+        };
+      case 'run':
+        return {
+          id: `run-${item.id}`,
+          title: item.run.title || t('Bieg'),
+          start: item.date,
+          allDay: true,
+          backgroundColor: KIND_COLOR.run,
+          borderColor: KIND_COLOR.run,
+        };
+    }
+  });
 }

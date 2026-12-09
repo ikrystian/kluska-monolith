@@ -1,9 +1,11 @@
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
-import { Dumbbell, Footprints, MapPin, Trash2, Trophy } from 'lucide-react';
+import { CalendarClock, ChevronRight, Dumbbell, Footprints, MapPin, Trash2, Trophy } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatClock, formatKm, formatPace, runTitle } from '@/components/running/running-format';
 import { STRAVA_COLOR } from '@/components/running/RunHistoryList';
+import { exercisesLabel } from '@/components/schedule/WorkoutExerciseList';
+import { KIND_COLOR, KIND_LABEL } from '@/components/schedule/agenda';
 import { pluralForm, setsLabel } from '@/lib/plural';
 import { localeTag, t } from '@/i18n';
 import type { HistoryItem } from './history-model';
@@ -45,10 +47,85 @@ interface HistoryRowProps {
   editing: boolean;
   deleting: boolean;
   onDelete: (item: Extract<HistoryItem, { kind: 'workout' }>) => void;
+  onOpenEvent?: (item: HistoryItem) => void;
 }
 
-export function HistoryRow({ item, editing, deleting, onDelete }: HistoryRowProps) {
-  const layout = 'flex items-center gap-3 px-4 py-3.5';
+export function HistoryRow({ item, editing, deleting, onDelete, onOpenEvent }: HistoryRowProps) {
+  const layout = 'flex w-full items-center gap-3 px-4 py-3.5 text-left';
+
+  if (item.kind === 'planned') {
+    const exerciseCount = item.plan.exercises?.length ?? 0;
+    const details = [format(item.date, 'HH:mm'), `${exerciseCount} ${exercisesLabel(exerciseCount)}`].join(' · ');
+    const content = (
+      <>
+        <DateBlock date={item.date} />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <CalendarClock className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
+            <p className="truncate text-[15px] font-semibold">{item.plan.workoutName}</p>
+          </div>
+          <p className="mt-1 truncate text-xs tabular-nums text-muted-foreground">
+            {KIND_LABEL.planned} · {details}
+          </p>
+        </div>
+        {editing ? (
+          <span className="-mr-1 h-10 w-10 shrink-0" aria-hidden />
+        ) : (
+          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+        )}
+      </>
+    );
+
+    if (editing || !onOpenEvent) return <div className={layout}>{content}</div>;
+    return (
+      <button type="button" onClick={() => onOpenEvent(item)} className={cn(layout, 'row-tap')}>
+        {content}
+      </button>
+    );
+  }
+
+  if (item.kind === 'trainer') {
+    const { session } = item;
+    const statusLabel =
+      session.status === 'confirmed'
+        ? t('Potwierdzona')
+        : session.status === 'completed'
+          ? t('Ukończona')
+          : t('Czeka na potwierdzenie');
+    const details = [format(item.date, 'HH:mm'), `${session.duration} min`, session.trainerName, statusLabel]
+      .filter(Boolean)
+      .join(' · ');
+    const content = (
+      <>
+        <DateBlock date={item.date} />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <Dumbbell className="h-3.5 w-3.5 shrink-0" style={{ color: KIND_COLOR.trainer }} aria-hidden />
+            <p className="truncate text-[15px] font-semibold">{session.title}</p>
+          </div>
+          <p className="mt-1 truncate text-xs tabular-nums text-muted-foreground">{details}</p>
+          {session.location && !editing && (
+            <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+              <MapPin className="h-3 w-3 shrink-0" aria-hidden />
+              <span className="truncate">{session.location}</span>
+            </p>
+          )}
+        </div>
+        {editing ? (
+          <span className="-mr-1 h-10 w-10 shrink-0" aria-hidden />
+        ) : (
+          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+        )}
+      </>
+    );
+
+    if (editing || !onOpenEvent) return <div className={layout}>{content}</div>;
+    return (
+      <button type="button" onClick={() => onOpenEvent(item)} className={cn(layout, 'row-tap')}>
+        {content}
+      </button>
+    );
+  }
 
   if (item.kind === 'run') {
     const { run } = item;
