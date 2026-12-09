@@ -15,10 +15,14 @@ import { groupExercisesForPicker, indexExerciseVariants } from '@/lib/exercise-v
 export function useExerciseVariantGroups(
   exercises: Exercise[],
   matches: (exercise: Exercise) => boolean,
-  selectedId?: string
+  selectedId?: string,
+  matchesGroup?: (exercise: Exercise) => boolean
 ) {
   const index = useMemo(() => indexExerciseVariants(exercises), [exercises]);
-  const groups = useMemo(() => groupExercisesForPicker(exercises, index, matches), [exercises, index, matches]);
+  const groups = useMemo(
+    () => groupExercisesForPicker(exercises, index, matches, matchesGroup),
+    [exercises, index, matches, matchesGroup]
+  );
 
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
 

@@ -4,7 +4,9 @@ import { useState, useEffect, useMemo } from 'react';
 import { Exercise, MuscleGroupName } from '@/lib/types';
 import { useUser, useUpdateDoc, useDeleteDoc, useCreateDoc } from '@/lib/db-hooks';
 import { EMPTY_EXERCISE_FILTERS, useExerciseLibrary } from '@/hooks/useExerciseLibrary';
+import { useExerciseVariants } from '@/hooks/useExerciseVariants';
 import { useFavoriteExercises } from '@/hooks/useFavoriteExercises';
+import { createExerciseSearchMatcher, wrapExerciseVariantCard } from '@/components/workout/ExerciseVariantsToggle';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
@@ -41,6 +43,7 @@ export function ExercisesListView(props: ExercisesListViewProps) {
   const showProgress = props.showProgress ?? defaults.showProgress ?? false;
   const showOwnerBadge = props.showOwnerBadge ?? defaults.showOwnerBadge ?? false;
   const showBulkDelete = props.showBulkDelete ?? defaults.showBulkDelete ?? false;
+  const groupVariants = props.groupVariants ?? defaults.groupVariants ?? false;
   const title = props.title ?? defaults.title ?? t('Biblioteka Ćwiczeń');
   const emptyMessage = props.emptyMessage ?? defaults.emptyMessage ?? t('Nie znaleziono żadnych ćwiczeń.');
 
@@ -84,10 +87,25 @@ export function ExercisesListView(props: ExercisesListViewProps) {
     queryKey,
     loadMore,
     refetch: refetchExercises,
-  } = useExerciseLibrary(libraryFilters, !!user?.uid, undefined, showFavorites ? favoriteIds : undefined);
+  } = useExerciseLibrary(libraryFilters, !!user?.uid, undefined, showFavorites ? favoriteIds : undefined, {
+    groupVariants,
+  });
+
+  const variants = useExerciseVariants(undefined, libraryFilters.muscleGroup);
+  const isFiltering = (Object.keys(EMPTY_EXERCISE_FILTERS) as (keyof typeof EMPTY_EXERCISE_FILTERS)[]).some(
+    (key) => libraryFilters[key].trim() !== EMPTY_EXERCISE_FILTERS[key]
+  );
+  const matchesSearch = useMemo(() => createExerciseSearchMatcher(debouncedSearch), [debouncedSearch]);
+  const { rows, variantParent, matchingVariantIds } = useMemo(
+    () =>
+      groupVariants
+        ? variants.withExpandedVariants(exercises, matchesSearch)
+        : { rows: exercises, variantParent: new Map<string, Exercise>(), matchingVariantIds: new Set<string>() },
+    [groupVariants, variants, exercises, matchesSearch]
+  );
 
   const allExercises = exercises;
-  const filteredExercises = exercises;
+  const filteredExercises = rows;
 
   const muscleGroupOptions = Object.values(MuscleGroupName).map((name) => ({
     label: tv(name),
@@ -175,6 +193,9 @@ export function ExercisesListView(props: ExercisesListViewProps) {
         await createDoc('exercises', newExerciseData);
         toast({ title: t('Sukces!'), description: t('Nowe ćwiczenie zostało dodane.') });
       }
+      if (groupVariants && selectedExercise?.variantOf) {
+        variants.retry(selectedExercise.variantOf);
+      }
       setFormDialogOpen(false);
       setSelectedExercise(null);
       refetchExercises();
@@ -196,6 +217,9 @@ export function ExercisesListView(props: ExercisesListViewProps) {
     try {
       await deleteDoc('exercises', selectedExercise.id);
       toast({ title: t('Sukces!'), description: t('Ćwiczenie zostało usunięte.') });
+      if (groupVariants && selectedExercise.variantOf) {
+        variants.retry(selectedExercise.variantOf);
+      }
       setSelectedExercise(null);
       setDeleteDialogOpen(false);
       refetchExercises();
@@ -223,6 +247,7 @@ export function ExercisesListView(props: ExercisesListViewProps) {
           exercises: pluralForm(allExercises.length, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń'),
         }),
       });
+      if (groupVariants) variants.reset();
       setBulkDeleteDialogOpen(false);
       refetchExercises();
     } catch (error) {
@@ -309,6 +334,20 @@ export function ExercisesListView(props: ExercisesListViewProps) {
           isFavorite: favoriteSet.has(exercise.id),
           onToggleFavorite: showFavorites ? handleToggleFavorite : undefined,
         })}
+        wrapCard={
+          groupVariants
+            ? (card, exercise) =>
+                wrapExerciseVariantCard({
+                  card,
+                  exercise,
+                  viewMode,
+                  variantParent,
+                  matchingVariantIds,
+                  variants,
+                  isFiltering,
+                })
+            : undefined
+        }
         empty={
           <Card className="flex flex-col items-center justify-center rounded-2xl border-dashed py-16">
             <CardContent className="text-center">

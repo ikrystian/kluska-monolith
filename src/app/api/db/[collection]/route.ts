@@ -12,7 +12,7 @@ import { linkWorkoutLogExercises } from '@/lib/workout-log-exercises';
 import { onActivityLogged, onRunLogged, onWorkoutCompleted } from '@/lib/gamification';
 import { syncProfileWeight } from '@/lib/body-weight';
 import { syncRecipeMeal } from '@/lib/recipe-meal';
-import { attachVariantCounts, mainExercisesQuery } from '@/lib/exercise-variant-query';
+import { attachVariantCounts, extractMuscleGroupFilter, mainExercisesQuery } from '@/lib/exercise-variant-query';
 
 import {
   User,
@@ -163,7 +163,8 @@ export async function GET(
     const filter = await scopeRead(new AccessContext(user), collection, queryParam ? JSON.parse(queryParam) : {});
 
     const load = async (): Promise<SerializedJson> => {
-      const grouped = groupVariants ? await mainExercisesQuery(Model, filter) : null;
+      const muscleFilter = isExercises ? extractMuscleGroupFilter(filter) : null;
+      const grouped = groupVariants ? await mainExercisesQuery(Model, filter, muscleFilter) : null;
       const effectiveFilter = grouped?.filter ?? filter;
 
       // count=1 → return only the number of documents matching the filter.
@@ -196,7 +197,7 @@ export async function GET(
       if (shape) {
         const docs = (await query.lean().exec()).map((doc: any) => shape(doc, omit));
         return serializeJson({
-          data: variantCounts ? await attachVariantCounts(Model, docs, grouped?.matchingVariants) : docs,
+          data: variantCounts ? await attachVariantCounts(Model, docs, grouped?.matchingVariants, muscleFilter) : docs,
         });
       }
 

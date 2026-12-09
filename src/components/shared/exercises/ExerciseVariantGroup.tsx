@@ -1,87 +1,114 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { useCollection } from '@/lib/db-hooks';
 import { Exercise } from '@/lib/types';
+import type { ExerciseSort } from '@/hooks/useExerciseLibrary';
 import { ExerciseVariantsToggle } from '@/components/workout/ExerciseVariantsToggle';
-import type { ExerciseListRowOptions } from './ExerciseListRow';
 
 interface ExerciseVariantGroupProps {
   /** Ćwiczenie główne z listy. */
   exercise: Exercise;
   /** Ile ma wariantów (z API, `groupVariants=1`). */
   variantCount: number;
-  /** Ile wariantów pasuje do wyszukiwania — pokazywane tylko przy wpisanym tekście. */
+  /** Ile wariantów pasuje do aktywnych filtrów lub wyszukiwania. */
   matchingCount?: number;
-  /** Wpisany tekst wyszukiwania (do podświetlenia pasujących wariantów). */
+  /** Wpisany tekst wyszukiwania (do wysunięcia i podświetlenia pasujących wariantów). */
   searchTerm: string;
+  /** Wybrana partia mięśniowa (jeśli inna niż `'all'`, pokazuje tylko warianty z tą partią jako główną). */
+  muscleGroup?: string;
+  /** Kolejność wariantów zgodna z listą główną. */
+  sort?: ExerciseSort;
   expanded: boolean;
   onToggle: () => void;
-  /** Rysuje wiersz ćwiczenia (ten sam co na liście). */
-  renderRow: (exercise: Exercise, options?: ExerciseListRowOptions) => ReactNode;
+  /** Rysuje kartę ćwiczenia (tę samą co na liście głównej). */
+  renderCard: (exercise: Exercise) => ReactNode;
+}
+
+function matchesSearchTerm(exercise: Exercise, term: string): boolean {
+  return (
+    exercise.name.toLowerCase().includes(term) ||
+    !!exercise.original_name?.toLowerCase().includes(term) ||
+    !!exercise.openGymId?.toLowerCase().includes(term) ||
+    !!exercise.translations?.pl?.name?.toLowerCase().includes(term) ||
+    !!exercise.translations?.en?.name?.toLowerCase().includes(term) ||
+    !!exercise.translations?.de?.name?.toLowerCase().includes(term)
+  );
 }
 
 /**
- * Ćwiczenie główne z przyciskiem "Pokaż warianty (N)" i — po rozwinięciu —
- * jego warianty pod spodem. Układ jak w oknie wyboru ćwiczenia w logu treningu.
+ * Ćwiczenie główne z przyciskiem "Pokaż warianty (N)" pod kartą i — po rozwinięciu —
+ * jego wariantami wciętymi poniżej. Układ jak w oknie wyboru ćwiczenia w logu treningu.
  */
 export function ExerciseVariantGroup({
   exercise,
   variantCount,
   matchingCount,
   searchTerm,
+  muscleGroup,
+  sort = 'name',
   expanded,
   onToggle,
-  renderRow,
+  renderCard,
 }: ExerciseVariantGroupProps) {
-  const toggle = variantCount > 0 ? (
-    <ExerciseVariantsToggle
-      className="mt-1.5"
-      count={variantCount}
-      expanded={expanded}
-      onToggle={onToggle}
-      matchingCount={matchingCount}
-    />
-  ) : undefined;
-
-  return (
-    <div className="space-y-2">
-      {renderRow(exercise, { toggle })}
-      {expanded && variantCount > 0 && (
-        <ExerciseVariantsList mainId={exercise.id} searchTerm={searchTerm} renderRow={renderRow} />
-      )}
-    </div>
+  const shouldFetch = expanded && variantCount > 0;
+  const activeMuscle = muscleGroup && muscleGroup !== 'all' ? muscleGroup : undefined;
+  const variantQuery = activeMuscle
+    ? { $and: [{ variantOf: exercise.id }, { $or: [{ 'mainMuscleGroups.name': activeMuscle }, { muscleGroup: activeMuscle }] }] }
+    : { variantOf: exercise.id };
+  const variantSort: Record<string, 1 | -1> =
+    sort === 'updatedAt' ? { updatedAt: -1, _id: -1 } : { name: 1, _id: 1 };
+  const { data: variants, isLoading, error, refetch } = useCollection<Exercise>(
+    shouldFetch ? 'exercises' : null,
+    variantQuery,
+    { sort: variantSort }
   );
-}
 
-/** Warianty jednego ćwiczenia głównego, pobierane dopiero po rozwinięciu. */
-function ExerciseVariantsList({
-  mainId,
-  searchTerm,
-  renderRow,
-}: {
-  mainId: string;
-  searchTerm: string;
-  renderRow: (exercise: Exercise, options?: ExerciseListRowOptions) => ReactNode;
-}) {
-  const { data: variants, isLoading } = useCollection<Exercise>('exercises', { variantOf: mainId }, { sort: { name: 1 } });
   const term = searchTerm.trim().toLowerCase();
+  const { orderedVariants, matchingIds } = useMemo(() => {
+    if (!variants?.length) return { orderedVariants: [] as Exercise[], matchingIds: new Set<string>() };
+    if (!term) return { orderedVariants: variants, matchingIds: new Set<string>() };
+    const matching = variants.filter((variant) => matchesSearchTerm(variant, term));
+    const ids = new Set(matching.map((variant) => variant.id));
+    const ordered = matching.length
+      ? [...matching, ...variants.filter((variant) => !ids.has(variant.id))]
+      : variants;
+    return { orderedVariants: ordered, matchingIds: ids };
+  }, [variants, term]);
 
-  if (isLoading) {
-    return <p className="ml-4 border-l pl-3 text-sm text-muted-foreground">Ładowanie wariantów...</p>;
+  if (variantCount === 0) {
+    return <>{renderCard(exercise)}</>;
   }
-  if (!variants?.length) return null;
 
   return (
-    <div className="ml-4 space-y-2 border-l pl-3">
-      {variants.map(variant => (
-        <div key={variant.id}>
-          {renderRow(variant, {
-            variant: true,
-            highlight: Boolean(term) && variant.name.toLowerCase().includes(term),
+    <div>
+      {renderCard(exercise)}
+      <div className="flex pl-3 pt-1.5">
+        <ExerciseVariantsToggle
+          size="md"
+          count={variants?.length ?? variantCount}
+          expanded={expanded}
+          loading={expanded && isLoading}
+          error={expanded && Boolean(error)}
+          onToggle={() => (expanded && error ? void refetch() : onToggle())}
+          matchingCount={matchingCount}
+        />
+      </div>
+      {expanded && orderedVariants.length > 0 && (
+        <div className="relative space-y-2 pl-6 pt-2">
+          <span aria-hidden className="absolute bottom-0 left-3 top-0 w-px bg-border" />
+          {orderedVariants.map((variant) => {
+            const card = renderCard(variant);
+            return matchingIds.has(variant.id) ? (
+              <div key={variant.id} className="rounded-[10px] bg-primary p-0.5">
+                {card}
+              </div>
+            ) : (
+              <div key={variant.id}>{card}</div>
+            );
           })}
         </div>
-      ))}
+      )}
     </div>
   );
 }

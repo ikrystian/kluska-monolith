@@ -51,16 +51,32 @@ export interface ExercisePickerGroup {
  * trafia na listę, gdy do filtrów pasuje ćwiczenie główne albo którykolwiek
  * z jego wariantów — wpisanie "klęcząc" pokaże arnoldki siedząc, pod którymi
  * jest wariant klęcząc.
+ *
+ * Gdy podano `matchesGroup` (np. wybraną jedną partię mięśniową), ćwiczenie
+ * główne niespełniające `matchesGroup` nie jest wciągane przez swoje warianty;
+ * pasujące warianty trafiają wtedy na listę jako samodzielne pozycje.
  */
 export function groupExercisesForPicker(
   exercises: Exercise[],
   index: ExerciseVariantIndex,
-  matches: (exercise: Exercise) => boolean
+  matches: (exercise: Exercise) => boolean,
+  matchesGroup?: (exercise: Exercise) => boolean
 ): ExercisePickerGroup[] {
+  const byId = matchesGroup ? new Map(exercises.map((ex) => [ex.id, ex])) : null;
   const groups: ExercisePickerGroup[] = [];
   for (const exercise of exercises) {
-    if (index.mainOf.has(exercise.id)) continue;
-    const variants = index.variantsByMain.get(exercise.id) ?? [];
+    if (index.mainOf.has(exercise.id)) {
+      if (byId && matchesGroup) {
+        const main = byId.get(index.mainOf.get(exercise.id)!);
+        if (main && !matchesGroup(main) && matches(exercise)) {
+          groups.push({ main: exercise, variants: [], matchingVariantIds: new Set() });
+        }
+      }
+      continue;
+    }
+    if (matchesGroup && !matchesGroup(exercise)) continue;
+    const rawVariants = index.variantsByMain.get(exercise.id) ?? [];
+    const variants = matchesGroup ? rawVariants.filter(matchesGroup) : rawVariants;
     const matchingVariantIds = new Set(variants.filter(matches).map((variant) => variant.id));
     if (matches(exercise) || matchingVariantIds.size > 0) {
       groups.push({ main: exercise, variants, matchingVariantIds });

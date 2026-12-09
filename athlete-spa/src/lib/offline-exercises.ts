@@ -276,6 +276,69 @@ function jsonResponse(body: unknown): Response {
 
 const isMainExercise = (doc: Exercise) => doc.variantOf == null || doc.variantOf === '';
 
+function isMuscleGroupLeaf(cond: unknown): boolean {
+  if (typeof cond !== 'object' || cond === null || Array.isArray(cond)) return false;
+  const obj = cond as Record<string, unknown>;
+  const keys = Object.keys(obj);
+  if (keys.length !== 1) return false;
+  const key = keys[0];
+  if (key !== 'mainMuscleGroups.name' && key !== 'muscleGroup') return false;
+  return typeof obj[key] === 'string';
+}
+
+/** Extracts the selected muscle-group condition from a query (ignoring text `$regex`). */
+function extractMuscleGroupFilter(filter: Filter): Filter | null {
+  if (typeof filter !== 'object' || filter === null || Array.isArray(filter)) return null;
+  if (isMuscleGroupLeaf(filter)) return filter;
+  if (Array.isArray(filter.$or) && filter.$or.length > 0 && filter.$or.every(isMuscleGroupLeaf)) {
+    return { $or: filter.$or };
+  }
+  if (Array.isArray(filter.$and)) {
+    const found = filter.$and
+      .map((part) => (typeof part === 'object' && part !== null ? extractMuscleGroupFilter(part as Filter) : null))
+      .filter((part): part is Filter => part !== null);
+    if (found.length === 1) return found[0];
+    if (found.length > 1) return { $and: found };
+  }
+  return null;
+}
+
+/**
+ * Local twin of the server's `groupVariants=1` (lib/exercise-variant-query):
+ * main exercises that match themselves or through one of their variants.
+ * When a muscle-group filter is active, a main exercise with a different
+ * main muscle group is not pulled in — matching variants are shown directly.
+ */
+function groupMainExercises(
+  all: Exercise[],
+  matched: Exercise[],
+  matchesMuscle: (doc: Exercise) => boolean
+): { result: Exercise[]; matchingVariants: Map<string, number> } {
+  const byId = new Map(all.map((doc) => [docId(doc), doc]));
+  const includedIds = new Set<string>();
+  const matchingVariants = new Map<string, number>();
+
+  for (const doc of matched) {
+    if (isMainExercise(doc)) {
+      includedIds.add(docId(doc));
+      continue;
+    }
+    const parentId = String(doc.variantOf);
+    const parent = byId.get(parentId);
+    if (parent && isMainExercise(parent) && matchesMuscle(parent)) {
+      includedIds.add(parentId);
+      matchingVariants.set(parentId, (matchingVariants.get(parentId) ?? 0) + 1);
+    } else {
+      includedIds.add(docId(doc));
+    }
+  }
+
+  return {
+    result: all.filter((doc) => includedIds.has(docId(doc))),
+    matchingVariants,
+  };
+}
+
 /** Main exercise id → how many of `docs` are its variants. */
 function countVariants(docs: Exercise[]): Map<string, number> {
   const counts = new Map<string, number>();
@@ -285,19 +348,14 @@ function countVariants(docs: Exercise[]): Map<string, number> {
   return counts;
 }
 
-/**
- * Local twin of the server's `groupVariants=1` (lib/exercise-variant-query):
- * main exercises that match themselves or through one of their variants.
- */
-function mainExercisesOf(all: Exercise[], matched: Exercise[]): Exercise[] {
-  const matchedIds = new Set(matched.map(docId));
-  for (const doc of matched) if (!isMainExercise(doc)) matchedIds.add(String(doc.variantOf));
-  return all.filter((doc) => isMainExercise(doc) && matchedIds.has(docId(doc)));
-}
-
 /** Local twin of the server's `variantCount` / `matchingVariantCount` on main exercises. */
-function withVariantCounts(all: Exercise[], docs: Exercise[], matching?: Map<string, number>): Exercise[] {
-  const counts = countVariants(all);
+function withVariantCounts(
+  all: Exercise[],
+  docs: Exercise[],
+  matching?: Map<string, number>,
+  matchesMuscle: (doc: Exercise) => boolean = () => true
+): Exercise[] {
+  const counts = countVariants(all.filter((doc) => !isMainExercise(doc) && matchesMuscle(doc)));
   if (counts.size === 0) return docs;
   return docs.map((doc) => {
     const variantCount = isMainExercise(doc) ? counts.get(docId(doc)) : undefined;
@@ -327,11 +385,18 @@ function answerLocally(path: string): Response | undefined {
     const filter = query ? (JSON.parse(query) as Filter) : {};
     const groupVariants = params.get('groupVariants') === '1';
     const variantCounts = groupVariants || params.get('variantCounts') === '1';
+    const muscleFilter = extractMuscleGroupFilter(filter);
+    const matchesMuscle = (doc: Exercise) =>
+      !muscleFilter || matchFilter(doc as unknown as Record<string, unknown>, muscleFilter);
     let result = Object.keys(filter).length
       ? exercises.filter((doc) => matchFilter(doc as unknown as Record<string, unknown>, filter))
       : exercises;
-    const matchingVariants = groupVariants ? countVariants(result) : undefined;
-    if (groupVariants) result = mainExercisesOf(exercises, result);
+    let matchingVariants: Map<string, number> | undefined;
+    if (groupVariants) {
+      const grouped = groupMainExercises(exercises, result, matchesMuscle);
+      result = grouped.result;
+      matchingVariants = grouped.matchingVariants;
+    }
 
     if (params.get('count') === '1') return jsonResponse({ total: result.length });
 
@@ -340,7 +405,7 @@ function answerLocally(path: string): Response | undefined {
     const skip = Number(params.get('skip')) || 0;
     const limit = Number(params.get('limit')) || 0;
     if (skip || limit) result = result.slice(skip, limit ? skip + limit : undefined);
-    if (variantCounts) result = withVariantCounts(exercises, result, matchingVariants);
+    if (variantCounts) result = withVariantCounts(exercises, result, matchingVariants, matchesMuscle);
     return jsonResponse({ data: result });
   } catch {
     // A filter shape this evaluator doesn't know — the server stays the source of truth.

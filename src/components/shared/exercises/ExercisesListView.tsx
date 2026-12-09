@@ -24,7 +24,6 @@ import { PlusCircle, Dumbbell, Loader2, Trash2, Download } from 'lucide-react';
 
 import { ExerciseCardHorizontal } from './ExerciseCardHorizontal';
 import { ExerciseVariantGroup } from './ExerciseVariantGroup';
-import { ExerciseListRow, type ExerciseListRowOptions } from './ExerciseListRow';
 import { ExerciseFilters } from './ExerciseFilters';
 import { ExerciseFormDialog } from './ExerciseForm';
 import { SETUP_GROUPS, withSetupValues } from './setup';
@@ -325,8 +324,8 @@ export function ExercisesListView(props: ExercisesListViewProps) {
   const rowVirtualizer = useVirtualizer({
     count: exercises.length + (hasMore ? 1 : 0),
     getScrollElement: () => parentRef.current,
-    // Karta 120px + odstęp; zwarty wiersz w trybie z wariantami (wysokość i tak mierzona).
-    estimateSize: () => (groupVariants ? 64 : 128),
+    // Karta 120px + odstęp (wysokość w trybie z wariantami i tak jest mierzona).
+    estimateSize: () => 128,
     overscan: 5,
   });
 
@@ -498,26 +497,21 @@ export function ExercisesListView(props: ExercisesListViewProps) {
                     <ExerciseVariantGroup
                       exercise={exercise}
                       variantCount={exercise.variantCount ?? 0}
-                      matchingCount={debouncedSearch.trim() ? exercise.matchingVariantCount : undefined}
+                      matchingCount={
+                        debouncedSearch.trim() ||
+                        filters.muscleGroup !== 'all' ||
+                        filters.type !== 'all' ||
+                        filters.equipment !== 'all' ||
+                        filters.category !== 'all'
+                          ? exercise.matchingVariantCount
+                          : undefined
+                      }
                       searchTerm={debouncedSearch}
+                      muscleGroup={filters.muscleGroup}
+                      sort={sort}
                       expanded={expandedMainIds.has(exercise.id)}
                       onToggle={() => toggleVariants(exercise.id)}
-                      renderRow={(item: Exercise, options?: ExerciseListRowOptions) => (
-                        <ExerciseListRow
-                          exercise={item}
-                          {...options}
-                          userId={user?.uid}
-                          canEdit={canEdit}
-                          canDelete={canDelete}
-                          showProgress={showProgress}
-                          onEdit={handleEdit}
-                          onDelete={handleDelete}
-                          onShowProgress={handleShowProgress}
-                          onClick={handleShowDetail}
-                          allowNonOwnerEdit={role === 'admin'}
-                          allowNonOwnerDelete={role === 'admin'}
-                        />
-                      )}
+                      renderCard={renderCard}
                     />
                   ) : (
                     renderCard(exercise)

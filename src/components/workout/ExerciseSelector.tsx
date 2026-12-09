@@ -82,16 +82,23 @@ export function ExerciseSelector({ exercises, selectedId, onSelect }: ExerciseSe
     const [previewExercise, setPreviewExercise] = useState<Exercise | null>(null);
 
     const isFiltering = search.trim() !== '' || filterMuscle !== 'all' || filterType !== 'all';
+    const matchesMuscle = useCallback(
+        (ex: Exercise) => filterMuscle === 'all' || Boolean(ex.mainMuscleGroups?.some(mg => mg.name === filterMuscle)),
+        [filterMuscle]
+    );
     const matches = useCallback((ex: Exercise) => {
         const matchesSearch = ex.name.toLowerCase().includes(search.toLowerCase());
-        const matchesMuscle = filterMuscle === 'all' ||
-            ex.mainMuscleGroups?.some(mg => mg.name === filterMuscle);
         const matchesType = filterType === 'all' || (ex.type || 'weight') === filterType;
-        return matchesSearch && matchesMuscle && matchesType;
-    }, [search, filterMuscle, filterType]);
+        return matchesSearch && matchesMuscle(ex) && matchesType;
+    }, [search, matchesMuscle, filterType]);
 
     // Ćwiczenia główne; warianty (np. arnoldki klęcząc pod arnoldkami siedząc) po "Pokaż warianty".
-    const { groups, isExpanded, toggle } = useExerciseVariantGroups(exercises, matches, selectedId);
+    const { groups, isExpanded, toggle } = useExerciseVariantGroups(
+        exercises,
+        matches,
+        selectedId,
+        filterMuscle !== 'all' ? matchesMuscle : undefined
+    );
 
     return (
         <div className="space-y-4">

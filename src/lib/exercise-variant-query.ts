@@ -11,6 +11,39 @@ type Filter = Record<string, unknown>;
 /** Ćwiczenie, które nie jest wariantem innego. */
 const IS_MAIN: Filter = { variantOf: { $in: [null, ''] } };
 
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isMuscleGroupLeaf(cond: unknown): boolean {
+  if (!isPlainObject(cond)) return false;
+  const keys = Object.keys(cond);
+  if (keys.length !== 1) return false;
+  const key = keys[0];
+  if (key !== 'mainMuscleGroups.name' && key !== 'muscleGroup') return false;
+  return typeof cond[key] === 'string';
+}
+
+/**
+ * Wyciąga z filtra warunek wybranej partii mięśniowej (dokładne dopasowanie,
+ * z pominięciem `$regex` z wyszukiwarki tekstowej).
+ */
+export function extractMuscleGroupFilter(filter: Filter): Filter | null {
+  if (!isPlainObject(filter)) return null;
+  if (isMuscleGroupLeaf(filter)) return filter;
+  if (Array.isArray(filter.$or) && filter.$or.length > 0 && filter.$or.every(isMuscleGroupLeaf)) {
+    return { $or: filter.$or };
+  }
+  if (Array.isArray(filter.$and)) {
+    const found = filter.$and
+      .map((part) => (isPlainObject(part) ? extractMuscleGroupFilter(part) : null))
+      .filter((part): part is Filter => part !== null);
+    if (found.length === 1) return found[0];
+    if (found.length > 1) return { $and: found };
+  }
+  return null;
+}
+
 export interface MainExercisesQuery {
   filter: Filter;
   /** ID ćwiczenia głównego → ile jego wariantów pasuje do filtra listy. */
@@ -22,21 +55,63 @@ export interface MainExercisesQuery {
  * któryś z wariantów (wpisane "klęcząc" zwraca arnoldki siedząc, pod którymi
  * jest wariant klęcząc). `filter` musi już być zawężony do tego, co
  * użytkownik może czytać.
+ *
+ * Gdy w filtrze wybrano konkretną partię mięśniową (`muscleFilter`),
+ * ćwiczenie główne z inną partią nie jest wciągane na listę przez swoje
+ * warianty — zamiast tego pasujące warianty trafiają na listę bezpośrednio.
  */
-export async function mainExercisesQuery(model: Model<any>, filter: Filter): Promise<MainExercisesQuery> {
+export async function mainExercisesQuery(
+  model: Model<any>,
+  filter: Filter,
+  muscleFilter: Filter | null = extractMuscleGroupFilter(filter)
+): Promise<MainExercisesQuery> {
   // find (nie aggregate), żeby Mongoose rzutował wartości filtra jak w zwykłym odczycie.
-  const variants: { variantOf?: unknown }[] = await model
+  const variants: { _id: unknown; variantOf?: unknown }[] = await model
     .find({ $and: [filter, { variantOf: { $nin: [null, ''] } }] })
-    .select('variantOf')
+    .select('_id variantOf')
     .lean();
+
+  const parentIds = [
+    ...new Set(
+      variants
+        .map((v) => v.variantOf)
+        .filter((id): id is string => typeof id === 'string' && isValidObjectId(id))
+    ),
+  ];
+
+  const allowedParents = muscleFilter
+    ? new Set(
+        (
+          await (parentIds.length
+            ? model.find({ $and: [{ _id: { $in: parentIds } }, IS_MAIN, muscleFilter] }).select('_id').lean()
+            : Promise.resolve([]))
+        ).map((doc: { _id: unknown }) => String(doc._id))
+      )
+    : null;
+
   const matchingVariants = new Map<string, number>();
-  for (const { variantOf } of variants) {
-    if (typeof variantOf !== 'string' || !isValidObjectId(variantOf)) continue;
-    matchingVariants.set(variantOf, (matchingVariants.get(variantOf) ?? 0) + 1);
+  const orphanVariantIds: unknown[] = [];
+
+  for (const { _id, variantOf } of variants) {
+    const parentId = typeof variantOf === 'string' && isValidObjectId(variantOf) ? variantOf : null;
+    if (!parentId) continue;
+    if (allowedParents && !allowedParents.has(parentId)) {
+      orphanVariantIds.push(_id);
+      continue;
+    }
+    matchingVariants.set(parentId, (matchingVariants.get(parentId) ?? 0) + 1);
   }
+
   const mainIds = [...matchingVariants.keys()];
+  const mainBranch: Filter = {
+    $and: [IS_MAIN, mainIds.length ? { $or: [filter, { _id: { $in: mainIds } }] } : filter],
+  };
+  const effectiveFilter = orphanVariantIds.length
+    ? { $or: [mainBranch, { _id: { $in: orphanVariantIds } }] }
+    : mainBranch;
+
   return {
-    filter: { $and: [IS_MAIN, mainIds.length ? { $or: [filter, { _id: { $in: mainIds } }] } : filter] },
+    filter: effectiveFilter,
     matchingVariants,
   };
 }
@@ -49,12 +124,16 @@ export async function mainExercisesQuery(model: Model<any>, filter: Filter): Pro
 export async function attachVariantCounts<T extends { id: string; variantOf?: string | null }>(
   model: Model<any>,
   docs: T[],
-  matchingVariants?: Map<string, number>
+  matchingVariants?: Map<string, number>,
+  muscleFilter?: Filter | null
 ): Promise<(T & { variantCount?: number; matchingVariantCount?: number })[]> {
   const ids = docs.filter((doc) => !doc.variantOf).map((doc) => doc.id);
   if (ids.length === 0) return docs;
+  const matchStage: Filter = muscleFilter
+    ? { $and: [{ variantOf: { $in: ids } }, muscleFilter] }
+    : { variantOf: { $in: ids } };
   const counts: { _id: string; n: number }[] = await model.aggregate([
-    { $match: { variantOf: { $in: ids } } },
+    { $match: matchStage },
     { $group: { _id: '$variantOf', n: { $sum: 1 } } },
   ]);
   if (counts.length === 0) return docs;

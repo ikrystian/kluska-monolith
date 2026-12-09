@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { apiFetch } from '@/lib/api-client';
 import type { Exercise } from '@/lib/types';
 import { collectionUrl } from '@/hooks/useExerciseLibrary';
@@ -11,8 +11,10 @@ type VariantsState = { status: 'loading' } | { status: 'error' } | { status: 're
  * pobierane są przy pierwszym rozwinięciu i trzymane do `reset()`.
  *
  * `scope` (widoczność, jak w bibliotece) musi być stabilną referencją.
+ * Gdy podano `muscleGroup` (inną niż `'all'`), dociągane są tylko warianty
+ * mające tę partię jako główną.
  */
-export function useExerciseVariants(scope?: Record<string, unknown>) {
+export function useExerciseVariants(scope?: Record<string, unknown>, muscleGroup?: string) {
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
   const [variants, setVariants] = useState<ReadonlyMap<string, VariantsState>>(() => new Map());
   // Pobrania w toku/zakończone — bez czekania na kolejny render stanu.
@@ -20,11 +22,18 @@ export function useExerciseVariants(scope?: Record<string, unknown>) {
   // Odpowiedź sprzed `reset()` nie może wrócić do świeżego stanu.
   const generation = useRef(0);
 
+  const activeMuscle = muscleGroup && muscleGroup !== 'all' ? muscleGroup : undefined;
+
   const load = useCallback(
     async (mainId: string) => {
       const gen = generation.current;
       setVariants((current) => new Map(current).set(mainId, { status: 'loading' }));
-      const query = scope ? { $and: [scope, { variantOf: mainId }] } : { variantOf: mainId };
+      const conds: Record<string, unknown>[] = [{ variantOf: mainId }];
+      if (scope) conds.push(scope);
+      if (activeMuscle) {
+        conds.push({ $or: [{ 'mainMuscleGroups.name': activeMuscle }, { muscleGroup: activeMuscle }] });
+      }
+      const query = conds.length === 1 ? conds[0] : { $and: conds };
       let next: VariantsState;
       try {
         const res = await apiFetch(collectionUrl(query));
@@ -36,8 +45,22 @@ export function useExerciseVariants(scope?: Record<string, unknown>) {
       }
       if (gen === generation.current) setVariants((current) => new Map(current).set(mainId, next));
     },
-    [scope]
+    [scope, activeMuscle]
   );
+
+  const reset = useCallback(() => {
+    generation.current += 1;
+    requested.current.clear();
+    setExpanded(new Set());
+    setVariants(new Map());
+  }, []);
+
+  const prevMuscle = useRef(activeMuscle);
+  useEffect(() => {
+    if (prevMuscle.current === activeMuscle) return;
+    prevMuscle.current = activeMuscle;
+    reset();
+  }, [activeMuscle, reset]);
 
   const toggle = useCallback(
     (mainId: string) => {
@@ -62,13 +85,6 @@ export function useExerciseVariants(scope?: Record<string, unknown>) {
     },
     [load]
   );
-
-  const reset = useCallback(() => {
-    generation.current += 1;
-    requested.current.clear();
-    setExpanded(new Set());
-    setVariants(new Map());
-  }, []);
 
   /**
    * Lista z wstawionymi wariantami pod rozwiniętymi ćwiczeniami głównymi.

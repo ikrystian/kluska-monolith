@@ -27,6 +27,9 @@ export interface ExercisesListViewProps {
   /** Show bulk delete button - admin feature (default: false) */
   showBulkDelete?: boolean;
 
+  /** Group variants under main exercises with "Pokaż warianty" toggle (default: false) */
+  groupVariants?: boolean;
+
   /** Custom title */
   title?: string;
 
