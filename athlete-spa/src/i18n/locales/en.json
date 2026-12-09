@@ -3684,5 +3684,12 @@
   "Ustaw RIR (powtórzenia w zapasie)": "Set RIR (reps in reserve)",
   "RIR (powtórzenia w zapasie)": "RIR (reps in reserve)",
   "Ile powtórzeń zostało?": "How many reps left?",
-  "upadek": "failure"
+  "upadek": "failure",
+  "Brak planu od trenera": "No coach diet plan",
+  "Poproś trenera o jadłospis": "Ask your coach for a meal plan",
+  "Trener może ułożyć Ci jadłospis": "A coach can build a meal plan for you",
+  "Dzienniczek kalorii": "Calorie diary",
+  "Zjedzone dziś": "Eaten today",
+  "Zapisuj posiłki, kalorie i makroskładniki": "Log meals, calories and macros",
+  "Otwórz dzienniczek": "Open diary"
 }

@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, ChevronDown, ChevronRight, Clock, Loader2, NotebookPen, Plus } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Clock, Flame, Loader2, NotebookPen, Plus } from 'lucide-react';
 
-import type { DiaryGoal, DiaryTotals, MealType } from '@/lib/nutrition';
-import { MEAL_TYPE_LABELS } from '@/lib/nutrition';
+import { MACROS, MEAL_TYPE_LABELS, formatGrams, formatKcal, type DiaryGoal, type DiaryTotals, type MealType } from '@/lib/nutrition';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 import { BigNumber } from '@/components/ui/section';
+import { CalorieRing } from '@/components/nutrition/DayBalance';
 import { MEAL_TYPE_ICONS } from '@/components/nutrition/FoodParts';
-import { formatNumber, plural, t } from '@/i18n';
+import { plural, t, tx } from '@/i18n';
 
 export interface DietIngredient {
     name: string;
@@ -75,10 +76,14 @@ export function dayTotals(day: DietDay): DiaryTotals {
     );
 }
 
-const formatKcal = (n: number) => formatNumber(Math.round(n));
+interface DiarySummaryProps {
+    totals?: DiaryTotals;
+    goal?: DiaryGoal | null;
+    isLoading?: boolean;
+}
 
 /** Today's diary in one line: eaten vs goal, the way into the full diary. */
-export function DiaryStrip({ totals, goal, isLoading }: { totals?: DiaryTotals; goal?: DiaryGoal | null; isLoading?: boolean }) {
+export function DiaryStrip({ totals, goal, isLoading }: DiarySummaryProps) {
     const eaten = totals?.calories ?? 0;
     const target = goal?.dailyCalories ?? 0;
     const percent = target > 0 ? Math.min(100, (eaten / target) * 100) : 0;
@@ -109,11 +114,106 @@ export function DiaryStrip({ totals, goal, isLoading }: { totals?: DiaryTotals; 
     );
 }
 
-const MACROS = [
-    { key: 'protein', label: t('Białko'), kcalPerGram: 4, color: 'hsl(var(--chart-1))' },
-    { key: 'carbs', label: t('Węgle'), kcalPerGram: 4, color: 'hsl(var(--chart-2))' },
-    { key: 'fat', label: t('Tłuszcz'), kcalPerGram: 9, color: 'hsl(var(--chart-4))' },
-] as const;
+/** Prominent calorie diary hero for the diet hub: balance, macros and straight paths into the diary. */
+export function DiaryHero({ totals, goal, entriesCount = 0, isLoading }: DiarySummaryProps & { entriesCount?: number }) {
+    const eaten = totals?.calories ?? 0;
+    const target = goal?.dailyCalories ?? 0;
+    const remaining = target > 0 ? target - eaten : null;
+    const over = remaining !== null && remaining < 0;
+
+    return (
+        <section className="relative overflow-hidden rounded-2xl bg-card p-5">
+            <div aria-hidden className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-food/15 blur-2xl" />
+
+            <Link to="/athlete/nutrition" className="relative block active:opacity-80">
+                <div className="flex items-center justify-between gap-2">
+                    <p className="eyebrow flex items-center gap-1.5">
+                        <NotebookPen className="h-3.5 w-3.5 text-food" />
+                        {t('Dzienniczek kalorii')}
+                        {entriesCount > 0 && <span className="font-normal">· {plural(entriesCount, 'wpis', 'wpisy', 'wpisów')}</span>}
+                    </p>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                </div>
+
+                <div className="mt-3 flex items-center gap-4">
+                    <div className={cn('min-w-0 flex-1', isLoading && 'opacity-50')}>
+                        <p className="text-xs font-medium text-muted-foreground">
+                            {remaining === null ? t('Zjedzone dziś') : over ? t('Ponad cel') : t('Zostało')}
+                        </p>
+                        <p className="mt-1 flex items-baseline gap-1.5">
+                            <BigNumber
+                                value={formatKcal(Math.abs(remaining ?? eaten))}
+                                className={cn('text-[3rem]', over && 'text-destructive')}
+                            />
+                            <span className="text-sm font-medium text-muted-foreground">kcal</span>
+                        </p>
+                        <p className="mt-1.5 text-[13px] tabular-nums text-muted-foreground">
+                            {target > 0
+                                ? tx('<b>{eaten}</b> z {goal} kcal', {
+                                      eaten: formatKcal(eaten),
+                                      goal: formatKcal(target),
+                                      b: (children) => <span className="font-semibold text-foreground">{children}</span>,
+                                  })
+                                : t('Zapisuj posiłki, kalorie i makroskładniki')}
+                        </p>
+                    </div>
+                    {target > 0 ? (
+                        <CalorieRing eaten={eaten} goal={target} size={84} stroke={8} />
+                    ) : (
+                        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-food/15 text-food">
+                            <Flame className="h-7 w-7" />
+                        </span>
+                    )}
+                </div>
+
+                <div className={cn('mt-4 grid grid-cols-3 gap-3', isLoading && 'opacity-50')}>
+                    {MACROS.map((macro) => {
+                        const value = totals?.[macro.key] ?? 0;
+                        const macroTarget = goal?.[macro.goalKey] ?? 0;
+                        const percent = macroTarget > 0 ? Math.min(100, (value / macroTarget) * 100) : 0;
+                        return (
+                            <div key={macro.key} className="min-w-0">
+                                <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                                    <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: macro.color }} />
+                                    <span className="truncate">{macro.label}</span>
+                                </p>
+                                <p className="mt-1 truncate text-[13px] tabular-nums text-muted-foreground">
+                                    <span className="text-[15px] font-bold text-foreground">{formatGrams(value)}</span>
+                                    {macroTarget > 0 ? ` / ${macroTarget} g` : ' g'}
+                                </p>
+                                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-secondary">
+                                    <div
+                                        className="h-full rounded-full transition-[width] duration-500"
+                                        style={{
+                                            width: `${macroTarget > 0 ? percent : value > 0 ? 100 : 0}%`,
+                                            background: macro.color,
+                                            opacity: macroTarget > 0 ? 1 : 0.45,
+                                        }}
+                                    />
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            </Link>
+
+            <div className="relative mt-5 flex gap-2.5">
+                <Button asChild className="h-11 flex-1 rounded-xl font-semibold">
+                    <Link to="/athlete/nutrition">
+                        <NotebookPen className="mr-2 h-4 w-4" />
+                        {t('Otwórz dzienniczek')}
+                    </Link>
+                </Button>
+                <Button asChild variant="secondary" className="h-11 shrink-0 rounded-xl px-4 font-semibold">
+                    <Link to="/athlete/nutrition?add=1">
+                        <Plus className="mr-1.5 h-4 w-4" />
+                        {t('Posiłek')}
+                    </Link>
+                </Button>
+            </div>
+        </section>
+    );
+}
 
 /** Day calories big, with the macro split as one stacked bar and a legend in grams. */
 export function DaySummary({ dayNumber, totals, mealCount, goal }: { dayNumber: number; totals: DiaryTotals; mealCount: number; goal?: DiaryGoal | null }) {

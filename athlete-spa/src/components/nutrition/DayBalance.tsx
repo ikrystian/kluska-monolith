@@ -5,34 +5,34 @@ import { BigNumber } from '@/components/ui/section';
 import { cn } from '@/lib/utils';
 import { t, tx } from '@/i18n';
 
-const RING = 92;
-const STROKE = 9;
-const RADIUS = (RING - STROKE) / 2;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+const DEFAULT_RING = 92;
+const DEFAULT_STROKE = 9;
 
 /** Share of the calorie goal eaten so far, as a ring with the percentage inside. */
-function CalorieRing({ eaten, goal }: { eaten: number; goal: number }) {
+export function CalorieRing({ eaten, goal, size = DEFAULT_RING, stroke = DEFAULT_STROKE }: { eaten: number; goal: number; size?: number; stroke?: number }) {
     const ratio = goal > 0 ? eaten / goal : 0;
     const over = ratio > 1;
+    const radius = (size - stroke) / 2;
+    const circumference = 2 * Math.PI * radius;
     return (
-        <span className="relative grid shrink-0 place-items-center" style={{ width: RING, height: RING }}>
-            <svg width={RING} height={RING} viewBox={`0 0 ${RING} ${RING}`} className="absolute inset-0 -rotate-90" aria-hidden>
-                <circle cx={RING / 2} cy={RING / 2} r={RADIUS} fill="none" stroke="hsl(var(--secondary))" strokeWidth={STROKE} />
+        <span className="relative grid shrink-0 place-items-center" style={{ width: size, height: size }}>
+            <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="absolute inset-0 -rotate-90" aria-hidden>
+                <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="hsl(var(--secondary))" strokeWidth={stroke} />
                 <circle
-                    cx={RING / 2}
-                    cy={RING / 2}
-                    r={RADIUS}
+                    cx={size / 2}
+                    cy={size / 2}
+                    r={radius}
                     fill="none"
                     stroke={over ? 'hsl(var(--destructive))' : 'hsl(var(--food))'}
-                    strokeWidth={STROKE}
+                    strokeWidth={stroke}
                     strokeLinecap="round"
-                    strokeDasharray={CIRCUMFERENCE}
-                    strokeDashoffset={CIRCUMFERENCE * (1 - Math.min(1, ratio))}
+                    strokeDasharray={circumference}
+                    strokeDashoffset={circumference * (1 - Math.min(1, ratio))}
                     className="transition-[stroke-dashoffset] duration-700 ease-out"
                 />
             </svg>
             <span className="text-center leading-none">
-                <span className="font-display text-[1.375rem] font-bold tabular-nums">{Math.round(ratio * 100)}%</span>
+                <span className={cn('font-display font-bold tabular-nums', size < 90 ? 'text-lg' : 'text-[1.375rem]')}>{Math.round(ratio * 100)}%</span>
                 <span className="mt-0.5 block text-[10px] font-medium text-muted-foreground">{t('celu')}</span>
             </span>
         </span>

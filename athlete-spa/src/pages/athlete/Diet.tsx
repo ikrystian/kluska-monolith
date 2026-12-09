@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import useSWR from 'swr';
 import toast from 'react-hot-toast';
-import { CalendarDays, Flame, MessageSquare, RefreshCw, Search, UserRound, UtensilsCrossed } from 'lucide-react';
+import { CalendarDays, ChevronRight, Flame, RefreshCw, ShoppingCart, UserRound, UtensilsCrossed } from 'lucide-react';
 
 import { apiFetch } from '@/lib/api-client';
 import { jsonFetcher, useCollection } from '@/lib/db-hooks';
@@ -29,6 +29,7 @@ import { AddRecipeSheet } from '@/components/nutrition/AddRecipeSheet';
 import { RecipeShelf } from '@/components/diet/RecipeShelf';
 import {
     DaySummary,
+    DiaryHero,
     DiaryStrip,
     DietMealCard,
     dayTotals,
@@ -81,33 +82,40 @@ function PlanHero({ diet, dayCount, avgCalories, avgMeals }: { diet: AssignedDie
     );
 }
 
-function NoPlanHero({ hasTrainer }: { hasTrainer: boolean }) {
+function NoPlanNotice({ hasTrainer }: { hasTrainer: boolean }) {
     return (
-        <section data-tour="diet-hero" className="relative overflow-hidden rounded-2xl bg-card p-5">
-            <div aria-hidden className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-food/15 blur-2xl" />
-            <span className="relative grid h-12 w-12 place-items-center rounded-2xl bg-food/15 text-food">
-                <UtensilsCrossed className="h-6 w-6" />
+        <section data-tour="diet-hero" className="flex items-center gap-3 rounded-2xl bg-card/70 px-3.5 py-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground">
+                <UtensilsCrossed className="h-4 w-4" />
             </span>
-            <h1 className="relative mt-4 font-headline text-[1.75rem] font-bold leading-tight tracking-tight">{t('Nie masz jeszcze planu diety')}</h1>
-            <p className="relative mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                {hasTrainer
-                    ? t('Poproś trenera o jadłospis. Do tego czasu gotuj z przepisów poniżej i czytaj o diecie i suplementacji.')
-                    : t('Jadłospis układa trener. Znajdź swojego, a w międzyczasie gotuj z przepisów i czytaj o diecie i suplementacji.')}
-            </p>
-            <Button asChild className="relative mt-4 h-11 w-full rounded-2xl">
-                {hasTrainer ? (
-                    <Link to="/athlete/chat">
-                        <MessageSquare className="mr-2 h-4 w-4" />
-                        {t('Napisz do trenera')}
-                    </Link>
-                ) : (
-                    <Link to="/athlete/trainers">
-                        <Search className="mr-2 h-4 w-4" />
-                        {t('Znajdź trenera')}
-                    </Link>
-                )}
-            </Button>
+            <div className="min-w-0 flex-1">
+                <p className="text-[13px] font-medium leading-tight">{t('Brak planu od trenera')}</p>
+                <p className="mt-0.5 truncate text-xs text-muted-foreground">
+                    {hasTrainer ? t('Poproś trenera o jadłospis') : t('Trener może ułożyć Ci jadłospis')}
+                </p>
+            </div>
+            <Link
+                to={hasTrainer ? '/athlete/chat' : '/athlete/trainers'}
+                className="pressable-sm shrink-0 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold text-foreground"
+            >
+                {hasTrainer ? t('Napisz') : t('Znajdź trenera')}
+            </Link>
         </section>
+    );
+}
+
+function ShoppingListCard() {
+    return (
+        <Link to="/athlete/shopping-list" className="pressable-sm flex items-center gap-3 rounded-2xl bg-card p-3.5">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-food/15 text-food">
+                <ShoppingCart className="h-5 w-5" />
+            </span>
+            <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold">{t('Lista zakupów')}</p>
+                <p className="truncate text-xs text-muted-foreground">{t('Składniki z przepisów i własne pozycje')}</p>
+            </div>
+            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+        </Link>
     );
 }
 
@@ -137,16 +145,15 @@ function DietArticles({ articles, orderedCategories, isLoading }: { articles: Ar
 
 function LoadingView() {
     return (
-        <div className="page space-y-4">
-            <Skeleton className="h-52 w-full rounded-2xl" />
-            <Skeleton className="h-16 w-full rounded-2xl" />
-            <div className="flex gap-2">
-                {[1, 2, 3, 4].map((i) => (
-                    <Skeleton key={i} className="h-14 w-20 rounded-2xl" />
+        <div className="page space-y-6">
+            <Skeleton className="h-64 w-full rounded-2xl" />
+            <div className="flex gap-3 overflow-hidden">
+                {[1, 2, 3].map((i) => (
+                    <Skeleton key={i} className="h-52 w-44 shrink-0 rounded-2xl" />
                 ))}
             </div>
-            <Skeleton className="h-36 w-full rounded-2xl" />
-            <Skeleton className="h-32 w-full rounded-2xl" />
+            <Skeleton className="h-16 w-full rounded-2xl" />
+            <Skeleton className="h-28 w-full rounded-2xl" />
         </div>
     );
 }
@@ -218,26 +225,34 @@ export default function AthleteDietPage() {
     if (!hasPlan || !diet || !activeDay) {
         return (
             <div className="page space-y-6">
-                <div className="space-y-3">
-                    {failed ? (
-                        <section className="rounded-2xl bg-card p-5 text-center">
-                            <UtensilsCrossed className="mx-auto h-8 w-8 text-muted-foreground" />
-                            <p className="mt-3 text-[15px] font-semibold">{t('Nie udało się pobrać diety')}</p>
-                            <p className="mt-1 text-sm text-muted-foreground">{t('Sprawdź połączenie i spróbuj ponownie.')}</p>
-                            <Button variant="secondary" size="sm" className="mt-4 rounded-full" onClick={() => void refetchDiet()}>
-                                <RefreshCw className="mr-2 h-4 w-4" />
-                                {t('Spróbuj ponownie')}
-                            </Button>
-                        </section>
-                    ) : (
-                        <NoPlanHero hasTrainer={Boolean(userProfile?.trainerId)} />
-                    )}
-                    <TourAnchor name="diet-diary">
-                        <DiaryStrip totals={diary?.totals} goal={diary?.goal} isLoading={diaryLoading} />
-                    </TourAnchor>
-                </div>
+                <TourAnchor name="diet-diary">
+                    <DiaryHero
+                        totals={diary?.totals}
+                        goal={diary?.goal}
+                        entriesCount={diary?.entries.length ?? 0}
+                        isLoading={diaryLoading}
+                    />
+                </TourAnchor>
                 {recipeShelf}
+                <ShoppingListCard />
                 <DietArticles articles={dietArticles} orderedCategories={orderedCategories} isLoading={readingLoading} />
+                {failed ? (
+                    <section className="flex items-center gap-3 rounded-2xl bg-card/70 px-3.5 py-3">
+                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground">
+                            <UtensilsCrossed className="h-4 w-4" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                            <p className="text-[13px] font-medium leading-tight">{t('Nie udało się pobrać diety')}</p>
+                            <p className="mt-0.5 truncate text-xs text-muted-foreground">{t('Sprawdź połączenie i spróbuj ponownie.')}</p>
+                        </div>
+                        <Button variant="secondary" size="sm" className="h-8 shrink-0 rounded-full px-3 text-xs" onClick={() => void refetchDiet()}>
+                            <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+                            {t('Odśwież')}
+                        </Button>
+                    </section>
+                ) : (
+                    <NoPlanNotice hasTrainer={Boolean(userProfile?.trainerId)} />
+                )}
                 {recipeSheet}
             </div>
         );
@@ -322,6 +337,7 @@ export default function AthleteDietPage() {
             </section>
 
             {recipeShelf}
+            <ShoppingListCard />
             {recipeSheet}
         </div>
     );

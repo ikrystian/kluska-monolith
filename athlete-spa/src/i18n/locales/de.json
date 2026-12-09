@@ -3683,5 +3683,12 @@
   "Ustaw RIR (powtórzenia w zapasie)": "RIR festlegen (Wiederholungen in Reserve)",
   "RIR (powtórzenia w zapasie)": "RIR (Wiederholungen in Reserve)",
   "Ile powtórzeń zostało?": "Wie viele Wiederholungen übrig?",
-  "upadek": "Versagen"
+  "upadek": "Versagen",
+  "Brak planu od trenera": "Kein Ernährungsplan vom Trainer",
+  "Poproś trenera o jadłospis": "Bitte deinen Trainer um einen Ernährungsplan",
+  "Trener może ułożyć Ci jadłospis": "Ein Trainer kann dir einen Ernährungsplan erstellen",
+  "Dzienniczek kalorii": "Kalorientagebuch",
+  "Zjedzone dziś": "Heute gegessen",
+  "Zapisuj posiłki, kalorie i makroskładniki": "Erfasse Mahlzeiten, Kalorien und Makros",
+  "Otwórz dzienniczek": "Tagebuch öffnen"
 }
