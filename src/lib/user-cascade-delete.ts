@@ -32,7 +32,6 @@ import { Survey } from '@/models/Survey';
 import { SurveyResponse } from '@/models/SurveyResponse';
 import { TrainerRequest } from '@/models/TrainerRequest';
 import { TrainingSession } from '@/models/TrainingSession';
-import { WeeklyCheckIn } from '@/models/WeeklyCheckIn';
 import { Workout } from '@/models/Workout';
 import { WorkoutLog } from '@/models/WorkoutLog';
 import { WorkoutPlan } from '@/models/WorkoutPlan';
@@ -105,7 +104,6 @@ export async function cascadeDeleteUserData(userId: string): Promise<void> {
     SurveyResponse.deleteMany({ athleteId: userId }),
     TrainerRequest.deleteMany({ $or: [{ athleteId: userId }, { trainerId: userId }] }),
     TrainingSession.deleteMany({ $or: [{ trainerId: userId }, { athleteId: userId }] }),
-    WeeklyCheckIn.deleteMany({ $or: [{ athleteId: userId }, { trainerId: userId }] }),
     Workout.deleteMany({ ownerId: userId }),
     WorkoutLog.deleteMany({ athleteId: userId }),
     WorkoutPlan.deleteMany({ trainerId: userId }),

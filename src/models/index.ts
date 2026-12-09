@@ -45,8 +45,6 @@ export * from './ShoppingItem';
 // Survey models
 export * from './Survey';
 export * from './SurveyResponse';
-// Check-in models
-export * from './WeeklyCheckIn';
 // Strava models
 export * from './StravaActivity';
 // Spotify models

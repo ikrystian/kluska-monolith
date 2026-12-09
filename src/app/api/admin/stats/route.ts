@@ -19,7 +19,6 @@ import {
   SocialPost,
   TrainerRequest,
   User,
-  WeeklyCheckIn,
   Workout,
   WorkoutLog,
   WorkoutPlan,
@@ -79,7 +78,6 @@ async function loadStats() {
     dietPlans,
     runningPrograms,
     pendingRequests,
-    checkInsToReview,
     gamification,
     topAthletes,
     recentUsers,
@@ -116,7 +114,6 @@ async function loadStats() {
     DietPlan.estimatedDocumentCount(),
     RunningProgram.estimatedDocumentCount(),
     TrainerRequest.countDocuments({ status: 'pending' }),
-    WeeklyCheckIn.countDocuments({ status: 'submitted' }),
     GamificationProfile.aggregate<{ _id: null; fitCoins: number; points: number; avgLevel: number; profiles: number }>([
       {
         $group: {
@@ -196,7 +193,7 @@ async function loadStats() {
       dietPlans,
       runningPrograms,
     },
-    attention: { pendingRequests, checkInsToReview, articlesDraft, unverified },
+    attention: { pendingRequests, articlesDraft, unverified },
     gamification: {
       fitCoins: gamification[0]?.fitCoins ?? 0,
       points: gamification[0]?.points ?? 0,

@@ -195,13 +195,6 @@ export default function AthleteDashboardPage() {
     jsonFetcher
   );
 
-  // Weekly report waiting for the trainer (full accounts only)
-  const { data: checkInData } = useSWR<{ checkIns: { id: string; status: string }[] }>(
-    user && !user.isGuest ? '/api/check-ins' : null,
-    jsonFetcher
-  );
-  const pendingCheckIn = checkInData?.checkIns?.some(checkIn => checkIn.status === 'pending');
-
   // Assigned workout plans
   const { data: assignedPlans } = useCollection<TrainingPlan>(
     user ? 'workoutPlans' : null,
@@ -635,19 +628,6 @@ export default function AthleteDashboardPage() {
           <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
         </Link>
       ))}
-
-      {pendingCheckIn && (
-        <Link to="/athlete/check-in" className="row-tap flex items-center gap-3 rounded-2xl bg-card px-3.5 py-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-social">
-            <ClipboardCheck className="h-5 w-5" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[15px] font-semibold leading-tight">{t('Check-in czeka na Ciebie')}</span>
-            <span className="block truncate text-xs text-muted-foreground">{t('Dwie minuty, a trener wie, jak idzie')}</span>
-          </span>
-          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
-        </Link>
-      )}
 
       {layout
         .filter(s => s.visible)

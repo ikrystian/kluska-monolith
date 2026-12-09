@@ -40,7 +40,7 @@ import {
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
-import { PlusCircle, Loader2, Weight, Ruler, BarChart, Armchair, Upload, Trash2, Camera, Info } from 'lucide-react';
+import { PlusCircle, Loader2, Weight, Ruler, BarChart, Armchair, Upload, Trash2, Camera } from 'lucide-react';
 import { uploadClientFiles } from '@/lib/upload';
 import { useToast } from '@/hooks/use-toast';
 import { useCollection, useCreateDoc, useUser } from '@/lib/db-hooks';
@@ -50,8 +50,6 @@ import { Label } from '@/components/ui/label';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from '@/components/ui/carousel';
-import { Alert, AlertDescription } from '@/components/ui/alert';
-import Link from 'next/link';
 
 
 const measurementSchema = z.object({
@@ -379,18 +377,6 @@ export default function MeasurementsPage() {
           </DialogContent>
         </Dialog>
       </div>
-
-      {/* Info Alert */}
-      <Alert className="mb-6">
-        <Info className="h-4 w-4" />
-        <AlertDescription>
-          Możesz również dodawać pomiary ciała w ramach{' '}
-          <Link href="/athlete/check-in" className="font-medium underline underline-offset-4">
-            cotygodniowych check-inów
-          </Link>
-          .
-        </AlertDescription>
-      </Alert>
 
       <div className="mb-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         <StatCard title="Waga" value={latestMeasurement?.weight?.toFixed(1) || ' - '} unit="kg" icon={Weight} isLoading={combinedLoading} />

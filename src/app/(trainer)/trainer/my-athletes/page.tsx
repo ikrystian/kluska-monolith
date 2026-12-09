@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { PlusCircle, Search, User as UserIcon, AlertTriangle, Trash2, Loader2, Calendar, Activity, Dumbbell, Ruler, Weight, Users, TrendingUp, CheckCircle, XCircle, ChevronDown, ChevronUp } from 'lucide-react';
+import { PlusCircle, Search, User as UserIcon, AlertTriangle, Trash2, Loader2, Activity, Dumbbell, Ruler, Weight, Users, TrendingUp, CheckCircle, XCircle, ChevronDown, ChevronUp } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -82,7 +82,6 @@ interface UserProfile {
 interface AthleteStats {
   totalWorkouts: number;
   lastWorkoutDate: string | null;
-  lastCheckInDate: string | null;
 }
 
 
@@ -635,18 +634,6 @@ export default function MyAthletesPage() {
                             <Loader2 className="h-3 w-3 animate-spin inline" />
                           ) : (
                             formatDate(stats?.lastWorkoutDate || null)
-                          )}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-2 text-sm">
-                        <Calendar className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-muted-foreground">Ostatni check-in:</span>
-                        <span className="font-medium">
-                          {statsLoading ? (
-                            <Loader2 className="h-3 w-3 animate-spin inline" />
-                          ) : (
-                            formatDate(stats?.lastCheckInDate || null)
                           )}
                         </span>
                       </div>

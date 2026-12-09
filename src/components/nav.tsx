@@ -28,7 +28,6 @@ import {
   TrendingUp,
   CheckSquare,
   Gauge,
-  ClipboardCheck,
   Bell,
   IdCard,
   Inbox,
@@ -105,7 +104,6 @@ export const athleteNavItems = [
       { href: '/athlete/social', label: 'Social', icon: Users2 },
     ]
   },
-  { href: '/athlete/check-in', icon: ClipboardCheck, label: 'Tygodniowy Check-in' },
   { href: '/athlete/knowledge-zone', icon: BookOpen, label: 'Strefa Wiedzy' },
   { href: '/athlete/map', icon: Map, label: 'Mapa Siłowni' },
 ];
@@ -154,7 +152,6 @@ const adminNavItems = [
       { href: '/admin/users', label: 'Konta' },
       { href: '/admin/data/trainerRequests', label: 'Prośby do trenerów' },
       { href: '/admin/data/conversations', label: 'Rozmowy' },
-      { href: '/admin/data/weeklyCheckIns', label: 'Raporty tygodniowe' },
       { href: '/admin/data/trainingSessions', label: 'Sesje z trenerem' },
       { href: '/admin/notifications', label: 'Powiadomienia' },
     ],

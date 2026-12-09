@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/db';
 import { WorkoutLog } from '@/models/WorkoutLog';
-import { WeeklyCheckIn } from '@/models/WeeklyCheckIn';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { User } from '@/models/User';
@@ -59,21 +58,6 @@ export async function GET(req: NextRequest) {
             }
         ]);
 
-        // Aggregate check-in stats for each athlete
-        const checkInStats = await WeeklyCheckIn.aggregate([
-            {
-                $match: {
-                    userId: { $in: targetAthleteIds }
-                }
-            },
-            {
-                $group: {
-                    _id: '$userId',
-                    lastCheckInDate: { $max: '$createdAt' }
-                }
-            }
-        ]);
-
         // Combine stats into a single object
         const stats: Record<string, any> = {};
 
@@ -81,20 +65,7 @@ export async function GET(req: NextRequest) {
             stats[stat._id] = {
                 totalWorkouts: stat.totalWorkouts,
                 lastWorkoutDate: stat.lastWorkoutDate,
-                lastCheckInDate: null
             };
-        });
-
-        checkInStats.forEach((stat) => {
-            if (stats[stat._id]) {
-                stats[stat._id].lastCheckInDate = stat.lastCheckInDate;
-            } else {
-                stats[stat._id] = {
-                    totalWorkouts: 0,
-                    lastWorkoutDate: null,
-                    lastCheckInDate: stat.lastCheckInDate
-                };
-            }
         });
 
         // Initialize stats for athletes with no data
@@ -103,7 +74,6 @@ export async function GET(req: NextRequest) {
                 stats[id] = {
                     totalWorkouts: 0,
                     lastWorkoutDate: null,
-                    lastCheckInDate: null
                 };
             }
         });

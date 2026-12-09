@@ -41,7 +41,6 @@ const SnowScene = lazy(() =>
 
 const DietPage = lazy(() => import('@/pages/athlete/Diet'));
 const ChatPage = lazy(() => import('@/pages/athlete/Chat'));
-const CheckInPage = lazy(() => import('@/pages/athlete/CheckIn'));
 const ExercisesPage = lazy(() => import('@/pages/athlete/Exercises'));
 const ExerciseQuickViewPage = lazy(() => import('@/pages/athlete/ExerciseQuickView'));
 const GoalsPage = lazy(() => import('@/pages/athlete/Goals'));
@@ -178,7 +177,6 @@ export default function App() {
               (per-device accounts) see an upgrade prompt instead. */}
                 <Route element={<RequireFullAccount />}>
                   <Route path="chat" element={<ChatPage />} />
-                  <Route path="check-in" element={<CheckInPage />} />
                   <Route path="surveys/:id" element={<SurveyPage />} />
                   <Route path="social" element={<SocialPage />} />
                   <Route path="social/profile/:userId" element={<PublicProfilePage />} />

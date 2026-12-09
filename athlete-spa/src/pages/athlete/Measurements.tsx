@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, ClipboardCheck } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import { useCollection, useDeleteDoc, useUser } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import type { BodyMeasurement } from '@/lib/types';
@@ -88,20 +87,6 @@ export default function MeasurementsPage() {
           <MeasurementHistory measurements={measurements} onDelete={remove} />
         </>
       ) : null}
-
-      <Link
-        to="/athlete/check-in"
-        className="flex items-center gap-3 rounded-2xl bg-card p-4 transition-colors hover:bg-secondary/50 active:scale-[0.99]"
-      >
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-          <ClipboardCheck className="h-5 w-5" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm font-bold">{t('Cotygodniowy check-in')}</span>
-          <span className="block text-xs text-muted-foreground">{t('Pomiary możesz też dodać razem z oceną tygodnia.')}</span>
-        </span>
-        <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-      </Link>
 
       {user && (
         <AddMeasurementSheet

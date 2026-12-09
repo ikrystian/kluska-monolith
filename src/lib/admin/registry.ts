@@ -50,7 +50,6 @@ import {
   TrainerRequest,
   TrainingSession,
   User,
-  WeeklyCheckIn,
   Workout,
   WorkoutLog,
   WorkoutPlan,
@@ -175,7 +174,6 @@ export const SERVER_RESOURCES: Record<string, ServerResource> = {
   },
   messages: { model: Message },
   trainingSessions: { model: TrainingSession },
-  weeklyCheckIns: { model: WeeklyCheckIn },
   notifications: { model: Notification },
   pushSubscriptions: { model: PushSubscription },
 

@@ -5,7 +5,6 @@ import {
   BookOpen,
   CalendarDays,
   CheckSquare,
-  ClipboardCheck,
   ClipboardList,
   Compass,
   Images,
@@ -137,7 +136,6 @@ export const athleteNavItems: NavEntry[] = [
     items: [
       { href: '/athlete/workout-plans', label: t('Mój program'), icon: Layers, description: t('Program od trenera'), keywords: [t('plan'), t('trener'), t('etapy')] },
       { href: '/athlete/chat', label: t('Czat'), icon: MessageSquare, description: t('Rozmowy z trenerem'), keywords: [t('wiadomości'), t('trener'), t('rozmowa')] },
-      { href: '/athlete/check-in', label: t('Check-in'), icon: ClipboardCheck, description: t('Raport dla trenera'), keywords: [t('raport'), t('ankieta'), t('trener'), t('tydzień')] },
       { href: '/athlete/trainers', label: t('Znajdź trenera'), icon: Users, description: t('Trenerzy osobiści'), keywords: [t('trenerzy'), t('coach'), t('współpraca'), t('personalny')] },
     ],
   },
