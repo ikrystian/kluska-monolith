@@ -93,7 +93,7 @@ export function BottomNav() {
               aria-expanded={addOpen}
               data-tour="quick-add"
               className={cn(
-                'absolute left-1/2 top-0 grid h-[3.25rem] w-[3.25rem] -translate-x-1/2 -translate-y-3 place-items-center rounded-full bg-primary text-primary-foreground ring-4 ring-background transition-transform active:scale-90',
+                'tile-gradient-accent absolute left-1/2 top-0 grid h-[3.25rem] w-[3.25rem] -translate-x-1/2 -translate-y-3 place-items-center rounded-full bg-primary text-primary-foreground shadow-lifted ring-4 ring-background transition-transform active:scale-90',
                 snow && 'shadow-[0_0_16px_-2px_rgba(125,211,252,0.55)]'
               )}
             >

@@ -141,8 +141,8 @@ export function DailyGoals({ goals }: { goals: DailyGoal[] }) {
   return (
     <section
       className={cn(
-        'relative overflow-hidden rounded-2xl bg-card p-4',
-        allDone ? 'ring-1 ring-inset ring-volt/40' : snow && 'ring-1 ring-inset ring-sky-300/25 dark:ring-sky-200/15'
+        'relative overflow-hidden rounded-2xl border border-border/50 bg-card p-4 shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]',
+        allDone ? 'border-volt/40 ring-1 ring-inset ring-volt/40' : snow && 'ring-1 ring-inset ring-sky-300/25 dark:ring-sky-200/15'
       )}
     >
       {snow && <CardFrostHighlight />}
@@ -193,12 +193,12 @@ export function DailyGoals({ goals }: { goals: DailyGoal[] }) {
                 to={goal.href}
                 state={goal.state}
                 className={cn(
-                  'flex h-full min-h-[4.5rem] gap-3 overflow-hidden rounded-xl bg-cover bg-right p-3 transition-transform active:scale-[0.98]',
+                  'flex h-full min-h-[4.5rem] gap-3 overflow-hidden rounded-xl border border-border/40 bg-cover bg-right p-3 transition-transform active:scale-[0.98]',
                   wide ? 'items-center' : 'flex-col',
-                  !background && (done ? 'bg-lime/10' : 'bg-secondary/60')
+                  !background && (done ? 'tile-gradient bg-lime/15' : 'tile-gradient bg-secondary/60')
                 )}
                 style={background ? {
-                  backgroundImage: `linear-gradient(to right, hsl(var(--card) / 0.94), hsl(var(--card) / 0.35)), url(${background})`,
+                  backgroundImage: `linear-gradient(165deg, hsl(var(--card) / 0.94) 0%, hsl(var(--card) / 0.78) 55%, hsl(var(--background) / 0.45) 100%), url(${background})`,
                 } : undefined}
                 aria-label={done ? t('{label}: {hint}, zaliczone', { label: goal.label, hint: goal.hint }) : t('{label}: {hint}', { label: goal.label, hint: goal.hint })}
               >

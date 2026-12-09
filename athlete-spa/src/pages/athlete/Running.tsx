@@ -230,7 +230,7 @@ export default function RunningPage() {
         <button
           type="button"
           onClick={openPrimary}
-          className="group flex min-w-0 items-center justify-between gap-3 rounded-2xl bg-lime p-4 text-left text-lime-foreground transition-transform active:scale-[0.98]"
+          className="tile-gradient-accent group flex min-w-0 items-center justify-between gap-3 rounded-2xl bg-lime p-4 text-left text-lime-foreground ring-1 ring-inset ring-white/10 transition-transform active:scale-[0.98]"
         >
           <span className="min-w-0">
             <span className="block text-[13px] font-semibold opacity-75">
@@ -250,7 +250,7 @@ export default function RunningPage() {
               type="button"
               onClick={() => setManualOpen(true)}
               aria-label={t('Dodaj bieg ręcznie')}
-              className="row-tap grid flex-1 place-items-center rounded-2xl bg-card"
+              className="row-tap grid flex-1 place-items-center rounded-2xl border border-border/50 bg-card shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]"
             >
               <Plus className="h-5 w-5" />
             </button>
@@ -261,7 +261,7 @@ export default function RunningPage() {
               onClick={handleSyncStrava}
               disabled={isSyncing}
               aria-label={t('Pobierz biegi ze Strava')}
-              className="row-tap grid flex-1 place-items-center rounded-2xl bg-card"
+              className="row-tap grid flex-1 place-items-center rounded-2xl border border-border/50 bg-card shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]"
               style={{ color: STRAVA_COLOR }}
             >
               {isSyncing ? <Loader2 className="h-5 w-5 animate-spin" /> : <RefreshCw className="h-5 w-5" />}

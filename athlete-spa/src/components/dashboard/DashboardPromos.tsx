@@ -67,9 +67,9 @@ function useDismissedPromos() {
 const mediaUrl = (stored: string | undefined) => (stored ? resolveMediaUrl(resolveStoredImageUrl(stored)) : undefined);
 
 const SURFACE: Record<PromoTone, string> = {
-  lime: 'bg-lime text-lime-foreground',
-  ember: 'bg-primary text-primary-foreground',
-  neutral: 'bg-card text-foreground',
+  lime: 'tile-gradient-accent bg-lime text-lime-foreground ring-1 ring-inset ring-white/10',
+  ember: 'tile-gradient-accent bg-primary text-primary-foreground ring-1 ring-inset ring-white/10',
+  neutral: 'border border-border/50 bg-card text-foreground shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]',
 };
 
 /** The call to action reads as a button on each surface. */

@@ -25,7 +25,7 @@ export function NutritionToday({ totals, goal }: { totals: DiaryTotals; goal: Di
   const over = remaining !== null && remaining < 0;
 
   return (
-    <section className="rounded-2xl bg-card p-4">
+    <section className="rounded-2xl border border-border/50 bg-card p-4 shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]">
       <div className="flex items-start justify-between gap-3">
         <Link to="/athlete/nutrition" className="min-w-0 active:opacity-70">
           <p className="text-[15px] font-semibold">{t('Jedzenie')}</p>
@@ -38,7 +38,7 @@ export function NutritionToday({ totals, goal }: { totals: DiaryTotals; goal: Di
         </Link>
         <Link
           to="/athlete/nutrition?add=1"
-          className="flex h-10 shrink-0 items-center gap-1.5 rounded-xl bg-secondary px-3 text-sm font-semibold transition-transform active:scale-95"
+          className="tile-gradient flex h-10 shrink-0 items-center gap-1.5 rounded-xl border border-border/50 bg-secondary px-3 text-sm font-semibold transition-transform active:scale-95"
         >
           <Plus className="h-4 w-4" /> {t('Posiłek')}
         </Link>

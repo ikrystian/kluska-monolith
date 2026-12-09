@@ -90,7 +90,7 @@ const HeroStat = ({
   isLoading: boolean;
   lead?: boolean;
 }) => (
-  <div className={cn('flex min-w-0 flex-col rounded-2xl bg-card p-4', lead && 'row-span-2 justify-between')}>
+  <div className={cn('flex min-w-0 flex-col rounded-2xl border border-border/50 bg-card p-4 shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]', lead && 'row-span-2 justify-between')}>
     <p className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
       <span
         className="grid h-7 w-7 shrink-0 place-items-center rounded-lg"
@@ -169,7 +169,7 @@ const StatTabs = ({
   onChange: (tab: DetailTab) => void;
   children: ReactNode;
 }) => (
-  <section className="rounded-2xl bg-card p-4">
+  <section className="rounded-2xl border border-border/50 bg-card p-4 shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]">
     <div role="tablist" aria-label={t('Szczegóły')} className="grid grid-cols-3 gap-1 rounded-full bg-secondary p-1">
       {DETAIL_TABS.map(tab => (
         <button
@@ -454,7 +454,7 @@ export function ProfileSummary() {
               <>
             <StatCell label={t('Serie')} icon={Layers} accent={SUMMARY_COLORS.strength} value={fmtNumber(summary.sets)} hint={`${fmtNumber(summary.reps)} ${pluralForm(summary.reps, 'powtórzenie', 'powtórzenia', 'powtórzeń')}`} isLoading={isLoading} />
             <StatCell label={t('Czas na siłowni')} icon={Dumbbell} accent={SUMMARY_COLORS.strength} value={strengthTime.value} unit={strengthTime.unit} hint={plural(summary.workoutCount, 'trening', 'treningi', 'treningów')} isLoading={isLoading} />
-            <div className="col-span-2 flex items-center gap-3 rounded-xl bg-secondary/60 p-3">
+            <div className="tile-gradient col-span-2 flex items-center gap-3 rounded-xl border border-border/40 bg-secondary/60 p-3">
               <span
                 className="grid h-9 w-9 shrink-0 place-items-center rounded-lg"
                 style={{ backgroundColor: `color-mix(in srgb, ${SUMMARY_COLORS.strength} 16%, transparent)`, color: SUMMARY_COLORS.strength }}

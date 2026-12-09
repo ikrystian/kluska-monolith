@@ -19,7 +19,7 @@ export function SettingsGroup({
   return (
     <section>
       <h2 className="mb-2 px-4 text-xs font-semibold text-muted-foreground">{title}</h2>
-      <div className="divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
+      <div className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border/50 bg-card shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]">
         {children}
       </div>
       {footer && <p className="mt-2 px-4 text-xs leading-relaxed text-muted-foreground">{footer}</p>}

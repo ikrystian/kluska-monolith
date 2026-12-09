@@ -69,7 +69,7 @@ const THEME_OPTIONS = [
  * Cells of one card sit on the border colour with a 1px gap, which draws even
  * hairlines between them in both directions without per-cell border logic.
  */
-const CARD = 'overflow-hidden rounded-2xl bg-border/70';
+const CARD = 'overflow-hidden rounded-2xl border border-border/50 bg-border/70';
 const CELL = 'bg-card transition-colors active:bg-secondary';
 const ICON = 'h-5 w-5 shrink-0 text-muted-foreground';
 
@@ -256,7 +256,7 @@ function TrainerBanner({ trainerId }: { trainerId: string }) {
 /** Theme switch inline, so the most-changed setting needs no extra screen. */
 function ThemeRow() {
   const { theme, setTheme } = useTheme();
-  const current = theme ?? 'system';
+  const current = theme ?? 'dark';
 
   return (
     <div className="flex h-14 items-center gap-3 bg-card pl-3.5 pr-2.5">

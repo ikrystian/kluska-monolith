@@ -58,7 +58,7 @@ function StatTile({
       to={href}
       onClick={() => haptic('tap')}
       className={cn(
-        'pressable relative flex min-w-0 flex-col overflow-hidden rounded-2xl bg-card p-3',
+        'pressable relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border/50 bg-card p-3 shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]',
         snow && 'ring-1 ring-inset ring-sky-300/25 dark:ring-sky-200/15'
       )}
     >
@@ -105,7 +105,7 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
 
   return (
     <section className="space-y-2.5">
-      <div className={cn('relative overflow-hidden rounded-3xl bg-card p-4', snow && 'ring-1 ring-inset ring-sky-300/30 dark:ring-sky-200/20')}>
+      <div className={cn('relative overflow-hidden rounded-3xl border border-border/50 bg-card p-4 shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]', snow && 'ring-1 ring-inset ring-sky-300/30 dark:ring-sky-200/20')}>
         {snow && (
           <>
             <CardFrostHighlight />

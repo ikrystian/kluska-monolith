@@ -148,7 +148,7 @@ export function WorkoutExercisesPreview({
 export function TemplateCover({ workout, className, children }: { workout: Pick<Workout, 'imageUrl' | 'exerciseSeries'>; className?: string; children?: ReactNode }) {
   const src = templateCover(workout);
   return (
-    <div className={cn('relative overflow-hidden bg-[#111316]', className)}>
+    <div className={cn('relative overflow-hidden bg-[#202329]', className)}>
       <img src={src} alt="" loading="lazy" decoding="async" draggable={false} className="absolute inset-0 h-full w-full select-none object-cover" />
       {children}
     </div>
@@ -230,7 +230,7 @@ export function FeaturedTemplate({ template, reason, onStart, lastSession }: { t
   const count = template.exerciseSeries?.length ?? 0;
   const sets = totalSetCount(template.exerciseSeries);
   return (
-    <section className="relative overflow-hidden rounded-3xl bg-[#111316] text-white">
+    <section className="relative overflow-hidden rounded-3xl border border-border/50 bg-[#202329] text-white">
       <TemplateCover workout={template} className="h-[16.5rem]">
         <div className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/0" />
       </TemplateCover>

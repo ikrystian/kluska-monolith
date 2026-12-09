@@ -172,7 +172,7 @@ function ThemePicker() {
       title={t('Motyw')}
       ariaLabel={t('Motyw aplikacji')}
       options={THEME_OPTIONS}
-      value={(theme ?? 'system') as (typeof THEME_OPTIONS)[number]['id']}
+      value={(theme ?? 'dark') as (typeof THEME_OPTIONS)[number]['id']}
       onChange={setTheme}
     />
   );

@@ -60,7 +60,7 @@ export function ExerciseThumb({ exercise, iconClassName }: { exercise: Exercise;
 
   if (isVideoUrl(url)) {
     return (
-      <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-zinc-800 to-black">
+      <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#2B3138] to-[#202329]">
         <PlayCircle className={cn('h-8 w-8 text-white/80', iconClassName)} />
       </div>
     );

@@ -431,7 +431,7 @@ export default function AthleteDashboardPage() {
     upcoming: upcoming.length > 0 ? (
       <section>
         <SectionHeader title={t('Nadchodzące')} href="/athlete/history" linkLabel={t('Kalendarz')} />
-        <div className="divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
+        <div className="divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/50 bg-card shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]">
           {upcoming.slice(0, 4).map(item => (
             <AgendaRow key={item.id} date={item.date} title={item.title} meta={item.meta} href={item.href} />
           ))}
@@ -444,7 +444,7 @@ export default function AthleteDashboardPage() {
     'week-stats': (
       <section>
         <SectionHeader title={t('Ten tydzień')} href="/athlete/progress" linkLabel={t('Wykresy')} />
-        <div className="grid grid-cols-3 divide-x divide-border/50 overflow-hidden rounded-2xl bg-card">
+        <div className="grid grid-cols-3 divide-x divide-border/50 overflow-hidden rounded-2xl border border-border/50 bg-card shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]">
           <WeekStat
             to="/athlete/history"
             label={t('Objętość')}
@@ -474,7 +474,7 @@ export default function AthleteDashboardPage() {
     plans: activeAssignedPlans.length > 0 || activePlan ? (
       <section>
         <SectionHeader title={activeAssignedPlans.length > 0 ? t('Program od trenera') : t('Twój aktywny plan')} />
-        <div className="divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
+        <div className="divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/50 bg-card shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]">
           {activePlan && (
             <Link to="/athlete/log" className="row-tap flex items-center gap-3 px-3.5 py-3">
               <PlanImageThumb
@@ -525,7 +525,7 @@ export default function AthleteDashboardPage() {
     recent: recentWorkouts && recentWorkouts.length > 0 ? (
       <section>
         <SectionHeader title={t('Ostatnie treningi')} href="/athlete/history" linkLabel={t('Historia')} />
-        <div className="divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
+        <div className="divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/50 bg-card shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]">
           {recentWorkouts.slice(0, 3).map(workout => (
             <Link
               key={workout.id}
@@ -550,7 +550,7 @@ export default function AthleteDashboardPage() {
     goals: goals && goals.some(goal => goal.current < goal.target) ? (
       <section>
         <SectionHeader title={t('Cele')} href="/athlete/goals" />
-        <div className="space-y-3.5 rounded-2xl bg-card p-4">
+        <div className="space-y-3.5 rounded-2xl border border-border/50 bg-card p-4 shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]">
           {goals
             .filter(goal => goal.current < goal.target)
             .slice(0, 3)
@@ -635,7 +635,7 @@ export default function AthleteDashboardPage() {
       </div>
 
       {pendingSurveys.map(survey => (
-        <Link key={survey.id} to={`/athlete/surveys/${survey.id}`} className="row-tap flex items-center gap-3 rounded-2xl bg-card px-3.5 py-3">
+        <Link key={survey.id} to={`/athlete/surveys/${survey.id}`} className="row-tap flex items-center gap-3 rounded-2xl border border-border/50 bg-card px-3.5 py-3 shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-social">
             <ClipboardCheck className="h-5 w-5" />
           </span>

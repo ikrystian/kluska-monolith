@@ -39,7 +39,7 @@ export function TodayHero({ active, planned, doneToday, lastWorkout }: TodayHero
     const total = active.exercises.reduce((sum, ex) => sum + ex.sets.length, 0);
     const done = setCountOf(active);
     return (
-      <section className={cn('relative overflow-hidden rounded-2xl bg-primary p-4 text-primary-foreground', snow && 'ring-1 ring-inset ring-sky-200/35')}>
+      <section className={cn('tile-gradient-accent relative overflow-hidden rounded-2xl bg-primary p-4 text-primary-foreground shadow-lifted ring-1 ring-inset ring-white/10', snow && 'ring-sky-200/35')}>
         {snow && (
           <>
             <CardFrostHighlight />
@@ -65,7 +65,7 @@ export function TodayHero({ active, planned, doneToday, lastWorkout }: TodayHero
         state={{ title: doneToday.workoutName }}
         className={cn(
           'relative block overflow-hidden rounded-2xl p-4 transition-transform active:scale-[0.99]',
-          doneImage ? 'text-white' : 'bg-lime text-lime-foreground',
+          doneImage ? 'text-white' : 'tile-gradient-accent bg-lime text-lime-foreground ring-1 ring-inset ring-white/10',
           snow && 'ring-1 ring-inset ring-sky-200/35'
         )}
       >
@@ -102,7 +102,7 @@ export function TodayHero({ active, planned, doneToday, lastWorkout }: TodayHero
   if (planned) {
     const workoutId = (planned as PlannedWithTemplate).workoutId;
     return (
-      <section className={cn('relative overflow-hidden rounded-2xl bg-primary p-4 text-primary-foreground', snow && 'ring-1 ring-inset ring-sky-200/35')}>
+      <section className={cn('tile-gradient-accent relative overflow-hidden rounded-2xl bg-primary p-4 text-primary-foreground shadow-lifted ring-1 ring-inset ring-white/10', snow && 'ring-sky-200/35')}>
         {snow && (
           <>
             <CardFrostHighlight />
@@ -135,7 +135,7 @@ export function TodayHero({ active, planned, doneToday, lastWorkout }: TodayHero
 
   const repeatHref = lastWorkout ? `/athlete/log?historyId=${lastWorkout.id}` : '/athlete/log';
   return (
-    <section className={cn('relative overflow-hidden rounded-2xl bg-card p-4', snow && 'ring-1 ring-inset ring-sky-300/30 dark:ring-sky-200/15')}>
+    <section className={cn('relative overflow-hidden rounded-2xl border border-border/50 bg-card p-4 shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]', snow && 'ring-1 ring-inset ring-sky-300/30 dark:ring-sky-200/15')}>
       {snow && (
         <>
           <CardFrostHighlight />

@@ -716,7 +716,7 @@ export default function AthleteWorkoutPlansPage() {
           {!userProfile?.trainerId || !trainer ? (
             <>
               {activePublicCard}
-              <section className="relative overflow-hidden rounded-2xl bg-primary p-6 text-primary-foreground">
+              <section className="tile-gradient-accent relative overflow-hidden rounded-2xl bg-primary p-6 text-primary-foreground ring-1 ring-inset ring-white/10">
                 <div className="relative">
                   <p className="text-xs font-semibold text-primary-foreground/75">{t('Profesjonalne wsparcie')}</p>
                   <h2 className="mt-2 font-display text-5xl font-bold uppercase leading-[1.05]">{t('Plan szyty na miarę')}</h2>

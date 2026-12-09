@@ -22,7 +22,7 @@ export function PetCard() {
         <Link
           to="/athlete/pet"
           className={cn(
-            'row-tap relative flex items-center gap-3 overflow-hidden rounded-2xl bg-card p-3 pr-4',
+            'row-tap relative flex items-center gap-3 overflow-hidden rounded-2xl border border-border/50 bg-card p-3 pr-4 shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]',
             snow && 'ring-1 ring-inset ring-sky-300/25 dark:ring-sky-200/15'
           )}
         >
@@ -51,7 +51,7 @@ export function PetCard() {
       <Link
         to="/athlete/pet"
         className={cn(
-          'row-tap relative flex items-center gap-3 overflow-hidden rounded-2xl bg-card p-3 pr-4',
+          'row-tap relative flex items-center gap-3 overflow-hidden rounded-2xl border border-border/50 bg-card p-3 pr-4 shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]',
           snow && 'ring-1 ring-inset ring-sky-300/25 dark:ring-sky-200/15'
         )}
       >

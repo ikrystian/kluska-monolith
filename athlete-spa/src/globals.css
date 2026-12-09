@@ -23,31 +23,33 @@
 @layer base {
   :root {
     color-scheme: light;
-    --background: 45 24% 93%;
-    --foreground: 220 13% 9%;
-    --card: 0 0% 100%;
-    --card-foreground: 220 13% 9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 220 13% 9%;
-    --secondary: 44 19% 89%;
-    --secondary-foreground: 218 10% 15%;
-    --muted: 42 22% 91%;
-    --muted-foreground: 215 6% 38%;
-    --accent: 44 19% 89%;
-    --accent-foreground: 220 13% 9%;
+    --background: 32 24% 94%;
+    --foreground: 220 12.3% 14.3%;
+    --card: 32 20% 98%;
+    --card-foreground: 220 12.3% 14.3%;
+    --popover: 32 20% 98%;
+    --popover-foreground: 220 12.3% 14.3%;
+    --secondary: 30 16% 88%;
+    --secondary-foreground: 212.3 13.1% 19.4%;
+    --muted: 30 16% 90%;
+    --muted-foreground: 216.9 9.4% 34%;
+    --accent: 30 16% 88%;
+    --accent-foreground: 220 12.3% 14.3%;
     --destructive: 0 65% 48%;
     --destructive-foreground: 0 0% 100%;
-    --border: 43 17% 84%;
-    --input: 43 13% 78%;
+    --border: 30 14% 82%;
+    --input: 30 12% 76%;
     --radius: 0.875rem;
     --run: 215 76% 50%;
-    --food: 41 100% 35%;
+    --food: 36 92% 38%;
     --social: 254 64% 57%;
-    --chart-1: 15 87% 45%;
-    --chart-2: 215 76% 50%;
-    --chart-3: 79 100% 27%;
+    --chart-1: 16 88% 43%;
+    --chart-2: 29 24% 34%;
+    --chart-3: 215 76% 50%;
     --chart-4: 255 68% 62%;
-    --chart-5: 41 100% 39%;
+    --chart-5: 36 92% 40%;
+    --tile-scrim: linear-gradient(165deg, transparent 0%, hsl(220 14% 12% / 0.045) 100%);
+    --tile-scrim-accent: linear-gradient(165deg, transparent 0%, hsl(220 18% 7% / 0.14) 100%);
 
     /* Wysokości stałych elementów powłoki; #outlet rezerwuje na nie miejsce. */
     --header-h: 3.25rem;
@@ -59,30 +61,32 @@
 
   .dark {
     color-scheme: dark;
-    --background: 220 10% 6%;
-    --foreground: 44 33% 94%;
-    --card: 216 10% 10%;
-    --card-foreground: 44 33% 94%;
-    --popover: 220 10% 12%;
-    --popover-foreground: 44 33% 94%;
-    --secondary: 217 10% 16%;
-    --secondary-foreground: 44 23% 91%;
-    --muted: 214 10% 14%;
-    --muted-foreground: 214 8% 65%;
-    --accent: 217 10% 16%;
-    --accent-foreground: 44 33% 94%;
-    --destructive: 1 84% 63%;
-    --destructive-foreground: 18 63% 5%;
-    --border: 216 10% 19%;
-    --input: 215 11% 22%;
-    --run: 216 100% 65%;
-    --food: 43 91% 62%;
-    --social: 257 100% 80%;
-    --chart-1: 16 91% 54%;
-    --chart-2: 217 91% 60%;
-    --chart-3: 77 71% 38%;
-    --chart-4: 255 81% 70%;
-    --chart-5: 42 100% 37%;
+    --background: 220 12.3% 14.3%;
+    --foreground: 30 22% 94%;
+    --card: 212.3 13.1% 19.4%;
+    --card-foreground: 30 22% 94%;
+    --popover: 213 13% 21%;
+    --popover-foreground: 30 22% 94%;
+    --secondary: 216.9 9.4% 27.3%;
+    --secondary-foreground: 30 20% 92%;
+    --muted: 216 12% 17%;
+    --muted-foreground: 29 15.5% 63.3%;
+    --accent: 216.9 9.4% 27.3%;
+    --accent-foreground: 30 22% 94%;
+    --destructive: 4 78% 58%;
+    --destructive-foreground: 220 12.3% 14.3%;
+    --border: 216.9 9.4% 27.3%;
+    --input: 216.9 9.4% 27.3%;
+    --run: 212 82% 66%;
+    --food: 36 86% 62%;
+    --social: 256 85% 78%;
+    --chart-1: 16.2 92.5% 58.4%;
+    --chart-2: 29 15.5% 63.3%;
+    --chart-3: 212 70% 62%;
+    --chart-4: 36 84% 62%;
+    --chart-5: 162 48% 54%;
+    --tile-scrim: linear-gradient(165deg, transparent 0%, hsl(220 18% 7% / 0.34) 100%);
+    --tile-scrim-accent: linear-gradient(165deg, transparent 0%, hsl(220 18% 7% / 0.22) 100%);
   }
 
   /*
@@ -101,27 +105,28 @@
    * dopisz też w COLOR_SCHEMES (lib/color-scheme.ts).
    */
 
-  /* Żar — ember i limonka (domyślny). */
+  /* Żar — pomarańcz (#F76833) i piasek (#B0A193) (domyślny). */
   :root,
   [data-accent='zar'] {
-    --primary: 15 87% 45%;
+    --primary: 16 88% 43%;
     --primary-foreground: 0 0% 100%;
-    --ring: 15 87% 45%;
-    --volt: 79 100% 27%;
+    --ring: 16 88% 43%;
+    --volt: 29 24% 34%;
     --volt-foreground: 0 0% 100%;
-    --lime: 74.6 85.9% 57.8%;
-    --lime-foreground: 77 68% 6%;
+    --lime: 29 15.5% 63.3%;
+    --lime-foreground: 220 12.3% 14.3%;
   }
 
   .dark,
+  .dark[data-accent='zar'],
   .dark [data-accent='zar'] {
-    --primary: 15 100% 57%;
-    --primary-foreground: 18 63% 5%;
-    --ring: 15 100% 57%;
-    --volt: 74.6 85.9% 57.8%;
-    --volt-foreground: 77 68% 6%;
-    --lime: 74.6 85.9% 57.8%;
-    --lime-foreground: 77 68% 6%;
+    --primary: 16.2 92.5% 58.4%;
+    --primary-foreground: 220 12.3% 14.3%;
+    --ring: 16.2 92.5% 58.4%;
+    --volt: 29 15.5% 63.3%;
+    --volt-foreground: 220 12.3% 14.3%;
+    --lime: 29 15.5% 63.3%;
+    --lime-foreground: 220 12.3% 14.3%;
   }
 
   /* Zmierzch — kobalt i morela. */
@@ -598,6 +603,19 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
 /* Knowledge-zone article body. Content is trainer-authored HTML; the project has no
    typography plugin, so the reading styles live here. */
 @layer components {
+  /* Każde tło kafelka/karty dostaje ledwowidoczny ciemniejszy gradient zamiast płaskiego koloru. */
+  .bg-card,
+  [class*="bg-card/"],
+  .bg-popover,
+  [class*="bg-popover/"],
+  .tile-gradient {
+    background-image: var(--tile-scrim);
+  }
+
+  .tile-gradient-accent {
+    background-image: var(--tile-scrim-accent);
+  }
+
   #knowledge-zone-article,
   .article-body {
     font-size: 1.0625rem;

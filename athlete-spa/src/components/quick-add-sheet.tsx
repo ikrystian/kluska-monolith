@@ -57,8 +57,8 @@ function HeroTile({ className, icon: Icon, title, hint, onClick, snow }: { class
       type="button"
       onClick={onClick}
       className={cn(
-        'relative flex h-24 min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-3.5 text-left transition-transform active:scale-[0.97]',
-        snow && 'ring-1 ring-inset ring-sky-200/35',
+        'tile-gradient-accent relative flex h-24 min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-3.5 text-left ring-1 ring-inset ring-white/10 transition-transform active:scale-[0.97]',
+        snow && 'ring-sky-200/35',
         className
       )}
     >
@@ -336,7 +336,7 @@ export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenCha
 
           <section className="mt-5">
             <SectionLabel>{t('Dziennik dnia')}</SectionLabel>
-            <div className="divide-y divide-border/40 overflow-hidden rounded-2xl bg-secondary/40">
+            <div className="tile-gradient divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/50 bg-secondary/55">
               <MealRow enabled={mounted} onOpen={() => go('/athlete/nutrition?add=1')} />
               {mounted && <HabitsBlock onOpen={() => go('/athlete/habits')} />}
               {mounted && <WeightBlock />}
@@ -351,7 +351,7 @@ export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenCha
                   key={href}
                   type="button"
                   onClick={() => go(href)}
-                  className="pressable-sm flex min-w-0 flex-col items-center gap-1.5 rounded-2xl bg-secondary/40 px-1 py-2.5"
+                  className="tile-gradient pressable-sm flex min-w-0 flex-col items-center gap-1.5 rounded-2xl border border-border/50 bg-secondary/55 px-1 py-2.5"
                 >
                   <Icon className={cn('h-5 w-5', color)} />
                   <span className="w-full truncate text-center text-xs font-semibold">{label}</span>

@@ -75,7 +75,7 @@ export function ActiveWorkoutWidget() {
       id="mini-player"
       className="app-column fixed inset-x-0 bottom-[var(--app-bottom)] z-40 animate-in slide-in-from-bottom-4 fade-in duration-300"
     >
-      <div className={cn('relative mx-2 mb-2 overflow-hidden rounded-2xl bg-primary text-primary-foreground', snow && 'ring-1 ring-inset ring-sky-200/40')}>
+      <div className={cn('tile-gradient-accent relative mx-2 mb-2 overflow-hidden rounded-2xl bg-primary text-primary-foreground shadow-lifted ring-1 ring-inset ring-white/10', snow && 'ring-sky-200/40')}>
         {snow && (
           <>
             <CardFrostHighlight />

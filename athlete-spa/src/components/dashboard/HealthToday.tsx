@@ -48,7 +48,7 @@ export function HealthToday(): JSX.Element | null {
   return (
     <section>
       <SectionHeader title={t('Zdrowie')} href={HEALTH_PATH} />
-      <Link to={HEALTH_PATH} className="row-tap grid grid-cols-3 divide-x divide-border/50 overflow-hidden rounded-2xl bg-card">
+      <Link to={HEALTH_PATH} className="row-tap grid grid-cols-3 divide-x divide-border/50 overflow-hidden rounded-2xl border border-border/50 bg-card shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]">
         <Cell label={t('Kroki')} value={steps ? formatCount(steps.value) : NO_VALUE} isLoading={loading} />
         <Cell
           label={t('Sen')}

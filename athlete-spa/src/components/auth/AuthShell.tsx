@@ -33,7 +33,7 @@ function Brand({ title, accent }: { title: string; accent: string }) {
       </div>
       {/* Same dark tile as the launcher icon (assets/logo.png), so the mark
           reads as the app's icon rather than a loose illustration. */}
-      <span className="grid h-36 w-36 shrink-0 place-items-center rounded-2xl bg-[#191814] p-1 ring-1 ring-white/15">
+      <span className="grid h-36 w-36 shrink-0 place-items-center rounded-2xl border border-[#3F444C] bg-[#202329] p-1 tile-gradient">
         <img src={logoMark} alt="" className="h-full w-full object-contain" decoding="async" />
       </span>
     </div>

@@ -353,7 +353,7 @@ function Hero({
             : (CLOSED_LABELS[challenge.status] ?? t('Zamknięte'));
 
   return (
-    <header className="relative isolate -mx-4 -mt-2 overflow-hidden rounded-b-[2rem] bg-[#050914] text-white">
+    <header className="relative isolate -mx-4 -mt-2 overflow-hidden rounded-b-[2rem] bg-[#202329] text-white">
       {/* Photo, drifting slowly so the scene never sits still */}
       <motion.img
         src={runnersPhoto}
@@ -588,11 +588,11 @@ function HeroRunner({
           className="relative block rounded-full p-[3px]"
           style={{ backgroundColor: color, boxShadow: `0 0 32px -2px ${color}` }}
         >
-          <SocialAvatar user={side.user} className="h-[4.5rem] w-[4.5rem] border-[3px] border-[#050914]" />
+          <SocialAvatar user={side.user} className="h-[4.5rem] w-[4.5rem] border-[3px] border-[#202329]" />
         </span>
         {winner && (
           <motion.span
-            className="absolute -right-1.5 -top-1.5 grid h-8 w-8 place-items-center rounded-full bg-food text-background ring-2 ring-[#050914]"
+            className="absolute -right-1.5 -top-1.5 grid h-8 w-8 place-items-center rounded-full bg-food text-background ring-2 ring-[#202329]"
             initial={{ scale: 0, rotate: -60 }}
             animate={{ scale: 1, rotate: 0 }}
             transition={{ type: 'spring', stiffness: 480, damping: 14, delay: 0.9 }}

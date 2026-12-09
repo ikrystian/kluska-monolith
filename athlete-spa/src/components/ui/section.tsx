@@ -23,7 +23,7 @@ export function SectionHeader({ title, href, linkLabel = t('Wszystko'), action }
 /** What a screen says when there is nothing to show yet, and the one next step. */
 export function EmptyState({ icon: Icon, title, description, action, className }: { icon?: LucideIcon; title: string; description?: string; action?: ReactNode; className?: string }) {
   return (
-    <div className={cn('rounded-2xl bg-card p-6 text-center', className)}>
+    <div className={cn('tile-gradient rounded-2xl border border-border/50 bg-card p-6 text-center shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]', className)}>
       {Icon && (
         <span className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-secondary text-muted-foreground">
           <Icon className="h-6 w-6" />

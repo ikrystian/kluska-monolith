@@ -6,6 +6,7 @@ import { freshness } from '@/lib/cache-freshness';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { createPersistentCacheProvider } from '@/lib/swr-cache';
 import { ThemeProvider } from '@/components/theme-provider';
+import { useTheme } from 'next-themes';
 import { Toaster } from 'react-hot-toast';
 import { FullScreenFallback } from '@/components/route-fallback';
 import { NativePushBridge } from '@/components/native-push-bridge';
@@ -135,6 +136,18 @@ function SnowOverlay() {
   ) : null;
 }
 
+/** Keeps `<meta name="theme-color">` aligned with the active light/dark theme. */
+function ThemeColorMetaSync() {
+  const { resolvedTheme } = useTheme();
+  useEffect(() => {
+    const color = resolvedTheme === 'light' ? '#F4F0EA' : '#202329';
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+      meta.setAttribute('content', color);
+    });
+  }, [resolvedTheme]);
+  return null;
+}
+
 export default function App() {
   return (
     <SWRConfig
@@ -150,7 +163,8 @@ export default function App() {
       }}
     >
       <CacheInvalidationBinder />
-      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
+      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
+        <ThemeColorMetaSync />
         <AuthProvider>
           <NativePushBridge />
           <NativeRunBridge />

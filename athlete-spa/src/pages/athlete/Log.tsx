@@ -1071,7 +1071,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
     return (
       <div className="no-scrollbar flex h-full flex-col overflow-y-auto">
         <div className="flex-1 space-y-3 pt-2">
-          <div className="rounded-2xl bg-primary p-4 text-primary-foreground">
+          <div className="tile-gradient-accent rounded-2xl bg-primary p-4 text-primary-foreground ring-1 ring-inset ring-white/10">
             <p className="text-[13px] font-semibold opacity-80">{t('Dobra robota!')}</p>
             <h2 className="mt-1 line-clamp-2 font-display text-[3rem] font-bold uppercase leading-[0.95]">{form.getValues('workoutName')}</h2>
           </div>
@@ -1397,7 +1397,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                     exit={{ opacity: 0, y: 16 }}
                     className="app-column fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-40 px-2 pb-1.5"
                   >
-                    <div className="relative overflow-hidden rounded-2xl bg-primary text-primary-foreground">
+                    <div className="tile-gradient-accent relative overflow-hidden rounded-2xl bg-primary text-primary-foreground ring-1 ring-inset ring-white/10">
                       <div className="absolute inset-y-0 left-0 bg-black/15 transition-[width] duration-1000 ease-linear" style={{ width: `${restTimer.progress * 100}%` }} />
                       <div className="relative flex items-center gap-2 py-2 pl-4 pr-2">
                         <span className="font-display text-[2.5rem] font-bold leading-none tabular-nums">
@@ -3073,7 +3073,7 @@ function SectionHeader({ title, count, action }: { title: string; count?: number
  */
 function QuickTile({ image, icon: Icon, iconClassName, eyebrow, title, subtitle, primary = false, className, onClick, to }: { image: string; icon: typeof Plus; iconClassName: string; eyebrow: string; title: string; subtitle: string; primary?: boolean; className?: string; onClick?: () => void; to?: string }) {
   const tileClassName = cn(
-    'relative flex h-40 min-w-0 flex-col justify-between overflow-hidden rounded-2xl bg-[#111316] p-3.5 text-left text-white transition-transform duration-150 active:scale-[0.97]',
+    'relative flex h-40 min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-border/50 bg-[#202329] p-3.5 text-left text-white transition-transform duration-150 active:scale-[0.97]',
     className
   );
   const body = (

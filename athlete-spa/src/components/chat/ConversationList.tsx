@@ -278,7 +278,7 @@ export function ConversationList({
           {!isLoading && conversations.length === 0 && showLeadTrainerOffer && (
             <div className="py-2 space-y-4">
               {/* Proposal Hero Card */}
-              <div className="relative overflow-hidden rounded-3xl border border-primary/40 bg-gradient-to-br from-primary/10 via-card to-card p-5 shadow-sm space-y-4">
+              <div className="relative overflow-hidden rounded-3xl border border-primary/40 bg-gradient-to-br from-primary/10 via-card to-background/90 p-5 shadow-sm space-y-4">
                 {/* Header badge */}
                 <div className="flex items-center justify-between gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary-foreground shadow-sm">

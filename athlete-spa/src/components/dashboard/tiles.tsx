@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 /* ---------- Bento building blocks ---------- */
 
 export const Tile = ({ to, className, children }: { to?: string; className?: string; children: ReactNode }) => {
-  const base = 'group relative block overflow-hidden rounded-2xl bg-card p-4 transition-all duration-200';
+  const base = 'tile-gradient group relative block overflow-hidden rounded-2xl border border-border/50 bg-card p-4 shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)] transition-all duration-200';
   if (to) {
     return (
       <Link to={to} className={cn(base, 'hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lifted active:scale-[0.97]', className)}>

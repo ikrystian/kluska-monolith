@@ -102,7 +102,7 @@ export default function WorkoutDetailsPage() {
     return (
         <div className="page space-y-4">
             {/* Hero: what it is, and the one thing to do with it */}
-            <section className="overflow-hidden rounded-2xl bg-primary text-primary-foreground">
+            <section className="tile-gradient-accent overflow-hidden rounded-2xl bg-primary text-primary-foreground ring-1 ring-inset ring-white/10">
                 {coverUrl && <img src={coverUrl} alt="" className="h-40 w-full object-cover" />}
                 <div className="p-4">
                     <p className="text-[13px] font-semibold opacity-80">

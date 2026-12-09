@@ -49,7 +49,7 @@ export function AppHeader() {
   return (
     <header
       className={cn(
-        'app-column fixed inset-x-0 top-0 z-30 h-[var(--app-top)] bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl transition-transform duration-300 ease-out',
+        'app-column fixed inset-x-0 top-0 z-30 h-[var(--app-top)] border-b border-border/40 bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl transition-transform duration-300 ease-out',
         snow && 'border-b border-sky-300/30 bg-gradient-to-b from-sky-200/20 via-background/90 to-background/90 dark:border-sky-200/15 dark:from-sky-300/[0.08]',
         !keepHeaderVisible && 'group-data-[chrome=hidden]/chrome:-translate-y-full'
       )}

@@ -270,7 +270,7 @@ export default function AthleteTrainersPage() {
       {/* Twój trener Spotlight */}
       {myTrainer && (
         <section aria-label={t('Twój trener')}>
-          <div className="relative overflow-hidden rounded-3xl border border-volt/30 bg-gradient-to-br from-card via-card to-volt/5 p-4 shadow-sm sm:p-5">
+          <div className="relative overflow-hidden rounded-3xl border border-volt/30 bg-gradient-to-br from-card via-card to-background/90 p-4 shadow-sm sm:p-5">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3.5">
                 <div className="relative">
@@ -315,7 +315,7 @@ export default function AthleteTrainersPage() {
       {/* Featured Lead Coach Spotlight (when user doesn't have an assigned coach) */}
       {!myTrainer && leadTrainer && !hasActiveFilters && (
         <section aria-label={t('Wyróżniony trener')}>
-          <div className="relative overflow-hidden rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/10 via-card to-card p-4 shadow-sm sm:p-5">
+          <div className="relative overflow-hidden rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/10 via-card to-background/90 p-4 shadow-sm sm:p-5">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary-foreground shadow-sm">
                 <Flame className="h-3.5 w-3.5" /> {t('Polecany Trener Główny')}
