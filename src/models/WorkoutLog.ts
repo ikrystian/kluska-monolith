@@ -7,6 +7,8 @@ export interface IWorkoutSet {
   type: string; // SetType enum
   reps: number;
   weight: number;
+  weightUnit?: 'kg' | 'rpe';
+  rpe?: number;
   restTimeSeconds: number;
   duration?: number;
   completed: boolean;
@@ -56,6 +58,8 @@ const WorkoutSetSchema = new Schema<IWorkoutSet>({
   type: { type: String, required: true },
   reps: { type: Number, default: 0 },
   weight: { type: Number, default: 0 },
+  weightUnit: { type: String },
+  rpe: { type: Number },
   restTimeSeconds: { type: Number, default: 60 },
   duration: { type: Number },
   completed: { type: Boolean, default: false }
@@ -79,6 +83,16 @@ const ExerciseSnapshotSchema = new Schema({
   type: String,
   openGymId: String,
   original_name: String,
+  bodyPart: String,
+  equipment: String,
+  assisted: Boolean,
+  track: String,
+  muscleMap: {
+    bodyPart: String,
+    primaries: [String],
+    secondaries: [String],
+    weights: Schema.Types.Mixed,
+  },
   translations: Schema.Types.Mixed,
 }, { _id: false }); // Don't create a separate _id for the snapshot if we store the original ID in _id field
 

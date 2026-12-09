@@ -24,6 +24,7 @@ import {
   type ProfileRecord,
 } from '@/components/social/AthleteProfileSections';
 import { FriendButton } from '@/components/social/FriendButton';
+import { EffortSection, MusclesSection } from '@/components/social/OpenGymStatsSections';
 import { SocialAvatar } from '@/components/social/SocialAvatar';
 import { toast } from '@/hooks/use-toast';
 import { getApiBaseUrl } from '@/lib/api-client';
@@ -233,6 +234,16 @@ export default function AthletePublicProfilePage() {
       {full && (
         <>
           <VolumeSection trend={full.volumeTrends} />
+          <MusclesSection
+            workouts={full.workoutSessions ?? []}
+            plannedMuscleLoad={full.plannedMuscleLoad}
+            gender={full.user.gender}
+            bodyweightKg={full.user.bodyweightKg}
+          />
+          <EffortSection
+            workouts={full.workoutSessions ?? []}
+            bodyweightKg={full.user.bodyweightKg}
+          />
           <RecentWorkoutsSection workouts={full.recentWorkouts} />
           <TopExercisesSection exercises={full.topExercises} />
           <AchievementsSection badges={full.gamification.achievementBadges ?? []} />

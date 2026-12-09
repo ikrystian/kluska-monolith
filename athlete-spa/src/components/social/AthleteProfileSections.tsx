@@ -12,6 +12,7 @@ import { resolveMediaUrl } from '@/lib/api-client';
 import { resolveStoredImageUrl } from '@/lib/upload';
 import { cn } from '@/lib/utils';
 import { formatDate, formatDecimal, plural, pluralForm, t, tv } from '@/i18n';
+import type { ProfileWorkoutSession } from '@/lib/opengym-stats/types';
 
 /** Response of GET /api/public/profile/:id — the same data as the public web page /profile/:id. */
 export interface AthleteProfileData {
@@ -24,6 +25,8 @@ export interface AthleteProfileData {
     nickname?: string;
     socialLinks?: { instagram?: string; facebook?: string; twitter?: string };
     trainingLevel?: string;
+    gender?: 'male' | 'female' | 'other';
+    bodyweightKg?: number;
     memberSince: string;
     daysInApp: number;
   };
@@ -53,6 +56,8 @@ export interface AthleteProfileData {
   activityCalendar: string[];
   recentWorkouts: { name: string; date: string; duration?: number; exerciseCount: number }[];
   socialPhotos: { id: string; imageUrl: string; description?: string; likesCount?: number; createdAt: string }[];
+  workoutSessions?: ProfileWorkoutSession[];
+  plannedMuscleLoad?: Record<string, number>;
 }
 
 export interface ProfileRecord {

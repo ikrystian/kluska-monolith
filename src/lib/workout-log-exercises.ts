@@ -24,6 +24,11 @@ export function exerciseSnapshot(exercise: any) {
     type: exercise.type,
     ...(exercise.openGymId ? { openGymId: exercise.openGymId } : {}),
     ...(exercise.original_name ? { original_name: exercise.original_name } : {}),
+    ...(exercise.bodyPart ? { bodyPart: exercise.bodyPart } : {}),
+    ...(exercise.equipment ? { equipment: exercise.equipment } : {}),
+    ...(exercise.assisted !== undefined ? { assisted: exercise.assisted } : {}),
+    ...(exercise.track ? { track: exercise.track } : {}),
+    ...(exercise.muscleMap ? { muscleMap: exercise.muscleMap } : {}),
     ...(exercise.translations ? { translations: exercise.translations } : {}),
   };
 }

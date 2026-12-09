@@ -16,6 +16,11 @@ import { SocialProfile } from '@/models/SocialProfile';
 import { SocialPost } from '@/models/SocialPost';
 import { RunningSession } from '@/models/RunningSession';
 import { StravaActivity } from '@/models/StravaActivity';
+import { Exercise } from '@/models/Exercise';
+import { BodyMeasurement } from '@/models/BodyMeasurement';
+import { WorkoutPlan } from '@/models/WorkoutPlan';
+import { Workout } from '@/models/Workout';
+import { resolveExerciseMuscleWeights } from '@/lib/opengym-muscle-map';
 
 interface VolumeTrend {
     date: string;
@@ -35,6 +40,39 @@ interface PersonalRecordData {
     achievedAt: string;
 }
 
+interface ProfileWorkoutSet {
+    w?: number;
+    r?: number;
+    min?: number;
+    rpe?: number;
+    isWarmup?: boolean;
+    isFailure?: boolean;
+}
+
+interface ProfileWorkoutEntry {
+    id: string;
+    name: string;
+    original_name?: string;
+    translations?: {
+        en?: { name?: string };
+        pl?: { name?: string };
+        de?: { name?: string };
+    };
+    type?: 'weight' | 'duration' | 'reps';
+    isBodyweight?: boolean;
+    isCardio?: boolean;
+    assisted?: boolean;
+    muscleWeights: Record<string, number>;
+    primaries: string[];
+    sets: ProfileWorkoutSet[];
+}
+
+interface ProfileWorkoutSession {
+    at: string;
+    d: string;
+    entries: ProfileWorkoutEntry[];
+}
+
 interface PublicProfileResponse {
     user: {
         id: string;
@@ -49,6 +87,8 @@ interface PublicProfileResponse {
             twitter?: string;
         };
         trainingLevel?: string;
+        gender?: 'male' | 'female' | 'other';
+        bodyweightKg?: number;
         memberSince: string;
         daysInApp: number;
     };
@@ -98,6 +138,8 @@ interface PublicProfileResponse {
         likesCount: number;
         createdAt: string;
     }>;
+    workoutSessions?: ProfileWorkoutSession[];
+    plannedMuscleLoad?: Record<string, number>;
 }
 
 function formatDate(date: Date): string {
@@ -181,9 +223,11 @@ async function buildProfile(athleteId: string): Promise<SerializedJson | null> {
         socialPosts,
         runningSessions,
         stravaActivities,
+        latestMeasurement,
+        activeWorkoutPlan,
     ] = await Promise.all([
         User.findById(athleteId)
-            .select('name role avatarUrl location socialLinks trainingLevel createdAt favoriteGymIds')
+            .select('name role avatarUrl location socialLinks trainingLevel gender weight createdAt favoriteGymIds')
             .lean(),
         // Social profile for bio
         SocialProfile.findOne({ userId: athleteId }).select('avatarUrl bio nickname').lean(),
@@ -192,9 +236,9 @@ async function buildProfile(athleteId: string): Promise<SerializedJson | null> {
             athleteId,
             status: 'completed',
         })
-            // Without the embedded exercise snapshots (instructions, media) — only what is summed below.
+            // Without full instructions/media — include muscle & effort fields needed for Stats.
             .select(
-                'endTime workoutName duration exercises.exercise.name exercises.sets.completed exercises.sets.weight exercises.sets.reps'
+                'startTime endTime workoutName duration exercises.exerciseId exercises.exercise._id exercises.exercise.name exercises.exercise.original_name exercises.exercise.translations exercises.exercise.type exercises.exercise.mainMuscleGroups exercises.exercise.secondaryMuscleGroups exercises.exercise.muscleGroup exercises.exercise.bodyPart exercises.exercise.equipment exercises.exercise.assisted exercises.exercise.track exercises.exercise.muscleMap exercises.sets.completed exercises.sets.weight exercises.sets.reps exercises.sets.rpe exercises.sets.weightUnit exercises.sets.type exercises.sets.duration'
             )
             .sort({ endTime: -1 })
             .lean(),
@@ -218,6 +262,17 @@ async function buildProfile(athleteId: string): Promise<SerializedJson | null> {
         // Distances only: a session also stores its whole GPS track.
         RunningSession.find({ ownerId: athleteId }).select('distance').lean(),
         StravaActivity.find({ ownerId: athleteId }).select('distance').lean(),
+        BodyMeasurement.findOne({ ownerId: athleteId }).sort({ date: -1 }).select('weight').lean(),
+        WorkoutPlan.findOne({
+            isDraft: { $ne: true },
+            $or: [
+                { trainerId: athleteId, isActive: true },
+                { assignedAthleteIds: athleteId },
+            ],
+        })
+            .sort({ isActive: -1, updatedAt: -1 })
+            .select('stages startedAt')
+            .lean(),
     ]);
 
     // Only athletes have public profiles
@@ -330,6 +385,175 @@ async function buildProfile(athleteId: string): Promise<SerializedJson | null> {
     const EARTH_EQUATOR_KM = 40075;
     const earthEquatorPercentage = (totalRunningKm / EARTH_EQUATOR_KM) * 100;
 
+    // Resolve authoritative exercise metadata (muscleMap, equipment, assisted, translations)
+    // for all exercises referenced in workoutLogs and the active workout plan.
+    const exerciseIdsToLoad = new Set<string>();
+    for (const log of workoutLogs) {
+        for (const series of log.exercises || []) {
+            const eid = String(series.exerciseId || series.exercise?._id || '');
+            if (isValidObjectId(eid)) exerciseIdsToLoad.add(eid);
+        }
+    }
+
+    // Collect active plan's current week days (or first week if not started/dated).
+    const planDaysRaw: any[] = [];
+    if (activeWorkoutPlan?.stages?.[0]?.weeks?.length) {
+        const weeks = activeWorkoutPlan.stages[0].weeks;
+        let weekIdx = 0;
+        if (activeWorkoutPlan.startedAt && weeks.length > 1) {
+            const elapsedWeeks = Math.floor((Date.now() - new Date(activeWorkoutPlan.startedAt).getTime()) / (7 * 86400000));
+            weekIdx = Math.min(weeks.length - 1, Math.max(0, elapsedWeeks));
+        }
+        for (const day of weeks[weekIdx]?.days || []) {
+            planDaysRaw.push(day);
+        }
+    }
+
+    const planWorkoutIds = planDaysRaw
+        .filter((d): d is string => typeof d === 'string' && isValidObjectId(d));
+    const loadedPlanWorkouts = planWorkoutIds.length > 0
+        ? await Workout.find({ _id: { $in: planWorkoutIds } }).select('exerciseSeries').lean()
+        : [];
+    const planWorkoutById = new Map(loadedPlanWorkouts.map((w: any) => [String(w._id), w]));
+
+    const resolvedPlanDays: any[] = planDaysRaw
+        .map((d) => (typeof d === 'string' ? planWorkoutById.get(d) : d))
+        .filter((d): d is Record<string, any> => Boolean(d && typeof d === 'object' && Array.isArray(d.exerciseSeries)));
+
+    for (const day of resolvedPlanDays) {
+        for (const series of day.exerciseSeries || []) {
+            const eid = String(series.exercise?._id || series.exercise?.id || '');
+            if (isValidObjectId(eid)) exerciseIdsToLoad.add(eid);
+        }
+    }
+
+    const loadedExercises = exerciseIdsToLoad.size > 0
+        ? await Exercise.find({ _id: { $in: Array.from(exerciseIdsToLoad) } })
+            .select('name original_name type mainMuscleGroups secondaryMuscleGroups muscleGroup bodyPart equipment assisted track muscleMap translations')
+            .lean()
+        : [];
+    const exerciseById = new Map(loadedExercises.map((ex: any) => [String(ex._id), ex]));
+
+    const resolvedMetaCache = new Map<string, {
+        weights: Record<string, number>;
+        primaries: string[];
+        isBodyweight: boolean;
+        isCardio: boolean;
+        assisted: boolean;
+        name: string;
+        original_name?: string;
+        translations?: any;
+        type?: 'weight' | 'duration' | 'reps';
+    }>();
+
+    const getExerciseMeta = (exId: string, snapshot: any) => {
+        const lib = exerciseById.get(exId);
+        const cacheKey = lib ? `lib:${exId}` : `snap:${exId}:${snapshot?.name || ''}`;
+        const hit = resolvedMetaCache.get(cacheKey);
+        if (hit) return hit;
+
+        const source = lib || snapshot || {};
+        const { weights, primaries } = resolveExerciseMuscleWeights(source);
+        const bp = String(source.muscleMap?.bodyPart || source.bodyPart || '').toLowerCase();
+        const eq = String(source.equipment || '').toLowerCase();
+        const isCardio = bp === 'cardio' || source.track === 'distance';
+        const isBodyweight = eq === 'body weight' || eq === 'bodyweight' || (!eq && source.type === 'reps');
+
+        const meta = {
+            weights,
+            primaries,
+            isBodyweight,
+            isCardio,
+            assisted: Boolean(source.assisted),
+            name: source.name || snapshot?.name || 'Unknown',
+            original_name: source.original_name || snapshot?.original_name,
+            translations: source.translations || snapshot?.translations,
+            type: (source.type || snapshot?.type) as 'weight' | 'duration' | 'reps' | undefined,
+        };
+        resolvedMetaCache.set(cacheKey, meta);
+        return meta;
+    };
+
+    const workoutSessions: ProfileWorkoutSession[] = [];
+    for (const log of workoutLogs) {
+        const atDate = log.endTime || log.startTime;
+        if (!atDate) continue;
+        const atIso = new Date(atDate).toISOString();
+        const dateKey = formatDate(new Date(atDate));
+        const entries: ProfileWorkoutEntry[] = [];
+
+        for (const series of log.exercises || []) {
+            const snap = series.exercise as any;
+            const exId = String(series.exerciseId || snap?._id || snap?.name || '');
+            if (!exId) continue;
+            const meta = getExerciseMeta(exId, snap);
+
+            const sets: ProfileWorkoutSet[] = [];
+            for (const s of series.sets || []) {
+                if (!s.completed) continue;
+                const setType = String(s.type || '');
+                const isWarmup = setType === 'Warm-up set';
+                const isFailure = setType === 'Failure set';
+                const w = s.weightUnit === 'rpe' ? undefined : (typeof s.weight === 'number' && s.weight > 0 ? s.weight : undefined);
+                const r = typeof s.reps === 'number' && s.reps > 0 ? s.reps : undefined;
+                const min = typeof s.duration === 'number' && s.duration > 0 ? Math.round((s.duration / 60) * 100) / 100 : undefined;
+                const rpe = typeof s.rpe === 'number' && s.rpe > 0 ? s.rpe
+                    : (s.weightUnit === 'rpe' && typeof s.weight === 'number' && s.weight > 0 ? s.weight : undefined);
+
+                sets.push({
+                    ...(w !== undefined ? { w } : {}),
+                    ...(r !== undefined ? { r } : {}),
+                    ...(min !== undefined ? { min } : {}),
+                    ...(rpe !== undefined ? { rpe } : {}),
+                    ...(isWarmup ? { isWarmup: true } : {}),
+                    ...(isFailure ? { isFailure: true } : {}),
+                });
+            }
+            if (sets.length === 0) continue;
+
+            entries.push({
+                id: exId,
+                name: meta.name,
+                ...(meta.original_name ? { original_name: meta.original_name } : {}),
+                ...(meta.translations ? {
+                    translations: {
+                        ...(meta.translations.en?.name ? { en: { name: meta.translations.en.name } } : {}),
+                        ...(meta.translations.pl?.name ? { pl: { name: meta.translations.pl.name } } : {}),
+                        ...(meta.translations.de?.name ? { de: { name: meta.translations.de.name } } : {}),
+                    },
+                } : {}),
+                ...(meta.type ? { type: meta.type } : {}),
+                ...(meta.isBodyweight ? { isBodyweight: true } : {}),
+                ...(meta.isCardio ? { isCardio: true } : {}),
+                ...(meta.assisted ? { assisted: true } : {}),
+                muscleWeights: meta.weights,
+                primaries: meta.primaries,
+                sets,
+            });
+        }
+
+        if (entries.length > 0) {
+            workoutSessions.push({ at: atIso, d: dateKey, entries });
+        }
+    }
+
+    const plannedMuscleLoad: Record<string, number> = {};
+    for (const day of resolvedPlanDays) {
+        for (const series of day.exerciseSeries || []) {
+            const snap = series.exercise as any;
+            const exId = String(snap?._id || snap?.id || snap?.name || '');
+            if (!exId) continue;
+            const meta = getExerciseMeta(exId, snap);
+            const workingSets = (series.sets || []).filter((s: any) => String(s?.type || '') !== 'Warm-up set').length;
+            if (workingSets <= 0) continue;
+            for (const [slug, weight] of Object.entries(meta.weights)) {
+                plannedMuscleLoad[slug] = Math.round(((plannedMuscleLoad[slug] || 0) + weight * workingSets) * 100) / 100;
+            }
+        }
+    }
+
+    const bodyweightKg = latestMeasurement?.weight || user.weight || undefined;
+
     const response: PublicProfileResponse = {
         user: {
             id: athleteId,
@@ -340,6 +564,8 @@ async function buildProfile(athleteId: string): Promise<SerializedJson | null> {
             nickname: socialProfile?.nickname,
             socialLinks: user.socialLinks,
             trainingLevel: user.trainingLevel,
+            ...(user.gender ? { gender: user.gender } : {}),
+            ...(bodyweightKg ? { bodyweightKg } : {}),
             memberSince: user.createdAt.toISOString(),
             daysInApp,
         },
@@ -388,6 +614,8 @@ async function buildProfile(athleteId: string): Promise<SerializedJson | null> {
             likesCount: post.likesCount,
             createdAt: post.createdAt.toISOString(),
         })),
+        workoutSessions,
+        ...(Object.keys(plannedMuscleLoad).length > 0 ? { plannedMuscleLoad } : {}),
     };
 
     return serializeJson(response);
