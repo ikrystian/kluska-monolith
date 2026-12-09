@@ -2,6 +2,7 @@ import { useCallback, useEffect } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { resolveMediaUrl } from '@/lib/api-client';
+import { usePlayOnceMediaUrl } from '@/lib/gif';
 import { t } from '@/i18n';
 
 interface ImageLightboxProps {
@@ -10,11 +11,15 @@ interface ImageLightboxProps {
   index: number | null;
   onIndexChange: (index: number | null) => void;
   title: string;
+  /** Plays animated GIFs once and freezes on the last frame instead of looping. */
+  playGifOnce?: boolean;
 }
 
 /** Full-size photo viewer with previous/next buttons and arrow-key navigation. */
-export function ImageLightbox({ images, index, onIndexChange, title }: ImageLightboxProps) {
+export function ImageLightbox({ images, index, onIndexChange, title, playGifOnce = false }: ImageLightboxProps) {
   const open = index !== null;
+  const rawSrc = index !== null && images[index] ? resolveMediaUrl(images[index]) : undefined;
+  const { resolvedSrc, isResolving } = usePlayOnceMediaUrl(rawSrc, Boolean(playGifOnce && open));
 
   const step = useCallback(
     (delta: number) => onIndexChange(index === null ? null : (index + delta + images.length) % images.length),
@@ -40,7 +45,11 @@ export function ImageLightbox({ images, index, onIndexChange, title }: ImageLigh
         </DialogDescription>
         {index !== null && (
           <div className="relative grid place-items-center">
-            <img src={resolveMediaUrl(images[index])} alt="" className="max-h-[80vh] w-full rounded-[inherit] object-contain" />
+            {isResolving || !resolvedSrc ? (
+              <div aria-hidden="true" className="h-64 w-full animate-pulse rounded-[inherit] bg-white/5" />
+            ) : (
+              <img src={resolvedSrc} alt="" className="max-h-[80vh] w-full rounded-[inherit] object-contain" />
+            )}
             {images.length > 1 && (
               <>
                 <button

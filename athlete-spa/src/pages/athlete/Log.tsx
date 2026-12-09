@@ -2675,7 +2675,7 @@ function ActivePlanCard({ plan, completedDays, quickLogs, onStartWorkout }: {
 
   return (
     <section data-tour="log-active-plan" className="overflow-hidden rounded-2xl bg-card">
-      <PlanImageBanner imageUrl={plan.imageUrl} planName={plan.name} />
+      <PlanImageBanner imageUrl={plan.imageUrl} planName={plan.name} playGifOnce />
       <div className="bg-primary p-4 text-primary-foreground">
         <p className="text-xs font-semibold opacity-80">{t('Twój aktywny plan')}</p>
         <h2 className="mt-1 font-display text-3xl font-bold uppercase leading-none">{plan.name}</h2>
@@ -2986,7 +2986,7 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
         <section data-tour="log-assigned-plan" className="space-y-3">
           {assignedPlans.map(plan => (
             <div key={plan.id} className="overflow-hidden rounded-2xl bg-card">
-              <PlanImageBanner imageUrl={plan.imageUrl} planName={plan.name} />
+              <PlanImageBanner imageUrl={plan.imageUrl} planName={plan.name} playGifOnce />
               <div className="bg-primary p-4 text-primary-foreground">
                 <p className="text-xs font-semibold opacity-80">{t('Twój plan od trenera')}</p>
                 <h2 className="mt-1 font-display text-3xl font-bold uppercase leading-none">{plan.name}</h2>
@@ -3041,7 +3041,7 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
       {publicPlans && publicPlans.length > 0 && (
         <section data-tour="log-public-plans">
           <SectionHeader title={t('Plany publiczne')} count={publicPlans.length} />
-          <PublicPlansList plans={publicPlans} onSelect={setPlanToStart} />
+          <PublicPlansList plans={publicPlans} onSelect={setPlanToStart} playGifOnce />
         </section>
       )}
       <StartPublicPlanSheet
@@ -3049,6 +3049,7 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
         activePlan={activePlan}
         open={!!planToStart}
         onOpenChange={open => { if (!open) setPlanToStart(null); }}
+        playGifOnce
       />
 
       {historyLogs && (
@@ -3165,6 +3166,7 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
                     <button type="button" className="row-tap flex w-full items-center gap-3 px-3.5 py-3 text-left">
                       <PlanImageThumb
                         imageUrl={plan.imageUrl}
+                        playGifOnce
                         fallback={
                           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
                             <Calendar className="h-5 w-5" />
@@ -3183,7 +3185,7 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
                       <SheetTitle>{plan.name}</SheetTitle>
                       <SheetDescription>{t('Wybierz trening z planu.')}</SheetDescription>
                     </SheetHeader>
-                    <PlanImageBanner imageUrl={plan.imageUrl} planName={plan.name} className="my-3 rounded-xl" />
+                    <PlanImageBanner imageUrl={plan.imageUrl} planName={plan.name} className="my-3 rounded-xl" playGifOnce />
                     <PlanStagesAccordion plan={plan} onStartWorkout={handleStartWorkout} completedDays={completedByPlan.get(plan.id)} />
                   </SheetContent>
                 </Sheet>

@@ -98,12 +98,13 @@ export function DayOrderEditor({ days, positions, onChange, disabled }: {
 }
 
 /** Rozpoczęcie planu publicznego: liczba tygodni i kolejność dni, potem własna kopia planu. */
-export function StartPublicPlanSheet({ plan, activePlan, open, onOpenChange, onStarted }: {
+export function StartPublicPlanSheet({ plan, activePlan, open, onOpenChange, onStarted, playGifOnce = false }: {
   plan: TrainingPlan | null;
   activePlan?: TrainingPlan | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onStarted?: (copy: TrainingPlan) => void;
+  playGifOnce?: boolean;
 }) {
   const { user } = useUser();
   const { toast } = useToast();
@@ -152,7 +153,7 @@ export function StartPublicPlanSheet({ plan, activePlan, open, onOpenChange, onS
         </SheetHeader>
 
         <div className="no-scrollbar min-h-0 flex-1 space-y-5 overflow-y-auto pt-2">
-          <PlanImageBanner imageUrl={plan?.imageUrl} planName={plan?.name ?? ''} className="rounded-xl" />
+          <PlanImageBanner imageUrl={plan?.imageUrl} planName={plan?.name ?? ''} className="rounded-xl" playGifOnce={playGifOnce} />
           <section>
             <h3 className="eyebrow mb-1.5">{t('Liczba tygodni')}</h3>
             <div className="flex items-center gap-3 rounded-xl bg-secondary/50 p-2">
@@ -363,7 +364,7 @@ export function QuickCompleteDialog({ workout, planDay, open, onOpenChange, onDo
 }
 
 /** Lista planów publicznych do rozpoczęcia. */
-export function PublicPlansList({ plans, onSelect }: { plans: TrainingPlan[]; onSelect: (plan: TrainingPlan) => void }) {
+export function PublicPlansList({ plans, onSelect, playGifOnce = false }: { plans: TrainingPlan[]; onSelect: (plan: TrainingPlan) => void; playGifOnce?: boolean }) {
   return (
     <div className="divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
       {plans.map(plan => {
@@ -372,6 +373,7 @@ export function PublicPlansList({ plans, onSelect }: { plans: TrainingPlan[]; on
           <button key={plan.id} type="button" onClick={() => onSelect(plan)} className="row-tap flex w-full items-center gap-3 px-3.5 py-3 text-left">
             <PlanImageThumb
               imageUrl={plan.imageUrl}
+              playGifOnce={playGifOnce}
               fallback={
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
                   <CalendarRange className="h-5 w-5" />

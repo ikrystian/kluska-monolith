@@ -353,14 +353,6 @@ export default function HistoryDetailPage() {
               {workoutLog.entryType === 'quick' ? ` · ${t('Oznaczono bez sesji')}` : ''}
               {!isOwn && athlete?.name ? ` · ${athlete.name}` : ''}
             </p>
-            <h1
-              className={cn(
-                'mt-1 line-clamp-2 break-words font-display font-bold uppercase leading-[0.95]',
-                photoUrl ? 'text-[2.25rem]' : 'text-[2.75rem]'
-              )}
-            >
-              {workoutLog.workoutName}
-            </h1>
 
             {completedDate && (
               <p className="mt-2 text-sm capitalize text-muted-foreground">

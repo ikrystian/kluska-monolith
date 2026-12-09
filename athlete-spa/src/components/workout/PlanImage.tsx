@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ZoomIn } from 'lucide-react';
 import { ImageLightbox } from '@/components/shared/ImageLightbox';
 import { resolveMediaUrl } from '@/lib/api-client';
+import { usePlayOnceMediaUrl } from '@/lib/gif';
 import { resolveStoredImageUrl } from '@/lib/upload';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
@@ -18,10 +19,12 @@ export function PlanImageThumb({
   imageUrl,
   fallback,
   className,
+  playGifOnce = false,
 }: {
   imageUrl?: string | null;
   fallback: ReactNode;
   className?: string;
+  playGifOnce?: boolean;
 }) {
   const [broken, setBroken] = useState(false);
 
@@ -30,11 +33,15 @@ export function PlanImageThumb({
   }, [imageUrl]);
 
   const src = resolvePlanImageUrl(imageUrl);
+  const { resolvedSrc, isResolving } = usePlayOnceMediaUrl(src, playGifOnce);
   if (!src || broken) return <>{fallback}</>;
+  if (isResolving || !resolvedSrc) {
+    return <span aria-hidden="true" className={cn('h-10 w-10 shrink-0 rounded-xl bg-muted', className)} />;
+  }
 
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt=""
       loading="lazy"
       onError={() => setBroken(true)}
@@ -51,10 +58,12 @@ export function PlanImageBanner({
   imageUrl,
   planName,
   className,
+  playGifOnce = false,
 }: {
   imageUrl?: string | null;
   planName: string;
   className?: string;
+  playGifOnce?: boolean;
 }) {
   const [broken, setBroken] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -65,7 +74,11 @@ export function PlanImageBanner({
 
   const stored = imageUrl ? resolveStoredImageUrl(imageUrl) : '';
   const src = stored ? resolveMediaUrl(stored) : undefined;
+  const { resolvedSrc, isResolving } = usePlayOnceMediaUrl(src, playGifOnce);
   if (!src || broken) return null;
+  if (isResolving || !resolvedSrc) {
+    return <div aria-hidden="true" className={cn('h-48 w-full animate-pulse bg-muted', className)} />;
+  }
 
   return (
     <>
@@ -76,7 +89,7 @@ export function PlanImageBanner({
         className={cn('group relative block w-full overflow-hidden bg-muted text-left', className)}
       >
         <img
-          src={src}
+          src={resolvedSrc}
           alt={planName}
           loading="lazy"
           onError={() => setBroken(true)}
@@ -91,6 +104,7 @@ export function PlanImageBanner({
         index={lightboxIndex}
         onIndexChange={setLightboxIndex}
         title={planName}
+        playGifOnce={playGifOnce}
       />
     </>
   );
