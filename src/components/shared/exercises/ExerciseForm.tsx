@@ -5,7 +5,8 @@ import Image from 'next/image';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { MuscleGroupName, MuscleGroup } from '@/lib/types';
+import { Exercise, MuscleGroupName, MuscleGroup } from '@/lib/types';
+import { useCollection } from '@/lib/db-hooks';
 import {
   Dialog,
   DialogContent,
@@ -49,6 +50,7 @@ import { ExerciseFormData, ExerciseFormProps } from './types';
 import { SETUP_GROUPS, SETUP_SUGGESTIONS, getSetupValue, isVideoFileUrl } from './setup';
 import { ExerciseImageCropDialog } from './ExerciseImageCropDialog';
 import { ExerciseFrameCaptureDialog } from './ExerciseFrameCaptureDialog';
+import { ExerciseVariantRelationsSection } from './ExerciseVariantFields';
 
 /** Co ile sekund formularz pyta serwer o status generowanej animacji. */
 const ANIMATION_POLL_INTERVAL_MS = 10_000;
@@ -79,6 +81,7 @@ const exerciseSchema = z.object({
     .optional(),
   type: z.enum(['weight', 'duration', 'reps'], { required_error: "Typ ćwiczenia jest wymagany." }).optional(),
   description: z.string().optional(),
+  variantOf: z.string().nullable().optional(),
 });
 
 interface ExerciseFormExercise {
@@ -93,6 +96,7 @@ interface ExerciseFormExercise {
   image?: string;
   setup?: { group: string; value: string }[];
   type?: 'weight' | 'duration' | 'reps';
+  variantOf?: string | null;
 }
 
 function getDefaultValues(exercise: ExerciseFormExercise | null): ExerciseFormData {
@@ -109,6 +113,7 @@ function getDefaultValues(exercise: ExerciseFormExercise | null): ExerciseFormDa
     mediaUrl: exercise?.mediaUrl || exercise?.image || '',
     animationUrl: getSetupValue(exercise?.setup, SETUP_GROUPS.animation) || '',
     type: exercise?.type || 'weight',
+    variantOf: exercise?.variantOf || null,
   };
 }
 
@@ -122,6 +127,8 @@ interface ExerciseFormDialogProps {
   showImageUpload?: boolean;
   /** Generowanie animacji AI (płatne, tylko admin). */
   showAiAnimation?: boolean;
+  /** Powiązanie z wariantami i ćwiczeniem głównym (panel admina). */
+  showVariantRelations?: boolean;
 }
 
 export function ExerciseFormDialog({
@@ -133,6 +140,7 @@ export function ExerciseFormDialog({
   muscleGroupOptions,
   showImageUpload = true,
   showAiAnimation = false,
+  showVariantRelations = false,
 }: ExerciseFormDialogProps) {
   const { toast } = useToast();
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string>(
@@ -153,6 +161,19 @@ export function ExerciseFormDialog({
   const openExerciseKeyRef = useRef<string | null>(null);
   openExerciseKeyRef.current = isOpen ? exercise?.id ?? 'new' : null;
 
+  const [selectedVariants, setSelectedVariants] = useState<Exercise[]>([]);
+  const initialVariantIdsRef = useRef<string[]>([]);
+  const syncedVariantsKeyRef = useRef<string | null>(null);
+
+  const shouldLoadChildVariants = Boolean(
+    isOpen && showVariantRelations && exercise?.id && !exercise?.variantOf
+  );
+  const { data: existingVariants, isLoading: isLoadingVariants } = useCollection<Exercise>(
+    shouldLoadChildVariants ? 'exercises' : null,
+    exercise?.id ? { variantOf: exercise.id } : undefined,
+    { sort: { name: 1, _id: 1 } }
+  );
+
   useEffect(() => () => {
     if (animationPollRef.current) clearTimeout(animationPollRef.current);
   }, []);
@@ -166,14 +187,36 @@ export function ExerciseFormDialog({
     if (isOpen) {
       form.reset(getDefaultValues(exercise));
       setUploadedImageUrl(exercise?.mediaUrl || exercise?.image || '');
+      syncedVariantsKeyRef.current = null;
+      if (!exercise?.id || exercise.variantOf) {
+        setSelectedVariants([]);
+        initialVariantIdsRef.current = [];
+      }
+    } else {
+      syncedVariantsKeyRef.current = null;
     }
   }, [exercise, isOpen, form]);
 
+  useEffect(() => {
+    if (!isOpen || !shouldLoadChildVariants || !exercise?.id || !existingVariants) return;
+    if (syncedVariantsKeyRef.current === exercise.id) return;
+    syncedVariantsKeyRef.current = exercise.id;
+    setSelectedVariants(existingVariants);
+    initialVariantIdsRef.current = existingVariants.map((v) => v.id);
+  }, [isOpen, shouldLoadChildVariants, exercise?.id, existingVariants]);
+
   const handleFormSubmit = async (data: ExerciseFormData) => {
-    // Include the uploaded image URL
-    const finalData = {
+    // Include the uploaded image URL and variant relationships
+    const finalData: ExerciseFormData = {
       ...data,
       mediaUrl: uploadedImageUrl || data.mediaUrl,
+      ...(showVariantRelations
+        ? {
+            variantOf: data.variantOf || null,
+            variantIds: !data.variantOf ? selectedVariants.map((v) => v.id) : [],
+            initialVariantIds: initialVariantIdsRef.current,
+          }
+        : {}),
     };
     await onSubmit(finalData);
   };
@@ -246,6 +289,7 @@ export function ExerciseFormDialog({
   };
 
   const animationUrl = form.watch('animationUrl');
+  const currentVariantOf = form.watch('variantOf');
 
   const clearAnimation = () => {
     form.setValue('animationUrl', '', { shouldDirty: true });
@@ -350,6 +394,25 @@ export function ExerciseFormDialog({
                   </FormItem>
                 )}
               />
+
+              {showVariantRelations && (
+                <ExerciseVariantRelationsSection
+                  exerciseId={exercise?.id}
+                  variantOf={currentVariantOf}
+                  onVariantOfChange={(next) => form.setValue('variantOf', next, { shouldDirty: true })}
+                  selectedVariants={selectedVariants}
+                  isLoadingVariants={shouldLoadChildVariants && isLoadingVariants && syncedVariantsKeyRef.current !== exercise?.id}
+                  onAddVariant={(variant) =>
+                    setSelectedVariants((prev) =>
+                      prev.some((v) => v.id === variant.id) ? prev : [...prev, variant]
+                    )
+                  }
+                  onRemoveVariant={(variantId) =>
+                    setSelectedVariants((prev) => prev.filter((v) => v.id !== variantId))
+                  }
+                  disabled={isSubmitting}
+                />
+              )}
 
               <FormField
                 control={form.control}

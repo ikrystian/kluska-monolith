@@ -83,6 +83,12 @@ export interface ExerciseFormData {
   animationUrl?: string;
   type?: 'weight' | 'duration' | 'reps';
   description?: string;
+  /** ID ćwiczenia głównego, gdy to ćwiczenie jest wariantem (`null` = ćwiczenie główne). */
+  variantOf?: string | null;
+  /** Docelowe ID wariantów przypisanych do tego ćwiczenia głównego. */
+  variantIds?: string[];
+  /** Początkowe ID wariantów przed edycją (do zapisu samej różnicy). */
+  initialVariantIds?: string[];
 }
 
 export interface ExerciseFiltersProps {

@@ -186,7 +186,9 @@ export function ExercisesListView(props: ExercisesListViewProps) {
       [SETUP_GROUPS.animation]: data.animationUrl,
     };
 
+    const manageVariants = role === 'admin';
     try {
+      let savedExerciseId: string | undefined;
       if (selectedExercise) {
         // Update existing exercise
         const updatedData = {
@@ -198,12 +200,14 @@ export function ExercisesListView(props: ExercisesListViewProps) {
           setup: withSetupValues(selectedExercise.setup, setupValues),
           type: data.type,
           description: data.description ?? '',
+          ...(manageVariants ? { variantOf: data.variantOf || null } : {}),
           // Legacy support
           muscleGroup: data.mainMuscleGroups[0],
           image: data.mediaUrl,
           imageHint: data.name.toLowerCase(),
         };
         await updateDoc('exercises', selectedExercise.id, updatedData);
+        savedExerciseId = selectedExercise.id;
         toast({ title: "Sukces!", description: "Ćwiczenie zostało zaktualizowane." });
       } else {
         // Create new exercise
@@ -216,15 +220,31 @@ export function ExercisesListView(props: ExercisesListViewProps) {
           setup: withSetupValues([], setupValues),
           type: data.type,
           description: data.description ?? '',
+          ...(manageVariants && data.variantOf ? { variantOf: data.variantOf } : {}),
           // Legacy support
           muscleGroup: data.mainMuscleGroups[0],
           image: data.mediaUrl,
           imageHint: data.name.toLowerCase(),
           ownerId: role === 'admin' ? 'public' : user.uid,
         };
-        await createDoc('exercises', newExerciseData);
+        const created = await createDoc('exercises', newExerciseData);
+        savedExerciseId = created?.id;
         toast({ title: "Sukces!", description: "Nowe ćwiczenie zostało dodane." });
       }
+
+      if (manageVariants && savedExerciseId && !data.variantOf) {
+        const nextIds = new Set(data.variantIds ?? []);
+        const prevIds = new Set(data.initialVariantIds ?? []);
+        const toLink = [...nextIds].filter((id) => !prevIds.has(id));
+        const toUnlink = [...prevIds].filter((id) => !nextIds.has(id));
+        if (toLink.length > 0 || toUnlink.length > 0) {
+          await Promise.all([
+            ...toLink.map((id) => updateDoc('exercises', id, { variantOf: savedExerciseId })),
+            ...toUnlink.map((id) => updateDoc('exercises', id, { variantOf: null })),
+          ]);
+        }
+      }
+
       closeFormDialog();
       refetchExercises();
     } catch (error) {
@@ -547,6 +567,7 @@ export function ExercisesListView(props: ExercisesListViewProps) {
         muscleGroupOptions={muscleGroupOptions}
         showImageUpload={canCreate || role === 'admin'}
         showAiAnimation={role === 'admin'}
+        showVariantRelations={role === 'admin'}
       />
 
       {/* Progress Dialog */}
