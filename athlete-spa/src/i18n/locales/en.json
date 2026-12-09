@@ -3672,5 +3672,17 @@
   "Dowolna kategoria": "Any category",
   "Dowolny typ": "Any type",
   "Dowolny sprzęt": "Any equipment",
-  "Zawęź bibliotekę po kategorii, typie i sprzęcie.": "Filter the library by category, type, and equipment."
+  "Zawęź bibliotekę po kategorii, typie i sprzęcie.": "Filter the library by category, type, and equipment.",
+  "Klonuj": "Clone",
+  "Zmniejsz ciężar o 5 kg": "Decrease weight by 5 kg",
+  "Zwiększ ciężar o 5 kg": "Increase weight by 5 kg",
+  "Zmniejsz liczbę powtórzeń o 1": "Decrease reps by 1",
+  "Zwiększ liczbę powtórzeń o 1": "Increase reps by 1",
+  "Usunąć serię?": "Delete set?",
+  "Seria {number} zostanie usunięta z tego ćwiczenia.": "Set {number} will be removed from this exercise.",
+  "RIR {rir} — zmień powtórzenia w zapasie": "RIR {rir} — change reps in reserve",
+  "Ustaw RIR (powtórzenia w zapasie)": "Set RIR (reps in reserve)",
+  "RIR (powtórzenia w zapasie)": "RIR (reps in reserve)",
+  "Ile powtórzeń zostało?": "How many reps left?",
+  "upadek": "failure"
 }

@@ -3671,5 +3671,17 @@
   "Dowolna kategoria": "Beliebige Kategorie",
   "Dowolny typ": "Beliebiger Typ",
   "Dowolny sprzęt": "Beliebige Ausrüstung",
-  "Zawęź bibliotekę po kategorii, typie i sprzęcie.": "Filtere die Bibliothek nach Kategorie, Typ und Ausrüstung."
+  "Zawęź bibliotekę po kategorii, typie i sprzęcie.": "Filtere die Bibliothek nach Kategorie, Typ und Ausrüstung.",
+  "Klonuj": "Klonen",
+  "Zmniejsz ciężar o 5 kg": "Gewicht um 5 kg verringern",
+  "Zwiększ ciężar o 5 kg": "Gewicht um 5 kg erhöhen",
+  "Zmniejsz liczbę powtórzeń o 1": "Wiederholungen um 1 verringern",
+  "Zwiększ liczbę powtórzeń o 1": "Wiederholungen um 1 erhöhen",
+  "Usunąć serię?": "Satz löschen?",
+  "Seria {number} zostanie usunięta z tego ćwiczenia.": "Satz {number} wird aus dieser Übung entfernt.",
+  "RIR {rir} — zmień powtórzenia w zapasie": "RIR {rir} — Wiederholungen in Reserve ändern",
+  "Ustaw RIR (powtórzenia w zapasie)": "RIR festlegen (Wiederholungen in Reserve)",
+  "RIR (powtórzenia w zapasie)": "RIR (Wiederholungen in Reserve)",
+  "Ile powtórzeń zostało?": "Wie viele Wiederholungen übrig?",
+  "upadek": "Versagen"
 }

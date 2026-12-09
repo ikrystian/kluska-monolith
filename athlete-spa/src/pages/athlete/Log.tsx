@@ -5,7 +5,7 @@ import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useForm, useFieldArray, FormProvider, useFormContext } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { PlusCircle, Trash2, Save, Loader2, Dumbbell, ArrowLeft, ArrowRight, Play, Calendar, ChevronRight, ChevronDown, LayoutList, GalleryHorizontal, RotateCcw, Check, CheckCircle2, Timer, AlertCircle, Minus, Plus, X, Camera, Image as ImageIcon, Footprints, BookOpen, House } from 'lucide-react';
+import { PlusCircle, Trash2, Copy, Save, Loader2, Dumbbell, ArrowLeft, ArrowRight, Play, Calendar, ChevronRight, ChevronDown, LayoutList, GalleryHorizontal, RotateCcw, Check, CheckCircle2, Timer, AlertCircle, Minus, Plus, X, Camera, Image as ImageIcon, Footprints, BookOpen, House } from 'lucide-react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { Button } from '@/components/ui/button';
@@ -48,7 +48,8 @@ import {
 import { haptic } from '@/lib/haptics';
 import { isSpotifyWidgetEnabled } from '@/lib/app-permissions';
 import { PlateCalculator } from '@/components/workout/PlateCalculator';
-import { RpeSelector } from '@/components/workout/RpeSelector';
+import { rpeToRir } from '@/components/workout/RpeSelector';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ExerciseHistoryBadge } from '@/components/workout/ExerciseProgressIndicator';
 import { SpotifyWidget } from '@/components/workout/SpotifyWidget';
 import { AddExerciseSheet } from '@/components/workout/AddExerciseSheet';
@@ -72,6 +73,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { CarouselWorkoutView } from '@/components/workout/CarouselWorkoutView';
 import { SetTypeModal } from '@/components/workout/SetTypeModal';
 import { getSetTypeConfig, type ExerciseType } from '@/lib/set-type-config';
+import { useMotionValue, useTransform, type PanInfo } from 'framer-motion';
 import { AnimatePresence, motion, listItemMotion } from '@/components/motion';
 import { cn } from '@/lib/utils';
 import { useSWRConfig } from 'swr';
@@ -1420,13 +1422,459 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
   )
 }
 
+const SET_CONFETTI_COLORS = [
+  '#a3e635', // bright lime
+  '#f97316', // vivid orange
+  '#3b82f6', // electric blue
+  '#facc15', // gold
+  '#ec4899', // magenta
+  '#10b981', // emerald
+];
+
+const RIR_OPTIONS = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4] as const;
+
+interface ConfettiParticle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  color: string;
+  rotation: number;
+  rotationSpeed: number;
+  tiltPhase: number;
+  tiltSpeed: number;
+  life: number;
+  maxLife: number;
+  isCircle: boolean;
+}
+
+const activeConfettiParticles: ConfettiParticle[] = [];
+let confettiCanvasEl: HTMLCanvasElement | null = null;
+let confettiRafId: number | null = null;
+let confettiLastTime = 0;
+
+function stepConfetti(now: number) {
+  if (!confettiCanvasEl) {
+    confettiRafId = null;
+    return;
+  }
+  const ctx = confettiCanvasEl.getContext('2d');
+  if (!ctx) {
+    confettiCanvasEl.remove();
+    confettiCanvasEl = null;
+    confettiRafId = null;
+    return;
+  }
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const targetW = Math.floor(w * dpr);
+  const targetH = Math.floor(h * dpr);
+  if (confettiCanvasEl.width !== targetW || confettiCanvasEl.height !== targetH) {
+    confettiCanvasEl.width = targetW;
+    confettiCanvasEl.height = targetH;
+  }
+
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const dt = confettiLastTime ? Math.min((now - confettiLastTime) / 16.67, 2.5) : 1;
+  confettiLastTime = now;
+
+  for (let i = activeConfettiParticles.length - 1; i >= 0; i--) {
+    const p = activeConfettiParticles[i];
+    p.life += dt;
+    if (p.life >= p.maxLife) {
+      activeConfettiParticles.splice(i, 1);
+      continue;
+    }
+
+    p.vx *= Math.pow(0.965, dt);
+    p.vy = p.vy * Math.pow(0.965, dt) + 0.25 * dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.rotation += p.rotationSpeed * dt;
+    p.tiltPhase += p.tiltSpeed * dt;
+
+    const progress = p.life / p.maxLife;
+    const alpha = progress > 0.65 ? Math.max(0, 1 - (progress - 0.65) / 0.35) : 1;
+    const tilt = Math.cos(p.tiltPhase);
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rotation);
+    ctx.fillStyle = p.color;
+
+    if (p.isCircle) {
+      ctx.beginPath();
+      ctx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillRect(-p.size / 2, (-p.size * 0.55 * tilt) / 2, p.size, Math.max(1.5, Math.abs(p.size * 0.55 * tilt)));
+    }
+    ctx.restore();
+  }
+
+  if (activeConfettiParticles.length > 0) {
+    confettiRafId = window.requestAnimationFrame(stepConfetti);
+  } else {
+    confettiCanvasEl.remove();
+    confettiCanvasEl = null;
+    confettiRafId = null;
+    confettiLastTime = 0;
+  }
+}
+
+/** Fires a crisp canvas confetti burst anchored to the clicked completion button. */
+function fireSetConfetti(el: HTMLElement | null) {
+  if (typeof window === 'undefined' || typeof document === 'undefined' || !el) return;
+
+  const rect = el.getBoundingClientRect();
+  const ox = rect.left + rect.width / 2;
+  const oy = rect.top + rect.height / 2;
+
+  for (let i = 0; i < 32; i++) {
+    // Bias angles upward and inward so particles stay visible on the right edge of mobile screens
+    const angle = -Math.PI * 1.08 + Math.random() * (Math.PI * 1.24);
+    const speed = 3.8 + Math.random() * 6.2;
+    activeConfettiParticles.push({
+      x: ox,
+      y: oy,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - 1.5,
+      size: 6 + Math.random() * 4.5,
+      color: SET_CONFETTI_COLORS[i % SET_CONFETTI_COLORS.length],
+      rotation: Math.random() * Math.PI * 2,
+      rotationSpeed: (Math.random() - 0.5) * 0.28,
+      tiltPhase: Math.random() * Math.PI * 2,
+      tiltSpeed: 0.14 + Math.random() * 0.18,
+      life: 0,
+      maxLife: 44 + Math.random() * 24,
+      isCircle: i % 4 === 0,
+    });
+  }
+
+  if (!confettiCanvasEl) {
+    confettiCanvasEl = document.createElement('canvas');
+    confettiCanvasEl.setAttribute('aria-hidden', 'true');
+    confettiCanvasEl.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999;';
+    document.body.appendChild(confettiCanvasEl);
+  }
+
+  if (confettiRafId === null) {
+    confettiLastTime = 0;
+    confettiRafId = window.requestAnimationFrame(stepConfetti);
+  }
+}
+
+/** Compact RIR button placed before the completion button; stores value as `rpe = 10 - rir`. */
+function RirButton({
+  value,
+  onChange,
+  isActive,
+}: {
+  value: number | undefined;
+  onChange: (value: number | undefined) => void;
+  isActive: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const hasValue = value !== undefined && value !== null && Number(value) > 0;
+  const rir = hasValue ? Math.max(0, Math.round((10 - Number(value)) * 10) / 10) : null;
+
+  const handleSelectRir = (nextRir: number) => {
+    haptic('tap');
+    onChange(rir === nextRir ? undefined : 10 - nextRir);
+    setOpen(false);
+  };
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-label={
+            rir !== null
+              ? t('RIR {rir} — zmień powtórzenia w zapasie', { rir })
+              : t('Ustaw RIR (powtórzenia w zapasie)')
+          }
+          className={cn(
+            'flex h-11 w-full flex-col items-center justify-center rounded-xl transition-[transform,background-color,border-color] active:scale-90',
+            rir !== null
+              ? 'bg-primary/15 text-primary ring-1 ring-primary/30'
+              : isActive
+                ? 'border border-border/80 bg-background text-muted-foreground'
+                : 'bg-secondary text-muted-foreground'
+          )}
+        >
+          {rir !== null ? (
+            <>
+              <span className="font-display text-base font-bold leading-none tabular-nums">{rir}</span>
+              <span className="mt-0.5 text-[8px] font-bold uppercase leading-none tracking-wider opacity-75">RIR</span>
+            </>
+          ) : (
+            <span className="text-[11px] font-semibold uppercase tracking-wide">RIR</span>
+          )}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        align="end"
+        side="top"
+        className="w-64 p-3"
+        onPointerDown={(e) => e.stopPropagation()}
+      >
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <div>
+            <p className="text-xs font-semibold">{t('RIR (powtórzenia w zapasie)')}</p>
+            <p className="text-[11px] text-muted-foreground">
+              {rir !== null ? rpeToRir(10 - rir) : t('Ile powtórzeń zostało?')}
+            </p>
+          </div>
+          {rir !== null && (
+            <button
+              type="button"
+              onClick={() => {
+                haptic('tap');
+                onChange(undefined);
+                setOpen(false);
+              }}
+              className="rounded-lg px-2 py-1 text-[11px] font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
+            >
+              {t('Wyczyść')}
+            </button>
+          )}
+        </div>
+        <div className="grid grid-cols-3 gap-1.5">
+          {RIR_OPTIONS.map((option) => {
+            const selected = rir === option;
+            return (
+              <button
+                key={option}
+                type="button"
+                onClick={() => handleSelectRir(option)}
+                className={cn(
+                  'flex h-10 flex-col items-center justify-center rounded-xl border text-sm font-bold tabular-nums transition-all active:scale-95',
+                  selected
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border/60 bg-secondary/40 text-foreground hover:bg-secondary'
+                )}
+              >
+                <span className="leading-none">{option}</span>
+                {option === 0 && (
+                  <span className={cn('mt-0.5 text-[9px] font-medium leading-none', selected ? 'text-primary-foreground/85' : 'text-muted-foreground')}>
+                    {t('upadek')}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/** Numeric set input flanked by `-` and `+` stepper buttons. */
+function SetStepperInput({
+  value,
+  onChange,
+  onBlur,
+  name,
+  stepDelta,
+  inputStep,
+  inputMode,
+  ariaLabel,
+  decreaseLabel,
+  increaseLabel,
+  isActive,
+  hasError,
+  isCompleted,
+  onStep,
+}: {
+  value: number | string | undefined;
+  onChange: (value: number | React.ChangeEvent<HTMLInputElement>) => void;
+  onBlur: () => void;
+  name: string;
+  stepDelta: number;
+  inputStep?: string;
+  inputMode: 'decimal' | 'numeric';
+  ariaLabel: string;
+  decreaseLabel: string;
+  increaseLabel: string;
+  isActive: boolean;
+  hasError: boolean;
+  isCompleted: boolean;
+  onStep: () => void;
+}) {
+  const adjust = (delta: number) => {
+    const current = Number(value) || 0;
+    const next = Math.max(0, Math.round((current + delta) * 100) / 100);
+    haptic('tap');
+    onChange(next);
+    onStep();
+  };
+
+  return (
+    <div
+      className={cn(
+        'flex h-11 min-w-0 items-center overflow-hidden rounded-xl transition-colors',
+        isCompleted
+          ? 'bg-transparent'
+          : isActive
+            ? 'bg-background ring-1 ring-primary/60'
+            : 'bg-secondary',
+        hasError && 'ring-1 ring-destructive'
+      )}
+    >
+      <button
+        type="button"
+        onClick={() => adjust(-stepDelta)}
+        aria-label={decreaseLabel}
+        className="grid h-full w-5 shrink-0 place-items-center text-muted-foreground transition-colors active:scale-90 active:bg-foreground/10 active:text-foreground sm:w-7"
+      >
+        <Minus className="h-3 w-3 sm:h-3.5 sm:w-3.5" strokeWidth={2.5} />
+      </button>
+      <Input
+        type="number"
+        inputMode={inputMode}
+        step={inputStep}
+        min={0}
+        placeholder="0"
+        aria-label={ariaLabel}
+        name={name}
+        value={value ?? ''}
+        onBlur={onBlur}
+        onFocus={selectAllOnFocus}
+        onChange={(e) => {
+          onChange(e);
+          onStep();
+        }}
+        className="h-full min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 text-center font-display text-[1.125rem] font-bold leading-none tabular-nums focus-visible:border-0 sm:text-[1.375rem] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+      />
+      <button
+        type="button"
+        onClick={() => adjust(stepDelta)}
+        aria-label={increaseLabel}
+        className="grid h-full w-5 shrink-0 place-items-center text-muted-foreground transition-colors active:scale-90 active:bg-foreground/10 active:text-foreground sm:w-7"
+      >
+        <Plus className="h-3 w-3 sm:h-3.5 sm:w-3.5" strokeWidth={2.5} />
+      </button>
+    </div>
+  );
+}
+
+const SET_SWIPE_OFFSET = 72;
+const SET_SWIPE_VELOCITY = 450;
+
+/**
+ * Wraps a set row with horizontal drag gestures:
+ * - drag right: clone the set (reveals Copy icon)
+ * - drag left: request set deletion (reveals Trash icon)
+ */
+function SwipeableSetRow({
+  isCompleted,
+  isActive,
+  onClone,
+  onRequestDelete,
+  children,
+}: {
+  isCompleted: boolean;
+  isActive: boolean;
+  onClone: () => void;
+  onRequestDelete: () => void;
+  children: React.ReactNode;
+}) {
+  const x = useMotionValue(0);
+  const armedSideRef = useRef<'left' | 'right' | null>(null);
+
+  const cloneBgOpacity = useTransform(x, [0, 8], [0, 1]);
+  const cloneContentOpacity = useTransform(x, [12, SET_SWIPE_OFFSET], [0.45, 1]);
+  const cloneIconScale = useTransform(x, [12, SET_SWIPE_OFFSET], [0.8, 1.15]);
+
+  const deleteBgOpacity = useTransform(x, [-8, 0], [1, 0]);
+  const deleteContentOpacity = useTransform(x, [-SET_SWIPE_OFFSET, -12], [1, 0.45]);
+  const deleteIconScale = useTransform(x, [-SET_SWIPE_OFFSET, -12], [1.15, 0.8]);
+
+  const handleDrag = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    if (info.offset.x <= -SET_SWIPE_OFFSET && armedSideRef.current !== 'left') {
+      armedSideRef.current = 'left';
+      haptic('tap');
+    } else if (info.offset.x >= SET_SWIPE_OFFSET && armedSideRef.current !== 'right') {
+      armedSideRef.current = 'right';
+      haptic('tap');
+    } else if (Math.abs(info.offset.x) < SET_SWIPE_OFFSET) {
+      armedSideRef.current = null;
+    }
+  };
+
+  const handleDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    armedSideRef.current = null;
+    if (info.offset.x >= SET_SWIPE_OFFSET || (info.offset.x >= 36 && info.velocity.x >= SET_SWIPE_VELOCITY)) {
+      onClone();
+    } else if (info.offset.x <= -SET_SWIPE_OFFSET || (info.offset.x <= -36 && info.velocity.x <= -SET_SWIPE_VELOCITY)) {
+      onRequestDelete();
+    }
+  };
+
+  return (
+    <div className="relative overflow-hidden rounded-xl">
+      {/* Revealed action backdrops */}
+      <motion.div
+        aria-hidden
+        style={{ opacity: cloneBgOpacity }}
+        className="pointer-events-none absolute inset-0 flex items-center justify-start bg-primary pl-4 text-primary-foreground"
+      >
+        <motion.div style={{ opacity: cloneContentOpacity, scale: cloneIconScale }} className="flex items-center gap-1.5">
+          <Copy className="h-4 w-4" />
+          <span className="text-xs font-semibold">{t('Klonuj')}</span>
+        </motion.div>
+      </motion.div>
+
+      <motion.div
+        aria-hidden
+        style={{ opacity: deleteBgOpacity }}
+        className="pointer-events-none absolute inset-0 flex items-center justify-end bg-destructive pr-4 text-destructive-foreground"
+      >
+        <motion.div style={{ opacity: deleteContentOpacity, scale: deleteIconScale }} className="flex items-center gap-1.5">
+          <span className="text-xs font-semibold">{t('Usuń')}</span>
+          <Trash2 className="h-4 w-4" />
+        </motion.div>
+      </motion.div>
+
+      {/* Opaque card base keeps backdrops hidden until dragged */}
+      <motion.div
+        drag="x"
+        dragDirectionLock
+        dragConstraints={{ left: 0, right: 0 }}
+        dragElastic={0.45}
+        onDrag={handleDrag}
+        onDragEnd={handleDragEnd}
+        style={{ x, touchAction: 'pan-y' }}
+        className="relative rounded-xl bg-card"
+      >
+        <div
+          className={cn(
+            'rounded-xl transition-colors',
+            isCompleted ? 'bg-volt/10' : isActive ? 'bg-primary/10' : ''
+          )}
+        >
+          {children}
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
 function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExercises, userId, onSetCompleted }: { index: number, exerciseDetails: Exercise | undefined, onRemoveExercise: () => void, isLoadingExercises: boolean, userId: string | null, onSetCompleted?: (restSeconds: number) => void }) {
-  const { control, watch, setValue } = useFormContext<LogFormValues>();
-  const { fields, append, remove } = useFieldArray({
+  const { control, watch, setValue, getValues } = useFormContext<LogFormValues>();
+  const { fields, append, insert, remove } = useFieldArray({
     control,
     name: `exerciseSeries.${index}.sets`
   });
   const [validationErrors, setValidationErrors] = useState<Record<number, string>>({});
+  const [pendingDeleteSetIndex, setPendingDeleteSetIndex] = useState<number | null>(null);
   const { toast } = useToast();
 
   // Get exercise type from exercise details
@@ -1455,8 +1903,8 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
       duration: watch(`exerciseSeries.${index}.sets.${setIndex}.duration`),
     });
 
-  // Handle set completion with validation
-  const handleSetCompletion = (setIndex: number, currentValue: boolean) => {
+  // Handle set completion with validation; returns true if the set was marked completed
+  const handleSetCompletion = (setIndex: number, currentValue: boolean): boolean => {
     // If trying to mark as complete (not unchecking), validate first
     if (!currentValue) {
       const validation = validateSet(setIndex);
@@ -1468,7 +1916,7 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
           description: validation.error || t('Wprowadź wymagane dane przed zatwierdzeniem serii.'),
           variant: "destructive",
         });
-        return;
+        return false;
       }
     }
 
@@ -1487,7 +1935,10 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
     if (!currentValue) {
       const rest = Number(watch(`exerciseSeries.${index}.sets.${setIndex}.restTimeSeconds`)) || 0;
       onSetCompleted?.(rest);
+      return true;
     }
+
+    return false;
   };
 
   // Clear validation error when user changes input
@@ -1532,6 +1983,46 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
     }
   };
 
+  const handleCloneSet = (setIndex: number) => {
+    const source = getValues(`exerciseSeries.${index}.sets.${setIndex}`);
+    if (!source) return;
+    insert(setIndex + 1, {
+      number: setIndex + 2,
+      type: source.type || SetType.WorkingSet,
+      reps: source.reps ?? 0,
+      weight: source.weight ?? 0,
+      restTimeSeconds: Number(source.restTimeSeconds) || 60,
+      duration: source.duration,
+      completed: false,
+    });
+    setValidationErrors(prev => {
+      const next: Record<number, string> = {};
+      for (const [k, v] of Object.entries(prev)) {
+        const idx = Number(k);
+        next[idx >= setIndex + 1 ? idx + 1 : idx] = v;
+      }
+      return next;
+    });
+    haptic('tap');
+  };
+
+  const confirmDeleteSet = () => {
+    if (pendingDeleteSetIndex === null) return;
+    const removeIdx = pendingDeleteSetIndex;
+    remove(removeIdx);
+    setValidationErrors(prev => {
+      const next: Record<number, string> = {};
+      for (const [k, v] of Object.entries(prev)) {
+        const idx = Number(k);
+        if (idx < removeIdx) next[idx] = v;
+        else if (idx > removeIdx) next[idx - 1] = v;
+      }
+      return next;
+    });
+    haptic('tap');
+    setPendingDeleteSetIndex(null);
+  };
+
   const tempo = watch(`exerciseSeries.${index}.tempo`);
   const tip = watch(`exerciseSeries.${index}.tip`);
 
@@ -1546,12 +2037,12 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
   // Label + input columns differ by exercise type; rows and their heading share one template.
   const gridColumns =
     exerciseType === 'weight'
-      ? 'grid-cols-[2.25rem_minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.8fr)_2.75rem]'
-      : 'grid-cols-[2.25rem_minmax(0,1fr)_minmax(0,1.6fr)_2.75rem]';
+      ? 'grid-cols-[1.25rem_minmax(2rem,0.42fr)_minmax(0,1.12fr)_minmax(0,1fr)_2.125rem_2.375rem]'
+      : 'grid-cols-[1.25rem_minmax(2.25rem,0.5fr)_minmax(0,1.7fr)_2.125rem_2.375rem]';
 
   const inputClass = (isActive: boolean, hasError: boolean, isCompleted: boolean) =>
     cn(
-      'h-12 rounded-xl px-1 text-center font-display text-[1.625rem] font-bold tabular-nums',
+      'h-11 rounded-xl px-1 text-center font-display text-[1.5rem] font-bold tabular-nums',
       isCompleted && 'bg-transparent',
       isActive && 'bg-background ring-1 ring-primary/60',
       hasError && 'ring-1 ring-destructive'
@@ -1653,7 +2144,7 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
 
       <div className="rounded-2xl bg-card p-1.5">
         {/* Column labels mirror the set rows below */}
-        <div className={cn('grid items-center gap-1.5 px-0.5 pb-1 pt-1 text-center text-xs font-medium text-muted-foreground', gridColumns)}>
+        <div className={cn('grid items-center gap-1 px-0.5 pb-1 pt-1 text-center text-xs font-medium text-muted-foreground', gridColumns)}>
           <span>{t('Seria')}</span>
           <span>{t('Ostatnio')}</span>
           {exerciseType === 'weight' ? (
@@ -1664,6 +2155,7 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
           ) : (
             <span>{exerciseType === 'reps' ? t('Powtórzenia') : t('Czas (s)')}</span>
           )}
+          <span>RIR</span>
           <span className="sr-only">{t('Zaliczona')}</span>
         </div>
 
@@ -1683,89 +2175,149 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
 
               return (
                 <motion.div key={setField.id} {...listItemMotion}>
-                  <div
-                    className={cn(
-                      'grid items-center gap-2.5 rounded-xl px-0.5 py-1 transition-colors',
-                      gridColumns,
-                      isCompleted ? 'bg-volt/10' : isActive ? 'bg-primary/10' : ''
-                    )}
+                  <SwipeableSetRow
+                    isCompleted={Boolean(isCompleted)}
+                    isActive={isActive}
+                    onClone={() => handleCloneSet(setIndex)}
+                    onRequestDelete={() => setPendingDeleteSetIndex(setIndex)}
                   >
-                    {/* Set number doubles as the type picker: number = working set,
-                  colored icon = special set. The modal also allows deleting. */}
-                    <FormField
-                      control={control}
-                      name={`exerciseSeries.${index}.sets.${setIndex}.type`}
-                      render={({ field }) => {
-                        const typeConfig = getSetTypeConfig(field.value || SetType.WorkingSet);
-                        const isWorkingSet = (field.value || SetType.WorkingSet) === SetType.WorkingSet;
-                        const TypeIcon = typeConfig.icon;
-                        return (
-                          <FormItem className="space-y-0">
-                            <FormControl>
-                              <SetTypeModal
-                                value={field.value || SetType.WorkingSet}
-                                onChange={field.onChange}
-                                onDeleteSet={() => remove(setIndex)}
-                                renderTrigger={
-                                  <button
-                                    type="button"
-                                    aria-label={t('Seria {number}: {type}', { number: setIndex + 1, type: typeConfig.name })}
-                                    className={cn(
-                                      'flex h-12 w-full items-center justify-center rounded-xl font-display text-xl font-bold tabular-nums',
-                                      isWorkingSet ? 'text-muted-foreground' : cn(typeConfig.bgColorClass, typeConfig.colorClass)
-                                    )}
-                                  >
-                                    {isWorkingSet ? setIndex + 1 : <TypeIcon className="h-4 w-4" />}
-                                  </button>
-                                }
-                              />
-                            </FormControl>
-                          </FormItem>
-                        );
-                      }}
-                    />
-
-                    <button
-                      type="button"
-                      disabled={!exerciseHistory?.sets[setIndex]}
-                      onClick={() => applyPrevious(setIndex)}
-                      aria-label={t('Wpisz wynik z poprzedniego treningu')}
-                      className="truncate rounded-lg py-1 text-center text-[13px] font-medium tabular-nums text-muted-foreground active:bg-secondary"
+                    <div
+                      className={cn(
+                        'grid items-center gap-1 px-0.5 py-1',
+                        gridColumns
+                      )}
                     >
-                      {previousLabel(setIndex)}
-                    </button>
+                      {/* Set number doubles as the type picker: number = working set,
+                    colored icon = special set. The modal also allows deleting. */}
+                      <FormField
+                        control={control}
+                        name={`exerciseSeries.${index}.sets.${setIndex}.type`}
+                        render={({ field }) => {
+                          const typeConfig = getSetTypeConfig(field.value || SetType.WorkingSet);
+                          const isWorkingSet = (field.value || SetType.WorkingSet) === SetType.WorkingSet;
+                          const TypeIcon = typeConfig.icon;
+                          return (
+                            <FormItem className="space-y-0">
+                              <FormControl>
+                                <SetTypeModal
+                                  value={field.value || SetType.WorkingSet}
+                                  onChange={field.onChange}
+                                  onDeleteSet={() => setPendingDeleteSetIndex(setIndex)}
+                                  renderTrigger={
+                                    <button
+                                      type="button"
+                                      aria-label={t('Seria {number}: {type}', { number: setIndex + 1, type: typeConfig.name })}
+                                      className={cn(
+                                        'flex h-11 w-full items-center justify-center rounded-lg text-xs font-semibold tabular-nums',
+                                        isWorkingSet ? 'text-muted-foreground/80' : cn(typeConfig.bgColorClass, typeConfig.colorClass)
+                                      )}
+                                    >
+                                      {isWorkingSet ? setIndex + 1 : <TypeIcon className="h-3.5 w-3.5" />}
+                                    </button>
+                                  }
+                                />
+                              </FormControl>
+                            </FormItem>
+                          );
+                        }}
+                      />
 
-                    {/* Conditional fields based on exercise type */}
-                    {exerciseType === 'weight' ? (
-                      <>
+                      <button
+                        type="button"
+                        disabled={!exerciseHistory?.sets[setIndex]}
+                        onClick={() => applyPrevious(setIndex)}
+                        aria-label={t('Wpisz wynik z poprzedniego treningu')}
+                        className="truncate rounded-lg py-1 text-center text-[11px] font-medium tabular-nums text-muted-foreground active:bg-secondary"
+                      >
+                        {previousLabel(setIndex)}
+                      </button>
+
+                      {/* Conditional fields based on exercise type */}
+                      {exerciseType === 'weight' ? (
+                        <>
+                          <FormField
+                            control={control}
+                            name={`exerciseSeries.${index}.sets.${setIndex}.weight`}
+                            render={({ field }) => (
+                              <FormItem className="min-w-0 space-y-0">
+                                <FormControl>
+                                  <SetStepperInput
+                                    value={field.value}
+                                    onChange={field.onChange}
+                                    onBlur={field.onBlur}
+                                    name={field.name}
+                                    stepDelta={5}
+                                    inputStep="0.5"
+                                    inputMode="decimal"
+                                    ariaLabel={t('Ciężar w kilogramach')}
+                                    decreaseLabel={t('Zmniejsz ciężar o 5 kg')}
+                                    increaseLabel={t('Zwiększ ciężar o 5 kg')}
+                                    isActive={isActive}
+                                    hasError={hasError && (field.value === undefined || field.value === null || (field.value as unknown) === '')}
+                                    isCompleted={Boolean(isCompleted)}
+                                    onStep={() => clearValidationError(setIndex)}
+                                  />
+                                </FormControl>
+                              </FormItem>
+                            )}
+                          />
+
+                          <FormField
+                            control={control}
+                            name={`exerciseSeries.${index}.sets.${setIndex}.reps`}
+                            render={({ field }) => (
+                              <FormItem className="min-w-0 space-y-0">
+                                <FormControl>
+                                  <SetStepperInput
+                                    value={field.value}
+                                    onChange={field.onChange}
+                                    onBlur={field.onBlur}
+                                    name={field.name}
+                                    stepDelta={1}
+                                    inputMode="numeric"
+                                    ariaLabel={t('Liczba powtórzeń')}
+                                    decreaseLabel={t('Zmniejsz liczbę powtórzeń o 1')}
+                                    increaseLabel={t('Zwiększ liczbę powtórzeń o 1')}
+                                    isActive={isActive}
+                                    hasError={hasError && (!field.value || field.value <= 0)}
+                                    isCompleted={Boolean(isCompleted)}
+                                    onStep={() => clearValidationError(setIndex)}
+                                  />
+                                </FormControl>
+                              </FormItem>
+                            )}
+                          />
+                        </>
+                      ) : exerciseType === 'reps' ? (
                         <FormField
                           control={control}
-                          name={`exerciseSeries.${index}.sets.${setIndex}.weight`}
+                          name={`exerciseSeries.${index}.sets.${setIndex}.reps`}
                           render={({ field }) => (
                             <FormItem className="min-w-0 space-y-0">
                               <FormControl>
-                                <Input
-                                  type="number"
-                                  inputMode="decimal"
-                                  step="0.5"
-                                  placeholder="0"
-                                  aria-label={t('Ciężar w kilogramach')}
-                                  {...field}
-                                  onFocus={selectAllOnFocus}
-                                  onChange={(e) => {
-                                    field.onChange(e);
-                                    clearValidationError(setIndex);
-                                  }}
-                                  className={inputClass(isActive, hasError && (field.value === undefined || field.value === null || (field.value as unknown) === ''), Boolean(isCompleted))}
+                                <SetStepperInput
+                                  value={field.value}
+                                  onChange={field.onChange}
+                                  onBlur={field.onBlur}
+                                  name={field.name}
+                                  stepDelta={1}
+                                  inputMode="numeric"
+                                  ariaLabel={t('Liczba powtórzeń')}
+                                  decreaseLabel={t('Zmniejsz liczbę powtórzeń o 1')}
+                                  increaseLabel={t('Zwiększ liczbę powtórzeń o 1')}
+                                  isActive={isActive}
+                                  hasError={hasError && (!field.value || field.value <= 0)}
+                                  isCompleted={Boolean(isCompleted)}
+                                  onStep={() => clearValidationError(setIndex)}
                                 />
                               </FormControl>
                             </FormItem>
                           )}
                         />
-
+                      ) : (
                         <FormField
                           control={control}
-                          name={`exerciseSeries.${index}.sets.${setIndex}.reps`}
+                          name={`exerciseSeries.${index}.sets.${setIndex}.duration`}
                           render={({ field }) => (
                             <FormItem className="min-w-0 space-y-0">
                               <FormControl>
@@ -1773,7 +2325,7 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
                                   type="number"
                                   inputMode="numeric"
                                   placeholder="0"
-                                  aria-label={t('Liczba powtórzeń')}
+                                  aria-label={t('Czas w sekundach')}
                                   {...field}
                                   onFocus={selectAllOnFocus}
                                   onChange={(e) => {
@@ -1786,106 +2338,84 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
                             </FormItem>
                           )}
                         />
-                      </>
-                    ) : exerciseType === 'reps' ? (
+                      )}
+
                       <FormField
                         control={control}
-                        name={`exerciseSeries.${index}.sets.${setIndex}.reps`}
+                        name={`exerciseSeries.${index}.sets.${setIndex}.rpe`}
                         render={({ field }) => (
-                          <FormItem className="min-w-0 space-y-0">
+                          <FormItem className="space-y-0">
                             <FormControl>
-                              <Input
-                                type="number"
-                                inputMode="numeric"
-                                placeholder="0"
-                                aria-label={t('Liczba powtórzeń')}
-                                {...field}
-                                onFocus={selectAllOnFocus}
-                                onChange={(e) => {
-                                  field.onChange(e);
-                                  clearValidationError(setIndex);
-                                }}
-                                className={inputClass(isActive, hasError && (!field.value || field.value <= 0), Boolean(isCompleted))}
+                              <RirButton
+                                value={field.value}
+                                onChange={field.onChange}
+                                isActive={isActive}
                               />
                             </FormControl>
                           </FormItem>
                         )}
                       />
-                    ) : (
+
                       <FormField
                         control={control}
-                        name={`exerciseSeries.${index}.sets.${setIndex}.duration`}
+                        name={`exerciseSeries.${index}.sets.${setIndex}.completed`}
                         render={({ field }) => (
-                          <FormItem className="min-w-0 space-y-0">
+                          <FormItem className="space-y-0">
                             <FormControl>
-                              <Input
-                                type="number"
-                                inputMode="numeric"
-                                placeholder="0"
-                                aria-label={t('Czas w sekundach')}
-                                {...field}
-                                onFocus={selectAllOnFocus}
-                                onChange={(e) => {
-                                  field.onChange(e);
-                                  clearValidationError(setIndex);
+                              <button
+                                type="button"
+                                aria-label={field.value ? t('Cofnij ukończenie serii') : t('Oznacz serię jako ukończoną')}
+                                onClick={(e) => {
+                                  const btn = e.currentTarget;
+                                  if (handleSetCompletion(setIndex, Boolean(field.value))) {
+                                    fireSetConfetti(btn);
+                                  }
                                 }}
-                                className={inputClass(isActive, hasError && (!field.value || field.value <= 0), Boolean(isCompleted))}
-                              />
+                                className={cn(
+                                  'grid h-11 w-full place-items-center rounded-xl transition-[transform,background-color,border-color] active:scale-90',
+                                  field.value
+                                    ? 'bg-volt text-volt-foreground'
+                                    : hasError
+                                      ? 'animate-shake bg-destructive/15 text-destructive'
+                                      : isActive
+                                        ? 'border-2 border-primary bg-primary/10 active:bg-primary/20'
+                                        : 'border border-border/80 bg-secondary active:bg-secondary/70'
+                                )}
+                              >
+                                {field.value ? (
+                                  <Check className="h-5 w-5" strokeWidth={3} />
+                                ) : hasError ? (
+                                  <AlertCircle className="h-5 w-5" />
+                                ) : null}
+                              </button>
                             </FormControl>
                           </FormItem>
                         )}
                       />
-                    )}
-
-                    <FormField
-                      control={control}
-                      name={`exerciseSeries.${index}.sets.${setIndex}.completed`}
-                      render={({ field }) => (
-                        <FormItem className="space-y-0">
-                          <FormControl>
-                            <button
-                              type="button"
-                              aria-label={field.value ? t('Cofnij ukończenie serii') : t('Oznacz serię jako ukończoną')}
-                              onClick={() => handleSetCompletion(setIndex, Boolean(field.value))}
-                              className={cn(
-                                'grid h-12 w-11 place-items-center rounded-xl transition-[transform,background-color] active:scale-90',
-                                field.value
-                                  ? 'bg-volt text-volt-foreground'
-                                  : hasError
-                                    ? 'animate-shake bg-destructive/15 text-destructive'
-                                    : isActive
-                                      ? 'bg-primary text-primary-foreground'
-                                      : 'bg-secondary text-muted-foreground'
-                              )}
-                            >
-                              {hasError && !field.value ? <AlertCircle className="h-5 w-5" /> : <Check className="h-5 w-5" strokeWidth={3} />}
-                            </button>
-                          </FormControl>
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-
-                  {/* RPE is asked only once the set is done — before that there is
-                nothing to rate, and it would crowd the row. */}
-                  {isCompleted && (
-                    <FormField
-                      control={control}
-                      name={`exerciseSeries.${index}.sets.${setIndex}.rpe`}
-                      render={({ field }) => (
-                        <FormItem className="space-y-0 px-1.5 pb-2 pt-1">
-                          <FormControl>
-                            <RpeSelector value={field.value} onChange={field.onChange} />
-                          </FormControl>
-                        </FormItem>
-                      )}
-                    />
-                  )}
+                    </div>
+                  </SwipeableSetRow>
                 </motion.div>
               )
             })}
         </AnimatePresence>
       </div>
+
+      <AlertDialog open={pendingDeleteSetIndex !== null} onOpenChange={(open) => !open && setPendingDeleteSetIndex(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('Usunąć serię?')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('Seria {number} zostanie usunięta z tego ćwiczenia.', { number: (pendingDeleteSetIndex ?? 0) + 1 })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDeleteSet} className="bg-destructive text-destructive-foreground">
+              {t('Usuń')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }
