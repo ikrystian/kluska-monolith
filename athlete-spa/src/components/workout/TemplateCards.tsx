@@ -280,23 +280,41 @@ export function TemplateTile({ template, logs, onStart }: { template: Workout; l
       onStart={onStart}
       lastSession={last}
       trigger={
-        <button type="button" className="flex min-w-0 flex-col overflow-hidden rounded-2xl bg-card text-left transition-transform duration-150 active:scale-[0.97]">
-          <TemplateCover workout={template} className="aspect-[16/9] w-full">
+        <button
+          type="button"
+          className="group flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border/50 bg-card text-left transition-all duration-150 hover:border-border active:scale-[0.97]"
+        >
+          <TemplateCover workout={template} className="aspect-[16/10] w-full">
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-transparent" />
             <FocusBadge workout={template} className="absolute left-2 top-2" />
             {isOwn && (
-              <span className="absolute right-2 top-2 rounded-full bg-white/90 px-2 py-[3px] text-[10px] font-bold uppercase tracking-[0.08em] text-black">{t('Mój')}</span>
-            )}
-            {template.durationMinutes > 0 && (
-              <span className="absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/55 px-2 py-[3px] text-[11px] font-semibold tabular-nums text-white backdrop-blur-sm">
-                <Clock3 className="h-3 w-3" /> {template.durationMinutes} min
+              <span className="absolute right-2 top-2 rounded-full bg-white/90 px-2 py-[3px] text-[10px] font-bold uppercase tracking-[0.08em] text-black">
+                {t('Mój')}
               </span>
             )}
+            <div className="absolute inset-x-2.5 bottom-2 flex items-center gap-2 text-[11px] font-semibold tabular-nums text-white/90">
+              {template.durationMinutes > 0 && (
+                <span className="inline-flex items-center gap-1">
+                  <Clock3 className="h-3 w-3 text-white/75" />
+                  {template.durationMinutes} min
+                </span>
+              )}
+              {template.durationMinutes > 0 && count > 0 && <span className="text-white/45">·</span>}
+              {count > 0 && <span className="truncate">{exercisesLabel(count)}</span>}
+            </div>
           </TemplateCover>
-          <span className="flex flex-1 flex-col px-3 pb-3 pt-2.5">
-            <span className="line-clamp-2 font-display text-[1.3125rem] font-bold uppercase leading-[1.02]">{template.name}</span>
-            <span className="mt-auto block pt-1 text-xs text-muted-foreground">{exercisesLabel(count)}</span>
-            <span className="block truncate text-[11px] font-semibold text-muted-foreground/80">
-              {last ? t('Ostatnio {day}', { day: relativeDay(new Date(last.endTime)) }) : t('Jeszcze nie robiony')}
+
+          <span className="flex flex-1 flex-col justify-between gap-2.5 p-3">
+            <span className="line-clamp-2 font-display text-[1.25rem] font-bold uppercase leading-[1.04] tracking-tight">
+              {template.name}
+            </span>
+            <span className="flex items-center justify-between gap-2 pt-0.5">
+              <span className="min-w-0 truncate text-[11px] font-medium text-muted-foreground">
+                {last ? t('Ostatnio {day}', { day: relativeDay(new Date(last.endTime)) }) : t('Jeszcze nie robiony')}
+              </span>
+              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary/12 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                <Play className="h-3.5 w-3.5 fill-current" />
+              </span>
             </span>
           </span>
         </button>
@@ -310,13 +328,15 @@ export function NewTemplateTile() {
   return (
     <Link
       to="/athlete/workouts/create"
-      className="flex min-h-[13rem] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-border p-4 text-center text-muted-foreground transition-colors active:bg-secondary"
+      className="group flex min-h-[12.5rem] flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed border-primary/35 bg-primary/[0.04] p-4 text-center transition-colors hover:border-primary/55 hover:bg-primary/[0.08] active:scale-[0.98]"
     >
-      <span className="grid h-11 w-11 place-items-center rounded-full bg-secondary text-foreground">
-        <Plus className="h-5 w-5" />
+      <span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary/15 text-primary transition-transform group-hover:scale-105">
+        <Plus className="h-6 w-6" strokeWidth={2.5} />
       </span>
-      <span className="font-display text-xl font-bold uppercase leading-none text-foreground">{t('Nowy szablon')}</span>
-      <span className="text-xs">{t('Zapisz swój stały trening')}</span>
+      <div>
+        <span className="block font-display text-xl font-bold uppercase leading-none text-foreground">{t('Nowy szablon')}</span>
+        <span className="mt-1 block text-xs text-muted-foreground">{t('Zapisz swój stały trening')}</span>
+      </div>
     </Link>
   );
 }

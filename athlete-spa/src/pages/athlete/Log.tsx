@@ -79,11 +79,11 @@ import { cn } from '@/lib/utils';
 import { useSWRConfig } from 'swr';
 import { purgePersistedEntries } from '@/lib/swr-cache';
 import { Skeleton } from '@/components/ui/skeleton';
-import { FeaturedTemplate, NewTemplateTile, TemplateTile, WorkoutExercisesPreview } from '@/components/workout/TemplateCards';
-import { FOCUS_META, FOCUS_ORDER, lastSessionOf, recommendTemplate, templateFocus, type TemplateFocus } from '@/components/workout/template-meta';
+import { NewTemplateTile, TemplateTile, WorkoutExercisesPreview } from '@/components/workout/TemplateCards';
+import { FOCUS_META } from '@/components/workout/template-meta';
 import gymPhoto from '@/assets/auth-gym.jpg';
 import { ImageCropDialog, STORY_ASPECT } from '@/components/shared/ImageCropDialog';
-import runCover from '@/assets/workout-covers/run.svg';
+import runCover from '@/assets/workout-covers/run.webp';
 import { TourAnchor } from '@/components/tour/TourAnchor';
 import { PublicPlansList, QuickCompleteDialog, ReorderPlanDaysSheet, StartPublicPlanSheet, WEEKDAY_LABELS } from '@/components/workout/PublicPlans';
 import {
@@ -3102,20 +3102,14 @@ function QuickTile({ image, icon: Icon, iconClassName, eyebrow, title, subtitle,
   );
 }
 
-type TemplateFilter = 'all' | 'mine' | TemplateFocus;
-
-/** Tiles shown before "Pokaż wszystkie". */
-const TEMPLATE_PAGE_SIZE = 6;
-
-const isOwnTemplate = (template: Workout) => Boolean(template.ownerId && template.ownerId !== 'public');
+/** Recent templates shown alongside the "New template" tile. */
+const RECENT_TEMPLATES_LIMIT = 3;
 
 // --- SELECTION VIEW COMPONENT ---
 function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFormValues, planDay?: PlanDayRef) => void }) {
   const { user } = useUser();
   const supportsGeolocation = typeof navigator !== 'undefined' && 'geolocation' in navigator;
   const [startRunDialogOpen, setStartRunDialogOpen] = useState(false);
-  const [templateFilter, setTemplateFilter] = useState<TemplateFilter>('all');
-  const [showAllTemplates, setShowAllTemplates] = useState(false);
 
   // Trainer-prepared running programs, offered from the "Bieg" quick-start tile
   const { data: runningPrograms } = useCollection<RunningProgram>(
@@ -3180,37 +3174,19 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
     return Array.from(plansMap.values());
   }, [assignedPlans, myPlans]);
 
-  // Own templates first, then the ones used most recently, then A–Z.
+  // Most recently added templates first, fallback to updatedAt then A–Z.
   const templates = useMemo(() => {
-    const lastUsed = (t: Workout) => {
-      const log = lastSessionOf(t, historyLogs);
-      return log ? new Date(log.endTime).getTime() : 0;
+    const addedAt = (item: Workout) => {
+      const ts = item.createdAt ?? item.updatedAt;
+      const ms = ts ? new Date(ts).getTime() : 0;
+      return Number.isFinite(ms) ? ms : 0;
     };
-    return [...(workoutTemplates ?? [])].sort((a, b) =>
-      Number(isOwnTemplate(b)) - Number(isOwnTemplate(a)) ||
-      lastUsed(b) - lastUsed(a) ||
-      a.name.localeCompare(b.name, localeTag())
+    return [...(workoutTemplates ?? [])].sort(
+      (a, b) => addedAt(b) - addedAt(a) || a.name.localeCompare(b.name, localeTag())
     );
-  }, [workoutTemplates, historyLogs]);
+  }, [workoutTemplates]);
 
-  const focusById = useMemo(() => new Map(templates.map(t => [t.id, templateFocus(t.exerciseSeries)])), [templates]);
-
-  const filterChips = useMemo(() => {
-    const chips: { id: TemplateFilter; label: string }[] = [{ id: 'all', label: t('Wszystkie') }];
-    if (templates.some(isOwnTemplate) && templates.some(t => !isOwnTemplate(t))) chips.push({ id: 'mine', label: t('Moje') });
-    const present = new Set(focusById.values());
-    for (const focus of FOCUS_ORDER) if (present.has(focus)) chips.push({ id: focus, label: FOCUS_META[focus].label });
-    return chips;
-  }, [templates, focusById]);
-
-  const filteredTemplates = useMemo(
-    () => templates.filter(t => templateFilter === 'all' || (templateFilter === 'mine' ? isOwnTemplate(t) : focusById.get(t.id) === templateFilter)),
-    [templates, templateFilter, focusById]
-  );
-  const visibleTemplates = showAllTemplates ? filteredTemplates : filteredTemplates.slice(0, TEMPLATE_PAGE_SIZE);
-  const hiddenCount = filteredTemplates.length - visibleTemplates.length;
-
-  const recommendation = useMemo(() => recommendTemplate(templates, historyLogs), [templates, historyLogs]);
+  const recentTemplates = useMemo(() => templates.slice(0, RECENT_TEMPLATES_LIMIT), [templates]);
 
   const handleStartWorkout = (workout: Workout, planDay?: PlanDayRef) => {
     noteExercises(workout.exerciseSeries.map(series => series.exercise));
@@ -3375,65 +3351,56 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
         </section>
       )}
 
-      <section data-tour="log-templates">
+      <section data-tour="log-templates" className="space-y-3">
         <SectionHeader
           title={t('Szablony')}
           count={templates.length}
-          action={<Link to="/athlete/workouts" className="pb-0.5 text-sm font-semibold text-primary">{t('Zarządzaj')}</Link>}
+          action={
+            <Link
+              to="/athlete/workouts"
+              className="inline-flex items-center gap-1 pb-0.5 text-sm font-semibold text-primary transition-opacity active:opacity-70"
+            >
+              {templates.length > RECENT_TEMPLATES_LIMIT
+                ? t('Wszystkie ({count})', { count: templates.length })
+                : t('Zarządzaj')}
+              <ChevronRight className="h-4 w-4" />
+            </Link>
+          }
         />
-
-        {filterChips.length > 2 && (
-          <div className="no-scrollbar -mx-4 mb-3 flex gap-1.5 overflow-x-auto px-4" role="tablist" aria-label={t('Filtr szablonów')}>
-            {filterChips.map(chip => (
-              <button
-                key={chip.id}
-                type="button"
-                role="tab"
-                aria-selected={templateFilter === chip.id}
-                onClick={() => { setTemplateFilter(chip.id); setShowAllTemplates(false); }}
-                className={cn(
-                  'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition-colors',
-                  templateFilter === chip.id ? 'bg-foreground text-background' : 'bg-card text-muted-foreground'
-                )}
-              >
-                {chip.id !== 'all' && chip.id !== 'mine' && (
-                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: FOCUS_META[chip.id].accent }} />
-                )}
-                {chip.label}
-              </button>
-            ))}
-          </div>
-        )}
 
         {templatesPending ? (
           <div className="grid grid-cols-2 gap-2.5">
-            {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-[13.5rem] rounded-2xl" />)}
+            {[1, 2, 3, 4].map(i => (
+              <Skeleton key={i} className="h-[12.5rem] rounded-2xl" />
+            ))}
           </div>
         ) : templates.length === 0 ? (
-          <div className="overflow-hidden rounded-2xl bg-card">
+          <div className="overflow-hidden rounded-2xl border border-border/50 bg-card">
             <img src={FOCUS_META.fullbody.cover} alt="" className="aspect-[2/1] w-full object-cover" />
             <div className="p-5 text-center">
               <p className="text-[15px] font-semibold">{t('Brak szablonów')}</p>
-              <p className="mx-auto mt-1 max-w-[17rem] text-sm text-muted-foreground">{t('Zapisz swój stały trening, żeby zaczynać go jednym dotknięciem.')}</p>
-              <Button asChild size="sm" className="mt-4">
-                <Link to="/athlete/workouts/create"><Plus /> {t('Nowy szablon')}</Link>
+              <p className="mx-auto mt-1 max-w-[17rem] text-sm text-muted-foreground">
+                {t('Zapisz swój stały trening, żeby zaczynać go jednym dotknięciem.')}
+              </p>
+              <Button asChild size="sm" className="mt-4 rounded-full px-5">
+                <Link to="/athlete/workouts/create">
+                  <Plus /> {t('Nowy szablon')}
+                </Link>
               </Button>
             </div>
           </div>
         ) : (
-          <>
-            <div className="grid grid-cols-2 gap-2.5">
-              {visibleTemplates.map(template => (
-                <TemplateTile key={template.id} template={template} logs={historyLogs} onStart={() => handleStartWorkout(template)} />
-              ))}
-              {hiddenCount === 0 && (templateFilter === 'all' || templateFilter === 'mine') && <NewTemplateTile />}
-            </div>
-            {filteredTemplates.length > TEMPLATE_PAGE_SIZE && (
-              <Button variant="secondary" size="sm" className="mt-2.5 w-full" onClick={() => setShowAllTemplates(v => !v)}>
-                {showAllTemplates ? t('Pokaż mniej') : t('Pokaż wszystkie ({count})', { count: filteredTemplates.length })}
-              </Button>
-            )}
-          </>
+          <div className="grid grid-cols-2 gap-2.5">
+            {recentTemplates.map(template => (
+              <TemplateTile
+                key={template.id}
+                template={template}
+                logs={historyLogs}
+                onStart={() => handleStartWorkout(template)}
+              />
+            ))}
+            <NewTemplateTile />
+          </div>
         )}
       </section>
 

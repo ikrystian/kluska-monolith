@@ -4,13 +4,14 @@ import { getSeason, plural, useNow } from '../lib/season';
 
 const APP = 'https://app.leniwakluska.pl';
 
-const SECTIONS = ['top', 'trening', 'kalkulator', 'bieganie', 'dieta', 'nawyki', 'postepy', 'zwierzak', 'ekipa', 'trenerzy', 'wiecej', 'funkcje', 'rok', 'cennik', 'faq'];
+const SECTIONS = ['top', 'trening', 'kalkulator', 'bieganie', 'dieta', 'nawyki', 'postepy', 'zdrowie', 'zwierzak', 'ekipa', 'trenerzy', 'wiecej', 'funkcje', 'rok', 'cennik', 'faq'];
 
 const LINKS = [
   ['Trening', 'trening'],
   ['Bieganie', 'bieganie'],
   ['Jedzenie', 'dieta'],
   ['Postępy', 'postepy'],
+  ['Zdrowie', 'zdrowie'],
   ['Zwierzak', 'zwierzak'],
   ['Ekipa', 'ekipa'],
   ['Trener', 'trenerzy'],
@@ -20,11 +21,11 @@ const LINKS = [
 
 /* the app's own bar: which page section each tab stands for */
 const TABS: { label: string; href: string; icon: LucideIcon; covers: string[] }[] = [
-  { label: 'Dziś', href: '#top', icon: House, covers: ['top'] },
+  { label: 'Dziś', href: '#top', icon: House, covers: ['top', 'nawyki'] },
   { label: 'Trening', href: '#trening', icon: Dumbbell, covers: ['trening', 'kalkulator', 'bieganie'] },
   { label: 'Dieta', href: '#dieta', icon: UtensilsCrossed, covers: ['dieta'] },
   { label: 'Ekipa', href: '#ekipa', icon: Users, covers: ['ekipa', 'trenerzy'] },
-  { label: 'Funkcje', href: '#funkcje', icon: LayoutGrid, covers: ['funkcje'] },
+  { label: 'Funkcje', href: '#funkcje', icon: LayoutGrid, covers: ['postepy', 'zdrowie', 'zwierzak', 'wiecej', 'wszedzie', 'funkcje'] },
 ];
 
 /** The id of the section the reader is in: the last one whose top has passed 40 % of the viewport. */

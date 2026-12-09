@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, Check, Coins, Dumbbell, Flame, Hand, MapPin, Moon, Search, Sun, Timer, Utensils, Volleyball, Footprints, X } from 'lucide-react';
+import { ArrowRight, BookOpen, Check, Coins, Dumbbell, Flame, Hand, MapPin, Moon, QrCode, Search, ShoppingCart, Sparkles, Sun, Timer, Utensils, Volleyball, Footprints, X } from 'lucide-react';
 import { reveal } from '../lib/reveal';
 import { useOnScreen } from '../lib/motion';
 import { PetAvatar, type PetAction } from '../pet/PetAvatar';
 import type { PetMood, PetSpecies, PetStage } from '../pet/types';
 import { SyncScreen } from '../components/AppScreens';
 import { Wordmark } from '../components/Wordmark';
+import { HealthDemo } from './demos';
 import { CATEGORIES, FEATURES, byCat, type CategoryId } from './features';
 import { Bar, Device, vars } from './ui';
 
@@ -31,7 +32,7 @@ export function CoverRail() {
       <div className="marquee-track gap-3 pr-3 sm:gap-4 sm:pr-4" aria-hidden>
         {[...COVERS, ...COVERS].map(([file, label], n) => (
           <figure key={n} className="relative w-[13.5rem] shrink-0 overflow-hidden rounded-2xl border border-rule sm:w-[18rem]">
-            <img src={`/app/${file}.svg`} alt="" width={400} height={300} loading="lazy" className="block aspect-[4/3] w-full object-cover" />
+            <img src={`/app/${file}.webp`} alt="" width={800} height={600} loading="lazy" className="block aspect-[4/3] w-full object-cover" />
             <figcaption className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-linear-to-t from-shade/90 to-transparent p-3.5 pt-10">
               <span className="font-display text-2xl font-extrabold uppercase leading-none">{label}</span>
               <span className="chip bg-paper-3 text-ink-2">szablon</span>
@@ -266,13 +267,69 @@ function Picker<T extends string>({ label, options, value, onChange }: { label: 
   );
 }
 
-/* ------------------------------------------------------------------ wiedza, mapa, sklep */
+/* ------------------------------------------------------------------ zdrowie: Google Health, Health Connect, sen, HRV */
+
+export function HealthSection() {
+  const items = byCat('zdrowie');
+
+  return (
+    <section id="zdrowie" aria-labelledby="health-title" className="relative isolate overflow-clip bg-paper-2" style={vars({ '--tone': 'var(--color-volt)' })}>
+      <div className="shell section grid grid-cols-[minmax(0,1fr)] items-center gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div>
+          <p className="hash font-display text-2xl font-extrabold uppercase leading-none tracking-[0.01em] text-ink-2 sm:text-[1.75rem]">Zdrowie</p>
+          <h2 id="health-title" className="h-section mt-3">
+            Zegarek i sen <span className="text-volt">w jednym rytmie.</span>
+          </h2>
+          <p className="lede mt-5 max-w-[36rem]">
+            Kroki, fazy snu, tętno spoczynkowe i HRV z Google Health albo Health Connect. Chcesz? Jednym przełącznikiem udostępniasz dane trenerowi.
+          </p>
+
+          <ul className="chapter-list mt-9 border-t border-rule-strong">
+            {items.map((x, n) => (
+              <li key={x.title} {...reveal(n % 2, 'row')} className="flex gap-3.5 border-b border-rule py-4">
+                <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-paper-3">
+                  <x.icon className="size-[18px] text-volt" aria-hidden />
+                </span>
+                <div className="min-w-0">
+                  <h3 className="font-semibold leading-snug">{x.title}</h3>
+                  <p className="mt-1 text-[0.9375rem] leading-relaxed text-ink-2">{x.body}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="relative">
+          <div aria-hidden className="bloom absolute -inset-x-16 -inset-y-10 -z-10" />
+          <div {...reveal(0, 'screen')} className="mx-auto w-full max-w-[22.5rem]">
+            <HealthDemo />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ wiedza, zakupy, mapa, nowości, sklep */
 
 const ARTICLES = [
   ['Trening', 'Ile serii w tygodniu naprawdę wystarczy', true],
   ['Dieta', 'Białko: ile, kiedy i z czego', true],
   ['Przepis', 'Owsianka proteinowa — 550 kcal', false],
   ['Regeneracja', 'Sen a przyrost siły', false],
+] as const;
+
+const SHOPPING = [
+  { id: 'oats', label: 'Płatki owsiane · 80 g', note: 'z: Owsianka proteinowa', done: true },
+  { id: 'berries', label: 'Borówki · 100 g', note: 'z: Owsianka proteinowa', done: false },
+  { id: 'skyr', label: 'Skyr naturalny · 200 g', note: 'z: Owsianka proteinowa', done: false },
+  { id: 'potatoes', label: 'Ziemniaki · 2 kg', note: 'dodane ręcznie', done: false },
+];
+
+const UPDATES = [
+  ['Zdrowie', 'Integracja z Google Health i Health Connect'],
+  ['Bieganie', 'Trener głosowy AI co kilometr w słuchawkach'],
+  ['Wygląd', 'Sześć schematów barw aplikacji'],
 ] as const;
 
 const SHOP = [
@@ -282,13 +339,57 @@ const SHOP = [
   ['shop-tank-women', 'Top damski', '89 zł'],
 ] as const;
 
+function ShoppingCard() {
+  const [done, setDone] = useState<Record<string, boolean>>({ oats: true });
+  const toggle = (id: string) => setDone((prev) => ({ ...prev, [id]: !prev[id] }));
+
+  return (
+    <article {...reveal(1, 'screen')} className="surface overflow-hidden">
+      <div className="p-6 sm:p-8">
+        <ShoppingCart className="size-6 text-food" aria-hidden />
+        <h3 className="h-sub mt-4">Lista zakupów</h3>
+        <p className="mt-2 max-w-[30rem] text-ink-2">
+          Składniki z przepisu wrzucasz na listę jednym przyciskiem, dopisujesz własne pozycje i odhaczasz w sklepie.
+        </p>
+      </div>
+      <ul className="border-t border-rule" aria-label="Przykładowa lista zakupów">
+        {SHOPPING.map((item) => {
+          const checked = Boolean(done[item.id]);
+          return (
+            <li key={item.id} className="border-b border-rule last:border-b-0">
+              <button
+                type="button"
+                onClick={() => toggle(item.id)}
+                aria-pressed={checked}
+                className="flex w-full items-center gap-3.5 px-6 py-3.5 text-left transition-colors hover:bg-paper-3/60 sm:px-8"
+              >
+                <span
+                  className={`grid size-5 shrink-0 place-items-center rounded-full border transition-colors ${
+                    checked ? 'border-volt bg-volt text-on-volt' : 'border-rule-strong'
+                  }`}
+                >
+                  {checked && <Check className="size-3" strokeWidth={3.5} aria-hidden />}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className={`block truncate font-medium ${checked ? 'text-ink-3 line-through' : ''}`}>{item.label}</span>
+                  <span className="block truncate text-xs text-ink-3">{item.note}</span>
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </article>
+  );
+}
+
 export function MoreSection() {
   return (
     <section id="wiecej" aria-labelledby="more-title" className="section">
       <div className="shell">
         <p className="hash font-display text-2xl font-extrabold uppercase leading-none tracking-[0.01em] text-ink-2 sm:text-[1.75rem]">Menu</p>
         <h2 id="more-title" className="h-section mt-3 max-w-[14ch]">
-          Wiedza, mapa <span className="text-run">i coś na grzbiet.</span>
+          Wiedza, zakupy, mapa <span className="text-run">i coś na grzbiet.</span>
         </h2>
 
         <div className="mt-12 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -309,7 +410,9 @@ export function MoreSection() {
             </ul>
           </article>
 
-          <article {...reveal(1, 'screen')} className="surface relative isolate overflow-hidden">
+          <ShoppingCard />
+
+          <article {...reveal(0, 'screen')} className="surface relative isolate overflow-hidden">
             <svg aria-hidden viewBox="0 0 600 420" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 -z-10 size-full">
               <g fill="none" stroke="var(--color-rule)" strokeWidth="1.5">
                 <path d="M-20 90 L620 170 M-20 300 L620 250 M120 -20 L190 440 M410 -20 L470 440 M-20 200 C160 150 380 300 620 60" />
@@ -326,10 +429,30 @@ export function MoreSection() {
                 <MapPin className="relative size-6 fill-accent text-on-accent" />
               </span>
             ))}
-            <div className="flex h-full min-h-[22rem] flex-col justify-end bg-linear-to-t from-paper-2 via-paper-2/85 to-transparent p-6 sm:p-8">
+            <div className="flex h-full min-h-[20rem] flex-col justify-end bg-linear-to-t from-paper-2 via-paper-2/85 to-transparent p-6 sm:p-8">
+              <span className="mb-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-paper-3 px-2.5 py-1 text-xs font-semibold text-ink-2">
+                <QrCode className="size-3.5 text-accent" aria-hidden />
+                Kody QR na maszynach
+              </span>
               <h3 className="h-sub">Mapa siłowni</h3>
-              <p className="mt-2 max-w-[26rem] text-ink-2">Siłownie w okolicy, Twoje ulubione miejsca i ostatnie treningi zrobione w każdej z nich.</p>
+              <p className="mt-2 max-w-[26rem] text-ink-2">Siłownie w okolicy, ulubione miejsca i ostatnie treningi. A kod QR na maszynie od razu dorzuca ćwiczenie do sesji.</p>
             </div>
+          </article>
+
+          <article {...reveal(1, 'screen')} className="surface overflow-hidden">
+            <div className="p-6 sm:p-8">
+              <Sparkles className="size-6 text-accent" aria-hidden />
+              <h3 className="h-sub mt-4">Nowości w aplikacji</h3>
+              <p className="mt-2 max-w-[30rem] text-ink-2">Katalog zmian „Co nowego?” w menu i opcjonalne powiadomienia e-mail, gdy dochodzi kolejna funkcja.</p>
+            </div>
+            <ul className="border-t border-rule" aria-label="Przykładowe nowości">
+              {UPDATES.map(([tag, title], n) => (
+                <li key={title} {...reveal(n, 'row')} className="flex items-center gap-4 border-b border-rule px-6 py-4 last:border-b-0 sm:px-8">
+                  <span className="chip shrink-0 bg-accent-wash text-accent-ink">{tag}</span>
+                  <span className="min-w-0 flex-1 truncate font-medium">{title}</span>
+                </li>
+              ))}
+            </ul>
           </article>
         </div>
 
@@ -424,8 +547,25 @@ function WidgetPet() {
   );
 }
 
+const SCHEMES = [
+  { id: 'zar', label: 'Żar' },
+  { id: 'zmierzch', label: 'Zmierzch' },
+  { id: 'zorza', label: 'Zorza' },
+  { id: 'malina', label: 'Malina' },
+  { id: 'cytrus', label: 'Cytrus' },
+  { id: 'kreda', label: 'Kreda' },
+] as const;
+
+type SchemeId = (typeof SCHEMES)[number]['id'];
+
 function ThemeTile() {
   const [light, setLight] = useState(false);
+  const [scheme, setScheme] = useState<SchemeId>('zar');
+
+  useEffect(() => {
+    document.documentElement.dataset.accent = scheme;
+  }, [scheme]);
+
   return (
     <div className={`${light ? 'sheet' : 'bg-paper-3'} rounded-2xl p-4 transition-colors duration-500 ease-[var(--ease-out)]`}>
       <div className="flex items-center justify-between">
@@ -445,13 +585,43 @@ function ThemeTile() {
           </span>
         </button>
       </div>
-      <p className={`mt-3 text-sm ${light ? 'muted' : 'text-ink-2'}`}>Motyw: {light ? 'jasny' : 'ciemny'}. Przełącz — tak samo działa w aplikacji.</p>
+      <p className={`mt-2.5 text-sm ${light ? 'muted' : 'text-ink-2'}`}>Motyw: {light ? 'jasny' : 'ciemny'} · Barwy z aplikacji:</p>
+      <div className="mt-3 grid grid-cols-3 gap-1.5" role="radiogroup" aria-label="Schemat barw aplikacji">
+        {SCHEMES.map((s) => {
+          const active = scheme === s.id;
+          return (
+            <button
+              key={s.id}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              data-accent={s.id}
+              onClick={() => setScheme(s.id)}
+              className={`flex items-center gap-1.5 rounded-xl px-2 py-1.5 text-xs font-semibold transition-all ${
+                light
+                  ? active
+                    ? 'bg-sheet-ink text-sheet'
+                    : 'bg-sheet-2 text-sheet-ink hover:bg-sheet-3'
+                  : active
+                    ? 'bg-paper text-ink ring-1 ring-accent'
+                    : 'bg-paper-2 text-ink-2 hover:text-ink'
+              }`}
+            >
+              <span aria-hidden className="inline-flex shrink-0 items-center">
+                <span className="size-3 rounded-full bg-accent" />
+                <span className="-ml-1 size-3 rounded-full bg-volt ring-1 ring-paper-2" />
+              </span>
+              <span className="truncate">{s.label}</span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
 
 export function EverywhereSection() {
-  const rows = byCat('wszedzie').filter((x) => !['Działa bez zasięgu', 'Widżety na Androida', 'Tablet i Fold', 'Ciemny i jasny motyw'].includes(x.title));
+  const rows = byCat('wszedzie').filter((x) => !['Działa bez zasięgu', 'Widżety na Androida', 'Tablet i Fold', 'Ciemny i jasny motyw', 'Sześć schematów barw'].includes(x.title));
 
   return (
     <section id="wszedzie" aria-labelledby="everywhere-title" className="bg-paper-2">
@@ -504,7 +674,7 @@ export function EverywhereSection() {
           </article>
 
           <article className="rounded-[var(--radius-card)] border border-rule bg-paper p-6">
-            <h3 className="h-sub">Ciemny i jasny motyw</h3>
+            <h3 className="h-sub">Motyw i 6 barw</h3>
             <div className="mt-5">
               <ThemeTile />
             </div>
@@ -661,6 +831,7 @@ export function SiteFooter() {
                 ['Jedzenie', '#dieta'],
                 ['Nawyki', '#nawyki'],
                 ['Postępy', '#postepy'],
+                ['Zdrowie', '#zdrowie'],
               ]}
             />
             <FooterGroup

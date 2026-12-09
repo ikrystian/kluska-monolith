@@ -90,8 +90,8 @@ export function Hero() {
   );
 }
 
-const ROW_A = ['Dziennik serii', 'Stoper przerw', 'Kalkulator talerzy', 'Regeneracja mięśni', 'Bieg z GPS', 'Komunikaty głosowe', 'Wyzwania biegowe', 'Skaner kodów'];
-const ROW_B = ['Cele dnia', 'Nawyki', 'Wykresy', 'Pomiary', 'Trofea', 'FitCoins', 'Zwierzak', 'Ekipa', 'Czat z trenerem', 'Check-in', 'Tryb offline', 'Widżety'];
+const ROW_A = ['Dziennik serii', 'Karuzela serii', 'Stoper przerw', 'Kalkulator talerzy', 'Kody QR', 'Bieg z GPS', 'Trener głosowy AI', 'Wyzwania biegowe', 'Skaner kodów', 'Lista zakupów'];
+const ROW_B = ['Cele dnia', 'Nawyki', 'Zdrowie i HRV', 'Sen i kroki', 'Wykresy', 'Trofea', 'Zwierzak', 'Ekipa', 'Ankiety', 'Czat z trenerem', '6 barw', 'Tryb offline', 'Widżety'];
 
 /* Two lines of feature names sliding against each other as the page scrolls. */
 export function Ticker() {

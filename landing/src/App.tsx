@@ -1,7 +1,7 @@
 import { Nav } from './sections/Nav';
 import { Hero, Ticker } from './sections/Hero';
 import { CoachChapter, CrewChapter, DailyChapter, FoodChapter, ProgressChapter, RunningChapter, TrainingChapter } from './sections/Tour';
-import { Catalogue, CoverRail, EverywhereSection, MoreSection, PetSection, SiteFooter } from './sections/Rest';
+import { Catalogue, CoverRail, EverywhereSection, HealthSection, MoreSection, PetSection, SiteFooter } from './sections/Rest';
 import { PlateCalcInteractive } from './components/PlateCalcInteractive';
 import { YearPlan } from './components/YearPlan';
 import { Pricing } from './components/Pricing';
@@ -26,6 +26,7 @@ export default function App() {
         <FoodChapter />
         <DailyChapter />
         <ProgressChapter />
+        <HealthSection />
         <PetSection />
         <CrewChapter />
         <CoachChapter />

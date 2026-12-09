@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import {
+  Activity,
   Check,
   CheckCheck,
   Coins,
@@ -8,6 +9,7 @@ import {
   Flame,
   Footprints,
   Heart,
+  HeartPulse,
   ListChecks,
   MapPin,
   Moon,
@@ -16,6 +18,7 @@ import {
   Timer,
   Trophy,
   Volume2,
+  Watch,
   Droplet,
   StretchHorizontal,
   type LucideIcon,
@@ -581,6 +584,133 @@ export function ProgressDemo() {
   );
 }
 
+/* ------------------------------------------------------------------ Zdrowie */
+
+const SLEEP_PHASES = [
+  { label: 'Głęboki', time: '1 h 52 m', flex: 112, color: 'var(--color-social)' },
+  { label: 'Lekki', time: '3 h 54 m', flex: 234, color: 'color-mix(in oklab, var(--color-social) 72%, var(--color-screen))' },
+  { label: 'REM', time: '1 h 38 m', flex: 98, color: 'color-mix(in oklab, var(--color-social) 48%, var(--color-screen))' },
+  { label: 'Czuwanie', time: '18 m', flex: 18, color: 'var(--color-food)' },
+];
+
+export function HealthDemo() {
+  const [ref, on] = useOnScreen<HTMLDivElement>();
+  const step = useLoop(4, [1300, 1500, 1500, 3400], on);
+  const steps = [8140, 8860, 9420, 9420][step];
+
+  return (
+    <div ref={ref}>
+      <Phone title="Zdrowie" tab="Menu" label="Ekran Zdrowie: kroki, fazy snu, tętno spoczynkowe i HRV z Google Health oraz Health Connect">
+        <div className="flex items-center justify-between px-1 text-[0.625rem] font-semibold text-ink-2">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="live-dot size-1.5 rounded-full bg-volt" />
+            Google Health · Health Connect
+          </span>
+          <span>dziś</span>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <div className="card p-3">
+            <p className="flex items-center justify-between text-[0.625rem] font-semibold text-ink-2">
+              Kroki
+              <Footprints className="size-3.5 text-volt" />
+            </p>
+            <p className="big mt-1.5 text-2xl">{nf(steps)}</p>
+          </div>
+          <div className="card p-3">
+            <p className="flex items-center justify-between text-[0.625rem] font-semibold text-ink-2">
+              Aktywność
+              <Watch className="size-3.5 text-run" />
+            </p>
+            <p className="big mt-1.5 text-2xl">
+              54 <span className="text-xs text-ink-2">min</span>
+            </p>
+          </div>
+        </div>
+
+        <div className="card p-3.5">
+          <div className="flex items-baseline justify-between">
+            <p className="flex items-center gap-1.5 text-[0.6875rem] font-semibold text-ink-2">
+              <Moon className="size-3.5 text-social" />
+              Sen · ostatnia noc
+            </p>
+            <span className="num text-[0.625rem] text-ink-3">23:10–06:52</span>
+          </div>
+          <p className="big mt-1 text-3xl">
+            7 <span className="text-base text-ink-2">h</span> 42 <span className="text-base text-ink-2">min</span>
+          </p>
+          <div className="mt-2.5 flex h-2 gap-0.5 overflow-hidden rounded-full">
+            {SLEEP_PHASES.map((p) => (
+              <span key={p.label} className="h-full" style={{ flex: `${p.flex} 1 0%`, backgroundColor: p.color }} />
+            ))}
+          </div>
+          <div className="mt-2.5 grid grid-cols-2 gap-x-3 gap-y-1 text-[0.625rem]">
+            {SLEEP_PHASES.map((p) => (
+              <p key={p.label} className="flex items-center gap-1.5">
+                <span className="size-2 shrink-0 rounded-xs" style={{ backgroundColor: p.color }} />
+                <span className="text-ink-2">{p.label}</span>
+                <span className="num ml-auto font-semibold">{p.time}</span>
+              </p>
+            ))}
+          </div>
+        </div>
+
+        <div className="card p-3.5">
+          <div className="flex items-center justify-between text-[0.6875rem]">
+            <span className="flex items-center gap-1.5 font-semibold text-ink-2">
+              <HeartPulse className="size-3.5 text-accent" />
+              Regeneracja
+            </span>
+            <span className="chip !min-h-5 bg-volt/15 !px-2 text-[0.625rem] text-volt">Gotowy</span>
+          </div>
+          <div className="mt-2.5 grid grid-cols-2 gap-3">
+            <div>
+              <p className="text-[0.625rem] text-ink-2">Tętno spoczynkowe</p>
+              <p className="big mt-0.5 text-xl">
+                52 <span className="text-xs text-ink-2">bpm</span>
+              </p>
+              <svg viewBox="0 0 110 28" className="mt-1.5 block w-full">
+                <path
+                  key={`hr-${step}`}
+                  d="M2 18 L22 14 L42 16 L62 10 L82 12 L106 8"
+                  pathLength={1}
+                  className="chart-draw"
+                  fill="none"
+                  stroke="var(--color-accent)"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </div>
+            <div>
+              <p className="text-[0.625rem] text-ink-2">HRV</p>
+              <p className="big mt-0.5 text-xl">
+                68 <span className="text-xs text-ink-2">ms</span>
+              </p>
+              <svg viewBox="0 0 110 28" className="mt-1.5 block w-full">
+                <path
+                  key={`hrv-${step}`}
+                  d="M2 22 L22 18 L42 20 L62 13 L82 10 L106 6"
+                  pathLength={1}
+                  className="chart-draw"
+                  fill="none"
+                  stroke="var(--color-run)"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </div>
+          </div>
+          <p className="mt-2 flex items-center gap-1.5 text-[0.625rem] text-ink-2">
+            <Activity className="size-3 text-volt" />
+            Udostępnianie trenerowi: włączone
+          </p>
+        </div>
+      </Phone>
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ Ekipa */
 
 const FEED: { who: string; what: string; meta: string; icon: LucideIcon; tone: string }[] = [
@@ -662,7 +792,7 @@ export function CoachDemo() {
 
   return (
     <div ref={ref}>
-      <Phone title="Czat" label="Czat z trenerem: wysłany check-in, trener odpisuje i zmienia plan">
+      <Phone title="Czat" label="Czat z trenerem: wysłana ankieta, trener odpisuje i aktualizuje plan">
         <div className="flex items-center gap-2.5 px-1">
           <span className="grid size-9 place-items-center rounded-full bg-social text-[0.75rem] font-bold text-on-plate">M</span>
           <div>
@@ -677,11 +807,11 @@ export function CoachDemo() {
         <div className="flex min-h-[19rem] flex-col justify-end gap-2">
           {step >= 1 && (
             <div className="land ml-auto w-[86%] rounded-2xl rounded-br-md bg-accent p-3 text-on-accent">
-              <p className="text-[0.625rem] font-bold uppercase tracking-wide">Check-in · tydzień 12</p>
+              <p className="text-[0.625rem] font-bold uppercase tracking-wide">Ankieta · Ocena bloku</p>
               <div className="num mt-1.5 grid grid-cols-3 gap-2 text-[0.6875rem]">
                 {[
-                  ['Waga', '82,4'],
-                  ['Talia', '81 cm'],
+                  ['Sen', '7 h 42'],
+                  ['HRV', '68 ms'],
                   ['Forma', '9/10'],
                 ].map(([a, b]) => (
                   <div key={a}>
@@ -691,7 +821,7 @@ export function CoachDemo() {
                 ))}
               </div>
               <p className="mt-2 flex items-center justify-end gap-1 text-[0.5625rem] font-semibold">
-                {step >= 2 ? 'Przejrzany' : 'Wysłany'}
+                {step >= 2 ? 'Przeczytano' : 'Wysłano'}
                 {step >= 2 ? <CheckCheck className="size-3" /> : <Check className="size-3" />}
               </p>
             </div>

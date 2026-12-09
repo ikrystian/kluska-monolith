@@ -1,14 +1,14 @@
 import { ArrowRight, Check } from 'lucide-react';
 
 const included = [
-  'Dziennik treningowy i gotowe plany',
-  'Bieganie z GPS i synchronizacja ze Stravą',
-  'Dieta, makro i skaner kodów',
-  'Kalkulator talerzy i stoper przerw',
-  'Współpraca z trenerem i check-iny',
-  'Nawyki, odznaki i wykresy postępów',
-  'Zwierzak, ekipa i wyzwania biegowe',
-  'Tryb offline i widżety na Androida',
+  'Dziennik treningowy (lista i karuzela) oraz gotowe plany',
+  'Bieganie z GPS, trener głosowy AI i synchronizacja ze Stravą',
+  'Dieta, makro, skaner kodów i lista zakupów',
+  'Zdrowie: kroki, fazy snu, tętno i HRV z Google Health / Health Connect',
+  'Kalkulator talerzy, kody QR na maszynach i stoper przerw',
+  'Współpraca z trenerem, ankiety i czat',
+  'Nawyki, odznaki, wykresy, mapa mięśni i zwierzak',
+  'Tryb offline, widżety na Androida, 6 barw i 3 języki',
 ];
 
 const steps = [

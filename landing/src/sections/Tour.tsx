@@ -126,7 +126,7 @@ export function TrainingChapter() {
           Zapisz. <span className="text-accent">Pobij.</span> Powtórz.
         </>
       }
-      lede="Dziennik siłowy, który pamięta, ile podniosłeś tydzień temu, sam odlicza przerwę i po ostatniej serii rozdaje nagrody."
+      lede="Dziennik siłowy w widoku listy lub karuzeli: pamięta, ile podniosłeś tydzień temu, sam odlicza przerwę i po ostatniej serii rozdaje nagrody."
       demo={<WorkoutDemo />}
       photo={{ src: '/images/grip-chalk.webp', alt: 'Dłoń w magnezji zaciśnięta na gryfie tuż przed martwym ciągiem', width: 1600, height: 1067, position: '50% 42%' }}
       shots={[
@@ -150,7 +150,7 @@ export function RunningChapter() {
           Schowaj telefon <span className="text-run">i biegnij.</span>
         </>
       }
-      lede="Trasa zapisuje się przy zgaszonym ekranie, tempo słyszysz w słuchawkach, a po biegu dostajesz mapę, międzyczasy i komentarz."
+      lede="Trasa zapisuje się przy zgaszonym ekranie, tempo i wskazówki trenera głosowego AI słyszysz w słuchawkach, a po biegu dostajesz mapę i międzyczasy."
       demo={<RunDemo />}
       photo={{ src: '/images/runners-dusk.webp', alt: 'Troje biegaczy na tle nieba o zmierzchu', width: 1800, height: 1200, position: '50% 60%' }}
       shots={[
@@ -174,7 +174,7 @@ export function FoodChapter() {
           Makro policzone, <span className="text-food">zanim zjesz.</span>
         </>
       }
-      lede="Skanujesz kod, wybierasz gotowe danie albo wpisujesz kalorie ręcznie. Dziennik od razu pokazuje, ile zostało na resztę dnia."
+      lede="Skanujesz kod, wybierasz miary domowe albo gotowe danie. Składniki z przepisów wrzucasz na listę zakupów, a dziennik pokazuje, ile zostało na resztę dnia."
       demo={<FoodDemo />}
       photo={{ src: '/images/meal-plate.webp', alt: 'Talerz z jajkiem, awokado i warzywami na drewnianym stole', width: 1600, height: 1089, position: '50% 40%' }}
       shots={[
@@ -266,7 +266,7 @@ export function CoachChapter() {
           Trener w kieszeni, <span className="text-social">nie w mailach.</span>
         </>
       }
-      lede="Program, czat i cotygodniowy check-in w tej samej aplikacji, w której trenujesz. Nie masz trenera? Znajdziesz go w katalogu."
+      lede="Program, ankiety, czat i podgląd danych o zdrowiu w tej samej aplikacji, w której trenujesz. Nie masz trenera? Znajdziesz go w katalogu i sprawdzisz opinie."
       demo={<CoachDemo />}
       photo={{ src: '/images/coach-floor.webp', alt: 'Trenerka i podopieczna rozmawiają na macie w sali treningowej', width: 1600, height: 1104, position: '50% 35%' }}
       shots={[

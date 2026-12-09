@@ -22,8 +22,12 @@ const faqs = [
     a: 'Jak najbardziej. Tworzysz własne plany (PPL, FBW i inne) albo bierzesz gotowe szablony, śledzisz 1RM i kalorie. Jeśli kiedyś zaczniesz współpracę z trenerem, wystarczy wpisać jego kod.',
   },
   {
-    q: 'Jak wygląda check-in z trenerem?',
-    a: 'Raz w tygodniu podajesz wagę i obwody, dodajesz zdjęcia sylwetki i oceniasz regenerację. Trener dostaje powiadomienie, przegląda raport i od razu koryguje plan.',
+    q: 'Jak działa współpraca z trenerem?',
+    a: 'Trener przypisuje Ci plan treningowy i dietę, wysyła ankiety z pytaniami otwartymi lub zamkniętymi i umawia sesje w kalendarzu. Na czacie masz szybkie odpowiedzi, a jednym przełącznikiem możesz udostępniać trenerowi dane o śnie, krokach i tętnie.',
+  },
+  {
+    q: 'Czy aplikacja łączy się z Google Health i smartwatchem?',
+    a: 'Tak. Połączysz Google Health albo Health Connect na Androidzie — w ekranie Zdrowie zobaczysz kroki, aktywność, fazy snu, tętno spoczynkowe, HRV, wagę i tkankę tłuszczową.',
   },
   {
     q: 'Skąd w aplikacji Ronnie Coleman?',

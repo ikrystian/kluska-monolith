@@ -4,13 +4,13 @@ import { resolveStoredImageUrl } from '@/lib/upload';
 import type { ExerciseSeries, Workout, WorkoutLog } from '@/lib/types';
 import { areaOfMuscle, areaReadiness, MUSCLE_AREAS, type MuscleAreaId } from '@/lib/muscle-areas';
 import { inSentence, t } from '@/i18n';
-import chestCover from '@/assets/workout-covers/chest.svg';
-import backCover from '@/assets/workout-covers/back.svg';
-import shouldersCover from '@/assets/workout-covers/shoulders.svg';
-import armsCover from '@/assets/workout-covers/arms.svg';
-import legsCover from '@/assets/workout-covers/legs.svg';
-import coreCover from '@/assets/workout-covers/core.svg';
-import fullbodyCover from '@/assets/workout-covers/fullbody.svg';
+import chestCover from '@/assets/workout-covers/chest.webp';
+import backCover from '@/assets/workout-covers/back.webp';
+import shouldersCover from '@/assets/workout-covers/shoulders.webp';
+import armsCover from '@/assets/workout-covers/arms.webp';
+import legsCover from '@/assets/workout-covers/legs.webp';
+import coreCover from '@/assets/workout-covers/core.webp';
+import fullbodyCover from '@/assets/workout-covers/fullbody.webp';
 
 export type TemplateFocus = MuscleAreaId | 'fullbody';
 

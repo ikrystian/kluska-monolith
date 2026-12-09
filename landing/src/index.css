@@ -1,6 +1,6 @@
 /* Hallmark · genre: editorial · macrostructure: Workbench · the page is a guided tour of the app, screen by screen
  * theme: custom (the athlete app's "Sztanga" system) · vibe: "graphite, chalk, ember for actions, lime for results"
- * paper: oklch(16.7% 0.005 264) · accent oklch(68.3% 0.21 37) ember · result oklch(89.2% 0.203 123) lime
+ * paper: hsl(220 10% 6%) · accent hsl(15 100% 57%) ember · result hsl(74.6 85.9% 57.8%) lime
  * display: Barlow Condensed 800 · body: Figtree · axes: dark / display-condensed / warm
  * hero: Tier A live "Dziś" screen with floating app cards · enrichment: HTML-built app screens that play, the app's own pet and covers
  * nav: N5 floating pill (top) + the app's tab bar on phones · footer: Ft3-free — Ft6 sitemap of the tour
@@ -13,62 +13,63 @@
   --font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Barlow Condensed', 'Figtree', ui-sans-serif, sans-serif;
 
-  /* graphite — the app's background / card / secondary / border ladder */
-  --color-paper: oklch(16.7% 0.005 264);
-  --color-paper-2: oklch(21.3% 0.007 258);
-  --color-paper-3: oklch(27.5% 0.01 260);
-  --color-screen: oklch(21.3% 0.007 258);
-  --color-screen-2: oklch(27.5% 0.01 260);
-  --color-rule: oklch(30.6% 0.012 258);
-  --color-rule-strong: oklch(41.1% 0.017 257);
+  /* grafit — dokładne tokeny ciemnego motywu aplikacji (athlete-spa/src/globals.css) */
+  --color-paper: hsl(220 10% 6%);
+  --color-paper-2: hsl(216 10% 10%);
+  --color-paper-3: hsl(217 10% 16%);
+  --color-screen: hsl(216 10% 10%);
+  --color-screen-2: hsl(217 10% 16%);
+  --color-rule: hsl(216 10% 19%);
+  --color-rule-strong: hsl(215 11% 28%);
 
-  /* chalk */
-  --color-ink: oklch(96.1% 0.01 90);
-  --color-ink-2: oklch(74% 0.014 255);
-  --color-ink-3: oklch(64.3% 0.015 255);
+  /* kreda — tekst w ciemnym motywie */
+  --color-ink: hsl(44 33% 94%);
+  --color-ink-2: hsl(214 8% 65%);
+  --color-ink-3: hsl(214 8% 52%);
 
-  /* ember — the one action colour */
-  --color-accent: oklch(68.3% 0.21 37);
-  --color-accent-hover: oklch(72.3% 0.178 41);
-  --color-accent-ink: oklch(76% 0.16 45);
-  --color-accent-wash: oklch(25.8% 0.055 39);
-  --color-on-accent: oklch(15.7% 0.023 48);
+  /* Żar (domyślny schemat barw) — kolor akcji (--primary) */
+  --color-accent: hsl(15 100% 57%);
+  --color-accent-hover: hsl(15 100% 63%);
+  --color-accent-ink: hsl(15 100% 67%);
+  --color-accent-wash: color-mix(in oklab, var(--color-accent) 16%, var(--color-paper));
+  --color-on-accent: hsl(18 63% 5%);
 
-  /* plate colours of the domains: bieg / jedzenie / nawyki ("done") / ekipa */
-  --color-run: oklch(67.2% 0.174 258);
-  --color-run-ink: oklch(76% 0.13 258);
-  --color-food: oklch(84.4% 0.149 87);
-  --color-volt: oklch(89.2% 0.203 123);
-  --color-on-volt: oklch(20.4% 0.039 123);
-  --color-social: oklch(74.9% 0.146 296);
-  --color-on-plate: oklch(15.7% 0.012 264);
+  /* kolory dziedzin z aplikacji: bieg / jedzenie / wynik ("done") / ekipa */
+  --color-run: hsl(216 100% 65%);
+  --color-run-ink: hsl(216 100% 74%);
+  --color-food: hsl(43 91% 62%);
+  --color-volt: hsl(74.6 85.9% 57.8%);
+  --color-on-volt: hsl(77 68% 6%);
+  --color-social: hsl(257 100% 80%);
+  --color-on-plate: hsl(220 10% 6%);
 
-  --color-danger: oklch(65.7% 0.192 25);
-  --color-focus: oklch(84.4% 0.149 87);
-  --color-steel: oklch(71.9% 0.014 255);
-  --color-shade: oklch(10% 0.005 264);
-  --color-ember-deep: oklch(58% 0.2 35);
+  --color-danger: hsl(1 84% 63%);
+  --color-focus: hsl(43 91% 62%);
+  --color-steel: hsl(214 8% 65%);
+  --color-shade: hsl(220 13% 4%);
+  --color-ember-deep: hsl(15 87% 45%);
 
-  /* the light "chalk" card — pricing sits on it */
-  --color-receipt: oklch(95% 0.014 90);
-  --color-receipt-ink: oklch(19% 0.01 264);
-  --color-receipt-rule: oklch(78% 0.014 90);
-  --color-sheet: oklch(95% 0.014 90);
-  --color-sheet-2: oklch(90% 0.016 88);
-  --color-sheet-3: oklch(84.5% 0.018 86);
-  --color-sheet-ink: oklch(19% 0.01 264);
-  --color-sheet-ink-2: oklch(42% 0.012 258);
-  --color-sheet-rule: oklch(80% 0.014 88);
-  --color-sheet-accent: oklch(52% 0.19 35);
+  /* jasny motyw aplikacji ("kreda", :root w globals.css) — cennik i planer roku */
+  --color-receipt: hsl(45 24% 93%);
+  --color-receipt-ink: hsl(220 13% 9%);
+  --color-receipt-rule: hsl(43 17% 84%);
+  --color-sheet: hsl(45 24% 93%);
+  --color-sheet-2: hsl(44 19% 89%);
+  --color-sheet-3: hsl(43 17% 84%);
+  --color-sheet-ink: hsl(220 13% 9%);
+  --color-sheet-ink-2: hsl(215 6% 38%);
+  --color-sheet-rule: hsl(43 17% 84%);
+  --color-sheet-accent: hsl(15 87% 45%);
+  --color-sheet-volt: hsl(79 100% 27%);
 
-  /* IWF plate colours — data colours for the plate calculator only */
+  /* kolory talerzy IWF — wyłącznie dla kalkulatora talerzy */
   --color-plate-25: oklch(56% 0.2 27);
   --color-plate-20: oklch(52% 0.16 262);
-  --color-plate-15: oklch(84.4% 0.149 87);
+  --color-plate-15: hsl(43 91% 62%);
   --color-plate-10: oklch(58% 0.14 148);
-  --color-plate-5: oklch(95% 0.008 90);
-  --color-plate-2: oklch(40% 0.012 258);
-  --color-plate-1: oklch(70% 0.014 255);
+  --color-plate-5: hsl(44 33% 94%);
+  --color-plate-2: hsl(216 10% 28%);
+  --color-plate-1: hsl(214 8% 65%);
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
@@ -87,6 +88,74 @@
       transform: translate3d(-50%, 0, 0);
     }
   }
+}
+
+/* Sześć schematów barw z aplikacji (Żar, Zmierzch, Zorza, Malina, Cytrus, Kreda).
+   Działają zarówno na <html>, jak i na pojedynczych kafelkach podglądu. */
+[data-accent='zar'] {
+  --color-accent: hsl(15 100% 57%);
+  --color-accent-hover: hsl(15 100% 63%);
+  --color-accent-ink: hsl(15 100% 67%);
+  --color-on-accent: hsl(18 63% 5%);
+  --color-volt: hsl(74.6 85.9% 57.8%);
+  --color-on-volt: hsl(77 68% 6%);
+  --color-sheet-accent: hsl(15 87% 45%);
+  --color-sheet-volt: hsl(79 100% 27%);
+}
+
+[data-accent='zmierzch'] {
+  --color-accent: hsl(217 100% 68%);
+  --color-accent-hover: hsl(217 100% 73%);
+  --color-accent-ink: hsl(217 100% 76%);
+  --color-on-accent: hsl(222 60% 6%);
+  --color-volt: hsl(24 100% 71%);
+  --color-on-volt: hsl(20 70% 7%);
+  --color-sheet-accent: hsl(221 83% 50%);
+  --color-sheet-volt: hsl(20 92% 34%);
+}
+
+[data-accent='zorza'] {
+  --color-accent: hsl(266 100% 75%);
+  --color-accent-hover: hsl(266 100% 80%);
+  --color-accent-ink: hsl(266 100% 82%);
+  --color-on-accent: hsl(268 60% 7%);
+  --color-volt: hsl(172 76% 52%);
+  --color-on-volt: hsl(176 70% 6%);
+  --color-sheet-accent: hsl(266 72% 53%);
+  --color-sheet-volt: hsl(176 100% 23%);
+}
+
+[data-accent='malina'] {
+  --color-accent: hsl(334 100% 67%);
+  --color-accent-hover: hsl(334 100% 72%);
+  --color-accent-ink: hsl(334 100% 75%);
+  --color-on-accent: hsl(336 60% 6%);
+  --color-volt: hsl(152 74% 56%);
+  --color-on-volt: hsl(156 70% 6%);
+  --color-sheet-accent: hsl(334 80% 44%);
+  --color-sheet-volt: hsl(156 100% 23%);
+}
+
+[data-accent='cytrus'] {
+  --color-accent: hsl(156 72% 46%);
+  --color-accent-hover: hsl(156 72% 52%);
+  --color-accent-ink: hsl(156 72% 58%);
+  --color-on-accent: hsl(158 60% 5%);
+  --color-volt: hsl(55 100% 59%);
+  --color-on-volt: hsl(52 70% 6%);
+  --color-sheet-accent: hsl(160 86% 26%);
+  --color-sheet-volt: hsl(48 100% 26%);
+}
+
+[data-accent='kreda'] {
+  --color-accent: hsl(44 33% 94%);
+  --color-accent-hover: hsl(44 20% 85%);
+  --color-accent-ink: hsl(44 33% 94%);
+  --color-on-accent: hsl(220 13% 9%);
+  --color-volt: hsl(74.6 85.9% 57.8%);
+  --color-on-volt: hsl(77 68% 6%);
+  --color-sheet-accent: hsl(220 13% 14%);
+  --color-sheet-volt: hsl(79 100% 27%);
 }
 
 @layer base {
@@ -782,6 +851,10 @@
   .hash::before {
     content: '#';
     color: var(--color-accent);
+  }
+
+  .sheet .hash::before {
+    color: var(--color-sheet-accent);
   }
 
   /* an app card inside a screen */
