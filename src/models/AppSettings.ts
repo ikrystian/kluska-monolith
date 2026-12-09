@@ -11,6 +11,8 @@ export interface IAppSettings extends Document {
    * limited to its yearly date window (20.10 – 1.11) by the client.
    */
   halloweenEnabled: boolean;
+  /** Global switch for the falling snow overlay in the athlete app. */
+  snowEnabled: boolean;
   /** Kiedy ścieżki osiągnięć zostały skopiowane z kodu do bazy (jednorazowo). */
   achievementTracksSeededAt?: Date;
   createdAt: Date;
@@ -21,6 +23,7 @@ const AppSettingsSchema = new Schema<IAppSettings>(
   {
     key: { type: String, required: true, unique: true, default: APP_SETTINGS_KEY },
     halloweenEnabled: { type: Boolean, default: true },
+    snowEnabled: { type: Boolean, default: false },
     achievementTracksSeededAt: { type: Date },
   },
   { timestamps: true }

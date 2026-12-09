@@ -29,10 +29,14 @@ import { RequireRole } from '@/components/role-gate';
 // the very first paint.
 import DashboardPage from '@/pages/athlete/Dashboard';
 import { useHalloween } from '@/hooks/useHalloween';
+import { useSnow } from '@/hooks/useSnow';
 
 // On screen 12 days a year — no reason for everyone to download it at startup.
 const HalloweenScene = lazy(() =>
   import('@/components/auth/HalloweenScene').then((module) => ({ default: module.HalloweenScene }))
+);
+const SnowScene = lazy(() =>
+  import('@/components/auth/SnowScene').then((module) => ({ default: module.SnowScene }))
 );
 
 const DietPage = lazy(() => import('@/pages/athlete/Diet'));
@@ -114,6 +118,15 @@ function HalloweenOverlay() {
   return useHalloween() ? (
     <Suspense fallback={null}>
       <HalloweenScene />
+    </Suspense>
+  ) : null;
+}
+
+/** Admin-toggled snow overlay; kept separate so the SWR hook sits under SWRConfig. */
+function SnowOverlay() {
+  return useSnow() ? (
+    <Suspense fallback={null}>
+      <SnowScene />
     </Suspense>
   ) : null;
 }
@@ -226,6 +239,7 @@ export default function App() {
             </Routes>
           </Suspense>
           <HalloweenOverlay />
+          <SnowOverlay />
 
           <Toaster
             position="top-center"

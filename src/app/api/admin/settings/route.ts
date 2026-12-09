@@ -35,11 +35,14 @@ export async function PATCH(request: NextRequest) {
     const body = await request.json().catch(() => null);
     const patch: Partial<AppSettingsData> = {};
 
-    if (body && 'halloweenEnabled' in body) {
-      if (typeof body.halloweenEnabled !== 'boolean') {
-        return NextResponse.json({ error: 'halloweenEnabled musi być wartością logiczną.' }, { status: 400 });
+    const booleanFields = ['halloweenEnabled', 'snowEnabled'] as const;
+    for (const field of booleanFields) {
+      if (body && field in body) {
+        if (typeof body[field] !== 'boolean') {
+          return NextResponse.json({ error: `${field} musi być wartością logiczną.` }, { status: 400 });
+        }
+        patch[field] = body[field];
       }
-      patch.halloweenEnabled = body.halloweenEnabled;
     }
 
     if (Object.keys(patch).length === 0) {

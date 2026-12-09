@@ -5,13 +5,22 @@ import { cached, cacheKeys } from '@/lib/server-cache';
 /** Admin-managed settings that apply to every user of the app. */
 export interface AppSettingsData {
   halloweenEnabled: boolean;
+  snowEnabled: boolean;
 }
 
 const SETTINGS_TTL_MS = 5 * 60_000;
 
 const DEFAULTS: AppSettingsData = {
   halloweenEnabled: true,
+  snowEnabled: false,
 };
+
+function toSettingsData(doc: { halloweenEnabled?: boolean; snowEnabled?: boolean } | null): AppSettingsData {
+  return {
+    halloweenEnabled: doc?.halloweenEnabled ?? DEFAULTS.halloweenEnabled,
+    snowEnabled: doc?.snowEnabled ?? DEFAULTS.snowEnabled,
+  };
+}
 
 /** Returns the stored settings, falling back to defaults while none have been saved yet. */
 export async function getAppSettings(): Promise<AppSettingsData> {
@@ -19,9 +28,7 @@ export async function getAppSettings(): Promise<AppSettingsData> {
   return cached(cacheKeys.appSettings, { ttlMs: SETTINGS_TTL_MS }, async () => {
     await connectToDatabase();
     const doc = await AppSettings.findOne({ key: APP_SETTINGS_KEY }).lean();
-    return {
-      halloweenEnabled: doc?.halloweenEnabled ?? DEFAULTS.halloweenEnabled,
-    };
+    return toSettingsData(doc);
   });
 }
 
@@ -32,7 +39,5 @@ export async function updateAppSettings(patch: Partial<AppSettingsData>): Promis
     { $set: patch },
     { new: true, upsert: true, setDefaultsOnInsert: true }
   ).lean();
-  return {
-    halloweenEnabled: doc?.halloweenEnabled ?? DEFAULTS.halloweenEnabled,
-  };
+  return toSettingsData(doc);
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Ghost, Settings } from 'lucide-react';
+import { Ghost, Settings, Snowflake } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -16,13 +16,37 @@ import { useToast } from '@/hooks/use-toast';
 
 interface AppSettings {
   halloweenEnabled: boolean;
+  snowEnabled: boolean;
 }
+
+const SEASONAL_THEMES = [
+  {
+    key: 'halloweenEnabled' as const,
+    id: 'halloween-enabled',
+    title: 'Halloween',
+    icon: Ghost,
+    description:
+      'Nakładka z nietoperzami, duchami i dyniami w aplikacji sportowca. Wyświetla się wyłącznie w dniach 20.10 – 1.11 każdego roku — poza tym okresem jest ukryta, niezależnie od tego ustawienia.',
+    enabledMessage: 'Motyw Halloween został włączony.',
+    disabledMessage: 'Motyw Halloween został wyłączony.',
+  },
+  {
+    key: 'snowEnabled' as const,
+    id: 'snow-enabled',
+    title: 'Śnieg',
+    icon: Snowflake,
+    description:
+      'Nakładka z padającym śniegiem w aplikacji sportowca. Wyświetla się przez cały czas, gdy przełącznik jest włączony.',
+    enabledMessage: 'Efekt śniegu został włączony.',
+    disabledMessage: 'Efekt śniegu został wyłączony.',
+  },
+];
 
 export default function AdminSettingsPage() {
   const { toast } = useToast();
   const [settings, setSettings] = useState<AppSettings | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isSaving, setIsSaving] = useState(false);
+  const [savingKey, setSavingKey] = useState<keyof AppSettings | null>(null);
 
   useEffect(() => {
     const load = async () => {
@@ -44,20 +68,23 @@ export default function AdminSettingsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleHalloweenToggle = async (checked: boolean) => {
-    setIsSaving(true);
+  const handleToggle = async (
+    theme: (typeof SEASONAL_THEMES)[number],
+    checked: boolean
+  ) => {
+    setSavingKey(theme.key);
     try {
       const response = await fetch('/api/admin/settings', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ halloweenEnabled: checked }),
+        body: JSON.stringify({ [theme.key]: checked }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Failed to save');
       setSettings(data);
       toast({
         title: 'Zapisano',
-        description: checked ? 'Motyw Halloween został włączony.' : 'Motyw Halloween został wyłączony.',
+        description: checked ? theme.enabledMessage : theme.disabledMessage,
       });
     } catch (error) {
       toast({
@@ -66,7 +93,7 @@ export default function AdminSettingsPage() {
         variant: 'destructive',
       });
     } finally {
-      setIsSaving(false);
+      setSavingKey(null);
     }
   };
 
@@ -85,31 +112,40 @@ export default function AdminSettingsPage() {
       <Card>
         <CardHeader>
           <CardTitle>Motywy sezonowe</CardTitle>
-          <CardDescription>Dekoracje, które pojawiają się w aplikacji tylko w określonym czasie roku.</CardDescription>
+          <CardDescription>Dekoracje i nakładki wizualne wyświetlane w aplikacji sportowca.</CardDescription>
         </CardHeader>
         <CardContent>
           {isLoading || !settings ? (
-            <Skeleton className="h-14 w-full" />
+            <div className="space-y-4">
+              <Skeleton className="h-14 w-full" />
+              <Skeleton className="h-14 w-full" />
+            </div>
           ) : (
-            <div className="flex items-center gap-4">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-muted-foreground">
-                <Ghost className="h-5 w-5" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <Label htmlFor="halloween-enabled" className="block cursor-pointer text-sm font-semibold leading-snug">
-                  Halloween
-                </Label>
-                <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                  Nakładka z nietoperzami, duchami i dyniami w aplikacji sportowca. Wyświetla się wyłącznie w dniach
-                  20.10 – 1.11 każdego roku — poza tym okresem jest ukryta, niezależnie od tego ustawienia.
-                </p>
-              </div>
-              <Switch
-                id="halloween-enabled"
-                checked={settings.halloweenEnabled}
-                disabled={isSaving}
-                onCheckedChange={handleHalloweenToggle}
-              />
+            <div className="divide-y">
+              {SEASONAL_THEMES.map((theme) => {
+                const Icon = theme.icon;
+                return (
+                  <div key={theme.key} className="flex items-center gap-4 py-4 first:pt-0 last:pb-0">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-muted-foreground">
+                      <Icon className="h-5 w-5" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <Label htmlFor={theme.id} className="block cursor-pointer text-sm font-semibold leading-snug">
+                        {theme.title}
+                      </Label>
+                      <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                        {theme.description}
+                      </p>
+                    </div>
+                    <Switch
+                      id={theme.id}
+                      checked={settings[theme.key]}
+                      disabled={savingKey !== null}
+                      onCheckedChange={(checked) => handleToggle(theme, checked)}
+                    />
+                  </div>
+                );
+              })}
             </div>
           )}
         </CardContent>
