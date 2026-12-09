@@ -276,9 +276,16 @@ export default function AthleteWorkoutPlansPage() {
     user?.uid ? 'workoutPlans' : null,
     { assignedAthleteIds: { $in: [user?.uid] } }
   );
+  const { data: trainerPlanCopies } = useCollection<TrainingPlan>(
+    user?.uid ? 'workoutPlans' : null,
+    { trainerId: user?.uid, assignedFromTrainerId: { $exists: true } }
+  );
   const { data: activePlans } = useCollection<TrainingPlan>(
     user?.uid ? 'workoutPlans' : null,
-    { trainerId: user?.uid, isActive: true, sourcePlanId: { $exists: true } }
+    { trainerId: user?.uid, isActive: true, sourcePlanId: { $exists: true }, assignedFromTrainerId: { $exists: false } }
+  );
+  const resolvedPlans = (plans ?? []).map(
+    plan => trainerPlanCopies?.find(copy => copy.sourcePlanId === plan.id) ?? plan
   );
   const activePlan = activePlans?.[0];
   const activePlanLink = activePlan ? <ActivePublicPlanLink plan={activePlan} /> : null;
@@ -355,7 +362,7 @@ export default function AthleteWorkoutPlansPage() {
       <TrainerStrip trainer={trainer} />
       {activePlanLink}
       <div className="space-y-5">
-        {plans.map(plan => (
+        {resolvedPlans.map(plan => (
           <PlanCard key={plan.id} plan={plan} />
         ))}
       </div>

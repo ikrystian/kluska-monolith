@@ -28,7 +28,7 @@ import {
   type RunningProgram
 } from '@/lib/types';
 import { StartRunDialog } from '@/components/running/StartRunDialog';
-import { useCollection, useUser, useDoc, useDeleteDoc, useUpdateDoc } from '@/lib/db-hooks';
+import { useCollection, useUser, useDoc, useCreateDoc, useDeleteDoc, useUpdateDoc } from '@/lib/db-hooks';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import { useExerciseHistory } from '@/hooks/useExerciseHistory';
 import { noteExercises, useExercisesByIds } from '@/hooks/useExercisesByIds';
@@ -88,9 +88,16 @@ import { TourAnchor } from '@/components/tour/TourAnchor';
 import { PublicPlansList, QuickCompleteDialog, ReorderPlanDaysSheet, StartPublicPlanSheet, WEEKDAY_LABELS } from '@/components/workout/PublicPlans';
 import {
   applyDayOrder,
+  applyTrainerDayOrder,
+  buildNextWeeksIfNeeded,
+  buildTrainerPlanCopy,
+  currentPlanPosition,
   currentWeekIndex,
   firstEditableWeek,
+  flattenPlanWeeks,
+  isTrainingDay,
   nextPendingDay,
+  nextPendingPlanDay,
   planDayKey,
   planProgress,
   weekHasCompletedDay,
@@ -2771,6 +2778,245 @@ function ActivePlanCard({ plan, completedDays, quickLogs, onStartWorkout }: {
   );
 }
 
+/**
+ * Plan przypisany przez trenera: osobista kopia sportowca (żeby mógł przestawiać dni
+ * w każdej chwili i oznaczać je jako wykonane), z automatycznym rozpoczęciem
+ * kolejnego tygodnia ze skopiowanymi danymi z poprzedniego tygodnia.
+ */
+function TrainerPlanCard({
+  assignedPlan,
+  personalCopy,
+  myPlansLoading,
+  planLogs,
+  onStartWorkout,
+}: {
+  assignedPlan: TrainingPlan;
+  personalCopy?: TrainingPlan;
+  myPlansLoading: boolean;
+  planLogs?: WorkoutLog[] | null;
+  onStartWorkout: (workout: Workout, planDay: PlanDayRef) => void;
+}) {
+  const { user } = useUser();
+  const { toast } = useToast();
+  const { createDoc } = useCreateDoc();
+  const { updateDoc } = useUpdateDoc();
+  const { deleteDoc } = useDeleteDoc();
+
+  const isOwnPlan = assignedPlan.trainerId === user?.uid;
+  const effectivePlan = isOwnPlan ? assignedPlan : (personalCopy ?? assignedPlan);
+  const canEdit = isOwnPlan || Boolean(personalCopy);
+
+  const creatingCopyRef = useRef(false);
+  const autoAdvancedKeyRef = useRef<string | null>(null);
+
+  // Tworzy osobistą kopię planu od trenera (jeśli jeszcze nie istnieje), żeby sportowiec mógł zmieniać układ dni.
+  useEffect(() => {
+    if (isOwnPlan || personalCopy || myPlansLoading || !user?.uid || creatingCopyRef.current) return;
+    creatingCopyRef.current = true;
+    createDoc('workoutPlans', buildTrainerPlanCopy(assignedPlan, user.uid)).catch(error => {
+      console.error('Failed to create trainer plan copy:', error);
+      creatingCopyRef.current = false;
+    });
+  }, [isOwnPlan, personalCopy, myPlansLoading, user?.uid, assignedPlan, createDoc]);
+
+  // Z początkiem nowego tygodnia automatycznie dopisuje kolejny tydzień ze skopiowanymi danymi z poprzedniego.
+  useEffect(() => {
+    if (!canEdit) return;
+    const nextStages = buildNextWeeksIfNeeded(effectivePlan);
+    if (!nextStages) return;
+    const nextCount = nextStages.reduce((sum, st) => sum + st.weeks.length, 0);
+    const guardKey = `${effectivePlan.id}:${nextCount}`;
+    if (autoAdvancedKeyRef.current === guardKey) return;
+    autoAdvancedKeyRef.current = guardKey;
+    updateDoc('workoutPlans', effectivePlan.id, {
+      stages: nextStages,
+      ...(!effectivePlan.startedAt ? { startedAt: new Date().toISOString() } : {}),
+    }).catch(error => {
+      console.error('Failed to auto-start next week:', error);
+      autoAdvancedKeyRef.current = null;
+    });
+  }, [canEdit, effectivePlan, updateDoc]);
+
+  const flatWeeks = useMemo(() => flattenPlanWeeks(effectivePlan), [effectivePlan]);
+  const currentPos = currentPlanPosition(effectivePlan);
+  const [selectedLinearWeek, setSelectedLinearWeek] = useState(currentPos.linearWeek);
+  const [quickTarget, setQuickTarget] = useState<{ workout: Workout; planDay: PlanDayRef } | null>(null);
+  const [reorderOpen, setReorderOpen] = useState(false);
+  const weekdays = WEEKDAY_LABELS();
+
+  useEffect(() => {
+    setSelectedLinearWeek(currentPos.linearWeek);
+  }, [effectivePlan.id, currentPos.linearWeek]);
+
+  const selectedEntry = flatWeeks[selectedLinearWeek] ?? flatWeeks[0];
+
+  // Łączymy logi przypisane do kopii oraz ewentualne wcześniejsze logi z oryginalnego planu trenera.
+  const matchingPlanIds = useMemo(() => {
+    const ids = new Set<string>([effectivePlan.id, assignedPlan.id]);
+    return ids;
+  }, [effectivePlan.id, assignedPlan.id]);
+
+  const { completedDays, quickLogs } = useMemo(() => {
+    const completed = new Set<string>();
+    const quick = new Map<string, string>();
+    planLogs?.forEach(log => {
+      if (!log.planDay || !matchingPlanIds.has(log.planDay.planId)) return;
+      const key = planDayKey(log.planDay.stage, log.planDay.week, log.planDay.day);
+      completed.add(key);
+      if (log.entryType === 'quick') quick.set(key, log.id);
+    });
+    return { completedDays: completed, quickLogs: quick };
+  }, [planLogs, matchingPlanIds]);
+
+  const quickDays = useMemo(() => new Set(quickLogs.keys()), [quickLogs]);
+  const progress = planProgress(effectivePlan, completedDays);
+  const next = nextPendingPlanDay(effectivePlan, completedDays, currentPos.linearWeek);
+  const percent = progress.total ? Math.round((progress.done / progress.total) * 100) : 0;
+  const challenge = challengeProgress(effectivePlan, completedDays);
+
+  const handleUndoQuick = async (planDay: PlanDayRef) => {
+    const logId = quickLogs.get(planDayKey(planDay.stage, planDay.week, planDay.day));
+    if (!logId) return;
+    try {
+      await deleteDoc('workoutLogs', logId);
+      toast({ title: t('Cofnięto oznaczenie') });
+    } catch (error) {
+      console.error('Failed to undo plan day:', error);
+      toast({ title: t('Błąd'), description: t('Nie udało się cofnąć oznaczenia.'), variant: 'destructive' });
+    }
+  };
+
+  const handleReorder = async (positions: number[]) => {
+    if (!selectedEntry || !canEdit) return;
+    try {
+      const update = applyTrainerDayOrder(
+        effectivePlan,
+        positions,
+        selectedEntry.stage,
+        selectedEntry.week,
+        completedDays
+      );
+      await updateDoc('workoutPlans', effectivePlan.id, update);
+
+      // Jeśli w zmienianym tygodniu były już wykonane treningi, przenosimy ich `planDay.day` na nowe pozycje.
+      const affectedLogs = (planLogs ?? []).filter(
+        log =>
+          log.planDay &&
+          matchingPlanIds.has(log.planDay.planId) &&
+          log.planDay.stage === selectedEntry.stage &&
+          log.planDay.week === selectedEntry.week
+      );
+      await Promise.all(
+        affectedLogs.map(log => {
+          const oldDay = log.planDay!.day;
+          const newDay = positions.indexOf(oldDay);
+          if (newDay === -1 || (newDay === oldDay && log.planDay!.planId === effectivePlan.id)) return Promise.resolve();
+          return updateDoc('workoutLogs', log.id, {
+            planDay: { ...log.planDay!, planId: effectivePlan.id, day: newDay },
+          });
+        })
+      );
+
+      toast({ title: t('Zapisano kolejność dni') });
+    } catch (error) {
+      console.error('Failed to reorder trainer plan days:', error);
+      toast({ title: t('Błąd'), description: t('Nie udało się zapisać kolejności dni.'), variant: 'destructive' });
+    }
+  };
+
+  return (
+    <div className="overflow-hidden rounded-2xl bg-card">
+      <PlanImageBanner imageUrl={effectivePlan.imageUrl} planName={effectivePlan.name} playGifOnce />
+      <div className="bg-primary p-4 text-primary-foreground">
+        <p className="text-xs font-semibold opacity-80">{t('Twój plan od trenera')}</p>
+        <h2 className="mt-1 font-display text-3xl font-bold uppercase leading-none">{effectivePlan.name}</h2>
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-primary-foreground/25">
+          <div className="h-full rounded-full bg-primary-foreground transition-all" style={{ width: `${percent}%` }} />
+        </div>
+        <p className="mt-1.5 text-sm font-semibold">
+          {challenge.total > 0
+            ? t('Challenge: {done}/{total} wykonane', { done: challenge.done, total: challenge.total })
+            : t('Tydzień {week} z {weeks} · {done}/{total} treningów', {
+                week: currentPos.linearWeek + 1,
+                weeks: Math.max(1, flatWeeks.length),
+                done: progress.done,
+                total: progress.total,
+              })}
+        </p>
+      </div>
+
+      <div className="space-y-3 p-3">
+        {flatWeeks.length > 1 && (
+          <div className="no-scrollbar -mx-3 flex gap-1.5 overflow-x-auto px-3" role="tablist" aria-label={t('Tygodnie planu')}>
+            {flatWeeks.map((entry, idx) => {
+              const weekDone = entry.days.every((day, d) => !isTrainingDay(day) || completedDays.has(planDayKey(entry.stage, entry.week, d)));
+              return (
+                <button
+                  key={`${entry.stage}-${entry.week}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={selectedLinearWeek === idx}
+                  onClick={() => setSelectedLinearWeek(idx)}
+                  className={cn(
+                    'inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-3.5 text-sm font-semibold transition-colors',
+                    selectedLinearWeek === idx ? 'bg-foreground text-background' : 'bg-secondary text-muted-foreground',
+                    idx === currentPos.linearWeek && selectedLinearWeek !== idx && 'ring-1 ring-inset ring-primary'
+                  )}
+                >
+                  {weekDone && <Check className="h-3.5 w-3.5" />}
+                  {t('Tydzień {number}', { number: idx + 1 })}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {effectivePlan.stages.length > 1 && selectedEntry && (
+          <p className="text-xs font-semibold text-muted-foreground">{selectedEntry.stageName}</p>
+        )}
+
+        {selectedEntry && (
+          <PlanWeekDays
+            plan={effectivePlan}
+            stageIndex={selectedEntry.stage}
+            weekIndex={selectedEntry.week}
+            days={selectedEntry.days}
+            onStartWorkout={onStartWorkout}
+            completedDays={completedDays}
+            trackProgress
+            onQuickComplete={(workout, planDay) => setQuickTarget({ workout, planDay })}
+            quickDays={quickDays}
+            onUndoQuick={handleUndoQuick}
+            highlightDay={next ? planDayKey(next.stage, next.week, next.day) : undefined}
+            weekdayLabels={weekdays}
+          />
+        )}
+
+        <Button variant="secondary" size="sm" className="w-full" onClick={() => setReorderOpen(true)} disabled={!canEdit || !selectedEntry}>
+          {t('Zmień kolejność dni')}
+        </Button>
+      </div>
+
+      <QuickCompleteDialog
+        workout={quickTarget?.workout ?? null}
+        planDay={quickTarget?.planDay ?? null}
+        open={!!quickTarget}
+        onOpenChange={open => { if (!open) setQuickTarget(null); }}
+      />
+      {selectedEntry && (
+        <ReorderPlanDaysSheet
+          days={selectedEntry.days ?? []}
+          open={reorderOpen}
+          onOpenChange={setReorderOpen}
+          onSave={handleReorder}
+          lockedWeeks={0}
+          description={t('Zmiana kolejności dotyczy wybranego tygodnia oraz kolejnych tygodni bez wykonanych treningów.')}
+        />
+      )}
+    </div>
+  );
+}
+
 function SectionHeader({ title, count, action }: { title: string; count?: number; action?: React.ReactNode }) {
   return (
     <div className="mb-2.5 flex items-end justify-between gap-3">
@@ -2874,10 +3120,21 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
 
   // Kopie planów publicznych są w `myPlans`; aktywną pokazujemy osobno, resztę (zakończone) pomijamy.
   const activePlan = useMemo(
-    () => myPlans?.filter(plan => plan.sourcePlanId && plan.isActive)
+    () => myPlans?.filter(plan => plan.sourcePlanId && !plan.assignedFromTrainerId && plan.isActive)
       .sort((a, b) => new Date(b.startedAt ?? 0).getTime() - new Date(a.startedAt ?? 0).getTime())[0] ?? null,
     [myPlans]
   );
+
+  // Osobiste kopie planów przypisanych przez trenera (klucz: ID oryginalnego planu trenera).
+  const trainerPlanCopies = useMemo(() => {
+    const map = new Map<string, TrainingPlan>();
+    myPlans?.forEach(plan => {
+      if (plan.sourcePlanId && plan.assignedFromTrainerId) {
+        map.set(plan.sourcePlanId, plan);
+      }
+    });
+    return map;
+  }, [myPlans]);
 
   const workoutPlans = useMemo(() => {
     const plansMap = new Map<string, TrainingPlan>();
@@ -2985,27 +3242,14 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
       {assignedPlans && assignedPlans.length > 0 && (
         <section data-tour="log-assigned-plan" className="space-y-3">
           {assignedPlans.map(plan => (
-            <div key={plan.id} className="overflow-hidden rounded-2xl bg-card">
-              <PlanImageBanner imageUrl={plan.imageUrl} planName={plan.name} playGifOnce />
-              <div className="bg-primary p-4 text-primary-foreground">
-                <p className="text-xs font-semibold opacity-80">{t('Twój plan od trenera')}</p>
-                <h2 className="mt-1 font-display text-3xl font-bold uppercase leading-none">{plan.name}</h2>
-                {(() => {
-                  const progress = challengeProgress(plan, completedByPlan.get(plan.id));
-                  return progress.total > 0 ? (
-                    <p className="mt-2 text-sm font-semibold">{t('Challenge: {done}/{total} wykonane', { done: progress.done, total: progress.total })}</p>
-                  ) : null;
-                })()}
-              </div>
-              <div className="p-2">
-                <PlanStagesAccordion
-                  plan={plan}
-                  onStartWorkout={handleStartWorkout}
-                  defaultStage="stage-0"
-                  completedDays={completedByPlan.get(plan.id)}
-                />
-              </div>
-            </div>
+            <TrainerPlanCard
+              key={plan.id}
+              assignedPlan={plan}
+              personalCopy={trainerPlanCopies.get(plan.id)}
+              myPlansLoading={myPlansLoading}
+              planLogs={planLogs}
+              onStartWorkout={handleStartWorkout}
+            />
           ))}
         </section>
       )}

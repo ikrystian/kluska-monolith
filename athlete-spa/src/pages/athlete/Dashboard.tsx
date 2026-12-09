@@ -211,7 +211,7 @@ export default function AthleteDashboardPage() {
   // Aktywna kopia planu publicznego, prowadzona przez samego sportowca
   const { data: activePlans } = useCollection<TrainingPlan>(
     user ? 'workoutPlans' : null,
-    { trainerId: user?.uid, isActive: true, sourcePlanId: { $exists: true } }
+    { trainerId: user?.uid, isActive: true, sourcePlanId: { $exists: true }, assignedFromTrainerId: { $exists: false } }
   );
   const activePlan = activePlans?.[0];
 

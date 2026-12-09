@@ -50,8 +50,10 @@ export interface TrainingPlan {
   assignedAthleteIds?: string[];
   /** Plan publiczny: jeden etap z jednym tygodniem, dostępny dla wszystkich sportowców. */
   isPublic?: boolean;
-  /** Kopia sportowca zrobiona z planu publicznego — id oryginału. */
+  /** Kopia sportowca zrobiona z planu publicznego lub przypisanego przez trenera — id oryginału. */
   sourcePlanId?: string;
+  /** ID trenera, gdy jest to osobista kopia planu przypisanego przez trenera. */
+  assignedFromTrainerId?: string;
   /** Data rozpoczęcia kopii planu publicznego. */
   startedAt?: string;
   /** Aktywna kopia planu publicznego. */

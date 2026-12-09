@@ -195,7 +195,7 @@ export function StartPublicPlanSheet({ plan, activePlan, open, onOpenChange, onS
 }
 
 /** Zmiana kolejności dni w trwającym planie — dotyczy tygodni bez wykonanych treningów. */
-export function ReorderPlanDaysSheet({ days, open, onOpenChange, onSave, lockedWeeks }: {
+export function ReorderPlanDaysSheet({ days, open, onOpenChange, onSave, lockedWeeks, description }: {
   /** Tydzień wzorcowy w obecnym układzie. */
   days: readonly DayPlan[];
   open: boolean;
@@ -203,6 +203,8 @@ export function ReorderPlanDaysSheet({ days, open, onOpenChange, onSave, lockedW
   onSave: (positions: number[]) => Promise<void>;
   /** Ile tygodni ma już wykonane treningi i zostanie bez zmian. */
   lockedWeeks: number;
+  /** Opcjonalny opis zamiast domyślnego komunikatu o zablokowanych tygodniach. */
+  description?: string;
 }) {
   const [positions, setPositions] = useState(identityDayOrder);
   const [saving, setSaving] = useState(false);
@@ -229,9 +231,9 @@ export function ReorderPlanDaysSheet({ days, open, onOpenChange, onSave, lockedW
         <SheetHeader>
           <SheetTitle>{t('Kolejność dni')}</SheetTitle>
           <SheetDescription>
-            {lockedWeeks > 0
+            {description ?? (lockedWeeks > 0
               ? t('Zmiana obejmie tygodnie bez wykonanych treningów. Tygodnie z wykonanymi treningami zostaną bez zmian.')
-              : t('Zmiana obejmie wszystkie tygodnie planu.')}
+              : t('Zmiana obejmie wszystkie tygodnie planu.'))}
           </SheetDescription>
         </SheetHeader>
         <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto pt-2">

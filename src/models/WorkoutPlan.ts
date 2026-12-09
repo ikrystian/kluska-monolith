@@ -18,8 +18,10 @@ export interface IWorkoutPlan extends Document {
   isChallenge?: boolean;
   /** Plan publiczny trenera: jeden etap z jednym tygodniem, który każdy sportowiec może rozpocząć. */
   isPublic?: boolean;
-  /** Kopia sportowca zrobiona z planu publicznego — id oryginału. */
+  /** Kopia sportowca zrobiona z planu publicznego lub przypisanego przez trenera — id oryginału. */
   sourcePlanId?: string;
+  /** ID trenera, gdy jest to osobista kopia planu przypisanego przez trenera. */
+  assignedFromTrainerId?: string;
   /** Kiedy sportowiec rozpoczął kopię planu publicznego (od tego liczymy bieżący tydzień). */
   startedAt?: Date;
   /** Aktywna kopia planu publicznego (sportowiec prowadzi naraz jedną). */
@@ -52,6 +54,7 @@ const WorkoutPlanSchema = new Schema<IWorkoutPlan>(
     isChallenge: { type: Boolean },
     isPublic: { type: Boolean },
     sourcePlanId: { type: String },
+    assignedFromTrainerId: { type: String },
     startedAt: { type: Date },
     isActive: { type: Boolean },
     dayOrder: { type: [Number], default: undefined },

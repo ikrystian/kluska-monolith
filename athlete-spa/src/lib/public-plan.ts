@@ -68,7 +68,7 @@ export function buildPlanCopy(
 }
 
 /** Poniedziałek tygodnia, w którym przypada `date` (dzień 0 planu to poniedziałek). */
-function startOfWeek(date: Date): Date {
+export function startOfWeek(date: Date): Date {
   const start = new Date(date);
   start.setHours(0, 0, 0, 0);
   start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
@@ -166,4 +166,145 @@ export function applyDayOrder(
       weeks: st.weeks.map((week, w) => (weekHasCompletedDay(completedDays, s, w) ? week : { days: rearrange(week.days) })),
     }),
   };
+}
+
+/** Głęboka kopia tablicy dni tygodnia (żeby kolejne tygodnie nie współdzieliły referencji). */
+function cloneWeekDays(days: readonly DayPlan[] | undefined): TrainingWeek['days'] {
+  const normalized = Array.from({ length: DAYS_IN_WEEK }, (_, i) => days?.[i] ?? 'Rest Day');
+  return JSON.parse(JSON.stringify(normalized)) as TrainingWeek['days'];
+}
+
+/** Osobista kopia planu przypisanego przez trenera — sportowiec może przestawiać dni i dodawać kolejne tygodnie. */
+export function buildTrainerPlanCopy(
+  plan: TrainingPlan,
+  athleteId: string,
+  now = new Date()
+): Omit<TrainingPlan, 'id'> {
+  const stages = (plan.stages?.length ? plan.stages : [{ name: plan.name, weeks: [{ days: cloneWeekDays(undefined) }] }]).map(stage => ({
+    name: stage.name,
+    weeks: (stage.weeks?.length ? stage.weeks : [{ days: cloneWeekDays(undefined) }]).map(week => ({
+      days: cloneWeekDays(week.days),
+    })),
+  }));
+  return {
+    name: plan.name,
+    level: plan.level,
+    ...(plan.description ? { description: plan.description } : {}),
+    ...(plan.imageUrl ? { imageUrl: plan.imageUrl } : {}),
+    ...(plan.isChallenge !== undefined ? { isChallenge: plan.isChallenge } : {}),
+    trainerId: athleteId,
+    sourcePlanId: plan.id,
+    assignedFromTrainerId: plan.trainerId,
+    startedAt: now.toISOString(),
+    isActive: true,
+    dayOrder: identityDayOrder(),
+    stages,
+  };
+}
+
+export interface PlanWeekEntry {
+  stage: number;
+  week: number;
+  stageName: string;
+  days: TrainingWeek['days'];
+}
+
+/** Spłaszcza etapy i tygodnie planu do liniowej listy tygodni. */
+export function flattenPlanWeeks(plan: TrainingPlan): PlanWeekEntry[] {
+  const result: PlanWeekEntry[] = [];
+  plan.stages?.forEach((stage, s) => {
+    stage.weeks?.forEach((week, w) => {
+      result.push({ stage: s, week: w, stageName: stage.name, days: week.days });
+    });
+  });
+  return result;
+}
+
+/** Ile pełnych tygodni kalendarzowych minęło od `startedAt` (poniedziałek–niedziela). */
+export function elapsedPlanWeeks(plan: TrainingPlan, now = new Date()): number {
+  if (!plan.startedAt) return 0;
+  return Math.max(0, Math.floor((startOfWeek(now).getTime() - startOfWeek(new Date(plan.startedAt)).getTime()) / WEEK_MS));
+}
+
+/** Pozycja bieżącego tygodnia w planie wieloetapowym (ograniczona do istniejących tygodni). */
+export function currentPlanPosition(plan: TrainingPlan, now = new Date()): { linearWeek: number; stage: number; week: number } {
+  const flat = flattenPlanWeeks(plan);
+  if (flat.length === 0) return { linearWeek: 0, stage: 0, week: 0 };
+  const linearWeek = Math.min(flat.length - 1, elapsedPlanWeeks(plan, now));
+  const entry = flat[linearWeek];
+  return { linearWeek, stage: entry.stage, week: entry.week };
+}
+
+/**
+ * Jeśli zaczął się nowy tydzień kalendarzowy poza zakresem zdefiniowanych tygodni,
+ * dopisuje brakujące tygodnie do ostatniego etapu, kopiując dane z poprzedniego tygodnia.
+ * Zwraca nowe `stages` lub `null`, gdy nie trzeba nic dopisywać.
+ */
+export function buildNextWeeksIfNeeded(plan: TrainingPlan, now = new Date()): TrainingPlan['stages'] | null {
+  const flat = flattenPlanWeeks(plan);
+  if (flat.length === 0) return null;
+  const elapsed = elapsedPlanWeeks(plan, now);
+  if (elapsed < flat.length) return null;
+
+  const weeksToAdd = elapsed - flat.length + 1;
+  const stages = plan.stages.map(st => ({
+    ...st,
+    weeks: st.weeks.map(w => ({ days: cloneWeekDays(w.days) })),
+  }));
+  const lastStage = stages[stages.length - 1];
+  for (let i = 0; i < weeksToAdd; i += 1) {
+    const prevDays = lastStage.weeks[lastStage.weeks.length - 1]?.days;
+    lastStage.weeks.push({ days: cloneWeekDays(prevDays) });
+  }
+  return stages;
+}
+
+/**
+ * Przestawia dni w wybranym tygodniu planu od trenera (zawsze — nawet gdy część dni jest już wykonana)
+ * oraz w kolejnych tygodniach tego samego etapu, które nie mają jeszcze wykonanych treningów.
+ */
+export function applyTrainerDayOrder(
+  plan: TrainingPlan,
+  positions: number[],
+  stageIndex: number,
+  weekIndex: number,
+  completedDays: Set<string> | undefined
+): Pick<TrainingPlan, 'stages' | 'dayOrder'> {
+  const oldOrder = plan.dayOrder?.length === DAYS_IN_WEEK ? plan.dayOrder : identityDayOrder();
+  return {
+    dayOrder: positions.map(p => oldOrder[p]),
+    stages: plan.stages.map((st, s) => {
+      if (s < stageIndex) return st;
+      return {
+        ...st,
+        weeks: st.weeks.map((week, w) => {
+          const isTarget = s === stageIndex && w === weekIndex;
+          const isSubsequentUnlocked = (s > stageIndex || w > weekIndex) && !weekHasCompletedDay(completedDays, s, w);
+          if (!isTarget && !isSubsequentUnlocked) return week;
+          if ((week.days?.length ?? 0) !== positions.length) return week;
+          return { days: reorderDays(week.days, positions) as TrainingWeek['days'] };
+        }),
+      };
+    }),
+  };
+}
+
+/** Pierwszy niewykonany dzień treningowy w planie (z uwzględnieniem wszystkich etapów), licząc od `fromLinearWeek`. */
+export function nextPendingPlanDay(
+  plan: TrainingPlan,
+  completedDays: Set<string> | undefined,
+  fromLinearWeek = 0
+): PlanDayRef | null {
+  const flat = flattenPlanWeeks(plan);
+  if (flat.length === 0) return null;
+  const order = flat.slice(fromLinearWeek).concat(flat.slice(0, fromLinearWeek));
+  for (const entry of order) {
+    const days = entry.days ?? [];
+    for (let d = 0; d < days.length; d += 1) {
+      if (isTrainingDay(days[d]) && !completedDays?.has(planDayKey(entry.stage, entry.week, d))) {
+        return { planId: plan.id, stage: entry.stage, week: entry.week, day: d };
+      }
+    }
+  }
+  return null;
 }
