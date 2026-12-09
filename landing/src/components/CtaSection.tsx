@@ -10,12 +10,16 @@ export function CtaSection() {
       <img
         src="/images/deadlift-dark.webp"
         alt=""
-        width={2400}
-        height={1600}
+        width={1248}
+        height={832}
         loading="lazy"
         className="duotone cta-photo absolute inset-y-0 right-0 -z-10 hidden h-full w-[62%] object-cover object-[50%_30%] opacity-60 lg:block"
       />
-      <div className="shell pb-14 pt-24 sm:pb-20 sm:pt-36">
+      <div className="shell pb-14 pt-20 sm:pb-20 sm:pt-28">
+        <div aria-hidden className="mb-8 flex items-center justify-between gap-4 border-b border-on-accent/20 pb-3 text-[0.75rem] font-bold uppercase tracking-[0.12em] opacity-80">
+          <span>Leniwa Kluska · Web &amp; Android</span>
+          <span className="num">Zacznij w 30 sekund</span>
+        </div>
         <p className="font-display text-2xl font-bold uppercase leading-none sm:text-3xl">
           {season.pre
             ? `Do stycznia ${season.days} ${plural(season.days, 'dzień', 'dni', 'dni')}. Pierwsza kratka czeka dziś.`

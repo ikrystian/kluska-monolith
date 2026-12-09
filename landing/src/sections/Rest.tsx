@@ -656,19 +656,22 @@ export function EverywhereSection() {
             </div>
           </article>
 
-          <article className="rounded-[var(--radius-card)] border border-rule bg-paper p-6">
+          <article className="surface p-6">
             <h3 className="h-sub">Tablet i Fold</h3>
             <p className="mt-2 text-ink-2">Menu obok bieżącego ekranu.</p>
-            <div aria-hidden className="mt-5 grid grid-cols-[1fr_3fr] gap-1.5 rounded-2xl bg-paper-3 p-2">
-              <div className="space-y-1.5 rounded-xl bg-screen p-2">
-                {[1, 0, 0, 0, 0].map((a, n) => (
-                  <span key={n} className={`block h-2.5 rounded-full ${a ? 'bg-volt' : 'bg-rule-strong'}`} />
-                ))}
-              </div>
-              <div className="space-y-1.5 rounded-xl bg-screen p-2">
-                <span className="block h-2.5 w-1/2 rounded-full bg-accent" />
-                <span className="block h-9 rounded-lg bg-paper-3" />
-                <span className="block h-9 rounded-lg bg-paper-3" />
+            <div aria-hidden className="mt-5 rounded-[18px] bg-gradient-to-br from-rule-strong via-shade to-paper-3 p-[3px] shadow-[0_14px_30px_-14px_rgba(0,0,0,0.85)]">
+              <div className="relative grid grid-cols-[1fr_2.8fr] gap-1.5 rounded-[15px] bg-paper p-2 ring-1 ring-white/[0.08]">
+                <span className="absolute inset-y-2 left-[27%] w-px bg-white/[0.06]" />
+                <div className="space-y-1.5 rounded-xl bg-screen p-2">
+                  {[1, 0, 0, 0, 0].map((a, n) => (
+                    <span key={n} className={`block h-2 rounded-full ${a ? 'bg-volt shadow-[0_0_8px_var(--color-volt)]' : 'bg-rule-strong'}`} />
+                  ))}
+                </div>
+                <div className="space-y-1.5 rounded-xl bg-screen p-2">
+                  <span className="block h-2 w-1/2 rounded-full bg-accent" />
+                  <span className="block h-9 rounded-lg bg-paper-3 ring-1 ring-white/[0.04]" />
+                  <span className="block h-9 rounded-lg bg-paper-3 ring-1 ring-white/[0.04]" />
+                </div>
               </div>
             </div>
           </article>
@@ -808,7 +811,7 @@ export function Catalogue() {
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-rule pb-32 pt-14 min-[1180px]:pb-12">
+    <footer className="relative overflow-clip border-t border-rule pb-28 pt-14 min-[1180px]:pb-8">
       <div className="shell">
         <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
           <div>
@@ -860,6 +863,12 @@ export function SiteFooter() {
           © {new Date().getFullYear()} Leniwa Kluska. Zrobione w Polsce. Liczby i osoby na ekranach aplikacji to dane przykładowe.
         </p>
       </div>
+      <p
+        aria-hidden
+        className="pointer-events-none select-none overflow-hidden whitespace-nowrap pt-6 text-center font-display text-[clamp(4.5rem,17.5vw,16.5rem)] font-extrabold uppercase leading-[0.76] tracking-[-0.02em] text-ink/[0.035]"
+      >
+        LENIWAKLUSKA
+      </p>
     </footer>
   );
 }

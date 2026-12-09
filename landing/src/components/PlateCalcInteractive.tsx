@@ -42,23 +42,39 @@ function BarbellSide({ plates }: { plates: Plate[] }) {
   let x = 70;
   return (
     <svg viewBox={`0 0 520 ${H}`} role="img" aria-label="Widok końcówki sztangi z talerzami" className="h-auto w-full">
+      <defs>
+        <linearGradient id="steel-bar" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="hsl(214 10% 82%)" />
+          <stop offset="45%" stopColor="hsl(214 8% 58%)" />
+          <stop offset="100%" stopColor="hsl(216 10% 34%)" />
+        </linearGradient>
+        <linearGradient id="plate-sheen" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="rgba(255,255,255,0.22)" />
+          <stop offset="45%" stopColor="rgba(255,255,255,0)" />
+          <stop offset="100%" stopColor="rgba(0,0,0,0.28)" />
+        </linearGradient>
+      </defs>
+      {/* subtle CAD centerline */}
+      <line x1="0" y1={cy} x2="520" y2={cy} stroke="var(--color-rule)" strokeDasharray="3 5" strokeWidth="1" />
       {/* shaft + collar + sleeve */}
-      <rect x="0" y={cy - 6} width="52" height="12" fill="var(--color-steel)" />
-      <rect x="52" y={cy - 18} width="14" height="36" rx="1" fill="var(--color-steel)" />
-      <rect x="66" y={cy - 10} width="440" height="20" rx="2" fill="var(--color-steel)" opacity="0.7" />
+      <rect x="0" y={cy - 6} width="52" height="12" fill="url(#steel-bar)" />
+      <rect x="52" y={cy - 18} width="14" height="36" rx="1.5" fill="url(#steel-bar)" />
+      <rect x="66" y={cy - 10} width="440" height="20" rx="2" fill="url(#steel-bar)" opacity="0.72" />
       {plates.map((p, i) => {
         const st = STYLE[p];
         const h = st.d * s;
         const w = Math.max(st.t * s * 1.6, 6);
         const el = (
           <g key={i}>
-            <rect x={x} y={cy - h / 2} width={w} height={h} rx="2" fill={st.fill} stroke="var(--color-ink)" strokeOpacity="0.18" />
+            <rect x={x} y={cy - h / 2} width={w} height={h} rx="2.5" fill={st.fill} stroke="var(--color-ink)" strokeOpacity="0.22" />
+            <rect x={x} y={cy - h / 2} width={w} height={h} rx="2.5" fill="url(#plate-sheen)" />
             {h > 70 && (
               <text
                 x={x + w / 2}
                 y={cy - h / 2 + 18}
                 fill={st.text}
                 fontSize="9"
+                fontWeight="700"
                 fontFamily="var(--font-display)"
                 textAnchor="middle"
               >
@@ -70,7 +86,7 @@ function BarbellSide({ plates }: { plates: Plate[] }) {
         x += w + 1.5;
         return el;
       })}
-      {plates.length > 0 && <rect x={x + 2} y={cy - 16} width="12" height="32" rx="1" fill="var(--color-rule-strong)" />}
+      {plates.length > 0 && <rect x={x + 2} y={cy - 16} width="12" height="32" rx="1.5" fill="url(#steel-bar)" stroke="var(--color-paper)" strokeOpacity="0.6" />}
     </svg>
   );
 }
@@ -92,7 +108,8 @@ export function PlateCalcInteractive() {
     <section id="kalkulator" aria-labelledby="calc-title" className="section bg-paper-2">
       <div className="shell grid items-center gap-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-16">
         <div>
-          <h2 id="calc-title" className="h-section">
+          <p className="hash font-display text-2xl font-extrabold uppercase leading-none tracking-[0.01em] text-ink-2 sm:text-[1.75rem]">Kalkulator · IWF</p>
+          <h2 id="calc-title" className="h-section mt-3">
             Nie licz talerzy w{'\u00a0'}głowie.
           </h2>
           <p className="lede mt-5 max-w-lg">
@@ -104,8 +121,8 @@ export function PlateCalcInteractive() {
             <img
               src="/images/plates-floor.webp"
               alt="Gryf z talerzami leżący na gumowej podłodze siłowni"
-              width={1600}
-              height={1067}
+              width={1248}
+              height={832}
               loading="lazy"
               className="block aspect-[16/10] w-full object-cover"
             />

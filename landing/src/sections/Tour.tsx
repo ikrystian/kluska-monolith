@@ -13,6 +13,7 @@ type Photo = { src: string; alt: string; width: number; height: number; position
    next to the six features that matter most, then real screenshots of that part of the app. */
 function Chapter({
   id,
+  num,
   hash,
   title,
   lede,
@@ -24,6 +25,7 @@ function Chapter({
   children,
 }: {
   id: CategoryId;
+  num: string;
   hash: string;
   title: ReactNode;
   lede: string;
@@ -52,7 +54,27 @@ function Chapter({
           style={{ objectPosition: photo.position ?? '50% 50%' }}
           className="band-photo block size-full object-cover"
         />
-        <div aria-hidden className={`absolute inset-0 bg-linear-to-t ${band ? 'from-paper-2 via-paper-2/45' : 'from-paper via-paper/45'} to-transparent`} />
+        <div
+          aria-hidden
+          className="absolute inset-0"
+          style={{
+            background: 'radial-gradient(80% 65% at 50% 25%, color-mix(in oklab, var(--tone) 14%, transparent), transparent)',
+          }}
+        />
+        <div aria-hidden className={`absolute inset-0 bg-linear-to-t ${band ? 'from-paper-2 via-paper-2/55 to-paper-2/15' : 'from-paper via-paper/55 to-paper/15'}`} />
+
+        <div aria-hidden className="shell absolute inset-x-0 top-0 pt-6 sm:pt-8">
+          <div className="flex items-center justify-between gap-4 border-t border-white/[0.14] pt-3 text-[0.75rem] font-semibold uppercase tracking-[0.12em]">
+            <span className="inline-flex items-center gap-2.5 text-ink/90">
+              <span className="inline-block h-3.5 w-1.5 -skew-x-12 rounded-[1px]" style={{ background: 'var(--tone)' }} />
+              <span className="num">Rozdział {num} / 07</span>
+            </span>
+            <span className="num rounded-full border border-white/[0.14] bg-paper/65 px-3 py-1 text-[0.6875rem] text-ink/90 backdrop-blur-md">
+              {all.length} funkcji
+            </span>
+          </div>
+        </div>
+
         <div className="shell absolute inset-x-0 bottom-0 pb-3">
           <p className="hash font-display text-2xl font-extrabold uppercase leading-none tracking-[0.01em] sm:text-[1.75rem]">{hash}</p>
           <h2 id={`${id}-title`} className="display mt-2 text-[clamp(3.25rem,11vw,9.5rem)]">
@@ -67,9 +89,18 @@ function Chapter({
 
           <ul className="chapter-list mt-9 border-t border-rule-strong">
             {items.map((x, n) => (
-              <li key={x.title} {...reveal(n % 2, 'row')} className="border-b border-rule py-5">
-                <h3 className="font-display text-[1.625rem] font-bold uppercase leading-[1.05]">{x.title}</h3>
-                <p className="mt-1.5 leading-relaxed text-ink-2">{x.body}</p>
+              <li
+                key={x.title}
+                {...reveal(n % 2, 'row')}
+                className="group relative border-b border-rule py-5 transition-colors duration-200 hover:border-rule-strong"
+              >
+                <div className="flex items-baseline gap-3">
+                  <span className="num text-[0.6875rem] font-bold tracking-wider text-ink-3 transition-colors duration-200 group-hover:text-[var(--tone)]">
+                    0{n + 1}
+                  </span>
+                  <h3 className="font-display text-[1.625rem] font-bold uppercase leading-[1.05]">{x.title}</h3>
+                </div>
+                <p className="mt-1.5 pl-6 leading-relaxed text-ink-2">{x.body}</p>
               </li>
             ))}
           </ul>
@@ -94,12 +125,18 @@ function Chapter({
       </div>
 
       <div ref={stripRef} className="shell pb-20 sm:pb-28">
-        <p className="label text-ink-2">Prosto z aplikacji</p>
-        <div className="mt-5 grid grid-cols-[repeat(2,minmax(0,1fr))] items-start gap-3 sm:grid-cols-[repeat(3,minmax(0,1fr))] sm:gap-6 lg:gap-10">
+        <div className="flex items-center gap-4">
+          <p className="label shrink-0 uppercase tracking-[0.12em] text-ink-2">Prosto z aplikacji</p>
+          <span aria-hidden className="h-px flex-1 bg-rule" />
+          <span aria-hidden className="num hidden text-xs font-semibold uppercase tracking-[0.12em] text-ink-3 sm:inline">
+            3 ekrany · #{cat.label}
+          </span>
+        </div>
+        <div className="mt-6 grid grid-cols-[repeat(2,minmax(0,1fr))] items-start gap-3 sm:grid-cols-[repeat(3,minmax(0,1fr))] sm:gap-6 lg:gap-10">
           {shots.map(([file, alt], n) => (
             <div key={file} className={`lag ${n === 2 ? 'max-sm:hidden' : ''} ${n === 1 ? 'mt-10 sm:mt-16' : ''}`} style={vars({ '--sy': `${[40, 110, 70][n]}px` })}>
               <div {...reveal(n, 'screen')}>
-                <Device shot={file} alt={alt} className="mx-auto max-w-[16.875rem]" />
+                <Device shot={file} alt={alt} className="mx-auto max-w-[16.875rem] transition-transform duration-500 ease-[var(--ease-out)] hover:-translate-y-2" />
               </div>
             </div>
           ))}
@@ -120,6 +157,7 @@ export function TrainingChapter() {
   return (
     <Chapter
       id="trening"
+      num="01"
       hash="Trening"
       title={
         <>
@@ -128,7 +166,7 @@ export function TrainingChapter() {
       }
       lede="Dziennik siłowy w widoku listy lub karuzeli: pamięta, ile podniosłeś tydzień temu, sam odlicza przerwę i po ostatniej serii rozdaje nagrody."
       demo={<WorkoutDemo />}
-      photo={{ src: '/images/grip-chalk.webp', alt: 'Dłoń w magnezji zaciśnięta na gryfie tuż przed martwym ciągiem', width: 1600, height: 1067, position: '50% 42%' }}
+      photo={{ src: '/images/grip-chalk.webp', alt: 'Dłoń w magnezji zaciśnięta na gryfie tuż przed martwym ciągiem', width: 1248, height: 832, position: '50% 42%' }}
       shots={[
         ['workouts', 'Ekran szablonów treningowych z okładkami i filtrem partii mięśni'],
         ['workout-detail', 'Szczegóły treningu Full Body A z listą ćwiczeń'],
@@ -144,6 +182,7 @@ export function RunningChapter() {
   return (
     <Chapter
       id="bieganie"
+      num="02"
       hash="Bieg"
       title={
         <>
@@ -152,7 +191,7 @@ export function RunningChapter() {
       }
       lede="Trasa zapisuje się przy zgaszonym ekranie, tempo i wskazówki trenera głosowego AI słyszysz w słuchawkach, a po biegu dostajesz mapę i międzyczasy."
       demo={<RunDemo />}
-      photo={{ src: '/images/runners-dusk.webp', alt: 'Troje biegaczy na tle nieba o zmierzchu', width: 1800, height: 1200, position: '50% 60%' }}
+      photo={{ src: '/images/runners-dusk.webp', alt: 'Troje biegaczy na tle nieba o zmierzchu', width: 1248, height: 832, position: '50% 60%' }}
       shots={[
         ['running', 'Ekran biegania: kilometry w tygodniu i programy od trenera'],
         ['running-detail', 'Szczegóły biegu z rozkładem tempa w strefach'],
@@ -168,6 +207,7 @@ export function FoodChapter() {
   return (
     <Chapter
       id="dieta"
+      num="03"
       hash="Kalorie"
       title={
         <>
@@ -176,7 +216,7 @@ export function FoodChapter() {
       }
       lede="Skanujesz kod, wybierasz miary domowe albo gotowe danie. Składniki z przepisów wrzucasz na listę zakupów, a dziennik pokazuje, ile zostało na resztę dnia."
       demo={<FoodDemo />}
-      photo={{ src: '/images/meal-plate.webp', alt: 'Talerz z jajkiem, awokado i warzywami na drewnianym stole', width: 1600, height: 1089, position: '50% 40%' }}
+      photo={{ src: '/images/meal-plate.webp', alt: 'Ciemny talerz z jajkiem na miękko, awokado, kurczakiem i warzywami na grafitowym stole', width: 1248, height: 832, position: '50% 40%' }}
       shots={[
         ['nutrition', 'Dziennik kalorii z posiłkami dnia i makroskładnikami'],
         ['diet', 'Ekran diety z dzienniczkiem, przepisami i artykułami'],
@@ -190,6 +230,7 @@ export function DailyChapter() {
   return (
     <Chapter
       id="nawyki"
+      num="04"
       hash="Nawyki"
       title={
         <>
@@ -198,7 +239,7 @@ export function DailyChapter() {
       }
       lede="Forma robi się między treningami. Aplikacja pilnuje wody, snu i rozciągania tak samo jak serii — i mówi, co jest następne."
       demo={<TodayDemo />}
-      photo={{ src: '/images/stairs-steps.webp', alt: 'Stopy w butach biegowych na betonowych schodach', width: 1600, height: 1067, position: '50% 55%' }}
+      photo={{ src: '/images/stairs-steps.webp', alt: 'Stopy w butach biegowych na betonowych schodach', width: 1248, height: 832, position: '50% 55%' }}
       shots={[
         ['habits', 'Nawyki z tygodniową siatką odhaczonych dni'],
         ['calendar', 'Kalendarz z zaplanowanymi treningami'],
@@ -214,6 +255,7 @@ export function ProgressChapter() {
   return (
     <Chapter
       id="postepy"
+      num="05"
       hash="Wykresy"
       title={
         <>
@@ -222,7 +264,7 @@ export function ProgressChapter() {
       }
       lede="Siła, objętość, waga i obwody rysują się same z tego, co zapisujesz. Cele też liczą się same — Ty tylko odbierasz trofea."
       demo={<ProgressDemo />}
-      photo={{ src: '/images/plates-floor.webp', alt: 'Sztanga z talerzami leżąca na podłodze siłowni', width: 1600, height: 1067, position: '50% 60%' }}
+      photo={{ src: '/images/plates-floor.webp', alt: 'Sztanga z talerzami leżąca na podłodze siłowni', width: 1248, height: 832, position: '50% 60%' }}
       shots={[
         ['goals', 'Cele i trofea: poziom, cele liczone automatycznie i wyzwania tygodnia'],
         ['measurements', 'Pomiary: aktualna waga i obwody ciała'],
@@ -236,6 +278,7 @@ export function CrewChapter() {
   return (
     <Chapter
       id="ekipa"
+      num="06"
       hash="Ekipa"
       title={
         <>
@@ -244,7 +287,7 @@ export function CrewChapter() {
       }
       lede="Znajomi widzą Twój trening, Ty widzisz ich bieg. A kiedy motywacja siada, wyzywasz kogoś na wyścig do 50 kilometrów."
       demo={<CrewDemo />}
-      photo={{ src: '/images/gym-hall.webp', alt: 'Hala siłowni z rzędami sprzętu', width: 2400, height: 1600, position: '50% 55%' }}
+      photo={{ src: '/images/gym-hall.webp', alt: 'Hala siłowni z rzędami sprzętu', width: 1248, height: 832, position: '50% 55%' }}
       shots={[
         ['social-feed', 'Tablica znajomych: bieg ze Stravy i osiągnięty cel 100 km'],
         ['challenge-detail', 'Wyścig biegowy do 50 km na żywo: Ty 41 km, rywalka 37 km'],
@@ -260,6 +303,7 @@ export function CoachChapter() {
   return (
     <Chapter
       id="trenerzy"
+      num="07"
       hash="Trener"
       title={
         <>
@@ -268,7 +312,7 @@ export function CoachChapter() {
       }
       lede="Program, ankiety, czat i podgląd danych o zdrowiu w tej samej aplikacji, w której trenujesz. Nie masz trenera? Znajdziesz go w katalogu i sprawdzisz opinie."
       demo={<CoachDemo />}
-      photo={{ src: '/images/coach-floor.webp', alt: 'Trenerka i podopieczna rozmawiają na macie w sali treningowej', width: 1600, height: 1104, position: '50% 35%' }}
+      photo={{ src: '/images/coach-floor.webp', alt: 'Trenerka i podopieczna rozmawiają na macie w sali treningowej', width: 1248, height: 832, position: '50% 35%' }}
       shots={[
         ['trainers', 'Katalog trenerów ze specjalizacjami i przyciskiem Napisz'],
         ['chat', 'Czat z polecanym trenerem i pytaniami na start'],

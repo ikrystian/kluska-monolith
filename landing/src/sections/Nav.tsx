@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, Dumbbell, House, LayoutGrid, Plus, Users, UtensilsCrossed, type LucideIcon } from 'lucide-react';
+import { useScrollProgress } from '../lib/motion';
 import { getSeason, plural, useNow } from '../lib/season';
 
 const APP = 'https://app.leniwakluska.pl';
@@ -59,6 +60,7 @@ function useActiveSection() {
 export function Nav() {
   const active = useActiveSection();
   const season = getSeason(useNow(60_000));
+  const progressRef = useScrollProgress<HTMLDivElement>();
   const tab = TABS.findIndex((t) => t.covers.includes(active));
   // the "+" sits in the middle column, so tabs 2 and up shift one column to the right
   const col = tab < 2 ? tab : tab + 1;
@@ -80,7 +82,8 @@ export function Nav() {
 
       <header className="sticky top-0 z-50 pt-3">
         <div className="shell">
-          <div className="nav-pill flex h-14 items-center justify-between gap-2 pl-3 pr-2 sm:gap-3 sm:pl-4">
+          <div ref={progressRef} className="nav-pill flex h-14 items-center justify-between gap-2 pl-3 pr-2 sm:gap-3 sm:pl-4">
+            <span aria-hidden className="nav-progress" />
             <a href="#top" aria-label="Leniwa Kluska — do góry" className="flex shrink-0 items-center gap-2.5">
               <img src="/icons/icon-192.png" alt="" width={192} height={192} className="size-8 rounded-[10px] max-[359px]:hidden" />
               <span className="hash font-display text-xl font-extrabold min-[380px]:text-[1.375rem] uppercase leading-none tracking-[0.01em]">leniwakluska</span>
