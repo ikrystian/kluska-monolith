@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { CalendarDays, Dumbbell, House, LayoutGrid, Plus, Users, UtensilsCrossed, type LucideIcon } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -9,6 +9,7 @@ import { keepsChromeVisible } from '@/lib/athlete-nav';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { haptic } from '@/lib/haptics';
 import { useIsTablet } from '@/hooks/useIsTablet';
+import { useParticleMorph } from '@/hooks/useParticleMorph';
 import { useProductUpdates } from '@/lib/product-updates';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
@@ -22,6 +23,8 @@ function TabLink({ href, label, icon: Icon, isActive, dot, children }: { href: s
       onClick={() => haptic('tap')}
       aria-label={label}
       aria-current={isActive ? 'page' : undefined}
+      data-tab-key={href}
+      title={label}
       className={cn(
         'relative flex h-full flex-col items-center justify-center gap-1 transition-colors active:opacity-70',
         isActive ? 'text-foreground' : 'text-muted-foreground'
@@ -30,13 +33,16 @@ function TabLink({ href, label, icon: Icon, isActive, dot, children }: { href: s
       {isActive && (
         <motion.span
           layoutId="tab-indicator"
+          data-tab-indicator
           transition={{ type: 'spring', stiffness: 500, damping: 38 }}
           className="absolute inset-x-4 top-0 h-[3px] rounded-b-full bg-volt"
         />
       )}
-      {Icon ? <Icon className="h-[22px] w-[22px]" strokeWidth={isActive ? 2.4 : 2} /> : children}
+      <span data-tab-icon className="grid place-items-center">
+        {Icon ? <Icon className="h-[22px] w-[22px]" strokeWidth={isActive ? 2.4 : 2} /> : children}
+      </span>
       {dot && <span aria-hidden className="absolute left-1/2 top-2.5 ml-2.5 h-2 w-2 rounded-full bg-primary ring-2 ring-background" />}
-      <span className={cn('max-w-full truncate px-0.5 text-[11px] leading-none', isActive ? 'font-semibold' : 'font-medium')}>{label}</span>
+      {/* <span className={cn('max-w-full truncate px-0.5 text-[11px] leading-none', isActive ? 'font-semibold' : 'font-medium')}>{label}</span> */}
     </Link>
   );
 }
@@ -48,19 +54,34 @@ export function BottomNav() {
   const isTablet = useIsTablet();
   const { unreadCount: unreadUpdates } = useProductUpdates();
   const snow = useSnow();
+  const navRef = useRef<HTMLElement>(null);
+  const particlesRef = useRef<HTMLCanvasElement>(null);
 
   // During an active workout session (/athlete/log?logId=...) the nav is
   // hidden so it doesn't cover the workout controls.
   const isActiveWorkoutSession = pathname === '/athlete/log' && new URLSearchParams(search).has('logId');
-  if (isActiveWorkoutSession) {
-    return null;
-  }
 
   const youActive = pathname === '/athlete/you' || pathname === '/athlete/you/edit' || pathname === '/athlete/profile';
   const menuActive = pathname === '/athlete/menu';
   const dietActive = pathname.startsWith('/athlete/diet') || pathname.startsWith('/athlete/nutrition');
   // Slides away with the header on scroll (same chrome state, same pinned screens).
   const keepNavVisible = keepsChromeVisible(pathname);
+
+  const historyActive = pathname.startsWith('/athlete/history') || pathname.startsWith('/athlete/calendar');
+  const activeTab =
+    pathname === '/athlete/dashboard' ? '/athlete/dashboard'
+      : pathname.startsWith('/athlete/log') ? '/athlete/log'
+        : dietActive ? '/athlete/diet'
+          : pathname.startsWith('/athlete/social') ? '/athlete/social'
+            : isTablet && historyActive ? '/athlete/history'
+              : !isTablet && menuActive ? '/athlete/menu'
+                : youActive ? '/athlete/you'
+                  : null;
+  useParticleMorph(navRef, particlesRef, activeTab);
+
+  if (isActiveWorkoutSession) {
+    return null;
+  }
 
   const userName = userProfile?.name?.trim();
   const youLabel = userName ? userName.split(/\s+/)[0] : t('Ty');
@@ -69,6 +90,7 @@ export function BottomNav() {
     <>
       <nav
         id="bottom-nav"
+        ref={navRef}
         className={cn(
           'app-column fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl transition-transform duration-300 ease-out',
           snow && 'border-sky-300/40 bg-gradient-to-t from-background/95 via-background/95 to-sky-100/20 dark:border-sky-200/20 dark:to-sky-950/20',
@@ -76,6 +98,7 @@ export function BottomNav() {
         )}
       >
         {snow && <NavSnowTrim className="absolute inset-x-0 -top-[7px]" />}
+        <canvas ref={particlesRef} aria-hidden className="pointer-events-none absolute inset-x-0 -top-14 bottom-0 z-10 h-[calc(100%+3.5rem)] w-full" />
         <div data-tour="tab-bar" className="grid h-[var(--tabbar-h)] grid-cols-7">
           <TabLink href="/athlete/dashboard" label={t('Dziś')} icon={House} isActive={pathname === '/athlete/dashboard'} />
           <TabLink href="/athlete/log" label={t('Trening')} icon={Dumbbell} isActive={pathname.startsWith('/athlete/log')} />
@@ -106,7 +129,7 @@ export function BottomNav() {
           <TabLink href="/athlete/social" label={t('Ekipa')} icon={Users} isActive={pathname.startsWith('/athlete/social')} />
           {/* On a tablet the menu is the left pane, so its slot goes to the calendar. */}
           {isTablet ? (
-            <TabLink href="/athlete/history" label={t('Grafik')} icon={CalendarDays} isActive={pathname.startsWith('/athlete/history') || pathname.startsWith('/athlete/calendar')} />
+            <TabLink href="/athlete/history" label={t('Grafik')} icon={CalendarDays} isActive={historyActive} />
           ) : (
             <TabLink href="/athlete/menu" label={t('Menu')} icon={LayoutGrid} isActive={menuActive} dot={unreadUpdates > 0} />
           )}
