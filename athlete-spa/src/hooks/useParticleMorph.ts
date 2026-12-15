@@ -166,9 +166,9 @@ export function useParticleMorph(
 
       const a = centerIn(fromIcon, box);
       const b = centerIn(toIcon, box);
-      const indicator = container.querySelector<HTMLElement>('[data-tab-indicator]');
-      const accent = indicator ? getComputedStyle(indicator).backgroundColor : getComputedStyle(toLink).color;
       const ink = getComputedStyle(toLink).color;
+      const volt = getComputedStyle(container).getPropertyValue('--volt').trim();
+      const accent = volt ? `hsl(${volt})` : ink;
       const dist = Math.abs(b.x - a.x);
       const lift = Math.min(46, 14 + dist * 0.18);
 

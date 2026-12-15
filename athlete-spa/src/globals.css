@@ -91,6 +91,7 @@
    dostają ease-out zamiast przeglądarkowego `ease`. W warstwie base, więc
    każda klasa ease-* i każdy skrót `animation:` z krzywą ją nadpisuje. */
 @layer base {
+
   *,
   ::before,
   ::after {
@@ -226,11 +227,11 @@
     /* Wysokości stałych elementów powłoki; #outlet rezerwuje na nie miejsce. */
     --header-h: 3.25rem;
     --tabbar-h: 3.75rem;
+    /* Pasek pływa nad krawędzią ekranu (zaokrąglona „pigułka”), odsunięty od dołu. */
+    --tabbar-gap: max(0.75rem, env(safe-area-inset-bottom));
     --app-top: calc(var(--header-h) + env(safe-area-inset-top));
-    --app-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
-    --font-sans-stack: 'Archivo Variable', system-ui, sans-serif;
-    --font-display-stack: 'Archivo Variable', 'Arial Narrow', sans-serif;
-    --font-serif-stack: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+    --app-bottom: calc(var(--tabbar-h) + var(--tabbar-gap) + 0.5rem);
+    --font-display-stack: 'Barlow Condensed', 'Figtree Variable', sans-serif;
   }
 
   .dark {
@@ -608,16 +609,45 @@ main:has([data-immersive])>#outlet {
   animation-delay: calc(var(--i, 0) * var(--motion-stagger));
 }
 
-.stagger-rise>:nth-child(n + 2) { --i: 1; }
-.stagger-rise>:nth-child(n + 3) { --i: 2; }
-.stagger-rise>:nth-child(n + 4) { --i: 3; }
-.stagger-rise>:nth-child(n + 5) { --i: 4; }
-.stagger-rise>:nth-child(n + 6) { --i: 5; }
-.stagger-rise>:nth-child(n + 7) { --i: 6; }
-.stagger-rise>:nth-child(n + 8) { --i: 7; }
-.stagger-rise>:nth-child(n + 9) { --i: 8; }
-.stagger-rise>:nth-child(n + 10) { --i: 9; }
-.stagger-rise>:nth-child(n + 11) { --i: 10; }
+.stagger-rise>:nth-child(n + 2) {
+  --i: 1;
+}
+
+.stagger-rise>:nth-child(n + 3) {
+  --i: 2;
+}
+
+.stagger-rise>:nth-child(n + 4) {
+  --i: 3;
+}
+
+.stagger-rise>:nth-child(n + 5) {
+  --i: 4;
+}
+
+.stagger-rise>:nth-child(n + 6) {
+  --i: 5;
+}
+
+.stagger-rise>:nth-child(n + 7) {
+  --i: 6;
+}
+
+.stagger-rise>:nth-child(n + 8) {
+  --i: 7;
+}
+
+.stagger-rise>:nth-child(n + 9) {
+  --i: 8;
+}
+
+.stagger-rise>:nth-child(n + 10) {
+  --i: 9;
+}
+
+.stagger-rise>:nth-child(n + 11) {
+  --i: 10;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .stagger-rise>* {
@@ -747,6 +777,7 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
 /* Knowledge-zone article body. Content is trainer-authored HTML; the project has no
    typography plugin, so the reading styles live here. */
 @layer components {
+
   #knowledge-zone-article,
   .article-body {
     font-size: 1.0625rem;
@@ -756,15 +787,15 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
     word-break: break-word;
 
     /* Spacing between direct block children */
-    & > * + * {
+    &>*+* {
       margin-top: 1.25em;
     }
 
-    & > :first-child {
+    &> :first-child {
       margin-top: 0 !important;
     }
 
-    & > :last-child {
+    &> :last-child {
       margin-bottom: 0 !important;
     }
 
@@ -779,7 +810,7 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
       & hgroup {
         margin-bottom: 0.75rem;
 
-        & > h1 {
+        &>h1 {
           margin: 0;
           font-family: var(--font-headline, 'Figtree Variable', system-ui, sans-serif);
           font-size: clamp(1.75rem, 5vw, 2.25rem);
@@ -789,7 +820,7 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
           color: hsl(var(--foreground));
         }
 
-        & > p {
+        &>p {
           margin: 0.45rem 0 0;
           font-size: 1.125rem;
           color: hsl(var(--muted-foreground));
@@ -896,11 +927,11 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
     }
 
     /* Consecutive headings tighter spacing */
-    & h1 + h2,
-    & h2 + h3,
-    & h3 + h4,
-    & h4 + h5,
-    & h5 + h6 {
+    & h1+h2,
+    & h2+h3,
+    & h3+h4,
+    & h4+h5,
+    & h5+h6 {
       margin-top: 0.65em;
     }
 
@@ -923,7 +954,7 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
       line-height: 1.75;
     }
 
-    & > p:first-of-type,
+    &>p:first-of-type,
     & p.lead {
       font-size: 1.125rem;
       line-height: 1.8;
@@ -1088,7 +1119,7 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
       font-style: italic;
       color: hsl(var(--foreground));
 
-      & > p {
+      &>p {
         margin: 0.5em 0;
 
         &:first-child {
@@ -1128,14 +1159,14 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
     & figure {
       margin: 1.75em 0;
 
-      & > blockquote {
+      &>blockquote {
         margin: 0;
       }
 
-      & > img,
-      & > video,
-      & > svg,
-      & > canvas {
+      &>img,
+      &>video,
+      &>svg,
+      &>canvas {
         display: block;
         margin-inline: auto;
       }
@@ -1170,15 +1201,19 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
       &[type="I"] {
         list-style-type: upper-roman;
       }
+
       &[type="i"] {
         list-style-type: lower-roman;
       }
+
       &[type="A"] {
         list-style-type: upper-alpha;
       }
+
       &[type="a"] {
         list-style-type: lower-alpha;
       }
+
       &[type="1"] {
         list-style-type: decimal;
       }
@@ -1492,7 +1527,7 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
         box-shadow: 0 2px 10px -2px hsl(var(--foreground) / 0.06);
       }
 
-      & > *:not(summary) {
+      &>*:not(summary) {
         margin-top: 0.75em;
       }
 
@@ -1556,11 +1591,13 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
         background-color: hsl(var(--secondary));
         border-radius: 9999px;
       }
+
       &::-webkit-progress-value {
         background-color: hsl(var(--primary));
         border-radius: 9999px;
         transition: width var(--motion-slow) var(--ease-out);
       }
+
       &::-moz-progress-bar {
         background-color: hsl(var(--primary));
         border-radius: 9999px;
@@ -1582,14 +1619,17 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
         border-radius: 9999px;
         border: none;
       }
+
       &::-webkit-meter-optimum-value {
         background: hsl(var(--volt));
         border-radius: 9999px;
       }
+
       &::-webkit-meter-suboptimum-value {
         background: hsl(var(--food));
         border-radius: 9999px;
       }
+
       &::-webkit-meter-even-less-good-value {
         background: hsl(var(--destructive));
         border-radius: 9999px;
@@ -1619,9 +1659,11 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
       &:hover {
         opacity: 0.92;
       }
+
       &:active {
         transform: scale(0.97);
       }
+
       &:disabled {
         opacity: 0.45;
         cursor: not-allowed;
@@ -1974,26 +2016,27 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
     }
   }
 }
+
 /*
  * Przełącznik segmentowy (Tydzień / Miesiąc / Rok, język, motyw): cienka ramka
  * i wypełniony aktywny segment zamiast pigułki w pigułce. Aktywny segment
  * rozpoznajemy po atrybucie dostępności, więc komponenty nie muszą znać stylu.
  */
 /* Poza warstwą, żeby wygrać z klasami tła, które komponenty nadają aktywnemu segmentowi. */
-.segmented > * {
+.segmented>* {
   border-radius: 4px;
 }
 
-.segmented > [aria-checked='true'],
-.segmented > [aria-selected='true'],
-.segmented > [aria-pressed='true'],
-.segmented > [aria-current='page'],
-.segmented > [data-state='active'],
-.segmented > .bg-card,
-.segmented > .bg-background,
-.segmented > .bg-secondary,
-.segmented > .bg-foreground,
-.segmented > .shadow-sm {
+.segmented>[aria-checked='true'],
+.segmented>[aria-selected='true'],
+.segmented>[aria-pressed='true'],
+.segmented>[aria-current='page'],
+.segmented>[data-state='active'],
+.segmented>.bg-card,
+.segmented>.bg-background,
+.segmented>.bg-secondary,
+.segmented>.bg-foreground,
+.segmented>.shadow-sm {
   background-color: hsl(var(--foreground));
   color: hsl(var(--background));
   box-shadow: none;
@@ -2008,7 +2051,7 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
   counter-reset: settings-group;
 }
 
-.settings-index .settings-group > h2::before {
+.settings-index .settings-group>h2::before {
   counter-increment: settings-group;
   content: counter(settings-group, decimal-leading-zero);
   font-family: var(--font-display-stack);
