@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, type ComponentType,
 import {
   ActivityIcon,
   ArrowRightIcon,
+  BikeIcon,
   BookOpenIcon,
   BookOpenTextIcon,
   CalendarDaysIcon,
@@ -137,6 +138,7 @@ export const Activity = animated(ActivityIcon, 'Activity');
 export const ArrowRight = animated(ArrowRightIcon, 'ArrowRight');
 export const Award = animated(MedalIcon, 'Award');
 export const BarChart3 = animated(ChartBarIcon, 'BarChart3');
+export const Bike = animated(BikeIcon, 'Bike');
 export const BookOpen = animated(BookOpenIcon, 'BookOpen');
 export const Calendar = animated(CalendarIcon, 'Calendar');
 export const CalendarDays = animated(CalendarDaysIcon, 'CalendarDays');

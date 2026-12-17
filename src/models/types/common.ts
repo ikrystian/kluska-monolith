@@ -67,6 +67,53 @@ export interface RunningSession {
   title?: string;
 }
 
+export type CyclingEnvironment = 'indoor' | 'outdoor';
+export type CyclingSource = 'manual' | 'gps';
+
+/** GPS sample of an outdoor ride: a running track point plus the reported speed (m/s). */
+export interface CyclingTrackPoint extends RunningTrackPoint {
+  speed?: number;
+}
+
+/**
+ * Jazda rowerem. Dziś: rower stacjonarny wpisany ręcznie (`indoor` + `manual`).
+ * Pola `polyline`/`points`/`elevationGain` czekają na jazdę w terenie z GPS (`outdoor` + `gps`).
+ */
+export interface CyclingSession {
+  id: string;
+  ownerId: string;
+  date: string;
+  environment: CyclingEnvironment;
+  source: CyclingSource;
+  title?: string;
+  /** Minutes. */
+  duration: number;
+  /** km — optional, not every stationary bike shows it. */
+  distance?: number;
+  /** km/h */
+  avgSpeed?: number;
+  maxSpeed?: number;
+  /** W */
+  avgPower?: number;
+  maxPower?: number;
+  /** rpm */
+  avgCadence?: number;
+  /** bpm */
+  avgHeartRate?: number;
+  maxHeartRate?: number;
+  /** kcal */
+  calories?: number;
+  /** RPE 1–10. */
+  perceivedEffort?: number;
+  /** Metres climbed (outdoor). */
+  elevationGain?: number;
+  notes?: string;
+  polyline?: string;
+  points?: CyclingTrackPoint[];
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export type RunningCueTrigger = 'time' | 'distance';
 
 export interface RunningCue {

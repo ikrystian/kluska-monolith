@@ -185,6 +185,21 @@ export function EventSheet({ event, onOpenChange, onOpenSession }: EventSheetPro
                 </Link>
             </Button>
         ) : null;
+    } else if (event?.kind === 'ride') {
+        const { ride } = event;
+        title = ride.title;
+        const items: [string, string][] = [[ride.durationMin.toFixed(0), 'min']];
+        if (ride.distanceKm) items.push([formatDecimal(ride.distanceKm, 1), 'km']);
+        if (ride.avgSpeed) items.push([formatDecimal(ride.avgSpeed, 1), 'km/h']);
+        if (ride.avgPower) items.push([String(Math.round(ride.avgPower)), 'W']);
+        body = <Stats color={color} items={items} />;
+        actions = (
+            <Button asChild className="h-12 w-full text-base">
+                <Link to={ride.href} state={{ title: ride.title }}>
+                    {t('Szczegóły jazdy')} <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+            </Button>
+        );
     }
 
     return (

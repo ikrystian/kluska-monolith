@@ -249,6 +249,7 @@ const policies: Record<string, CollectionPolicy> = {
     read: async ctx => or({ ownerId: { $in: await ctx.actorIds() } }, { trainerId: ctx.user!.id }),
   },
   runningSessions: { ...owned('ownerId'), protectedFields: ['rewardedAt', 'rewards'] },
+  cyclingSessions: { ...owned('ownerId'), protectedFields: ['rewardedAt', 'rewards'] },
   achievements: owned('ownerId'),
   habits: owned('ownerId'),
   habitlogs: owned('ownerId'),

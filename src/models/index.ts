@@ -10,6 +10,7 @@ export * from './Message';
 export * from './BodyMeasurement';
 export * from './RunningSession';
 export * from './RunningProgram';
+export * from './CyclingSession';
 export * from './Goal';
 export * from './MuscleGroup';
 export * from './Gym';
@@ -120,6 +121,7 @@ export type {
   Goal as GoalType,
   Achievement as AchievementType,
   RunningSession as RunningSessionType,
+  CyclingSession as CyclingSessionType,
   TrainerRequest as TrainerRequestType,
   BodyMeasurement as BodyMeasurementType,
   Gym as GymType,

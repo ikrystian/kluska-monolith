@@ -22,6 +22,7 @@ import { NutritionGoal } from '@/models/NutritionGoal';
 import { PersonalRecord } from '@/models/PersonalRecord';
 import { PlannedWorkout } from '@/models/PlannedWorkout';
 import { RunningSession } from '@/models/RunningSession';
+import { CyclingSession } from '@/models/CyclingSession';
 import { SavedMeal } from '@/models/SavedMeal';
 import { SocialLike } from '@/models/SocialLike';
 import { SocialPost } from '@/models/SocialPost';
@@ -92,6 +93,7 @@ export async function cascadeDeleteUserData(userId: string): Promise<void> {
     PersonalRecord.deleteMany({ athleteId: userId }),
     PlannedWorkout.deleteMany({ ownerId: userId }),
     RunningSession.deleteMany({ ownerId: userId }),
+    CyclingSession.deleteMany({ ownerId: userId }),
     SavedMeal.deleteMany({ trainerId: userId }),
     SocialLike.deleteMany({ $or: [{ userId }, { ownerId: userId }] }),
     SocialPost.deleteMany({ authorId: userId }),

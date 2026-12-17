@@ -4,6 +4,7 @@ import useSWR from 'swr';
 import { isToday, isYesterday } from 'date-fns';
 import {
   ArrowUpRight,
+  Bike,
   Check,
   ChevronRight,
   Circle,
@@ -271,6 +272,7 @@ function WeightBlock() {
 /* ───────────────────────── Sheet ───────────────────────── */
 
 const MORE_ACTIONS = [
+  { href: '/athlete/cycling?add=1', icon: Bike, color: 'text-ride', label: t('Rower') },
   { href: '/athlete/measurements?add=1', icon: Ruler, color: 'text-primary', label: t('Pomiary') },
   { href: '/athlete/goals?add=1', icon: Target, color: 'text-primary', label: t('Nowy cel') },
   { href: '/athlete/social', icon: MessageSquarePlus, color: 'text-social', label: t('Status') },
@@ -345,7 +347,7 @@ export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenCha
 
           <section className="mt-5">
             <SectionLabel>{t('Więcej')}</SectionLabel>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-4 gap-2">
               {MORE_ACTIONS.map(({ href, icon: Icon, color, label }) => (
                 <button
                   key={href}

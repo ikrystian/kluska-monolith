@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
-import { CalendarClock, ChevronRight, Dumbbell, Footprints, MapPin, Trash2, Trophy } from 'lucide-react';
+import { Bike, CalendarClock, ChevronRight, Dumbbell, Footprints, MapPin, Trash2, Trophy } from 'lucide-react';
+import { environmentLabel, formatSpeed, rideTitle } from '@/components/cycling/cycling-format';
 import { cn } from '@/lib/utils';
 import { formatClock, formatKm, formatPace, runTitle } from '@/components/running/running-format';
 import { STRAVA_COLOR } from '@/components/running/RunHistoryList';
@@ -163,6 +164,43 @@ export function HistoryRow({ item, editing, deleting, onDelete, onOpenEvent }: H
       </Link>
     ) : (
       <div className={layout}>{content}</div>
+    );
+  }
+
+  if (item.kind === 'ride') {
+    const { ride } = item;
+    const title = rideTitle(ride);
+    const details = [
+      formatClock(ride.durationMin),
+      ride.avgSpeed ? formatSpeed(ride.avgSpeed) : null,
+      ride.avgPower ? `${Math.round(ride.avgPower)} W` : null,
+      ride.distanceKm ? null : environmentLabel(ride.environment),
+    ]
+      .filter(Boolean)
+      .join(' · ');
+    const content = (
+      <>
+        <DateBlock date={item.date} />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <Bike className="h-3.5 w-3.5 shrink-0 text-ride" aria-hidden />
+            <p className="truncate text-[15px] font-semibold">{title}</p>
+          </div>
+          <p className="mt-1 truncate text-xs tabular-nums text-muted-foreground">{details}</p>
+        </div>
+        {ride.distanceKm ? (
+          <Metric value={formatKm(ride.distanceKm, 1)} unit="km" />
+        ) : (
+          <Metric value={String(Math.round(ride.durationMin))} unit="min" />
+        )}
+        {editing && <span className="-mr-1 h-10 w-10 shrink-0" aria-hidden />}
+      </>
+    );
+
+    return (
+      <Link to={ride.href} state={{ title }} className={cn(layout, 'row-tap')}>
+        {content}
+      </Link>
     );
   }
 

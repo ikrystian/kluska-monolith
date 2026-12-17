@@ -1,5 +1,6 @@
 import { format } from 'date-fns';
-import { CalendarClock, CheckCircle2, ChevronRight, Dumbbell, Footprints, type LucideIcon } from 'lucide-react';
+import { Bike, CalendarClock, CheckCircle2, ChevronRight, Dumbbell, Footprints, type LucideIcon } from 'lucide-react';
+import { formatSpeed } from '@/components/cycling/cycling-format';
 import { tint } from '@/components/profile/profile-ui';
 import { formatDecimal, localeTag } from '@/i18n';
 import { exercisesLabel, getLoggedWorkoutStats } from './WorkoutExerciseList';
@@ -10,6 +11,7 @@ const KIND_ICON: Record<AgendaEvent['kind'], LucideIcon> = {
     completed: CheckCircle2,
     planned: CalendarClock,
     run: Footprints,
+    ride: Bike,
 };
 
 function describe(event: AgendaEvent): { title: string; stats: string[] } {
@@ -38,6 +40,16 @@ function describe(event: AgendaEvent): { title: string; stats: string[] } {
             return {
                 title: event.run.title,
                 stats: [`${formatDecimal(event.run.distanceKm, 2)} km`, `${event.run.durationMin.toFixed(0)} min`, formatRunPace(event.run.avgPace)],
+            };
+        case 'ride':
+            return {
+                title: event.ride.title,
+                stats: [
+                    `${event.ride.durationMin.toFixed(0)} min`,
+                    event.ride.distanceKm ? `${formatDecimal(event.ride.distanceKm, 1)} km` : '',
+                    event.ride.avgSpeed ? formatSpeed(event.ride.avgSpeed) : '',
+                    event.ride.avgPower ? `${Math.round(event.ride.avgPower)} W` : '',
+                ],
             };
     }
 }

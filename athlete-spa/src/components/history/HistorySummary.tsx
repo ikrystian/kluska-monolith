@@ -33,6 +33,7 @@ const WEEKDAYS = [
 function dayClasses(day: CalendarDay): string {
   if (day.workout) return 'bg-lime text-lime-foreground';
   if (day.run) return 'bg-run text-white dark:text-lime-foreground';
+  if (day.ride) return 'bg-ride text-white dark:text-lime-foreground';
   if (day.trainer || day.planned) return 'bg-secondary text-foreground';
   return 'bg-secondary/60 text-muted-foreground/60';
 }
@@ -106,7 +107,7 @@ export function HistorySummary({
     );
   }
 
-  const sessions = totals.workouts + totals.runs;
+  const sessions = totals.workouts + totals.runs + totals.rides;
   const isCurrentMonth = isSameMonth(visibleMonth, today);
   const showTodayButton = !isCurrentMonth || selectedDay !== null;
 
@@ -241,7 +242,9 @@ export function HistorySummary({
               {days.map(day => {
                 const isSelected = selectedDay !== null && isSameDay(day.date, selectedDay);
                 const showRunDot = day.workout && day.run;
-                const hasDots = showRunDot || day.planned || day.trainer;
+                // A ride shares the cell with a workout or run: the cell shows those, the dot tells of the ride.
+                const showRideDot = day.ride && (day.workout || day.run);
+                const hasDots = showRunDot || showRideDot || day.planned || day.trainer;
 
                 return (
                   <button
@@ -262,6 +265,7 @@ export function HistorySummary({
                     {hasDots && (
                       <span className="absolute bottom-1 flex items-center gap-0.5">
                         {showRunDot && <span className="h-1.5 w-1.5 rounded-full bg-run ring-1 ring-lime" />}
+                        {showRideDot && <span className="h-1.5 w-1.5 rounded-full bg-ride ring-1 ring-card" />}
                         {day.planned && (
                           <span
                             className="h-1.5 w-1.5 rounded-full ring-1 ring-card"
@@ -292,6 +296,10 @@ export function HistorySummary({
         <span className="inline-flex shrink-0 items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-sm bg-run" />
           {KIND_LABEL.run}
+        </span>
+        <span className="inline-flex shrink-0 items-center gap-1.5">
+          <span className="h-2.5 w-2.5 rounded-sm bg-ride" />
+          {KIND_LABEL.ride}
         </span>
         <span className="inline-flex shrink-0 items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: KIND_COLOR.planned }} />
