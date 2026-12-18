@@ -115,4 +115,5 @@ export const PHOTO_FOCUS: Partial<Record<string, string>> = {
   [mealSnack]: '50% 40%',
   [chickenPlate]: '50% 50%',
   [grocery]: '55% 35%',
+  [ridePov]: '50% 40%',
 };

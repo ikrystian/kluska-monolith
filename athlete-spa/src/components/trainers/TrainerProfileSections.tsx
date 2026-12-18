@@ -1,12 +1,11 @@
-import { useState, type ComponentType, type ReactNode, type SVGProps } from 'react';
+import { useState, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { easeOut } from '@/components/motion';
-import { ArrowRight, Award, BadgeCheck, Quote, Trophy } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Trophy } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Facebook, Instagram, Twitter } from '@/components/ui/social-icons';
-import { tint } from '@/components/profile/profile-ui';
+import { SectionHeader } from '@/components/ui/section';
 import { cn } from '@/lib/utils';
-import type { TrainerCard, UserProfile } from '@/lib/types';
+import type { TrainerCard } from '@/lib/types';
 import { t } from '@/i18n';
 
 /** Fades a block in as it scrolls into view; a no-op for people who prefer reduced motion. */
@@ -16,7 +15,7 @@ export function Reveal({ children, className }: { children: ReactNode; className
   return (
     <motion.div
       className={className}
-      initial={{ opacity: 0, y: 18 }}
+      initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '0px 0px -40px 0px' }}
       transition={easeOut}
@@ -26,39 +25,37 @@ export function Reveal({ children, className }: { children: ReactNode; className
   );
 }
 
-export function Section({ eyebrow, title, children }: { eyebrow: string; title: string; children: ReactNode }) {
+/** Sekcja profilu jak w gazecie: linia, wąski tytuł, treść bez kafla. */
+export function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return (
     <Reveal>
       <section>
-        <p className="text-xs font-semibold text-primary">{eyebrow}</p>
-        <h2 className="mt-1 font-headline text-2xl font-bold tracking-tight">{title}</h2>
-        <div className="mt-4">{children}</div>
+        <SectionHeader title={title} action={action} />
+        {children}
       </section>
     </Reveal>
   );
 }
 
 const SCROLLER =
-  '-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
+  '-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
 
-/** Short, scannable accomplishments right under the header. */
+/** Lista wierszy rozdzielonych linią; wchodzi falą. */
+const RULED_LIST = 'stagger-rise divide-y divide-border border-b border-border';
+
+/** Krótkie, konkretne osiągnięcia: to, co trener chce, żeby zapamiętać. */
 export function Achievements({ items }: { items: string[] }) {
   return (
-    <Reveal>
-      <ul className={SCROLLER} aria-label={t('Osiągnięcia')}>
+    <Section title={t('Osiągnięcia')}>
+      <ul className={RULED_LIST}>
         {items.map(item => (
-          <li
-            key={item}
-            className="flex shrink-0 snap-start items-center gap-2.5 rounded-2xl border border-primary/25 bg-primary/[0.07] py-2.5 pl-3 pr-4"
-          >
-            <span className="grid h-8 w-8 place-items-center rounded-xl bg-primary text-primary-foreground">
-              <Trophy className="h-4 w-4" />
-            </span>
-            <span className="text-sm font-bold">{item}</span>
+          <li key={item} className="flex items-start gap-3 py-3">
+            <Trophy className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+            <span className="text-[15px] font-semibold leading-snug">{item}</span>
           </li>
         ))}
       </ul>
-    </Reveal>
+    </Section>
   );
 }
 
@@ -69,7 +66,7 @@ export function AboutSection({ bio, specializations }: { bio?: string; specializ
   const long = !!bio && bio.length > CLAMP_AT;
 
   return (
-    <Section eyebrow={t('Poznaj trenera')} title={t('O trenerze')}>
+    <Section title={t('O trenerze')}>
       {bio && (
         <div>
           <p className={cn('whitespace-pre-line text-[15px] leading-relaxed text-foreground/90', long && !expanded && 'line-clamp-5')}>
@@ -79,7 +76,7 @@ export function AboutSection({ bio, specializations }: { bio?: string; specializ
             <button
               type="button"
               onClick={() => setExpanded(e => !e)}
-              className="mt-2 text-sm font-bold text-primary"
+              className="font-label -my-1 mt-1 py-2 text-[11px] font-semibold text-primary"
               aria-expanded={expanded}
             >
               {expanded ? t('Pokaż mniej') : t('Czytaj więcej')}
@@ -89,10 +86,10 @@ export function AboutSection({ bio, specializations }: { bio?: string; specializ
       )}
       {!!specializations?.length && (
         <div className={cn(bio && 'mt-5')}>
-          <p className="mb-2 text-xs font-semibold text-muted-foreground">{t('Specjalizacje')}</p>
-          <ul className="flex flex-wrap gap-2">
+          <p className="eyebrow mb-2">{t('Specjalizacje')}</p>
+          <ul className="stagger-rise flex flex-wrap gap-2">
             {specializations.map(s => (
-              <li key={s} className="rounded-full bg-card px-3.5 py-1.5 text-sm font-semibold">
+              <li key={s} className="rounded-md border border-foreground/20 px-3 py-1.5 text-sm font-semibold">
                 {s}
               </li>
             ))}
@@ -103,6 +100,7 @@ export function AboutSection({ bio, specializations }: { bio?: string; specializ
   );
 }
 
+/** Cennik: nazwa pakietu, cena po prawej, opis i pytanie o ofertę. */
 export function ServicesSection({
   services,
   canInquire,
@@ -113,57 +111,29 @@ export function ServicesSection({
   onInquire: (title: string) => void;
 }) {
   return (
-    <Section eyebrow={t('Współpraca')} title={t('Oferta i pakiety')}>
-      <div className="grid gap-3">
+    <Section title={t('Oferta i pakiety')}>
+      <ul className={RULED_LIST}>
         {services.map(s => (
-          <article
-            key={s.title}
-            className={cn(
-              'relative flex flex-col rounded-2xl border bg-card p-5',
-              s.highlighted ? 'border-primary/60 ring-1 ring-primary/30' : 'border-border/60'
-            )}
-          >
+          <li key={s.title} className={cn('py-4', s.highlighted && 'border-l-2 border-l-primary pl-3')}>
             {s.highlighted && (
-              <span className="absolute -top-2.5 left-5 rounded-full bg-primary px-3 py-0.5 text-xs font-semibold text-primary-foreground">
+              <span className="font-label mb-1.5 inline-block rounded-sm bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground">
                 {t('Polecany')}
               </span>
             )}
-            <h3 className="font-headline text-lg font-bold leading-tight">{s.title}</h3>
-            {s.price && <p className="mt-1.5 font-display text-3xl font-bold text-primary">{s.price}</p>}
-            {s.description && <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{s.description}</p>}
+            <div className="flex items-start justify-between gap-4">
+              <h3 className="min-w-0 font-display text-[1.25rem] font-extrabold uppercase leading-[1.05]">{s.title}</h3>
+              {s.price && <p className="num max-w-[45%] shrink-0 text-right text-[1.625rem] text-primary">{s.price}</p>}
+            </div>
+            {s.description && <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.description}</p>}
             {canInquire && (
               <button
                 type="button"
                 onClick={() => onInquire(s.title)}
-                className="mt-4 inline-flex items-center gap-1 self-start text-sm font-bold text-foreground transition-colors hover:text-primary"
+                className="font-label -mb-2 mt-1 inline-flex items-center gap-1 py-2 text-[11px] font-semibold text-foreground active:text-primary"
               >
-                {t('Zapytaj o ofertę')} <ArrowRight className="h-4 w-4" />
+                {t('Zapytaj o ofertę')} <ArrowRight className="h-3.5 w-3.5" />
               </button>
             )}
-          </article>
-        ))}
-      </div>
-    </Section>
-  );
-}
-
-export function CertificationsSection({ items }: { items: NonNullable<TrainerCard['certifications']> }) {
-  return (
-    <Section eyebrow={t('Kwalifikacje')} title={t('Certyfikaty i uprawnienia')}>
-      <ul className="grid gap-2">
-        {items.map(c => (
-          <li
-            key={`${c.name}-${c.year ?? ''}`}
-            className="flex items-center gap-3 rounded-2xl bg-card p-3.5"
-          >
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md text-primary border border-border">
-              <Award className="h-5 w-5" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-bold leading-snug">{c.name}</span>
-              {c.year && <span className="text-xs text-muted-foreground">{c.year}</span>}
-            </span>
-            <BadgeCheck className="h-4 w-4 shrink-0 text-volt" aria-hidden />
           </li>
         ))}
       </ul>
@@ -171,23 +141,34 @@ export function CertificationsSection({ items }: { items: NonNullable<TrainerCar
   );
 }
 
+export function CertificationsSection({ items }: { items: NonNullable<TrainerCard['certifications']> }) {
+  return (
+    <Section title={t('Certyfikaty i uprawnienia')}>
+      <ul className={RULED_LIST}>
+        {items.map(c => (
+          <li key={`${c.name}-${c.year ?? ''}`} className="flex items-center gap-3 py-3">
+            <BadgeCheck className="h-4 w-4 shrink-0 text-volt" aria-hidden />
+            <span className="min-w-0 flex-1 text-[15px] font-semibold leading-snug">{c.name}</span>
+            {c.year && <span className="num shrink-0 text-[1.125rem] text-muted-foreground">{c.year}</span>}
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+/** Słowa podopiecznych jak cytaty w artykule: kursywa, linia z boku, podpis. */
 export function TestimonialsSection({ items }: { items: NonNullable<TrainerCard['testimonials']> }) {
   return (
-    <Section eyebrow={t('Zaufali mi')} title={t('Opinie podopiecznych')}>
-      <ul className={SCROLLER}>
-        {items.map(t => (
+    <Section title={t('Opinie podopiecznych')}>
+      <ul className={cn(SCROLLER, 'stagger-rise')}>
+        {items.map(item => (
           <li
-            key={`${t.author}-${t.text.slice(0, 24)}`}
-            className="flex w-[17rem] shrink-0 snap-start flex-col rounded-2xl bg-card p-5"
+            key={`${item.author}-${item.text.slice(0, 24)}`}
+            className="flex w-[17rem] shrink-0 snap-start flex-col border-l-2 border-primary pl-4"
           >
-            <Quote className="h-6 w-6 text-primary/70" />
-            <blockquote className="mt-3 flex-1 text-sm leading-relaxed">{t.text}</blockquote>
-            <div className="mt-4 flex items-center gap-2.5">
-              <span className="grid h-8 w-8 place-items-center rounded-md text-xs font-bold uppercase border border-border">
-                {t.author.charAt(0)}
-              </span>
-              <span className="text-sm font-bold">{t.author}</span>
-            </div>
+            <blockquote className="font-deck flex-1 text-[1.125rem] leading-snug">„{item.text}”</blockquote>
+            <p className="font-label mt-3 text-[11px] font-semibold text-muted-foreground">{item.author}</p>
           </li>
         ))}
       </ul>
@@ -197,15 +178,11 @@ export function TestimonialsSection({ items }: { items: NonNullable<TrainerCard[
 
 export function FaqSection({ items }: { items: NonNullable<TrainerCard['faq']> }) {
   return (
-    <Section eyebrow={t('Pytania')} title={t('Najczęściej zadawane pytania')}>
-      <Accordion
-        type="single"
-        collapsible
-        className="divide-y divide-border/60 overflow-hidden rounded-2xl bg-card px-4"
-      >
+    <Section title={t('Najczęściej zadawane pytania')}>
+      <Accordion type="single" collapsible className="divide-y divide-border border-b border-border">
         {items.map((f, i) => (
           <AccordionItem key={f.question} value={`faq-${i}`} className="border-0">
-            <AccordionTrigger className="text-left text-sm font-bold hover:no-underline">{f.question}</AccordionTrigger>
+            <AccordionTrigger className="text-left text-[15px] font-semibold hover:no-underline">{f.question}</AccordionTrigger>
             <AccordionContent className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
               {f.answer}
             </AccordionContent>
@@ -224,54 +201,18 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <Section eyebrow={t('Jak to działa')} title={t('Od zapytania do pierwszego treningu')}>
-      <ol className="space-y-2.5">
+    <Section title={t('Jak to działa')}>
+      <ol className={RULED_LIST}>
         {STEPS.map(([title, text], i) => (
-          <li key={title} className="flex items-start gap-4 rounded-2xl bg-card p-4">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md font-display text-lg font-bold text-primary border border-border">
-              {i + 1}
-            </span>
-            <div>
-              <p className="text-sm font-bold">{title}</p>
-              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{text}</p>
+          <li key={title} className="flex items-start gap-4 py-3.5">
+            <span className="num w-8 shrink-0 text-[2rem] text-primary">{String(i + 1).padStart(2, '0')}</span>
+            <div className="pt-0.5">
+              <p className="text-[15px] font-semibold">{title}</p>
+              <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">{text}</p>
             </div>
           </li>
         ))}
       </ol>
-    </Section>
-  );
-}
-
-type SocialIcon = ComponentType<SVGProps<SVGSVGElement>>;
-
-const SOCIALS: { key: 'instagram' | 'facebook' | 'twitter'; label: string; icon: SocialIcon; color: string }[] = [
-  { key: 'instagram', label: 'Instagram', icon: Instagram, color: '#E4405F' },
-  { key: 'facebook', label: 'Facebook', icon: Facebook, color: '#1877F2' },
-  { key: 'twitter', label: 'X / Twitter', icon: Twitter, color: 'hsl(var(--foreground))' }, // i18n-ignore (brand name)
-];
-
-export function SocialLinks({ links }: { links: UserProfile['socialLinks'] }) {
-  const available = SOCIALS.filter(s => links?.[s.key]);
-  if (available.length === 0) return null;
-
-  return (
-    <Section eyebrow={t('W sieci')} title={t('Śledź trenera')}>
-      <div className="flex flex-wrap gap-2">
-        {available.map(({ key, label, icon: Icon, color }) => (
-          <a
-            key={key}
-            href={links![key]}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-2.5 rounded-full bg-card py-2 pl-2 pr-4 transition-colors hover:bg-secondary/50 press-card"
-          >
-            <span className="grid h-8 w-8 place-items-center" style={{ color }}>
-              <Icon className="h-4 w-4" />
-            </span>
-            <span className="text-sm font-semibold">{label}</span>
-          </a>
-        ))}
-      </div>
     </Section>
   );
 }

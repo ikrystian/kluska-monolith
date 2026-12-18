@@ -79,7 +79,7 @@ function SectionJump({ root }: { root: React.RefObject<HTMLDivElement | null> })
   if (sections.length < 2) return null;
 
   return (
-    <nav aria-label={t('Sekcje ustawień')} className="sticky top-[var(--app-top)] z-20 -mx-4 border-b border-border bg-background/95 backdrop-blur-xl transition-[top] duration-300 group-data-[chrome=hidden]/chrome:top-[env(safe-area-inset-top)]">
+    <nav aria-label={t('Sekcje ustawień')} className="sticky top-0 z-20 -mx-4 border-b border-border bg-background/95 backdrop-blur-xl transition-[top] duration-300 group-data-[chrome=hidden]/chrome:top-[env(safe-area-inset-top)]">
       <div ref={stripRef} className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 py-2.5">
         {sections.map(({ id, title }, index) => (
           <button
@@ -116,34 +116,6 @@ export function SettingsTab({ onLogout }: { onLogout: () => void }) {
 
   return (
     <div className="space-y-5">
-      <header className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900">
-        <img
-          src={photos.locker}
-          alt=""
-          aria-hidden
-          className="absolute inset-0 -z-10 h-full w-full object-cover"
-          style={{ objectPosition: PHOTO_FOCUS[photos.locker] }}
-        />
-        <span aria-hidden className="photo-scrim absolute inset-0 -z-10" />
-        <div className="flex min-h-[15rem] flex-col justify-end px-5 pb-5 pt-14">
-          <p className="eyebrow">{t('Ustawienia')}</p>
-          <div className="mt-3 flex items-end gap-3.5">
-            <Avatar className="h-14 w-14 shrink-0 rounded-lg ring-2 ring-white/80">
-              {avatarSrc && <AvatarImage src={avatarSrc} alt="" className="object-cover" />}
-              <AvatarFallback className="rounded-lg bg-neutral-800 font-display text-xl font-bold text-white">
-                {isLoading ? '' : initials(userProfile?.name)}
-              </AvatarFallback>
-            </Avatar>
-            <div className="min-w-0 flex-1">
-              <h1 className="font-poster truncate text-[2.5rem]">{userProfile?.name || t('Twoje konto')}</h1>
-              <p className="font-deck mt-1 truncate text-[1rem] text-foreground/80">
-                {role}
-                {user?.email && !user.isGuest ? ` · ${user.email}` : ''}
-              </p>
-            </div>
-          </div>
-        </div>
-      </header>
 
       <SectionJump root={sectionsRef} />
 

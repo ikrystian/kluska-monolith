@@ -227,7 +227,7 @@ export default function GoalsAndRewardsPage() {
             {active.length === 0 ? (
               <EmptyState
                 icon={Target}
-                photo={photos.race}
+                photo={photos.ridePov}
                 title={t('Nie masz jeszcze celu')}
                 description={t('Ustaw cel, a postęp policzy się sam z Twoich treningów.')}
                 action={<Button onClick={openCreate}>{t('Ustaw pierwszy cel')}</Button>}

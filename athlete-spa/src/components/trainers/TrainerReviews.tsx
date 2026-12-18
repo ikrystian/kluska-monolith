@@ -7,6 +7,7 @@ import { haptic } from '@/lib/haptics';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { Section } from '@/components/trainers/TrainerProfileSections';
 import { formatDate, formatDecimal, plural, t } from '@/i18n';
@@ -21,14 +22,14 @@ interface TrainerReview {
   mine: boolean;
 }
 
-interface ReviewsResponse {
+export interface ReviewsResponse {
   reviews: TrainerReview[];
   average: number | null;
   count: number;
 }
 
 const MAX_TEXT = 600;
-const reviewsKey = (trainerId: string) => `/api/trainers/${trainerId}/reviews`;
+export const reviewsKey = (trainerId: string) => `/api/trainers/${trainerId}/reviews`;
 
 function Stars({ value, className }: { value: number; className?: string }) {
   return (
@@ -91,21 +92,19 @@ export function TrainerReviews({ trainerId, canReview }: { trainerId: string; ca
   };
 
   return (
-    <Section eyebrow={t('Opinie')} title={t('Co mówią podopieczni')}>
+    <Section title={t('Co mówią podopieczni')}>
       {data && data.count > 0 && data.average !== null && (
-        <div className="mb-4 flex items-center gap-3">
-          <span className="font-headline text-4xl font-bold leading-none tabular-nums">{formatDecimal(data.average, 1)}</span>
-          <div>
+        <div className="mb-4 flex items-end gap-3">
+          <span className="num text-[3.25rem]">{formatDecimal(data.average, 1)}</span>
+          <div className="pb-1">
             <Stars value={data.average} />
-            <p className="mt-0.5 text-xs text-muted-foreground">
-              {plural(data.count, 'opinia', 'opinie', 'opinii')}
-            </p>
+            <p className="eyebrow mt-1">{plural(data.count, 'opinia', 'opinie', 'opinii')}</p>
           </div>
         </div>
       )}
 
       {canReview && !showForm && mine && (
-        <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl bg-card p-4">
+        <div className="mb-4 flex items-center justify-between gap-3 rounded-md border border-border p-4">
           <div className="min-w-0">
             <p className="text-sm font-semibold">{t('Twoja opinia')}</p>
             <Stars value={mine.rating} className="mt-1 h-3.5 w-3.5" />
@@ -115,7 +114,7 @@ export function TrainerReviews({ trainerId, canReview }: { trainerId: string; ca
       )}
 
       {showForm && (
-        <div className="mb-4 space-y-3 rounded-2xl bg-card p-4">
+        <div className="mb-4 space-y-3 rounded-md border border-border p-4">
           <p className="text-sm font-semibold">{mine ? t('Zmień opinię') : t('Dodaj opinię')}</p>
           <div role="radiogroup" aria-label={t('Ocena trenera')} className="flex gap-1">
             {[1, 2, 3, 4, 5].map(n => (
@@ -153,18 +152,18 @@ export function TrainerReviews({ trainerId, canReview }: { trainerId: string; ca
         </div>
       )}
 
-      {isLoading && !data && <div className="h-24 animate-pulse rounded-2xl bg-card" />}
+      {isLoading && !data && <Skeleton className="h-24 rounded-md" />}
 
       {data && data.reviews.length === 0 && (
-        <p className="rounded-2xl border border-dashed border-border/70 p-5 text-center text-sm text-muted-foreground">
+        <p className="font-deck text-[1.0625rem] leading-snug text-muted-foreground">
           {t('Nie ma jeszcze opinii o tym trenerze.')}
         </p>
       )}
 
       {data && data.reviews.length > 0 && (
-        <ul className="space-y-3">
+        <ul className="stagger-rise divide-y divide-border border-y border-border">
           {data.reviews.map(review => (
-            <li key={review.id} className="rounded-2xl bg-card p-4">
+            <li key={review.id} className="py-4">
               <div className="flex items-center justify-between gap-3">
                 <Stars value={review.rating} className="h-3.5 w-3.5" />
                 <span className="text-xs text-muted-foreground">
@@ -172,7 +171,7 @@ export function TrainerReviews({ trainerId, canReview }: { trainerId: string; ca
                 </span>
               </div>
               {review.text && <p className="mt-2 whitespace-pre-line text-sm leading-relaxed">{review.text}</p>}
-              <p className="mt-2 text-xs font-semibold text-muted-foreground">
+              <p className="font-label mt-2 text-[11px] font-semibold text-muted-foreground">
                 {review.athleteName}{review.mine && ` · ${t('Ty')}`}
               </p>
             </li>

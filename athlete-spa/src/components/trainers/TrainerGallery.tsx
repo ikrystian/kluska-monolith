@@ -16,7 +16,7 @@ export function TrainerGallery({ images, trainerName }: { images: string[]; trai
             type="button"
             onClick={() => setIndex(i)}
             aria-label={t('Powiększ zdjęcie {index} z {total}', { index: i + 1, total: images.length })}
-            className="group relative h-56 w-44 shrink-0 snap-start overflow-hidden rounded-2xl press"
+            className="group relative h-56 w-44 shrink-0 snap-start overflow-hidden rounded-md bg-secondary press"
           >
             <img
               src={resolveMediaUrl(url)}

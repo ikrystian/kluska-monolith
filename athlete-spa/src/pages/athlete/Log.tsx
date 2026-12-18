@@ -3142,7 +3142,7 @@ function StartHero({ eyebrow, title, subtitle, onClick }: { eyebrow: string; tit
         style={{ objectPosition: PHOTO_FOCUS[photo] }}
       />
       <span aria-hidden className="photo-scrim absolute inset-0" />
-      <span className="relative flex min-h-[22rem] flex-col justify-end px-5 pb-5 pt-16">
+      <span className="relative flex min-h-[16rem] flex-col justify-end px-5 pb-5 pt-16">
         <span className="eyebrow flex items-center gap-1.5">
           <Dumbbell className="h-3.5 w-3.5" /> {eyebrow}
         </span>

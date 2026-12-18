@@ -33,7 +33,7 @@ function Lifetime({ value, unit, label }: { value: string; unit?: string; label:
 
 /**
  * Poziom, seria i dorobek „od początku” — to, za co aplikacja nagradza.
- * Poziom stoi na zdjęciu startu z bloków: cel jest przed Tobą.
+ * Poziom stoi na zdjęciu odpoczynku na bieżni: to, co już wybiegane.
  */
 export function RewardsHero({ overview }: { overview: RewardsOverview }) {
   const { profile, stats } = overview;
@@ -45,11 +45,11 @@ export function RewardsHero({ overview }: { overview: RewardsOverview }) {
     <section>
       <div className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900">
         <img
-          src={photos.sprintBlocks}
+          src={photos.restTrack}
           alt=""
           aria-hidden
           className="absolute inset-0 -z-10 h-full w-full object-cover"
-          style={{ objectPosition: PHOTO_FOCUS[photos.sprintBlocks] }}
+          style={{ objectPosition: PHOTO_FOCUS[photos.restTrack] }}
         />
         <span aria-hidden className="photo-scrim absolute inset-0 -z-10" />
 

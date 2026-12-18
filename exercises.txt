@@ -40,14 +40,14 @@
 6ae2ecaf4a34c8e0d18ec9d5 - Deska boczna - A sideways plank balanced on one forearm. It builds strength in the obliques and the muscles that stabilise your trunk.
 6ae2ecaa4a34c8e0d18e6323 - 
 6ae2ecac4a34c8e0d18e9085 - Hiperekstensja - Using a hyperextension bench, you lower and raise your torso. It strengthens the lower back, glutes and hamstrings.
-6ae2ecab4a34c8e0d18e7df0 - Szrugsy z hantlami - Standing tall with dumbbells at your sides, you lift your shoulders toward your ears. It builds the upper traps and grip.
+6ae2ecab4a34c8e0d18e7df0 - 
 6ae2eca94a34c8e0d18e4a84 - 
-6ae2ecac4a34c8e0d18e8dce - Unoszenie nóg w zwisie - Hanging from a bar, you raise your legs in front of you. It works the lower abs and hip flexors.
+6ae2ecac4a34c8e0d18e8dce - 
 6ae2ecb04a34c8e0d18ed6cd - 
 6ae2eca94a34c8e0d18e4926 - 
 6ae2ecad4a34c8e0d18e99ad - Wymach kettlebella - A hip hinge move where you swing a kettlebell to chest height using your hips. Great for glutes, hamstrings and posterior chain power.
 6ae2eca94a34c8e0d18e582c - Burpee - A full-body move: squat, kick back to a plank, push-up, jump up. It builds endurance and strength.
-6ae2eca94a34c8e0d18e50b0 - Pompki na poręczach na ławce z podłogi - With your hands on a bench behind you and your feet on the floor, you bend and straighten your elbows. It builds the triceps, chest and shoulders.
+6ae2eca94a34c8e0d18e50b0 - 
 6ae2eca94a34c8e0d18e471d - Mostek biodrowy ze sztangą - Lie on your back with a barbell across your hips and lift your hips high. It builds the glutes and the back of the thighs.
 6ae2ecad4a34c8e0d18ea4e5 - 
 6ae2ecad4a34c8e0d18ea56a - 
@@ -91,7 +91,7 @@
 6ae2ecac4a34c8e0d18e9361 - Przysiad z wyskokiem - A bodyweight squat finished with an explosive jump. It builds leg power and conditioning.
 6ae2ecab4a34c8e0d18e7a25 - Pullover z hantlem - Lying across or along a bench, you lower one dumbbell behind your head and pull it back over your chest. It works the chest and lats with a deep stretch.
 6ae2ecac4a34c8e0d18e92ee - Skok na skrzynię - An explosive jump onto a box that builds leg power.
-6ae2ecab4a34c8e0d18e7104 - Unoszenie hantli przodem - A standing dumbbell front raise. You lift the weights to shoulder height to train the front delts.
+6ae2ecab4a34c8e0d18e7104 - 
 6ae2ecab4a34c8e0d18e6ef4 - 
 6ae2ecad4a34c8e0d18ea213 - 
 6ae2eca94a34c8e0d18e45ea - Wyciskanie sztangi na ławce skośnej głową w dół - A bench press performed on a decline bench, which emphasises the lower chest.
@@ -100,17 +100,17 @@
 6ae2eca94a34c8e0d18e4736 - Good morning ze sztangą - Hinge forward at the hips with the bar on your upper back and return by driving the hips forward. Trains the hamstrings and glutes.
 6ae2eca94a34c8e0d18e4fc6 - Liny do ćwiczeń falowych - Wave the heavy ropes rhythmically to raise heart rate and challenge the shoulders and arms.
 6ae2ecac4a34c8e0d18e88d5 - Nożyce poziome - You lie on your back and kick your legs up and down in small alternating motions. It works the lower abs and hip flexors.
-6ae2ecaa4a34c8e0d18e59e9 - Odkopnięcie osła na wyciągu - Kicking one leg back from a hands-and-knees position against cable resistance. It isolates the glutes.
+6ae2ecaa4a34c8e0d18e59e9 - 
 6ae2ecaa4a34c8e0d18e5bf6 - Odkopnięcie pośladkowe w klęku na wyciągu - A kneeling cable kickback that isolates the glutes.
-6ae2eca94a34c8e0d18e4ead - Podciąganie sztangi wzdłuż tułowia - An upright row with the barbell pulled toward the chin. Works the delts and traps.
+6ae2eca94a34c8e0d18e4ead - 
 6ae2ecae4a34c8e0d18eb26a - Power clean - You pull the bar from the floor and catch it on your shoulders in a quarter squat. Builds explosive power in the legs, hips and back.
 6ae2ecaa4a34c8e0d18e5f63 - Pull through na wyciągu - A hip hinge facing away from a low cable. It builds the glutes and hamstrings and teaches a good hinge.
 6ae2eca94a34c8e0d18e4ac6 - Rack pull ze sztangą - A partial deadlift from a rack at knee height. Overloads the upper back, glutes and hips.
 6ae2ecb04a34c8e0d18eddde - Superman - A floor extension that lifts arms and legs to strengthen the lower back.
 6ae2eca94a34c8e0d18e4ea3 - Thruster ze sztangą - A front squat followed by an overhead press in one fluid movement with a barbell. It trains the legs, shoulders and heart rate.
-6ae2ecaa4a34c8e0d18e6077 - Wiosłowanie liną na wyciągu w siadzie - A seated row with a rope attachment on a cable station. The neutral grip works the upper back, lats and biceps.
+6ae2ecaa4a34c8e0d18e6077 - 
 6ae2eca94a34c8e0d18e4a0c - Wiosłowanie sztangą Pendlaya - A pendlay row from the floor, pulling the barbell to your upper abdomen. Builds the upper back and lats.
-6ae2ecaf4a34c8e0d18ecfab - Wypychanie łydek na suwnicy do wypychania nóg - A calf press done on a leg press sled using only your toes. It builds the calves under a supported load.
+6ae2ecaf4a34c8e0d18ecfab - 
 6ae2ecae4a34c8e0d18eaea5 - Uginanie nóg nordic - Kneel with your feet anchored and lower your body forward slowly. It is a demanding hamstring strengthener.
 6ae2ecac4a34c8e0d18e8ec0 - Bieg z wysokimi kolanami - A running-in-place move with high knees. It raises the heart rate.
 6ae2ecac4a34c8e0d18e821b - Martwy ciąg z hantlami na prostych nogach - With soft knees, you lower dumbbells down your legs and stand back up. It trains the hamstrings, glutes and lower back.
@@ -119,7 +119,7 @@
 6ae2ecac4a34c8e0d18e8d3d - Pompki w staniu na rękach - You press your body upward while inverted against a wall. It builds the shoulders and triceps.
 6ae2ecb04a34c8e0d18eddb4 - Przysiad sumo - A bodyweight squat in a wide stance with toes turned out. It targets the glutes and inner thighs.
 6ae2ecb04a34c8e0d18ed460 - Przysiad z wykrokiem - A staggered-stance squat where the back leg stays put. It works the quads and glutes one side at a time.
-6ae2ecaa4a34c8e0d18e5d0c - Rozpiętki dolne na wyciągu - A cable fly from low pulleys, sweeping the arms up and together in front of you. It emphasises the upper chest with constant tension.
+6ae2ecaa4a34c8e0d18e5d0c - 
 6ae2ecaf4a34c8e0d18ecdbd - Siad (przy ścianie) - The wall sit, a hold that builds endurance in the thighs without any equipment.
 6ae2ecaa4a34c8e0d18e6ab6 - Spięcia brzucha na ławce skośnej głową w dół - A crunch performed on a decline bench with the feet secured. The slope adds resistance for the abs.
 6ae2ecb04a34c8e0d18ed4a4 - Sprint - Short, all-out running efforts. It builds speed and conditioning.
