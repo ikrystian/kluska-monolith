@@ -76,7 +76,7 @@ function Dateline({ children, withWeekday = true }: { children?: ReactNode; with
   );
 }
 
-const heroTitle = 'font-poster mt-2 line-clamp-3 text-[3.75rem]';
+const heroTitle = 'font-poster mt-2 line-clamp-3 text-[3rem]';
 const onPhotoPrimary = 'h-12 flex-1 min-w-0';
 const onPhotoGhost = 'h-12 border border-white/35 bg-white/10 px-4 text-white backdrop-blur-sm active:bg-white/20 active:text-white';
 

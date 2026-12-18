@@ -35,7 +35,7 @@ export async function PATCH(request: NextRequest) {
     const body = await request.json().catch(() => null);
     const patch: Partial<AppSettingsData> = {};
 
-    const booleanFields = ['halloweenEnabled', 'snowEnabled'] as const;
+    const booleanFields = ['halloweenEnabled', 'snowEnabled', 'trainerSignupEnabled'] as const;
     for (const field of booleanFields) {
       if (body && field in body) {
         if (typeof body[field] !== 'boolean') {

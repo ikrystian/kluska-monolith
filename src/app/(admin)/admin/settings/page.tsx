@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Ghost, Settings, Snowflake } from 'lucide-react';
+import { Ghost, Settings, Snowflake, UserCog, type LucideIcon } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -17,11 +17,28 @@ import { useToast } from '@/hooks/use-toast';
 interface AppSettings {
   halloweenEnabled: boolean;
   snowEnabled: boolean;
+  trainerSignupEnabled: boolean;
 }
 
-const SEASONAL_THEMES = [
+interface SettingToggle {
+  key: keyof AppSettings;
+  id: string;
+  title: string;
+  icon: LucideIcon;
+  description: string;
+  enabledMessage: string;
+  disabledMessage: string;
+}
+
+interface SettingGroup {
+  title: string;
+  description: string;
+  toggles: SettingToggle[];
+}
+
+const SEASONAL_THEMES: SettingToggle[] = [
   {
-    key: 'halloweenEnabled' as const,
+    key: 'halloweenEnabled',
     id: 'halloween-enabled',
     title: 'Halloween',
     icon: Ghost,
@@ -31,7 +48,7 @@ const SEASONAL_THEMES = [
     disabledMessage: 'Motyw Halloween został wyłączony.',
   },
   {
-    key: 'snowEnabled' as const,
+    key: 'snowEnabled',
     id: 'snow-enabled',
     title: 'Śnieg',
     icon: Snowflake,
@@ -39,6 +56,32 @@ const SEASONAL_THEMES = [
       'Nakładka z padającym śniegiem w aplikacji sportowca. Wyświetla się przez cały czas, gdy przełącznik jest włączony.',
     enabledMessage: 'Efekt śniegu został włączony.',
     disabledMessage: 'Efekt śniegu został wyłączony.',
+  },
+];
+
+const ACCOUNTS: SettingToggle[] = [
+  {
+    key: 'trainerSignupEnabled',
+    id: 'trainer-signup-enabled',
+    title: 'Zmiana konta na konto trenera',
+    icon: UserCog,
+    description:
+      'Sportowiec może sam zmienić swoje konto na konto trenera (Ustawienia → Konto → Typ konta). Gdy wyłączone, opcja jest ukryta w aplikacji, a serwer odrzuca taką zmianę. Istniejących trenerów to nie dotyczy.',
+    enabledMessage: 'Sportowcy mogą znowu zmieniać konto na konto trenera.',
+    disabledMessage: 'Zmiana konta na konto trenera została zablokowana.',
+  },
+];
+
+const GROUPS: SettingGroup[] = [
+  {
+    title: 'Konta',
+    description: 'Co użytkownicy mogą zmienić w swoim koncie.',
+    toggles: ACCOUNTS,
+  },
+  {
+    title: 'Motywy sezonowe',
+    description: 'Dekoracje i nakładki wizualne wyświetlane w aplikacji sportowca.',
+    toggles: SEASONAL_THEMES,
   },
 ];
 
@@ -68,10 +111,7 @@ export default function AdminSettingsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleToggle = async (
-    theme: (typeof SEASONAL_THEMES)[number],
-    checked: boolean
-  ) => {
+  const handleToggle = async (theme: SettingToggle, checked: boolean) => {
     setSavingKey(theme.key);
     try {
       const response = await fetch('/api/admin/settings', {
@@ -109,47 +149,52 @@ export default function AdminSettingsPage() {
         </div>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Motywy sezonowe</CardTitle>
-          <CardDescription>Dekoracje i nakładki wizualne wyświetlane w aplikacji sportowca.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          {isLoading || !settings ? (
-            <div className="space-y-4">
-              <Skeleton className="h-14 w-full" />
-              <Skeleton className="h-14 w-full" />
-            </div>
-          ) : (
-            <div className="divide-y">
-              {SEASONAL_THEMES.map((theme) => {
-                const Icon = theme.icon;
-                return (
-                  <div key={theme.key} className="flex items-center gap-4 py-4 first:pt-0 last:pb-0">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-muted-foreground">
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <Label htmlFor={theme.id} className="block cursor-pointer text-sm font-semibold leading-snug">
-                        {theme.title}
-                      </Label>
-                      <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                        {theme.description}
-                      </p>
-                    </div>
-                    <Switch
-                      id={theme.id}
-                      checked={settings[theme.key]}
-                      disabled={savingKey !== null}
-                      onCheckedChange={(checked) => handleToggle(theme, checked)}
-                    />
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      <div className="space-y-6">
+        {GROUPS.map((group) => (
+          <Card key={group.title}>
+            <CardHeader>
+              <CardTitle>{group.title}</CardTitle>
+              <CardDescription>{group.description}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {isLoading || !settings ? (
+                <div className="space-y-4">
+                  {group.toggles.map((toggle) => (
+                    <Skeleton key={toggle.key} className="h-14 w-full" />
+                  ))}
+                </div>
+              ) : (
+                <div className="divide-y">
+                  {group.toggles.map((theme) => {
+                    const Icon = theme.icon;
+                    return (
+                      <div key={theme.key} className="flex items-center gap-4 py-4 first:pt-0 last:pb-0">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-muted-foreground">
+                          <Icon className="h-5 w-5" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <Label htmlFor={theme.id} className="block cursor-pointer text-sm font-semibold leading-snug">
+                            {theme.title}
+                          </Label>
+                          <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                            {theme.description}
+                          </p>
+                        </div>
+                        <Switch
+                          id={theme.id}
+                          checked={settings[theme.key]}
+                          disabled={savingKey !== null}
+                          onCheckedChange={(checked) => handleToggle(theme, checked)}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
     </div>
   );
 }

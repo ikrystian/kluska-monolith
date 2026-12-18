@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestUser } from '@/lib/api-auth';
+import { getAppSettings } from '@/lib/app-settings';
 import { reissueAthleteToken } from '@/lib/jwt';
 import { connectToDatabase } from '@/lib/mongodb';
 import { TrainerRequest } from '@/models/TrainerRequest';
@@ -40,6 +41,16 @@ export async function POST(request: NextRequest) {
     }
 
     if (user.role === 'athlete') {
+      // Admin switch in /admin/settings. Checked here too, so older app
+      // versions that still show the option can't get around it.
+      const { trainerSignupEnabled } = await getAppSettings();
+      if (!trainerSignupEnabled) {
+        return NextResponse.json(
+          { error: 'Zmiana konta na konto trenera jest chwilowo niedostępna.' },
+          { status: 403 }
+        );
+      }
+
       // The rest of the backend treats "someone's athlete" and "trainer" as
       // exclusive (athlete lists, assignment and check-ins all key on the
       // role), so the cooperation with the current trainer ends here.

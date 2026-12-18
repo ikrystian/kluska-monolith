@@ -16,9 +16,10 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { AuthError, useAuth } from '@/contexts/AuthContext';
 import { useUserProfile } from '@/contexts/UserProfileContext';
 import { useToast } from '@/hooks/use-toast';
+import { useTrainerSignup } from '@/hooks/useTrainerSignup';
 import { haptic } from '@/lib/haptics';
 import { t } from '@/i18n';
-import { SettingsGroup, SettingsLinkRow, tint } from './profile-ui';
+import { SettingsGroup, SettingsLinkRow, SettingsRow } from './profile-ui';
 
 const ACCOUNT_COLOR = 'hsl(var(--primary))';
 const TRAINER_PANEL_PATH = '/athlete/trainer-panel';
@@ -67,7 +68,8 @@ const BENEFITS: Benefit[] = [
 /**
  * "Ustawienia" → Konto: the account type. An athlete can read what a trainer
  * account gives and switch to it; the switch is one way, so it is confirmed
- * with what it changes spelled out.
+ * with what it changes spelled out. An admin can block the switch
+ * (/admin/settings); then the row only shows the account type.
  */
 export function AccountTypeSection() {
   const { user, becomeTrainer } = useAuth();
@@ -77,6 +79,7 @@ export function AccountTypeSection() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [isSwitching, setIsSwitching] = useState(false);
+  const signupEnabled = useTrainerSignup();
 
   if (!userProfile || (userProfile.role !== 'athlete' && userProfile.role !== 'trainer')) return null;
 
@@ -119,6 +122,14 @@ export function AccountTypeSection() {
             value={t('Trener')}
             to={TRAINER_PANEL_PATH}
           />
+        ) : !signupEnabled ? (
+          <SettingsRow
+            icon={UserCog}
+            color={ACCOUNT_COLOR}
+            title={t('Typ konta')}
+            description={t('Zmiana na konto trenera jest chwilowo niedostępna')}
+            control={<span className="text-sm text-muted-foreground">{isGuest ? t('Gość') : t('Sportowiec')}</span>}
+          />
         ) : (
           <SettingsLinkRow
             icon={UserCog}
@@ -134,7 +145,7 @@ export function AccountTypeSection() {
         )}
       </SettingsGroup>
 
-      <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
+      <Sheet open={sheetOpen && signupEnabled} onOpenChange={setSheetOpen}>
         <SheetContent
           side="bottom"
           className="mx-auto max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5"

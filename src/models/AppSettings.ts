@@ -13,6 +13,11 @@ export interface IAppSettings extends Document {
   halloweenEnabled: boolean;
   /** Global switch for the falling snow overlay in the athlete app. */
   snowEnabled: boolean;
+  /**
+   * Whether an athlete can turn their account into a trainer account
+   * (athlete SPA → Ustawienia → Typ konta). Off until an admin enables it.
+   */
+  trainerSignupEnabled: boolean;
   /** Kiedy ścieżki osiągnięć zostały skopiowane z kodu do bazy (jednorazowo). */
   achievementTracksSeededAt?: Date;
   createdAt: Date;
@@ -24,6 +29,7 @@ const AppSettingsSchema = new Schema<IAppSettings>(
     key: { type: String, required: true, unique: true, default: APP_SETTINGS_KEY },
     halloweenEnabled: { type: Boolean, default: true },
     snowEnabled: { type: Boolean, default: false },
+    trainerSignupEnabled: { type: Boolean, default: false },
     achievementTracksSeededAt: { type: Date },
   },
   { timestamps: true }
