@@ -1,4 +1,6 @@
-import { useId } from 'react';
+import { useEffect, useState } from 'react';
+import { INERT_PARTS, type BodyGeometry, type BodyView } from '@/lib/opengym-stats/body-geometry-level';
+import { MUSCLES, MUSCLE_NAME, type MuscleSlug } from '@/lib/opengym-stats/muscles';
 import { cn } from '@/lib/utils';
 import type { MuscleAreaId, AreaReadiness } from '@/lib/muscle-areas';
 import { t, tc } from '@/i18n';
@@ -45,212 +47,144 @@ interface BodyAnatomySvgProps {
   areas: AreaReadiness[];
   selectedArea: MuscleAreaId | null;
   onSelectArea: (id: MuscleAreaId) => void;
+  /** Which anatomy to draw; anything but 'female' draws the male figure. */
+  body?: 'male' | 'female';
   className?: string;
 }
 
+/** Every muscle of the anatomical geometry, grouped into the six recovery areas. */
+const SLUG_AREA: Partial<Record<MuscleSlug, MuscleAreaId>> = {
+  chest: 'chest',
+  trapezius: 'back',
+  lats: 'back',
+  'upper-back': 'back',
+  'lower-back': 'back',
+  'front-delts': 'shoulders',
+  'side-delts': 'shoulders',
+  'rear-delts': 'shoulders',
+  biceps: 'arms',
+  triceps: 'arms',
+  forearm: 'arms',
+  abs: 'core',
+  obliques: 'core',
+  serratus: 'core',
+  gluteal: 'legs',
+  quadriceps: 'legs',
+  hamstring: 'legs',
+  adductors: 'legs',
+  'hip-flexors': 'legs',
+  calves: 'legs',
+  tibialis: 'legs',
+};
+
+// The geometry is ~100 kB, so it loads once, on first render, and stays cached.
+let GEOMETRY: BodyGeometry | null = null;
+let GEOMETRY_PENDING: Promise<BodyGeometry> | null = null;
+
+function useBodyGeometry(): BodyGeometry | null {
+  const [geometry, setGeometry] = useState<BodyGeometry | null>(GEOMETRY);
+  useEffect(() => {
+    if (GEOMETRY) return;
+    let alive = true;
+    GEOMETRY_PENDING = GEOMETRY_PENDING || import('@/lib/opengym-stats/body-geometry').then(m => (GEOMETRY = m.default));
+    GEOMETRY_PENDING.then(g => alive && setGeometry(g)).catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return geometry;
+}
+
+/** How strongly a muscle is painted: tired muscles shout, ready ones sit back. */
+const readinessOpacity = (ready: number) => (ready >= 1 ? 0.38 : ready >= 0.5 ? 0.8 : 1);
+
 /**
- * Anatomical human body SVG showing Front and Back views.
- * Muscle groups are interactive vector paths colored dynamically by recovery state.
+ * Front and back anatomical figures (MuscleMap geometry, MIT) with every muscle
+ * painted by how recovered its area is. Tapping a muscle selects its area; the
+ * other areas step back so the selection reads at a glance.
  */
-export function BodyAnatomySvg({
-  areas,
-  selectedArea,
-  onSelectArea,
-  className,
-}: BodyAnatomySvgProps) {
-  const filterId = useId();
+export function BodyAnatomySvg({ areas, selectedArea, onSelectArea, body = 'male', className }: BodyAnatomySvgProps) {
+  const geometry = useBodyGeometry();
   const areaMap = new Map(areas.map(a => [a.id, a]));
 
-  const getColor = (id: MuscleAreaId) => {
-    const area = areaMap.get(id);
-    return getReadinessColor(area?.ready ?? 1).fill;
-  };
+  if (!geometry) {
+    return <div aria-hidden className={cn('mx-auto aspect-[727/640] w-full max-w-[340px] animate-pulse rounded-lg bg-secondary/40', className)} />;
+  }
 
-  const getOpacity = (id: MuscleAreaId) => {
-    if (!selectedArea) return 1;
-    return selectedArea === id ? 1 : 0.35;
-  };
+  const figure = geometry[body] ?? geometry.male;
 
-  const isSelected = (id: MuscleAreaId) => selectedArea === id;
-
-  const renderMuscleGroup = (
-    id: MuscleAreaId,
-    label: string,
-    children: React.ReactNode
-  ) => {
-    const selected = isSelected(id);
-    const color = getColor(id);
-    const opacity = getOpacity(id);
-
+  const renderView = (view: BodyView, caption: string, side: 'front' | 'back') => {
+    // An area gets one keyboard stop per figure: its first muscle path.
+    const focusable = new Set<MuscleAreaId>();
     return (
-      <g
-        id={`muscle-group-${id}`}
-        tabIndex={0}
-        role="button"
-        aria-label={t('{label} - {percent}% regeneracji', { label, percent: Math.round((areaMap.get(id)?.ready ?? 1) * 100) })}
-        aria-pressed={selected}
-        onClick={e => {
-          e.stopPropagation();
-          onSelectArea(id);
-        }}
-        onKeyDown={e => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            onSelectArea(id);
-          }
-        }}
-        className="cursor-pointer outline-none transition-all duration-300"
-        style={{
-          fill: color,
-          opacity,
-          filter: selected ? `url(#${filterId}-glow)` : undefined,
-        }}
-      >
-        {children}
-      </g>
+      <figure className="flex min-w-0 flex-1 flex-col items-center">
+        <svg viewBox={view.vb} className="body-anatomy h-full max-h-[300px] w-full select-none" role="group" aria-label={caption}>
+          {INERT_PARTS.map(slug =>
+            (view.p[slug] || []).map((d, i) => <path key={`${slug}-${i}`} d={d} className="ba-sil" />)
+          )}
+          {MUSCLES.map(slug => {
+            const id = SLUG_AREA[slug];
+            if (!id) return null;
+            const area = areaMap.get(id);
+            const ready = area?.ready ?? 1;
+            const selected = selectedArea === id;
+            const dimmed = selectedArea !== null && !selected;
+            return (view.p[slug] || []).map((d, i) => {
+              const stop = !focusable.has(id);
+              if (stop) focusable.add(id);
+              return (
+                <path
+                  key={`${slug}-${i}`}
+                  d={d}
+                  className={cn('ba-m', selected && 'sel')}
+                  style={{ fill: getReadinessColor(ready).fill, fillOpacity: dimmed ? 0.12 : selected ? 1 : readinessOpacity(ready) }}
+                  onClick={() => onSelectArea(id)}
+                  onKeyDown={
+                    stop
+                      ? e => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          onSelectArea(id);
+                        }
+                      }
+                      : undefined
+                  }
+                  role={stop ? 'button' : undefined}
+                  tabIndex={stop ? 0 : undefined}
+                  aria-pressed={stop ? selected : undefined}
+                  aria-hidden={stop ? undefined : 'true'}
+                  aria-label={stop ? t('{label} - {percent}% regeneracji', { label: area?.label ?? id, percent: Math.round(ready * 100) }) : undefined}
+                >
+                  <title>{MUSCLE_NAME[slug]}</title>
+                </path>
+              );
+            });
+          })}
+        </svg>
+        <figcaption className="eyebrow mt-1" data-side={side}>{caption}</figcaption>
+      </figure>
     );
   };
 
   return (
-    <svg
-      viewBox="0 0 250 216"
-      className={cn('w-full select-none', className)}
-      role="img"
-      aria-label={t('Mapa regeneracji mięśniowej')}
-    >
-      <defs>
-        <filter id={`${filterId}-glow`} x="-20%" y="-20%" width="140%" height="140%">
-          <feDropShadow dx="0" dy="0" stdDeviation="3" floodColor="currentColor" floodOpacity="0.65" />
-        </filter>
-        <style>{`
-          .body-joint { fill: hsl(var(--secondary)); stroke: hsl(var(--border)); stroke-width: 0.6; }
-          .muscle-path { stroke: hsl(var(--card)); stroke-width: 0.85; stroke-linejoin: round; transition: all 0.25s ease; }
-          .muscle-path:hover { stroke: hsl(var(--foreground)); stroke-width: 1.2; }
-          .body-caption { fill: hsl(var(--muted-foreground)); font-size: 9.5px; font-weight: 700; text-anchor: middle; letter-spacing: 1.5px; }
-        `}</style>
-      </defs>
-
-      {/* FRONT FIGURE */}
-      <g transform="translate(15, 6)">
-        <text x="50" y="206" className="body-caption">{t('PRZÓD')}</text>
-
-        {/* Base joints / silhouette */}
-        <ellipse cx="50" cy="18" rx="8.5" ry="11.5" className="body-joint" />
-        <path d="M46 27 L46 36 L54 36 L54 27 Z" className="body-joint" />
-        <path d="M42 97 L58 97 L54 106 L46 106 Z" className="body-joint" />
-        <path d="M17 114 C15 117 14 123 15 128 C16 130 19 131 20 128 C22 124 23 119 23 114 Z" className="body-joint" />
-        <path d="M83 114 C85 117 86 123 85 128 C84 130 81 131 80 128 C78 124 77 119 77 114 Z" className="body-joint" />
-        <circle cx="41" cy="148" r="3.8" className="body-joint" />
-        <circle cx="59" cy="148" r="3.8" className="body-joint" />
-        <path d="M35 185 C34 190 30 194 26 196 C32 197 41 197 42 193 C42 189 42 185 42 185 Z" className="body-joint" />
-        <path d="M65 185 C66 190 70 194 74 196 C68 197 59 197 58 193 C58 189 58 185 58 185 Z" className="body-joint" />
-
-        {/* Shoulders (Barki - Front deltoids) */}
-        {renderMuscleGroup('shoulders', t('Barki'), (
-          <>
-            <path d="M35 37 C29 39 22 43 21 51 C20 56 23 61 26 63 C29 61 31 57 32 51 C33 45 35 40 35 37 Z" className="muscle-path" />
-            <path d="M65 37 C71 39 78 43 79 51 C80 56 77 61 74 63 C71 61 69 57 68 51 C67 45 65 40 65 37 Z" className="muscle-path" />
-          </>
-        ))}
-
-        {/* Chest (Klatka) */}
-        {renderMuscleGroup('chest', t('Klatka'), (
-          <>
-            <path d="M48.5 39 L36 39 C34 44 33 53 34 59 C36 66 43 68 48.5 67 Z" className="muscle-path" />
-            <path d="M51.5 39 L64 39 C66 44 67 53 66 59 C64 66 57 68 51.5 67 Z" className="muscle-path" />
-          </>
-        ))}
-
-        {/* Arms (Ramiona - Biceps & Forearms front) */}
-        {renderMuscleGroup('arms', t('Ramiona'), (
-          <>
-            <path d="M24 64 C22 66 21 73 22 80 C23 83 26 84 28 83 C30 78 30 71 28 64 Z" className="muscle-path" />
-            <path d="M76 64 C78 66 79 73 78 80 C77 83 74 84 72 83 C70 78 70 71 72 64 Z" className="muscle-path" />
-            <path d="M22 85 C18 88 16 96 17 103 C17 108 20 113 22 113 C23 113 25 106 26 97 L26 85 Z" className="muscle-path" />
-            <path d="M78 85 C82 88 84 96 83 103 C83 108 80 113 78 113 C77 113 75 106 74 97 L74 85 Z" className="muscle-path" />
-          </>
-        ))}
-
-        {/* Core (Brzuch - Abs & Obliques) */}
-        {renderMuscleGroup('core', t('Brzuch'), (
-          <>
-            <path d="M48.5 69 L40 69 C39 72 39 76 40 79 L48.5 79 Z" className="muscle-path" />
-            <path d="M51.5 69 L60 69 C61 72 61 76 60 79 L51.5 79 Z" className="muscle-path" />
-            <path d="M48.5 80.5 L40.5 80.5 C41 83.5 41 87.5 41.5 90.5 L48.5 90.5 Z" className="muscle-path" />
-            <path d="M51.5 80.5 L59.5 80.5 C59 83.5 59 87.5 58.5 90.5 L51.5 90.5 Z" className="muscle-path" />
-            <path d="M48.5 92 L42 92 C42 95.5 44 99.5 48 101 C48.5 101 48.5 97 48.5 92 Z" className="muscle-path" />
-            <path d="M51.5 92 L58 92 C58 95.5 56 99.5 52 101 C51.5 101 51.5 97 51.5 92 Z" className="muscle-path" />
-            <path d="M38 70 C35 72 33 77 34 83 C35 88 37 93 40 98 L41 92 C40 85 39 78 38 70 Z" className="muscle-path" />
-            <path d="M62 70 C65 72 67 77 66 83 C65 88 63 93 60 98 L59 92 C60 85 61 78 62 70 Z" className="muscle-path" />
-          </>
-        ))}
-
-        {/* Legs (Nogi - Quads & Calves front) */}
-        {renderMuscleGroup('legs', t('Nogi'), (
-          <>
-            <path d="M48 104 L36 103 C33 107 30 118 31 130 C32 139 34 144 36 146 L45 146 C47 141 48 123 48 104 Z" className="muscle-path" />
-            <path d="M52 104 L64 103 C67 107 70 118 69 130 C68 139 66 144 64 146 L55 146 C53 141 52 123 52 104 Z" className="muscle-path" />
-            <path d="M36 151 C32 156 31 166 33 175 C34 180 37 184 41 184 C43 184 44 177 44 168 L44 151 Z" className="muscle-path" />
-            <path d="M64 151 C68 156 69 166 67 175 C66 180 63 184 59 184 C57 184 56 177 56 168 L56 151 Z" className="muscle-path" />
-          </>
-        ))}
-      </g>
-
-      {/* BACK FIGURE */}
-      <g transform="translate(130, 6)">
-        <text x="50" y="206" className="body-caption">{t('TYŁ')}</text>
-
-        {/* Base joints / silhouette */}
-        <ellipse cx="50" cy="18" rx="8.5" ry="11.5" className="body-joint" />
-        <path d="M46 27 L46 36 L54 36 L54 27 Z" className="body-joint" />
-        <path d="M17 114 C15 117 14 123 15 128 C16 130 19 131 20 128 C22 124 23 119 23 114 Z" className="body-joint" />
-        <path d="M83 114 C85 117 86 123 85 128 C84 130 81 131 80 128 C78 124 77 119 77 114 Z" className="body-joint" />
-        <circle cx="41" cy="148" r="3.8" className="body-joint" />
-        <circle cx="59" cy="148" r="3.8" className="body-joint" />
-        <path d="M35 185 C34 190 30 194 26 196 C32 197 41 197 42 193 C42 189 42 185 42 185 Z" className="body-joint" />
-        <path d="M65 185 C66 190 70 194 74 196 C68 197 59 197 58 193 C58 189 58 185 58 185 Z" className="body-joint" />
-
-        {/* Back (Plecy - Trapezius, Lats, Lower back) */}
-        {renderMuscleGroup('back', t('Plecy'), (
-          <>
-            <path d="M50 31 L42 35 C38 39 36 43 36 46 C41 51 46 55 50 60 C54 55 59 51 64 46 C64 43 62 39 58 35 Z" className="muscle-path" />
-            <path d="M35 47 C33 52 31 61 33 73 C35 79 38 85 42 89 L48.5 89 L48.5 61 C45 57 40 52 35 47 Z" className="muscle-path" />
-            <path d="M65 47 C67 52 69 61 67 73 C65 79 62 85 58 89 L51.5 89 L51.5 61 C55 57 60 52 65 47 Z" className="muscle-path" />
-            <path d="M43.5 90.5 L56.5 90.5 C55.5 96.5 54.5 100.5 50 101.5 C45.5 100.5 44.5 96.5 43.5 90.5 Z" className="muscle-path" />
-          </>
-        ))}
-
-        {/* Shoulders (Barki - Rear deltoids) */}
-        {renderMuscleGroup('shoulders', t('Barki'), (
-          <>
-            <path d="M35 37 C29 39 22 43 21 51 C20 56 23 61 26 63 C29 61 31 57 32 51 C33 45 35 40 35 37 Z" className="muscle-path" />
-            <path d="M65 37 C71 39 78 43 79 51 C80 56 77 61 74 63 C71 61 69 57 68 51 C67 45 65 40 65 37 Z" className="muscle-path" />
-          </>
-        ))}
-
-        {/* Arms (Ramiona - Triceps & Forearms back) */}
-        {renderMuscleGroup('arms', t('Ramiona'), (
-          <>
-            <path d="M24 64 C22 66 21 73 22 80 C23 83 26 84 28 83 C30 78 30 71 28 64 Z" className="muscle-path" />
-            <path d="M76 64 C78 66 79 73 78 80 C77 83 74 84 72 83 C70 78 70 71 72 64 Z" className="muscle-path" />
-            <path d="M22 85 C18 88 16 96 17 103 C17 108 20 113 22 113 C23 113 25 106 26 97 L26 85 Z" className="muscle-path" />
-            <path d="M78 85 C82 88 84 96 83 103 C83 108 80 113 78 113 C77 113 75 106 74 97 L74 85 Z" className="muscle-path" />
-          </>
-        ))}
-
-        {/* Legs (Nogi - Glutes, Hamstrings, Calves back) */}
-        {renderMuscleGroup('legs', t('Nogi'), (
-          <>
-            <path d="M48.5 103 L36 102 C32 106 31 114 33 122 C36 126 42 127 48.5 125 Z" className="muscle-path" />
-            <path d="M51.5 103 L64 102 C68 106 69 114 67 122 C64 126 58 127 51.5 125 Z" className="muscle-path" />
-            <path d="M48.5 126 C43 128 35 127 34 130 C33 135 34 141 35 146 L46 146 C47 142 48 134 48.5 126 Z" className="muscle-path" />
-            <path d="M51.5 126 C57 128 65 127 66 130 C67 135 66 141 65 146 L54 146 C53 142 52 134 51.5 126 Z" className="muscle-path" />
-            <path d="M36 151 C31 156 31 166 33 175 C34 180 37 184 41 184 C43 184 44 177 44 168 L44 151 Z" className="muscle-path" />
-            <path d="M64 151 C69 156 69 166 67 175 C66 180 63 184 59 184 C57 184 56 177 56 168 L56 151 Z" className="muscle-path" />
-          </>
-        ))}
-      </g>
-    </svg>
+    <div className={cn('mx-auto flex w-full max-w-[360px] items-stretch gap-2', className)}>
+      <style>{`
+        .body-anatomy .ba-sil { fill: hsl(var(--foreground) / 0.13); }
+        .body-anatomy .ba-m {
+          stroke: hsl(var(--background));
+          stroke-width: 3;
+          stroke-linejoin: round;
+          cursor: pointer;
+          outline: none;
+          transition: fill 0.3s ease, fill-opacity 0.3s ease, stroke 0.2s ease;
+        }
+        .body-anatomy .ba-m:hover,
+        .body-anatomy .ba-m:focus-visible { stroke: hsl(var(--foreground) / 0.7); }
+        .body-anatomy .ba-m.sel { stroke: hsl(var(--foreground)); stroke-width: 4; }
+      `}</style>
+      {renderView(figure.front, t('Przód'), 'front')}
+      {renderView(figure.back, t('Tył'), 'back')}
+    </div>
   );
 }
 

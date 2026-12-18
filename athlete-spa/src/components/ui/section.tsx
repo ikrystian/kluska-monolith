@@ -9,7 +9,7 @@ import { t } from '@/i18n';
  * Nagłówek sekcji jak w gazecie: cienka linia nad, wąskie wersaliki, po prawej
  * droga do całego ekranu. Linia oddziela sekcje zamiast ramki wokół każdej.
  */
-export function SectionHeader({ title, href, linkLabel = t('Wszystko'), action, className }: { title: string; href?: string; linkLabel?: string; action?: ReactNode; className?: string }) {
+export function SectionHeader({ title, href, linkLabel = t('Wszystko'), action, className }: { title: ReactNode; href?: string; linkLabel?: string; action?: ReactNode; className?: string }) {
   return (
     <div className={cn('rule mb-3 flex min-h-6 items-center justify-between gap-3 pt-3', className)}>
       <h2 className="font-display text-[1.375rem] font-extrabold uppercase leading-none">{title}</h2>

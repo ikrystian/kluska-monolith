@@ -1120,11 +1120,13 @@ export function PetRoom({
   furniture,
   children,
   overlay,
+  className,
 }: {
   background: string;
   furniture: string[];
   children: ReactNode;
   overlay?: ReactNode;
+  className?: string;
 }) {
   const uid = `room${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const snow = useSnow();
@@ -1133,7 +1135,8 @@ export function PetRoom({
     <div
       className={cn(
         'relative overflow-hidden rounded-3xl bg-card',
-        snow && 'ring-1 ring-inset ring-sky-300/40 dark:ring-sky-200/25'
+        snow && 'ring-1 ring-inset ring-sky-300/40 dark:ring-sky-200/25',
+        className
       )}
       style={{ aspectRatio: '320 / 220' }}
     >

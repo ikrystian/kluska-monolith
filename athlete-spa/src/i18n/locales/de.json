@@ -3891,5 +3891,19 @@
   "Zrób z niej rozgrzewkę": "Zum Aufwärmsatz machen",
   "Szukam produktu…": "Produkt wird gesucht…",
   "To może chwilę potrwać.": "Das kann einen Moment dauern.",
-  "Skanuj ponownie": "Erneut scannen"
+  "Skanuj ponownie": "Erneut scannen",
+  "Przód": "Vorne",
+  "Tył": "Hinten",
+  "Gotowa": "Bereit",
+  "kcal": "kcal",
+  "kcal · zjedzone {eaten} z {goal}": "kcal · gegessen {eaten} von {goal}",
+  "Odhacz od razu, jak zrobisz.": "Gleich abhaken, wenn erledigt.",
+  "Pokój: {name}": "Zimmer: {name}",
+  "Poz.": "Lvl",
+  "Ustaw cel kalorii": "Kalorienziel festlegen",
+  "Weźmiesz mnie do siebie?": "Nimmst du mich mit nach Hause?",
+  "Wszystko odhaczone na dziś.": "Für heute alles abgehakt.",
+  "{xp} XP do etapu {stage}": "{xp} XP bis {stage}",
+  "Zostało na dziś": "Heute übrig",
+  "Licznik": "Zähler"
 }

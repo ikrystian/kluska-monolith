@@ -1,88 +1,151 @@
 import { Link } from 'react-router-dom';
-import { ChevronRight, Gift } from 'lucide-react';
+import { ArrowRight, Drumstick, Gift, Heart, Zap, type LucideIcon } from 'lucide-react';
 import { SectionHeader } from '@/components/ui/section';
 import { usePet } from '@/hooks/usePet';
-import { t } from '@/i18n';
+import { t, tc, tv } from '@/i18n';
 import { useSnow } from '@/hooks/useSnow';
 import { cn } from '@/lib/utils';
-import { CardFrostHighlight, SnowflakeMark } from '@/components/winter/WinterAccents';
+import { SnowflakeMark } from '@/components/winter/WinterAccents';
 import { PetAvatar } from './PetAvatar';
-import { MOOD_LABEL, petLine, THOUGHT_ICON } from './pet-meta';
+import { PET_IN_ROOM, PetRoom } from './PetRoom';
+import { MOOD_LABEL, petLine, STAGE_LABEL } from './pet-meta';
 
-/** Zwierzak na ekranie „Dziś”: nastrój, dymek z myślą i wejście do pokoju. */
+/** Dymek z myślą zwierzaka, przyklejony do rogu pokoju. */
+function Bubble({ children }: { children: string }) {
+  return (
+    <span className="absolute right-3 top-3 max-w-[58%] rounded-lg rounded-bl-[3px] bg-background/92 px-3 py-2 text-[13px] font-medium leading-snug text-foreground shadow-md backdrop-blur-sm">
+      {children}
+    </span>
+  );
+}
+
+function Stat({ icon: Icon, label, value, color }: { icon: LucideIcon; label: string; value: number; color: string }) {
+  const clamped = Math.max(0, Math.min(100, Math.round(value)));
+  return (
+    <div className="min-w-0 px-3 py-3 first:pl-0 last:pr-0">
+      <p className="eyebrow flex items-center gap-1.5 truncate">
+        <Icon className="h-3 w-3 shrink-0" style={{ color }} />
+        {label}
+      </p>
+      <p className="num mt-1 text-[1.75rem]">
+        {clamped}
+        <span className="text-[0.5em] text-muted-foreground">%</span>
+      </p>
+      <div className="mt-1.5 h-[3px] bg-border" role="progressbar" aria-label={label} aria-valuenow={clamped} aria-valuemin={0} aria-valuemax={100}>
+        <div className="h-full transition-[width] duration-500" style={{ width: `${clamped}%`, background: color }} />
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Zwierzak na ekranie „Dziś”: jego własny pokój jako okładka sekcji, dymek
+ * z myślą, a pod spodem imię, etap i trzy wskaźniki opieki.
+ */
 export function PetCard() {
   const { state, pet, isLoading } = usePet();
   const snow = useSnow();
   if (isLoading || !state) return null;
 
+  const title = (
+    <span className="inline-flex items-center gap-1.5">
+      {t('Zwierzak')}
+      {snow && <SnowflakeMark className="h-3.5 w-3.5 text-sky-400/80 dark:text-sky-300/80" />}
+    </span>
+  );
+
   if (!pet) {
     return (
       <section>
-        <SectionHeader title={t('Zwierzak')} />
-        <Link
-          to="/athlete/pet"
-          className={cn(
-            'row-tap relative flex items-center gap-3 overflow-hidden pb-1 pr-1',
-            snow && 'ring-1 ring-inset ring-sky-300/25 dark:ring-sky-200/15'
-          )}
-        >
-          {snow && (
-            <>
-              <CardFrostHighlight />
-              <SnowflakeMark className="absolute -bottom-4 -right-3 h-16 w-16 text-sky-500/10 dark:text-sky-200/10" />
-            </>
-          )}
-          <PetAvatar species="hamster" stage="baby" mood="happy" size={72} />
-          <span className="min-w-0 flex-1">
-            <span className="block text-[15px] font-semibold">{t('Adoptuj towarzysza treningów')}</span>
-            <span className="block text-sm text-muted-foreground">{t('Karmisz go FitCoinami z treningów, a on rośnie razem z Tobą.')}</span>
-          </span>
-          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+        <SectionHeader title={title} />
+        <Link to="/athlete/pet" className="group block active:opacity-90">
+          <PetRoom
+            background={state.room.background}
+            furniture={state.room.furniture}
+            className="rounded-xl"
+            overlay={<Bubble>{t('Weźmiesz mnie do siebie?')}</Bubble>}
+          >
+            <PetAvatar species="hamster" stage="baby" mood="happy" {...PET_IN_ROOM} />
+          </PetRoom>
+          <div className="mt-3 flex items-end justify-between gap-4">
+            <div className="min-w-0">
+              <p className="font-display text-[1.75rem] font-extrabold uppercase leading-[0.95]">{t('Adoptuj towarzysza treningów')}</p>
+              <p className="font-deck mt-1 text-[1rem] leading-snug text-muted-foreground">{t('Karmisz go FitCoinami z treningów, a on rośnie razem z Tobą.')}</p>
+            </div>
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground transition-transform group-active:scale-95">
+              <ArrowRight className="h-5 w-5" />
+            </span>
+          </div>
         </Link>
       </section>
     );
   }
 
-  const ThoughtIcon = pet.thought ? THOUGHT_ICON[pet.thought] : null;
+  const { progress } = pet;
 
   return (
     <section>
-      <SectionHeader title={t('Zwierzak')} href="/athlete/pet" linkLabel={t('Pokój')} />
-      <Link
-        to="/athlete/pet"
-        className={cn(
-          'row-tap relative flex items-center gap-3 overflow-hidden pb-1 pr-1',
-          snow && 'ring-1 ring-inset ring-sky-300/25 dark:ring-sky-200/15'
-        )}
-      >
-        {snow && (
-          <>
-            <CardFrostHighlight />
-            <SnowflakeMark className="absolute -bottom-4 -right-3 h-16 w-16 text-sky-500/10 dark:text-sky-200/10" />
-          </>
-        )}
-        <span className="relative shrink-0">
-          <PetAvatar species={pet.species} stage={pet.progress.stage} build={pet.progress.build} mood={pet.mood} equipped={pet.equipped} shiny={pet.shiny} size={84} />
-          {ThoughtIcon && (
-            <span className="absolute -right-1 -top-1 grid h-7 w-7 place-items-center rounded-full bg-background text-primary shadow-sm ring-1 ring-border">
-              <ThoughtIcon className="h-3.5 w-3.5" />
-            </span>
-          )}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="flex items-baseline gap-2">
-            <span className="truncate text-[15px] font-semibold">{pet.name}</span>
-            <span className="shrink-0 text-xs text-muted-foreground">{MOOD_LABEL[pet.mood]}</span>
-          </span>
-          <span className="mt-0.5 block text-sm text-muted-foreground">{t('„{line}”', { line: petLine(pet) })}</span>
-          {state.chests.length > 0 && (
-            <span className="mt-1 flex items-center gap-1 text-xs font-semibold text-food">
-              <Gift className="h-3.5 w-3.5" /> {t('Skrzynia czeka na otwarcie')}
-            </span>
-          )}
-        </span>
-        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+      <SectionHeader title={title} href="/athlete/pet" linkLabel={t('Pokój')} />
+      <Link to="/athlete/pet" className="block active:opacity-90" aria-label={t('Pokój: {name}', { name: pet.name })}>
+        <PetRoom
+          background={state.room.background}
+          furniture={state.room.furniture}
+          className="rounded-xl"
+          overlay={
+            <>
+              <Bubble>{petLine(pet)}</Bubble>
+              {state.chests.length > 0 && (
+                <span className="font-label absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-sm bg-food px-1.5 py-1 text-[10px] font-bold text-background">
+                  <Gift className="h-3 w-3" /> {t('Skrzynia czeka na otwarcie')}
+                </span>
+              )}
+            </>
+          }
+        >
+          <PetAvatar
+            species={pet.species}
+            stage={progress.stage}
+            build={progress.build}
+            mood={pet.mood}
+            equipped={pet.equipped}
+            shiny={pet.shiny}
+            {...PET_IN_ROOM}
+          />
+        </PetRoom>
       </Link>
+
+      <div className="mt-3 flex items-end justify-between gap-4">
+        <div className="min-w-0">
+          <p className="eyebrow truncate">
+            {tv(pet.speciesName)} · {MOOD_LABEL[pet.mood]}
+          </p>
+          <h3 className="mt-1 truncate font-display text-[2rem] font-extrabold uppercase leading-none">{pet.name}</h3>
+        </div>
+        <div className="shrink-0 text-right">
+          <p className="eyebrow">{STAGE_LABEL[progress.stage]}</p>
+          <p className="num mt-1 text-[2rem]">
+            <span className="text-[0.5em] text-muted-foreground">{t('Poz.')} </span>
+            {progress.level}
+          </p>
+        </div>
+      </div>
+
+      {progress.nextStage && (
+        <div className="mt-2">
+          <div className="h-[3px] bg-border">
+            <div className="h-full bg-primary transition-[width] duration-500" style={{ width: `${Math.round(progress.stageProgress * 100)}%` }} />
+          </div>
+          <p className="mt-1.5 text-[12px] tabular-nums text-muted-foreground">
+            {t('{xp} XP do etapu {stage}', { xp: progress.xpToNextStage, stage: STAGE_LABEL[progress.nextStage] })}
+          </p>
+        </div>
+      )}
+
+      <div className={cn('grid grid-cols-3 divide-x divide-border border-y border-border', progress.nextStage ? 'mt-3' : 'mt-4')}>
+        <Stat icon={Drumstick} label={t('Sytość')} value={pet.hunger} color="hsl(var(--food))" />
+        <Stat icon={Heart} label={t('Radość')} value={pet.joy} color="hsl(var(--primary))" />
+        <Stat icon={Zap} label={tc('zwierzak', 'Forma')} value={pet.form} color="hsl(var(--volt))" />
+      </div>
     </section>
   );
 }

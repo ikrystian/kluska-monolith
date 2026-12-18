@@ -3892,5 +3892,19 @@
   "Zrób z niej rozgrzewkę": "Make it a warm-up set",
   "Szukam produktu…": "Looking up the product…",
   "To może chwilę potrwać.": "This may take a moment.",
-  "Skanuj ponownie": "Scan again"
+  "Skanuj ponownie": "Scan again",
+  "Przód": "Front",
+  "Tył": "Back",
+  "Gotowa": "Ready",
+  "kcal": "kcal",
+  "kcal · zjedzone {eaten} z {goal}": "kcal · eaten {eaten} of {goal}",
+  "Odhacz od razu, jak zrobisz.": "Tick it off as soon as it's done.",
+  "Pokój: {name}": "Room: {name}",
+  "Poz.": "Lvl",
+  "Ustaw cel kalorii": "Set a calorie goal",
+  "Weźmiesz mnie do siebie?": "Will you take me home?",
+  "Wszystko odhaczone na dziś.": "All ticked off for today.",
+  "{xp} XP do etapu {stage}": "{xp} XP to {stage}",
+  "Zostało na dziś": "Left for today",
+  "Licznik": "Meter"
 }

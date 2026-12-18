@@ -17,7 +17,6 @@ import {
   Ruler,
   SquareCheck,
   Target,
-  UtensilsCrossed,
   Weight,
   type LucideIcon,
 } from 'lucide-react';
@@ -32,6 +31,7 @@ import { useToast } from '@/hooks/use-toast';
 import { haptic } from '@/lib/haptics';
 import { MEAL_TYPE_LABELS, formatKcal, mealForNow, todayISO, type DiaryResponse } from '@/lib/nutrition';
 import { cn } from '@/lib/utils';
+import { photos, PHOTO_FOCUS } from '@/lib/photos';
 import type { BodyMeasurement, RunningProgram } from '@/lib/types';
 import { formatDate, localeTag, t, tc } from '@/i18n';
 import { useSnow } from '@/hooks/useSnow';
@@ -52,29 +52,74 @@ function whenLabel(date: string): string {
 
 /* ───────────────────────── Building blocks ───────────────────────── */
 
-/** The two things the app is for, as big coloured tiles. */
-function HeroTile({ className, icon: Icon, title, hint, onClick, snow }: { className: string; icon: LucideIcon; title: string; hint: ReactNode; onClick: () => void; snow?: boolean }) {
+/** A photo tile for the main things to start: training, a run, a ride. */
+function PhotoTile({
+  photo,
+  accent,
+  icon: Icon,
+  eyebrow,
+  title,
+  hint,
+  onClick,
+  snow,
+  live,
+  className,
+  titleClassName,
+}: {
+  photo: string;
+  accent: string;
+  icon: LucideIcon;
+  eyebrow: ReactNode;
+  title: string;
+  hint: ReactNode;
+  onClick: () => void;
+  snow?: boolean;
+  live?: boolean;
+  className?: string;
+  titleClassName?: string;
+}) {
   return (
     <button
       type="button"
       onClick={onClick}
       className={cn(
-        'relative flex h-24 min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-3.5 text-left ring-1 ring-inset ring-white/10 transition-transform active:scale-[0.97]',
-        snow && 'ring-sky-200/35',
+        'on-photo group relative isolate flex min-w-0 flex-col justify-between overflow-hidden rounded-lg bg-neutral-900 p-3.5 text-left transition-transform active:scale-[0.98]',
+        snow && 'ring-1 ring-inset ring-sky-200/35',
         className
       )}
     >
+      <img
+        src={photo}
+        alt=""
+        aria-hidden
+        className="absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-500 group-active:scale-105"
+        style={{ objectPosition: PHOTO_FOCUS[photo] }}
+      />
+      <span aria-hidden className="photo-scrim absolute inset-0 -z-10" />
+      <span aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-1" style={{ background: accent }} />
       {snow && (
         <>
           <CardFrostHighlight />
-          <SnowflakeMark className="absolute -bottom-4 -right-4 h-20 w-20 text-primary-foreground/15" />
+          <SnowflakeMark className="absolute -bottom-4 -right-4 h-20 w-20 text-white/15" />
         </>
       )}
-      <Icon className="relative h-6 w-6" />
-      <ArrowUpRight aria-hidden className="absolute right-3 top-3 h-4 w-4 opacity-60" />
-      <span className="relative min-w-0">
-        <span className="block font-display text-[1.625rem] font-bold uppercase leading-none">{title}</span>
-        <span className="mt-1 block truncate text-xs font-medium opacity-80">{hint}</span>
+      <span className="flex items-center justify-between gap-2">
+        <span className="eyebrow flex min-w-0 items-center gap-1.5 truncate">
+          {live ? (
+            <span className="relative flex h-2 w-2 shrink-0">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-75" style={{ background: accent }} />
+              <span className="relative inline-flex h-2 w-2 rounded-full" style={{ background: accent }} />
+            </span>
+          ) : (
+            <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
+          )}
+          <span className="truncate">{eyebrow}</span>
+        </span>
+        <ArrowUpRight aria-hidden className="h-4 w-4 shrink-0 opacity-70" />
+      </span>
+      <span className="min-w-0">
+        <span className={cn('font-poster block truncate', titleClassName ?? 'text-[2.25rem]')}>{title}</span>
+        <span className="font-deck mt-1 block truncate text-[0.9375rem] text-foreground/80">{hint}</span>
       </span>
     </button>
   );
@@ -82,7 +127,7 @@ function HeroTile({ className, icon: Icon, title, hint, onClick, snow }: { class
 
 function RowIcon({ icon: Icon, className }: { icon: LucideIcon; className: string }) {
   return (
-    <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-background/60', className)}>
+    <span className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-md border border-border', className)}>
       <Icon className="h-[18px] w-[18px]" />
     </span>
   );
@@ -92,14 +137,14 @@ function RowIcon({ icon: Icon, className }: { icon: LucideIcon; className: strin
 function RowText({ title, detail }: { title: string; detail: ReactNode }) {
   return (
     <span className="min-w-0 flex-1">
-      <span className="block text-[15px] font-semibold leading-tight">{title}</span>
-      <span className="block truncate text-xs tabular-nums text-muted-foreground">{detail}</span>
+      <span className="block text-[16px] font-semibold leading-tight">{title}</span>
+      <span className="mt-0.5 block truncate text-[13px] tabular-nums text-muted-foreground">{detail}</span>
     </span>
   );
 }
 
 function SectionLabel({ children }: { children: ReactNode }) {
-  return <p className="eyebrow mb-2 uppercase tracking-wide">{children}</p>;
+  return <p className="eyebrow mb-1">{children}</p>;
 }
 
 /* ───────────────────────── Today card ───────────────────────── */
@@ -124,8 +169,11 @@ function MealRow({ enabled, onOpen }: { enabled: boolean; onOpen: () => void }) 
         : t('Nic jeszcze dziś nie dodano');
 
   return (
-    <button type="button" onClick={onOpen} className="row-tap flex w-full items-center gap-3 px-3 py-3 text-left">
-      <RowIcon icon={UtensilsCrossed} className="text-food" />
+    <button type="button" onClick={onOpen} className="row-tap flex w-full items-center gap-3 py-3 text-left">
+      <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-md bg-neutral-900">
+        <img src={photos.bowlBlack} alt="" aria-hidden className="h-full w-full object-cover" />
+        <span className="absolute inset-x-0 bottom-0 h-[3px] bg-food" />
+      </span>
       <RowText
         title={t('Posiłek')}
         detail={
@@ -146,7 +194,7 @@ function HabitsBlock({ onOpen }: { onOpen: () => void }) {
 
   return (
     <div>
-      <button type="button" onClick={onOpen} className="row-tap flex w-full items-center gap-3 px-3 py-3 text-left">
+      <button type="button" onClick={onOpen} className="row-tap flex w-full items-center gap-3 py-3 text-left">
         <RowIcon icon={SquareCheck} className="text-volt" />
         <RowText
           title={t('Nawyki')}
@@ -165,7 +213,7 @@ function HabitsBlock({ onOpen }: { onOpen: () => void }) {
 
       {habits.length > 0 && (
         // w-0 + min-w-full keeps the scroll row from widening the sheet to fit every chip
-        <div className="no-scrollbar flex w-0 min-w-full gap-1.5 overflow-x-auto px-3 pb-3">
+        <div className="no-scrollbar flex w-0 min-w-full gap-1.5 overflow-x-auto pb-3 pl-[3.25rem]">
           {habits.map((habit) => {
             const done = isDone(habit.id);
             return (
@@ -176,8 +224,8 @@ function HabitsBlock({ onOpen }: { onOpen: () => void }) {
                 aria-checked={done}
                 onClick={() => void toggle(habit.id)}
                 className={cn(
-                  'pressable-sm flex h-9 shrink-0 items-center gap-1.5 rounded-full pl-2.5 pr-3 text-[13px] font-semibold transition-colors',
-                  done ? 'bg-lime text-lime-foreground' : 'bg-background/60 text-foreground'
+                  'pressable-sm flex h-9 shrink-0 items-center gap-1.5 rounded-md border pl-2.5 pr-3 text-[13px] font-semibold transition-colors',
+                  done ? 'border-transparent bg-lime text-lime-foreground' : 'border-border text-foreground'
                 )}
               >
                 {done ? <Check className="h-4 w-4" strokeWidth={2.6} /> : <Circle className="h-4 w-4 text-muted-foreground/70" />}
@@ -235,10 +283,10 @@ function WeightBlock() {
     }
   };
 
-  const stepButton = 'grid h-10 w-10 shrink-0 place-items-center rounded-full bg-background/60 transition-transform active:scale-90';
+  const stepButton = 'grid h-10 w-10 shrink-0 place-items-center rounded-md border border-border transition-transform active:scale-90';
 
   return (
-    <div className="px-3 py-3">
+    <div className="py-3">
       <div className="flex items-center gap-3">
         <RowIcon icon={Weight} className="text-primary" />
         <RowText
@@ -246,12 +294,12 @@ function WeightBlock() {
           detail={justSaved ? t('Zapisano na dziś') : last ? t('ostatnio {weight} kg · {when}', { weight: formatKg(last.weight), when: whenLabel(last.date) }) : t('Zapisz pierwszy pomiar')}
         />
       </div>
-      <div className="mt-2.5 flex items-center gap-2">
+      <div className="mt-2.5 flex items-center gap-2 pl-[3.25rem]">
         <button type="button" onClick={() => nudge(-0.1)} aria-label={t('Zmniejsz o 0,1 kg')} className={stepButton}>
           <Minus className="h-4 w-4" />
         </button>
         <p className="min-w-0 flex-1 text-center">
-          <span className="font-display text-[2rem] font-bold leading-none tabular-nums">{formatKg(shown)}</span>
+          <span className="num text-[2.25rem]">{formatKg(shown)}</span>
           <span className="ml-1 text-sm font-semibold text-muted-foreground">kg</span>
         </p>
         <button type="button" onClick={() => nudge(0.1)} aria-label={t('Zwiększ o 0,1 kg')} className={stepButton}>
@@ -273,9 +321,9 @@ function WeightBlock() {
 /* ───────────────────────── Sheet ───────────────────────── */
 
 const MORE_ACTIONS = [
-  { href: '/athlete/measurements?add=1', icon: Ruler, color: 'text-primary', label: t('Pomiary') },
-  { href: '/athlete/goals?add=1', icon: Target, color: 'text-primary', label: t('Nowy cel') },
-  { href: '/athlete/social', icon: MessageSquarePlus, color: 'text-social', label: t('Status') },
+  { href: '/athlete/measurements?add=1', icon: Ruler, photo: photos.chalk, label: t('Pomiary') },
+  { href: '/athlete/goals?add=1', icon: Target, photo: photos.stairs, label: t('Nowy cel') },
+  { href: '/athlete/social', icon: MessageSquarePlus, photo: photos.crewCheer, label: t('Status') },
 ] as const;
 
 /**
@@ -309,23 +357,31 @@ export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenCha
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent side="bottom" onOpenAutoFocus={(event) => event.preventDefault()}>
-          <SheetHeader className="space-y-0.5">
-            <SheetTitle>{t('Dodaj')}</SheetTitle>
-            <SheetDescription className="text-[13px] first-letter:uppercase">{formatDate(new Date(), 'EEEE, d MMMM')}</SheetDescription>
+          <SheetHeader className="space-y-0 text-left">
+            <SheetDescription className="eyebrow first-letter:uppercase">{formatDate(new Date(), 'EEEE, d MMMM')}</SheetDescription>
+            <SheetTitle className="font-poster mt-1.5 text-[2.75rem]">{t('Dodaj')}</SheetTitle>
           </SheetHeader>
 
           <div className="mt-4 grid grid-cols-2 gap-2">
-            <HeroTile
-              className="bg-primary text-primary-foreground"
+            <PhotoTile
+              className="col-span-2 h-36"
+              photo={hasActiveWorkout ? photos.chalkDark : photos.liftRed}
+              accent="hsl(var(--primary))"
               icon={Dumbbell}
+              live={hasActiveWorkout}
+              eyebrow={hasActiveWorkout ? t('Trwa sesja') : t('Siłownia')}
               title={hasActiveWorkout ? tc('powrót do treningu', 'Wróć') : t('Trening')}
+              titleClassName="text-[3rem]"
               hint={hasActiveWorkout ? activeWorkout?.workoutName ?? t('Trwa sesja') : t('Szablon albo od zera')}
               snow={snow}
               onClick={() => go(hasActiveWorkout ? `/athlete/log?logId=${activeWorkout?.id}` : '/athlete/log')}
             />
-            <HeroTile
-              className="bg-run text-primary-foreground"
+            <PhotoTile
+              className="h-32"
+              photo={photos.runStreet}
+              accent="hsl(var(--run))"
               icon={Footprints}
+              eyebrow="GPS"
               title={t('Bieg')}
               hint={t('Trasa z GPS')}
               snow={snow}
@@ -335,45 +391,46 @@ export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenCha
                 setRunOpen(true);
               }}
             />
+            <PhotoTile
+              className="h-32"
+              photo={photos.ride}
+              accent="hsl(var(--ride))"
+              icon={Bike}
+              eyebrow={t('Licznik')}
+              title={t('Rower')}
+              hint={t('Stacjonarny — wpisz dane z licznika')}
+              snow={snow}
+              onClick={() => {
+                haptic('tap');
+                onOpenChange(false);
+                setRideOpen(true);
+              }}
+            />
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              haptic('tap');
-              onOpenChange(false);
-              setRideOpen(true);
-            }}
-            className="relative mt-2 flex w-full items-center gap-3 overflow-hidden rounded-2xl bg-ride px-3.5 py-3 text-left text-white ring-1 ring-inset ring-white/10 transition-transform active:scale-[0.98]"
-          >
-            <Bike className="h-6 w-6 shrink-0" />
-            <span className="min-w-0 flex-1">
-              <span className="block font-display text-[1.375rem] font-bold uppercase leading-none">{t('Rower')}</span>
-              <span className="mt-0.5 block truncate text-xs font-medium opacity-80">{t('Stacjonarny — wpisz dane z licznika')}</span>
-            </span>
-            <ArrowUpRight aria-hidden className="h-4 w-4 shrink-0 opacity-60" />
-          </button>
 
-          <section className="mt-5">
+          <section className="rule mt-5 pt-3">
             <SectionLabel>{t('Dziennik dnia')}</SectionLabel>
-            <div className="divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/50 bg-secondary/55">
+            <div className="divide-y divide-border">
               <MealRow enabled={mounted} onOpen={() => go('/athlete/nutrition?add=1')} />
               {mounted && <HabitsBlock onOpen={() => go('/athlete/habits')} />}
               {mounted && <WeightBlock />}
             </div>
           </section>
 
-          <section className="mt-5">
+          <section className="rule mt-2 pt-3">
             <SectionLabel>{t('Więcej')}</SectionLabel>
-            <div className="grid grid-cols-3 gap-2">
-              {MORE_ACTIONS.map(({ href, icon: Icon, color, label }) => (
+            <div className="mt-2 grid grid-cols-3 gap-2">
+              {MORE_ACTIONS.map(({ href, icon: Icon, photo, label }) => (
                 <button
                   key={href}
                   type="button"
                   onClick={() => go(href)}
-                  className="pressable-sm flex min-w-0 flex-col items-center gap-1.5 rounded-2xl border border-border/50 bg-secondary/55 px-1 py-2.5"
+                  className="on-photo group relative isolate flex h-20 min-w-0 flex-col justify-end overflow-hidden rounded-md bg-neutral-900 p-2.5 text-left transition-transform active:scale-[0.97]"
                 >
-                  <Icon className={cn('h-5 w-5', color)} />
-                  <span className="w-full truncate text-center text-xs font-semibold">{label}</span>
+                  <img src={photo} alt="" aria-hidden className="absolute inset-0 -z-10 h-full w-full object-cover" style={{ objectPosition: PHOTO_FOCUS[photo] }} />
+                  <span aria-hidden className="photo-scrim-soft absolute inset-0 -z-10" />
+                  <Icon className="mb-1 h-4 w-4" />
+                  <span className="block w-full truncate font-display text-[1.0625rem] font-extrabold uppercase leading-none">{label}</span>
                 </button>
               ))}
             </div>
