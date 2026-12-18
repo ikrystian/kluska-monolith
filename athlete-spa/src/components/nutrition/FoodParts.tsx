@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 
 import { MEAL_TYPES, MEAL_TYPE_LABELS, formatGrams, formatKcal, type DiaryGoal, type DiaryTotals, type FoodServing, type MealType } from '@/lib/nutrition';
 import { cn } from '@/lib/utils';
+import { photos, PHOTO_FOCUS } from '@/lib/photos';
 import { formatNumber, pluralForm, t, tx } from '@/i18n';
 
 export const MEAL_TYPE_ICONS: Record<MealType, LucideIcon> = {
@@ -14,15 +15,39 @@ export const MEAL_TYPE_ICONS: Record<MealType, LucideIcon> = {
     Snack: Cookie,
 };
 
+/** A real plate for each part of the day, used wherever a meal used to get an icon. */
+export const MEAL_TYPE_PHOTOS: Record<MealType, string> = {
+    Breakfast: photos.mealBreakfast,
+    Lunch: photos.chickenPlate,
+    Dinner: photos.mealDinner,
+    Snack: photos.mealSnack,
+};
+
+/** Square photo of a meal type, for list rows and pickers. */
+export function MealPhoto({ type, className, muted }: { type: MealType; className?: string; muted?: boolean }) {
+    const src = MEAL_TYPE_PHOTOS[type];
+    return (
+        <span className={cn('relative block shrink-0 overflow-hidden rounded-md bg-neutral-900', className)}>
+            <img
+                src={src}
+                alt=""
+                aria-hidden
+                loading="lazy"
+                className={cn('h-full w-full object-cover transition-[filter,opacity] duration-300', muted && 'opacity-60 grayscale')}
+                style={{ objectPosition: PHOTO_FOCUS[src] }}
+            />
+        </span>
+    );
+}
+
 /**
  * Segmented picker for the diary section the food goes to. `compact` drops the
  * icons for a single slim row — used where the picker sits above a long list.
  */
 export function MealTypePicker({ value, onChange, compact }: { value: MealType; onChange: (type: MealType) => void; compact?: boolean }) {
     return (
-        <div className={cn('grid grid-cols-4 gap-1 bg-secondary/60 p-1', compact ? 'rounded-xl' : 'rounded-2xl')} role="radiogroup" aria-label={t('Posiłek')}>
+        <div className={cn('grid grid-cols-4', compact ? 'segmented gap-0.5 rounded-md border border-border p-0.5' : 'gap-1.5')} role="radiogroup" aria-label={t('Posiłek')}>
             {MEAL_TYPES.map((type) => {
-                const Icon = MEAL_TYPE_ICONS[type];
                 const active = value === type;
                 return (
                     <button
@@ -33,12 +58,19 @@ export function MealTypePicker({ value, onChange, compact }: { value: MealType; 
                         onClick={() => onChange(type)}
                         className={cn(
                             'flex min-w-0 items-center font-semibold transition-colors',
-                            compact ? 'h-8 justify-center rounded-lg px-1 text-[12.5px]' : 'flex-col gap-0.5 rounded-xl px-1 py-1.5 text-[11px]',
-                            active ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'
+                            compact
+                                ? cn('h-8 justify-center px-1 text-[12.5px]', active ? 'bg-foreground text-background' : 'text-muted-foreground')
+                                : cn('flex-col gap-1.5 text-[11px]', active ? 'text-foreground' : 'text-muted-foreground')
                         )}
                     >
-                        {!compact && <Icon className={cn('h-4 w-4', active && 'text-food')} />}
-                        <span className={cn('truncate', !compact && 'w-full text-center')}>{MEAL_TYPE_LABELS[type]}</span>
+                        {!compact && (
+                            <MealPhoto
+                                type={type}
+                                muted={!active}
+                                className={cn('aspect-square w-full ring-offset-2 ring-offset-background transition-shadow', active && 'ring-2 ring-food')}
+                            />
+                        )}
+                        <span className={cn('truncate', !compact && 'font-label w-full text-center text-[9.5px] font-bold')}>{MEAL_TYPE_LABELS[type]}</span>
                     </button>
                 );
             })}
@@ -167,7 +199,7 @@ export function GoalImpact({ goal, totals, adding }: { goal?: DiaryGoal | null; 
 
 /** Groups food rows into one card with hairlines between them. */
 export function FoodList({ children, className }: { children: ReactNode; className?: string }) {
-    return <ul className={cn('divide-y divide-border/40 overflow-hidden rounded-2xl bg-secondary/40', className)}>{children}</ul>;
+    return <ul className={cn('divide-y divide-border/60 overflow-hidden rounded-lg bg-secondary/40', className)}>{children}</ul>;
 }
 
 /** One tappable food/dish row: name, detail line, calories on the right and a trailing action (a chevron by default). Lives inside a `FoodList`. */

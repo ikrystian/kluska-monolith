@@ -3906,5 +3906,11 @@
   "Wszystko odhaczone na dziś.": "All ticked off for today.",
   "{xp} XP do etapu {stage}": "{xp} XP to {stage}",
   "Zostało na dziś": "Left for today",
-  "Licznik": "Meter"
+  "Licznik": "Meter",
+  "Pora na ten posiłek": "Time for this meal",
+  "Konto gościa jest przypisane do tego urządzenia.": "A guest account is tied to this device.",
+  "Sekcje ustawień": "Settings sections",
+  "Twoje konto": "Your account",
+  "Wersja {version}": "Version {version}",
+  "Postęp poziomu": "Level progress"
 }

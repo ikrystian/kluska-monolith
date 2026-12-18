@@ -30,6 +30,7 @@ import { CompletedGoals } from '@/components/goals/CompletedGoals';
 import { AddTrophySheet, TrophyGallery } from '@/components/goals/TrophyGallery';
 import { ShareGoalDialog } from '@/components/goals/ShareGoalDialog';
 import { RewardsHero } from '@/components/rewards/RewardsHero';
+import { photos } from '@/lib/photos';
 import { WeeklyQuests } from '@/components/rewards/WeeklyQuests';
 import { AchievementTracks } from '@/components/rewards/AchievementTracks';
 import { RewardCelebration, type Celebration } from '@/components/rewards/RewardCelebration';
@@ -190,7 +191,7 @@ export default function GoalsAndRewardsPage() {
   if (isLoading && !overview) {
     return (
       <div className="page space-y-5" aria-busy="true">
-        <Skeleton className="h-64 w-full rounded-2xl" />
+        <Skeleton className="-mx-4 -mt-2 h-[17rem] rounded-none" />
         <Skeleton className="h-32 w-full rounded-2xl" />
         <Skeleton className="h-48 w-full rounded-2xl" />
       </div>
@@ -226,6 +227,7 @@ export default function GoalsAndRewardsPage() {
             {active.length === 0 ? (
               <EmptyState
                 icon={Target}
+                photo={photos.race}
                 title={t('Nie masz jeszcze celu')}
                 description={t('Ustaw cel, a postęp policzy się sam z Twoich treningów.')}
                 action={<Button onClick={openCreate}>{t('Ustaw pierwszy cel')}</Button>}

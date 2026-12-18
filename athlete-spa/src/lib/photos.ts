@@ -33,6 +33,10 @@ import bowlBlack from '@/assets/photos/bowl-black.webp';
 import bowlDark from '@/assets/photos/bowl-dark.webp';
 import chickenPlate from '@/assets/photos/chicken-plate.webp';
 import mealPrep from '@/assets/photos/meal-prep.webp';
+import mealBreakfast from '@/assets/photos/meal-breakfast.webp';
+import mealDinner from '@/assets/photos/meal-dinner.webp';
+import mealSnack from '@/assets/photos/meal-snack.webp';
+import grocery from '@/assets/photos/grocery.webp';
 import crewMorning from '@/assets/photos/crew-morning.webp';
 import crewSunset from '@/assets/photos/crew-sunset.webp';
 import crewCheer from '@/assets/photos/crew-cheer.webp';
@@ -65,6 +69,10 @@ export const photos = {
   bowlDark,
   chickenPlate,
   mealPrep,
+  mealBreakfast,
+  mealDinner,
+  mealSnack,
+  grocery,
   crewMorning,
   crewSunset,
   crewCheer,
@@ -103,4 +111,8 @@ export const PHOTO_FOCUS: Partial<Record<string, string>> = {
   [locker]: '50% 30%',
   [gymBench]: '50% 55%',
   [startDark]: '50% 60%',
+  [mealBreakfast]: '50% 35%',
+  [mealSnack]: '50% 40%',
+  [chickenPlate]: '50% 50%',
+  [grocery]: '55% 35%',
 };

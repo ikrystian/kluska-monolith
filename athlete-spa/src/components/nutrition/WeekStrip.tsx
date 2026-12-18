@@ -64,12 +64,12 @@ export function WeekStrip({ date, onChange, days, goal }: WeekStripProps) {
 
     return (
         <div data-tour="nutrition-day" className="space-y-2.5">
-            <div className="flex items-center gap-2">
-                <div className="min-w-0 flex-1 px-1">
-                    <p className="truncate text-[17px] font-bold capitalize leading-tight">
+            <div className="flex items-end gap-2">
+                <div className="min-w-0 flex-1">
+                    <p className="font-poster truncate text-[2.5rem]">
                         {isToday ? t('Dzisiaj') : date === shiftISO(today, -1) ? t('Wczoraj') : date === shiftISO(today, 1) ? t('Jutro') : formatDate(parsed, 'EEEE')}
                     </p>
-                    <p className="truncate text-xs text-muted-foreground">
+                    <p className="font-deck mt-1 truncate text-[1rem] text-muted-foreground">
                         {formatDate(parsed, 'd MMMM')}
                         {average !== null && <span className="tabular-nums"> · {t('śr. tygodnia {kcal} kcal', { kcal: formatKcal(average) })}</span>}
                     </p>
@@ -78,7 +78,7 @@ export function WeekStrip({ date, onChange, days, goal }: WeekStripProps) {
                     <button
                         type="button"
                         onClick={() => go(today)}
-                        className="pressable-sm h-9 shrink-0 rounded-full bg-secondary px-3.5 text-[13px] font-semibold"
+                        className="pressable-sm h-9 shrink-0 rounded-md border border-border px-3 text-[13px] font-semibold"
                     >
                         {t('Dziś')}
                     </button>
@@ -88,7 +88,7 @@ export function WeekStrip({ date, onChange, days, goal }: WeekStripProps) {
                         type="button"
                         onClick={() => go(shiftISO(date, -7))}
                         aria-label={t('Poprzedni tydzień')}
-                        className="pressable-sm grid h-9 w-9 place-items-center rounded-full bg-secondary text-muted-foreground"
+                        className="pressable-sm grid h-9 w-9 place-items-center rounded-md border border-border text-muted-foreground"
                     >
                         <ChevronLeft className="h-[18px] w-[18px]" />
                     </button>
@@ -96,14 +96,14 @@ export function WeekStrip({ date, onChange, days, goal }: WeekStripProps) {
                         type="button"
                         onClick={() => go(shiftISO(date, 7))}
                         aria-label={t('Następny tydzień')}
-                        className="pressable-sm grid h-9 w-9 place-items-center rounded-full bg-secondary text-muted-foreground"
+                        className="pressable-sm grid h-9 w-9 place-items-center rounded-md border border-border text-muted-foreground"
                     >
                         <ChevronRight className="h-[18px] w-[18px]" />
                     </button>
                 </div>
             </div>
 
-            <div className="grid grid-cols-7 gap-1" role="tablist" aria-label={t('Dni tygodnia')}>
+            <div className="grid grid-cols-7 border-y border-border" role="tablist" aria-label={t('Dni tygodnia')}>
                 {week.map((day, index) => {
                     const selected = day === date;
                     const calories = byDate.get(day)?.calories ?? 0;
@@ -123,13 +123,13 @@ export function WeekStrip({ date, onChange, days, goal }: WeekStripProps) {
                             }
                             onClick={() => go(day)}
                             className={cn(
-                                'flex min-w-0 flex-col items-center gap-1.5 rounded-2xl pb-2 pt-2 transition-colors',
-                                selected ? 'bg-card' : 'active:bg-card/60'
+                                'relative flex min-w-0 flex-col items-center gap-1.5 pb-2.5 pt-2.5 transition-colors',
+                                selected ? 'bg-secondary after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:bg-foreground' : 'active:bg-secondary/60'
                             )}
                         >
                             <span
                                 className={cn(
-                                    'text-[11px] font-semibold leading-none',
+                                    'font-label text-[9.5px] font-bold leading-none',
                                     day === today ? 'text-primary' : selected ? 'text-foreground' : 'text-muted-foreground'
                                 )}
                             >
@@ -146,7 +146,7 @@ export function WeekStrip({ date, onChange, days, goal }: WeekStripProps) {
                                             fill="none"
                                             stroke={TONE_STROKE[tone]}
                                             strokeWidth={STROKE}
-                                            strokeLinecap="round"
+                                            strokeLinecap="butt"
                                             strokeDasharray={CIRCUMFERENCE}
                                             strokeDashoffset={CIRCUMFERENCE * (1 - share)}
                                             className="transition-[stroke-dashoffset] duration-500"
@@ -155,7 +155,7 @@ export function WeekStrip({ date, onChange, days, goal }: WeekStripProps) {
                                 </svg>
                                 <span
                                     className={cn(
-                                        'font-display text-[15px] font-bold leading-none tabular-nums',
+                                        'num text-[1.125rem]',
                                         !selected && day > today && 'text-muted-foreground'
                                     )}
                                 >

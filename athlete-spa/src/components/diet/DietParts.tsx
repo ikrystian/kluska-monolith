@@ -8,7 +8,7 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { BigNumber } from '@/components/ui/section';
 import { CalorieRing } from '@/components/nutrition/DayBalance';
-import { MEAL_TYPE_ICONS } from '@/components/nutrition/FoodParts';
+import { MealPhoto } from '@/components/nutrition/FoodParts';
 import { plural, t, tx } from '@/i18n';
 
 export interface DietIngredient {
@@ -273,13 +273,17 @@ interface DietMealCardProps {
 export function DietMealCard({ dayMeal, logged, isLogging, onLog }: DietMealCardProps) {
     const [expanded, setExpanded] = useState(false);
     const { meal } = dayMeal;
-    const Icon = MEAL_TYPE_ICONS[dayMeal.type];
 
     return (
         <article className="rounded-2xl bg-card p-4">
             <div className="flex items-start gap-3">
-                <span className={cn('grid h-11 w-11 shrink-0 place-items-center rounded-xl', logged ? 'bg-volt/15 text-volt' : 'bg-food/15 text-volt')}>
-                    {logged ? <Check className="h-5 w-5" strokeWidth={2.5} /> : <Icon className="h-5 w-5" />}
+                <span className="relative shrink-0">
+                    <MealPhoto type={dayMeal.type} className="h-12 w-12" />
+                    {logged && (
+                        <span className="absolute inset-0 grid place-items-center rounded-md bg-black/55 text-volt">
+                            <Check className="h-5 w-5" strokeWidth={3} />
+                        </span>
+                    )}
                 </span>
                 <div className="min-w-0 flex-1">
                     <p className="eyebrow flex items-center gap-1.5">

@@ -6,6 +6,16 @@ import { cn } from '@/lib/utils';
 
 export const tint = (color: string, pct: number) => `color-mix(in srgb, ${color} ${pct}%, transparent)`;
 
+/** Anchor id for a settings section, from its title ("Powiadomienia" → "s-powiadomienia"). */
+export const sectionId = (title: string) =>
+  `s-${title
+    .toLowerCase()
+    .replace(/ł/g, 'l')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')}`;
+
 /** iOS-style grouped list: small caps heading above a rounded card of rows. */
 export function SettingsGroup({
   title,
@@ -17,8 +27,8 @@ export function SettingsGroup({
   children: ReactNode;
 }) {
   return (
-    <section>
-      <h2 className="mb-2 font-display text-[1.375rem] font-extrabold uppercase leading-none">{title}</h2>
+    <section id={sectionId(title)} data-settings-title={title} className="settings-group scroll-mt-[calc(var(--app-top)+3.5rem)]">
+      <h2 className="mb-2 flex items-baseline gap-2.5 font-display text-[1.375rem] font-extrabold uppercase leading-none">{title}</h2>
       <div className="divide-y divide-border overflow-hidden border-y border-border">
         {children}
       </div>

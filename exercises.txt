@@ -10,24 +10,24 @@
 6ae2eca94a34c8e0d18e44a3 - 
 6ae2eca94a34c8e0d18e47ea - 
 6ae2ecaf4a34c8e0d18ecf6d - 
-6ae2ecac4a34c8e0d18e8a76 - Deska przodem - The classic forearm plank. Holding a straight line from head to heels builds core endurance and stability.
-6ae2eca94a34c8e0d18e47cd - Hip thrust ze sztangą - A bench-supported bridge with a barbell across your hips. It is a go-to move for building strong glutes.
-6ae2eca94a34c8e0d18e4b85 - Martwy ciąg rumuński ze sztangą - Hinge at the hips with the bar close to your legs to feel a hamstring stretch, then stand tall. Trains the hamstrings and glutes.
-6ae2ecad4a34c8e0d18ea29f - Prostowanie nóg na maszynie - Seated on a machine, you straighten your legs against a pad. A simple quad builder.
-6ae2ecaa4a34c8e0d18e5f9a - Prostowanie ramion na wyciągu (z liną) - A triceps pushdown with a rope. Splitting the rope at the bottom gives the triceps a strong squeeze.
-6ae2ecab4a34c8e0d18e722e - Uginanie ramion chwytem młotkowym z hantlami - The standard hammer curl with the palms facing in. It trains the brachialis, biceps and forearms.
-6ae2ecab4a34c8e0d18e7d8a - Wyciskanie hantli nad głowę w siadzie - Seated with back support, you press dumbbells from shoulder height to overhead. It builds the shoulders and triceps.
-6ae2eca94a34c8e0d18e4dbe - Wyciskanie żołnierskie sztangi stojąc - A strict standing overhead press with a barbell. It builds shoulder and triceps strength.
-6ae2ecad4a34c8e0d18ea2ec - Uginanie nóg w leżeniu na maszynie - Lying face down on a machine, you curl your heels toward your glutes. Isolates the hamstrings.
-6ae2ecaa4a34c8e0d18e67c6 - Podciąganie podchwytem - Hang from a bar with an underhand grip and pull until your chin clears it. A classic builder of the lats and biceps.
-6ae2ecad4a34c8e0d18ea514 - Uginanie nóg w siadzie na maszynie - Seated on a machine, you curl your lower legs back and down against a pad. Isolates the hamstrings.
-6ae2ecad4a34c8e0d18ea11e - Wyciskanie klatki na maszynie - A machine press where you push the handles forward from your chest. Works the chest, front shoulders and triceps.
-6ae2ecad4a34c8e0d18ea531 - Wypychanie nóg na maszynie w siadzie - A seated machine leg press that drives the legs forward to build thigh and glute strength with back support.
-6ae2ecb04a34c8e0d18ee407 - Pompki na poręczach na triceps - A triceps dip using the edge of a bench or chair, lowering the body and pressing back up. It builds the triceps.
-6ae2ecab4a34c8e0d18e6ec5 - Przysiad bułgarski z hantlami - A single-leg squat with the back foot raised, building leg strength and balance.
-6ae2ecab4a34c8e0d18e71b5 - Przysiad z hantlem trzymanym przy klatce (goblet) - A squat holding one dumbbell at your chest. Trains the quads and glutes while keeping your torso upright.
-6ae2ecaa4a34c8e0d18e6a22 - Spięcia brzucha na podłodze - A basic floor crunch. You curl the shoulders off the ground to work the upper abs.
-6ae2ecab4a34c8e0d18e7599 - Wykrok z hantlami - A dumbbell lunge stepping forward with each leg in turn. It trains the glutes, quads and hamstrings.
+6ae2ecac4a34c8e0d18e8a76 - 
+6ae2eca94a34c8e0d18e47cd - 
+6ae2eca94a34c8e0d18e4b85 - 
+6ae2ecad4a34c8e0d18ea29f - 
+6ae2ecaa4a34c8e0d18e5f9a - 
+6ae2ecab4a34c8e0d18e722e - 
+6ae2ecab4a34c8e0d18e7d8a - 
+6ae2eca94a34c8e0d18e4dbe - 
+6ae2ecad4a34c8e0d18ea2ec - 
+6ae2ecaa4a34c8e0d18e67c6 - 
+6ae2ecad4a34c8e0d18ea514 - 
+6ae2ecad4a34c8e0d18ea11e - 
+6ae2ecad4a34c8e0d18ea531 - 
+6ae2ecb04a34c8e0d18ee407 - 
+6ae2ecab4a34c8e0d18e6ec5 - 
+6ae2ecab4a34c8e0d18e71b5 - 
+6ae2ecaa4a34c8e0d18e6a22 - 
+6ae2ecab4a34c8e0d18e7599 - 
 6ae2ecaf4a34c8e0d18ec261 - Bieg na bieżni - Running at a steady pace on a treadmill to build endurance and burn energy.
 6ae2eca94a34c8e0d18e46c3 - Przysiad przedni ze sztangą - The barbell front squat with the bar resting on the front of the shoulders. Heavy on the quads and core.
 6ae2ecad4a34c8e0d18ea3c9 - Rozpiętki na maszynie butterfly - A machine fly where the arms sweep together in front, isolating the chest.

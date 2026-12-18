@@ -22,6 +22,25 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { FoodList, FoodRow, MacroSummary, SectionLabel, ServingsStepper } from '@/components/nutrition/FoodParts';
 import { formatNumber, plural, pluralForm, t } from '@/i18n';
 import { cn } from '@/lib/utils';
+import { photos, PHOTO_FOCUS } from '@/lib/photos';
+
+/**
+ * A photo that sets the mood for a dish category. It shows the kind of food,
+ * not the dish itself, so it stays in the card's corner and never claims to be
+ * the exact recipe.
+ */
+const DISH_PHOTO: Partial<Record<DishCategory, string>> = {
+    breakfast: photos.mealBreakfast,
+    meat: photos.chickenPlate,
+    polish: photos.chickenPlate,
+    fish: photos.mealDinner,
+    pasta: photos.mealPrep,
+    salad: photos.bowlBlack,
+    vegetarian: photos.bowlBlack,
+    snack: photos.mealSnack,
+    dessert: photos.mealSnack,
+};
+export const dishPhoto = (category: DishCategory | undefined) => (category && DISH_PHOTO[category]) || photos.bowlDark;
 
 export const DISH_CATEGORY_LABEL = Object.fromEntries(DISH_CATEGORIES.map((c) => [c.value, c.label])) as Record<DishCategory, string>;
 
@@ -116,15 +135,24 @@ export function ReadyMealCarousel({ meals, onSelect }: { meals: ReadyMeal[]; onS
                         key={meal.id}
                         type="button"
                         onClick={() => onSelect(meal)}
-                        className="pressable-sm flex w-[9.5rem] shrink-0 snap-start flex-col justify-between rounded-2xl bg-secondary/40 p-3 text-left"
+                        className="pressable-sm flex w-[9.5rem] shrink-0 snap-start flex-col text-left"
                     >
-                        <span className="truncate text-[11px] font-semibold text-food">
-                            {meal.fromTrainer ? t('Od trenera') : DISH_CATEGORY_LABEL[meal.dishCategory] ?? t('Inne')}
+                        <span className="relative block h-[5.5rem] w-full overflow-hidden rounded-md bg-neutral-900">
+                            <img
+                                src={dishPhoto(meal.dishCategory)}
+                                alt=""
+                                aria-hidden
+                                loading="lazy"
+                                className="h-full w-full object-cover"
+                                style={{ objectPosition: PHOTO_FOCUS[dishPhoto(meal.dishCategory)] }}
+                            />
+                            <span className="font-label absolute left-1.5 top-1.5 max-w-[calc(100%-0.75rem)] truncate rounded-sm bg-black/60 px-1.5 py-0.5 text-[9px] font-bold text-white backdrop-blur-sm">
+                                {meal.fromTrainer ? t('Od trenera') : DISH_CATEGORY_LABEL[meal.dishCategory] ?? t('Inne')}
+                            </span>
                         </span>
-                        <span className="mt-1 line-clamp-2 h-10 overflow-hidden text-sm font-medium leading-5">{meal.name}</span>
-                        <span className="mt-2 font-display text-xl font-bold leading-none tabular-nums">
-                            {Math.round(meal.calories)}
-                            <span className="ml-1 font-sans text-[11px] font-medium text-muted-foreground">kcal</span>
+                        <span className="mt-2 line-clamp-2 h-10 overflow-hidden text-sm font-semibold leading-5">{meal.name}</span>
+                        <span className="mt-1 text-[11px] text-muted-foreground">
+                            <span className="num text-[1.375rem] text-foreground">{Math.round(meal.calories)}</span> kcal
                         </span>
                     </button>
                 ))}

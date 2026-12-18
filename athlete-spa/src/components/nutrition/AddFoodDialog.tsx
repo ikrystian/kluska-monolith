@@ -46,6 +46,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
+import { photos, PHOTO_FOCUS } from '@/lib/photos';
 
 // html5-qrcode is ~300 kB — only pulled in when the athlete opens the scanner.
 const BarcodeScanner = lazy(() =>
@@ -84,9 +85,9 @@ const VIEW_TITLES: Record<View, string> = {
 
 /** The three other ways in, shown as one row of equal tiles under the search field. */
 const SHORTCUTS = [
-    { view: 'scan', icon: ScanBarcode, label: t('Skanuj kod') },
-    { view: 'dishes', icon: ChefHat, label: t('Gotowe dania') },
-    { view: 'manual', icon: Zap, label: t('Szybki wpis') },
+    { view: 'scan', icon: ScanBarcode, label: t('Skanuj kod'), photo: photos.grocery },
+    { view: 'dishes', icon: ChefHat, label: t('Gotowe dania'), photo: photos.bowlDark },
+    { view: 'manual', icon: Zap, label: t('Szybki wpis'), photo: photos.mealPrep },
 ] as const;
 
 /** "Zwykle na …" — one whole label per meal, so every language can inflect the meal name. */
@@ -366,7 +367,7 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
                 placeholder={view === 'dishes' ? t('Szukaj dania, np. pierogi') : t('Szukaj produktu lub dania')}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                className="h-12 rounded-2xl border-transparent bg-secondary/60 pl-11 pr-11 text-[15px]"
+                className="h-12 rounded-md border-transparent bg-secondary/60 pl-11 pr-11 text-[15px]"
                 enterKeyHint="search"
                 autoComplete="off"
             />
@@ -446,15 +447,17 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
 
                                 {!searching && (
                                     <div className="grid grid-cols-3 gap-2">
-                                        {SHORTCUTS.map(({ view: target, icon: Icon, label }) => (
+                                        {SHORTCUTS.map(({ view: target, icon: Icon, label, photo }) => (
                                             <button
                                                 key={target}
                                                 type="button"
                                                 onClick={() => (target === 'dishes' ? showDishes(false) : setView(target))}
-                                                className="pressable-sm flex min-w-0 flex-col items-center gap-1.5 rounded-2xl bg-secondary/40 px-1 py-2.5"
+                                                className="on-photo pressable-sm relative isolate flex h-[5.5rem] min-w-0 flex-col justify-end overflow-hidden rounded-md bg-neutral-900 p-2.5 text-left"
                                             >
-                                                <Icon className="h-5 w-5 text-volt" />
-                                                <span className="w-full truncate text-center text-xs font-semibold">{label}</span>
+                                                <img src={photo} alt="" aria-hidden className="absolute inset-0 -z-10 h-full w-full object-cover" style={{ objectPosition: PHOTO_FOCUS[photo] }} />
+                                                <span aria-hidden className="photo-scrim-soft absolute inset-0 -z-10" />
+                                                <Icon className="mb-1 h-4 w-4" />
+                                                <span className="line-clamp-2 block w-full font-display text-[0.9375rem] font-extrabold uppercase leading-[0.95]">{label}</span>
                                             </button>
                                         ))}
                                     </div>

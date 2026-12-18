@@ -32,3 +32,7 @@ Wszystkie z Unsplash, na licencji Unsplash (https://unsplash.com/license): wolno
 - `stairs.webp` — Adam Davis, https://unsplash.com/photos/a-man-is-running-down-some-steps-JE3LvJSVCE0
 - `start-dark.webp` — Gabriel Meinert, https://unsplash.com/photos/a-man-kneeling-down-on-a-basketball-court-j-dz6O-vveI
 - `stretch-sun.webp` — Christina Moroz, https://unsplash.com/photos/woman-stretching-leg-on-workout-mat-CBHwsbwpTKA
+- `meal-breakfast.webp` — Eiliv Aceron, https://unsplash.com/photos/a-bowl-of-oatmeal-with-berries-on-top-5gTixp6KwtI
+- `meal-dinner.webp` — Caroline Attwood, https://unsplash.com/photos/grilled-fish-cooked-vegetables-and-fork-on-plate-bpPTlXWTOvg
+- `meal-snack.webp` — Monika Grabkowska, https://unsplash.com/photos/a-bowl-of-yogurt-with-fruit-on-top-g3F-FOlf51M
+- `grocery.webp` — Joshua Rawson-Harris, https://unsplash.com/photos/woman-shopping-in-grocery-store-aisle-YNaSz-E7Qss

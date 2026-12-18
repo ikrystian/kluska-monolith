@@ -3905,5 +3905,11 @@
   "Wszystko odhaczone na dziś.": "Für heute alles abgehakt.",
   "{xp} XP do etapu {stage}": "{xp} XP bis {stage}",
   "Zostało na dziś": "Heute übrig",
-  "Licznik": "Zähler"
+  "Licznik": "Zähler",
+  "Pora na ten posiłek": "Zeit für diese Mahlzeit",
+  "Konto gościa jest przypisane do tego urządzenia.": "Ein Gastkonto ist an dieses Gerät gebunden.",
+  "Sekcje ustawień": "Einstellungsbereiche",
+  "Twoje konto": "Dein Konto",
+  "Wersja {version}": "Version {version}",
+  "Postęp poziomu": "Level-Fortschritt"
 }

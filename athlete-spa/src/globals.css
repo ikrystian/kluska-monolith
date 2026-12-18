@@ -1940,3 +1940,23 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
   color: hsl(var(--background));
   box-shadow: none;
 }
+
+/*
+ * Ustawienia jako spis treści: każda sekcja dostaje numer (01, 02…) przed
+ * tytułem, liczony przez CSS, więc kolejność sekcji może się zmieniać
+ * (np. bez sekcji zdrowia na webie) bez przepisywania numerów.
+ */
+.settings-index {
+  counter-reset: settings-group;
+}
+
+.settings-index .settings-group > h2::before {
+  counter-increment: settings-group;
+  content: counter(settings-group, decimal-leading-zero);
+  font-family: var(--font-display-stack);
+  font-stretch: 68%;
+  font-size: 0.8em;
+  font-weight: 800;
+  color: hsl(var(--primary));
+  font-variant-numeric: tabular-nums;
+}
