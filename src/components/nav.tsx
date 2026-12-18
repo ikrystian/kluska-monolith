@@ -175,6 +175,7 @@ const adminNavItems = [
     items: [
       { href: '/admin/running-programs', label: 'Programy biegowe' },
       { href: '/admin/data/runningSessions', label: 'Biegi' },
+      { href: '/admin/data/cyclingSessions', label: 'Rower' },
       { href: '/admin/data/challenges', label: 'Wyzwania' },
     ],
   },

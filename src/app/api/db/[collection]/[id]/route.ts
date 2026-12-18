@@ -34,6 +34,7 @@ import { Message } from '@/models/Message';
 import { BodyMeasurement } from '@/models/BodyMeasurement';
 import { RunningSession } from '@/models/RunningSession';
 import { RunningProgram } from '@/models/RunningProgram';
+import { CyclingSession } from '@/models/CyclingSession';
 import { Goal } from '@/models/Goal';
 import { MuscleGroup } from '@/models/MuscleGroup';
 import { Gym } from '@/models/Gym';
@@ -70,6 +71,7 @@ const modelMap: Record<string, any> = {
   meals: Meal,
   runningSessions: RunningSession,
   runningPrograms: RunningProgram,
+  cyclingSessions: CyclingSession,
   achievements: Achievement,
   gyms: Gym,
   workouts: Workout,

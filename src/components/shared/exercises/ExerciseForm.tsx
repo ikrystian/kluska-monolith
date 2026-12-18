@@ -19,6 +19,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Switch } from '@/components/ui/switch';
 import {
   Form,
   FormControl,
@@ -83,6 +84,7 @@ const exerciseSchema = z.object({
   type: z.enum(['weight', 'duration', 'reps'], { required_error: "Typ ćwiczenia jest wymagany." }).optional(),
   description: z.string().optional(),
   variantOf: z.string().nullable().optional(),
+  published: z.boolean().optional(),
 });
 
 interface ExerciseFormExercise {
@@ -98,6 +100,7 @@ interface ExerciseFormExercise {
   setup?: { group: string; value: string }[];
   type?: 'weight' | 'duration' | 'reps';
   variantOf?: string | null;
+  published?: boolean;
 }
 
 function getDefaultValues(exercise: ExerciseFormExercise | null): ExerciseFormData {
@@ -115,6 +118,7 @@ function getDefaultValues(exercise: ExerciseFormExercise | null): ExerciseFormDa
     animationUrl: getSetupValue(exercise?.setup, SETUP_GROUPS.animation) || '',
     type: exercise?.type || 'weight',
     variantOf: exercise?.variantOf || null,
+    published: exercise?.published ?? false,
   };
 }
 
@@ -130,6 +134,8 @@ interface ExerciseFormDialogProps {
   showAiAnimation?: boolean;
   /** Powiązanie z wariantami i ćwiczeniem głównym (panel admina). */
   showVariantRelations?: boolean;
+  /** Przełącznik „Opublikowane” (panel admina). */
+  showPublished?: boolean;
 }
 
 export function ExerciseFormDialog({
@@ -142,6 +148,7 @@ export function ExerciseFormDialog({
   showImageUpload = true,
   showAiAnimation = false,
   showVariantRelations = false,
+  showPublished = false,
 }: ExerciseFormDialogProps) {
   const { toast } = useToast();
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string>(
@@ -453,6 +460,30 @@ export function ExerciseFormDialog({
                   </FormItem>
                 )}
               />
+
+              {showPublished && (
+                <FormField
+                  control={form.control}
+                  name="published"
+                  render={({ field }) => (
+                    <FormItem className="flex items-center justify-between gap-4 rounded-lg border p-3">
+                      <div className="space-y-0.5">
+                        <FormLabel>Opublikowane</FormLabel>
+                        <FormDescription>
+                          Tylko opublikowane ćwiczenia widzą użytkownicy aplikacji.
+                        </FormDescription>
+                      </div>
+                      <FormControl>
+                        <Switch
+                          checked={Boolean(field.value)}
+                          onCheckedChange={field.onChange}
+                          disabled={isSubmitting}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              )}
 
               {showVariantRelations && (
                 <ExerciseVariantRelationsSection

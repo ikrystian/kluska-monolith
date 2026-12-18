@@ -105,6 +105,43 @@ export interface RunningSession {
   rewards?: import('./pet').RunRewardSummary;
 }
 
+/** `stationary` — indoor bike, entered by hand; `outdoor` — road/trail ride (GPS tracking later). */
+export type CyclingRideType = 'stationary' | 'outdoor';
+/** `gps` and `strava` are reserved for the outdoor tracker and imports. */
+export type CyclingSource = 'manual' | 'gps' | 'strava';
+
+export interface CyclingSession {
+  id: string;
+  ownerId: string;
+  rideType: CyclingRideType;
+  source: CyclingSource;
+  date: string;
+  /** Moving time in minutes. */
+  duration: number;
+  /** Kilometres; optional — not every stationary bike shows one. */
+  distance?: number;
+  /** km/h */
+  avgSpeed?: number;
+  maxSpeed?: number;
+  /** Watts. */
+  avgPower?: number;
+  maxPower?: number;
+  /** rpm */
+  avgCadence?: number;
+  avgHeartRate?: number;
+  maxHeartRate?: number;
+  calories?: number;
+  /** Resistance level shown by the stationary bike. */
+  resistance?: number;
+  /** Metres climbed — outdoor rides. */
+  elevationGain?: number;
+  name?: string;
+  notes?: string;
+  /** Encoded GPS route — outdoor rides recorded in-app (future). */
+  polyline?: string;
+  points?: RunningTrackPoint[];
+}
+
 export type RunningCueTrigger = 'time' | 'distance';
 
 export interface RunningCue {

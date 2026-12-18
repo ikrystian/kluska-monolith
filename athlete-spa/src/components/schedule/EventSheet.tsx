@@ -12,6 +12,7 @@ import {
     getLoggedWorkoutStats,
 } from './WorkoutExerciseList';
 import { resolveMediaUrl } from '@/lib/api-client';
+import { formatRideClock, formatSpeed } from '@/components/cycling/cycling-format';
 import { KIND_COLOR, KIND_LABEL, formatRunPace, type AgendaEvent } from './agenda';
 import { formatDate, formatDecimal, localeTag, plural, t } from '@/i18n';
 
@@ -185,6 +186,22 @@ export function EventSheet({ event, onOpenChange, onOpenSession }: EventSheetPro
                 </Link>
             </Button>
         ) : null;
+    } else if (event?.kind === 'ride') {
+        const { ride } = event;
+        title = ride.title;
+        const items: [string, string][] = [[formatRideClock(ride.durationMin), t('czas')]];
+        if (ride.distanceKm) items.push([formatDecimal(ride.distanceKm, 1), 'km']);
+        if (ride.avgSpeed) items.push([formatSpeed(ride.avgSpeed).replace(' km/h', ''), 'km/h']);
+        else if (ride.avgPower) items.push([String(Math.round(ride.avgPower)), 'W']);
+        else if (ride.calories) items.push([String(Math.round(ride.calories)), 'kcal']);
+        body = <Stats color={color} items={items} />;
+        actions = (
+            <Button asChild className="h-12 w-full text-base">
+                <Link to={ride.href} state={{ title: ride.title }}>
+                    {t('Pełne podsumowanie')} <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+            </Button>
+        );
     }
 
     return (

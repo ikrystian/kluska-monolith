@@ -53,6 +53,8 @@ export interface IExercise extends Document {
    * warianty pod ćwiczeniem głównym (scripts/group-exercise-variants.ts).
    */
   variantOf?: string;
+  /** Tylko opublikowane ćwiczenia widzą użytkownicy w API (poza własnymi); oznacza je admin w /admin/exercises. */
+  published?: boolean;
   type: 'weight' | 'duration' | 'reps';
   // openGym catalogue metadata & multilingual packs
   openGymId?: string;
@@ -132,6 +134,7 @@ const ExerciseSchema = new Schema<IExercise>(
     ownerId: { type: String },
     popularity: { type: Number, min: 0, max: 100 },
     variantOf: { type: String },
+    published: { type: Boolean, default: false },
     type: {
       type: String,
       enum: ['weight', 'duration', 'reps'],
@@ -178,6 +181,7 @@ ExerciseSchema.index({ name: 'text' });
 // Domyślna kolejność biblioteki: najpopularniejsze najpierw.
 ExerciseSchema.index({ popularity: -1, name: 1, _id: 1 });
 ExerciseSchema.index({ variantOf: 1 });
+ExerciseSchema.index({ published: 1 });
 ExerciseSchema.index({ openGymId: 1 }, { sparse: true });
 
 // Usunięte ćwiczenie główne: jego warianty wracają na listę jako samodzielne ćwiczenia.

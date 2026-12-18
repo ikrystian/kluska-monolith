@@ -2,6 +2,7 @@ import {
   Activity,
   Award,
   BarChart3,
+  Bike,
   BookOpen,
   CalendarDays,
   CheckSquare,
@@ -103,7 +104,8 @@ export const athleteNavItems: NavEntry[] = [
       { href: '/athlete/workouts/create', label: t('Nowy trening'), icon: SquarePlus, description: t('Stwórz własny szablon'), keywords: [t('kreator'), t('nowy'), t('stwórz'), t('szablon'), t('plan')] },
       { href: '/athlete/exercises', label: t('Ćwiczenia'), icon: Dumbbell, description: t('Baza z instrukcjami'), keywords: [t('atlas'), t('technika'), t('mięśnie'), t('baza')] },
       { href: '/athlete/running', label: t('Bieganie'), icon: Footprints, color: 'hsl(var(--run))', description: t('Biegi z GPS i Stravy'), keywords: [t('bieg'), 'strava', 'gps', t('trasa'), t('wyzwania')] },
-      { href: '/athlete/history', label: t('Historia i kalendarz'), icon: CalendarDays, description: t('Treningi, biegi, zaplanowane i z trenerem'), keywords: [t('dziennik'), t('log'), t('poprzednie'), t('kalendarz'), t('terminarz'), t('harmonogram'), t('plan'), t('treningi'), t('sesje')] },
+      { href: '/athlete/cycling', label: t('Rower'), icon: Bike, color: 'hsl(var(--ride))', description: t('Rower stacjonarny i jazdy'), keywords: [t('rower'), t('rowerek'), t('stacjonarny'), t('spinning'), t('kolarstwo'), t('jazda')] },
+      { href: '/athlete/history', label: t('Historia i kalendarz'), icon: CalendarDays, description: t('Treningi, biegi, rower, zaplanowane i z trenerem'), keywords: [t('dziennik'), t('log'), t('poprzednie'), t('kalendarz'), t('terminarz'), t('harmonogram'), t('plan'), t('treningi'), t('sesje')] },
     ],
   },
   {

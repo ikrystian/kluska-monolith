@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
-import { CalendarClock, ChevronRight, Dumbbell, Footprints, MapPin, Trash2, Trophy } from 'lucide-react';
+import { Bike, CalendarClock, ChevronRight, Dumbbell, Footprints, MapPin, Trash2, Trophy } from 'lucide-react';
+import { rideDetails, rideHeadline, rideTitle } from '@/components/cycling/cycling-format';
 import { cn } from '@/lib/utils';
 import { formatClock, formatKm, formatPace, runTitle } from '@/components/running/running-format';
 import { STRAVA_COLOR } from '@/components/running/RunHistoryList';
@@ -163,6 +164,26 @@ export function HistoryRow({ item, editing, deleting, onDelete, onOpenEvent }: H
       </Link>
     ) : (
       <div className={layout}>{content}</div>
+    );
+  }
+
+  if (item.kind === 'ride') {
+    const { ride } = item;
+    const title = rideTitle(ride);
+    const headline = rideHeadline(ride);
+    return (
+      <Link to={ride.href} state={{ title }} className={cn(layout, 'row-tap')}>
+        <DateBlock date={item.date} />
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <Bike className="h-3.5 w-3.5 shrink-0 text-ride" aria-hidden />
+            <p className="truncate text-[15px] font-semibold">{title}</p>
+          </div>
+          <p className="mt-1 truncate text-xs tabular-nums text-muted-foreground">{rideDetails(ride)}</p>
+        </div>
+        <Metric value={headline.value} unit={headline.unit} />
+        {editing && <span className="-mr-1 h-10 w-10 shrink-0" aria-hidden />}
+      </Link>
     );
   }
 

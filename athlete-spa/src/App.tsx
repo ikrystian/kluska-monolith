@@ -64,6 +64,8 @@ const RunningPage = lazy(() => import('@/pages/athlete/Running'));
 const RunRecordPage = lazy(() => import('@/pages/athlete/RunRecord'));
 const RunDetailPage = lazy(() => import('@/pages/athlete/RunDetail'));
 const RunDetailStravaPage = lazy(() => import('@/pages/athlete/RunDetailStrava'));
+const CyclingPage = lazy(() => import('@/pages/athlete/Cycling'));
+const CyclingDetailPage = lazy(() => import('@/pages/athlete/CyclingDetail'));
 const SocialPage = lazy(() => import('@/pages/athlete/Social'));
 const PublicProfilePage = lazy(() => import('@/pages/athlete/PublicProfile'));
 const ChallengesPage = lazy(() => import('@/pages/athlete/Challenges'));
@@ -227,6 +229,8 @@ export default function App() {
                 <Route path="running/record" element={<RunRecordPage />} />
                 <Route path="running/strava/:activityId" element={<RunDetailStravaPage />} />
                 <Route path="running/:sessionId" element={<RunDetailPage />} />
+                <Route path="cycling" element={<CyclingPage />} />
+                <Route path="cycling/:sessionId" element={<CyclingDetailPage />} />
                 {/* Podsumowanie is now the profile card on the "Ty" tab. */}
                 <Route path="summary" element={<Navigate to="/athlete/you" replace />} />
                 <Route path="templates" element={<TemplatesPage />} />

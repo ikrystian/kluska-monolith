@@ -4,6 +4,7 @@ import useSWR from 'swr';
 import { isToday, isYesterday } from 'date-fns';
 import {
   ArrowUpRight,
+  Bike,
   Check,
   ChevronRight,
   Circle,
@@ -23,6 +24,7 @@ import {
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { StartRunDialog } from '@/components/running/StartRunDialog';
+import { ManualRideSheet } from '@/components/cycling/ManualRideSheet';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import { useTodayHabits } from '@/hooks/useTodayHabits';
 import { jsonFetcher, useCollection, useCreateDoc, useUser } from '@/lib/db-hooks';
@@ -278,8 +280,8 @@ const MORE_ACTIONS = [
 
 /**
  * The "+" in the tab bar: everything an athlete logs in a day, one tap away,
- * so nobody has to remember which screen each thing lives on. Training and
- * running lead; the daily log (meal, habits, weight) shows where the day
+ * so nobody has to remember which screen each thing lives on. Training,
+ * running and cycling lead; the daily log (meal, habits, weight) shows where the day
  * stands and takes input in place; the rarer entries sit below.
  */
 export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -287,6 +289,7 @@ export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenCha
   const { activeWorkout, hasActiveWorkout } = useActiveWorkout();
   const snow = useSnow();
   const [runOpen, setRunOpen] = useState(false);
+  const [rideOpen, setRideOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
   const { data: programs } = useCollection<RunningProgram>(open || runOpen ? 'runningPrograms' : null, { isActive: true });
@@ -333,6 +336,22 @@ export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenCha
               }}
             />
           </div>
+          <button
+            type="button"
+            onClick={() => {
+              haptic('tap');
+              onOpenChange(false);
+              setRideOpen(true);
+            }}
+            className="tile-gradient-accent relative mt-2 flex w-full items-center gap-3 overflow-hidden rounded-2xl bg-ride px-3.5 py-3 text-left text-white ring-1 ring-inset ring-white/10 transition-transform active:scale-[0.98]"
+          >
+            <Bike className="h-6 w-6 shrink-0" />
+            <span className="min-w-0 flex-1">
+              <span className="block font-display text-[1.375rem] font-bold uppercase leading-none">{t('Rower')}</span>
+              <span className="mt-0.5 block truncate text-xs font-medium opacity-80">{t('Stacjonarny — wpisz dane z licznika')}</span>
+            </span>
+            <ArrowUpRight aria-hidden className="h-4 w-4 shrink-0 opacity-60" />
+          </button>
 
           <section className="mt-5">
             <SectionLabel>{t('Dziennik dnia')}</SectionLabel>
@@ -363,6 +382,7 @@ export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenCha
       </Sheet>
 
       <StartRunDialog open={runOpen} onOpenChange={setRunOpen} programs={programs} />
+      <ManualRideSheet open={rideOpen} onOpenChange={setRideOpen} onSaved={() => undefined} />
     </>
   );
 }

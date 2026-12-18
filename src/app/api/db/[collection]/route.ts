@@ -7,7 +7,7 @@ import { cached, cacheKeys } from '@/lib/server-cache';
 import { activityDetailsLink, describeFinishedActivity, notifyFriendsOfActivity } from '@/lib/friends';
 import { refreshUserChallenges } from '@/lib/challenges';
 import { notifyAssignedAthletes, validateSurveyAnswers } from '@/lib/surveys';
-import { AccessContext, AccessError, assertSingleActivePublicPlan, isPublicCollection, sanitizeBody, scopeRead } from '@/lib/db-access';
+import { AccessContext, AccessError, assertSingleActivePublicPlan, isPublicCollection, readScope, sanitizeBody, scopeRead } from '@/lib/db-access';
 import { linkWorkoutLogExercises } from '@/lib/workout-log-exercises';
 import { onActivityLogged, onRunLogged, onWorkoutCompleted } from '@/lib/gamification';
 import { maybeArchiveCompletedPublicPlan } from '@/lib/plan-completion';
@@ -28,6 +28,7 @@ import {
   BodyMeasurement,
   RunningSession,
   RunningProgram,
+  CyclingSession,
   Goal,
   MuscleGroup,
   Gym,
@@ -65,6 +66,7 @@ const modelMap: Record<string, any> = {
   meals: Meal,
   runningSessions: RunningSession,
   runningPrograms: RunningProgram,
+  cyclingSessions: CyclingSession,
   achievements: Achievement,
   gyms: Gym,
   workouts: Workout,
@@ -110,6 +112,7 @@ const LEAN_SHAPERS: Record<string, (doc: any, omitted: string[]) => any> = {
       if (doc[field] === undefined && !omitted.includes(field)) doc[field] = [];
     }
     if (doc.type === undefined && !omitted.includes('type')) doc.type = 'weight';
+    if (doc.published === undefined && !omitted.includes('published')) doc.published = false;
     doc.id = String(doc._id);
     return doc;
   },
@@ -167,11 +170,14 @@ export async function GET(
     const usageCounts = isExercises && (sortByUsage || searchParams.get('usageCounts') === '1');
 
     // The client's filter is narrowed to the documents this user may read.
-    const filter = await scopeRead(new AccessContext(user), collection, queryParam ? JSON.parse(queryParam) : {});
+    const accessContext = new AccessContext(user);
+    const filter = await scopeRead(accessContext, collection, queryParam ? JSON.parse(queryParam) : {});
+    // Exercises only: queries built from ids of found documents (main exercise, variants) keep the same scope.
+    const scope = isExercises && variantCounts ? await readScope(accessContext, collection) : {};
 
     const load = async (): Promise<SerializedJson> => {
       const muscleFilter = isExercises ? extractMuscleGroupFilter(filter) : null;
-      const grouped = groupVariants ? await mainExercisesQuery(Model, filter, muscleFilter) : null;
+      const grouped = groupVariants ? await mainExercisesQuery(Model, filter, muscleFilter, scope) : null;
       const effectiveFilter = grouped?.filter ?? filter;
 
       // count=1 → return only the number of documents matching the filter.
@@ -217,7 +223,7 @@ export async function GET(
         const byId = new Map(rawDocs.map((doc: any) => [String(doc._id), shape(doc, omit)]));
         const docs = pageIds.map((id: string) => byId.get(id)).filter(Boolean);
         const withVariants = variantCounts
-          ? await attachVariantCounts(Model, docs, grouped?.matchingVariants, muscleFilter)
+          ? await attachVariantCounts(Model, docs, grouped?.matchingVariants, muscleFilter, scope)
           : docs;
         return serializeJson({ data: attachWorkoutUsage(withVariants, usage, groupVariants) });
       }
@@ -243,7 +249,7 @@ export async function GET(
       if (shape) {
         const docs = (await query.lean().exec()).map((doc: any) => shape(doc, omit));
         const withVariants = variantCounts
-          ? await attachVariantCounts(Model, docs, grouped?.matchingVariants, muscleFilter)
+          ? await attachVariantCounts(Model, docs, grouped?.matchingVariants, muscleFilter, scope)
           : docs;
         const data = usageCounts
           ? attachWorkoutUsage(withVariants, await getExerciseWorkoutUsage(), groupVariants)

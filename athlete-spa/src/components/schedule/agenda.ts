@@ -1,4 +1,5 @@
 import type { PlannedWorkout, WorkoutLog } from '@/lib/types';
+import type { RideActivity } from '@/components/cycling/cycling-format';
 import { t } from '@/i18n';
 import type { TrainingSessionData } from './SessionDetailsDialog';
 
@@ -18,13 +19,15 @@ export type AgendaEvent =
     | { kind: 'trainer'; id: string; date: Date; session: TrainingSessionData }
     | { kind: 'completed'; id: string; date: Date; log: WorkoutLog }
     | { kind: 'planned'; id: string; date: Date; plan: PlannedWorkout }
-    | { kind: 'run'; id: string; date: Date; run: AgendaRun };
+    | { kind: 'run'; id: string; date: Date; run: AgendaRun }
+    | { kind: 'ride'; id: string; date: Date; ride: RideActivity & { title: string } };
 
 export const KIND_COLOR: Record<AgendaEvent['kind'], string> = {
     trainer: 'hsl(var(--social))',
     completed: 'hsl(var(--volt))',
     planned: 'hsl(var(--primary))',
     run: 'hsl(var(--run))',
+    ride: 'hsl(var(--ride))',
 };
 
 export const KIND_LABEL: Record<AgendaEvent['kind'], string> = {
@@ -32,6 +35,7 @@ export const KIND_LABEL: Record<AgendaEvent['kind'], string> = {
     completed: t('Ukończony'),
     planned: t('Zaplanowany'),
     run: t('Bieg'),
+    ride: t('Rower'),
 };
 
 export const formatRunPace = (pace: number) => {

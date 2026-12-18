@@ -42,6 +42,8 @@ export interface CollectionOptions {
 
 /** For every list of runs: the GPS track belongs to the run's detail screen only. */
 export const RUN_LIST_OMIT = ['points'];
+/** Same for rides: GPS samples are only needed on the detail screen. */
+export const RIDE_LIST_OMIT = ['points'];
 
 export async function swrFetcher(url: string) {
   const response = await apiFetch(url);

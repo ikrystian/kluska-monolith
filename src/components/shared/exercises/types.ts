@@ -69,6 +69,8 @@ export interface ExerciseCardProps {
   onDelete: (exercise: Exercise) => void;
   onShowProgress: (exercise: Exercise) => void;
   onClick?: (exercise: Exercise) => void;
+  /** Odznaka publikacji i akcja „Opublikuj / Cofnij publikację” (panel admina). */
+  onTogglePublished?: (exercise: Exercise) => void;
 }
 
 export interface ExerciseFormProps {
@@ -96,6 +98,8 @@ export interface ExerciseFormData {
   description?: string;
   /** ID ćwiczenia głównego, gdy to ćwiczenie jest wariantem (`null` = ćwiczenie główne). */
   variantOf?: string | null;
+  /** Widoczne dla użytkowników w API (ustawia tylko admin). */
+  published?: boolean;
   /** Docelowe ID wariantów przypisanych do tego ćwiczenia głównego. */
   variantIds?: string[];
   /** Początkowe ID wariantów przed edycją (do zapisu samej różnicy). */

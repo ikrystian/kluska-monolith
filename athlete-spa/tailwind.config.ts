@@ -66,6 +66,7 @@ export default {
           foreground: 'hsl(var(--lime-foreground))',
         },
         run: 'hsl(var(--run))',
+        ride: 'hsl(var(--ride))',
         food: 'hsl(var(--food))',
         social: 'hsl(var(--social))',
         border: 'hsl(var(--border))',

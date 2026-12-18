@@ -20,6 +20,8 @@ import {
   Repeat,
   Timer,
   Activity,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import { ExerciseCardProps } from './types';
 
@@ -38,11 +40,12 @@ export function ExerciseCardHorizontal({
   onDelete,
   onShowProgress,
   onClick,
+  onTogglePublished,
 }: ExerciseCardProps) {
   const isOwner = exercise.ownerId === userId;
   const canEditThis = canEdit && (isOwner || allowNonOwnerEdit);
   const canDeleteThis = canDelete && (isOwner || allowNonOwnerDelete);
-  const showActions = canEditThis || canDeleteThis || showProgress;
+  const showActions = canEditThis || canDeleteThis || showProgress || Boolean(onTogglePublished);
 
   const isVideoUrl = (url: string | undefined) => {
     if (!url) return false;
@@ -125,6 +128,12 @@ export function ExerciseCardHorizontal({
                       <span>Edytuj</span>
                     </DropdownMenuItem>
                   )}
+                  {onTogglePublished && (
+                    <DropdownMenuItem onClick={() => onTogglePublished(exercise)}>
+                      {exercise.published ? <EyeOff className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />}
+                      <span>{exercise.published ? 'Cofnij publikację' : 'Opublikuj'}</span>
+                    </DropdownMenuItem>
+                  )}
                   {canDeleteThis && (
                     <DropdownMenuItem onClick={() => onDelete(exercise)}>
                       <Trash2 className="mr-2 h-4 w-4 text-destructive" />
@@ -157,6 +166,18 @@ export function ExerciseCardHorizontal({
               {exercise.type === 'weight' ? 'Ciężar' : exercise.type === 'reps' ? 'Powt.' : 'Czas'}
             </Badge>
           )}
+          {onTogglePublished &&
+            (exercise.published ? (
+              <Badge className="text-[10px] gap-1 bg-emerald-600 hover:bg-emerald-600 text-white">
+                <Eye className="h-2.5 w-2.5" />
+                Opublikowane
+              </Badge>
+            ) : (
+              <Badge variant="outline" className="text-[10px] gap-1 border-amber-500 text-amber-600">
+                <EyeOff className="h-2.5 w-2.5" />
+                Nieopublikowane
+              </Badge>
+            ))}
           {showOwnerBadge && getOwnerBadge(exercise.ownerId)}
           {!showOwnerBadge && isOwner && <Badge variant="outline" className="text-[10px]">Własne</Badge>}
           {showUsageCount &&

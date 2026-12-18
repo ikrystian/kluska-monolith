@@ -82,6 +82,8 @@ interface CollectionPolicy {
   validate?(ctx: AccessContext, body: Filter, isCreate: boolean): Promise<boolean>;
   /** Fields a non-admin can never set through this API. */
   protectedFields?: string[];
+  /** For `public` collections: filter of documents readable without signing in (default: all). */
+  anonymousRead?: Filter;
 }
 
 const ALL: Filter = {};
@@ -211,7 +213,14 @@ const policies: Record<string, CollectionPolicy> = {
 
   // Shared templates — anyone may browse, owners edit. Exercises are readable without logging in.
   // Popularność ustala skrypt/admin — inaczej każdy mógłby wypchnąć swoje ćwiczenie na górę listy.
-  exercises: { public: true, ...owned('ownerId', { readAll: true }), protectedFields: ['popularity'] },
+  // Użytkownik widzi tylko ćwiczenia opublikowane przez admina oraz własne; publikację ustawia wyłącznie admin.
+  exercises: {
+    public: true,
+    ...owned('ownerId'),
+    read: async ctx => or({ published: true }, { ownerId: { $in: await ctx.actorIds() } }),
+    anonymousRead: { published: true },
+    protectedFields: ['popularity', 'published'],
+  },
   workouts: owned('ownerId', { readAll: true }),
 
   // Personal data
@@ -249,6 +258,7 @@ const policies: Record<string, CollectionPolicy> = {
     read: async ctx => or({ ownerId: { $in: await ctx.actorIds() } }, { trainerId: ctx.user!.id }),
   },
   runningSessions: { ...owned('ownerId'), protectedFields: ['rewardedAt', 'rewards'] },
+  cyclingSessions: owned('ownerId'),
   achievements: owned('ownerId'),
   habits: owned('ownerId'),
   habitlogs: owned('ownerId'),
@@ -379,12 +389,21 @@ export async function scopeRead(ctx: AccessContext, collection: string, clientFi
   const policy = policyFor(collection);
   if (!ctx.user) {
     if (!policy.public) throw new AccessError(401, 'Unauthorized');
-    return clientFilter;
+    return policy.anonymousRead ? combine(clientFilter, policy.anonymousRead) : clientFilter;
   }
   if (ctx.isAdmin) return clientFilter;
   const scope = await policy.read(ctx, clientFilter);
   if (!scope) throw new AccessError(403, 'Forbidden');
   return combine(clientFilter, scope);
+}
+
+/**
+ * Just the access scope of a read (no client filter): `{}` when everything is
+ * readable. For follow-up queries built from ids found by a scoped read (e.g.
+ * an exercise's main exercise or its variants), so they can't reach past it.
+ */
+export async function readScope(ctx: AccessContext, collection: string): Promise<Filter> {
+  return scopeRead(ctx, collection, {});
 }
 
 /** The filter an update/delete must run with, narrowed to writable documents. */

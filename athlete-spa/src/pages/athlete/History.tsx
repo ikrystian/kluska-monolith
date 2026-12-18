@@ -17,9 +17,10 @@ import {
 import { Button, buttonVariants } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
-import { RUN_LIST_OMIT, useCollection, useUser } from '@/lib/db-hooks';
+import { RIDE_LIST_OMIT, RUN_LIST_OMIT, useCollection, useUser } from '@/lib/db-hooks';
 import { apiFetch } from '@/lib/api-client';
-import type { PlannedWorkout, RunningSession, StravaActivity, WorkoutLog } from '@/lib/types';
+import type { CyclingSession, PlannedWorkout, RunningSession, StravaActivity, WorkoutLog } from '@/lib/types';
+import { fromCyclingSession } from '@/components/cycling/cycling-format';
 import { useToast } from '@/hooks/use-toast';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
@@ -34,6 +35,7 @@ import type { AgendaEvent } from '@/components/schedule/agenda';
 import {
   groupByMonth,
   plannedItem,
+  rideItem,
   runItem,
   toAgendaEvent,
   totalsOf,
@@ -56,6 +58,7 @@ const FILTERS: { value: HistoryFilter; label: string }[] = [
   { value: 'trainer', label: t('Z trenerem') },
   { value: 'workout', label: t('Siłownia') },
   { value: 'run', label: t('Biegi') },
+  { value: 'ride', label: t('Rower') },
 ];
 
 const EMPTY_COPY: Record<HistoryFilter, { title: string; description: string }> = {
@@ -78,6 +81,10 @@ const EMPTY_COPY: Record<HistoryFilter, { title: string; description: string }> 
   run: {
     title: t('Brak biegów'),
     description: t('Biegi zapisane w aplikacji i zaimportowane ze Stravy trafią tutaj.'),
+  },
+  ride: {
+    title: t('Brak jazd na rowerze'),
+    description: t('Jazdy na rowerze stacjonarnym zapisane w aplikacji trafią tutaj.'),
   },
 };
 
@@ -167,7 +174,14 @@ export default function HistoryPage() {
     { sort: { date: -1 } }
   );
 
-  const isHistoryLoading = isLoading || plannedLoading || trainingSessionsLoading || runningLoading || stravaLoading;
+  const { data: cyclingSessions, isLoading: cyclingLoading } = useCollection<CyclingSession>(
+    user?.uid ? 'cyclingSessions' : null,
+    user?.uid ? { ownerId: user.uid } : undefined,
+    { sort: { date: -1 }, omit: RIDE_LIST_OMIT }
+  );
+
+  const isHistoryLoading =
+    isLoading || plannedLoading || trainingSessionsLoading || runningLoading || stravaLoading || cyclingLoading;
 
   const allItems = useMemo(() => {
     const items: HistoryItem[] = [];
@@ -177,12 +191,13 @@ export default function HistoryPage() {
     });
     runningSessions?.forEach(session => items.push(runItem(fromSession(session))));
     stravaActivities?.forEach(activity => items.push(runItem(fromStrava(activity))));
+    cyclingSessions?.forEach(session => items.push(rideItem(fromCyclingSession(session))));
     plannedWorkouts?.forEach(plan => items.push(plannedItem(plan)));
     trainingSessions
       ?.filter(ts => ts.status !== 'cancelled')
       .forEach(session => items.push(trainerItem(session)));
     return items.sort((a, b) => b.date.getTime() - a.date.getTime());
-  }, [workoutLogs, runningSessions, stravaActivities, plannedWorkouts, trainingSessions, removedIds]);
+  }, [workoutLogs, runningSessions, stravaActivities, cyclingSessions, plannedWorkouts, trainingSessions, removedIds]);
 
   const filtered = useMemo(
     () => (filter === 'all' ? allItems : allItems.filter(item => item.kind === filter)),
@@ -301,10 +316,24 @@ export default function HistoryPage() {
 
   const emptyAction = (
     <Link
-      to={filter === 'run' ? '/athlete/running' : filter === 'trainer' ? '/athlete/trainers' : '/athlete/workouts'}
+      to={
+        filter === 'run'
+          ? '/athlete/running'
+          : filter === 'ride'
+            ? '/athlete/cycling'
+            : filter === 'trainer'
+              ? '/athlete/trainers'
+              : '/athlete/workouts'
+      }
       className={buttonVariants({ size: 'sm' })}
     >
-      {filter === 'run' ? t('Zacznij bieg') : filter === 'trainer' ? t('Znajdź trenera') : t('Wybierz trening')}
+      {filter === 'run'
+        ? t('Zacznij bieg')
+        : filter === 'ride'
+          ? t('Dodaj jazdę')
+          : filter === 'trainer'
+            ? t('Znajdź trenera')
+            : t('Wybierz trening')}
     </Link>
   );
 

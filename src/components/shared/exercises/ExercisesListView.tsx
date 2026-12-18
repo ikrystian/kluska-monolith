@@ -216,6 +216,7 @@ export function ExercisesListView(props: ExercisesListViewProps) {
           type: data.type,
           description: data.description ?? '',
           ...(manageVariants ? { variantOf: data.variantOf || null } : {}),
+          ...(role === 'admin' ? { published: Boolean(data.published) } : {}),
           // Legacy support
           muscleGroup: data.mainMuscleGroups[0],
           image: data.mediaUrl,
@@ -236,6 +237,7 @@ export function ExercisesListView(props: ExercisesListViewProps) {
           type: data.type,
           description: data.description ?? '',
           ...(manageVariants && data.variantOf ? { variantOf: data.variantOf } : {}),
+          ...(role === 'admin' ? { published: Boolean(data.published) } : {}),
           // Legacy support
           muscleGroup: data.mainMuscleGroups[0],
           image: data.mediaUrl,
@@ -270,6 +272,26 @@ export function ExercisesListView(props: ExercisesListViewProps) {
       });
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleTogglePublished = async (exercise: Exercise) => {
+    const published = !exercise.published;
+    try {
+      await updateDoc('exercises', exercise.id, { published });
+      toast({
+        title: published ? 'Opublikowano' : 'Cofnięto publikację',
+        description: published
+          ? `„${exercise.name}” jest teraz widoczne dla użytkowników.`
+          : `„${exercise.name}” nie jest już widoczne dla użytkowników.`,
+      });
+      refetchExercises();
+    } catch (error) {
+      toast({
+        title: 'Błąd',
+        description: error instanceof Error ? error.message : 'Nie udało się zmienić publikacji ćwiczenia.',
+        variant: 'destructive',
+      });
     }
   };
 
@@ -519,6 +541,7 @@ export function ExercisesListView(props: ExercisesListViewProps) {
                   onClick={role === 'admin' && canEdit ? handleEdit : handleShowDetail}
                   allowNonOwnerEdit={role === 'admin'}
                   allowNonOwnerDelete={role === 'admin'}
+                  onTogglePublished={role === 'admin' ? handleTogglePublished : undefined}
                 />
               );
               return (
@@ -589,6 +612,7 @@ export function ExercisesListView(props: ExercisesListViewProps) {
         showImageUpload={canCreate || role === 'admin'}
         showAiAnimation={role === 'admin'}
         showVariantRelations={role === 'admin'}
+        showPublished={role === 'admin'}
       />
 
       {/* Progress Dialog */}

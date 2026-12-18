@@ -1744,7 +1744,7 @@ function SetStepperInput({
         type="button"
         onClick={() => adjust(-stepDelta)}
         aria-label={decreaseLabel}
-        className="grid h-full w-5 shrink-0 place-items-center text-muted-foreground transition-colors active:scale-90 active:bg-foreground/10 active:text-foreground sm:w-7"
+        className="grid h-full w-5 shrink-0 place-items-center text-muted-foreground transition-colors active:scale-90 active:bg-foreground/10 active:text-foreground sm:w-5"
       >
         <Minus className="h-3 w-3 sm:h-3.5 sm:w-3.5" strokeWidth={2.5} />
       </button>
@@ -1769,7 +1769,7 @@ function SetStepperInput({
         type="button"
         onClick={() => adjust(stepDelta)}
         aria-label={increaseLabel}
-        className="grid h-full w-5 shrink-0 place-items-center text-muted-foreground transition-colors active:scale-90 active:bg-foreground/10 active:text-foreground sm:w-7"
+        className="grid h-full w-5 shrink-0 place-items-center text-muted-foreground transition-colors active:scale-90 active:bg-foreground/10 active:text-foreground sm:w-5"
       >
         <Plus className="h-3 w-3 sm:h-3.5 sm:w-3.5" strokeWidth={2.5} />
       </button>
@@ -2384,7 +2384,7 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
                                   }
                                 }}
                                 className={cn(
-                                  'grid h-11 w-full place-items-center rounded-xl transition-[transform,background-color,border-color] active:scale-90',
+                                  'grid h-11 w-11 place-items-center rounded-xl transition-[transform,background-color,border-color] active:scale-90',
                                   field.value
                                     ? 'bg-volt text-volt-foreground'
                                     : hasError
@@ -2957,11 +2957,11 @@ function TrainerPlanCard({
           {challenge.total > 0
             ? t('Challenge: {done}/{total} wykonane', { done: challenge.done, total: challenge.total })
             : t('Tydzień {week} z {weeks} · {done}/{total} treningów', {
-                week: currentPos.linearWeek + 1,
-                weeks: Math.max(1, flatWeeks.length),
-                done: progress.done,
-                total: progress.total,
-              })}
+              week: currentPos.linearWeek + 1,
+              weeks: Math.max(1, flatWeeks.length),
+              done: progress.done,
+              total: progress.total,
+            })}
         </p>
       </div>
 
@@ -3682,7 +3682,7 @@ export default function LogWorkoutPage() {
 
   if (view === 'active' && builderData) {
     return (
-      <div className="h-full px-4">
+      <div className="h-full px-2">
         <ActiveWorkoutView
           initialWorkout={builderData}
           onFinishWorkout={handleFinishWorkout}
@@ -3697,7 +3697,7 @@ export default function LogWorkoutPage() {
 
   if (view === 'builder' && builderData) {
     return (
-      <div className="h-full px-4 pb-3">
+      <div className="h-full px-2 pb-3">
         <WorkoutBuilderView
           initialData={builderData}
           onStart={handleStartActive}

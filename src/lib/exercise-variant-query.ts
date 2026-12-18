@@ -63,8 +63,12 @@ export interface MainExercisesQuery {
 export async function mainExercisesQuery(
   model: Model<any>,
   filter: Filter,
-  muscleFilter: Filter | null = extractMuscleGroupFilter(filter)
+  muscleFilter: Filter | null = extractMuscleGroupFilter(filter),
+  scope: Filter = {}
 ): Promise<MainExercisesQuery> {
+  // Ćwiczenia główne dociągane po id wariantów też muszą być dla użytkownika widoczne.
+  const scoped = (cond: Filter): Filter => (Object.keys(scope).length ? { $and: [cond, scope] } : cond);
+
   // find (nie aggregate), żeby Mongoose rzutował wartości filtra jak w zwykłym odczycie.
   const variants: { _id: unknown; variantOf?: unknown }[] = await model
     .find({ $and: [filter, { variantOf: { $nin: [null, ''] } }] })
@@ -83,7 +87,7 @@ export async function mainExercisesQuery(
     ? new Set(
         (
           await (parentIds.length
-            ? model.find({ $and: [{ _id: { $in: parentIds } }, IS_MAIN, muscleFilter] }).select('_id').lean()
+            ? model.find({ $and: [{ _id: { $in: parentIds } }, IS_MAIN, muscleFilter, scope] }).select('_id').lean()
             : Promise.resolve([]))
         ).map((doc: { _id: unknown }) => String(doc._id))
       )
@@ -104,7 +108,7 @@ export async function mainExercisesQuery(
 
   const mainIds = [...matchingVariants.keys()];
   const mainBranch: Filter = {
-    $and: [IS_MAIN, mainIds.length ? { $or: [filter, { _id: { $in: mainIds } }] } : filter],
+    $and: [IS_MAIN, mainIds.length ? { $or: [filter, scoped({ _id: { $in: mainIds } })] } : filter],
   };
   const effectiveFilter = orphanVariantIds.length
     ? { $or: [mainBranch, { _id: { $in: orphanVariantIds } }] }
@@ -125,13 +129,16 @@ export async function attachVariantCounts<T extends { id: string; variantOf?: st
   model: Model<any>,
   docs: T[],
   matchingVariants?: Map<string, number>,
-  muscleFilter?: Filter | null
+  muscleFilter?: Filter | null,
+  scope: Filter = {}
 ): Promise<(T & { variantCount?: number; matchingVariantCount?: number })[]> {
   const ids = docs.filter((doc) => !doc.variantOf).map((doc) => doc.id);
   if (ids.length === 0) return docs;
-  const matchStage: Filter = muscleFilter
-    ? { $and: [{ variantOf: { $in: ids } }, muscleFilter] }
-    : { variantOf: { $in: ids } };
+  // Liczymy tylko warianty widoczne dla użytkownika (np. opublikowane).
+  const conds: Filter[] = [{ variantOf: { $in: ids } }];
+  if (muscleFilter) conds.push(muscleFilter);
+  if (Object.keys(scope).length) conds.push(scope);
+  const matchStage: Filter = conds.length === 1 ? conds[0] : { $and: conds };
   const counts: { _id: string; n: number }[] = await model.aggregate([
     { $match: matchStage },
     { $group: { _id: '$variantOf', n: { $sum: 1 } } },
