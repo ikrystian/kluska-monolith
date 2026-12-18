@@ -97,10 +97,10 @@ export function KnowledgeSlider() {
             </div>
             <Link
               to="/athlete/knowledge-zone"
-              className="-my-2 flex shrink-0 items-center gap-0.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground active:text-foreground"
+              className="font-label -my-2 flex shrink-0 items-center gap-1 py-2 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-foreground active:text-foreground"
             >
               {t('Wszystkie')}
-              <ChevronRight className="h-4 w-4" />
+              <ChevronRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         }
@@ -123,7 +123,7 @@ export function KnowledgeSlider() {
                     key={`skeleton-${index}`}
                     className="basis-[76%] pl-3 sm:basis-[48%] md:basis-[36%] max-w-[320px]"
                   >
-                    <div className="overflow-hidden rounded-2xl border border-border/50 bg-card">
+                    <div className="overflow-hidden rounded-2xl bg-card">
                       <Skeleton className="aspect-[16/10] w-full rounded-none" />
                       <div className="space-y-2.5 p-3.5">
                         <Skeleton className="h-4 w-3/4" />
@@ -149,7 +149,7 @@ export function KnowledgeSlider() {
                     >
                       <Link
                         to={`/athlete/knowledge-zone/${article.id}`}
-                        className="group/card flex h-full flex-col overflow-hidden rounded-2xl border border-border/50 bg-card shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.99]"
+                        className="group/card flex h-full flex-col overflow-hidden rounded-2xl bg-card shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.99]"
                       >
                         <div className="relative aspect-[16/10] w-full overflow-hidden bg-secondary">
                           <img

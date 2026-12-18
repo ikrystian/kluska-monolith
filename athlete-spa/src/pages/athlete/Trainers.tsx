@@ -96,7 +96,7 @@ function TrainerCard({ trainer }: { trainer: UserProfile }) {
             asChild
             size="sm"
             variant="outline"
-            className="h-8 rounded-full border-primary/20 bg-primary/5 px-3 text-xs font-semibold text-primary hover:bg-primary hover:text-primary-foreground"
+            className="h-8 border-primary/20 bg-primary/5 px-3 text-xs font-semibold text-primary hover:bg-primary hover:text-primary-foreground"
           >
             <Link to={`/athlete/chat?userId=${trainer.id}`} onClick={() => haptic('tap')}>
               <MessageSquare className="mr-1.5 h-3.5 w-3.5" />
@@ -163,13 +163,13 @@ function TrainerCard({ trainer }: { trainer: UserProfile }) {
 
         {/* Card Actions */}
         <div className="mt-auto pt-4 flex items-center gap-2 border-t border-border/50">
-          <Button asChild variant="outline" size="sm" className="flex-1 rounded-xl text-xs h-9 font-medium">
+          <Button asChild variant="outline" size="sm" className="flex-1 text-xs h-9 font-medium">
             <Link to={`/athlete/trainers/${trainer.id}`} onClick={() => haptic('tap')}>
               {t('Profil')}
               <ChevronRight className="ml-1 h-3.5 w-3.5" />
             </Link>
           </Button>
-          <Button asChild size="sm" className="flex-1 rounded-xl text-xs h-9 font-semibold">
+          <Button asChild size="sm" className="flex-1 text-xs h-9 font-semibold">
             <Link to={`/athlete/chat?userId=${trainer.id}`} onClick={() => haptic('tap')}>
               <MessageSquare className="mr-1.5 h-3.5 w-3.5" />
               {t('Napisz')}
@@ -296,12 +296,12 @@ export default function AthleteTrainersPage() {
             </div>
 
             <div className="mt-4 flex flex-wrap gap-2">
-              <Button asChild size="sm" className="flex-1 rounded-xl h-10 font-semibold">
+              <Button asChild size="sm" className="flex-1 h-10 font-semibold">
                 <Link to={`/athlete/chat?userId=${myTrainer.id}`} onClick={() => haptic('tap')}>
                   <MessageSquare className="mr-1.5 h-4 w-4" /> {t('Napisz na czacie')}
                 </Link>
               </Button>
-              <Button asChild variant="outline" size="sm" className="flex-1 rounded-xl h-10 font-medium">
+              <Button asChild variant="outline" size="sm" className="flex-1 h-10 font-medium">
                 <Link to={`/athlete/trainers/${myTrainer.id}`} onClick={() => haptic('tap')}>
                   {t('Zobacz profil')}
                   <ChevronRight className="ml-1 h-4 w-4" />
@@ -349,12 +349,12 @@ export default function AthleteTrainersPage() {
             )}
 
             <div className="mt-4 flex gap-2">
-              <Button asChild size="sm" className="flex-1 rounded-xl h-10 font-semibold">
+              <Button asChild size="sm" className="flex-1 h-10 font-semibold">
                 <Link to={`/athlete/chat?userId=${leadTrainer.id}`} onClick={() => haptic('tap')}>
                   <MessageSquare className="mr-1.5 h-4 w-4" /> {t('Rozpocznij czat')}
                 </Link>
               </Button>
-              <Button asChild variant="outline" size="sm" className="flex-1 rounded-xl h-10 font-medium">
+              <Button asChild variant="outline" size="sm" className="flex-1 h-10 font-medium">
                 <Link to={`/athlete/trainers/${leadTrainer.id}`} onClick={() => haptic('tap')}>
                   {t('Zobacz profil')}
                   <ChevronRight className="ml-1 h-4 w-4" />
@@ -525,7 +525,7 @@ export default function AthleteTrainersPage() {
         </section>
       ) : (
         <div className="rounded-3xl border-2 border-dashed border-border/80 px-6 py-12 text-center bg-card/30">
-          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-secondary text-muted-foreground">
+          <span className="mx-auto grid h-14 w-14 place-items-center text-muted-foreground">
             <Users className="h-7 w-7" />
           </span>
           <h2 className="mt-4 font-headline text-lg font-bold text-foreground">
@@ -537,7 +537,7 @@ export default function AthleteTrainersPage() {
               : t('W systemie nie ma obecnie zarejestrowanych profili trenerskich.')}
           </p>
           {hasActiveFilters && (
-            <Button onClick={resetFilters} variant="outline" size="sm" className="mt-4 rounded-xl">
+            <Button onClick={resetFilters} variant="outline" size="sm" className="mt-4">
               {t('Zresetuj wszystkie filtry')}
             </Button>
           )}

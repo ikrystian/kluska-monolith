@@ -81,7 +81,7 @@ function DashboardSectionEditRow({
       >
         <GripVertical className="h-5 w-5" />
       </button>
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-muted-foreground border border-border">
         <Icon className="h-4 w-4" />
       </span>
       <p className="min-w-0 flex-1 truncate text-[15px] font-semibold">{meta.title}</p>
@@ -102,10 +102,10 @@ function DashboardSectionEditRow({
 /** Date block + title row, shared by planned workouts and trainer sessions. */
 function AgendaRow({ date, title, meta, href }: { date: Date; title: string; meta: string; href: string }) {
   return (
-    <Link to={href} className="row-tap flex items-center gap-3 px-3.5 py-2.5">
+    <Link to={href} className="row-tap flex items-center gap-4 py-3">
       <span className="w-9 shrink-0 text-center">
-        <span className="block text-xs font-medium capitalize text-muted-foreground">{formatDate(date, 'EEEEEE')}</span>
-        <span className="block font-display text-[1.625rem] font-bold leading-none tabular-nums">{format(date, 'd')}</span>
+        <span className="font-label block text-[10px] font-semibold text-muted-foreground">{formatDate(date, 'EEEEEE')}</span>
+        <span className="num block text-[1.75rem]">{format(date, 'd')}</span>
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-[15px] font-semibold leading-tight">{title}</span>
@@ -118,8 +118,8 @@ function AgendaRow({ date, title, meta, href }: { date: Date; title: string; met
 
 function WeekStat({ to, label, value, unit, sub, isLoading }: { to: string; label: string; value: ReactNode; unit?: string; sub?: string; isLoading?: boolean }) {
   return (
-    <Link to={to} className="row-tap min-w-0 p-3.5">
-      <p className="truncate text-xs font-medium text-muted-foreground">{label}</p>
+    <Link to={to} className="row-tap min-w-0 py-3.5 pl-3 first:pl-0">
+      <p className="eyebrow truncate">{label}</p>
       {isLoading ? <Skeleton className="mt-1.5 h-7 w-14" /> : <BigNumber value={value} unit={unit} className="mt-1 block truncate text-[1.875rem]" />}
       {sub && <p className="mt-1 truncate text-xs text-muted-foreground">{sub}</p>}
     </Link>
@@ -431,7 +431,7 @@ export default function AthleteDashboardPage() {
     upcoming: upcoming.length > 0 ? (
       <section>
         <SectionHeader title={t('Nadchodzące')} href="/athlete/history" linkLabel={t('Kalendarz')} />
-        <div className="divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/50 bg-card shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]">
+        <div className="divide-y divide-border border-y border-border">
           {upcoming.slice(0, 4).map(item => (
             <AgendaRow key={item.id} date={item.date} title={item.title} meta={item.meta} href={item.href} />
           ))}
@@ -444,7 +444,7 @@ export default function AthleteDashboardPage() {
     'week-stats': (
       <section>
         <SectionHeader title={t('Ten tydzień')} href="/athlete/progress" linkLabel={t('Wykresy')} />
-        <div className="grid grid-cols-3 divide-x divide-border/50 overflow-hidden rounded-2xl border border-border/50 bg-card shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]">
+        <div className="grid grid-cols-3 divide-x divide-border border-y border-border">
           <WeekStat
             to="/athlete/history"
             label={t('Objętość')}
@@ -474,13 +474,13 @@ export default function AthleteDashboardPage() {
     plans: activeAssignedPlans.length > 0 || activePlan ? (
       <section>
         <SectionHeader title={activeAssignedPlans.length > 0 ? t('Program od trenera') : t('Twój aktywny plan')} />
-        <div className="divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/50 bg-card shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]">
+        <div className="divide-y divide-border border-y border-border">
           {activePlan && (
-            <Link to="/athlete/log" className="row-tap flex items-center gap-3 px-3.5 py-3">
+            <Link to="/athlete/log" className="row-tap flex items-center gap-3 py-3">
               <PlanImageThumb
                 imageUrl={activePlan.imageUrl}
                 fallback={
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md text-primary border border-border">
                     <CalendarIcon className="h-5 w-5" />
                   </span>
                 }
@@ -497,11 +497,11 @@ export default function AthleteDashboardPage() {
           {activeAssignedPlans.slice(0, 2).map(plan => {
             const totalWeeks = plan.stages.reduce((acc, stage) => acc + stage.weeks.length, 0);
             return (
-              <Link key={plan.id} to="/athlete/workout-plans" className="row-tap flex items-center gap-3 px-3.5 py-3">
+              <Link key={plan.id} to="/athlete/workout-plans" className="row-tap flex items-center gap-3 py-3">
                 <PlanImageThumb
                   imageUrl={plan.imageUrl}
                   fallback={
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-social">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md text-social border border-border">
                       <Award className="h-5 w-5" />
                     </span>
                   }
@@ -525,13 +525,13 @@ export default function AthleteDashboardPage() {
     recent: recentWorkouts && recentWorkouts.length > 0 ? (
       <section>
         <SectionHeader title={t('Ostatnie treningi')} href="/athlete/history" linkLabel={t('Historia')} />
-        <div className="divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/50 bg-card shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]">
+        <div className="divide-y divide-border border-y border-border">
           {recentWorkouts.slice(0, 3).map(workout => (
             <Link
               key={workout.id}
               to={`/athlete/history/${workout.id}`}
               state={{ title: workout.workoutName }}
-              className="row-tap flex items-center gap-3 px-3.5 py-3"
+              className="row-tap flex items-center gap-3 py-3"
             >
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px] font-semibold leading-tight">{workout.workoutName}</span>
@@ -550,7 +550,7 @@ export default function AthleteDashboardPage() {
     goals: goals && goals.some(goal => goal.current < goal.target) ? (
       <section>
         <SectionHeader title={t('Cele')} href="/athlete/goals" />
-        <div className="space-y-3.5 rounded-2xl border border-border/50 bg-card p-4 shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]">
+        <div className="space-y-4">
           {goals
             .filter(goal => goal.current < goal.target)
             .slice(0, 3)
@@ -616,15 +616,7 @@ export default function AthleteDashboardPage() {
   }
 
   return (
-    <div className="page space-y-4">
-      <CompleteProfileCard profile={userProfile} />
-
-      <DashboardPromos />
-
-      <div data-tour="week-strip">
-        <WeekStrip days={weekDays} doneCount={doneThisWeek.length} target={weeklyTarget} streak={gamification?.streaks.workout} />
-      </div>
-
+    <div className="page space-y-7">
       <div data-tour="today-hero">
         <TodayHero
           active={activeWorkout}
@@ -634,9 +626,17 @@ export default function AthleteDashboardPage() {
         />
       </div>
 
+      <div data-tour="week-strip" className="pt-1">
+        <WeekStrip days={weekDays} doneCount={doneThisWeek.length} target={weeklyTarget} streak={gamification?.streaks.workout} />
+      </div>
+
+      <CompleteProfileCard profile={userProfile} />
+
+      <DashboardPromos />
+
       {pendingSurveys.map(survey => (
-        <Link key={survey.id} to={`/athlete/surveys/${survey.id}`} className="row-tap flex items-center gap-3 rounded-2xl border border-border/50 bg-card px-3.5 py-3 shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-social">
+        <Link key={survey.id} to={`/athlete/surveys/${survey.id}`} className="row-tap flex items-center gap-3 border-y border-border py-3">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md text-social border border-border">
             <ClipboardCheck className="h-5 w-5" />
           </span>
           <span className="min-w-0 flex-1">

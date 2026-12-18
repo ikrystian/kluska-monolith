@@ -33,7 +33,7 @@ function Brand({ title, accent }: { title: string; accent: string }) {
       </div>
       {/* Same dark tile as the launcher icon (assets/logo.png), so the mark
           reads as the app's icon rather than a loose illustration. */}
-      <span className="grid h-36 w-36 shrink-0 place-items-center rounded-2xl border border-[#3F444C] bg-[#202329] p-1 tile-gradient">
+      <span className="grid h-36 w-36 shrink-0 place-items-center rounded-2xl border border-[#3F444C] bg-[#202329] p-1 ">
         <img src={logoMark} alt="" className="h-full w-full object-contain" decoding="async" />
       </span>
     </div>
@@ -57,7 +57,7 @@ function AuthTabs({ active }: { active: 'login' | 'register' }) {
   );
 
   return (
-    <nav className="flex rounded-xl bg-secondary p-1" aria-label={t('Logowanie lub rejestracja')}>
+    <nav className="flex segmented rounded-md border border-border p-0.5" aria-label={t('Logowanie lub rejestracja')}>
       {tab('/login', 'login', t('Logowanie'))}
       {tab('/register', 'register', t('Rejestracja'))}
     </nav>

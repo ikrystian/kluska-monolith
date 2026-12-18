@@ -110,7 +110,7 @@ export default function AthleteSurveyPage() {
 
       {done ? (
         <div className="flex flex-col items-center rounded-2xl bg-card px-6 py-10 text-center">
-          <span className="grid h-14 w-14 place-items-center rounded-full bg-volt/15 text-volt">
+          <span className="grid h-14 w-14 place-items-center text-volt">
             <CheckCircle2 className="h-7 w-7" />
           </span>
           <p className="mt-4 font-headline text-xl font-bold">{t('Dziękujemy za odpowiedzi!')}</p>

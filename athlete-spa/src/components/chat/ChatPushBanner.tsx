@@ -97,7 +97,7 @@ export function ChatPushBanner() {
     <div className="shrink-0 border-b border-border/50 bg-secondary/40 px-4 py-2.5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-primary border border-border">
             <Bell className="h-4 w-4" />
           </span>
           <p className="text-xs leading-snug text-muted-foreground">
@@ -109,7 +109,7 @@ export function ChatPushBanner() {
           size="sm"
           onClick={handleEnable}
           disabled={isEnabling}
-          className="h-8 shrink-0 rounded-full px-3 text-xs font-semibold"
+          className="h-8 shrink-0 px-3 text-xs font-semibold"
         >
           {isEnabling ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t('Włącz')}
         </Button>

@@ -132,7 +132,7 @@ export function FriendsActivityFeed({ limit = 5 }: { limit?: number }) {
   if (!activity || activity.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-border bg-card/50 p-6 text-center">
-        <span className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-secondary text-primary">
+        <span className="mx-auto mb-3 grid h-12 w-12 place-items-center text-primary">
           <UserPlus className="h-6 w-6" />
         </span>
         <p className="text-sm text-muted-foreground">

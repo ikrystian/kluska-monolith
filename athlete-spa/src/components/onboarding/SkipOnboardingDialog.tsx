@@ -31,7 +31,7 @@ export function SkipOnboardingDialog({ open, onOpenChange, onConfirmSkip, remain
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent className="gap-5">
         <AlertDialogHeader className="space-y-3">
-          <span className="grid h-12 w-12 place-items-center rounded-2xl bg-food/15 text-food">
+          <span className="grid h-12 w-12 place-items-center text-food">
             <AlertTriangle className="h-6 w-6" />
           </span>
           <AlertDialogTitle className="font-display text-[2rem] font-bold uppercase leading-[0.95]">

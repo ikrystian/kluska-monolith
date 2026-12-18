@@ -88,7 +88,7 @@ export default function ExerciseQuickViewPage() {
         {!activeWorkout && (
           <Button
             size="lg"
-            className="w-full gap-2 rounded-full"
+            className="w-full gap-2"
             onClick={() => navigate(`/athlete/log?addExercise=${exercise.id}`)}
           >
             <Plus className="h-4 w-4" />
@@ -98,7 +98,7 @@ export default function ExerciseQuickViewPage() {
         <Button
           size="lg"
           variant="outline"
-          className="w-full rounded-full"
+          className="w-full"
           onClick={() => navigate('/athlete/exercises')}
         >
           {t('Więcej w bibliotece')}

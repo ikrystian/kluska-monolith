@@ -82,9 +82,8 @@ import { purgePersistedEntries } from '@/lib/swr-cache';
 import { Skeleton } from '@/components/ui/skeleton';
 import { NewTemplateTile, TemplateTile, WorkoutExercisesPreview } from '@/components/workout/TemplateCards';
 import { FOCUS_META } from '@/components/workout/template-meta';
-import gymPhoto from '@/assets/auth-gym.jpg';
+import { photos, PHOTO_FOCUS } from '@/lib/photos';
 import { ImageCropDialog, STORY_ASPECT } from '@/components/shared/ImageCropDialog';
-import runCover from '@/assets/workout-covers/run.webp';
 import { TourAnchor } from '@/components/tour/TourAnchor';
 import { PublicPlansList, QuickCompleteDialog, ReorderPlanDaysSheet, StartPublicPlanSheet, WEEKDAY_LABELS } from '@/components/workout/PublicPlans';
 import {
@@ -1075,7 +1074,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
     return (
       <div className="no-scrollbar flex h-full flex-col overflow-y-auto">
         <div className="flex-1 space-y-3 pt-2">
-          <div className="tile-gradient-accent rounded-2xl bg-primary p-4 text-primary-foreground ring-1 ring-inset ring-white/10">
+          <div className="rounded-2xl bg-primary p-4 text-primary-foreground ring-1 ring-inset ring-white/10">
             <p className="text-[13px] font-semibold opacity-80">{t('Dobra robota!')}</p>
             <h2 className="mt-1 line-clamp-2 font-display text-[3rem] font-bold uppercase leading-[0.95]">{form.getValues('workoutName')}</h2>
           </div>
@@ -1223,7 +1222,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                 </span>
               </button>
 
-              <div className="flex h-8 shrink-0 items-center rounded-xl bg-secondary/80 p-0.5 border border-border/40" role="tablist" aria-label={t('Przełącznik widoku')}>
+              <div className="flex h-8 shrink-0 items-center segmented rounded-md border border-border p-0.5" role="tablist" aria-label={t('Przełącznik widoku')}>
                 <button
                   type="button"
                   aria-label={t('Widok listy')}
@@ -1285,7 +1284,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                     </FormItem>
                   )}
                 />
-                <div className="flex h-10 shrink-0 items-center rounded-xl bg-secondary p-1">
+                <div className="flex h-10 shrink-0 items-center segmented rounded-md border border-border p-0.5">
                   <button
                     type="button"
                     aria-label={t('Widok listy')}
@@ -1401,7 +1400,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                     exit={{ opacity: 0, y: 16 }}
                     className="app-column fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-40 px-2 pb-1.5"
                   >
-                    <div className="tile-gradient-accent relative overflow-hidden rounded-2xl bg-primary text-primary-foreground ring-1 ring-inset ring-white/10">
+                    <div className="relative overflow-hidden rounded-2xl bg-primary text-primary-foreground ring-1 ring-inset ring-white/10">
                       <div className="absolute inset-y-0 left-0 bg-black/15 transition-[width] duration-1000 ease-linear" style={{ width: `${restTimer.progress * 100}%` }} />
                       <div className="relative flex items-center gap-2 py-2 pl-4 pr-2">
                         <span className="font-display text-[2.5rem] font-bold leading-none tabular-nums">
@@ -2177,10 +2176,13 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
         )}
       </div>
 
-      <div className="rounded-2xl bg-card p-1.5">
+      <div className="rounded-xl bg-card p-1.5">
         {/* Column labels mirror the set rows below */}
-        <div className={cn('grid items-center gap-1 px-0.5 pb-1 pt-1 text-center text-xs font-medium text-muted-foreground', gridColumns)}>
-          <span>{t('Seria')}</span>
+        <div className={cn('font-label grid items-center gap-1 px-0.5 pb-1.5 pt-1 text-center text-[9px] font-bold tracking-[0.02em] text-muted-foreground [&>span]:truncate', gridColumns)}>
+          <span title={t('Seria')}>
+            <span aria-hidden>#</span>
+            <span className="sr-only">{t('Seria')}</span>
+          </span>
           <span>{t('Ostatnio')}</span>
           {exerciseType === 'weight' ? (
             <>
@@ -3098,49 +3100,67 @@ function TrainerPlanCard({
 
 function SectionHeader({ title, count, action }: { title: string; count?: number; action?: React.ReactNode }) {
   return (
-    <div className="mb-2.5 flex items-end justify-between gap-3">
-      <h2 className="font-display text-[1.75rem] font-bold uppercase leading-none">
+    <div className="rule mb-3 flex items-end justify-between gap-3 pt-3">
+      <h2 className="font-display text-[1.625rem] font-extrabold uppercase leading-none">
         {title}
-        {count ? <span className="ml-1.5 text-muted-foreground/60">{count}</span> : null}
+        {count ? <span className="num ml-2 align-top text-[0.6em] text-muted-foreground">{String(count).padStart(2, '0')}</span> : null}
       </h2>
       {action}
     </div>
   );
 }
 
-/** Small start tile: picture or plain card behind, icon chip on top, label at the bottom. */
 /**
- * A quick-start door: cover image, what it starts, and an arrow chip that
- * marks it as tappable. `primary` is the main way in and wears the brand color.
+ * The main way in: a full-bleed photo with the headline on it, like the cover
+ * of the training section. The whole picture is the button.
  */
-function QuickTile({ image, icon: Icon, iconClassName, eyebrow, title, subtitle, primary = false, className, onClick, to }: { image: string; icon: typeof Plus; iconClassName: string; eyebrow: string; title: string; subtitle: string; primary?: boolean; className?: string; onClick?: () => void; to?: string }) {
-  const tileClassName = cn(
-    'relative flex h-40 min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-border/50 bg-[#202329] p-3.5 text-left text-white transition-transform duration-150 active:scale-[0.97]',
-    className
-  );
-  const body = (
-    <>
-      <img src={image} alt="" loading="lazy" decoding="async" draggable={false} className="absolute inset-0 h-full w-full select-none object-cover" />
-      <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-black/15" />
-      <span className="relative flex items-center gap-2">
-        <span className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-full', iconClassName)}>
-          <Icon className="h-4 w-4" strokeWidth={2.5} />
+function StartHero({ eyebrow, title, subtitle, onClick }: { eyebrow: string; title: string; subtitle: string; onClick: () => void }) {
+  const photo = photos.liftWoman;
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="on-photo relative isolate -mx-4 block w-[calc(100%+2rem)] overflow-hidden bg-neutral-900 text-left transition-transform duration-150 active:scale-[0.99]"
+    >
+      <img
+        src={photo}
+        alt=""
+        decoding="async"
+        draggable={false}
+        className="absolute inset-0 h-full w-full select-none object-cover"
+        style={{ objectPosition: PHOTO_FOCUS[photo] }}
+      />
+      <span aria-hidden className="photo-scrim absolute inset-0" />
+      <span className="relative flex min-h-[22rem] flex-col justify-end px-5 pb-5 pt-16">
+        <span className="eyebrow flex items-center gap-1.5">
+          <Dumbbell className="h-3.5 w-3.5" /> {eyebrow}
         </span>
-        <span className="min-w-0 flex-1 truncate text-[11px] font-semibold uppercase tracking-wider text-white/80">{eyebrow}</span>
-        <span className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-full', primary ? 'bg-primary text-primary-foreground' : 'bg-white/15 text-white backdrop-blur-sm')}>
-          <ArrowRight className="h-4 w-4" strokeWidth={2.5} />
+        <span className="mt-2 flex items-end justify-between gap-4">
+          <span className="font-poster block text-[4rem]">{title}</span>
+          <span className="mb-1.5 grid h-12 w-12 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground">
+            <ArrowRight className="h-5 w-5" strokeWidth={2.5} />
+          </span>
         </span>
+        <span className="font-deck mt-1 block text-[1.125rem] text-foreground/85">{subtitle}</span>
       </span>
-      <span className="relative block min-w-0">
-        <span className="block font-display text-[2rem] font-bold uppercase leading-[0.95]">{title}</span>
-        <span className="mt-1 block truncate text-xs font-medium text-white/75">{subtitle}</span>
-      </span>
-    </>
+    </button>
   );
-  return to ? (
-    <Link to={to} className={tileClassName}>{body}</Link>
-  ) : (
-    <button type="button" onClick={onClick} className={tileClassName}>{body}</button>
+}
+
+/** A secondary way in, as a row: square photo, title, arrow. */
+function StartRow({ image, eyebrow, title, subtitle, onClick }: { image: string; eyebrow: string; title: string; subtitle: string; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick} className="row-tap flex w-full items-center gap-4 border-b border-border py-3 text-left">
+      <span className="relative h-[4.5rem] w-[4.5rem] shrink-0 overflow-hidden rounded-lg bg-neutral-900">
+        <img src={image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: PHOTO_FOCUS[image] }} />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="eyebrow block">{eyebrow}</span>
+        <span className="mt-0.5 block font-display text-[1.75rem] font-extrabold uppercase leading-none">{title}</span>
+        <span className="mt-1 block truncate text-[13px] text-muted-foreground">{subtitle}</span>
+      </span>
+      <ArrowRight className="h-5 w-5 shrink-0 text-muted-foreground" />
+    </button>
   );
 }
 
@@ -3314,25 +3334,17 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
         </section>
       )}
 
-      {/* Strength is the main way in, so it takes the wider tile; the run tile only exists with GPS. */}
-      <div data-tour="log-quick-start" className="grid grid-cols-5 gap-2">
-        <QuickTile
-          primary
-          className={supportsGeolocation ? 'col-span-3' : 'col-span-5'}
-          image={gymPhoto}
-          icon={Dumbbell}
-          iconClassName="bg-primary text-primary-foreground"
+      {/* Strength is the main way in, so it gets the cover; the run row only exists with GPS. */}
+      <div data-tour="log-quick-start" className="first:-mt-2">
+        <StartHero
           eyebrow={t('Siłownia')}
           title={t('Od zera')}
           subtitle={t('Pusty trening, Twoje ćwiczenia')}
           onClick={handleStartEmpty}
         />
         {supportsGeolocation && (
-          <QuickTile
-            className="col-span-2"
-            image={runCover}
-            icon={Footprints}
-            iconClassName="bg-run text-white"
+          <StartRow
+            image={photos.runStreet}
             eyebrow="GPS"
             title={t('Bieg')}
             subtitle={t('Zapis trasy')}
@@ -3417,14 +3429,14 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
             ))}
           </div>
         ) : templates.length === 0 ? (
-          <div className="overflow-hidden rounded-2xl border border-border/50 bg-card">
+          <div className="overflow-hidden rounded-2xl bg-card">
             <img src={FOCUS_META.fullbody.cover} alt="" className="aspect-[2/1] w-full object-cover" />
             <div className="p-5 text-center">
               <p className="text-[15px] font-semibold">{t('Brak szablonów')}</p>
               <p className="mx-auto mt-1 max-w-[17rem] text-sm text-muted-foreground">
                 {t('Zapisz swój stały trening, żeby zaczynać go jednym dotknięciem.')}
               </p>
-              <Button asChild size="sm" className="mt-4 rounded-full px-5">
+              <Button asChild size="sm" className="mt-4 px-5">
                 <Link to="/athlete/workouts/create">
                   <Plus /> {t('Nowy szablon')}
                 </Link>
@@ -3454,7 +3466,7 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
               {[1, 2].map(i => <div key={i} className="h-16 animate-pulse rounded-2xl bg-card" />)}
             </div>
           ) : (
-            <div className="divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
+            <div className="divide-y divide-border border-y border-border">
               {otherPlans.map(plan => (
                 <Sheet key={plan.id}>
                   <SheetTrigger asChild>
@@ -3463,7 +3475,7 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
                         imageUrl={plan.imageUrl}
                         playGifOnce
                         fallback={
-                          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
+                          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md text-primary border border-border">
                             <Calendar className="h-5 w-5" />
                           </span>
                         }

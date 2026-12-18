@@ -389,7 +389,7 @@ export function SetInfoSlide({
               variant="ghost"
               size="sm"
               onClick={applyPrevious}
-              className="h-7 px-2.5 text-xs font-bold text-primary hover:bg-primary/10 rounded-lg gap-1 shrink-0"
+              className="h-7 px-2.5 text-xs font-bold text-primary hover:bg-primary/10 gap-1 shrink-0"
             >
               <Sparkles className="h-3 w-3" />
               {t('Użyj')}

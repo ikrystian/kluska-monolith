@@ -3,10 +3,10 @@ import { formatDate, localeTag, t } from '@/i18n';
 import {
   COLORS,
   FONT_BODY,
-  FONT_DISPLAY,
   FONT_HEADLINE,
   SHARE_SIZES,
   canvasToPngBlob,
+  displayFont,
   ensureFonts,
   fitEllipsis,
   setLetterSpacing,
@@ -201,7 +201,7 @@ export async function renderWorkoutShareImage(photoUrl: string, workout: Workout
 
     // Title, bottom-anchored so a one-line name sits just above the meta line.
     ctx.fillStyle = COLORS.text;
-    ctx.font = `800 ${TITLE_SIZE}px ${FONT_DISPLAY}`;
+    ctx.font = displayFont(TITLE_SIZE);
     setLetterSpacing(ctx, 0);
     const titleLines = wrapLines(ctx, workout.workoutName.toUpperCase(), CONTENT_WIDTH, TITLE_MAX_LINES);
     const firstTitleY = TITLE_LAST_Y - (titleLines.length - 1) * TITLE_LINE_HEIGHT;
@@ -267,7 +267,7 @@ export async function renderWorkoutShareImage(photoUrl: string, workout: Workout
       let tileWidths: number[] = [];
       setLetterSpacing(ctx, 0);
       for (; valueSize > 56; valueSize -= 2) {
-        ctx.font = `800 ${valueSize}px ${FONT_DISPLAY}`;
+        ctx.font = displayFont(valueSize);
         tileWidths = tiles.map((tile, i) => Math.max(ctx.measureText(tile.value).width, labelWidths[i]));
         const total = tileWidths.reduce((sum, w) => sum + w, 0);
         if (total + MIN_TILE_GAP * (tiles.length - 1) <= CONTENT_WIDTH) break;
@@ -280,7 +280,7 @@ export async function renderWorkoutShareImage(photoUrl: string, workout: Workout
       let x = CONTENT_X;
       tiles.forEach((tile, i) => {
         ctx.fillStyle = COLORS.text;
-        ctx.font = `800 ${valueSize}px ${FONT_DISPLAY}`;
+        ctx.font = displayFont(valueSize);
         setLetterSpacing(ctx, 0);
         ctx.fillText(tile.value, x, STATS_VALUE_Y);
 

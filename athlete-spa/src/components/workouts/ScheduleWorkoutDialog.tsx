@@ -259,7 +259,7 @@ export function ScheduleWorkoutDialog({
                     <Button
                         onClick={handleSchedule}
                         disabled={!selectedDate || isLoading}
-                        className="w-full h-12 text-lg font-semibold  text-black rounded-xl"
+                        className="w-full h-12 text-lg font-semibold  text-black"
                     >
                         {isLoading ? t('Planowanie...') : t('Zaplanuj trening')}
                     </Button>

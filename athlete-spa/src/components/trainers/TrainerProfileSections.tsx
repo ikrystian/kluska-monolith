@@ -155,7 +155,7 @@ export function CertificationsSection({ items }: { items: NonNullable<TrainerCar
             key={`${c.name}-${c.year ?? ''}`}
             className="flex items-center gap-3 rounded-2xl bg-card p-3.5"
           >
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md text-primary border border-border">
               <Award className="h-5 w-5" />
             </span>
             <span className="min-w-0 flex-1">
@@ -182,7 +182,7 @@ export function TestimonialsSection({ items }: { items: NonNullable<TrainerCard[
             <Quote className="h-6 w-6 text-primary/70" />
             <blockquote className="mt-3 flex-1 text-sm leading-relaxed">{t.text}</blockquote>
             <div className="mt-4 flex items-center gap-2.5">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-secondary text-xs font-bold uppercase">
+              <span className="grid h-8 w-8 place-items-center rounded-md text-xs font-bold uppercase border border-border">
                 {t.author.charAt(0)}
               </span>
               <span className="text-sm font-bold">{t.author}</span>
@@ -227,7 +227,7 @@ export function HowItWorks() {
       <ol className="space-y-2.5">
         {STEPS.map(([title, text], i) => (
           <li key={title} className="flex items-start gap-4 rounded-2xl bg-card p-4">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary/10 font-display text-lg font-bold text-primary">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md font-display text-lg font-bold text-primary border border-border">
               {i + 1}
             </span>
             <div>
@@ -264,7 +264,7 @@ export function SocialLinks({ links }: { links: UserProfile['socialLinks'] }) {
             rel="noopener noreferrer"
             className="flex items-center gap-2.5 rounded-full bg-card py-2 pl-2 pr-4 transition-colors hover:bg-secondary/50 active:scale-[0.98]"
           >
-            <span className="grid h-8 w-8 place-items-center rounded-full" style={{ backgroundColor: tint(color, 15), color }}>
+            <span className="grid h-8 w-8 place-items-center" style={{ color }}>
               <Icon className="h-4 w-4" />
             </span>
             <span className="text-sm font-semibold">{label}</span>

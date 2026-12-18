@@ -100,7 +100,7 @@ export function WeeklySummary({ runs, isLoading }: { runs: RunActivity[]; isLoad
 
   return (
     <section className="rounded-2xl bg-card p-5">
-      <div role="group" aria-label={t('Zakres podsumowania')} className="inline-flex rounded-full bg-secondary p-1">
+      <div role="group" aria-label={t('Zakres podsumowania')} className="inline-flex segmented rounded-md border border-border p-0.5">
         {PERIOD_OPTIONS.map(option => (
           <button
             key={option.id}

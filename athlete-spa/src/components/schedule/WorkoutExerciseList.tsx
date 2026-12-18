@@ -74,7 +74,7 @@ function ExerciseRow({
     return (
         <li className="rounded-xl border border-border/60 bg-card/60 p-3">
             <div className="flex items-start gap-3">
-                <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-secondary font-headline text-xs font-bold text-primary">
+                <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md font-headline text-xs font-bold text-primary border border-border">
                     {index}
                 </span>
                 <div className="min-w-0 flex-1">

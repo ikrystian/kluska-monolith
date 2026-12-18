@@ -21,13 +21,14 @@ import {
 import { formatHours, formatKm } from '@/components/running/running-format';
 import { AdSlot } from '@/components/ads/AdSlot';
 import { formatDate, formatNumber, t } from '@/i18n';
+import { photos } from '@/lib/photos';
 
 const PAGE_SIZE = 20;
 
 function StatTile({ icon: Icon, label, value, isLoading }: { icon: LucideIcon; label: string; value: string; isLoading: boolean }) {
   return (
     <div className="rounded-2xl bg-card p-4">
-      <span className="grid h-9 w-9 place-items-center rounded-xl" style={{ backgroundColor: tint(RIDE_COLOR, 15), color: RIDE_COLOR }}>
+      <span className="grid h-9 w-9 place-items-center" style={{ color: RIDE_COLOR }}>
         <Icon className="h-[18px] w-[18px]" />
       </span>
       <p className="mt-3 text-xs font-semibold text-muted-foreground">{label}</p>
@@ -48,7 +49,7 @@ function RideRow({ ride }: { ride: RideActivity }) {
       state={{ title: rideTitle(ride) }}
       className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-secondary/50 active:bg-secondary"
     >
-      <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl" style={{ backgroundColor: tint(RIDE_COLOR, 15), color: RIDE_COLOR }}>
+      <span className="grid h-12 w-12 shrink-0 place-items-center" style={{ color: RIDE_COLOR }}>
         <Bike className="h-6 w-6" />
       </span>
       <div className="min-w-0 flex-1">
@@ -109,7 +110,7 @@ export default function CyclingPage() {
         <button
           type="button"
           onClick={openManual}
-          className="tile-gradient-accent group flex min-w-0 items-center justify-between gap-3 rounded-2xl p-4 text-left text-white ring-1 ring-inset ring-white/10 transition-transform active:scale-[0.98]"
+          className="group flex min-w-0 items-center justify-between gap-3 rounded-2xl p-4 text-left text-white ring-1 ring-inset ring-white/10 transition-transform active:scale-[0.98]"
           style={{ backgroundColor: RIDE_COLOR }}
         >
           <span className="min-w-0">
@@ -175,7 +176,7 @@ export default function CyclingPage() {
             )}
           </>
         ) : (
-          <EmptyState
+          <EmptyState photo={photos.ride}
             icon={Bike}
             title={t('Brak jazd')}
             description={t('Zapisz pierwszą jazdę na rowerze stacjonarnym — czas, dystans, moc i tętno.')}

@@ -48,6 +48,7 @@ import {
 } from '@/components/history/history-model';
 import { AdSlot } from '@/components/ads/AdSlot';
 import { formatDate, localeTag, plural, t } from '@/i18n';
+import { photos } from '@/lib/photos';
 
 const PAGE_SIZE = 20;
 const CALENDAR_VIEW_STORAGE_KEY = 'kluska:history-calendar-view';
@@ -472,7 +473,7 @@ export default function HistoryPage() {
             )}
           </section>
         ) : monthScopedItems.length === 0 ? (
-          <EmptyState
+          <EmptyState photo={photos.stairs}
             icon={HistoryIcon}
             title={!isViewingCurrentMonth ? t('Brak wpisów w tym miesiącu') : EMPTY_COPY[filter].title}
             description={

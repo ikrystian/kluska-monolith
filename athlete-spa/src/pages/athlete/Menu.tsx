@@ -34,6 +34,7 @@ import {
 import { resolveMediaUrl } from '@/lib/api-client';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
+import { photos, PHOTO_FOCUS } from '@/lib/photos';
 import { AdSlot } from '@/components/ads/AdSlot';
 import { plural, t } from '@/i18n';
 import { useSnow } from '@/hooks/useSnow';
@@ -69,8 +70,8 @@ const THEME_OPTIONS = [
  * Cells of one card sit on the border colour with a 1px gap, which draws even
  * hairlines between them in both directions without per-cell border logic.
  */
-const CARD = 'overflow-hidden rounded-2xl border border-border/50 bg-border/70';
-const CELL = 'bg-card transition-colors active:bg-secondary';
+const CARD = 'overflow-hidden border-t border-border';
+const CELL = 'border-b border-border bg-background transition-colors active:bg-secondary';
 const ICON = 'h-5 w-5 shrink-0 text-muted-foreground';
 
 /**
@@ -84,7 +85,7 @@ function tidyLabel(label: string) {
 /** Section heading in the header's condensed face, so groups read as landmarks while scrolling. */
 function SectionTitle({ id, children }: { id?: string; children: ReactNode }) {
   return (
-    <h2 id={id} className="mb-2.5 px-1 font-display text-[1.125rem] font-bold uppercase leading-none tracking-[0.04em]">
+    <h2 id={id} className="mb-3 font-display text-[1.375rem] font-extrabold uppercase leading-none">
       {children}
     </h2>
   );
@@ -116,7 +117,7 @@ function DirectorySection({ title, leaves }: { title: string; leaves: NavLeaf[] 
   return (
     <section data-tour="menu-directory" aria-labelledby={id}>
       <SectionTitle id={id}>{title}</SectionTitle>
-      <ul className={cn(CARD, 'grid grid-cols-2 sm:grid-cols-1  lg:grid-cols-2 gap-px')}>
+      <ul className={cn(CARD, 'grid grid-cols-2 sm:grid-cols-1 lg:grid-cols-2 [&>li:nth-child(odd)>a]:border-r sm:[&>li:nth-child(odd)>a]:border-r-0 lg:[&>li:nth-child(odd)>a]:border-r')}>
         {leaves.map((leaf, index) => (
           <DirectoryCell
             key={leaf.href}
@@ -138,21 +139,19 @@ function Shortcuts({ leaves, snow }: { leaves: NavLeaf[]; snow: boolean }) {
   return (
     <section data-tour="menu-shortcuts" aria-labelledby="menu-shortcuts">
       <SectionTitle id="menu-shortcuts">{t('Szybki dostęp')}</SectionTitle>
-      <ul className={cn(CARD, 'grid grid-cols-4 sm:grid-cols-4 md:grid-cols-2 lg:grid-cols-4 gap-px', snow && 'ring-1 ring-sky-300/35 dark:ring-sky-200/20')}>
+      <ul className={cn('no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto scroll-px-4 px-4', snow && 'pb-1')}>
         {leaves.map(leaf => {
-          const Icon = leaf.icon;
+          const photo = shortcutPhoto(leaf.href);
           return (
-            <li key={leaf.href} className="min-w-0">
+            <li key={leaf.href} className="w-[8.5rem] shrink-0 snap-start">
               <Link
                 to={leaf.href}
                 onClick={() => haptic('tap')}
-                className={cn(CELL, 'flex h-full flex-col items-center gap-2 px-1.5 pb-2.5 pt-3.5 text-center')}
+                className="on-photo relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-xl bg-neutral-900 p-3 transition-transform active:scale-[0.97]"
               >
-                <Icon className="h-[22px] w-[22px] shrink-0 text-primary" />
-                {/* Two lines are reserved either way, so icons line up across the row. */}
-                <span className="line-clamp-2 min-h-[1.75rem] text-xs font-medium leading-[0.875rem]">
-                  {tidyLabel(leaf.label)}
-                </span>
+                <img src={photo} alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover" style={{ objectPosition: PHOTO_FOCUS[photo] }} />
+                <span aria-hidden className="photo-scrim-soft absolute inset-0 -z-10" />
+                <span className="font-display line-clamp-2 text-[1.375rem] font-extrabold uppercase leading-[0.95]">{tidyLabel(leaf.label)}</span>
               </Link>
             </li>
           );
@@ -160,6 +159,30 @@ function Shortcuts({ leaves, snow }: { leaves: NavLeaf[]; snow: boolean }) {
       </ul>
     </section>
   );
+}
+
+/** Which photo a shortcut wears: the scene the screen is about. */
+function shortcutPhoto(href: string): string {
+  const table: [string, string][] = [
+    ['exercises', photos.chalk],
+    ['history', photos.stairs],
+    ['nutrition', photos.bowlBlack],
+    ['diet', photos.chickenPlate],
+    ['shopping', photos.mealPrep],
+    ['progress', photos.sprintBlocks],
+    ['measurements', photos.kettlebell],
+    ['running', photos.runSunset],
+    ['cycling', photos.ride],
+    ['habits', photos.stretchSun],
+    ['social', photos.crewCheer],
+    ['challenges', photos.race],
+    ['goals', photos.startDark],
+    ['workouts', photos.liftSetup],
+    ['log', photos.liftWoman],
+    ['knowledge', photos.gymBench],
+    ['trainers', photos.boxing],
+  ];
+  return table.find(([key]) => href.includes(key))?.[1] ?? photos.gymBench;
 }
 
 /** A full-width row with a second line: search results and the recent list. */
@@ -225,7 +248,7 @@ function TrainerBanner({ trainerId }: { trainerId: string }) {
   return (
     <section aria-labelledby="menu-trainer">
       <SectionTitle id="menu-trainer">{t('Twój trener')}</SectionTitle>
-      <div className={cn(CARD, 'grid grid-cols-[1fr_auto] gap-px')}>
+      <div className={cn(CARD, 'grid grid-cols-[1fr_auto]')}>
         <Link
           to={`/athlete/trainers/${trainer.id}`}
           onClick={() => haptic('tap')}
@@ -262,7 +285,7 @@ function ThemeRow() {
     <div className="flex h-14 items-center gap-3 bg-card pl-3.5 pr-2.5">
       <Palette className={ICON} />
       <p className="flex-1 text-[15px] font-semibold">{t('Motyw')}</p>
-      <div role="radiogroup" aria-label={t('Motyw aplikacji')} className="flex shrink-0 gap-0.5 rounded-full bg-secondary p-0.5">
+      <div role="radiogroup" aria-label={t('Motyw aplikacji')} className="flex shrink-0 gap-0.5 segmented rounded-md border border-border p-0.5">
         {THEME_OPTIONS.map(({ id, label }) => {
           const active = current === id;
           return (
@@ -405,7 +428,7 @@ export default function MenuPage() {
               if (e.key === 'Enter' && results?.[0]) navigate(results[0].href);
               if (e.key === 'Escape') closeSearch();
             }}
-            className="h-12 w-full rounded-2xl border border-transparent bg-card pl-11 pr-10 text-[15px] outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/60 [&::-webkit-search-cancel-button]:hidden"
+            className="h-12 w-full rounded-md border border-transparent bg-card pl-11 pr-10 text-[15px] outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/60 [&::-webkit-search-cancel-button]:hidden"
           />
           {query && (
             <button
@@ -440,7 +463,7 @@ export default function MenuPage() {
                 <SectionTitle id="menu-results">
                   {plural(results.length, 'wynik', 'wyniki', 'wyników')}
                 </SectionTitle>
-                <ul className={cn(CARD, 'grid grid-cols-1 gap-px')}>
+                <ul className={cn(CARD, 'grid grid-cols-1')}>
                   {results.map(leaf => {
                     const group = findNavGroup(leaf.href)?.label;
                     return (
@@ -472,7 +495,7 @@ export default function MenuPage() {
             {recentLeaves.length > 0 && (
               <section aria-labelledby="menu-recent">
                 <SectionTitle id="menu-recent">{t('Ostatnio otwierane')}</SectionTitle>
-                <ul className={cn(CARD, 'grid grid-cols-1 gap-px')}>
+                <ul className={cn(CARD, 'grid grid-cols-1')}>
                   {recentLeaves.map(leaf => (
                     <DetailRow key={leaf.href} leaf={leaf} />
                   ))}
@@ -496,7 +519,7 @@ export default function MenuPage() {
 
           <section aria-labelledby="menu-account">
             <SectionTitle id="menu-account">{t('Konto')}</SectionTitle>
-            <div className={cn(CARD, 'grid grid-cols-1 gap-px')}>
+            <div className={cn(CARD, 'grid grid-cols-1')}>
               <ProfileRow snow={snow} />
               {settingsLeaf && (
                 <Link

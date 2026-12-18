@@ -1,6 +1,7 @@
 import { Link, Outlet } from 'react-router-dom';
 import { UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { photos, PHOTO_FOCUS } from '@/lib/photos';
 import { useCollection, useUser } from '@/lib/db-hooks';
 import type { WorkoutLog } from '@/lib/types';
 import { plural, t, tx } from '@/i18n';
@@ -31,14 +32,16 @@ export function RequireFullAccount() {
   const hasProgress = workoutCount > 0;
 
   return (
-    <div className="flex h-full min-h-[60vh] flex-col items-center justify-center gap-4 p-6 text-center">
-      <span className="bg-primary text-primary-foreground grid h-14 w-14 place-items-center rounded-2xl">
-        <UserPlus className="h-6 w-6 text-primary-foreground" />
-      </span>
-      <h2 className="font-display text-4xl font-bold uppercase">
+    <div className="on-photo relative isolate flex h-full min-h-[calc(100dvh-var(--app-top)-var(--app-bottom))] flex-col justify-end gap-4 overflow-hidden bg-neutral-900 px-5 pb-8 pt-24">
+      <img src={photos.crewCheer} alt="" aria-hidden className="absolute inset-0 -z-10 h-full w-full object-cover" style={{ objectPosition: PHOTO_FOCUS[photos.crewCheer] }} />
+      <span aria-hidden className="photo-scrim absolute inset-0 -z-10" />
+      <p className="eyebrow flex items-center gap-1.5">
+        <UserPlus className="h-3.5 w-3.5" /> {t('Załóż konto')}
+      </p>
+      <h2 className="font-poster text-[3.25rem]">
         {hasProgress ? t('Nie zostawiaj swoich postępów') : t('Ta funkcja wymaga konta')}
       </h2>
-      <p className="max-w-sm text-sm text-muted-foreground">
+      <p className="font-deck max-w-sm text-[1.125rem] leading-snug text-foreground/85">
         {hasProgress ? (
           tx(
             'Masz już <b>{workouts}</b> zapisane na tym urządzeniu. Załóż darmowe konto, aby odblokować tę funkcję — wszystko, co zbudowałeś, zostaje z Tobą.',
@@ -51,7 +54,7 @@ export function RequireFullAccount() {
           t('Korzystasz z aplikacji jako gość. Załóż darmowe konto, aby odblokować tę funkcję — wszystkie dotychczasowe dane z tego urządzenia zostaną zachowane.')
         )}
       </p>
-      <Button asChild className="h-12 px-8 text-base font-bold">
+      <Button asChild className="h-12 w-full text-base font-bold">
         <Link to="/register">
           {hasProgress ? t('Zachowaj postępy i odblokuj') : t('Załóż konto')}
         </Link>

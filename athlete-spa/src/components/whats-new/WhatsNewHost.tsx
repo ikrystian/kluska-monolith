@@ -105,7 +105,7 @@ export function WhatsNewHost() {
               {t('Zobacz wszystkie nowości (jeszcze {more})', { more: plural(hiddenCount, 'wpis', 'wpisy', 'wpisów') })}
             </Link>
           )}
-          <Button className="w-full rounded-full" onClick={close}>
+          <Button className="w-full" onClick={close}>
             {t('Rozumiem')}
           </Button>
         </div>

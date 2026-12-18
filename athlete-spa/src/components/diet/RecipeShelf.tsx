@@ -79,7 +79,7 @@ export function RecipeShelf({ recipes, isLoading, onQuickAdd, showEmpty }: Recip
                 </div>
             ) : recipes.length === 0 ? (
                 <div className="flex items-center gap-3 rounded-2xl bg-card p-4">
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-food/15 text-accent">
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-md text-accent border border-border">
                         <ChefHat className="h-5 w-5" />
                     </span>
                     <div className="min-w-0">

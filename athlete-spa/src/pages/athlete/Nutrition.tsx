@@ -235,7 +235,7 @@ export default function NutritionPage() {
                             disabled={copying !== null}
                             className="pressable-sm flex w-full items-center gap-3 rounded-2xl border border-dashed border-border px-4 py-3 text-left disabled:opacity-60"
                         >
-                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-secondary text-volt">
+                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-volt border border-border">
                                 {copying === 'all' ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <CopyPlus className="h-[18px] w-[18px]" />}
                             </span>
                             <span className="min-w-0 flex-1">

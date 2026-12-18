@@ -122,7 +122,7 @@ export function MealSection({ type, entries, highlighted, onAdd, onOpenEntry, on
                         </span>
                     </span>
                     <span className="shrink-0 text-[13px] font-semibold tabular-nums text-muted-foreground">{formatKcal(previousTotals.calories)} kcal</span>
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-secondary text-volt">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-volt border border-border">
                         {isCopying ? <Loader2 className="h-4 w-4 animate-spin" /> : <CopyPlus className="h-4 w-4" />}
                     </span>
                 </button>

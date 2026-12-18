@@ -150,8 +150,8 @@ export function AccountTypeSection() {
             {BENEFITS.map(({ icon: Icon, color, title, text }) => (
               <li key={title} className="flex gap-3">
                 <span
-                  className="grid h-9 w-9 shrink-0 place-items-center rounded-xl"
-                  style={{ backgroundColor: tint(color, 15), color }}
+                  className="grid h-9 w-9 shrink-0 place-items-center"
+                  style={{ color }}
                 >
                   <Icon className="h-[18px] w-[18px]" />
                 </span>

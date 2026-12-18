@@ -139,7 +139,7 @@ export default function ArticlePage() {
   if (!article) {
     return (
       <div className="mx-auto flex min-h-[60svh] max-w-md flex-col items-center justify-center px-6 text-center">
-        <span className="mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-secondary text-primary">
+        <span className="mb-4 grid h-16 w-16 place-items-center text-primary">
           <BookOpen className="h-8 w-8" />
         </span>
         <h1 className="font-headline text-2xl font-bold">{t('Nie znaleziono artykułu')}</h1>
@@ -207,8 +207,8 @@ export default function ArticlePage() {
 
           <div className="mt-5 flex items-center gap-3 border-b border-border/60 pb-6">
             <span
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-sm font-bold"
-              style={{ backgroundColor: `color-mix(in srgb, ${color} 15%, transparent)`, color }}
+              className="grid h-11 w-11 shrink-0 place-items-center text-sm font-bold"
+              style={{ color }}
               aria-hidden
             >
               {getInitials(article.authorName)}
@@ -252,7 +252,7 @@ export default function ArticlePage() {
         )}
         <footer className={cn(isRecipe ? 'mt-3' : 'mt-10', 'flex items-center justify-between gap-3 rounded-2xl bg-card p-4')}>
           <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-volt/15 text-volt">
+            <span className="grid h-10 w-10 place-items-center rounded-md text-volt border border-border">
               <Check className="h-5 w-5" />
             </span>
             <div>
@@ -356,7 +356,7 @@ function RecipeCard({ article, onAdd }: { article: Article; onAdd: () => void })
         </p>
       )}
 
-      <Button className="mt-4 h-12 w-full rounded-2xl text-[15px]" onClick={onAdd}>
+      <Button className="mt-4 h-12 w-full text-[15px]" onClick={onAdd}>
         <Plus className="mr-2 h-4 w-4" />
         {t('Dodaj do jadłospisu')}
       </Button>
@@ -453,7 +453,7 @@ function IngredientsCard({ article }: { article: Article }) {
 
       <Button
         variant="secondary"
-        className="mt-3 h-12 w-full rounded-2xl text-[15px]"
+        className="mt-3 h-12 w-full text-[15px]"
         onClick={() => add(missing, 'all')}
         disabled={missing.length === 0 || busy !== null}
       >

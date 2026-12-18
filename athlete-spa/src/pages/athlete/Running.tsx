@@ -44,6 +44,7 @@ import {
 import { TourAnchor } from '@/components/tour/TourAnchor';
 import { AdSlot } from '@/components/ads/AdSlot';
 import { plural, t } from '@/i18n';
+import { photos, PHOTO_FOCUS } from '@/lib/photos';
 
 type SourceFilter = 'all' | 'app' | 'strava';
 
@@ -71,7 +72,7 @@ function StatTile({
 }) {
   return (
     <div className="rounded-2xl bg-card p-4">
-      <span className="grid h-9 w-9 place-items-center rounded-xl" style={{ backgroundColor: tint(color, 15), color }}>
+      <span className="grid h-9 w-9 place-items-center" style={{ color }}>
         <Icon className="h-[18px] w-[18px]" />
       </span>
       <p className="mt-3 text-xs font-semibold text-muted-foreground">{label}</p>
@@ -226,46 +227,48 @@ export default function RunningPage() {
 
   return (
     <div className="page space-y-5">
-      <section data-tour="running-start" className="grid grid-cols-[1fr_auto] gap-2.5">
-        <button
-          type="button"
-          onClick={openPrimary}
-          className="tile-gradient-accent group flex min-w-0 items-center justify-between gap-3 rounded-2xl bg-lime p-4 text-left text-lime-foreground ring-1 ring-inset ring-white/10 transition-transform active:scale-[0.98]"
-        >
-          <span className="min-w-0">
-            <span className="block text-[13px] font-semibold opacity-75">
-              {supportsGeolocation ? t('Trasa z GPS') : t('Bez GPS')}
+      <section data-tour="running-start" className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900">
+        <img
+          src={photos.runSunset}
+          alt=""
+          aria-hidden
+          className="absolute inset-0 -z-10 h-full w-full object-cover"
+          style={{ objectPosition: PHOTO_FOCUS[photos.runSunset] }}
+        />
+        <span aria-hidden className="photo-scrim absolute inset-0 -z-10" />
+        <div className="flex min-h-[20rem] flex-col justify-end px-5 pb-5 pt-16">
+          <button type="button" onClick={openPrimary} className="group flex min-w-0 items-end justify-between gap-4 text-left">
+            <span className="min-w-0">
+              <span className="eyebrow block">{supportsGeolocation ? t('Trasa z GPS') : t('Bez GPS')}</span>
+              <span className="font-poster mt-2 block text-[4rem]">{supportsGeolocation ? t('Biegnij') : t('Dodaj bieg')}</span>
             </span>
-            <span className="mt-0.5 block font-display text-[2.25rem] font-bold uppercase leading-none">
-              {supportsGeolocation ? t('Biegnij') : t('Dodaj bieg')}
+            <span className="mb-2 grid h-14 w-14 shrink-0 place-items-center rounded-md bg-lime text-lime-foreground transition-transform group-active:scale-90">
+              {supportsGeolocation ? <Play className="h-6 w-6 fill-current" /> : <Plus className="h-6 w-6" />}
             </span>
-          </span>
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-lime-foreground text-lime">
-            {supportsGeolocation ? <Play className="h-5 w-5 fill-current" /> : <Plus className="h-5 w-5" />}
-          </span>
-        </button>
-        <div className="flex w-[4.5rem] flex-col gap-2.5">
-          {supportsGeolocation && (
-            <button
-              type="button"
-              onClick={() => setManualOpen(true)}
-              aria-label={t('Dodaj bieg ręcznie')}
-              className="row-tap grid flex-1 place-items-center rounded-2xl border border-border/50 bg-card shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]"
-            >
-              <Plus className="h-5 w-5" />
-            </button>
-          )}
-          {isStravaConnected && (
-            <button
-              type="button"
-              onClick={handleSyncStrava}
-              disabled={isSyncing}
-              aria-label={t('Pobierz biegi ze Strava')}
-              className="row-tap grid flex-1 place-items-center rounded-2xl border border-border/50 bg-card shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]"
-              style={{ color: STRAVA_COLOR }}
-            >
-              {isSyncing ? <Loader2 className="h-5 w-5 animate-spin" /> : <RefreshCw className="h-5 w-5" />}
-            </button>
+          </button>
+          {(supportsGeolocation || isStravaConnected) && (
+            <div className="mt-4 flex gap-2 border-t border-white/25 pt-4">
+              {supportsGeolocation && (
+                <button
+                  type="button"
+                  onClick={() => setManualOpen(true)}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-md border border-white/35 bg-white/10 px-3 text-sm font-semibold backdrop-blur-sm active:bg-white/20"
+                >
+                  <Plus className="h-4 w-4" /> {t('Dodaj bieg ręcznie')}
+                </button>
+              )}
+              {isStravaConnected && (
+                <button
+                  type="button"
+                  onClick={handleSyncStrava}
+                  disabled={isSyncing}
+                  aria-label={t('Pobierz biegi ze Strava')}
+                  className="grid h-10 w-10 place-items-center rounded-md border border-white/35 bg-white/10 backdrop-blur-sm active:bg-white/20"
+                >
+                  {isSyncing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+                </button>
+              )}
+            </div>
           )}
         </div>
       </section>
@@ -359,7 +362,7 @@ export default function RunningPage() {
         <SectionTitle
           action={
             hasStrava && runs.length > 0 ? (
-              <div className="flex gap-1 rounded-full bg-card p-1" role="tablist" aria-label={t('Źródło biegów')}>
+              <div className="flex gap-1 segmented rounded-md border border-border p-0.5" role="tablist" aria-label={t('Źródło biegów')}>
                 {SOURCE_FILTERS.map(f => (
                   <button
                     key={f.id}
@@ -400,7 +403,7 @@ export default function RunningPage() {
         ) : runs.length > 0 ? (
           <EmptyState title={t('Brak biegów z tego źródła')} />
         ) : (
-          <EmptyState
+          <EmptyState photo={photos.runStreet}
             icon={Footprints}
             title={t('Brak biegów')}
             description={supportsGeolocation ? t('Nagraj pierwszy bieg z GPS albo dodaj go ręcznie.') : t('Dodaj swój pierwszy bieg.')}

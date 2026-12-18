@@ -53,7 +53,7 @@ export function AthleteNutritionTab({ athleteId }: { athleteId: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between rounded-2xl bg-card p-1.5">
+      <div className="flex items-center justify-between rounded-md border border-border p-1.5">
         <Button variant="ghost" size="icon" aria-label={t('Poprzedni tydzień')} onClick={() => setAnchor(day => shiftISO(day, -7))}>
           <ChevronLeft className="h-5 w-5" />
         </Button>

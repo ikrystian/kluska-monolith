@@ -90,13 +90,10 @@ const HeroStat = ({
   isLoading: boolean;
   lead?: boolean;
 }) => (
-  <div className={cn('flex min-w-0 flex-col rounded-2xl border border-border/50 bg-card p-4 shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]', lead && 'row-span-2 justify-between')}>
-    <p className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-      <span
-        className="grid h-7 w-7 shrink-0 place-items-center rounded-lg"
-        style={{ backgroundColor: `color-mix(in srgb, ${color} 16%, transparent)`, color }}
-      >
-        <Icon className="h-4 w-4" />
+  <div className={cn('flex min-w-0 flex-col rounded-2xl bg-card p-4', lead && 'row-span-2 justify-between')}>
+    <p className="eyebrow flex items-center gap-1.5">
+      <span className="shrink-0" style={{ color }}>
+        <Icon className="h-3.5 w-3.5" />
       </span>
       <span className="truncate">{label}</span>
     </p>
@@ -169,8 +166,8 @@ const StatTabs = ({
   onChange: (tab: DetailTab) => void;
   children: ReactNode;
 }) => (
-  <section className="rounded-2xl border border-border/50 bg-card p-4 shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]">
-    <div role="tablist" aria-label={t('Szczegóły')} className="grid grid-cols-3 gap-1 rounded-full bg-secondary p-1">
+  <section className="rounded-2xl bg-card p-4">
+    <div role="tablist" aria-label={t('Szczegóły')} className="grid grid-cols-3 gap-1 segmented rounded-md border border-border p-0.5">
       {DETAIL_TABS.map(tab => (
         <button
           key={tab.key}
@@ -373,8 +370,8 @@ export function ProfileSummary() {
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="font-headline text-lg font-bold tracking-tight">{t('Podsumowanie')}</h2>
+      <div className="rule flex items-center justify-between gap-3 pt-3">
+        <h2 className="font-display text-[1.375rem] font-extrabold uppercase leading-none">{t('Podsumowanie')}</h2>
         <button
           type="button"
           onClick={() => setDialogOpen(true)}
@@ -422,7 +419,7 @@ export function ProfileSummary() {
 
       {isEmpty ? (
         <div className="rounded-2xl border border-dashed border-border bg-card/50 p-6 text-center">
-          <span className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-secondary text-primary">
+          <span className="mx-auto mb-3 grid h-12 w-12 place-items-center text-primary">
             <Activity className="h-6 w-6" />
           </span>
           <p className="text-sm text-muted-foreground">{t('Brak aktywności w wybranym okresie.')}</p>
@@ -454,10 +451,10 @@ export function ProfileSummary() {
               <>
             <StatCell label={t('Serie')} icon={Layers} accent={SUMMARY_COLORS.strength} value={fmtNumber(summary.sets)} hint={`${fmtNumber(summary.reps)} ${pluralForm(summary.reps, 'powtórzenie', 'powtórzenia', 'powtórzeń')}`} isLoading={isLoading} />
             <StatCell label={t('Czas na siłowni')} icon={Dumbbell} accent={SUMMARY_COLORS.strength} value={strengthTime.value} unit={strengthTime.unit} hint={plural(summary.workoutCount, 'trening', 'treningi', 'treningów')} isLoading={isLoading} />
-            <div className="tile-gradient col-span-2 flex items-center gap-3 rounded-xl border border-border/40 bg-secondary/60 p-3">
+            <div className="col-span-2 flex items-center gap-3 rounded-xl border border-border/40 bg-secondary/60 p-3">
               <span
-                className="grid h-9 w-9 shrink-0 place-items-center rounded-lg"
-                style={{ backgroundColor: `color-mix(in srgb, ${SUMMARY_COLORS.strength} 16%, transparent)`, color: SUMMARY_COLORS.strength }}
+                className="grid h-9 w-9 shrink-0 place-items-center"
+                style={{ color: SUMMARY_COLORS.strength }}
               >
                 <Medal className="h-4 w-4" />
               </span>

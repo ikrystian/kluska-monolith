@@ -9,7 +9,7 @@ function Tile({ icon: Icon, color, value, label }: { icon: LucideIcon; color: st
   return (
     <div className="rounded-2xl bg-card p-4">
       <dt className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg" style={{ backgroundColor: tint(color, 16), color }}>
+        <span className="grid h-7 w-7 shrink-0 place-items-center" style={{ color }}>
           <Icon className="h-4 w-4" />
         </span>
         <span className="truncate">{label}</span>

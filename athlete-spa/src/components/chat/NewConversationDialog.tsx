@@ -59,7 +59,7 @@ export function NewConversationDialog({
         {trigger ? (
           trigger
         ) : (
-          <Button size="sm" className="h-9 gap-1.5 rounded-full px-3.5 text-xs font-semibold shadow-sm">
+          <Button size="sm" className="h-9 gap-1.5 px-3.5 text-xs font-semibold shadow-sm">
             <Plus className="h-4 w-4" />
             <span>{t('Nowa rozmowa')}</span>
           </Button>

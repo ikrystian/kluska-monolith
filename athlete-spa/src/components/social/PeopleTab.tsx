@@ -98,7 +98,7 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
           onChange={e => setSearch(e.target.value)}
           placeholder={t('Szukaj sportowców po nicku lub mieście')}
           aria-label={t('Szukaj sportowców')}
-          className="h-12 rounded-2xl border-border/60 bg-card pl-10 pr-10"
+          className="h-12 rounded-md border-border bg-card pl-10 pr-10"
         />
         {search.length > 0 && (
           <button
@@ -126,10 +126,10 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
                   aria-selected={active}
                   onClick={() => setSegment(chip.id)}
                   className={cn(
-                    'flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-colors active:scale-95',
+                    'flex h-9 shrink-0 items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition-colors active:scale-95',
                     active
-                      ? 'bg-primary text-primary-foreground'
-                      : 'border border-border/60 bg-card text-muted-foreground hover:text-foreground'
+                      ? 'border-foreground bg-foreground text-background'
+                      : 'border-border text-muted-foreground hover:text-foreground'
                   )}
                 >
                   <span>{chip.label}</span>
@@ -137,7 +137,7 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
                     <span
                       className={cn(
                         'tabular-nums text-[11px]',
-                        active ? 'text-primary-foreground/80' : 'text-muted-foreground/70'
+                        active ? 'text-background/70' : 'text-muted-foreground/70'
                       )}
                     >
                       {chip.count}
@@ -150,9 +150,9 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
       )}
 
       {athletesError ? (
-        <div className="rounded-2xl border border-dashed border-border bg-card/60 p-8 text-center">
+        <div className="rule py-6">
           <p className="mb-3 text-sm text-muted-foreground">{t('Nie udało się wczytać listy sportowców.')}</p>
-          <Button variant="outline" size="sm" className="rounded-full" onClick={() => refetchAthletes()}>
+          <Button variant="outline" size="sm" onClick={() => refetchAthletes()}>
             {t('Spróbuj ponownie')}
           </Button>
         </div>
@@ -165,7 +165,7 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
       ) : term ? (
         <Section title={t('Wyniki wyszukiwania')} count={results.length}>
           {results.length === 0 ? (
-            <p className="rounded-2xl border border-dashed border-border bg-card/60 p-6 text-center text-sm text-muted-foreground">
+            <p className="rule py-6 text-sm text-muted-foreground">
               {t('Nikt nie pasuje do „{query}”.', { query: search.trim() })}
             </p>
           ) : (
@@ -194,7 +194,7 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
                     >
                       <Button
                         size="sm"
-                        className="h-9 gap-1.5 rounded-full"
+                        className="h-9 gap-1.5"
                         disabled={busy}
                         onClick={() => accept(invite.friendshipId)}
                       >
@@ -204,7 +204,7 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
                       <Button
                         size="icon"
                         variant="ghost"
-                        className="h-9 w-9 rounded-full"
+                        className="h-9 w-9"
                         disabled={busy}
                         aria-label={t('Odrzuć zaproszenie od {name}', { name: socialName(invite.user) })}
                         onClick={() => remove(invite.friendshipId, t('Zaproszenie odrzucone'))}
@@ -224,7 +224,7 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
                 {suggestions.map(a => (
                   <li
                     key={a.userId}
-                    className="flex w-40 shrink-0 snap-start flex-col items-center rounded-2xl border border-border/50 bg-card p-4 text-center"
+                    className="flex w-40 shrink-0 snap-start flex-col items-center border border-border p-4 text-center rounded-lg"
                   >
                     <button
                       type="button"
@@ -232,7 +232,7 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
                       onClick={() => onProfileClick(a.userId)}
                       className="flex w-full min-w-0 flex-col items-center transition-opacity enabled:hover:opacity-80"
                     >
-                      <SocialAvatar user={a} className="h-16 w-16 ring-2 ring-volt/30" />
+                      <SocialAvatar user={a} className="h-16 w-16" />
                       <p className="mt-2.5 w-full truncate text-sm font-semibold">{socialName(a)}</p>
                       <p className="mt-0.5 flex w-full items-center justify-center gap-1 truncate text-xs text-muted-foreground">
                         <MapPin className="h-3 w-3 shrink-0 text-volt" />
@@ -251,9 +251,9 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
           {showFriends && (
             <Section title={t('Twoi znajomi')} count={friends.length}>
               {friends.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-border bg-card/60 p-6 text-center">
-                  <span className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-secondary text-primary">
-                    <Users className="h-6 w-6" />
+                <div className="rule py-6">
+                  <span className="mb-2 grid text-muted-foreground">
+                    <Users className="h-5 w-5" />
                   </span>
                   <p className="text-sm text-muted-foreground">
                     {t('Nie masz jeszcze znajomych. Zaproś kogoś z listy poniżej albo wyszukaj po nicku.')}
@@ -328,7 +328,7 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
                     <Button
                       size="sm"
                       variant="outline"
-                      className="h-9 rounded-full"
+                      className="h-9"
                       disabled={pendingKey === invite.friendshipId}
                       onClick={() => remove(invite.friendshipId, t('Zaproszenie anulowane'))}
                     >
@@ -350,7 +350,7 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
                 ))}
               </PersonList>
               {!showAllOthers && others.length > OTHERS_PREVIEW && (
-                <Button variant="ghost" className="mt-2 h-11 w-full rounded-full" onClick={() => setShowAllOthers(true)}>
+                <Button variant="ghost" className="mt-2 h-11 w-full" onClick={() => setShowAllOthers(true)}>
                   {t('Pokaż wszystkich ({count})', { count: others.length })}
                 </Button>
               )}
@@ -410,12 +410,12 @@ function Section({
 }) {
   return (
     <section>
-      <div className="mb-2.5 flex items-baseline gap-2 px-1">
-        <h3 className={accent ? 'text-sm font-bold text-primary' : 'text-sm font-bold'}>{title}</h3>
+      <div className="rule mb-1 flex items-baseline gap-2 pt-3">
+        <h3 className={cn('font-display text-[1.375rem] font-extrabold uppercase leading-none', accent && 'text-primary')}>{title}</h3>
         {count !== undefined && count > 0 && (
-          <span className="text-xs font-semibold tabular-nums text-muted-foreground">{count}</span>
+          <span className="num text-[0.875rem] text-muted-foreground">{String(count).padStart(2, '0')}</span>
         )}
-        {subtitle && <span className="ml-auto text-xs text-muted-foreground">{subtitle}</span>}
+        {subtitle && <span className="font-deck ml-auto truncate text-[0.9375rem] text-muted-foreground">{subtitle}</span>}
       </div>
       {children}
     </section>
@@ -426,8 +426,8 @@ function PersonList({ children, highlight }: { children: ReactNode; highlight?: 
   return (
     <ul
       className={cn(
-        'divide-y divide-border/50 overflow-hidden rounded-2xl border',
-        highlight ? 'border-primary/30 bg-primary/5' : 'border-border/50 bg-card'
+        'divide-y divide-border',
+        highlight && 'border-l-[3px] border-primary pl-3'
       )}
     >
       {children}
@@ -447,7 +447,7 @@ function PersonRow({
   children: ReactNode;
 }) {
   return (
-    <li className="flex items-center gap-3 px-3.5 py-3">
+    <li className="flex items-center gap-3 py-3">
       <button
         type="button"
         disabled={!user.nickname}
@@ -457,7 +457,7 @@ function PersonRow({
       >
         <SocialAvatar user={user} className="h-11 w-11" />
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold">{socialName(user)}</p>
+          <p className="truncate text-[15px] font-semibold">{socialName(user)}</p>
           {meta && <div className="truncate text-xs text-muted-foreground">{meta}</div>}
         </div>
       </button>

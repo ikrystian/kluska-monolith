@@ -19,6 +19,8 @@ import {
   Waves,
   type LucideIcon,
 } from 'lucide-react';
+import { EmptyState } from '@/components/ui/section';
+import { photos } from '@/lib/photos';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -156,7 +158,7 @@ export function FriendsFeed({ meSummary, onProfileClick, onOpenPeople, onCreateP
         <button
           type="button"
           onClick={onOpenPeople}
-          className="flex w-full items-center gap-3 rounded-2xl border border-primary/30 bg-primary/10 p-3.5 text-left transition-transform active:scale-[0.99]"
+          className="flex w-full items-center gap-3 border-l-[3px] border-primary py-1.5 pl-4 text-left transition-transform active:scale-[0.99]"
         >
           <div className="flex -space-x-3">
             {incoming.slice(0, 3).map(invite => (
@@ -171,7 +173,7 @@ export function FriendsFeed({ meSummary, onProfileClick, onOpenPeople, onCreateP
               {incoming.map(i => socialName(i.user)).join(', ')}
             </span>
           </p>
-          <span className="flex shrink-0 items-center gap-1 rounded-full bg-primary/15 px-2.5 py-1 text-xs font-semibold text-primary">
+          <span className="font-label flex shrink-0 items-center gap-1 text-[11px] font-bold text-primary">
             {t('Sprawdź')}
             <ChevronRight className="h-3.5 w-3.5" />
           </span>
@@ -196,17 +198,17 @@ export function FriendsFeed({ meSummary, onProfileClick, onOpenPeople, onCreateP
                 aria-selected={active}
                 onClick={() => setFilter(chip.id)}
                 className={cn(
-                  'flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition-colors active:scale-95',
+                  'flex h-9 shrink-0 items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition-colors active:scale-95',
                   active
-                    ? 'bg-primary text-primary-foreground'
-                    : 'border border-border/60 bg-card text-muted-foreground hover:text-foreground'
+                    ? 'border-foreground bg-foreground text-background'
+                    : 'border-border text-muted-foreground hover:text-foreground'
                 )}
               >
                 <span>{chip.label}</span>
                 <span
                   className={cn(
                     'tabular-nums text-[11px]',
-                    active ? 'text-primary-foreground/80' : 'text-muted-foreground/70'
+                    active ? 'text-background/70' : 'text-muted-foreground/70'
                   )}
                 >
                   {chip.count}
@@ -225,7 +227,7 @@ export function FriendsFeed({ meSummary, onProfileClick, onOpenPeople, onCreateP
             <Button
               size="sm"
               variant="outline"
-              className="rounded-full"
+             
               onClick={() => {
                 void refetchActivity();
                 void refetchStatuses();
@@ -246,10 +248,11 @@ export function FriendsFeed({ meSummary, onProfileClick, onOpenPeople, onCreateP
         friends.length === 0 ? (
           <EmptyCard
             icon={Users}
+            photo={photos.crewCheer}
             title={t('Trenuj w towarzystwie')}
             text={t('Dodaj znajomych, aby widzieć tutaj ich treningi, biegi, cele i statusy.')}
             action={
-              <Button size="sm" className="rounded-full px-5" onClick={onOpenPeople}>
+              <Button size="sm" className="px-5" onClick={onOpenPeople}>
                 {t('Znajdź znajomych')}
               </Button>
             }
@@ -259,7 +262,7 @@ export function FriendsFeed({ meSummary, onProfileClick, onOpenPeople, onCreateP
             icon={Activity}
             text={t('Brak wpisów w tej kategorii w ostatnich 14 dniach.')}
             action={
-              <Button size="sm" variant="outline" className="rounded-full" onClick={() => setFilter('all')}>
+              <Button size="sm" variant="outline" onClick={() => setFilter('all')}>
                 {t('Pokaż wszystko')}
               </Button>
             }
@@ -267,6 +270,7 @@ export function FriendsFeed({ meSummary, onProfileClick, onOpenPeople, onCreateP
         ) : (
           <EmptyCard
             icon={Sparkles}
+            photo={photos.runDuo}
             title={t('Cisza na tablicy')}
             text={t('Twoi znajomi nie mieli ostatnio żadnej aktywności. Napisz pierwszy status!')}
           />
@@ -312,22 +316,16 @@ function EmptyCard({
   title,
   text,
   action,
+  photo,
 }: {
   icon: LucideIcon;
   title?: string;
   text: string;
   action?: ReactNode;
+  photo?: string;
 }) {
-  return (
-    <div className="rounded-2xl border border-dashed border-border bg-card/60 p-8 text-center">
-      <span className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-secondary text-primary">
-        <Icon className="h-7 w-7" />
-      </span>
-      {title && <p className="mb-1 font-headline text-lg font-bold">{title}</p>}
-      <p className="mx-auto max-w-xs text-sm text-muted-foreground">{text}</p>
-      {action && <div className="mt-4">{action}</div>}
-    </div>
-  );
+  if (photo && title) return <EmptyState photo={photo} title={title} description={text} action={action} />;
+  return <EmptyState icon={Icon} title={title ?? text} description={title ? text : undefined} action={action} />;
 }
 
 function FriendsStrip({
@@ -346,14 +344,14 @@ function FriendsStrip({
   return (
     <section aria-label={t('Twoi znajomi')}>
       {friends.length > 0 && (
-        <div className="mb-2 flex items-center justify-between px-1">
-          <span className="text-xs font-semibold text-muted-foreground">
+        <div className="mb-3 flex items-center justify-between">
+          <span className="eyebrow">
             {t('Twoja ekipa')} · {friends.length}
           </span>
           <button
             type="button"
             onClick={onAdd}
-            className="flex items-center gap-0.5 text-xs font-semibold text-primary active:opacity-70"
+            className="font-label flex items-center gap-0.5 text-[11px] font-bold text-muted-foreground active:opacity-70"
           >
             {t('Zarządzaj')}
             <ChevronRight className="h-3.5 w-3.5" />
@@ -367,7 +365,7 @@ function FriendsStrip({
             onClick={onAdd}
             className="flex w-16 flex-col items-center gap-1.5 transition-transform active:scale-95"
           >
-            <span className="grid h-[3.75rem] w-[3.75rem] place-items-center rounded-full border-2 border-dashed border-primary/50 bg-primary/5 text-primary">
+            <span className="grid h-[3.75rem] w-[3.75rem] place-items-center rounded-full border-2 border-dashed border-primary/50 text-primary">
               <Plus className="h-6 w-6" />
             </span>
             <span className="text-xs font-medium text-muted-foreground">{t('Dodaj')}</span>
@@ -513,18 +511,15 @@ function ActivityCard({ item, onProfileClick }: { item: FriendActivityItem; onPr
   const photo = item.photoUrl && !photoFailed ? resolveMediaUrl(resolveStoredImageUrl(item.photoUrl)) : undefined;
 
   return (
-    <li className="overflow-hidden rounded-2xl border border-border/50 bg-card">
-      <div className="p-4 pb-3">
+    <li className="border-b border-border pb-1">
+      <div className="pb-3 pt-4">
         <CardHeader
           user={item.user}
           date={item.date}
           onProfileClick={onProfileClick}
           badge={item.user.location ? ` · ${item.user.location}` : undefined}
           trailing={
-            <span
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-xl"
-              style={{ backgroundColor: `color-mix(in srgb, ${color} 15%, transparent)`, color }}
-            >
+            <span className="grid h-9 w-9 shrink-0 place-items-center" style={{ color }}>
               <Icon className="h-[18px] w-[18px]" />
             </span>
           }
@@ -532,16 +527,16 @@ function ActivityCard({ item, onProfileClick }: { item: FriendActivityItem; onPr
 
         <div className="mt-3">
           <span
-            className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
-            style={{ backgroundColor: `color-mix(in srgb, ${color} 14%, transparent)`, color }}
+            className="eyebrow inline-flex items-center gap-1"
+            style={{ color }}
           >
             {kind}
           </span>
-          <h4 className="mt-1.5 font-headline text-lg font-bold leading-snug tracking-tight">{title}</h4>
+          <h4 className="mt-1.5 font-display text-[1.625rem] font-extrabold uppercase leading-[0.95]">{title}</h4>
         </div>
 
         {photo && (
-          <div className="relative isolate mt-3 aspect-[4/3] w-full overflow-hidden rounded-xl bg-secondary">
+          <div className="relative isolate mt-3 aspect-[4/3] w-full overflow-hidden rounded-lg bg-secondary">
             <img
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 -z-10 h-full w-full scale-110 object-cover blur-xl"
@@ -569,14 +564,14 @@ function ActivityCard({ item, onProfileClick }: { item: FriendActivityItem; onPr
         >
           {stats.map(s => (
             <div key={s.label} className="px-3.5 py-2.5">
-              <dt className="text-[11px] font-semibold text-muted-foreground">{s.label}</dt>
-              <dd className="mt-0.5 truncate font-display text-2xl font-extrabold tabular-nums">{s.value}</dd>
+              <dt className="eyebrow">{s.label}</dt>
+              <dd className="num mt-1 truncate text-[1.75rem]">{s.value}</dd>
             </div>
           ))}
         </dl>
       )}
 
-      <FeedLikeButton type={item.type} item={item} className="border-t border-border/40 px-2 py-1.5" />
+      <FeedLikeButton type={item.type} item={item} className="-mx-2 px-0 py-1" />
     </li>
   );
 }
@@ -594,18 +589,15 @@ function GoalCard({ goal, onProfileClick }: { goal: FriendGoalPost; onProfileCli
   ];
 
   return (
-    <li className="overflow-hidden rounded-2xl border border-border/50 bg-card">
-      <div className="p-4 pb-3">
+    <li className="border-b border-border pb-1">
+      <div className="pb-3 pt-4">
         <CardHeader
           user={goal.author}
           date={goal.createdAt}
           onProfileClick={onProfileClick}
           badge={goal.author.location ? ` · ${goal.author.location}` : undefined}
           trailing={
-            <span
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-xl"
-              style={{ backgroundColor: `color-mix(in srgb, ${color} 15%, transparent)`, color }}
-            >
+            <span className="grid h-9 w-9 shrink-0 place-items-center" style={{ color }}>
               <Target className="h-[18px] w-[18px]" />
             </span>
           }
@@ -613,8 +605,8 @@ function GoalCard({ goal, onProfileClick }: { goal: FriendGoalPost; onProfileCli
 
         <div className="mt-3 flex items-center justify-between gap-2">
           <span
-            className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
-            style={{ backgroundColor: `color-mix(in srgb, ${color} 14%, transparent)`, color }}
+            className="eyebrow inline-flex items-center gap-1"
+            style={{ color }}
           >
             {completed ? t('Cel osiągnięty') : t('Nowy cel')}
           </span>
@@ -623,7 +615,7 @@ function GoalCard({ goal, onProfileClick }: { goal: FriendGoalPost; onProfileCli
           </span>
         </div>
 
-        <h4 className="mt-1.5 font-headline text-lg font-bold leading-snug tracking-tight">{goal.title}</h4>
+        <h4 className="mt-1.5 font-display text-[1.625rem] font-extrabold uppercase leading-[0.95]">{goal.title}</h4>
         <Progress
           value={progress}
           className="mt-3 h-2"
@@ -639,13 +631,13 @@ function GoalCard({ goal, onProfileClick }: { goal: FriendGoalPost; onProfileCli
       >
         {stats.map(s => (
           <div key={s.label} className="px-3.5 py-2.5">
-            <dt className="text-[11px] font-semibold text-muted-foreground">{s.label}</dt>
-            <dd className="mt-0.5 truncate font-display text-2xl font-extrabold tabular-nums">{s.value}</dd>
+            <dt className="eyebrow">{s.label}</dt>
+            <dd className="num mt-1 truncate text-[1.75rem]">{s.value}</dd>
           </div>
         ))}
       </dl>
 
-      <FeedLikeButton type="goal" item={goal} className="border-t border-border/40 px-2 py-1.5" />
+      <FeedLikeButton type="goal" item={goal} className="-mx-2 px-0 py-1" />
     </li>
   );
 }
@@ -671,8 +663,8 @@ function StatusCard({ status, onProfileClick }: { status: FriendStatusPost; onPr
   };
 
   return (
-    <li className="overflow-hidden rounded-2xl border border-border/50 bg-card">
-      <div className="p-4 pb-3">
+    <li className="border-b border-border pb-1">
+      <div className="pb-3 pt-4">
         <CardHeader
           user={status.author}
           date={status.createdAt}
@@ -695,7 +687,7 @@ function StatusCard({ status, onProfileClick }: { status: FriendStatusPost; onPr
         />
         <p className="mt-3 whitespace-pre-wrap break-words text-[15px] leading-relaxed">{status.text}</p>
       </div>
-      <FeedLikeButton type="status" item={status} className="border-t border-border/40 px-2 py-1.5" />
+      <FeedLikeButton type="status" item={status} className="-mx-2 px-0 py-1" />
     </li>
   );
 }
@@ -755,7 +747,7 @@ function StatusComposer({ meSummary, onCreatePost }: { meSummary?: SocialUserSum
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl border border-border/50 bg-card p-3.5 transition-colors focus-within:border-primary/40"
+      className="border-y border-border py-3 transition-colors focus-within:border-foreground/40"
     >
       <div className="flex items-start gap-3">
         {meSummary && <SocialAvatar user={meSummary} className="mt-0.5 h-9 w-9 shrink-0" />}
@@ -783,7 +775,7 @@ function StatusComposer({ meSummary, onCreatePost }: { meSummary?: SocialUserSum
               key={prompt}
               type="button"
               onClick={() => applyQuickPrompt(prompt)}
-              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-full border border-border/60 bg-secondary/50 px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground active:scale-95"
+              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground active:scale-95"
             >
               <Flame className="h-3 w-3 text-primary" />
               {prompt}
@@ -793,12 +785,12 @@ function StatusComposer({ meSummary, onCreatePost }: { meSummary?: SocialUserSum
       )}
 
       {(expanded || onCreatePost) && (
-        <div className="mt-2.5 flex items-center justify-between gap-2 border-t border-border/40 pt-2.5">
+        <div className="mt-2.5 flex items-center justify-between gap-2">
           {onCreatePost ? (
             <button
               type="button"
               onClick={onCreatePost}
-              className="flex h-9 items-center gap-1.5 rounded-full bg-secondary/70 px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary active:scale-95"
+              className="flex h-9 items-center gap-1.5 rounded-md border border-border px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary active:scale-95"
             >
               <Camera className="h-3.5 w-3.5 text-social" />
               {t('Dodaj zdjęcie')}
@@ -817,7 +809,7 @@ function StatusComposer({ meSummary, onCreatePost }: { meSummary?: SocialUserSum
               type="submit"
               size="sm"
               disabled={!trimmed || isPosting}
-              className="h-9 gap-1.5 rounded-full px-4"
+              className="h-9 gap-1.5 px-4"
             >
               {isPosting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
               {t('Opublikuj')}

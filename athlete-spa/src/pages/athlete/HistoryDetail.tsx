@@ -639,7 +639,7 @@ export default function HistoryDetailPage() {
                 {/* Exercise Header */}
                 <div className="flex flex-col gap-3 border-b border-border/50 bg-secondary/25 p-4">
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-primary/10 font-headline text-xs font-bold text-primary">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md font-headline text-xs font-bold text-primary border border-border">
                       {exIndex + 1}
                     </span>
 
@@ -712,7 +712,7 @@ export default function HistoryDetailPage() {
                         className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-secondary/15 transition-colors"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-secondary font-mono text-xs font-semibold text-muted-foreground">
+                          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md font-mono text-xs font-semibold text-muted-foreground border border-border">
                             {setIndex + 1}
                           </span>
                           <SetTypeBadge type={set.type} showLabel={false} />
@@ -800,7 +800,7 @@ export default function HistoryDetailPage() {
         <div className="flex items-center gap-2.5">
           <Button
             onClick={handleRepeatWorkout}
-            className="flex-1 h-12 gap-2 rounded-xl text-sm font-bold"
+            className="flex-1 h-12 gap-2 text-sm font-bold"
           >
             <RotateCcw className="h-4 w-4" />
             {t('Powtórz ten trening')}
@@ -810,7 +810,7 @@ export default function HistoryDetailPage() {
             onClick={handleSaveAsTemplate}
             disabled={isSavingTemplate}
             variant="outline"
-            className="h-12 gap-2 rounded-xl text-sm font-medium border-border/70"
+            className="h-12 gap-2 text-sm font-medium border-border/70"
           >
             <Copy className="h-4 w-4" />
             <span className="sr-only">{t('Zapisz jako szablon')}</span>

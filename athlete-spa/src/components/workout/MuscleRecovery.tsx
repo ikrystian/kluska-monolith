@@ -73,7 +73,7 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
         </div>
 
         {/* View Mode Switcher */}
-        <div className="flex items-center rounded-xl bg-secondary/80 p-0.5 text-muted-foreground">
+        <div className="flex items-center segmented rounded-md border border-border p-0.5 text-muted-foreground">
           <button
             type="button"
             onClick={() => handleToggleView('body')}

@@ -12,10 +12,12 @@ export default {
       },
     },
     extend: {
+      // Jedna rodzina w trzech szerokościach (Archivo) i szeryfowa kursywa do
+      // leadów. `font-display`, `font-label` i `font-deck` ustawiają też
+      // szerokość kroju, dlatego są zdefiniowane w globals.css (@utility).
       fontFamily: {
-        body: ['"Figtree Variable"', 'system-ui', 'sans-serif'],
-        headline: ['"Figtree Variable"', 'system-ui', 'sans-serif'],
-        display: ['"Barlow Condensed"', '"Figtree Variable"', 'sans-serif'],
+        body: ['"Archivo Variable"', 'system-ui', 'sans-serif'],
+        headline: ['"Archivo Variable"', 'system-ui', 'sans-serif'],
         code: ['monospace'],
       },
       fontWeight: {
@@ -81,12 +83,17 @@ export default {
         },
       },
       boxShadow: {
-        lifted: '0 8px 32px -8px hsl(220 20% 2% / 0.4)',
+        lifted: '0 12px 32px -12px hsl(30 20% 2% / 0.55)',
       },
+      // Ciasna skala: zdjęcia i kafle mają 12 px, kontrolki 8 px. Okrągłe
+      // zostają tylko pigułki (przyciski, filtry) i awatary: `rounded-full`.
       borderRadius: {
+        sm: '4px',
+        md: '6px',
         lg: 'var(--radius)',
-        md: 'calc(var(--radius) - 2px)',
-        sm: 'calc(var(--radius) - 4px)',
+        xl: 'var(--radius)',
+        '2xl': '0.75rem',
+        '3xl': '1rem',
       },
       keyframes: {
         'accordion-down': {

@@ -39,7 +39,7 @@ function EmptyState({
 }) {
     return (
         <div className="flex flex-col items-center px-8 pb-6 pt-14 text-center">
-            <span className="grid h-14 w-14 place-items-center rounded-2xl bg-secondary text-muted-foreground">
+            <span className="grid h-14 w-14 place-items-center text-muted-foreground">
                 <Icon className="h-6 w-6" />
             </span>
             <p className="mt-4 text-base font-semibold">{title}</p>
@@ -119,7 +119,7 @@ export function NotificationBell() {
                     </SheetHeader>
 
                     <div className="mt-4 flex items-center justify-between gap-3 border-b border-border px-5 pb-3">
-                        <div role="tablist" aria-label={t('Filtr powiadomień')} className="flex rounded-full bg-secondary p-1">
+                        <div role="tablist" aria-label={t('Filtr powiadomień')} className="flex segmented rounded-md border border-border p-0.5">
                             {(
                                 [
                                     ['all', t('Wszystkie')],

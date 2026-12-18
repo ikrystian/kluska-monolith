@@ -295,7 +295,7 @@ export default function AthleteWorkoutsPage() {
             asChild
             variant="secondary"
             size="sm"
-            className="h-10 flex-1 gap-1.5 rounded-xl text-xs font-semibold sm:flex-none"
+            className="h-10 flex-1 gap-1.5 text-xs font-semibold sm:flex-none"
           >
             <Link to="/athlete/log">
               <Play className="h-3.5 w-3.5 fill-primary text-primary" /> {t('Pusty trening')}
@@ -305,7 +305,7 @@ export default function AthleteWorkoutsPage() {
           <Button
             asChild
             size="sm"
-            className="h-10 flex-1 gap-1.5 rounded-xl text-xs font-bold shadow-sm sm:flex-none"
+            className="h-10 flex-1 gap-1.5 text-xs font-bold shadow-sm sm:flex-none"
           >
             <Link to="/athlete/workouts/create">
               <Plus className="h-4 w-4" /> {t('Nowy szablon')}
@@ -319,7 +319,7 @@ export default function AthleteWorkoutsPage() {
         <button
           type="button"
           onClick={() => navigate(`/athlete/log?logId=${activeWorkout?.id}`)}
-          className="tile-gradient-accent group relative flex w-full items-center justify-between gap-4 overflow-hidden rounded-2xl bg-primary p-4 text-left text-primary-foreground shadow-md ring-1 ring-inset ring-white/10 transition-all active:scale-[0.98]"
+          className="group relative flex w-full items-center justify-between gap-4 overflow-hidden rounded-2xl bg-primary p-4 text-left text-primary-foreground shadow-md ring-1 ring-inset ring-white/10 transition-all active:scale-[0.98]"
         >
           <div className="flex min-w-0 items-center gap-3">
             <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-foreground/15 text-primary-foreground">
@@ -343,7 +343,7 @@ export default function AthleteWorkoutsPage() {
 
       {/* Daily Recommendation Hero */}
       {showRecommendation && recommendation && !hasFilters && (
-        <section className="relative overflow-hidden rounded-3xl border border-primary/25 bg-card shadow-sm">
+        <section className="relative overflow-hidden rounded-2xl bg-card">
           <div className="relative aspect-[21/9] w-full overflow-hidden bg-secondary/60 sm:aspect-[24/9]">
             <img
               src={templateCover(recommendation.template)}
@@ -354,10 +354,10 @@ export default function AthleteWorkoutsPage() {
 
             {/* Badges */}
             <div className="absolute left-3 top-3 flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-primary-foreground shadow-sm">
+              <span className="inline-flex items-center gap-1 font-label rounded-sm bg-primary px-1.5 py-1 text-[10px] font-bold text-primary-foreground shadow-sm">
                 <Sparkles className="h-3 w-3" /> {t('Polecany na dziś')}
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
+              <span className="font-label inline-flex items-center gap-1.5 rounded-sm bg-black/60 px-1.5 py-1 text-[10px] font-bold text-white backdrop-blur-md">
                 <span
                   className="h-1.5 w-1.5 rounded-full"
                   style={{
@@ -379,7 +379,7 @@ export default function AthleteWorkoutsPage() {
             </button>
 
             <div className="absolute bottom-2.5 left-3.5 right-3.5">
-              <p className="text-xs font-semibold text-white/80">{recommendation.reason}</p>
+              <p className="eyebrow !text-white/80">{recommendation.reason}</p>
               <h2 className="line-clamp-1 font-display text-2xl font-bold uppercase text-white drop-shadow-sm sm:text-3xl">
                 {recommendation.template.name}
               </h2>
@@ -407,7 +407,7 @@ export default function AthleteWorkoutsPage() {
               <Button
                 size="sm"
                 onClick={() => handleStartWorkout(recommendation.template)}
-                className="h-9 gap-1.5 rounded-xl px-4 text-xs font-bold"
+                className="h-9 gap-1.5 px-4 text-xs font-bold"
               >
                 <Play className="h-3.5 w-3.5 fill-current" /> {t('Rozpocznij')}
               </Button>
@@ -441,7 +441,7 @@ export default function AthleteWorkoutsPage() {
         </div>
 
         {/* Scope Tabs (Wszystkie / Moje / Publiczne) */}
-        <div className="grid grid-cols-3 gap-1 rounded-xl border border-border/50 bg-card p-1">
+        <div className="grid grid-cols-3 gap-1 segmented rounded-md border border-border p-0.5">
           {SCOPE_TABS.map(tab => {
             const isSelected = scopeFilter === tab.id;
             const count =
@@ -558,7 +558,7 @@ export default function AthleteWorkoutsPage() {
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border/50 bg-card px-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-card px-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <ArrowUpDown className="h-3 w-3" />
                   <span className="hidden sm:inline">
@@ -587,7 +587,7 @@ export default function AthleteWorkoutsPage() {
             </DropdownMenu>
 
             {/* View Mode Switcher */}
-            <div className="flex items-center rounded-lg border border-border/50 bg-card p-0.5">
+            <div className="flex items-center segmented rounded-md border border-border p-0.5">
               <button
                 type="button"
                 aria-label={t('Widok siatki')}
@@ -626,7 +626,7 @@ export default function AthleteWorkoutsPage() {
             {Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="overflow-hidden rounded-2xl border border-border/50 bg-card"
+                className="overflow-hidden rounded-2xl bg-card"
               >
                 <Skeleton className="aspect-[16/10] w-full" />
                 <div className="space-y-2 p-3.5">

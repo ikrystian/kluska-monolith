@@ -203,7 +203,7 @@ export function KnowledgeZoneView({
             <Button
               size="sm"
               variant="outline"
-              className="mt-4 rounded-full"
+              className="mt-4"
               onClick={() => {
                 setQuery('');
                 selectCategory(ALL);
@@ -259,7 +259,7 @@ function EmptyState({
 }) {
   return (
     <div className="rounded-2xl border border-dashed border-border bg-card/50 p-8 text-center">
-      <span className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-secondary text-primary">
+      <span className="mx-auto mb-3 grid h-14 w-14 place-items-center text-primary">
         <Icon className="h-7 w-7" />
       </span>
       <p className="text-sm text-muted-foreground">{text}</p>

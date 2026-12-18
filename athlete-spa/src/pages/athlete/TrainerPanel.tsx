@@ -17,6 +17,7 @@ import { useCollection, useUpdateDoc, useUser } from '@/lib/db-hooks';
 import { haptic } from '@/lib/haptics';
 import type { TrainerRequest } from '@/lib/types';
 import { t } from '@/i18n';
+import { photos, PHOTO_FOCUS } from '@/lib/photos';
 
 interface PanelPlan {
   id: string;
@@ -136,11 +137,15 @@ export default function TrainerPanelPage() {
   };
 
   return (
-    <div className="page space-y-6 pb-24">
-      <header>
-        <p className="text-xs font-semibold text-primary">{t('Dla trenera')}</p>
-        <h1 className="mt-1 font-display text-3xl font-bold uppercase leading-tight">{t('Panel trenera')}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t('Podopieczni, harmonogram i zapytania w jednym miejscu.')}</p>
+    <div className="page space-y-7 pb-24">
+      <header className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900">
+        <img src={photos.boxing} alt="" aria-hidden className="absolute inset-0 -z-10 h-full w-full object-cover" style={{ objectPosition: PHOTO_FOCUS[photos.boxing] }} />
+        <span aria-hidden className="photo-scrim absolute inset-0 -z-10" />
+        <div className="flex min-h-[17rem] flex-col justify-end px-5 pb-5 pt-16">
+          <p className="eyebrow">{t('Dla trenera')}</p>
+          <h1 className="font-poster mt-2 text-[3.25rem]">{t('Panel trenera')}</h1>
+          <p className="font-deck mt-2 text-[1.125rem] leading-snug text-foreground/85">{t('Podopieczni, harmonogram i zapytania w jednym miejscu.')}</p>
+        </div>
       </header>
 
       <PanelStatsGrid stats={stats} />

@@ -281,7 +281,7 @@ export function ReadyMealDetail({ meal, date, mealType, onPreview, onSaved, onEr
     return (
         <div className="flex min-h-full flex-col gap-4">
             <div className="flex items-start gap-3">
-                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-food/15 text-food">
+                <span className="grid h-14 w-14 shrink-0 place-items-center text-food">
                     <ChefHat className="h-6 w-6" />
                 </span>
                 <div className="min-w-0 pt-0.5">
@@ -325,7 +325,7 @@ export function ReadyMealDetail({ meal, date, mealType, onPreview, onSaved, onEr
                 <Button
                     type="button"
                     variant="secondary"
-                    className="h-11 w-full rounded-2xl text-destructive"
+                    className="h-11 w-full text-destructive"
                     onClick={handleDelete}
                     disabled={isSaving || isDeleting}
                 >
@@ -336,14 +336,14 @@ export function ReadyMealDetail({ meal, date, mealType, onPreview, onSaved, onEr
 
             <div className="mt-auto space-y-2 pt-1">
                 {recipe && (
-                    <Button asChild variant="secondary" className="h-12 w-full rounded-2xl text-[15px]">
+                    <Button asChild variant="secondary" className="h-12 w-full text-[15px]">
                         <Link to={recipe}>
                             <BookOpen className="mr-2 h-4 w-4" />
                             {t('Przejdź do przepisu')}
                         </Link>
                     </Button>
                 )}
-                <Button className="h-12 w-full rounded-2xl text-[15px]" onClick={handleSave} disabled={isSaving || isDeleting}>
+                <Button className="h-12 w-full text-[15px]" onClick={handleSave} disabled={isSaving || isDeleting}>
                     {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
                     {t('Dodaj · {kcal} kcal', { kcal: added.calories })}
                 </Button>

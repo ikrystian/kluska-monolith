@@ -136,7 +136,7 @@ export function WelcomeStep({ name, onNext, onSkip, totalQuestions, compact }: W
             questions: plural(totalQuestions, 'krótkie pytanie', 'krótkie pytania', 'krótkich pytań'),
           })}
         </p>
-        <Button onClick={onNext} size="lg" className="onb-cta h-14 w-full rounded-2xl text-base">
+        <Button onClick={onNext} size="lg" className="onb-cta h-14 w-full text-base">
           {t('Zaczynamy')}
           <ArrowRight className="onb-cta__arrow" />
         </Button>

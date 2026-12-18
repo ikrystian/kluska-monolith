@@ -210,7 +210,7 @@ function EmailSection({ userProfile }: { userProfile: UserProfile }) {
           <Button
             type="button"
             variant="secondary"
-            className="h-10 w-full rounded-full font-semibold"
+            className="h-10 w-full font-semibold"
             disabled={busy || !value.trim()}
             onClick={send}
           >
@@ -483,14 +483,14 @@ function ProfileEditForm({ userProfile, measuredWeight }: { userProfile: UserPro
           <Button
             type="button"
             variant="secondary"
-            className="h-11 flex-1 rounded-full font-semibold"
+            className="h-11 flex-1 font-semibold"
             onClick={() => navigate('/athlete/you')}
           >
             {t('Anuluj')}
           </Button>
           <Button
             type="submit"
-            className="h-11 flex-[2] rounded-full font-semibold"
+            className="h-11 flex-[2] font-semibold"
             disabled={form.formState.isSubmitting || !form.formState.isDirty}
           >
             {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

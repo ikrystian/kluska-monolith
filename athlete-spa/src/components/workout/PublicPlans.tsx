@@ -398,7 +398,7 @@ export function PublicPlansList({ plans, onSelect, playGifOnce = false }: { plan
               imageUrl={plan.imageUrl}
               playGifOnce={playGifOnce}
               fallback={
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-primary">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md text-primary border border-border">
                   <CalendarRange className="h-5 w-5" />
                 </span>
               }

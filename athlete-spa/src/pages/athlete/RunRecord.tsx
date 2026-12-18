@@ -412,7 +412,7 @@ export default function RunRecordPage() {
             </div>
             <Button
               size="lg"
-              className="h-16 w-full rounded-full text-base font-bold"
+              className="h-16 w-full text-base font-bold"
               // The native recorder takes the training's cues when the run starts.
               disabled={Boolean(programId) && programsLoading}
               onClick={() => {
@@ -487,7 +487,7 @@ export default function RunRecordPage() {
                 <Button
                   size="lg"
                   variant="outline"
-                  className="h-14 flex-1 rounded-2xl border-white/30 text-white hover:bg-white/10 hover:text-white"
+                  className="h-14 flex-1 border-white/30 text-white hover:bg-white/10 hover:text-white"
                   onClick={() => {
                     haptic('impact');
                     tracker.finish();
@@ -529,14 +529,14 @@ export default function RunRecordPage() {
               <Button
                 size="lg"
                 variant="outline"
-                className="h-14 flex-1 rounded-2xl border-white/30 text-white hover:bg-white/10 hover:text-white"
+                className="h-14 flex-1 border-white/30 text-white hover:bg-white/10 hover:text-white"
                 onClick={() => setDiscardOpen(true)}
               >
                 {tc('odrzucenie biegu', 'Odrzuć')}
               </Button>
               <Button
                 size="lg"
-                className="h-14 flex-[2] rounded-2xl font-bold"
+                className="h-14 flex-[2] font-bold"
                 onClick={handleSave}
                 disabled={isSaving || km <= 0}
               >

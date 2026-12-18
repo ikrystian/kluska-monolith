@@ -410,7 +410,7 @@ export function ActivityTrend({
           <p className="text-xs font-semibold text-muted-foreground">{t('Aktywność w czasie')}</p>
           <p className="text-xs text-muted-foreground">{t('{metric} na {period}', { metric: m.label, period: GRANULARITY[granularity].noun })}</p>
         </div>
-        <div className="flex rounded-full bg-muted p-1" role="tablist" aria-label={t('Miara na wykresie')}>
+        <div className="flex segmented rounded-md border border-border p-0.5" role="tablist" aria-label={t('Miara na wykresie')}>
           {(Object.keys(METRICS) as MetricId[]).map(id => (
             <button
               key={id}

@@ -137,7 +137,7 @@ export function HistorySummary({
         <div
           role="tablist"
           aria-label={t('Widok kalendarza')}
-          className="inline-flex items-center gap-0.5 rounded-xl bg-secondary/70 p-0.5"
+          className="inline-flex items-center gap-0.5 segmented rounded-md border border-border p-0.5"
         >
           <button
             type="button"

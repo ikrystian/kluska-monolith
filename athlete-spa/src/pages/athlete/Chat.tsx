@@ -39,7 +39,7 @@ function ChatNotFound({ title, onBack }: { title: string; onBack: () => void }) 
       <p className="max-w-xs text-xs text-muted-foreground">
         {t('Mogła zostać usunięta albo link jest nieaktualny.')}
       </p>
-      <Button variant="outline" className="rounded-xl" onClick={onBack}>
+      <Button variant="outline" onClick={onBack}>
         {t('Wróć do wiadomości')}
       </Button>
     </div>

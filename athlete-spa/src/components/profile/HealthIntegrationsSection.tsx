@@ -173,7 +173,7 @@ function PillButton({
       type="button"
       size="sm"
       variant={variant ?? (color ? 'default' : 'outline')}
-      className={cn('h-8 rounded-full', color && 'text-white hover:opacity-90', className)}
+      className={cn('h-8', color && 'text-white hover:opacity-90', className)}
       style={color ? { backgroundColor: color } : undefined}
       disabled={disabled || busy}
       {...props}

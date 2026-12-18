@@ -1,6 +1,6 @@
 /**
  * Building blocks shared by the cards the app renders for Instagram (goals,
- * workouts): sizes, the dark "Sztanga" palette as plain colours (a canvas can't
+ * workouts): sizes, the dark "Magazyn" palette as plain colours (a canvas can't
  * read CSS variables), font loading and text fitting.
  *
  * Stories are 9:16 and Instagram covers the top and bottom of the frame with
@@ -15,19 +15,26 @@ export const SHARE_SIZES: Record<ShareFormat, { width: number; height: number }>
   post: { width: 1080, height: 1350 },
 };
 
-// Dark "Sztanga" theme tokens (see globals.css).
+// Dark "Magazyn" theme tokens (see globals.css).
 export const COLORS = {
-  background: '#0E0F11',
+  background: '#0F0E0D',
   text: '#F4F1E9',
-  muted: '#A0A6AE',
+  muted: '#AAA297',
   ember: '#FF5B26',
   amber: '#F6C344',
   volt: '#C2F03A',
 };
 
-export const FONT_DISPLAY = '"Barlow Condensed", "Figtree Variable", sans-serif';
-export const FONT_HEADLINE = '"Figtree Variable", sans-serif';
-export const FONT_BODY = '"Figtree Variable", sans-serif';
+export const FONT_DISPLAY = '"Archivo Variable", "Arial Narrow", sans-serif';
+export const FONT_HEADLINE = '"Archivo Variable", sans-serif';
+export const FONT_BODY = '"Archivo Variable", sans-serif';
+
+/**
+ * Canvas font for titles and big numbers. Archivo is one family with a width
+ * axis, so the narrow cut is asked for by width, which the font shorthand
+ * takes between the weight and the size.
+ */
+export const displayFont = (size: number, weight = 800) => `${weight} extra-condensed ${size}px ${FONT_DISPLAY}`;
 
 type SpacedContext = CanvasRenderingContext2D & { letterSpacing?: string };
 
@@ -40,8 +47,8 @@ export async function ensureFonts() {
   if (!document.fonts) return;
   try {
     await Promise.all([
-      document.fonts.load('800 64px "Barlow Condensed"'),
-      document.fonts.load('700 40px "Figtree Variable"'),
+      document.fonts.load(displayFont(64)),
+      document.fonts.load(`700 40px ${FONT_HEADLINE}`),
     ]);
   } catch {
     // Offline or blocked: the fallback fonts in the stacks above are used.
@@ -88,7 +95,7 @@ export function setFittedFont(
 ) {
   let size = startSize;
   do {
-    ctx.font = `${weight} ${size}px ${family}`;
+    ctx.font = family === FONT_DISPLAY ? displayFont(size, weight) : `${weight} ${size}px ${family}`;
     size -= 2;
   } while (ctx.measureText(text).width > maxWidth && size >= minSize);
 }

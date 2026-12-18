@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { Heart, ImagePlus, LayoutGrid, Loader2, Rows3 } from 'lucide-react';
+import { EmptyState } from '@/components/ui/section';
+import { photos } from '@/lib/photos';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
@@ -85,9 +87,9 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
 
   if (error) {
     return (
-      <div className="rounded-2xl border border-dashed border-border bg-card/60 p-8 text-center">
+      <div className="rule py-6">
         <p className="mb-3 text-sm text-muted-foreground">{t('Nie udało się załadować postów.')}</p>
-        <Button size="sm" variant="outline" className="rounded-full" onClick={() => refetch()}>
+        <Button size="sm" variant="outline" onClick={() => refetch()}>
           {t('Spróbuj ponownie')}
         </Button>
       </div>
@@ -96,21 +98,21 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
 
   return (
     <div className="stagger-rise space-y-4">
-      <div className="flex items-center justify-between gap-3 px-1">
+      <div className="rule flex items-end justify-between gap-3 pt-3">
         <div className="min-w-0">
-          <h2 className="font-headline text-xl font-bold tracking-tight">{t('Z życia społeczności')}</h2>
-          <p className="truncate text-xs text-muted-foreground">{t('Zdjęcia z treningów wszystkich sportowców')}</p>
+          <h2 className="font-display text-[1.375rem] font-extrabold uppercase leading-none">{t('Z życia społeczności')}</h2>
+          <p className="font-deck mt-1 truncate text-[0.9375rem] text-muted-foreground">{t('Zdjęcia z treningów wszystkich sportowców')}</p>
         </div>
 
-        <div className="flex shrink-0 items-center rounded-xl bg-secondary/80 p-1" role="group" aria-label={t('Widok')}>
+        <div className="flex shrink-0 items-center rounded-md border border-border" role="group" aria-label={t('Widok')}>
           <button
             type="button"
             onClick={() => setLayout('grid')}
             aria-pressed={layout === 'grid'}
             aria-label={t('Widok siatki')}
             className={cn(
-              'grid h-8 w-8 place-items-center rounded-lg transition-colors',
-              layout === 'grid' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+              'grid h-8 w-8 place-items-center transition-colors',
+              layout === 'grid' ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'
             )}
           >
             <LayoutGrid className="h-4 w-4" />
@@ -121,8 +123,8 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
             aria-pressed={layout === 'cards'}
             aria-label={t('Widok kart')}
             className={cn(
-              'grid h-8 w-8 place-items-center rounded-lg transition-colors',
-              layout === 'cards' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
+              'grid h-8 w-8 place-items-center transition-colors',
+              layout === 'cards' ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'
             )}
           >
             <Rows3 className="h-4 w-4" />
@@ -137,17 +139,12 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
           ))}
         </div>
       ) : !posts?.length ? (
-        <div className="rounded-2xl border border-dashed border-border bg-card/60 p-8 text-center">
-          <span className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-secondary text-primary">
-            <ImagePlus className="h-7 w-7" />
-          </span>
-          <p className="text-sm text-muted-foreground">{t('Brak postów. Wrzuć pierwsze zdjęcie z treningu!')}</p>
-          {user && (
-            <Button size="sm" className="mt-4 rounded-full px-5" onClick={openCreator}>
-              {t('Dodaj post')}
-            </Button>
-          )}
-        </div>
+        <EmptyState
+          photo={photos.chalkGreen}
+          title={t('Dodaj post')}
+          description={t('Brak postów. Wrzuć pierwsze zdjęcie z treningu!')}
+          action={user ? <Button onClick={openCreator}><ImagePlus /> {t('Dodaj post')}</Button> : undefined}
+        />
       ) : layout === 'cards' ? (
         <>
           <div className="space-y-4">
@@ -165,7 +162,7 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
           {hasMore && (
             <Button
               variant="outline"
-              className="h-11 w-full rounded-full"
+              className="h-11 w-full"
               disabled={isLoading}
               onClick={() => setLimit(l => l + PAGE_SIZE)}
             >
@@ -183,7 +180,7 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
               return (
                 <li
                   key={post.id}
-                  className="group relative overflow-hidden rounded-2xl border border-border/50 bg-card"
+                  className="group relative overflow-hidden rounded-lg bg-card"
                 >
                   <button
                     type="button"
@@ -245,7 +242,7 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
           {hasMore && (
             <Button
               variant="outline"
-              className="h-11 w-full rounded-full"
+              className="h-11 w-full"
               disabled={isLoading}
               onClick={() => setLimit(l => l + PAGE_SIZE)}
             >

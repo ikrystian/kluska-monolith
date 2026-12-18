@@ -142,7 +142,7 @@ export function StatsGrid({ data }: { data: AthleteProfileData }) {
         {items.map(({ icon: Icon, color, value, digits, unit, label }, i) => (
           <div key={i} className="flex min-w-0 flex-col rounded-2xl bg-card p-3.5">
             <dt className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg" style={{ backgroundColor: tint(color, 16), color }}>
+              <span className="grid h-7 w-7 shrink-0 place-items-center" style={{ color }}>
                 <Icon className="h-4 w-4" />
               </span>
               <span className="truncate">{label}</span>
@@ -301,7 +301,7 @@ export function RecentWorkoutsSection({ workouts }: { workouts: AthleteProfileDa
       <ul className={LIST}>
         {workouts.map((workout, i) => (
           <li key={i} className="flex items-center gap-3 px-4 py-3">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-primary border border-border">
               <CalendarCheck className="h-4 w-4" />
             </span>
             <div className="min-w-0 flex-1">

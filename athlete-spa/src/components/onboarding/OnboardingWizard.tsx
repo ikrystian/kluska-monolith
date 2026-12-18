@@ -140,7 +140,7 @@ export function OnboardingWizard({ initialName = '' }: OnboardingWizardProps) {
       variant="volt"
       size="lg"
       data-tone="lime"
-      className="onb-cta h-14 w-full rounded-2xl text-base"
+      className="onb-cta h-14 w-full text-base"
     >
       {isSubmitting ? (
         <>
@@ -161,7 +161,7 @@ export function OnboardingWizard({ initialName = '' }: OnboardingWizardProps) {
       animate={canProceed ? { scale: [1, 1.035, 1] } : { scale: 1 }}
       transition={{ duration: 0.35, ease: 'easeOut' }}
     >
-      <Button onClick={goNext} disabled={!canProceed} size="lg" className="onb-cta h-14 w-full rounded-2xl text-base">
+      <Button onClick={goNext} disabled={!canProceed} size="lg" className="onb-cta h-14 w-full text-base">
         {isEditingFromSummary ? (
           <>
             <Check />

@@ -45,7 +45,7 @@ export function ChallengesBanner() {
 
   return (
     <Link to="/athlete/challenges" className="row-tap flex items-center gap-3 rounded-2xl bg-card px-3.5 py-3">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-volt/15 text-volt">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-volt border border-border">
         <Footprints className="h-[18px] w-[18px]" />
       </span>
       <span className="min-w-0 flex-1">

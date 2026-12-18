@@ -84,7 +84,7 @@ export function HealthActivityCard({ days, state }: HealthActivityCardProps) {
   return (
     <HealthSection title={t('Aktywność')} sources={sources}>
       <div className="rounded-2xl bg-card p-4">
-        <div className="inline-flex rounded-full bg-secondary p-1" role="group" aria-label={t('Miara na wykresie')}>
+        <div className="inline-flex segmented rounded-md border border-border p-0.5" role="group" aria-label={t('Miara na wykresie')}>
           {METRIC_IDS.map(id => (
             <button
               key={id}

@@ -189,8 +189,8 @@ function StageBlock({
         className="flex w-full items-center gap-3 p-3 text-left"
       >
         <span
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-full font-display text-lg font-bold tabular-nums"
-          style={{ backgroundColor: tint(color, 15), color }}
+          className="grid h-8 w-8 shrink-0 place-items-center font-display text-lg font-bold tabular-nums"
+          style={{ color }}
         >
           {index + 1}
         </span>
@@ -716,7 +716,7 @@ export default function AthleteWorkoutPlansPage() {
           {!userProfile?.trainerId || !trainer ? (
             <>
               {activePublicCard}
-              <section className="tile-gradient-accent relative overflow-hidden rounded-2xl bg-primary p-6 text-primary-foreground ring-1 ring-inset ring-white/10">
+              <section className="relative overflow-hidden rounded-2xl bg-primary p-6 text-primary-foreground ring-1 ring-inset ring-white/10">
                 <div className="relative">
                   <p className="text-xs font-semibold text-primary-foreground/75">{t('Profesjonalne wsparcie')}</p>
                   <h2 className="mt-2 font-display text-5xl font-bold uppercase leading-[1.05]">{t('Plan szyty na miarę')}</h2>

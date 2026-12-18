@@ -447,7 +447,7 @@ export function CreateWorkout({ onSuccess, redirectPath }: CreateWorkoutProps) {
                         touched={form.formState.touchedFields.level}
                         required
                     >
-                        <div className="grid grid-cols-3 gap-1 rounded-xl bg-secondary/60 p-1">
+                        <div className="grid grid-cols-3 gap-1 segmented rounded-md border border-border p-0.5">
                             {LEVEL_OPTIONS.map((opt) => (
                                 <button
                                     key={opt.value}
@@ -832,7 +832,7 @@ function ExerciseSeriesItem({
                         {selectedExerciseId && exerciseType === 'weight' && (
                             <div className="flex items-center justify-between">
                                 <Label className="text-xs font-semibold text-muted-foreground">{t('Obciążenie')}</Label>
-                                <div className="grid grid-cols-2 gap-1 rounded-lg bg-secondary/60 p-0.5">
+                                <div className="grid grid-cols-2 gap-1 segmented rounded-md border border-border p-0.5">
                                     {(['kg', 'rpe'] as const).map((unit) => (
                                         <button
                                             key={unit}
@@ -1006,7 +1006,7 @@ function ExerciseSeriesItem({
                                     <Button
                                         type="button"
                                         variant="secondary"
-                                        className="h-11 flex-1 rounded-lg"
+                                        className="h-11 flex-1"
                                         onClick={() => handleAddSet(SetType.WorkingSet)}
                                     >
                                         <Plus className="mr-1.5 h-4 w-4" /> {t('Dodaj serię')}

@@ -18,22 +18,19 @@ export function SettingsGroup({
 }) {
   return (
     <section>
-      <h2 className="mb-2 px-4 text-xs font-semibold text-muted-foreground">{title}</h2>
-      <div className="divide-y divide-border/60 overflow-hidden rounded-2xl border border-border/50 bg-card shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]">
+      <h2 className="mb-2 font-display text-[1.375rem] font-extrabold uppercase leading-none">{title}</h2>
+      <div className="divide-y divide-border overflow-hidden border-y border-border">
         {children}
       </div>
-      {footer && <p className="mt-2 px-4 text-xs leading-relaxed text-muted-foreground">{footer}</p>}
+      {footer && <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{footer}</p>}
     </section>
   );
 }
 
 function RowIcon({ icon: Icon, color }: { icon: LucideIcon; color: string }) {
   return (
-    <span
-      className="grid h-9 w-9 shrink-0 place-items-center rounded-xl"
-      style={{ backgroundColor: tint(color, 15), color }}
-    >
-      <Icon className="h-[18px] w-[18px]" />
+    <span className="grid w-6 shrink-0 place-items-center" style={{ color }}>
+      <Icon className="h-[19px] w-[19px]" strokeWidth={1.9} />
     </span>
   );
 }
@@ -56,7 +53,7 @@ export function SettingsRow({
   disabled,
 }: RowBaseProps & { htmlFor?: string; control: ReactNode; disabled?: boolean }) {
   return (
-    <div className={cn('flex items-center gap-3 px-4 py-3.5', disabled && 'opacity-60')}>
+    <div className={cn('flex items-center gap-3.5 py-3.5', disabled && 'opacity-60')}>
       <RowIcon icon={icon} color={color} />
       <div className="min-w-0 flex-1">
         <Label htmlFor={htmlFor} className="block cursor-pointer text-sm font-semibold leading-snug">
@@ -91,7 +88,7 @@ export function SettingsLinkRow({
     </>
   );
   const className =
-    'flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-secondary/50 active:bg-secondary';
+    'flex w-full items-center gap-3.5 py-3.5 text-left transition-colors hover:bg-secondary/50 active:bg-secondary';
 
   return to ? (
     <Link to={to} className={className}>

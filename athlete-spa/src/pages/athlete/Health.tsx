@@ -150,8 +150,8 @@ export default function HealthPage() {
       {status.google.status === 'reauth_required' && (
         <Link to={SETTINGS_PATH} className="row-tap flex items-center gap-3 rounded-2xl bg-card px-3.5 py-3">
           <span
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl"
-            style={{ backgroundColor: tint(WARNING_COLOR, 15), color: WARNING_COLOR }}
+            className="grid h-10 w-10 shrink-0 place-items-center"
+            style={{ color: WARNING_COLOR }}
           >
             <TriangleAlert className="h-5 w-5" />
           </span>

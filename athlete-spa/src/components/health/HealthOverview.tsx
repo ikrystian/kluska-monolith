@@ -215,7 +215,7 @@ function RecentWorkouts({
               const { label, icon: Icon } = WORKOUT_TYPES[workout.activityType] ?? WORKOUT_TYPES.other;
               return (
                 <li key={workout.id} className="flex items-center gap-3 px-3.5 py-3">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md text-muted-foreground border border-border">
                     <Icon className="h-5 w-5" />
                   </span>
                   <span className="min-w-0 flex-1">

@@ -12,6 +12,7 @@ import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
 import type { ShoppingItem } from '@/lib/types';
+import { photos } from '@/lib/photos';
 
 const failed = () => toast.error(t('Nie udało się zapisać zmian. Spróbuj ponownie.'));
 
@@ -113,12 +114,12 @@ export default function ShoppingListPage() {
           ))}
         </div>
       ) : toBuy.length === 0 && bought.length === 0 ? (
-        <EmptyState
+        <EmptyState photo={photos.mealPrep}
           icon={ShoppingCart}
           title={t('Lista zakupów jest pusta')}
           description={t('Dodaj własne pozycje albo składniki z przepisu w Strefie wiedzy.')}
           action={
-            <Button asChild variant="secondary" className="rounded-xl">
+            <Button asChild variant="secondary">
               <Link to={RECIPES_HREF}>
                 <ChefHat className="mr-2 h-4 w-4" />
                 {t('Przeglądaj przepisy')}

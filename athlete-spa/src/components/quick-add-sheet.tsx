@@ -59,7 +59,7 @@ function HeroTile({ className, icon: Icon, title, hint, onClick, snow }: { class
       type="button"
       onClick={onClick}
       className={cn(
-        'tile-gradient-accent relative flex h-24 min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-3.5 text-left ring-1 ring-inset ring-white/10 transition-transform active:scale-[0.97]',
+        'relative flex h-24 min-w-0 flex-col justify-between overflow-hidden rounded-2xl p-3.5 text-left ring-1 ring-inset ring-white/10 transition-transform active:scale-[0.97]',
         snow && 'ring-sky-200/35',
         className
       )}
@@ -261,7 +261,7 @@ function WeightBlock() {
           onClick={save}
           disabled={isLoading || justSaved}
           aria-label={justSaved ? t('Zapisano') : undefined}
-          className={cn('h-10 w-[5.5rem] shrink-0 rounded-full px-0 text-sm', justSaved && 'bg-lime text-lime-foreground disabled:opacity-100')}
+          className={cn('h-10 w-[5.5rem] shrink-0 px-0 text-sm', justSaved && 'bg-lime text-lime-foreground disabled:opacity-100')}
         >
           {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : justSaved ? <Check className="h-4 w-4" strokeWidth={2.6} /> : t('Zapisz')}
         </Button>
@@ -343,7 +343,7 @@ export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenCha
               onOpenChange(false);
               setRideOpen(true);
             }}
-            className="tile-gradient-accent relative mt-2 flex w-full items-center gap-3 overflow-hidden rounded-2xl bg-ride px-3.5 py-3 text-left text-white ring-1 ring-inset ring-white/10 transition-transform active:scale-[0.98]"
+            className="relative mt-2 flex w-full items-center gap-3 overflow-hidden rounded-2xl bg-ride px-3.5 py-3 text-left text-white ring-1 ring-inset ring-white/10 transition-transform active:scale-[0.98]"
           >
             <Bike className="h-6 w-6 shrink-0" />
             <span className="min-w-0 flex-1">
@@ -355,7 +355,7 @@ export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenCha
 
           <section className="mt-5">
             <SectionLabel>{t('Dziennik dnia')}</SectionLabel>
-            <div className="tile-gradient divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/50 bg-secondary/55">
+            <div className="divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/50 bg-secondary/55">
               <MealRow enabled={mounted} onOpen={() => go('/athlete/nutrition?add=1')} />
               {mounted && <HabitsBlock onOpen={() => go('/athlete/habits')} />}
               {mounted && <WeightBlock />}
@@ -370,7 +370,7 @@ export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenCha
                   key={href}
                   type="button"
                   onClick={() => go(href)}
-                  className="tile-gradient pressable-sm flex min-w-0 flex-col items-center gap-1.5 rounded-2xl border border-border/50 bg-secondary/55 px-1 py-2.5"
+                  className="pressable-sm flex min-w-0 flex-col items-center gap-1.5 rounded-2xl border border-border/50 bg-secondary/55 px-1 py-2.5"
                 >
                   <Icon className={cn('h-5 w-5', color)} />
                   <span className="w-full truncate text-center text-xs font-semibold">{label}</span>

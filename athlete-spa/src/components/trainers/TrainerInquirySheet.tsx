@@ -71,7 +71,7 @@ export function TrainerInquirySheet({ trainer, open, onOpenChange, topic }: Trai
       >
         {sent ? (
           <div className="flex flex-col items-center py-6 text-center">
-            <span className="grid h-16 w-16 place-items-center rounded-full bg-volt/15 text-volt">
+            <span className="grid h-16 w-16 place-items-center text-volt">
               <CheckCircle2 className="h-8 w-8" />
             </span>
             <SheetTitle className="mt-4 font-headline text-2xl font-bold">{t('Zapytanie wysłane')}</SheetTitle>

@@ -18,6 +18,7 @@ import {
 import { ChallengeCard } from '@/components/challenges/ChallengeCard';
 import { ChallengeSheet } from '@/components/challenges/ChallengeSheet';
 import { plural, t, tc } from '@/i18n';
+import { photos } from '@/lib/photos';
 
 const HISTORY_PREVIEW = 5;
 
@@ -83,7 +84,7 @@ export default function ChallengesPage() {
           type="button"
           onClick={() => openSheet()}
           data-tour="challenges-new"
-          className="tile-gradient-accent flex min-w-0 items-center justify-between gap-3 rounded-2xl bg-lime p-4 text-left text-lime-foreground ring-1 ring-inset ring-white/10 transition-transform active:scale-[0.98]"
+          className="flex min-w-0 items-center justify-between gap-3 rounded-2xl bg-lime p-4 text-left text-lime-foreground ring-1 ring-inset ring-white/10 transition-transform active:scale-[0.98]"
         >
           <span className="min-w-0">
             <span className="block text-[13px] font-semibold opacity-75">{t('Wyścig ze znajomym')}</span>
@@ -94,7 +95,7 @@ export default function ChallengesPage() {
           </span>
         </button>
         <div
-          className="flex w-[6.5rem] flex-col justify-center rounded-2xl border border-border/50 bg-card px-3 text-center shadow-[inset_0_1px_0_0_hsl(0_0%_100%/0.04)]"
+          className="flex w-[6.5rem] flex-col justify-center rounded-2xl bg-card px-3 text-center"
           data-tour="challenges-record"
           aria-label={t('Bilans: {wins}, {draws}, {losses}', {
             wins: plural(record.win, 'wygrana', 'wygrane', 'wygranych'),
@@ -131,7 +132,7 @@ export default function ChallengesPage() {
           ))}
         </div>
       ) : total === 0 ? (
-        <EmptyState
+        <EmptyState photo={photos.race}
           icon={Footprints}
           title={t('Żadnych wyzwań… jeszcze')}
           description={

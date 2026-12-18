@@ -149,7 +149,7 @@ export function PhotoComparison({ measurements }: { measurements: BodyMeasuremen
           <h2 className="font-headline text-2xl font-bold tracking-tight">{t('Przed i po')}</h2>
         </div>
         {withPhotos.length > 1 && (
-          <div className="flex rounded-full bg-secondary p-1" role="group" aria-label={t('Tryb porównania')}>
+          <div className="flex segmented rounded-md border border-border p-0.5" role="group" aria-label={t('Tryb porównania')}>
             {([['side', t('Obok')], ['slider', t('Suwak')]] as const).map(([id, text]) => (
               <button
                 key={id}

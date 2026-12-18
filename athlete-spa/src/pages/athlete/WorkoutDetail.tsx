@@ -102,7 +102,7 @@ export default function WorkoutDetailsPage() {
     return (
         <div className="page space-y-4">
             {/* Hero: what it is, and the one thing to do with it */}
-            <section className="tile-gradient-accent overflow-hidden rounded-2xl bg-primary text-primary-foreground ring-1 ring-inset ring-white/10">
+            <section className="overflow-hidden rounded-2xl bg-primary text-primary-foreground ring-1 ring-inset ring-white/10">
                 {coverUrl && <img src={coverUrl} alt="" className="h-40 w-full object-cover" />}
                 <div className="p-4">
                     <p className="text-[13px] font-semibold opacity-80">
@@ -190,7 +190,7 @@ function Stat({
 }: { icon: typeof Clock; value: string; unit: string; label: string; color: string }) {
     return (
         <div className="flex flex-col items-center gap-1 px-2">
-            <span className="grid h-8 w-8 place-items-center rounded-full" style={{ backgroundColor: tint(color, 15), color }}>
+            <span className="grid h-8 w-8 place-items-center" style={{ color }}>
                 <Icon className="h-4 w-4" />
             </span>
             <p className="font-display text-4xl font-bold leading-none tabular-nums">

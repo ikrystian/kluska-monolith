@@ -497,7 +497,7 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
 
                 {isList && session.count > 0 && (
                     <div className="-mx-5 border-t border-border/50 px-5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] pt-3">
-                        <Button className="h-12 w-full justify-between rounded-2xl px-4 text-[15px]" onClick={() => onOpenChange(false)}>
+                        <Button className="h-12 w-full justify-between px-4 text-[15px]" onClick={() => onOpenChange(false)}>
                             <span className="flex min-w-0 items-center gap-2">
                                 <Check className="h-4 w-4 shrink-0" />
                                 <span className="truncate">{t('Gotowe')}</span>
@@ -789,7 +789,7 @@ function SearchResults({
                         <p className="text-[13px] text-muted-foreground">
                             {products.length === 0 ? t('Nie znaleziono produktów dla „{query}".', { query }) : t('Nie ma tu tego, czego szukasz?')}
                         </p>
-                        <Button variant="secondary" size="sm" className="mt-2.5 rounded-full" onClick={onManual}>
+                        <Button variant="secondary" size="sm" className="mt-2.5" onClick={onManual}>
                             <PencilLine className="mr-1.5 h-4 w-4" />
                             {t('Wpisz kalorie ręcznie')}
                         </Button>
@@ -954,7 +954,7 @@ function ProductDetail({
 
             {/* Pushed to the bottom of the sheet, where the thumb already is. */}
             <div className="mt-auto pt-1">
-                <Button className="h-12 w-full rounded-2xl text-[15px]" onClick={handleSave} disabled={isSaving || grams <= 0}>
+                <Button className="h-12 w-full text-[15px]" onClick={handleSave} disabled={isSaving || grams <= 0}>
                     {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
                     {t('Dodaj · {kcal} kcal', { kcal: added.calories })}
                 </Button>
@@ -1047,7 +1047,7 @@ function ScanView({ onFound }: { onFound: (product: FoodProduct) => void }) {
             ) : (
                 <div className="flex flex-col items-center justify-center gap-3 rounded-2xl bg-secondary/40 px-4 py-8 text-center">
                     {pendingCode && <p className="font-mono text-xs tabular-nums text-muted-foreground">{pendingCode}</p>}
-                    <Button type="button" variant="outline" className="rounded-xl" onClick={reopenScanner}>
+                    <Button type="button" variant="outline" onClick={reopenScanner}>
                         <ScanBarcode className="mr-2 h-4 w-4" />
                         {t('Skanuj ponownie')}
                     </Button>
@@ -1075,7 +1075,7 @@ function ScanView({ onFound }: { onFound: (product: FoodProduct) => void }) {
                         onChange={(event) => setManualCode(event.target.value)}
                         className="rounded-xl bg-background/60"
                     />
-                    <Button type="submit" className="shrink-0 rounded-xl" disabled={isResolving || manualCode.replace(/\D/g, '').length < 8}>
+                    <Button type="submit" className="shrink-0" disabled={isResolving || manualCode.replace(/\D/g, '').length < 8}>
                         {isResolving ? <Loader2 className="h-4 w-4 animate-spin" /> : t('Szukaj')}
                     </Button>
                 </div>
@@ -1226,7 +1226,7 @@ function QuickEntry({
                 </div>
             </div>
 
-            <Button type="submit" className="h-12 w-full rounded-2xl text-[15px]" disabled={!valid || isSaving}>
+            <Button type="submit" className="h-12 w-full text-[15px]" disabled={!valid || isSaving}>
                 {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
                 {kcal > 0 ? t('Dodaj · {kcal} kcal', { kcal: formatKcal(kcal) }) : t('Dodaj')}
             </Button>

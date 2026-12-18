@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import useSWR from 'swr';
 import toast from 'react-hot-toast';
-import { CalendarDays, ChevronRight, Flame, RefreshCw, ShoppingCart, UserRound, UtensilsCrossed } from 'lucide-react';
+import { CalendarDays, ChevronRight, Flame, RefreshCw, UserRound, UtensilsCrossed } from 'lucide-react';
 
 import { apiFetch } from '@/lib/api-client';
 import { jsonFetcher, useCollection } from '@/lib/db-hooks';
@@ -13,6 +13,7 @@ import { cn } from '@/lib/utils';
 import type { Article, ArticleCategory } from '@/lib/types';
 import { useUserProfile } from '@/contexts/UserProfileContext';
 import { Button } from '@/components/ui/button';
+import { photos } from '@/lib/photos';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SectionHeader } from '@/components/ui/section';
 import { AnimatePresence, motion } from '@/components/motion';
@@ -84,10 +85,7 @@ function PlanHero({ diet, dayCount, avgCalories, avgMeals }: { diet: AssignedDie
 
 function NoPlanNotice({ hasTrainer }: { hasTrainer: boolean }) {
     return (
-        <section data-tour="diet-hero" className="flex items-center gap-3 rounded-2xl bg-card/70 px-3.5 py-3">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground">
-                <UtensilsCrossed className="h-4 w-4" />
-            </span>
+        <section data-tour="diet-hero" className="flex items-center gap-3 border-l-[3px] border-food py-1 pl-4">
             <div className="min-w-0 flex-1">
                 <p className="text-[13px] font-medium leading-tight">{t('Brak planu od trenera')}</p>
                 <p className="mt-0.5 truncate text-xs text-muted-foreground">
@@ -106,12 +104,12 @@ function NoPlanNotice({ hasTrainer }: { hasTrainer: boolean }) {
 
 function ShoppingListCard() {
     return (
-        <Link to="/athlete/shopping-list" className="pressable-sm flex items-center gap-3 rounded-2xl bg-card p-3.5">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-food/15 text-food">
-                <ShoppingCart className="h-5 w-5" />
+        <Link to="/athlete/shopping-list" className="pressable-sm flex items-center gap-4 border-y border-border py-3">
+            <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-neutral-900">
+                <img src={photos.mealPrep} alt="" aria-hidden loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
             </span>
             <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold">{t('Lista zakupów')}</p>
+                <p className="font-display text-[1.375rem] font-extrabold uppercase leading-none">{t('Lista zakupów')}</p>
                 <p className="truncate text-xs text-muted-foreground">{t('Składniki z przepisów i własne pozycje')}</p>
             </div>
             <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -238,14 +236,14 @@ export default function AthleteDietPage() {
                 <DietArticles articles={dietArticles} orderedCategories={orderedCategories} isLoading={readingLoading} />
                 {failed ? (
                     <section className="flex items-center gap-3 rounded-2xl bg-card/70 px-3.5 py-3">
-                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground">
+                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-muted-foreground border border-border">
                             <UtensilsCrossed className="h-4 w-4" />
                         </span>
                         <div className="min-w-0 flex-1">
                             <p className="text-[13px] font-medium leading-tight">{t('Nie udało się pobrać diety')}</p>
                             <p className="mt-0.5 truncate text-xs text-muted-foreground">{t('Sprawdź połączenie i spróbuj ponownie.')}</p>
                         </div>
-                        <Button variant="secondary" size="sm" className="h-8 shrink-0 rounded-full px-3 text-xs" onClick={() => void refetchDiet()}>
+                        <Button variant="secondary" size="sm" className="h-8 shrink-0 px-3 text-xs" onClick={() => void refetchDiet()}>
                             <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
                             {t('Odśwież')}
                         </Button>

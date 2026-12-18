@@ -90,9 +90,9 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
   };
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-border/50 bg-card">
+    <article className="overflow-hidden border-b border-border pb-2">
       {/* Header */}
-      <div className="flex items-center gap-3 px-4 pb-3 pt-4">
+      <div className="flex items-center gap-3 pb-3 pt-4">
         <button
           type="button"
           className="flex min-w-0 flex-1 items-center gap-3 text-left transition-opacity hover:opacity-80"
@@ -105,7 +105,7 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
               nickname: post.authorNickname,
               avatarUrl: post.authorAvatarUrl,
             }}
-            className="h-10 w-10 ring-2 ring-social/25"
+            className="h-10 w-10 "
           />
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold">@{post.authorNickname}</p>
@@ -138,12 +138,12 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
 
       {/* Description */}
       {post.description && (
-        <p className="whitespace-pre-wrap break-words px-4 pb-3 text-[15px] leading-relaxed">{post.description}</p>
+        <p className="whitespace-pre-wrap break-words pb-3 text-[15px] leading-relaxed">{post.description}</p>
       )}
 
       {/* Image */}
-      <div className="px-3">
-        <div className="overflow-hidden rounded-xl bg-secondary">
+      <div>
+        <div className="overflow-hidden rounded-lg bg-secondary">
           <img
             src={resolveMediaUrl(resolveStoredImageUrl(post.imageUrl))}
             alt={post.description ? t('Zdjęcie: {description}', { description: post.description }) : t('Zdjęcie z treningu')}
@@ -154,7 +154,7 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
       </div>
 
       {/* Action bar */}
-      <div className="mt-2 flex items-center justify-between border-t border-border/40 px-2 py-1.5">
+      <div className="-mx-2 mt-1 flex items-center justify-between py-1">
         <LikeButton liked={isLiked} count={post.likes?.length || 0} disabled={isLiking} onClick={handleLike} />
       </div>
     </article>

@@ -49,7 +49,7 @@ export function AppHeader() {
   return (
     <header
       className={cn(
-        'app-column fixed inset-x-0 top-0 z-30 h-[var(--app-top)] border-b border-border/40 bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-xl transition-transform duration-300 ease-out',
+        'app-column fixed inset-x-0 top-0 z-30 h-[var(--app-top)] border-b border-border bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl transition-transform duration-300 ease-out',
         snow && 'border-b border-sky-300/30 bg-gradient-to-b from-sky-200/20 via-background/90 to-background/90 dark:border-sky-200/15 dark:from-sky-300/[0.08]',
         !keepHeaderVisible && 'group-data-[chrome=hidden]/chrome:-translate-y-full'
       )}
@@ -68,8 +68,8 @@ export function AppHeader() {
 
         <h1 className={cn('flex min-w-0 flex-1 items-baseline gap-2', isRoot && 'pl-2')}>
           {screenTitle && (
-            <span className="inline-flex min-w-0 items-center gap-1.5 font-display text-[1.75rem] font-bold uppercase leading-none">
-              <span className="truncate"><span className="text-volt">#</span>{screenTitle}</span>
+            <span className="font-poster inline-flex min-w-0 items-center gap-1.5 text-[1.875rem]">
+              <span className="truncate"><span className="mr-0.5 text-primary">#</span>{screenTitle}</span>
               {snow && <FrostSparkle className="h-3.5 w-3.5 shrink-0 text-sky-400/80 dark:text-sky-200/80" />}
             </span>
           )}

@@ -2,44 +2,95 @@
 @config "../tailwind.config.ts";
 @plugin "tailwindcss-animate";
 
+/*
+ * Kroje. Archivo jest jedną rodziną o zmiennej szerokości, więc o tym, czy
+ * tekst jest "wąski", decyduje font-stretch, a nie nazwa rodziny — stąd te
+ * klasy ustawiają oba naraz. Szerokość się dziedziczy: jednostka albo opis
+ * wewnątrz wąskiej liczby wraca do zwykłej szerokości przez font-body.
+ */
+@utility font-display {
+  font-family: var(--font-display-stack);
+  font-stretch: 68%;
+}
+
+/* Tytuł na zdjęciu i w nagłówku ekranu: najwęższe, najcięższe wersaliki. */
+@utility font-poster {
+  font-family: var(--font-display-stack);
+  font-stretch: 62%;
+  font-weight: 800;
+  text-transform: uppercase;
+  line-height: 0.9;
+  letter-spacing: -0.005em;
+}
+
+@utility font-body {
+  font-family: var(--font-sans-stack);
+  font-stretch: 100%;
+}
+
+@utility font-headline {
+  font-family: var(--font-sans-stack);
+  font-stretch: 100%;
+}
+
+/* Etykiety, zakładki, przyciski pomocnicze: szerokie wersaliki. */
+@utility font-label {
+  font-family: var(--font-sans-stack);
+  font-stretch: 112%;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* Lead pod tytułem: szeryfowa kursywa, tylko w większych stopniach. */
+@utility font-deck {
+  font-family: var(--font-serif-stack);
+  font-stretch: 100%;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
 
 /*
- * Design system "Sztanga" — dark-first, mobile-only.
- * Grafit i kreda jako neutralne tło i dwa kontrastowe akcenty, które powtarzają się
- * na każdym ekranie:
- *   ember (pomarańcz, --primary) — akcje: CTA, przycisk dodawania, rzeczy zaplanowane;
- *   limonka (oklch(89.2% .203 123), --lime/--volt) — wynik: postęp, zrobione,
- *     rekordy, aktywna zakładka, Ty w rywalizacji.
- * --lime to sama limonka jako wypełnienie (zawsze z ciemnym --lime-foreground),
- * --volt to limonka jako tekst/kreska — w jasnym motywie przyciemniona do oliwki,
- * bo jasna limonka na kremowym tle jest nieczytelna.
+ * Design system "Magazyn" — dark-first, mobile-only.
+ * Aplikacja wygląda jak sportowy magazyn, nie jak panel administracyjny:
+ *   - zdjęcie na całą szerokość otwiera ekran, tekst leży na nim, nie w ramce;
+ *   - typografia niesie hierarchię: wąskie wersaliki (font-display) w tytułach
+ *     i liczbach, szeroka etykieta (eyebrow / font-label) nad wartością,
+ *     szeryfowa kursywa (font-deck) w leadach;
+ *   - treść leży na tle i dzieli ją odstęp albo cienka linia, kafel (bg-card,
+ *     bez obramowania) zostaje dla rzeczy, które są osobnym obiektem;
+ *   - głęboka ciepła czerń i złamana biel, do tego dwa akcenty:
+ *       ember (--primary) — akcje: CTA, przycisk dodawania, rzeczy zaplanowane;
+ *       wynik (--lime wypełnienie / --volt tekst i kreska) — postęp, zrobione,
+ *         rekordy, Ty w rywalizacji.
  * Kolory dziedzin (bieg niebieski, jedzenie żółty, ekipa fiolet) zostają do
- * małych ikon i serii na wykresach, nie do dużych powierzchni. Oba akcenty użytkownik
- * może podmienić schematem kolorów (bloki data-accent niżej) — role zostają te same,
- * zmienia się tylko barwa. Wszystkie wartości w HSL (bez funkcji),
- * konsumowane przez tailwind.config.ts. Tokeny --chart-1..5 zwalidowane pod CVD
- * (skill dataviz) — nie podmieniać "na oko".
+ * małych ikon i serii na wykresach, nie do dużych powierzchni. Oba akcenty
+ * użytkownik może podmienić schematem kolorów (bloki data-accent niżej) — role
+ * zostają te same, zmienia się tylko barwa. Wszystkie wartości w HSL (bez
+ * funkcji), konsumowane przez tailwind.config.ts. Tokeny --chart-1..5
+ * zwalidowane pod CVD (skill dataviz) — nie podmieniać "na oko".
  */
 @layer base {
   :root {
     color-scheme: light;
-    --background: 32 24% 94%;
-    --foreground: 220 12.3% 14.3%;
-    --card: 32 20% 98%;
-    --card-foreground: 220 12.3% 14.3%;
-    --popover: 32 20% 98%;
-    --popover-foreground: 220 12.3% 14.3%;
-    --secondary: 30 16% 88%;
-    --secondary-foreground: 212.3 13.1% 19.4%;
-    --muted: 30 16% 90%;
-    --muted-foreground: 216.9 9.4% 34%;
-    --accent: 30 16% 88%;
-    --accent-foreground: 220 12.3% 14.3%;
+    --background: 40 33% 95.5%;
+    --foreground: 30 9% 8%;
+    --card: 42 45% 98.5%;
+    --card-foreground: 30 9% 8%;
+    --popover: 42 45% 98.5%;
+    --popover-foreground: 30 9% 8%;
+    --secondary: 38 22% 89%;
+    --secondary-foreground: 30 9% 12%;
+    --muted: 38 22% 91%;
+    --muted-foreground: 30 6% 35%;
+    --accent: 38 22% 89%;
+    --accent-foreground: 30 9% 8%;
     --destructive: 0 65% 48%;
     --destructive-foreground: 0 0% 100%;
-    --border: 30 14% 82%;
-    --input: 30 12% 76%;
-    --radius: 0.875rem;
+    --border: 36 16% 83%;
+    --input: 36 12% 74%;
+    --radius: 0.5rem;
     --run: 215 76% 50%;
     --ride: 172 70% 32%;
     --food: 36 92% 38%;
@@ -49,35 +100,35 @@
     --chart-3: 215 76% 50%;
     --chart-4: 255 68% 62%;
     --chart-5: 36 92% 40%;
-    --tile-scrim: linear-gradient(165deg, transparent 0%, hsl(220 14% 12% / 0.045) 100%);
-    --tile-scrim-accent: linear-gradient(165deg, transparent 0%, hsl(220 18% 7% / 0.14) 100%);
 
     /* Wysokości stałych elementów powłoki; #outlet rezerwuje na nie miejsce. */
     --header-h: 3.25rem;
     --tabbar-h: 3.75rem;
     --app-top: calc(var(--header-h) + env(safe-area-inset-top));
     --app-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
-    --font-display-stack: 'Barlow Condensed', 'Figtree Variable', sans-serif;
+    --font-sans-stack: 'Archivo Variable', system-ui, sans-serif;
+    --font-display-stack: 'Archivo Variable', 'Arial Narrow', sans-serif;
+    --font-serif-stack: 'Instrument Serif', Georgia, 'Times New Roman', serif;
   }
 
   .dark {
     color-scheme: dark;
-    --background: 220 12.3% 14.3%;
-    --foreground: 30 22% 94%;
-    --card: 212.3 13.1% 19.4%;
-    --card-foreground: 30 22% 94%;
-    --popover: 213 13% 21%;
-    --popover-foreground: 30 22% 94%;
-    --secondary: 216.9 9.4% 27.3%;
-    --secondary-foreground: 30 20% 92%;
-    --muted: 216 12% 17%;
-    --muted-foreground: 29 15.5% 63.3%;
-    --accent: 216.9 9.4% 27.3%;
-    --accent-foreground: 30 22% 94%;
+    --background: 30 7% 5.5%;
+    --foreground: 40 28% 94%;
+    --card: 30 6% 9.5%;
+    --card-foreground: 40 28% 94%;
+    --popover: 30 6% 11.5%;
+    --popover-foreground: 40 28% 94%;
+    --secondary: 30 5% 15.5%;
+    --secondary-foreground: 40 24% 92%;
+    --muted: 30 5% 12.5%;
+    --muted-foreground: 34 10% 63%;
+    --accent: 30 5% 15.5%;
+    --accent-foreground: 40 28% 94%;
     --destructive: 4 78% 58%;
-    --destructive-foreground: 220 12.3% 14.3%;
-    --border: 216.9 9.4% 27.3%;
-    --input: 216.9 9.4% 27.3%;
+    --destructive-foreground: 30 7% 5.5%;
+    --border: 30 5% 17.5%;
+    --input: 30 5% 23%;
     --run: 212 82% 66%;
     --ride: 168 58% 52%;
     --food: 36 86% 62%;
@@ -87,8 +138,6 @@
     --chart-3: 212 70% 62%;
     --chart-4: 36 84% 62%;
     --chart-5: 162 48% 54%;
-    --tile-scrim: linear-gradient(165deg, transparent 0%, hsl(220 18% 7% / 0.34) 100%);
-    --tile-scrim-accent: linear-gradient(165deg, transparent 0%, hsl(220 18% 7% / 0.22) 100%);
   }
 
   /*
@@ -116,19 +165,19 @@
     --volt: 29 24% 34%;
     --volt-foreground: 0 0% 100%;
     --lime: 29 15.5% 63.3%;
-    --lime-foreground: 220 12.3% 14.3%;
+    --lime-foreground: 30 9% 8%;
   }
 
   .dark,
   .dark[data-accent='zar'],
   .dark [data-accent='zar'] {
     --primary: 16.2 92.5% 58.4%;
-    --primary-foreground: 220 12.3% 14.3%;
+    --primary-foreground: 30 9% 6%;
     --ring: 16.2 92.5% 58.4%;
     --volt: 29 15.5% 63.3%;
-    --volt-foreground: 220 12.3% 14.3%;
+    --volt-foreground: 30 9% 6%;
     --lime: 29 15.5% 63.3%;
-    --lime-foreground: 220 12.3% 14.3%;
+    --lime-foreground: 30 9% 6%;
   }
 
   /* Zmierzch — kobalt i morela. */
@@ -354,21 +403,56 @@ main:has([data-immersive])>#outlet {
   padding: 0.5rem 1rem 1.5rem;
 }
 
-/* Wielkie liczby i nagłówki: wąski krój z cyframi o stałej szerokości. */
+/* Wielkie liczby: wąski krój z cyframi o stałej szerokości. */
 .num {
   font-family: var(--font-display-stack);
+  font-stretch: 68%;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.005em;
+  letter-spacing: 0;
   line-height: 1;
 }
 
-/* Etykieta nad wartością lub sekcją. */
+/* Etykieta nad wartością lub sekcją: małe, szerokie wersaliki. */
 .eyebrow {
-  font-size: 0.75rem;
+  font-family: var(--font-sans-stack);
+  font-stretch: 112%;
+  font-size: 0.6875rem;
   line-height: 1rem;
   font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
   color: hsl(var(--muted-foreground));
+}
+
+/* Cienka linia między blokami treści, które nie mają własnego kafla. */
+.rule {
+  border-top: 1px solid hsl(var(--border));
+}
+
+/*
+ * Zdjęcie pod tekstem. Przyciemnienie jest częścią zdjęcia, nie motywu: tekst
+ * na nim jest zawsze jasny, także w jasnym motywie (klasa .on-photo).
+ */
+.photo-scrim {
+  background:
+    linear-gradient(to top, hsl(30 12% 4% / 0.94) 0%, hsl(30 12% 4% / 0.62) 34%, hsl(30 12% 4% / 0.12) 68%, hsl(30 12% 4% / 0.38) 100%);
+}
+
+.photo-scrim-soft {
+  background: linear-gradient(to top, hsl(30 12% 4% / 0.82) 0%, hsl(30 12% 4% / 0.28) 55%, hsl(30 12% 4% / 0.08) 100%);
+}
+
+.on-photo {
+  --foreground: 40 28% 96%;
+  --muted-foreground: 38 16% 78%;
+  --border: 40 20% 96% / 0.22;
+  --secondary: 40 20% 96% / 0.16;
+  --secondary-foreground: 40 28% 96%;
+  --accent: 40 20% 96% / 0.2;
+  --accent-foreground: 40 28% 96%;
+  --input: 40 20% 96% / 0.4;
+  color: hsl(var(--foreground));
 }
 
 /* Tapnięcie w wiersz listy: delikatne podświetlenie zamiast skalowania. */
@@ -605,19 +689,6 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
 /* Knowledge-zone article body. Content is trainer-authored HTML; the project has no
    typography plugin, so the reading styles live here. */
 @layer components {
-  /* Każde tło kafelka/karty dostaje ledwowidoczny ciemniejszy gradient zamiast płaskiego koloru. */
-  .bg-card,
-  [class*="bg-card/"],
-  .bg-popover,
-  [class*="bg-popover/"],
-  .tile-gradient {
-    background-image: var(--tile-scrim);
-  }
-
-  .tile-gradient-accent {
-    background-image: var(--tile-scrim-accent);
-  }
-
   #knowledge-zone-article,
   .article-body {
     font-size: 1.0625rem;
@@ -1844,4 +1915,28 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
       }
     }
   }
+}
+/*
+ * Przełącznik segmentowy (Tydzień / Miesiąc / Rok, język, motyw): cienka ramka
+ * i wypełniony aktywny segment zamiast pigułki w pigułce. Aktywny segment
+ * rozpoznajemy po atrybucie dostępności, więc komponenty nie muszą znać stylu.
+ */
+/* Poza warstwą, żeby wygrać z klasami tła, które komponenty nadają aktywnemu segmentowi. */
+.segmented > * {
+  border-radius: 4px;
+}
+
+.segmented > [aria-checked='true'],
+.segmented > [aria-selected='true'],
+.segmented > [aria-pressed='true'],
+.segmented > [aria-current='page'],
+.segmented > [data-state='active'],
+.segmented > .bg-card,
+.segmented > .bg-background,
+.segmented > .bg-secondary,
+.segmented > .bg-foreground,
+.segmented > .shadow-sm {
+  background-color: hsl(var(--foreground));
+  color: hsl(var(--background));
+  box-shadow: none;
 }

@@ -318,7 +318,7 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
                     aria-expanded={calculatorOpen}
                     className="flex w-full items-center gap-3 px-3 py-3 text-left"
                 >
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-background/60 text-volt">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-volt border border-border">
                         <Calculator className="h-[18px] w-[18px]" />
                     </span>
                     <span className="min-w-0 flex-1">
@@ -414,7 +414,7 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
                                 type="button"
                                 variant="secondary"
                                 size="sm"
-                                className="shrink-0 rounded-full"
+                                className="shrink-0"
                                 disabled={!estimate || estimate === calories}
                                 onClick={() => {
                                     if (!estimate) return;
@@ -434,7 +434,7 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
                 )}
             </section>
 
-            <Button type="button" className="h-12 w-full rounded-2xl text-[15px]" onClick={handleSave} disabled={isSaving}>
+            <Button type="button" className="h-12 w-full text-[15px]" onClick={handleSave} disabled={isSaving}>
                 {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {t('Zapisz cel · {kcal} kcal', { kcal: formatKcal(calories) })}
             </Button>

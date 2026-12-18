@@ -180,7 +180,7 @@ export function IntegrationsSection({
           type="button"
           variant="outline"
           size="sm"
-          className="h-8 rounded-full"
+          className="h-8"
           disabled={disconnecting === provider}
           onClick={() => handleDisconnect(provider)}
         >
@@ -193,7 +193,7 @@ export function IntegrationsSection({
       <Button
         type="button"
         size="sm"
-        className="h-8 rounded-full text-white hover:opacity-90"
+        className="h-8 text-white hover:opacity-90"
         style={{ backgroundColor: color }}
         onClick={() => openConnect(provider)}
       >

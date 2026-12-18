@@ -75,13 +75,13 @@ function PickerHeader({
   return (
     <div className="mb-3 flex items-center gap-3">
       <span
-        className="grid h-9 w-9 shrink-0 place-items-center rounded-xl"
-        style={{ backgroundColor: tint(color, 15), color }}
+        className="grid w-6 shrink-0 place-items-center"
+        style={{ color }}
       >
         <RowIcon className="h-[18px] w-[18px]" />
       </span>
       <div className="min-w-0">
-        <p className="text-sm font-semibold">{title}</p>
+        <p className="text-sm font-semibold leading-snug">{title}</p>
         {description && <p className="text-xs text-muted-foreground">{description}</p>}
       </div>
     </div>
@@ -109,12 +109,12 @@ function ChoicePicker<T extends string>({
   onChange: (next: T) => void;
 }) {
   return (
-    <div className="px-4 py-3.5">
+    <div className="py-3.5">
       <PickerHeader icon={icon} color={color} title={title} description={description} />
       <div
         role="radiogroup"
         aria-label={ariaLabel}
-        className="grid gap-1 rounded-full bg-secondary/70 p-1"
+        className="grid gap-1 segmented rounded-md border border-border p-0.5"
         style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
       >
         {options.map(({ id, label, icon: Icon }) => {
@@ -127,7 +127,7 @@ function ChoicePicker<T extends string>({
               aria-checked={active}
               onClick={() => onChange(id)}
               className={cn(
-                'flex h-9 items-center justify-center gap-1.5 rounded-full text-xs font-semibold transition-all',
+                'flex h-9 items-center justify-center gap-1.5 rounded-[4px] text-xs font-semibold transition-all',
                 active ? 'bg-card text-foreground' : 'text-muted-foreground hover:text-foreground'
               )}
             >
@@ -181,7 +181,7 @@ function ThemePicker() {
 /** The two accent colours of the app; applies at once and stays on this device. */
 function ColorSchemeRow() {
   return (
-    <div className="px-4 py-3.5">
+    <div className="py-3.5">
       <PickerHeader icon={SwatchBook} color={C.scheme} title={t('Barwy')} description={t('Kolor przycisków i postępów.')} />
       <ColorSchemePicker />
     </div>
@@ -507,7 +507,7 @@ export function AppSettingsSections() {
               <Button
                 variant="secondary"
                 size="sm"
-                className="shrink-0 rounded-full"
+                className="shrink-0"
                 onClick={() => {
                   void saveTourPrefs(uid, current => ({ ...current, seenTours: {}, toursDisabled: false }));
                   haptic('tap');

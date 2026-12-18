@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSWRConfig } from 'swr';
-import { Camera, Images, Newspaper, Users } from 'lucide-react';
+import { Camera } from 'lucide-react';
 import { useUser, useCollection } from '@/lib/db-hooks';
 import { useUserProfile } from '@/contexts/UserProfileContext';
 import { useFriends, type SocialUserSummary } from '@/lib/friends';
@@ -17,7 +17,8 @@ import { PeopleTab } from '@/components/social/PeopleTab';
 import { CreatePostDialog } from '@/components/social/CreatePostDialog';
 import { SocialAvatar } from '@/components/social/SocialAvatar';
 import { AdSlot } from '@/components/ads/AdSlot';
-import { plural, t } from '@/i18n';
+import { pluralForm, t } from '@/i18n';
+import { photos, PHOTO_FOCUS } from '@/lib/photos';
 
 const SOCIAL_TABS = ['feed', 'discover', 'people'] as const;
 type SocialTab = (typeof SOCIAL_TABS)[number];
@@ -121,55 +122,69 @@ export default function AthleteSocialPage() {
   };
 
   return (
-    <div className="page space-y-3">
-      {/* Compact crew identity bar */}
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-border/50 bg-card p-2.5 pl-3">
-        <button
-          type="button"
-          onClick={() => user?.uid && openProfile(user.uid)}
-          className="flex min-w-0 flex-1 items-center gap-3 text-left transition-opacity active:opacity-75"
-          aria-label={t('Zobacz profil {name}', { name: myProfile?.nickname ? `@${myProfile.nickname}` : meSummary.displayName })}
-        >
-          <SocialAvatar user={meSummary} className="h-11 w-11 shrink-0 ring-2 ring-social/30" />
-          <div className="min-w-0">
-            <p className="truncate text-sm font-bold leading-tight">
-              {myProfile?.nickname ? `@${myProfile.nickname}` : meSummary.displayName}
-            </p>
-            <p className="mt-0.5 truncate text-xs text-muted-foreground">
-              {plural(friendsCount, 'znajomy', 'znajomych', 'znajomych')}
-              {incomingCount > 0 ? ` · ${plural(incomingCount, 'zaproszenie', 'zaproszenia', 'zaproszeń')}` : ''}
-            </p>
-          </div>
-        </button>
-
-        {user && (
-          <Button
-            size="sm"
-            onClick={() => setCreateOpen(true)}
-            className="h-10 shrink-0 gap-1.5 rounded-full px-3.5 text-xs font-semibold"
+    <div className="page space-y-4">
+      {/* Crew cover: who you are here, how big your crew is, and the one action — post a photo. */}
+      <section className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900">
+        <img
+          src={photos.crewSunset}
+          alt=""
+          aria-hidden
+          className="absolute inset-0 -z-10 h-full w-full object-cover"
+          style={{ objectPosition: PHOTO_FOCUS[photos.crewSunset] }}
+        />
+        <span aria-hidden className="photo-scrim absolute inset-0 -z-10" />
+        <div className="flex min-h-[18rem] flex-col justify-end px-5 pb-5 pt-16">
+          <button
+            type="button"
+            onClick={() => user?.uid && openProfile(user.uid)}
+            className="flex min-w-0 items-end gap-3 text-left transition-opacity active:opacity-75"
+            aria-label={t('Zobacz profil {name}', { name: myProfile?.nickname ? `@${myProfile.nickname}` : meSummary.displayName })}
           >
-            <Camera className="h-4 w-4" />
-            {t('Zdjęcie')}
-          </Button>
-        )}
-      </div>
+            <SocialAvatar user={meSummary} className="h-14 w-14 shrink-0 ring-2 ring-white/80" />
+            <span className="min-w-0 pb-0.5">
+              <span className="eyebrow block">{t('Ekipa')}</span>
+              <span className="font-poster mt-1 block truncate text-[2.5rem] normal-case">
+                {myProfile?.nickname ? `@${myProfile.nickname}` : meSummary.displayName}
+              </span>
+            </span>
+          </button>
+
+          <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/25 pt-3">
+            <button type="button" onClick={() => setActiveTab('people')} className="flex items-baseline gap-4 text-left active:opacity-75">
+              <span className="flex items-baseline gap-1.5">
+                <span className="num text-[2rem]">{friendsCount}</span>
+                <span className="eyebrow">{pluralForm(friendsCount, 'znajomy', 'znajomych', 'znajomych')}</span>
+              </span>
+              {incomingCount > 0 && (
+                <span className="flex items-baseline gap-1.5">
+                  <span className="num text-[2rem] text-primary">{incomingCount}</span>
+                  <span className="eyebrow">{pluralForm(incomingCount, 'zaproszenie', 'zaproszenia', 'zaproszeń')}</span>
+                </span>
+              )}
+            </button>
+            {user && (
+              <Button onClick={() => setCreateOpen(true)} className="h-11 shrink-0 gap-1.5 px-4">
+                <Camera className="h-4 w-4" />
+                {t('Zdjęcie')}
+              </Button>
+            )}
+          </div>
+        </div>
+      </section>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList data-tour="social-tabs" className="grid h-12 w-full grid-cols-3 rounded-2xl bg-secondary/80 p-1">
-          <TabsTrigger value="feed" className="gap-1.5 rounded-xl text-[13px] font-semibold">
-            <Newspaper className="h-4 w-4 shrink-0" />
+        <TabsList data-tour="social-tabs" className="grid h-12 w-full grid-cols-3">
+          <TabsTrigger value="feed" className="gap-1.5">
             <span className="truncate">{t('Znajomi')}</span>
           </TabsTrigger>
-          <TabsTrigger value="discover" className="gap-1.5 rounded-xl text-[13px] font-semibold">
-            <Images className="h-4 w-4 shrink-0" />
+          <TabsTrigger value="discover" className="gap-1.5">
             <span className="truncate">{t('Odkrywaj')}</span>
           </TabsTrigger>
-          <TabsTrigger value="people" className="gap-1.5 rounded-xl text-[13px] font-semibold">
-            <Users className="h-4 w-4 shrink-0" />
+          <TabsTrigger value="people" className="gap-1.5">
             <span className="truncate">{t('Ludzie')}</span>
             {incomingCount > 0 && (
               <span
-                className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-primary px-1 text-[11px] font-bold tabular-nums text-primary-foreground"
+                className="grid h-[18px] min-w-[18px] shrink-0 place-items-center rounded-sm bg-primary px-1 text-[10px] font-bold tabular-nums tracking-normal text-primary-foreground"
                 aria-label={t('Nowe zaproszenia: {count}', { count: incomingCount })}
               >
                 {incomingCount}
@@ -180,7 +195,7 @@ export default function AthleteSocialPage() {
 
         <AdSlot placement="social" className="mt-3" />
 
-        <TabsContent value="feed" className="mt-4">
+        <TabsContent value="feed" className="mt-5">
           <FriendsFeed
             meSummary={meSummary}
             onProfileClick={openProfile}
@@ -188,10 +203,10 @@ export default function AthleteSocialPage() {
             onCreatePost={user ? () => setCreateOpen(true) : undefined}
           />
         </TabsContent>
-        <TabsContent value="discover" className="mt-4">
+        <TabsContent value="discover" className="mt-5">
           <DiscoverGrid onProfileClick={openProfile} onCreatePost={user ? () => setCreateOpen(true) : undefined} />
         </TabsContent>
-        <TabsContent value="people" className="mt-4">
+        <TabsContent value="people" className="mt-5">
           <PeopleTab onProfileClick={openProfile} />
         </TabsContent>
       </Tabs>

@@ -358,7 +358,7 @@ export function AdvancedGoalBuilder({ onStart }: AdvancedGoalBuilderProps) {
       </div>
 
       <label className="flex items-center gap-3 rounded-2xl border border-border/60 p-3.5">
-        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-run/15 text-run">
+        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-md text-run border border-border">
           <AudioLines className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">
@@ -368,7 +368,7 @@ export function AdvancedGoalBuilder({ onStart }: AdvancedGoalBuilderProps) {
         <Switch checked={voiceCoach} onCheckedChange={setVoiceCoach} aria-label={t('Trener głosowy AI')} />
       </label>
 
-      <Button className="w-full rounded-xl" size="lg" onClick={() => onStart({ ...target, voiceCoach })}>
+      <Button className="w-full" size="lg" onClick={() => onStart({ ...target, voiceCoach })}>
         {t('Rozpocznij bieg')}
       </Button>
     </div>

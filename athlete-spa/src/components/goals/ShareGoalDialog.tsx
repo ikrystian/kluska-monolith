@@ -122,7 +122,7 @@ export function ShareGoalDialog({ goal, onClose }: ShareGoalDialogProps) {
           <DialogDescription>{t('Wybierz, czy wrzucić go na Instagram jako relację, czy post.')}</DialogDescription>
         </DialogHeader>
 
-        <div role="radiogroup" aria-label={t('Format udostępniania')} className="grid grid-cols-2 gap-1 rounded-full bg-secondary/70 p-1">
+        <div role="radiogroup" aria-label={t('Format udostępniania')} className="grid grid-cols-2 gap-1 segmented rounded-md border border-border p-0.5">
           {FORMAT_OPTIONS.map(({ id, label, ratio }) => {
             const active = shareFormat === id;
             return (

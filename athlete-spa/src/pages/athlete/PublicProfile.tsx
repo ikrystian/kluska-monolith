@@ -183,12 +183,12 @@ export default function AthletePublicProfilePage() {
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           {!isMe && athlete && <FriendButton athlete={athlete} />}
           {!isMe && athlete?.relation === 'friends' && (
-            <Button size="sm" className="h-9 gap-1.5 rounded-full" onClick={() => setChallengeOpen(true)}>
+            <Button size="sm" className="h-9 gap-1.5" onClick={() => setChallengeOpen(true)}>
               <Footprints className="h-4 w-4" />
               {t('Wyzwij')}
             </Button>
           )}
-          <Button size="sm" variant="outline" className="h-9 gap-1.5 rounded-full" onClick={handleShare}>
+          <Button size="sm" variant="outline" className="h-9 gap-1.5" onClick={handleShare}>
             <Share2 className="h-4 w-4" />
             {t('Udostępnij')}
           </Button>

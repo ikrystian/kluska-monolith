@@ -78,8 +78,8 @@ export function HealthConsentSheet({
           {READ_ITEMS.map(({ icon: Icon, text }) => (
             <li key={text} className="flex items-center gap-3">
               <span
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-lg"
-                style={{ backgroundColor: tint(HEALTH_COLOR, 15), color: HEALTH_COLOR }}
+                className="grid h-8 w-8 shrink-0 place-items-center"
+                style={{ color: HEALTH_COLOR }}
               >
                 <Icon className="h-4 w-4" />
               </span>

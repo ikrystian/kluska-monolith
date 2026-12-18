@@ -76,7 +76,7 @@ export function ProgressChart({ measurements, metric, onMetricChange }: Progress
           <p className="text-xs font-semibold text-primary">{t('Trend')}</p>
           <h2 className="font-headline text-2xl font-bold tracking-tight">{label}</h2>
         </div>
-        <div className="flex rounded-full bg-secondary p-1" role="group" aria-label={t('Zakres czasu')}>
+        <div className="flex segmented rounded-md border border-border p-0.5" role="group" aria-label={t('Zakres czasu')}>
           {RANGES.map(r => (
             <button
               key={r.id}

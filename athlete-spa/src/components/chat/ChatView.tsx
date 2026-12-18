@@ -90,7 +90,7 @@ export function ChatView({
               asChild
               variant="ghost"
               size="sm"
-              className="h-9 gap-1.5 rounded-full px-3 text-xs font-semibold text-muted-foreground active:scale-95"
+              className="h-9 gap-1.5 px-3 text-xs font-semibold text-muted-foreground active:scale-95"
             >
               <Link to={`/athlete/trainers/${contact.id}`} onClick={() => haptic('tap')}>
                 <User className="h-3.5 w-3.5 text-primary" />

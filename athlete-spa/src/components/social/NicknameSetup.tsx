@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Check, X, Loader2, AtSign, Users } from 'lucide-react';
+import { photos } from '@/lib/photos';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -105,37 +106,47 @@ export function NicknameSetup({ onComplete }: NicknameSetupProps) {
   const previewNick = watchedNickname.trim() ? `@${watchedNickname.toLowerCase()}` : `@${t('twoj_nickname')}`;
 
   return (
-    <div className="stagger-rise space-y-5 pb-6 pt-2">
-      <div className="rounded-2xl border border-border/50 bg-card p-5 text-center">
-        <span className="mx-auto mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-social/15 text-social">
-          <Users className="h-7 w-7" />
-        </span>
-        <h2 className="font-headline text-2xl font-bold tracking-tight">{t('Dołącz do Ekipy')}</h2>
-        <p className="mx-auto mt-1 max-w-xs text-sm text-muted-foreground">
-          {t('Wybierz swój unikalny nickname, aby dołączyć do społeczności fitness.')}
-        </p>
+    <div className="stagger-rise space-y-6 pb-6">
+      <section className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900">
+        <img
+          src={photos.crewMorning}
+          alt=""
+          aria-hidden
+          className="absolute inset-0 -z-10 h-full w-full object-cover"
+          style={{ objectPosition: '50% 45%' }}
+        />
+        <span aria-hidden className="photo-scrim absolute inset-0 -z-10" />
+        <div className="flex min-h-[22rem] flex-col justify-end px-5 pb-5 pt-16">
+          <p className="eyebrow flex items-center gap-1.5">
+            <Users className="h-3.5 w-3.5" /> {t('Ekipa')}
+          </p>
+          <h2 className="font-poster mt-2 text-[3.5rem]">{t('Dołącz do Ekipy')}</h2>
+          <p className="font-deck mt-2 max-w-xs text-[1.125rem] leading-snug text-foreground/85">
+            {t('Wybierz swój unikalny nickname, aby dołączyć do społeczności fitness.')}
+          </p>
 
-        {/* Live vanity preview */}
-        <div className="mt-4 flex items-center gap-3 rounded-2xl border border-border/60 bg-secondary/45 p-3 text-left">
-          <SocialAvatar
-            user={{
-              userId: user?.uid ?? '',
-              displayName: user?.name || t('Zawodnik'),
-              nickname: watchedNickname || undefined,
-              avatarUrl: userProfile?.avatarUrl,
-            }}
-            className="h-12 w-12 shrink-0 ring-2 ring-social/30"
-          />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-bold text-foreground">{previewNick}</p>
-            <p className="truncate text-xs text-muted-foreground">
-              {watchedBio?.trim() || t('Tak inni zobaczą Twój profil w Ekipie')}
-            </p>
+          {/* Live vanity preview */}
+          <div className="mt-5 flex items-center gap-3 border-t border-white/25 pt-4 text-left">
+            <SocialAvatar
+              user={{
+                userId: user?.uid ?? '',
+                displayName: user?.name || t('Zawodnik'),
+                nickname: watchedNickname || undefined,
+                avatarUrl: userProfile?.avatarUrl,
+              }}
+              className="h-12 w-12 shrink-0 ring-2 ring-white/70"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[15px] font-bold">{previewNick}</p>
+              <p className="truncate text-[13px] text-muted-foreground">
+                {watchedBio?.trim() || t('Tak inni zobaczą Twój profil w Ekipie')}
+              </p>
+            </div>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="rounded-2xl border border-border/50 bg-card p-5">
+      <div>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
             <FormField
@@ -149,7 +160,7 @@ export function NicknameSetup({ onComplete }: NicknameSetupProps) {
                       <AtSign className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                       <Input
                         placeholder={t('twoj_nickname')}
-                        className="h-12 rounded-xl pl-10 pr-10"
+                        className="h-12 rounded-md pl-10 pr-10"
                         autoCapitalize="none"
                         autoCorrect="off"
                         {...field}
@@ -189,7 +200,7 @@ export function NicknameSetup({ onComplete }: NicknameSetupProps) {
                   <FormControl>
                     <Textarea
                       placeholder={t('Napisz coś o sobie...')}
-                      className="resize-none rounded-xl"
+                      className="resize-none rounded-md"
                       rows={3}
                       {...field}
                     />
@@ -204,7 +215,7 @@ export function NicknameSetup({ onComplete }: NicknameSetupProps) {
 
             <Button
               type="submit"
-              className="h-12 w-full rounded-full text-sm font-semibold"
+              className="h-12 w-full text-[15px] font-semibold"
               disabled={!isAvailable || isCreating}
             >
               {isCreating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

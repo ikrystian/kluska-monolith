@@ -142,7 +142,7 @@ export function BirthDateStep({ value, onChange }: BirthDateStepProps) {
                 <span className="pb-1 text-xl font-semibold text-muted-foreground">{pluralForm(age, 'rok', 'lata', 'lat')}</span>
               </div>
               <div className="relative mt-5 flex items-center gap-3 border-t border-border pt-4">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-destructive/15 text-destructive">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md text-destructive border border-border">
                   <HeartPulse className="h-5 w-5" />
                 </span>
                 <p className="text-sm leading-snug text-muted-foreground">

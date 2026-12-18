@@ -117,7 +117,7 @@ function MealForm({ draft, onClose }: { draft: MealDraft; onClose: () => void })
 
             <MacroSummary {...totals} calories={Math.round(totals.calories)} />
 
-            <Button type="submit" className="h-12 w-full rounded-2xl text-[15px]" disabled={!valid || isSaving}>
+            <Button type="submit" className="h-12 w-full text-[15px]" disabled={!valid || isSaving}>
                 {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <BookmarkPlus className="mr-2 h-4 w-4" />}
                 {t('Zapisz posiłek')}
             </Button>

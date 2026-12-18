@@ -35,7 +35,7 @@ function TabLink({ href, label, icon: Icon, isActive, dot, children }: { href: s
           layoutId="tab-indicator"
           data-tab-indicator
           transition={{ type: 'spring', stiffness: 500, damping: 38 }}
-          className="absolute inset-x-4 top-0 h-[3px] rounded-b-full bg-volt"
+          className="absolute inset-x-3 top-0 h-[2px] bg-foreground"
         />
       )}
       <span data-tab-icon className="grid place-items-center">
@@ -92,7 +92,7 @@ export function BottomNav() {
         id="bottom-nav"
         ref={navRef}
         className={cn(
-          'app-column fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl transition-transform duration-300 ease-out',
+          'app-column fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl transition-transform duration-300 ease-out',
           snow && 'border-sky-300/40 bg-gradient-to-t from-background/95 via-background/95 to-sky-100/20 dark:border-sky-200/20 dark:to-sky-950/20',
           !keepNavVisible && 'group-data-[chrome=hidden]/chrome:translate-y-full'
         )}
@@ -104,7 +104,7 @@ export function BottomNav() {
           <TabLink href="/athlete/log" label={t('Trening')} icon={Dumbbell} isActive={pathname.startsWith('/athlete/log')} />
           <TabLink href="/athlete/diet" label={t('Dieta')} icon={UtensilsCrossed} isActive={dietActive} />
 
-          {/* Quick add sits on the bar like a plate on the sleeve. */}
+          {/* Quick add: the one solid block on the bar, flush with the tabs. */}
           <div className="relative">
             <button
               type="button"
@@ -116,12 +116,11 @@ export function BottomNav() {
               aria-expanded={addOpen}
               data-tour="quick-add"
               className={cn(
-                'tile-gradient-accent absolute left-1/2 top-0 grid h-[3.25rem] w-[3.25rem] -translate-x-1/2 -translate-y-3 place-items-center rounded-full bg-primary text-primary-foreground shadow-lifted ring-4 ring-background transition-transform active:scale-90',
+                'absolute left-1/2 top-1/2 grid h-11 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-lg bg-primary text-primary-foreground transition-transform active:scale-90',
                 snow && 'shadow-[0_0_16px_-2px_rgba(125,211,252,0.55)]'
               )}
             >
-              <span aria-hidden className="absolute inset-[5px] rounded-full border border-black/15 dark:border-black/20" />
-              {snow && <QuickAddSnowCap className="absolute -top-[5px] left-1/2 w-[3.25rem] -translate-x-1/2" />}
+                            {snow && <QuickAddSnowCap className="absolute -top-[5px] left-1/2 w-[3.25rem] -translate-x-1/2" />}
               <Plus className={cn('h-6 w-6 transition-transform duration-200', addOpen && 'rotate-45')} strokeWidth={2.6} />
             </button>
           </div>

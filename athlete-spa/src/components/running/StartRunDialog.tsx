@@ -38,7 +38,7 @@ function AdvancedGoalEntry({ onClick }: { onClick: () => void }) {
       onClick={onClick}
       className="flex w-full items-center gap-3.5 rounded-2xl bg-card p-3.5 text-left transition-all hover:border-primary/30 active:scale-[0.99]"
     >
-      <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary">
+      <div className="grid h-11 w-11 shrink-0 place-items-center rounded-md text-primary border border-border">
         <Target className="h-5 w-5" />
       </div>
       <div className="min-w-0 flex-1">
@@ -114,7 +114,7 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
                 onClick={() => setStep('goal')}
                 className="flex w-full items-center gap-3.5 rounded-2xl bg-card p-3.5 text-left transition-all hover:border-primary/30 active:scale-[0.99]"
               >
-                <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-run/15 text-run">
+                <div className="grid h-11 w-11 shrink-0 place-items-center rounded-md text-run border border-border">
                   <Footprints className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">
@@ -155,7 +155,7 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
             <AdvancedGoalBuilder onStart={handleStartAdvanced} />
             <Button
               variant="ghost"
-              className="w-full rounded-xl"
+              className="w-full"
               onClick={() => setStep(hasPrograms ? 'choose' : 'goal')}
             >
               {t('Wróć')}
@@ -211,17 +211,17 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
             )}
             <DialogFooter className="flex-col gap-2">
               <Button
-                className="w-full rounded-xl"
+                className="w-full"
                 onClick={handleConfirmGoal}
                 disabled={!goalType || !goalValueStr || Number(goalValueStr) <= 0}
               >
                 {t('Rozpocznij bieg')}
               </Button>
-              <Button variant="ghost" className="w-full rounded-xl" onClick={handleStartWithoutGoal}>
+              <Button variant="ghost" className="w-full" onClick={handleStartWithoutGoal}>
                 {t('Rozpocznij bez celu')}
               </Button>
               {hasPrograms && (
-                <Button variant="ghost" className="w-full rounded-xl" onClick={() => setStep('choose')}>
+                <Button variant="ghost" className="w-full" onClick={() => setStep('choose')}>
                   {t('Wróć do wyboru treningu')}
                 </Button>
               )}

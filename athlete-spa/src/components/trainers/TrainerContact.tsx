@@ -30,7 +30,7 @@ export function ContactActions({ trainerId, isMine, pending, card, onInquire, co
           </Link>
         </Button>
         {!compact && (
-          <Button asChild variant="outline" className={cn(height, 'flex-1 rounded-full')}>
+          <Button asChild variant="outline" className={cn(height, 'flex-1')}>
             <Link to="/athlete/workout-plans">
               <Layers className="mr-2 h-4 w-4" /> {t('Mój program')}
               <ArrowRight className="ml-auto h-4 w-4" />
@@ -47,7 +47,7 @@ export function ContactActions({ trainerId, isMine, pending, card, onInquire, co
   return (
     <div className="flex gap-2">
       <Button
-        className={cn(height, 'min-w-0 flex-1 rounded-full text-base')}
+        className={cn(height, 'min-w-0 flex-1 text-base')}
         disabled={pending}
         onClick={onInquire}
       >
