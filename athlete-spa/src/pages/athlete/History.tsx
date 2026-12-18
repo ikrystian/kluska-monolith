@@ -508,7 +508,7 @@ export default function HistoryPage() {
                     <h2 className="text-[15px] font-semibold capitalize leading-tight">{group.label}</h2>
                     {summary && <span className="text-xs font-semibold tabular-nums text-muted-foreground">{summary}</span>}
                   </div>
-                  <div className="divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
+                  <div className="stagger-rise divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
                     <AnimatePresence initial={false}>
                       {group.items.map(item => (
                         <motion.div

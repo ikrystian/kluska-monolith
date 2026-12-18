@@ -3911,5 +3911,8 @@
   "Sekcje ustawień": "Einstellungsbereiche",
   "Twoje konto": "Dein Konto",
   "Wersja {version}": "Version {version}",
-  "Postęp poziomu": "Level-Fortschritt"
+  "Postęp poziomu": "Level-Fortschritt",
+  "Trening na zegarku": "Training auf der Uhr",
+  "Powiadomienie z przyciskiem zatwierdzenia serii i sygnałem końca przerwy. Sparowany zegarek, np. Galaxy Watch, pokazuje je razem z przyciskami.": "Eine Benachrichtigung mit einer Schaltfläche zum Abschließen des Satzes und einem Signal am Ende der Pause. Eine gekoppelte Uhr, etwa eine Galaxy Watch, zeigt sie mit den Schaltflächen.",
+  "Zezwól aplikacji na powiadomienia w ustawieniach telefonu.": "Erlaube der App Benachrichtigungen in den Einstellungen deines Handys."
 }

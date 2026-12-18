@@ -11,7 +11,7 @@ android {
         applicationId "leniwakluska.com"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 7
+        versionCode 8
         versionName "0.9.8"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
@@ -26,12 +26,14 @@ android {
                 artifactType = "APK"
                 testers = "krystian@bpcoders.pl, michalpiotrduma@gmail.com"
                 releaseNotes = """What's new in 0.9.8:
+- Added live Android workout notification with rest-over alerts and quick actions (complete set, skip/extend rest)
+- Improved widget & CuePlayer background keep-awake handling
 - Added cycling session tracking, ride details, and manual ride entry
 - Added set actions sheet and menu for managing series in workouts
 - Improved barcode scanner UX (closes on scan and adds retry state)
 - Added photo assets and photo banners across app screens
 - Redesigned Habits Today, Nutrition Today, Pet card, Quick Add, and Muscle Recovery views
-- Enhanced Measurements, Rewards, Food/Nutrition, and Settings UI with photo backgrounds"""
+- Enhanced Measurements, Rewards, Food/Nutrition, Settings, and motion UI styling"""
             }
         }
         release {
@@ -41,12 +43,14 @@ android {
                 artifactType = "APK"
                 testers = "krystian@bpcoders.pl, michalpiotrduma@gmail.com"
                 releaseNotes = """What's new in 0.9.8:
+- Added live Android workout notification with rest-over alerts and quick actions (complete set, skip/extend rest)
+- Improved widget & CuePlayer background keep-awake handling
 - Added cycling session tracking, ride details, and manual ride entry
 - Added set actions sheet and menu for managing series in workouts
 - Improved barcode scanner UX (closes on scan and adds retry state)
 - Added photo assets and photo banners across app screens
 - Redesigned Habits Today, Nutrition Today, Pet card, Quick Add, and Muscle Recovery views
-- Enhanced Measurements, Rewards, Food/Nutrition, and Settings UI with photo backgrounds"""
+- Enhanced Measurements, Rewards, Food/Nutrition, Settings, and motion UI styling"""
             }
         }
     }

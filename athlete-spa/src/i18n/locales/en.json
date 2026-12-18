@@ -3912,5 +3912,8 @@
   "Sekcje ustawień": "Settings sections",
   "Twoje konto": "Your account",
   "Wersja {version}": "Version {version}",
-  "Postęp poziomu": "Level progress"
+  "Postęp poziomu": "Level progress",
+  "Trening na zegarku": "Workout on your watch",
+  "Powiadomienie z przyciskiem zatwierdzenia serii i sygnałem końca przerwy. Sparowany zegarek, np. Galaxy Watch, pokazuje je razem z przyciskami.": "A notification with a button to complete the set and a signal when the rest ends. A paired watch, such as a Galaxy Watch, shows it with the buttons.",
+  "Zezwól aplikacji na powiadomienia w ustawieniach telefonu.": "Allow notifications for the app in your phone's settings."
 }

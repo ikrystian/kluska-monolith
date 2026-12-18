@@ -281,7 +281,7 @@ export default function ArticlePage() {
               {t('Wszystkie')}
             </Link>
           </div>
-          <div className="grid gap-3">
+          <div className="stagger-rise grid gap-3">
             {related.map(item => (
               <ArticleRow
                 key={item.id}

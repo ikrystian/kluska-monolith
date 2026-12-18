@@ -113,6 +113,7 @@
     transition:
       scale var(--motion-slow) var(--ease-spring),
       transform var(--motion-slow) var(--ease-spring),
+      translate var(--motion-fast) var(--ease-out),
       background-color var(--motion-fast) var(--ease-out),
       border-color var(--motion-fast) var(--ease-out),
       color var(--motion-fast) var(--ease-out),
@@ -147,6 +148,7 @@
     transition:
       scale var(--motion-slow) var(--ease-spring),
       transform var(--motion-slow) var(--ease-spring),
+      translate var(--motion-fast) var(--ease-out),
       background-color var(--motion-fast) var(--ease-out),
       border-color var(--motion-fast) var(--ease-out),
       box-shadow var(--motion-fast) var(--ease-out),
@@ -602,7 +604,7 @@ main:has([data-immersive])>#outlet {
 }
 
 .stagger-rise>* {
-  animation: rise-in var(--motion-base) var(--ease-out) both;
+  animation: rise-in var(--motion-base) var(--ease-out) backwards;
   animation-delay: calc(var(--i, 0) * var(--motion-stagger));
 }
 

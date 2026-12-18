@@ -206,7 +206,7 @@ export function NotificationBell() {
                                         <h3 className="eyebrow sticky top-0 z-10 bg-popover px-5 pb-1.5 pt-4">
                                             {group.label}
                                         </h3>
-                                        <ul>
+                                        <ul className="stagger-rise">
                                             {group.items.map((notification) => (
                                                 <li key={notification._id || notification.id}>
                                                     <NotificationItem

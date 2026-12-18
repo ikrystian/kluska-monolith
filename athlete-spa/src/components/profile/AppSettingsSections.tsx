@@ -3,7 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
 import { Camera as CameraPlugin } from '@capacitor/camera';
 import { useTheme } from 'next-themes';
-import { Bell, CalendarClock, Camera, Languages, Lightbulb, Mail, MapPin, Monitor, Moon, Palette, RotateCcw, Smartphone, Sun, SwatchBook, TimerOff, TrendingUp, Vibrate, Volume2, VolumeX, type LucideIcon } from 'lucide-react';
+import { Bell, CalendarClock, Camera, Languages, Lightbulb, Mail, MapPin, Monitor, Moon, Palette, RotateCcw, Smartphone, Sun, SwatchBook, TimerOff, TrendingUp, Vibrate, Volume2, VolumeX, Watch, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { ColorSchemePicker } from '@/components/color-scheme-picker';
@@ -34,6 +34,12 @@ import {
   unsubscribeFromPush,
 } from '@/lib/push';
 import { isNativeCueAudioAvailable, playVibrationCue } from '@/lib/cue-audio';
+import {
+  isWorkoutNotificationEnabled,
+  isWorkoutNotificationSupported,
+  requestWorkoutNotificationPermission,
+  setWorkoutNotificationEnabled,
+} from '@/lib/workout-notification';
 import { useDoc, useUser } from '@/lib/db-hooks';
 import type { UserProfile } from '@/models/types';
 import { areToursEnabled, saveTourPrefs } from '@/lib/tours/storage';
@@ -218,6 +224,8 @@ export function AppSettingsSections() {
   const [pushOn, setPushOn] = useState(() => isPushNotificationsEnabled());
   const [workoutRemindersOn, setWorkoutRemindersOn] = useState(() => isWorkoutRemindersEnabled());
   const [weeklySummaryOn, setWeeklySummaryOn] = useState(() => isWeeklySummaryEnabled());
+  const workoutNotificationSupported = useMemo(() => isWorkoutNotificationSupported(), []);
+  const [workoutNotificationOn, setWorkoutNotificationOn] = useState(() => isWorkoutNotificationEnabled());
 
   // Keeps the server-side subscription in sync with a previously-granted
   // preference — covers a fresh app restart or the push subscription having
@@ -331,6 +339,20 @@ export function AppSettingsSections() {
     } finally {
       setIsRequestingLocation(false);
     }
+  };
+
+  // Without the system permission the notification never shows, so switching it on asks for that first.
+  const handleWorkoutNotificationToggle = async (checked: boolean) => {
+    if (checked && !(await requestWorkoutNotificationPermission())) {
+      toast({
+        title: t('Brak zgody na powiadomienia'),
+        description: t('Zezwól aplikacji na powiadomienia w ustawieniach telefonu.'),
+        variant: 'destructive',
+      });
+      return;
+    }
+    setWorkoutNotificationEnabled(checked);
+    setWorkoutNotificationOn(checked);
   };
 
   const handlePushToggle = async (checked: boolean) => {
@@ -594,6 +616,22 @@ export function AppSettingsSections() {
             />
           }
         />
+        {workoutNotificationSupported && (
+          <SettingsRow
+            icon={Watch}
+            color={C.notify}
+            htmlFor="workout-notification"
+            title={t('Trening na zegarku')}
+            description={t('Powiadomienie z przyciskiem zatwierdzenia serii i sygnałem końca przerwy. Sparowany zegarek, np. Galaxy Watch, pokazuje je razem z przyciskami.')}
+            control={
+              <Switch
+                id="workout-notification"
+                checked={workoutNotificationOn}
+                onCheckedChange={handleWorkoutNotificationToggle}
+              />
+            }
+          />
+        )}
       </SettingsGroup>
 
       <SettingsGroup title={t('Uprawnienia')}>

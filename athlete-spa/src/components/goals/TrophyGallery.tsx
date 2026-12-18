@@ -189,7 +189,7 @@ export function TrophyGallery({ achievements }: { achievements: Achievement[] })
 
   return (
     <>
-      <ul className="grid grid-cols-2 gap-2.5">
+      <ul className="stagger-rise grid grid-cols-2 gap-2.5">
         {achievements.map(achievement => {
           const cover = achievement.photoURLs?.[0];
           return (

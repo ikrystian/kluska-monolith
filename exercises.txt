@@ -49,42 +49,42 @@
 6ae2eca94a34c8e0d18e582c - Burpee - A full-body move: squat, kick back to a plank, push-up, jump up. It builds endurance and strength.
 6ae2eca94a34c8e0d18e50b0 - Pompki na poręczach na ławce z podłogi - With your hands on a bench behind you and your feet on the floor, you bend and straighten your elbows. It builds the triceps, chest and shoulders.
 6ae2eca94a34c8e0d18e471d - Mostek biodrowy ze sztangą - Lie on your back with a barbell across your hips and lift your hips high. It builds the glutes and the back of the thighs.
-6ae2ecad4a34c8e0d18ea4e5 - Odwodzenie bioder w siadzie na maszynie - Seated on a machine, you push your knees apart against pads. Works the outer hips and glutes.
-6ae2ecad4a34c8e0d18ea56a - Odwrotne rozpiętki w siadzie na maszynie - Chest against the pad, you pull the handles back and out in a wide arc. Targets the rear delts and upper back.
+6ae2ecad4a34c8e0d18ea4e5 - 
+6ae2ecad4a34c8e0d18ea56a - 
 6ae2ecaa4a34c8e0d18e5f2f - Prostowanie ramion nad głową na wyciągu (z liną) - Overhead triceps extension with a rope on a high pulley. Extending the arms against the cable loads the triceps through a long range.
 6b242220e8edd1aa63d1211b - Przysiad z masą ciała - A basic bodyweight squat that builds leg strength and mobility.
 6ae2eca94a34c8e0d18e51c8 - Rowerek - A pedalling crunch where you bring each elbow toward the opposite knee. It works the abs and obliques.
 6ae2ecaf4a34c8e0d18ec273 - Russian twist - Seated and leaning back, you rotate your torso from side to side. Works the obliques and abs.
-6ae2ecac4a34c8e0d18e9331 - Skakanka - Skipping over a rope at a steady pace. Classic cardio that builds endurance and coordination.
-6ae2ecab4a34c8e0d18e6f42 - Uginanie ramienia z podparciem łokcia z hantlem - A seated one-arm curl with the elbow braced on the inner thigh. The brace stops cheating and focuses on the biceps.
+6ae2ecac4a34c8e0d18e9331 - 
+6ae2ecab4a34c8e0d18e6f42 - 
 6ae2ecad4a34c8e0d18eaa02 - Unoszenie nóg w leżeniu - A floor exercise that raises straight legs to hit the lower abs.
-6ae2ecad4a34c8e0d18ea6ce - Wiosłowanie t-bar na maszynie - Chest on the pad, you row a T-bar style handle toward your torso. Works the lats, mid back and rear delts.
+6ae2ecad4a34c8e0d18ea6ce - 
 6ae2ecae4a34c8e0d18eada2 - Wspinaczka - From a high plank, you drive your knees toward your chest one after another. Works the core, shoulders and gets your heart rate up.
-6ae2ecab4a34c8e0d18e6d62 - Wyciskanie Arnolda z hantlami - A seated dumbbell press that rotates the palms from facing you to facing forward as you lift. Hits all three heads of the shoulder.
+6ae2ecab4a34c8e0d18e6d62 - 
 6ae2ecaf4a34c8e0d18ecdce - Brzuszki - The classic sit up, curling your torso from the floor to upright. It builds strength in the abs and hip flexors.
 6ae2ecb04a34c8e0d18ee631 - Chodzenie - Plain walking at an easy to brisk pace, a simple way to build endurance and stay active.
 6ae2ecb04a34c8e0d18ee673 - Chodzenie na bieżni - Walking on a treadmill lets you control speed and incline for steady, low-impact cardio.
 6ae2ecb04a34c8e0d18ee660 - Chodzenie po bieżni pochylonej - A walk on a treadmill with an incline, which makes the glutes and calves work harder. A steady, low impact cardio option.
 6ae2ecaa4a34c8e0d18e6a6f - Dead bug - A core drill where you extend opposite arm and leg while keeping the lower back pressed to the floor. It builds stability in the abs.
-6ae2ecab4a34c8e0d18e74ca - Odkopnięcie z hantlem - A dumbbell kickback done in a hinged position. You extend the arms back to isolate the triceps.
+6ae2ecab4a34c8e0d18e74ca - 
 6ae2ecae4a34c8e0d18ebcd1 - Odwrotne spięcia brzucha - A crunch that curls the hips off the floor with the knees bent. It targets the lower abs.
 6ae2ecac4a34c8e0d18e93a2 - Pajacyki - The classic jump where your arms and legs swing out and back. A simple full-body warm-up that raises your heart rate fast.
 6ae2ecab4a34c8e0d18e6bc1 - Pompka diamentowa - A push-up with the hands forming a diamond under the chest. It puts heavy focus on the triceps.
 6ae2ecac4a34c8e0d18e911b - Pompka z rękami na podwyższeniu - You perform a push-up with hands elevated. It makes the push-up easier and trains the chest, shoulders and triceps.
 6ae2eca84a34c8e0d18e3807 - Prostowanie pleców 45 stopni - A back extension on an angled bench that strengthens the lower back and glutes. Hinging at the hips keeps the movement safe and smooth.
-6ae2ecab4a34c8e0d18e7db3 - Prostowanie ramion z hantlem w siadzie - A seated overhead extension with one dumbbell held in both hands. Builds the back of the upper arms.
+6ae2ecab4a34c8e0d18e7db3 - 
 6ae2ecad4a34c8e0d18ea4f4 - Przywodzenie bioder w siadzie na maszynie - Seated on a machine, you squeeze your knees together against pads. Trains the inner thighs.
 6ae2ecb04a34c8e0d18edb04 - Rower stacjonarny marsz - Pedalling out of the saddle on a stationary bike, standing on the pedals as if walking uphill. It works the legs and raises the heart rate.
 6ae2ecab4a34c8e0d18e7358 - 
-6ae2ecaa4a34c8e0d18e5e27 - Rozpiętki środkowe na wyciągu - A standing cable fly at chest height. You bring the handles together in front of you to squeeze the chest.
+6ae2ecaa4a34c8e0d18e5e27 - 
 6ae2ecac4a34c8e0d18e87fb - Spacer farmera - A loaded carry holding a dumbbell in each hand while walking tall. Builds grip, core and total-body strength.
-6ae2ecab4a34c8e0d18e734a - Uginanie ramion z hantlami na ławce skośnej wer. 2 - The incline dumbbell curl. You sit back on an inclined bench and curl up, stretching the biceps at the start.
+6ae2ecab4a34c8e0d18e734a - 
 6ae2ecac4a34c8e0d18e8200 - Wejście na podwyższenie z hantlami - Holding dumbbells, you step up onto a bench or box and step down. It builds the glutes and thighs, one leg at a time.
 6ae2ecaf4a34c8e0d18ec218 - Wiosłowanie (na ergometrze wioślarskim) - Steady rowing on an indoor machine for full-body cardio conditioning.
-6ae2ecaa4a34c8e0d18e5d1d - Wiosłowanie na wyciągu dolnym w siadzie - Seated cable row from a low pulley. You pull the handles to your torso and squeeze the shoulder blades, building the mid back.
+6ae2ecaa4a34c8e0d18e5d1d - 
 6ae2ecac4a34c8e0d18e919a - Wiosłowanie odwrócone - Lying beneath a bar with a straight body, you pull your chest to the bar. It builds the upper back and biceps.
 6ae2eca94a34c8e0d18e4be0 - Wyciskanie sztangi nad głowę w siadzie - A seated overhead press with the barbell. Builds the shoulders and triceps.
-6ae2ecaa4a34c8e0d18e64d7 - Ściąganie prostych ramion na wyciągu - A straight-arm pulldown with a bar on a high pulley. Sweeping the bar to the thighs isolates the lats.
+6ae2ecaa4a34c8e0d18e64d7 - 
 6ae2eca94a34c8e0d18e51e6 - Bird dog - From hands and knees, you extend opposite arm and leg. It builds core control and back stability.
 6ae2ecb04a34c8e0d18ee615 - Chodzenie na orbitreku - Smooth walking-style motion on an elliptical cross trainer. Low-impact cardio that builds endurance.
 6ae2ecaa4a34c8e0d18e6b02 - Pompka z nogami wyżej - A push-up with the feet raised on a surface. The incline puts more load on the upper chest and shoulders.
@@ -92,8 +92,8 @@
 6ae2ecab4a34c8e0d18e7a25 - Pullover z hantlem - Lying across or along a bench, you lower one dumbbell behind your head and pull it back over your chest. It works the chest and lats with a deep stretch.
 6ae2ecac4a34c8e0d18e92ee - Skok na skrzynię - An explosive jump onto a box that builds leg power.
 6ae2ecab4a34c8e0d18e7104 - Unoszenie hantli przodem - A standing dumbbell front raise. You lift the weights to shoulder height to train the front delts.
-6ae2ecab4a34c8e0d18e6ef4 - Wiosłowanie hantlami z podparciem klatki piersiowej - A two-arm dumbbell row with your chest on an incline bench. It isolates the back without strain on the lower spine.
-6ae2ecad4a34c8e0d18ea213 - Wyciskanie klatki na maszynie skośnej - A machine press with the handles set on an incline path. It works the upper chest and front shoulders with a fixed, stable motion.
+6ae2ecab4a34c8e0d18e6ef4 - 
+6ae2ecad4a34c8e0d18ea213 - 
 6ae2eca94a34c8e0d18e45ea - Wyciskanie sztangi na ławce skośnej głową w dół - A bench press performed on a decline bench, which emphasises the lower chest.
 6ae2ecaf4a34c8e0d18ec22b - Bieg - A running style move that gets your heart rate up. Keep a steady pace for as long as you like.
 6ae2eca84a34c8e0d18e3a16 - Bieg na rowerze assault - A hard-effort ride on an air bike that gets your heart rate up and trains the legs and arms.
@@ -155,7 +155,7 @@
 6ae2ecab4a34c8e0d18e7f85 - Spider curl z hantlami - A curl performed chest-down on an incline bench so the arms hang straight. It removes swing and puts the stress on the biceps.
 6ae2ecae4a34c8e0d18eaca8 - Uderzenie piłką lekarską znad głowy - Lift a medicine ball overhead and slam it into the floor with force. It builds full body power and trains the lats, core and shoulders.
 6ae2ecac4a34c8e0d18e83e6 - Uginanie ramion Zottmana z hantlami - You curl up with palms up, rotate the palms down, and lower slowly. It works the biceps on the way up and the forearms on the way down.
-6ae2eca94a34c8e0d18e4b1c - Uginanie ramion ze sztangą nachwytem - A curl with an overhand grip. Trains the biceps, brachialis and forearms.
+6ae2eca94a34c8e0d18e4b1c - 
 6ae2ecad4a34c8e0d18e9f75 - Unoszenie nóg dragon flag - Advanced core move where the body stays straight while you raise and lower the legs from a bench. It strongly trains the abs.
 6ae2ecb04a34c8e0d18ee68e - Wall ball - A squat-to-throw movement with a medicine ball that conditions the whole body.
 6ae2eca94a34c8e0d18e4917 - Wiosłowanie seal ze sztangą w leżeniu na stojaku - A chest-supported barbell row lying on a raised bench or rack, removing the lower back from the lift.

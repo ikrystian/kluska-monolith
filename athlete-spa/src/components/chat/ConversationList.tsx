@@ -182,7 +182,7 @@ export function ConversationList({
 
       {/* Main List / Empty State */}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div className="p-3 space-y-1.5">
+        <div className="stagger-rise p-3 space-y-1.5">
           {isLoading && conversations.length === 0 &&
             [0, 1, 2].map(i => (
               <div key={i} className="flex items-center gap-3.5 rounded-2xl bg-card/60 p-3">

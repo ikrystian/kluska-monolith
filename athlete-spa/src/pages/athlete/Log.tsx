@@ -606,6 +606,9 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
       : t('Wszystkie serie zrobione');
   const liveWorkoutName = form.watch('workoutName');
 
+  // A set the widget or a watch completed in carousel mode; the carousel brings up its rest slide.
+  const [carouselCompletion, setCarouselCompletion] = useState<{ exerciseIndex: number; setIndex: number; nonce: number } | null>(null);
+
   // Why the widget's last "✓ Seria" did nothing, shown in place of the exercise name for a few seconds.
   const [widgetNotice, setWidgetNotice] = useState<string | null>(null);
   const widgetNoticeTimeoutRef = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -658,8 +661,9 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
       form.setValue(`exerciseSeries.${i}.sets.${setIndex}.completed`, true);
       setActiveExerciseIndex(i);
       haptic('tap');
-      // The carousel runs its own rest slides; the inline countdown is the list view's.
+      // The inline countdown is the list view's; the carousel runs the set's rest slide.
       if (viewMode === 'list') handleSetCompleted(Number(set.restTimeSeconds) || 0);
+      else setCarouselCompletion(prev => ({ exerciseIndex: i, setIndex, nonce: (prev?.nonce ?? 0) + 1 }));
       return;
     }
   };
@@ -1328,6 +1332,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                 userId={user?.uid || null}
                 workoutName={watchedWorkoutName}
                 onFinishWorkout={() => setIsFinished(true)}
+                completedElsewhere={carouselCompletion}
               />
             </div>
           ) : (

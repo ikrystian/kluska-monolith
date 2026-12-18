@@ -69,6 +69,11 @@ export interface CarouselWorkoutViewProps {
   userId?: string | null;
   workoutName?: string;
   onFinishWorkout?: () => void;
+  /**
+   * A set completed outside the carousel (the widget, a watch): its rest
+   * slide comes up, which starts the countdown. Each new nonce jumps once.
+   */
+  completedElsewhere?: { exerciseIndex: number; setIndex: number; nonce: number } | null;
 }
 
 export function CarouselWorkoutView({
@@ -79,6 +84,7 @@ export function CarouselWorkoutView({
   onRemoveExercise,
   userId,
   onFinishWorkout,
+  completedElsewhere,
 }: CarouselWorkoutViewProps) {
   const form = useFormContext<LogFormValues>();
   const [api, setApi] = useState<CarouselApi>();
@@ -87,6 +93,8 @@ export function CarouselWorkoutView({
   const [validationSlideIndex, setValidationSlideIndex] = useState<number | null>(null);
   const [overviewSheetOpen, setOverviewSheetOpen] = useState(false);
   const isValidatingRef = useRef(false);
+  /** True while bringing up the rest slide of a set completed elsewhere: it is done already, nothing to validate. */
+  const externalJumpRef = useRef(false);
   const exerciseRailRef = useRef<HTMLDivElement>(null);
   const dotsContainerRef = useRef<HTMLDivElement>(null);
 
@@ -202,7 +210,7 @@ export function CarouselWorkoutView({
       const previousIndex = currentSlideIndex;
 
       // Moving from set-info to rest-timer: validate & complete set
-      if (previousIndex < slides.length && newIndex < slides.length) {
+      if (!externalJumpRef.current && previousIndex < slides.length && newIndex < slides.length) {
         const previousSlide = slides[previousIndex];
         const newSlide = slides[newIndex];
 
@@ -237,6 +245,26 @@ export function CarouselWorkoutView({
       api.off('select', onSelect);
     };
   }, [api, currentSlideIndex, slides, onSetComplete, validateSet]);
+
+  // Embla emits 'select' within scrollTo, so the flag covers exactly this jump.
+  useEffect(() => {
+    if (!api || !completedElsewhere) return;
+    const target = slides.findIndex(
+      (s) =>
+        s.type === 'rest-timer' &&
+        s.exerciseIndex === completedElsewhere.exerciseIndex &&
+        s.setIndex === completedElsewhere.setIndex
+    );
+    if (target < 0 || target === api.selectedScrollSnap()) return;
+    externalJumpRef.current = true;
+    try {
+      api.scrollTo(target);
+    } finally {
+      externalJumpRef.current = false;
+    }
+    // Only a new completion jumps, not a later change to the slides.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [api, completedElsewhere?.nonce]);
 
   // Next set info for rest slide
   const getNextSetInfo = useCallback(
