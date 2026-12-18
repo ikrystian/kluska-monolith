@@ -76,7 +76,7 @@ export function RewardsHero({ overview }: { overview: RewardsOverview }) {
             aria-valuemin={0}
             aria-valuemax={100}
           >
-            <div className="h-full bg-primary transition-[width] duration-700" style={{ width: `${xpPercent}%` }} />
+            <div className="h-full bg-primary transition-[width] duration-300" style={{ width: `${xpPercent}%` }} />
           </div>
           <p className="font-deck mt-2 text-[1rem] text-foreground/80">
             {t('{xp} XP do poziomu {level}', { xp: formatNumber(xpLeft, 0), level: profile.level + 1 })}

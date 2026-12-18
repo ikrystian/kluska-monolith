@@ -281,7 +281,7 @@ export function TemplateTile({ template, logs, onStart }: { template: Workout; l
       trigger={
         <button
           type="button"
-          className="group flex min-w-0 flex-col text-left transition-transform duration-150 active:scale-[0.98]"
+          className="group flex min-w-0 flex-col text-left press-card"
         >
           <TemplateCover workout={template} className="aspect-[4/5] w-full overflow-hidden rounded-lg">
             <div className="photo-scrim-soft absolute inset-0" />
@@ -327,7 +327,7 @@ export function NewTemplateTile() {
   return (
     <Link
       to="/athlete/workouts/create"
-      className="group flex min-h-[12.5rem] flex-col justify-end gap-2.5 rounded-lg border border-dashed border-foreground/30 p-4 text-left transition-colors hover:border-foreground/60 active:scale-[0.98]"
+      className="group flex min-h-[12.5rem] flex-col justify-end gap-2.5 rounded-lg border border-dashed border-foreground/30 p-4 text-left transition-colors hover:border-foreground/60 press-card"
     >
       <span className="grid h-11 w-11 place-items-center rounded-md bg-primary text-primary-foreground">
         <Plus className="h-6 w-6" strokeWidth={2.5} />

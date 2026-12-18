@@ -457,7 +457,7 @@ export function CreateWorkout({ onSuccess, redirectPath }: CreateWorkoutProps) {
                                         'h-10 rounded-lg px-1 text-xs font-semibold transition-colors',
                                         level === opt.value
                                             ? 'bg-background text-foreground'
-                                            : 'text-muted-foreground active:scale-95'
+                                            : 'text-muted-foreground press'
                                     )}
                                 >
                                     {opt.label}

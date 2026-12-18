@@ -266,9 +266,9 @@ export function WorkoutsListView({
                         </Card>
                     ))
                 ) : filteredWorkouts && filteredWorkouts.length > 0 ? (
-                    <AnimatePresence mode="popLayout" initial={false}>
-                    {filteredWorkouts.map((workout) => (
-                        <AnimatedCard key={workout.id} className="overflow-hidden flex flex-col transition-shadow">
+                    <AnimatePresence mode="popLayout">
+                    {filteredWorkouts.map((workout, index) => (
+                        <AnimatedCard key={workout.id} custom={index} className="overflow-hidden flex flex-col transition-shadow">
                             {/* Image section - not shown for admin */}
                             {role !== 'admin' && (() => {
                                 const imageUrl = resolveWorkoutImageUrl(workout.imageUrl);

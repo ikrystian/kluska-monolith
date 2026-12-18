@@ -97,7 +97,7 @@ export function LevelCard({ gamification }: { gamification: AthleteProfileData['
         <>
           <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-foreground/10">
             <div
-              className="h-full rounded-full bg-lime transition-[width] duration-1000 ease-out"
+              className="h-full rounded-full bg-lime transition-[width] duration-300 ease-out"
               style={{ width: `${Math.max(percent, percent > 0 ? 3 : 0)}%` }}
             />
           </div>
@@ -438,7 +438,7 @@ export function PhotoGrid({ photos, name }: { photos: { id: string; imageUrl: st
               type="button"
               onClick={() => setIndex(i)}
               aria-label={t('Powiększ zdjęcie {index} z {total}', { index: i + 1, total: photos.length })}
-              className="relative block aspect-square w-full overflow-hidden rounded-xl bg-muted transition-transform active:scale-[0.97]"
+              className="relative block aspect-square w-full overflow-hidden rounded-xl bg-muted press"
             >
               <img src={resolveMediaUrl(images[i])} alt={photo.description ?? ''} loading="lazy" className="h-full w-full object-cover" />
               {!!photo.likesCount && (

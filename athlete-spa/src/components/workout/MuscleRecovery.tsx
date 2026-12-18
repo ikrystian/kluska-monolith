@@ -172,7 +172,7 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
                   <span className="text-[0.5em] text-muted-foreground">%</span>
                 </span>
                 <span aria-hidden className="mt-1.5 block h-[3px] w-full bg-border">
-                  <span className="block h-full transition-[width] duration-500" style={{ width: `${Math.max(4, area.ready * 100)}%`, backgroundColor: fill }} />
+                  <span className="block h-full transition-[width] duration-300" style={{ width: `${Math.max(4, area.ready * 100)}%`, backgroundColor: fill }} />
                 </span>
               </button>
             </li>

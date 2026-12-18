@@ -419,7 +419,7 @@ export default function PetPage() {
           </span>
         </div>
         <div className="mt-3 h-2 overflow-hidden rounded-full bg-secondary">
-          <div className="h-full rounded-full bg-primary transition-[width] duration-500" style={{ width: `${Math.round(pet.progress.stageProgress * 100)}%` }} />
+          <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${Math.round(pet.progress.stageProgress * 100)}%` }} />
         </div>
         <p className="mt-1.5 text-xs text-muted-foreground">
           {pet.progress.nextStage

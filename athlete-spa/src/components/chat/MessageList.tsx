@@ -108,7 +108,7 @@ export function MessageList({
                   key={starter}
                   type="button"
                   onClick={() => onSendStarter(starter)}
-                  className="w-full rounded-xl border border-border/60 bg-background/80 p-2 text-left text-xs text-foreground/90 transition-all active:scale-[0.98] active:bg-primary/5"
+                  className="w-full rounded-xl border border-border/60 bg-background/80 p-2 text-left text-xs text-foreground/90 transition-all press-card active:bg-primary/5"
                 >
                   {starter}
                 </button>

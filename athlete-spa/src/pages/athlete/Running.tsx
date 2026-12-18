@@ -242,7 +242,7 @@ export default function RunningPage() {
               <span className="eyebrow block">{supportsGeolocation ? t('Trasa z GPS') : t('Bez GPS')}</span>
               <span className="font-poster mt-2 block text-[4rem]">{supportsGeolocation ? t('Biegnij') : t('Dodaj bieg')}</span>
             </span>
-            <span className="mb-2 grid h-14 w-14 shrink-0 place-items-center rounded-md bg-lime text-lime-foreground transition-transform group-active:scale-90">
+            <span className="mb-2 grid h-14 w-14 shrink-0 place-items-center rounded-md bg-lime text-lime-foreground transition-transform group-active:scale-[0.96]">
               {supportsGeolocation ? <Play className="h-6 w-6 fill-current" /> : <Plus className="h-6 w-6" />}
             </span>
           </button>
@@ -308,7 +308,7 @@ export default function RunningPage() {
                 key={program.id}
                 type="button"
                 onClick={() => startRecording(program.id)}
-                className="group flex w-52 shrink-0 snap-start flex-col rounded-2xl bg-card p-3.5 text-left transition-transform active:scale-[0.98]"
+                className="group flex w-52 shrink-0 snap-start flex-col rounded-2xl bg-card p-3.5 text-left press-card"
               >
                 <div className="flex items-start justify-between gap-2">
                   <span className="font-display text-5xl font-bold leading-none tabular-nums">

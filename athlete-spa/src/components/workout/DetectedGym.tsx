@@ -34,7 +34,7 @@ export function DetectedGym({ status, match, onDismiss }: DetectedGymProps) {
         type="button"
         onClick={onDismiss}
         aria-label={t('To nie jest {name} — nie zapisuj siłowni', { name: match.gym.name })}
-        className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-background/70 text-muted-foreground transition-transform active:scale-90"
+        className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-background/70 text-muted-foreground press"
       >
         <X className="h-4 w-4" />
       </button>

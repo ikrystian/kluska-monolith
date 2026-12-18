@@ -48,7 +48,7 @@ function EmptyState({
                 <button
                     type="button"
                     onClick={action.onClick}
-                    className="pressable-sm mt-5 h-10 rounded-full bg-secondary px-4 text-sm font-semibold"
+                    className="press mt-5 h-10 rounded-full bg-secondary px-4 text-sm font-semibold"
                 >
                     {action.label}
                 </button>
@@ -99,7 +99,7 @@ export function NotificationBell() {
                 type="button"
                 onClick={() => handleOpenChange(true)}
                 aria-label={unreadCount > 0 ? t('Powiadomienia: {unread}', { unread: unreadText }) : t('Powiadomienia')}
-                className="relative grid h-11 w-11 place-items-center rounded-full transition-transform active:scale-90 active:bg-secondary"
+                className="relative grid h-11 w-11 place-items-center rounded-full press active:bg-secondary"
             >
                 <Bell className="h-[22px] w-[22px]" />
                 {unreadCount > 0 && (
@@ -158,7 +158,7 @@ export function NotificationBell() {
                             <button
                                 type="button"
                                 onClick={markAllAsRead}
-                                className="pressable-sm -mr-2 flex h-10 items-center gap-1.5 rounded-full px-2 text-[13px] font-semibold text-primary"
+                                className="press -mr-2 flex h-10 items-center gap-1.5 rounded-full px-2 text-[13px] font-semibold text-primary"
                             >
                                 <CheckCheck className="h-4 w-4" />
                                 {t('Oznacz wszystkie')}
@@ -226,7 +226,7 @@ export function NotificationBell() {
                                             type="button"
                                             onClick={loadMore}
                                             disabled={isLoadingMore}
-                                            className="pressable-sm flex h-11 w-full items-center justify-center gap-2 rounded-full bg-secondary text-sm font-semibold disabled:opacity-60"
+                                            className="press flex h-11 w-full items-center justify-center gap-2 rounded-full bg-secondary text-sm font-semibold disabled:opacity-60"
                                         >
                                             {isLoadingMore && <Loader2 className="h-4 w-4 animate-spin" />}
                                             {t('Pokaż starsze')}

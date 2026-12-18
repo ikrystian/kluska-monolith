@@ -19,7 +19,7 @@ export function Macro({ label, value, target, color = 'hsl(var(--food))' }: { la
         {target ? `/${target}` : ''} g
       </p>
       <div className="mt-1.5 h-[3px] bg-border">
-        <div className="h-full transition-[width] duration-500" style={{ width: `${percent}%`, background: color }} />
+        <div className="h-full transition-[width] duration-300" style={{ width: `${percent}%`, background: color }} />
       </div>
     </div>
   );
@@ -69,7 +69,7 @@ export function NutritionToday({ totals, goal }: { totals: DiaryTotals; goal: Di
             )}
             <Link
               to="/athlete/nutrition?add=1"
-              className="inline-flex h-11 items-center gap-1.5 rounded-md bg-primary px-4 text-sm font-bold text-primary-foreground transition-transform active:scale-95"
+              className="inline-flex h-11 items-center gap-1.5 rounded-md bg-primary px-4 text-sm font-bold text-primary-foreground press"
             >
               <Plus className="h-4 w-4" strokeWidth={2.5} /> {t('Posiłek')}
             </Link>
@@ -85,7 +85,7 @@ export function NutritionToday({ totals, goal }: { totals: DiaryTotals; goal: Di
             aria-valuemin={0}
             aria-valuemax={goal.dailyCalories}
           >
-            <div className={cn('h-full transition-[width] duration-700', over ? 'bg-primary' : 'bg-food')} style={{ width: `${eaten * 100}%` }} />
+            <div className={cn('h-full transition-[width] duration-300', over ? 'bg-primary' : 'bg-food')} style={{ width: `${eaten * 100}%` }} />
           </div>
         )}
       </div>

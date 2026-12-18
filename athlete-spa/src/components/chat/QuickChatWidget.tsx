@@ -21,7 +21,7 @@ export function QuickChatWidget() {
                       })
                     : t('Czat')
             }
-            className="relative grid h-11 w-11 place-items-center rounded-full transition-transform active:scale-90 active:bg-secondary"
+            className="relative grid h-11 w-11 place-items-center rounded-full press active:bg-secondary"
         >
             <MessageCircle className="h-[22px] w-[22px]" />
             {unreadCount > 0 && (

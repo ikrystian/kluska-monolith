@@ -240,7 +240,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
                 <button
                   type="button"
                   onClick={() => fileInput.current?.click()}
-                  className="grid aspect-[3/4] place-items-center rounded-xl border-2 border-dashed border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary active:scale-95"
+                  className="grid aspect-[3/4] place-items-center rounded-xl border-2 border-dashed border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary press"
                   aria-label={t('Dodaj zdjęcia')}
                 >
                   <ImagePlus className="h-6 w-6" />

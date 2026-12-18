@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { t, tx } from '@/i18n';
-import { EASE, RevealText, Rise, RollingNumber } from './motion';
+import { EASE, RevealText, Rise, RollingNumber, STAGGER } from './motion';
 
 interface SegmentedProgressProps {
   /** 1-based index of the current data step; `total + 1` means all done. */
@@ -44,7 +44,7 @@ export function SegmentedProgress({ step, total }: SegmentedProgressProps) {
               className="absolute inset-0 rounded-full bg-lime"
               initial={false}
               animate={{ opacity: complete ? 1 : 0 }}
-              transition={{ duration: 0.45, delay: complete ? i * 0.06 : 0 }}
+              transition={{ duration: 0.3, ease: EASE, delay: complete ? i * STAGGER : 0 }}
             />
           </span>
         );
@@ -135,7 +135,7 @@ export function OnboardingShell({
                 initial="enter"
                 animate="center"
                 exit="exit"
-                transition={{ duration: 0.7, ease: EASE }}
+                transition={{ duration: 0.3, ease: EASE }}
                 className="onb-ghost absolute -right-2 -top-5"
               >
                 {String(step).padStart(2, '0')}

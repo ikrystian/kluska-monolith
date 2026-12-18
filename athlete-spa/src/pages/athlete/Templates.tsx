@@ -202,9 +202,9 @@ export default function AthleteTemplatesPage() {
           </div>
           <div className="grid gap-4">
             {workoutsLoading ? <p>{t('Ładowanie...')}</p> : (
-              <AnimatePresence initial={false}>
-                {workouts?.map(workout => (
-                  <motion.div key={workout.id} {...cardItemMotion}>
+              <AnimatePresence>
+                {workouts?.map((workout, index) => (
+                  <motion.div key={workout.id} custom={index} {...cardItemMotion}>
               <Card>
                 <CardHeader>
                   <CardTitle className="flex justify-between items-start">
@@ -259,11 +259,11 @@ export default function AthleteTemplatesPage() {
           </div>
           <div className="grid gap-4">
             {(myPlansLoading || assignedPlansLoading) ? <p>{t('Ładowanie...')}</p> : (
-              <AnimatePresence initial={false}>
-                {allPlans?.map(plan => {
+              <AnimatePresence>
+                {allPlans?.map((plan, index) => {
                   const isMyPlan = plan.trainerId === user?.uid;
                   return (
-                    <motion.div key={plan.id} {...cardItemMotion}>
+                    <motion.div key={plan.id} custom={index} {...cardItemMotion}>
                     <Card className="overflow-hidden">
                       <PlanImageBanner imageUrl={plan.imageUrl} planName={plan.name} />
                       <CardHeader>

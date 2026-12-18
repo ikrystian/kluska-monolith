@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
+import { staggerDelay } from '@/components/motion';
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { plural, t } from '@/i18n';
@@ -122,7 +123,7 @@ export function DailyGoals({ goals }: { goals: DailyGoal[] }) {
                     className={cn('absolute inset-x-0 bottom-0 border-t-2', done ? 'border-lime bg-lime/20' : cn(BORDER[goal.tone], TINT[goal.tone]), fraction === 0 && 'border-t-0')}
                     initial={reduceMotion ? false : { height: 0 }}
                     animate={{ height: `${fraction * 100}%` }}
-                    transition={{ duration: 0.9, delay: 0.1 + index * 0.08, ease: [0.22, 1, 0.36, 1] }}
+                    transition={staggerDelay(index)}
                   />
                 </span>
 

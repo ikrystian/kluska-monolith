@@ -291,7 +291,7 @@ export function GramsStepper({ value, onChange }: { value: string; onChange: (am
                         type="button"
                         onClick={() => onChange(String(quick))}
                         className={cn(
-                            'pressable-sm rounded-xl py-1.5 text-xs font-semibold transition-colors',
+                            'press rounded-xl py-1.5 text-xs font-semibold transition-colors',
                             grams === quick ? 'bg-foreground text-background' : 'bg-background/60 text-muted-foreground'
                         )}
                     >
@@ -321,7 +321,7 @@ export function UnitPicker({ servings, value, onChange }: { servings: FoodServin
                         aria-checked={value === option.index}
                         onClick={() => onChange(option.index)}
                         className={cn(
-                            'pressable-sm flex shrink-0 items-baseline gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold transition-colors',
+                            'press flex shrink-0 items-baseline gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold transition-colors',
                             value === option.index ? 'bg-foreground text-background' : 'bg-secondary/60 text-muted-foreground'
                         )}
                     >
@@ -372,7 +372,7 @@ export function UnitStepper({ value, onChange, serving }: { value: string; onCha
                         type="button"
                         onClick={() => onChange(String(quick))}
                         className={cn(
-                            'pressable-sm rounded-xl py-1.5 text-xs font-semibold transition-colors',
+                            'press rounded-xl py-1.5 text-xs font-semibold transition-colors',
                             count === quick ? 'bg-foreground text-background' : 'bg-background/60 text-muted-foreground'
                         )}
                     >
@@ -416,7 +416,7 @@ export function ServingsStepper({ value, onChange, detail }: { value: number; on
                         type="button"
                         onClick={() => onChange(quick)}
                         className={cn(
-                            'pressable-sm rounded-xl py-1.5 text-xs font-semibold transition-colors',
+                            'press rounded-xl py-1.5 text-xs font-semibold transition-colors',
                             value === quick ? 'bg-foreground text-background' : 'bg-background/60 text-muted-foreground'
                         )}
                     >

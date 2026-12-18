@@ -154,7 +154,7 @@ export function WorkoutOverviewSheet({
                         type="button"
                         onClick={() => handleSelectSet(exIndex, setIdx)}
                         className={cn(
-                          'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold tabular-nums transition-all active:scale-95 border',
+                          'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold tabular-nums transition-all press border',
                           set.completed
                             ? 'border-volt/30 bg-volt/15 text-volt'
                             : isCurrent

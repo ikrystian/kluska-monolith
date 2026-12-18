@@ -71,7 +71,7 @@ export function PhotoBanner({
     'on-photo relative isolate block overflow-hidden bg-neutral-900',
     bleed ? '-mx-4 rounded-none' : 'rounded-2xl',
     heightClassName ?? (bleed ? 'min-h-[25rem]' : 'min-h-[12rem]'),
-    to && 'transition-transform active:scale-[0.99]',
+    to && 'press-card',
     className
   );
 

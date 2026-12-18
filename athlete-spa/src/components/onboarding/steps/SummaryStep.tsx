@@ -28,7 +28,7 @@ const SPARKS = Array.from({ length: 14 }, (_, i) => {
     y: Math.sin(angle) * radius,
     rotate: (i % 2 ? 1 : -1) * (120 + i * 20),
     lime: i % 3 !== 0,
-    delay: 0.32 + (i % 4) * 0.025,
+    delay: 0.2 + (i % 4) * 0.025,
   };
 });
 
@@ -53,21 +53,21 @@ function DoneBadge() {
           className="absolute inset-0 rounded-full border-2 border-lime"
           initial={{ scale: 0.6, opacity: 0 }}
           animate={{ scale: 2.1, opacity: [0, 0.7, 0] }}
-          transition={{ duration: 1, delay: 0.3, ease: EASE }}
+          transition={{ duration: 0.3, delay: 0.2, ease: EASE }}
         />
       )}
       <motion.div
         className="relative grid h-full w-full place-items-center rounded-full bg-lime text-lime-foreground shadow-[0_14px_40px_-10px_hsl(var(--lime)/0.75)]"
         initial={{ scale: 0, rotate: -60 }}
         animate={{ scale: 1, rotate: 0 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 15, delay: 0.1 }}
+        transition={{ type: 'spring', duration: 0.3, bounce: 0.4, delay: 0.05 }}
       >
         <svg viewBox="0 0 24 24" className="h-9 w-9" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <motion.path
             d="M5 12.5l4.5 4.5L19 7.5"
             initial={{ pathLength: 0 }}
             animate={{ pathLength: 1 }}
-            transition={{ duration: 0.4, delay: 0.38, ease: 'easeOut' }}
+            transition={{ duration: 0.3, delay: 0.2, ease: EASE }}
           />
         </svg>
       </motion.div>

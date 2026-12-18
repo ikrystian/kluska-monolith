@@ -110,7 +110,7 @@ export default function CyclingPage() {
         <button
           type="button"
           onClick={openManual}
-          className="group flex min-w-0 items-center justify-between gap-3 rounded-2xl p-4 text-left text-white ring-1 ring-inset ring-white/10 transition-transform active:scale-[0.98]"
+          className="group flex min-w-0 items-center justify-between gap-3 rounded-2xl p-4 text-left text-white ring-1 ring-inset ring-white/10 press-card"
           style={{ backgroundColor: RIDE_COLOR }}
         >
           <span className="min-w-0">

@@ -68,7 +68,7 @@ export function PlateCalculator({ targetWeight }: { targetWeight: number | undef
           type="button"
           aria-label={t('Kalkulator talerzy')}
           onClick={() => haptic('tap')}
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border/60 text-muted-foreground transition-colors active:scale-90 active:bg-secondary"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border/60 text-muted-foreground transition-colors press active:bg-secondary"
         >
           <Calculator className="h-4 w-4" />
         </button>
@@ -93,7 +93,7 @@ export function PlateCalculator({ targetWeight }: { targetWeight: number | undef
                   type="button"
                   onClick={() => chooseBar(option.weight)}
                   className={cn(
-                    'rounded-xl border p-2.5 text-sm font-semibold transition-colors active:scale-[0.97]',
+                    'rounded-xl border p-2.5 text-sm font-semibold transition-colors press',
                     barWeight === option.weight
                       ? 'border-primary/50 bg-primary/10 text-primary'
                       : 'border-border/60 text-muted-foreground'

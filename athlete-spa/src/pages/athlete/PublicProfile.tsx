@@ -199,7 +199,7 @@ export default function AthletePublicProfilePage() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={label}
-              className="pressable grid h-9 w-9 place-items-center rounded-full bg-secondary"
+              className="press grid h-9 w-9 place-items-center rounded-full bg-secondary"
             >
               <Icon className="h-4 w-4" />
             </a>

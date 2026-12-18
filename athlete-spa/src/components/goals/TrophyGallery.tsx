@@ -135,7 +135,7 @@ export function AddTrophySheet({ open, onOpenChange, ownerId, prefill, onSaved }
                   <button
                     type="button"
                     onClick={() => fileInput.current?.click()}
-                    className="pressable grid aspect-[9/16] place-items-center rounded-xl border border-dashed border-border text-muted-foreground"
+                    className="press grid aspect-[9/16] place-items-center rounded-xl border border-dashed border-border text-muted-foreground"
                   >
                     <ImagePlus className="h-5 w-5" />
                     <span className="sr-only">{t('Dodaj zdjęcie')}</span>
@@ -197,7 +197,7 @@ export function TrophyGallery({ achievements }: { achievements: Achievement[] })
               <button
                 type="button"
                 onClick={() => setOpened(achievement)}
-                className="pressable relative block aspect-[3/4] w-full overflow-hidden rounded-2xl bg-card text-left"
+                className="press-card relative block aspect-[3/4] w-full overflow-hidden rounded-2xl bg-card text-left"
               >
                 {cover ? (
                   <img src={resolveMediaUrl(cover)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />

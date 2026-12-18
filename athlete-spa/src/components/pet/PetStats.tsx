@@ -13,7 +13,7 @@ function Bar({ icon: Icon, label, value, color }: { icon: LucideIcon; label: str
         <span className="text-xs font-semibold tabular-nums">{value}</span>
       </div>
       <div className="h-2 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
-        <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${value}%`, background: color }} />
+        <div className="h-full rounded-full transition-[width] duration-300" style={{ width: `${value}%`, background: color }} />
       </div>
     </div>
   );

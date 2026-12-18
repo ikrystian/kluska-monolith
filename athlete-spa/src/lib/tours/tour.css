@@ -48,7 +48,7 @@
 .app-tour .introjs-progressbar {
   border-radius: 999px;
   background: hsl(var(--lime));
-  transition: width 0.25s ease-out;
+  transition: width var(--motion-base) var(--ease-out);
 }
 
 .app-tour .introjs-tooltip-header {
@@ -148,7 +148,7 @@
   font-weight: 600;
   text-shadow: none;
   box-shadow: none;
-  transition: transform 0.15s ease-out;
+  transition: transform var(--motion-fast) var(--ease-out);
 }
 
 .app-tour .introjs-button:active {

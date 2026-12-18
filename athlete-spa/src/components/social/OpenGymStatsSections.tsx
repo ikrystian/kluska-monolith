@@ -308,7 +308,7 @@ export function MusclesSection({
                   <button
                     type="button"
                     aria-label={t('Okres')}
-                    className="ml-auto inline-flex h-9 items-center gap-1 rounded-xl bg-secondary px-3 text-xs font-semibold text-foreground transition active:scale-95"
+                    className="ml-auto inline-flex h-9 items-center gap-1 rounded-xl bg-secondary px-3 text-xs font-semibold text-foreground transition press"
                   >
                     <span>{currentPeriodLabel}</span>
                     <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />

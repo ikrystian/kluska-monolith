@@ -452,7 +452,7 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
                                                 key={target}
                                                 type="button"
                                                 onClick={() => (target === 'dishes' ? showDishes(false) : setView(target))}
-                                                className="on-photo pressable-sm relative isolate flex h-[5.5rem] min-w-0 flex-col justify-end overflow-hidden rounded-md bg-neutral-900 p-2.5 text-left"
+                                                className="on-photo press relative isolate flex h-[5.5rem] min-w-0 flex-col justify-end overflow-hidden rounded-md bg-neutral-900 p-2.5 text-left"
                                             >
                                                 <img src={photo} alt="" aria-hidden className="absolute inset-0 -z-10 h-full w-full object-cover" style={{ objectPosition: PHOTO_FOCUS[photo] }} />
                                                 <span aria-hidden className="photo-scrim-soft absolute inset-0 -z-10" />
@@ -802,7 +802,7 @@ function SearchResults({
                         type="button"
                         onClick={onSearchWeb}
                         className={cn(
-                            'pressable-sm flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left',
+                            'press flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left',
                             products.length === 0 ? 'bg-food/10' : 'border border-dashed border-border'
                         )}
                     >
@@ -1188,7 +1188,7 @@ function QuickEntry({
                             key={quick}
                             type="button"
                             onClick={() => setCalories(String(Math.min(10000, kcal + quick)))}
-                            className="pressable-sm rounded-xl bg-background/60 py-1.5 text-xs font-semibold tabular-nums text-muted-foreground"
+                            className="press rounded-xl bg-background/60 py-1.5 text-xs font-semibold tabular-nums text-muted-foreground"
                         >
                             +{quick}
                         </button>

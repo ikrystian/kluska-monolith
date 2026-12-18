@@ -48,7 +48,7 @@ export function MessageInput({ onSendMessage }: MessageInputProps) {
           size="icon"
           disabled={!message.trim()}
           aria-label={t('Wyślij wiadomość')}
-          className="h-11 w-11 shrink-0 rounded-2xl transition-transform active:scale-90"
+          className="h-11 w-11 shrink-0 rounded-2xl press"
         >
           <Send className="h-4 w-4" />
         </Button>

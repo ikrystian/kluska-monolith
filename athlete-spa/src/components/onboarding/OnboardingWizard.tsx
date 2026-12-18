@@ -159,7 +159,7 @@ export function OnboardingWizard({ initialName = '' }: OnboardingWizardProps) {
     <motion.div
       initial={false}
       animate={canProceed ? { scale: [1, 1.035, 1] } : { scale: 1 }}
-      transition={{ duration: 0.35, ease: 'easeOut' }}
+      transition={{ duration: 0.3, ease: EASE }}
     >
       <Button onClick={goNext} disabled={!canProceed} size="lg" className="onb-cta h-14 w-full text-base">
         {isEditingFromSummary ? (
@@ -192,8 +192,8 @@ export function OnboardingWizard({ initialName = '' }: OnboardingWizardProps) {
                 key="welcome"
                 className="absolute inset-0"
                 initial={{ opacity: 0 }}
-                animate={{ opacity: 1, transition: { duration: 0.4 } }}
-                exit={{ opacity: 0, y: -28, scale: 0.97, transition: { duration: 0.24, ease: 'easeIn' } }}
+                animate={{ opacity: 1, transition: { duration: 0.25, ease: EASE } }}
+                exit={{ opacity: 0, y: -28, scale: 0.97, transition: { duration: 0.2, ease: EASE } }}
               >
                 <WelcomeStep
                   name={data.name}
@@ -208,8 +208,8 @@ export function OnboardingWizard({ initialName = '' }: OnboardingWizardProps) {
                 key="steps"
                 className="absolute inset-0"
                 initial={{ opacity: 0, y: 36 }}
-                animate={{ opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE } }}
-                exit={{ opacity: 0, y: 28, transition: { duration: 0.2, ease: 'easeIn' } }}
+                animate={{ opacity: 1, y: 0, transition: { duration: 0.3, ease: EASE } }}
+                exit={{ opacity: 0, y: 28, transition: { duration: 0.2, ease: EASE } }}
               >
                 <OnboardingShell
                   step={isSummary ? dataStepCount + 1 : currentStep}

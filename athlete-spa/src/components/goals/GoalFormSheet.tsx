@@ -215,7 +215,7 @@ export function GoalFormSheet({ open, onOpenChange, goal, onCreate, onUpdate }: 
                     setMetric(option.metric);
                     setUnit(option.unit ?? '');
                   }}
-                  className="pressable flex min-h-[4.5rem] items-center gap-3 rounded-2xl bg-secondary/60 p-3 text-left"
+                  className="press-card flex min-h-[4.5rem] items-center gap-3 rounded-2xl bg-secondary/60 p-3 text-left"
                 >
                   <span
                     className="grid h-10 w-10 shrink-0 place-items-center rounded-xl"

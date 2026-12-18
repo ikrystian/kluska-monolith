@@ -1,6 +1,7 @@
 import { Suspense, useLayoutEffect, useRef, type ReactNode } from 'react';
 import {
   AnimatePresence,
+  MotionConfig,
   motion,
   type HTMLMotionProps,
   type Transition,
@@ -13,25 +14,45 @@ import { ScreenErrorBoundary } from '@/components/error-boundary';
 import { beginPageTransition, endPageTransition } from '@/lib/page-transition';
 
 /* ------------------------------------------------------------------ */
-/* Shared transitions                                                  */
+/* Motion tokens — the same rules as the "Ruch" section in globals.css */
+/*   1. never linear: ease-out (fast start, soft stop)                 */
+/*   2. lists stagger STAGGER apart instead of landing at once         */
+/*   3. buttons press to 0.96 and spring back (springPress)            */
+/*   4. short: 200–300 ms                                              */
 /* ------------------------------------------------------------------ */
 
-export const easeOutExpo: Transition = {
-  duration: 0.35,
-  ease: [0.16, 1, 0.3, 1],
-};
+/** Same curve as CSS `--ease-out` / Tailwind `ease-out`. */
+export const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
-export const springSnappy: Transition = {
-  type: 'spring',
-  stiffness: 400,
-  damping: 30,
-};
+/** Seconds. fast: hover, press, colour; base: entrances; slow: sheets, bars. */
+export const DURATION = { fast: 0.2, base: 0.25, slow: 0.3 } as const;
 
-export const springSoft: Transition = {
-  type: 'spring',
-  stiffness: 300,
-  damping: 28,
-};
+/** Delay between consecutive list items, in seconds (CSS `--motion-stagger`). */
+export const STAGGER = 0.04;
+
+/** Default tween for anything that does not ask for its own transition. */
+export const easeOut: Transition = { duration: DURATION.base, ease: EASE_OUT };
+
+/** Release of a press: a short spring with a little overshoot, settled in 300 ms. */
+export const springPress: Transition = { type: 'spring', duration: DURATION.slow, bounce: 0.4 };
+
+/** Movement springs (layout, enter): no overshoot, settled within 300 ms. */
+export const springSnappy: Transition = { type: 'spring', duration: DURATION.slow, bounce: 0.15 };
+
+/** Scale a button is pressed down to. */
+export const PRESS_SCALE = 0.96;
+
+/**
+ * App-wide defaults for framer-motion: any motion element without its own
+ * transition gets 250 ms ease-out, and reduced-motion is honoured.
+ */
+export function AppMotionConfig({ children }: { children: ReactNode }) {
+  return (
+    <MotionConfig transition={easeOut} reducedMotion="user">
+      {children}
+    </MotionConfig>
+  );
+}
 
 /* ------------------------------------------------------------------ */
 /* Navigation direction detection                                      */
@@ -53,13 +74,13 @@ export function useNavigationDirection(): 'forward' | 'back' {
 /* ------------------------------------------------------------------ */
 
 const pageTransition: Transition = {
-  duration: 0.18,
-  ease: 'easeOut',
+  duration: DURATION.fast,
+  ease: EASE_OUT,
 };
 
 const pageExitTransition: Transition = {
-  duration: 0.12,
-  ease: 'easeIn',
+  duration: DURATION.fast,
+  ease: EASE_OUT,
 };
 
 /** Lightweight crossfade — opacity only, fully GPU-composited. */
@@ -153,29 +174,44 @@ export function PageTransition({
 /* List item enter/exit (use inside <AnimatePresence>)                 */
 /* ------------------------------------------------------------------ */
 
+/** Stagger delay for the item at `index` (capped so long lists never wait). */
+function itemDelay(index: unknown): number {
+  return typeof index === 'number' ? Math.min(index, 10) * STAGGER : 0;
+}
+
 /**
  * Spread onto a motion element rendered inside <AnimatePresence> to get
- * a smooth add/remove animation (fade + collapse).
+ * a smooth add/remove animation (fade + collapse). Pass `custom={index}` and
+ * leave AnimatePresence's `initial` on to have the list enter as a wave.
  *
- * <AnimatePresence initial={false}>
- *   {items.map(item => (
- *     <motion.div key={item.id} {...listItemMotion}>...</motion.div>
+ * <AnimatePresence>
+ *   {items.map((item, index) => (
+ *     <motion.div key={item.id} custom={index} {...listItemMotion}>...</motion.div>
  *   ))}
  * </AnimatePresence>
  */
 export const listItemMotion: HTMLMotionProps<'div'> = {
   layout: true,
-  initial: { opacity: 0, y: 16, scale: 0.97 },
-  animate: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: { ...springSnappy, opacity: { duration: 0.2 } },
-  },
-  exit: {
-    opacity: 0,
-    x: -40,
-    transition: { duration: 0.2, ease: 'easeIn' },
+  initial: 'initial',
+  animate: 'animate',
+  exit: 'exit',
+  variants: {
+    initial: { opacity: 0, y: 16, scale: 0.97 },
+    animate: (index?: number) => ({
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: {
+        ...springSnappy,
+        delay: itemDelay(index),
+        opacity: { duration: DURATION.fast, ease: EASE_OUT, delay: itemDelay(index) },
+      },
+    }),
+    exit: {
+      opacity: 0,
+      x: -40,
+      transition: { duration: DURATION.fast, ease: EASE_OUT },
+    },
   },
 };
 
@@ -196,20 +232,25 @@ export function AnimatedListItem({
   );
 }
 
-/** Simpler variant for grid cards where height-collapse looks odd. */
+/** Simpler variant for grid cards where height-collapse looks odd. Same `custom={index}` stagger. */
 export const cardItemMotion: HTMLMotionProps<'div'> = {
   layout: true,
-  initial: { opacity: 0, y: 20, scale: 0.94 },
-  animate: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: springSnappy,
-  },
-  exit: {
-    opacity: 0,
-    scale: 0.9,
-    transition: { duration: 0.18, ease: 'easeIn' },
+  initial: 'initial',
+  animate: 'animate',
+  exit: 'exit',
+  variants: {
+    initial: { opacity: 0, y: 20, scale: 0.94 },
+    animate: (index?: number) => ({
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      transition: { ...springSnappy, delay: itemDelay(index) },
+    }),
+    exit: {
+      opacity: 0,
+      scale: 0.9,
+      transition: { duration: DURATION.fast, ease: EASE_OUT },
+    },
   },
 };
 
@@ -238,8 +279,8 @@ export function AnimatedCard({
 export const tableRowMotion: HTMLMotionProps<'tr'> = {
   layout: true,
   initial: { opacity: 0, y: -6 },
-  animate: { opacity: 1, y: 0, transition: easeOutExpo },
-  exit: { opacity: 0, y: 6, transition: { duration: 0.16, ease: 'easeIn' } },
+  animate: { opacity: 1, y: 0, transition: easeOut },
+  exit: { opacity: 0, y: 6, transition: { duration: DURATION.fast, ease: EASE_OUT } },
   style: { display: 'table-row' as const },
 };
 
@@ -247,32 +288,45 @@ export const tableRowMotion: HTMLMotionProps<'tr'> = {
 /* Staggered entrance for static lists/sections                        */
 /* ------------------------------------------------------------------ */
 
+/**
+ * <motion.ul variants={staggerContainer} initial="initial" animate="animate">
+ *   {items.map(i => <motion.li key={i.id} variants={staggerItem} />)}
+ * </motion.ul>
+ */
 export const staggerContainer: Variants = {
   animate: {
-    transition: { staggerChildren: 0.05 },
+    transition: { staggerChildren: STAGGER },
   },
 };
 
 export const staggerItem: Variants = {
-  initial: { opacity: 0, y: 10 },
-  animate: { opacity: 1, y: 0, transition: easeOutExpo },
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0, transition: easeOut },
 };
+
+/**
+ * Per-item stagger for lists that are not wrapped in a variants container
+ * (e.g. inside <AnimatePresence>): spread onto each item with its index.
+ */
+export function staggerDelay(index: number): Transition {
+  return { ...easeOut, delay: Math.min(index, 10) * STAGGER };
+}
 
 /* ------------------------------------------------------------------ */
 /* Micro-interactions                                                  */
 /* ------------------------------------------------------------------ */
 
-/** A subtle pressable wrapper that scales down on tap/click. */
+/** A subtle press wrapper that scales down on tap/click. */
 export function Pressable({
   children,
   className,
-  scale = 0.97,
+  scale = PRESS_SCALE,
   ...props
 }: HTMLMotionProps<'div'> & { scale?: number }) {
   return (
     <motion.div
-      whileTap={{ scale }}
-      transition={{ duration: 0.1 }}
+      whileTap={{ scale, transition: { duration: DURATION.fast, ease: EASE_OUT } }}
+      transition={springPress}
       className={className}
       {...props}
     >
@@ -281,7 +335,7 @@ export function Pressable({
   );
 }
 
-/** Shorthand for a button-like pressable div. */
+/** Shorthand for a button-like press div. */
 export function PressableButton({
   children,
   className,
@@ -289,9 +343,8 @@ export function PressableButton({
 }: HTMLMotionProps<'button'>) {
   return (
     <motion.button
-      whileTap={{ scale: 0.97 }}
-      whileHover={{ scale: 1.01 }}
-      transition={{ duration: 0.1 }}
+      whileTap={{ scale: PRESS_SCALE, transition: { duration: DURATION.fast, ease: EASE_OUT } }}
+      transition={springPress}
       className={className}
       {...props}
     >

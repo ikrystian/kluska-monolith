@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MotionConfig, animate, motion, useReducedMotion, type Variants } from 'framer-motion';
+import { EASE_OUT, STAGGER, DURATION, staggerDelay } from '@/components/motion';
 import { Check, Clock, Flag, Flame, Footprints, Loader2, Quote, RotateCcw, Trophy, X, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -45,16 +46,17 @@ import { formatDate, localeTag, plural, t, tx } from '@/i18n';
 
 /* ---------- Motion ---------- */
 
-const EASE_OUT = [0.16, 1, 0.3, 1] as const;
+/** Bouncy stamp: lands with an overshoot, settled within 300 ms. */
+const STAMP = { type: 'spring', duration: DURATION.slow, bounce: 0.45 } as const;
 
 /** The sections under the hero rise in one after another, once the duel has landed. */
 const sectionsStagger: Variants = {
-  animate: { transition: { staggerChildren: 0.09, delayChildren: 0.45 } },
+  animate: { transition: { staggerChildren: STAGGER, delayChildren: 0.2 } },
 };
 
 const rise: Variants = {
   initial: { opacity: 0, y: 24 },
-  animate: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 260, damping: 24 } },
+  animate: { opacity: 1, y: 0, transition: { duration: DURATION.slow, ease: EASE_OUT } },
 };
 
 // On the photo the page is always dark, so "you" use the bright lime in both
@@ -294,7 +296,7 @@ function KmCount({ value, delay = 0 }: { value: number; delay?: number }) {
       return;
     }
     const controls = animate(shownRef.current, value, {
-      duration: 1.2,
+      duration: DURATION.slow,
       delay,
       ease: EASE_OUT,
       onUpdate: latest => {
@@ -368,7 +370,7 @@ function Hero({
         transition={{
           scale: { duration: 16, times: [0, 0.12, 1], ease: 'easeOut', repeat: Infinity, repeatType: 'mirror' },
           x: { duration: 16, times: [0, 0.12, 1], ease: 'easeInOut', repeat: Infinity, repeatType: 'mirror' },
-          opacity: { duration: 0.5 },
+          opacity: { duration: DURATION.slow, ease: EASE_OUT },
         }}
       />
       {/* Darker towards the bottom, where the duel sits */}
@@ -404,7 +406,7 @@ function Hero({
           className="flex items-center justify-between gap-2"
           initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: EASE_OUT }}
+          transition={{ duration: DURATION.slow, ease: EASE_OUT }}
         >
           <span
             className={cn(
@@ -435,7 +437,7 @@ function Hero({
             className="text-xs font-bold uppercase tracking-[0.22em] text-white/75"
             initial={{ opacity: 0, x: -16 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.45, delay: 0.1, ease: EASE_OUT }}
+            transition={{ duration: DURATION.slow, delay: 0.04, ease: EASE_OUT }}
           >
             {t('Wyścig biegowy do')}
           </motion.p>
@@ -444,7 +446,7 @@ function Hero({
               className="font-display text-[6.5rem] font-bold uppercase italic leading-[0.82] tracking-tight"
               initial={{ y: '105%', skewX: -8 }}
               animate={{ y: 0, skewX: 0 }}
-              transition={{ duration: 0.7, delay: 0.12, ease: EASE_OUT }}
+              transition={{ duration: DURATION.slow, delay: 0.08, ease: EASE_OUT }}
             >
               {target}
               <span className="ml-2 text-[2.75rem] not-italic" style={{ color: HERO_ME_COLOR }}>
@@ -456,7 +458,7 @@ function Hero({
             className="mt-1 text-sm text-white/75"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.45 }}
+            transition={{ duration: DURATION.slow, delay: 0.2, ease: EASE_OUT }}
           >
             {t('Kto pierwszy na mecie, ten wygrywa · do {date}', {
               date: deadlineLabel(challenge.endDate, 'd MMMM yyyy'),
@@ -481,18 +483,18 @@ function Hero({
               className="absolute h-12 w-12 rounded-full border-2 border-white/80"
               initial={{ scale: 0.3, opacity: 0 }}
               animate={{ scale: [0.3, 2.8], opacity: [0.9, 0] }}
-              transition={{ duration: 0.75, delay: 0.55, ease: 'easeOut' }}
+              transition={{ duration: DURATION.slow, delay: 0.24, ease: EASE_OUT }}
             />
             <motion.span
               className="block"
               initial={{ scale: 3.2, opacity: 0, rotate: -24 }}
               animate={{ scale: 1, opacity: 1, rotate: -6 }}
-              transition={{ type: 'spring', stiffness: 520, damping: 15, delay: 0.5 }}
+              transition={{ ...STAMP, delay: 0.2 }}
             >
               <motion.span
                 className="block font-display text-4xl font-bold italic leading-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]"
                 animate={live ? { scale: [1, 1.12, 1] } : undefined}
-                transition={{ duration: 1.1, repeat: Infinity, ease: 'easeInOut', delay: 1.4 }}
+                transition={{ duration: 1.1, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
               >
                 {/* i18n-ignore */}
                 VS
@@ -522,7 +524,7 @@ function Hero({
             )}
             initial={{ opacity: 0, scale: 0.6, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ type: 'spring', stiffness: 420, damping: 18, delay: 1 }}
+            transition={{ ...STAMP, delay: 0.36 }}
           >
             {lead.tone === 'ahead' && <Zap className="h-4 w-4 fill-current" />}
             {lead.tone === 'behind' && <Flame className="h-4 w-4" />}
@@ -535,7 +537,7 @@ function Hero({
             className="mt-5 flex gap-2 rounded-2xl bg-white/10 px-3.5 py-3 text-sm backdrop-blur-md"
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.85, ease: EASE_OUT }}
+            transition={{ duration: DURATION.slow, delay: 0.32, ease: EASE_OUT }}
           >
             <Quote className="mt-0.5 h-3.5 w-3.5 shrink-0 text-white/60" />
             <span className="min-w-0 break-words">
@@ -571,7 +573,7 @@ function HeroRunner({
       className="flex min-w-0 flex-col items-center text-center"
       initial={{ opacity: 0, x: from === 'left' ? -90 : 90, scale: 0.7 }}
       animate={{ opacity: 1, x: 0, scale: 1 }}
-      transition={{ type: 'spring', stiffness: 240, damping: 17, delay: 0.25 }}
+      transition={{ ...STAMP, delay: 0.1 }}
     >
       <span className="relative">
         {/* Whoever leads keeps sending out a pulse */}
@@ -581,7 +583,7 @@ function HeroRunner({
             className="absolute inset-0 rounded-full"
             style={{ backgroundColor: color }}
             animate={{ scale: [1, 1.6], opacity: [0.6, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity, ease: 'easeOut', delay: 1 }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: 'easeOut', delay: 0.4 }}
           />
         )}
         <span
@@ -595,7 +597,7 @@ function HeroRunner({
             className="absolute -right-1.5 -top-1.5 grid h-8 w-8 place-items-center rounded-full bg-food text-background ring-2 ring-[#202329]"
             initial={{ scale: 0, rotate: -60 }}
             animate={{ scale: 1, rotate: 0 }}
-            transition={{ type: 'spring', stiffness: 480, damping: 14, delay: 0.9 }}
+            transition={{ ...STAMP, delay: 0.32 }}
           >
             <Trophy className="h-4 w-4" />
           </motion.span>
@@ -604,7 +606,7 @@ function HeroRunner({
       <p className="mt-2.5 w-full truncate text-sm font-semibold text-white/90">{label}</p>
       {showKm && (
         <p className="font-display text-5xl font-bold leading-none tabular-nums">
-          <KmCount value={side.km} delay={0.55} />
+          <KmCount value={side.km} delay={0.2} />
           <span className="ml-1 font-body text-xs font-semibold text-white/65">km</span>
         </p>
       )}
@@ -623,7 +625,7 @@ function LiveCard({ challenge, sides }: { challenge: ChallengeDetail; sides: Cha
         <span aria-hidden className="absolute inset-y-0 left-0 w-1" style={{ backgroundColor: ME_COLOR }} />
         <p className="text-xs font-semibold text-muted-foreground">{t('Do mety')}</p>
         <p className="mt-1 font-display text-4xl font-bold leading-none tabular-nums">
-          <KmCount value={remaining} delay={0.6} />
+          <KmCount value={remaining} delay={0.24} />
           <span className="ml-1 font-body text-sm font-semibold text-muted-foreground">km</span>
         </p>
         <p className="mt-2 text-xs text-muted-foreground">
@@ -639,7 +641,7 @@ function LiveCard({ challenge, sides }: { challenge: ChallengeDetail; sides: Cha
         {perDay !== null ? (
           <>
             <p className="mt-1 font-display text-4xl font-bold leading-none tabular-nums">
-              <KmCount value={Math.round(perDay * 10) / 10} delay={0.7} />
+              <KmCount value={Math.round(perDay * 10) / 10} delay={0.28} />
               <span className="ml-1 font-body text-sm font-semibold text-muted-foreground">{t('km/dzień')}</span>
             </p>
             <p className="mt-2 text-xs text-muted-foreground">
@@ -686,7 +688,7 @@ function WinBurst() {
               opacity: [1, 1, 0],
               rotate: 240 + i * 30,
             }}
-            transition={{ duration: 1.3, delay: 0.95 + (i % 4) * 0.03, ease: EASE_OUT }}
+            transition={{ duration: 1.3, delay: 0.36 + (i % 4) * 0.03, ease: EASE_OUT }}
           />
         );
       })}
@@ -694,7 +696,7 @@ function WinBurst() {
         className="relative block"
         initial={{ scale: 0, rotate: -30 }}
         animate={{ scale: 1, rotate: 0 }}
-        transition={{ type: 'spring', stiffness: 420, damping: 12, delay: 0.85 }}
+        transition={{ ...STAMP, delay: 0.32 }}
       >
         <Trophy className="h-10 w-10 text-food" />
       </motion.span>
@@ -789,7 +791,7 @@ function RunsList({ challenge, sides }: { challenge: ChallengeDetail; sides: Cha
                 initial={{ opacity: 0, x: isMine ? -28 : 28 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.45, ease: EASE_OUT, delay: 0.1 + Math.min(index, 6) * 0.06 }}
+                transition={staggerDelay(index)}
               >
                 <span className="rounded-full p-[2px]" style={{ backgroundColor: isMine ? ME_COLOR : OPPONENT_COLOR }}>
                   <SocialAvatar user={side.user} className="h-9 w-9 border-2 border-card" />

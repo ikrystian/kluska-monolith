@@ -167,7 +167,7 @@ export function WeeklySummary({ runs, isLoading }: { runs: RunActivity[]; isLoad
             <div className="relative w-full flex-1">
               <div
                 className={cn(
-                  'absolute inset-x-0 bottom-0 rounded-lg transition-[height] duration-500',
+                  'absolute inset-x-0 bottom-0 rounded-lg transition-[height] duration-300',
                   bar.km > 0 ? 'bg-volt' : 'bg-secondary'
                 )}
                 style={{ height: bar.km > 0 ? `${Math.max(12, (bar.km / summary.maxKm) * 100)}%` : '6px' }}

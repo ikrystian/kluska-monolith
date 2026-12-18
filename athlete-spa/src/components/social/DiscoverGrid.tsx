@@ -225,7 +225,7 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
                       aria-pressed={liked}
                       aria-label={liked ? t('Cofnij polubienie') : t('Polub')}
                       className={cn(
-                        'absolute right-2 top-2 flex h-8 items-center gap-1 rounded-full px-2.5 text-xs font-bold backdrop-blur-md transition-transform active:scale-90',
+                        'absolute right-2 top-2 flex h-8 items-center gap-1 rounded-full px-2.5 text-xs font-bold backdrop-blur-md press',
                         liked
                           ? 'bg-primary text-primary-foreground'
                           : 'bg-black/45 text-white hover:bg-black/60'

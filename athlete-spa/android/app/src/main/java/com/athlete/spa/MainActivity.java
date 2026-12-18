@@ -9,6 +9,7 @@ import com.athlete.spa.keepawake.KeepAwakePlugin;
 import com.athlete.spa.locale.AppLocalePlugin;
 import com.athlete.spa.runtracking.RunTrackingPlugin;
 import com.athlete.spa.widget.PetWidgetPlugin;
+import com.athlete.spa.workoutnotification.WorkoutNotificationPlugin;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -21,6 +22,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(AppLocalePlugin.class);
         registerPlugin(HealthConnectPlugin.class);
         registerPlugin(KeepAwakePlugin.class);
+        registerPlugin(WorkoutNotificationPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

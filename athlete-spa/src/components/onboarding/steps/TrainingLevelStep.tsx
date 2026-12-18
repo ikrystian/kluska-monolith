@@ -35,7 +35,7 @@ export function LevelBars({ count, active, className }: { count: number; active:
               initial={false}
               // Keyframes replay the climb each time the card becomes the chosen one.
               animate={{ scaleY: on ? (active ? [0.25, 1] : 1) : 0 }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: active && on ? n * 0.07 : 0 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1], delay: active && on ? n * 0.04 : 0 }}
             />
           </span>
         );

@@ -32,7 +32,7 @@ function Stat({ icon: Icon, label, value, color }: { icon: LucideIcon; label: st
         <span className="text-[0.5em] text-muted-foreground">%</span>
       </p>
       <div className="mt-1.5 h-[3px] bg-border" role="progressbar" aria-label={label} aria-valuenow={clamped} aria-valuemin={0} aria-valuemax={100}>
-        <div className="h-full transition-[width] duration-500" style={{ width: `${clamped}%`, background: color }} />
+        <div className="h-full transition-[width] duration-300" style={{ width: `${clamped}%`, background: color }} />
       </div>
     </div>
   );
@@ -72,7 +72,7 @@ export function PetCard() {
               <p className="font-display text-[1.75rem] font-extrabold uppercase leading-[0.95]">{t('Adoptuj towarzysza treningów')}</p>
               <p className="font-deck mt-1 text-[1rem] leading-snug text-muted-foreground">{t('Karmisz go FitCoinami z treningów, a on rośnie razem z Tobą.')}</p>
             </div>
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground transition-transform group-active:scale-95">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground transition-transform group-active:scale-[0.96]">
               <ArrowRight className="h-5 w-5" />
             </span>
           </div>
@@ -133,7 +133,7 @@ export function PetCard() {
       {progress.nextStage && (
         <div className="mt-2">
           <div className="h-[3px] bg-border">
-            <div className="h-full bg-primary transition-[width] duration-500" style={{ width: `${Math.round(progress.stageProgress * 100)}%` }} />
+            <div className="h-full bg-primary transition-[width] duration-300" style={{ width: `${Math.round(progress.stageProgress * 100)}%` }} />
           </div>
           <p className="mt-1.5 text-[12px] tabular-nums text-muted-foreground">
             {t('{xp} XP do etapu {stage}', { xp: progress.xpToNextStage, stage: STAGE_LABEL[progress.nextStage] })}

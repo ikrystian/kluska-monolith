@@ -64,7 +64,7 @@ export function ChatView({
           <Button
             variant="ghost"
             size="icon"
-            className="h-10 w-10 shrink-0 rounded-full active:scale-90"
+            className="h-10 w-10 shrink-0 rounded-full press"
             onClick={handleBack}
             aria-label={t('Wróć do listy rozmów')}
           >
@@ -90,7 +90,7 @@ export function ChatView({
               asChild
               variant="ghost"
               size="sm"
-              className="h-9 gap-1.5 px-3 text-xs font-semibold text-muted-foreground active:scale-95"
+              className="h-9 gap-1.5 px-3 text-xs font-semibold text-muted-foreground press"
             >
               <Link to={`/athlete/trainers/${contact.id}`} onClick={() => haptic('tap')}>
                 <User className="h-3.5 w-3.5 text-primary" />

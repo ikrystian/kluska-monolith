@@ -106,7 +106,7 @@ export function PaceDistribution({ samples, thresholdSecPerKm, thresholdSource, 
           <div key={zone.id} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
             <span className="text-xs font-semibold tabular-nums">{Math.round(pct)}%</span>
             <div
-              className="w-full max-w-12 rounded-t-md transition-[height] duration-500"
+              className="w-full max-w-12 rounded-t-md transition-[height] duration-300"
               style={{ height: `${(pct / maxPct) * 75}%`, minHeight: pct > 0 ? 3 : 0, backgroundColor: zone.color }}
             />
           </div>

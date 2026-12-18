@@ -115,7 +115,7 @@ export function ActiveWorkoutWidget() {
         {/* Progress rail — flush to the bottom edge, like a player's scrubber */}
         <div className="absolute inset-x-0 bottom-0 h-0.5 bg-primary-foreground/20">
           <div
-            className="h-full bg-primary-foreground transition-[width] duration-500 ease-out"
+            className="h-full bg-primary-foreground transition-[width] duration-300 ease-out"
             style={{ width: `${progress.ratio * 100}%` }}
           />
         </div>

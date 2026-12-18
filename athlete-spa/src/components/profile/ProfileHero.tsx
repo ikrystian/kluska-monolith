@@ -125,7 +125,7 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
                 type="button"
                 onClick={onEditAvatar}
                 aria-label={t('Zmień zdjęcie profilowe')}
-                className="absolute -bottom-2 -right-2 grid h-8 w-8 place-items-center rounded-md bg-white text-neutral-900 transition-transform active:scale-90"
+                className="absolute -bottom-2 -right-2 grid h-8 w-8 place-items-center rounded-md bg-white text-neutral-900 press"
               >
                 <Camera className="h-4 w-4" />
               </button>
@@ -167,7 +167,7 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
             </div>
             <div className="mt-2 h-[3px] overflow-hidden bg-white/20">
               <div
-                className="h-full bg-lime transition-[width] duration-1000 ease-out"
+                className="h-full bg-lime transition-[width] duration-300 ease-out"
                 style={{ width: `${Math.max(xpPercent, xpPercent > 0 ? 3 : 0)}%` }}
               />
             </div>
@@ -186,7 +186,7 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
           type="button"
           onClick={onEditProfile}
           disabled={!userProfile}
-          className="pressable inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-md border border-foreground/25 px-4 text-sm font-semibold disabled:opacity-50"
+          className="press inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-md border border-foreground/25 px-4 text-sm font-semibold disabled:opacity-50"
         >
           <Pencil className="h-3.5 w-3.5" />
           {t('Edytuj profil')}
@@ -198,7 +198,7 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
             target="_blank"
             rel="noopener noreferrer"
             aria-label={label}
-            className="pressable grid h-11 w-11 shrink-0 place-items-center rounded-md border border-foreground/25"
+            className="press grid h-11 w-11 shrink-0 place-items-center rounded-md border border-foreground/25"
           >
             <Icon className="h-4 w-4" />
           </a>

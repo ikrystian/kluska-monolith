@@ -11,8 +11,8 @@ android {
         applicationId "leniwakluska.com"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 6
-        versionName "0.9.7"
+        versionCode 7
+        versionName "0.9.8"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -24,6 +24,14 @@ android {
         debug {
             firebaseAppDistribution {
                 artifactType = "APK"
+                testers = "krystian@bpcoders.pl, michalpiotrduma@gmail.com"
+                releaseNotes = """What's new in 0.9.8:
+- Added cycling session tracking, ride details, and manual ride entry
+- Added set actions sheet and menu for managing series in workouts
+- Improved barcode scanner UX (closes on scan and adds retry state)
+- Added photo assets and photo banners across app screens
+- Redesigned Habits Today, Nutrition Today, Pet card, Quick Add, and Muscle Recovery views
+- Enhanced Measurements, Rewards, Food/Nutrition, and Settings UI with photo backgrounds"""
             }
         }
         release {
@@ -31,6 +39,14 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             firebaseAppDistribution {
                 artifactType = "APK"
+                testers = "krystian@bpcoders.pl, michalpiotrduma@gmail.com"
+                releaseNotes = """What's new in 0.9.8:
+- Added cycling session tracking, ride details, and manual ride entry
+- Added set actions sheet and menu for managing series in workouts
+- Improved barcode scanner UX (closes on scan and adds retry state)
+- Added photo assets and photo banners across app screens
+- Redesigned Habits Today, Nutrition Today, Pet card, Quick Add, and Muscle Recovery views
+- Enhanced Measurements, Rewards, Food/Nutrition, and Settings UI with photo backgrounds"""
             }
         }
     }

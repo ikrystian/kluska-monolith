@@ -316,7 +316,7 @@ export default function RunRecordPage() {
           type="button"
           onClick={requestClose}
           aria-label={t('Zamknij')}
-          className="grid h-10 w-10 place-items-center rounded-full bg-black/40 text-white backdrop-blur-md active:scale-90"
+          className="grid h-10 w-10 place-items-center rounded-full bg-black/40 text-white backdrop-blur-md press"
         >
           <X className="h-5 w-5" />
         </button>
@@ -475,7 +475,7 @@ export default function RunRecordPage() {
                     haptic('impact');
                     tracker.pause();
                   }}
-                  className="grid h-20 w-20 place-items-center rounded-full bg-white text-background active:scale-95"
+                  className="grid h-20 w-20 place-items-center rounded-full bg-white text-background press"
                 >
                   <Pause className="h-8 w-8 fill-current" />
                 </button>
@@ -502,7 +502,7 @@ export default function RunRecordPage() {
                     haptic('impact');
                     tracker.resume(recorderCues, coach.coachConfig);
                   }}
-                  className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground active:scale-95"
+                  className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground press"
                 >
                   <Play className="h-8 w-8 fill-current" />
                 </button>

@@ -7,6 +7,7 @@ import '@/lib/color-scheme';
 import '@/lib/keep-awake';
 import App from './App';
 import { AnimateReveal } from '@/components/animate-reveal';
+import { AppMotionConfig } from '@/components/motion';
 // Installs the local reader for the downloaded exercise library before the first fetch.
 import '@/lib/offline-exercises';
 import { t } from '@/i18n';
@@ -23,8 +24,10 @@ if (pathname !== '/' && !pathname.endsWith('/index.html') && !hash) {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <HashRouter>
-      <App />
-      <AnimateReveal />
+      <AppMotionConfig>
+        <App />
+        <AnimateReveal />
+      </AppMotionConfig>
     </HashRouter>
   </StrictMode>
 );

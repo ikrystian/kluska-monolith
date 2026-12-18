@@ -23,7 +23,7 @@ export function ChallengesBanner() {
     return (
       <Link
         to="/athlete/challenges"
-        className="flex w-full items-center gap-3 rounded-2xl border border-volt/30 bg-volt/10 p-3 text-left transition-transform active:scale-[0.99]"
+        className="flex w-full items-center gap-3 rounded-2xl border border-volt/30 bg-volt/10 p-3 text-left press-card"
       >
         <div className="flex -space-x-3">
           {from.slice(0, 3).map(u => (

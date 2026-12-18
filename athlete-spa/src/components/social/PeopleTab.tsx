@@ -126,7 +126,7 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
                   aria-selected={active}
                   onClick={() => setSegment(chip.id)}
                   className={cn(
-                    'flex h-9 shrink-0 items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition-colors active:scale-95',
+                    'flex h-9 shrink-0 items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition-colors press',
                     active
                       ? 'border-foreground bg-foreground text-background'
                       : 'border-border text-muted-foreground hover:text-foreground'

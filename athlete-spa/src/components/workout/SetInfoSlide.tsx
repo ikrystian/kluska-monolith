@@ -141,7 +141,7 @@ function Stepper({
           type="button"
           variant="secondary"
           size="icon"
-          className="h-12 w-12 shrink-0 rounded-2xl text-xl shadow-xs active:scale-90 transition-transform"
+          className="h-12 w-12 shrink-0 rounded-2xl text-xl shadow-xs press"
           onClick={() => applyDelta(-step)}
           aria-label={t('Zmniejsz {label}', { label: labelInSentence })}
         >
@@ -175,7 +175,7 @@ function Stepper({
           type="button"
           variant="secondary"
           size="icon"
-          className="h-12 w-12 shrink-0 rounded-2xl text-xl shadow-xs active:scale-90 transition-transform"
+          className="h-12 w-12 shrink-0 rounded-2xl text-xl shadow-xs press"
           onClick={() => applyDelta(step)}
           aria-label={t('Zwiększ {label}', { label: labelInSentence })}
         >
@@ -192,7 +192,7 @@ function Stepper({
               type="button"
               onClick={() => applyDelta(delta)}
               className={cn(
-                'h-7 px-2 rounded-lg text-xs font-semibold tabular-nums transition-all active:scale-90',
+                'h-7 px-2 rounded-lg text-xs font-semibold tabular-nums transition-all press',
                 delta > 0
                   ? 'bg-secondary hover:bg-secondary/80 text-foreground'
                   : 'bg-muted/60 hover:bg-muted text-muted-foreground'
@@ -312,7 +312,7 @@ export function SetInfoSlide({
                       type="button"
                       aria-label={t('Seria {number}: {type}. Otwórz menu serii', { number: setIndex + 1, type: setTypeConfig.name })}
                       className={cn(
-                        'inline-flex h-8 items-center gap-1 rounded-lg border px-2 text-xs font-semibold transition-colors active:scale-95',
+                        'inline-flex h-8 items-center gap-1 rounded-lg border px-2 text-xs font-semibold transition-colors press',
                         setTypeConfig.bgColorClass,
                         setTypeConfig.borderColorClass,
                         setTypeConfig.colorClass
@@ -350,7 +350,7 @@ export function SetInfoSlide({
                   size="icon"
                   onClick={() => setDetailsOpen(true)}
                   aria-label={t('Instrukcja i technika ćwiczenia')}
-                  className="h-8 w-8 rounded-xl text-muted-foreground hover:text-foreground active:scale-95"
+                  className="h-8 w-8 rounded-xl text-muted-foreground hover:text-foreground press"
                 >
                   <Info className="h-4 w-4" />
                 </Button>
@@ -520,7 +520,7 @@ export function SetInfoSlide({
             'w-full h-13 text-base font-bold shadow-md transition-all',
             isCompleted
               ? 'border-volt/50 bg-volt/10 text-volt hover:bg-volt/20 hover:text-volt'
-              : 'shadow-lime/20 active:scale-[0.98]'
+              : 'shadow-lime/20 press-card'
           )}
           onClick={onConfirm}
         >

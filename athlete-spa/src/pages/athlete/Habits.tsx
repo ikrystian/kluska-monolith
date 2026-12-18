@@ -1004,9 +1004,9 @@ export default function HabitsPage() {
                             <>
                                 {/* Mobile View - Card Layout */}
                                 <div className="block space-y-3">
-                                    <AnimatePresence initial={false}>
-                                        {habits.map((habit) => (
-                                            <motion.div key={habit.id} {...listItemMotion}>
+                                    <AnimatePresence>
+                                        {habits.map((habit, index) => (
+                                            <motion.div key={habit.id} custom={index} {...listItemMotion}>
                                                 <Card className="overflow-hidden">
                                                     <CardContent className="p-0">
                                                         {/* Habit Header */}

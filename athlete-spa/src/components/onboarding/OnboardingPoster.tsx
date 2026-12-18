@@ -36,7 +36,7 @@ export function OnboardingPoster({ data, step }: { data: OnboardingState; step: 
       className="relative flex h-full min-h-0 flex-col overflow-hidden text-white"
       initial="enter"
       animate="center"
-      variants={{ enter: {}, center: { transition: { staggerChildren: 0.09, delayChildren: 0.1 } } }}
+      variants={{ enter: {}, center: { transition: { staggerChildren: 0.04, delayChildren: 0.1 } } }}
     >
       <div aria-hidden className="absolute inset-0">
         <img src={gymPhoto} alt="" className="onb-kenburns h-full w-full object-cover" decoding="async" />
@@ -58,7 +58,7 @@ export function OnboardingPoster({ data, step }: { data: OnboardingState; step: 
 
       <motion.div
         className="relative mt-5"
-        variants={{ enter: { opacity: 0, x: -60 }, center: { opacity: 1, x: 0, transition: { duration: 0.7, ease: EASE } } }}
+        variants={{ enter: { opacity: 0, x: -60 }, center: { opacity: 1, x: 0, transition: { duration: 0.3, ease: EASE } } }}
       >
         <Ticker />
       </motion.div>

@@ -1,5 +1,6 @@
 import { useState, type ComponentType, type ReactNode, type SVGProps } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { easeOut } from '@/components/motion';
 import { ArrowRight, Award, BadgeCheck, Quote, Trophy } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Facebook, Instagram, Twitter } from '@/components/ui/social-icons';
@@ -18,7 +19,7 @@ export function Reveal({ children, className }: { children: ReactNode; className
       initial={{ opacity: 0, y: 18 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '0px 0px -40px 0px' }}
-      transition={{ duration: 0.45, ease: 'easeOut' }}
+      transition={easeOut}
     >
       {children}
     </motion.div>
@@ -262,7 +263,7 @@ export function SocialLinks({ links }: { links: UserProfile['socialLinks'] }) {
             href={links![key]}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-2.5 rounded-full bg-card py-2 pl-2 pr-4 transition-colors hover:bg-secondary/50 active:scale-[0.98]"
+            className="flex items-center gap-2.5 rounded-full bg-card py-2 pl-2 pr-4 transition-colors hover:bg-secondary/50 press-card"
           >
             <span className="grid h-8 w-8 place-items-center" style={{ color }}>
               <Icon className="h-4 w-4" />

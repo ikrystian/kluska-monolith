@@ -101,7 +101,7 @@ export function NativePushBridge() {
                   toast.dismiss(tInstance.id);
                   navigate(targetUrl);
                 }}
-                className="flex w-full max-w-[92vw] items-start gap-3 rounded-2xl border border-border bg-popover px-4 py-3 text-left text-popover-foreground shadow-lg transition-transform active:scale-[0.98]"
+                className="flex w-full max-w-[92vw] items-start gap-3 rounded-2xl border border-border bg-popover px-4 py-3 text-left text-popover-foreground shadow-lg press-card"
               >
                 <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-md text-primary border border-border">
                   <Icon className="h-4 w-4" />

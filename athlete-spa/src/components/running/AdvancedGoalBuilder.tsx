@@ -74,7 +74,7 @@ function ChipRow<T extends number | string>({
           type="button"
           onClick={() => onChange(option)}
           className={cn(
-            'rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors active:scale-95',
+            'rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors press',
             value === option
               ? 'border-primary bg-primary/10 text-primary'
               : 'border-border/60 text-foreground hover:border-primary/30'
@@ -111,7 +111,7 @@ function Stepper({
           aria-label={t('{label}: mniej', { label })}
           onClick={onDecrement}
           disabled={!canDecrement}
-          className="grid h-9 w-9 place-items-center rounded-xl bg-secondary transition-transform active:scale-90 disabled:opacity-40"
+          className="grid h-9 w-9 place-items-center rounded-xl bg-secondary press disabled:opacity-40"
         >
           <Minus className="h-4 w-4" />
         </button>
@@ -123,7 +123,7 @@ function Stepper({
           aria-label={t('{label}: więcej', { label })}
           onClick={onIncrement}
           disabled={!canIncrement}
-          className="grid h-9 w-9 place-items-center rounded-xl bg-secondary transition-transform active:scale-90 disabled:opacity-40"
+          className="grid h-9 w-9 place-items-center rounded-xl bg-secondary press disabled:opacity-40"
         >
           <Plus className="h-4 w-4" />
         </button>
@@ -277,7 +277,7 @@ export function AdvancedGoalBuilder({ onStart }: AdvancedGoalBuilderProps) {
               onClick={() => setKind(option)}
               aria-pressed={selected}
               className={cn(
-                'flex flex-col items-start gap-2 rounded-2xl border p-3.5 text-left transition-colors active:scale-[0.98]',
+                'flex flex-col items-start gap-2 rounded-2xl border p-3.5 text-left transition-colors press-card',
                 selected ? 'border-primary bg-primary/5' : 'border-border/60 hover:border-primary/30'
               )}
             >

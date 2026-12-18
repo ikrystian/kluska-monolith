@@ -149,14 +149,14 @@ export function KnowledgeSlider() {
                     >
                       <Link
                         to={`/athlete/knowledge-zone/${article.id}`}
-                        className="group/card flex h-full flex-col overflow-hidden rounded-2xl bg-card shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.99]"
+                        className="group/card flex h-full flex-col overflow-hidden rounded-2xl bg-card shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md press-card"
                       >
                         <div className="relative aspect-[16/10] w-full overflow-hidden bg-secondary">
                           <img
                             src={coverUrl}
                             alt=""
                             loading="lazy"
-                            className="h-full w-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover/card:scale-105"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
 

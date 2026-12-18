@@ -59,7 +59,7 @@ function ColorDots({ product, selected, onSelect }: { product: Product; selected
             onClick={() => onSelect(index)}
             className={cn(
               dot,
-              'grid place-items-center transition-transform active:scale-90',
+              'grid place-items-center press',
               index === selected && 'ring-2 ring-foreground ring-offset-2 ring-offset-popover'
             )}
             style={{ backgroundColor: color.fill, color: color.ink }}
@@ -77,7 +77,7 @@ function ProductCard({ product, onOpen }: { product: Product; onOpen: () => void
     <button
       type="button"
       onClick={onOpen}
-      className="flex min-w-0 flex-col overflow-hidden rounded-2xl bg-card text-left transition-transform active:scale-[0.98]"
+      className="flex min-w-0 flex-col overflow-hidden rounded-2xl bg-card text-left press-card"
     >
       <span className="relative block aspect-[3/4] w-full bg-secondary">
         <ProductMedia product={product} />
@@ -171,7 +171,7 @@ function ProductSheet({ product, onClose }: { product: Product; onClose: () => v
                   setSize(option);
                 }}
                 className={cn(
-                  'h-11 min-w-12 rounded-xl px-3 text-[15px] font-semibold transition-transform active:scale-95',
+                  'h-11 min-w-12 rounded-xl px-3 text-[15px] font-semibold press',
                   option === size ? 'bg-foreground text-background' : 'bg-secondary text-foreground'
                 )}
               >
@@ -240,7 +240,7 @@ export default function ShopPage() {
               setFilter(option.value);
             }}
             className={cn(
-              'h-10 rounded-full px-4 text-sm font-semibold transition-transform active:scale-95',
+              'h-10 rounded-full px-4 text-sm font-semibold press',
               option.value === filter ? 'bg-foreground text-background' : 'bg-card text-muted-foreground'
             )}
           >

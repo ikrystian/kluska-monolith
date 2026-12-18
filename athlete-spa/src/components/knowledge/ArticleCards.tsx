@@ -56,7 +56,7 @@ export function FeaturedArticleCard({ article, href, color, isRead }: ArticleCar
           alt=""
           loading="lazy"
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/5" />
         <div className="absolute inset-x-0 bottom-0 p-5 text-white">
@@ -90,7 +90,7 @@ export function ArticleRow({ article, href, color, isRead }: ArticleCardProps) {
       to={href}
       className={cn(
         'group flex gap-4 rounded-2xl bg-card p-3 outline-none transition-all',
-        'hover:-translate-y-0.5 hover:shadow-lifted focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.99]',
+        'hover:-translate-y-0.5 hover:shadow-lifted focus-visible:ring-2 focus-visible:ring-ring press-card',
         ''
       )}
     >
@@ -100,7 +100,7 @@ export function ArticleRow({ article, href, color, isRead }: ArticleCardProps) {
           alt=""
           loading="lazy"
           className={cn(
-            'absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105',
+            'absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105',
             isRead && 'opacity-70'
           )}
         />

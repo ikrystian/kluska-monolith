@@ -209,7 +209,7 @@ export function ConversationList({
                   onSelect(convo);
                 }}
                 className={cn(
-                  'flex w-full items-center gap-3.5 rounded-2xl border p-3 text-left transition-all active:scale-[0.99]',
+                  'flex w-full items-center gap-3.5 rounded-2xl border p-3 text-left transition-all press-card',
                   hasUnread
                     ? 'border-primary/30 bg-card shadow-sm'
                     : 'border-transparent bg-card/60 active:bg-secondary/70'
@@ -357,7 +357,7 @@ export function ConversationList({
                         type="button"
                         disabled={isStartingLead}
                         onClick={() => handleStartLead(text)}
-                        className="w-full text-left rounded-xl bg-card border border-border/70 p-2.5 text-xs text-foreground/90 transition-all hover:border-primary/40 hover:bg-primary/5 active:scale-[0.98] flex items-center justify-between gap-2"
+                        className="w-full text-left rounded-xl bg-card border border-border/70 p-2.5 text-xs text-foreground/90 transition-all hover:border-primary/40 hover:bg-primary/5 press-card flex items-center justify-between gap-2"
                       >
                         <span className="line-clamp-1">{text}</span>
                         <ArrowRight className="h-3.5 w-3.5 shrink-0 text-primary" />

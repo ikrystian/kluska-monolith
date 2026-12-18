@@ -225,7 +225,7 @@ export default function NutritionPage() {
             ) : error && !diary ? (
                 <EmptyState title={t('Nie udało się pobrać dzienniczka')} description={t('Spróbuj ponownie później.')} />
             ) : (
-                <div className={cn('space-y-5 transition-opacity duration-150', showingOtherDay && 'pointer-events-none opacity-40')}>
+                <div className={cn('space-y-5 transition-opacity duration-200', showingOtherDay && 'pointer-events-none opacity-40')}>
                     <DayBalance totals={totals} goal={goal} onEditGoal={() => setGoalOpen(true)} />
 
                     {dayIsEmpty && previousEntries.length > 1 && !showingOtherDay && (
@@ -233,7 +233,7 @@ export default function NutritionPage() {
                             type="button"
                             onClick={() => handleCopy()}
                             disabled={copying !== null}
-                            className="pressable-sm flex w-full items-center gap-3 rounded-lg border border-dashed border-foreground/30 px-4 py-3 text-left disabled:opacity-60"
+                            className="press-card flex w-full items-center gap-3 rounded-lg border border-dashed border-foreground/30 px-4 py-3 text-left disabled:opacity-60"
                         >
                             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-volt border border-border">
                                 {copying === 'all' ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <CopyPlus className="h-[18px] w-[18px]" />}

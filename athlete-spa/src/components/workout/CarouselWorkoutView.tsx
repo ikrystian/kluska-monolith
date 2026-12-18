@@ -523,7 +523,7 @@ export function CarouselWorkoutView({
                 type="button"
                 onClick={() => jumpToExercise(idx)}
                 className={cn(
-                  'flex h-8.5 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold tabular-nums transition-all active:scale-95 border',
+                  'flex h-8.5 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold tabular-nums transition-all press border',
                   isActive
                     ? 'bg-foreground text-background border-foreground shadow-xs font-bold'
                     : isCompleted
@@ -554,7 +554,7 @@ export function CarouselWorkoutView({
                 <button
                   type="button"
                   aria-label={t('Dodaj kolejne ćwiczenie')}
-                  className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-full border border-dashed border-border/80 bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors active:scale-95"
+                  className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-full border border-dashed border-border/80 bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors press"
                 >
                   <Plus className="h-4 w-4" />
                 </button>
@@ -712,7 +712,7 @@ export function CarouselWorkoutView({
               haptic('tap');
               setOverviewSheetOpen(true);
             }}
-            className="flex-1 h-11 flex items-center justify-center gap-2 px-3 rounded-2xl bg-secondary/70 hover:bg-secondary border border-border/50 text-foreground transition-all active:scale-[0.98]"
+            className="flex-1 h-11 flex items-center justify-center gap-2 px-3 rounded-2xl bg-secondary/70 hover:bg-secondary border border-border/50 text-foreground transition-all press-card"
           >
             <ListOrdered className="h-4 w-4 text-primary shrink-0" />
             <span className="text-xs font-bold truncate tabular-nums">

@@ -78,7 +78,7 @@ export function WeekStrip({ date, onChange, days, goal }: WeekStripProps) {
                     <button
                         type="button"
                         onClick={() => go(today)}
-                        className="pressable-sm h-9 shrink-0 rounded-md border border-border px-3 text-[13px] font-semibold"
+                        className="press h-9 shrink-0 rounded-md border border-border px-3 text-[13px] font-semibold"
                     >
                         {t('Dziś')}
                     </button>
@@ -88,7 +88,7 @@ export function WeekStrip({ date, onChange, days, goal }: WeekStripProps) {
                         type="button"
                         onClick={() => go(shiftISO(date, -7))}
                         aria-label={t('Poprzedni tydzień')}
-                        className="pressable-sm grid h-9 w-9 place-items-center rounded-md border border-border text-muted-foreground"
+                        className="press grid h-9 w-9 place-items-center rounded-md border border-border text-muted-foreground"
                     >
                         <ChevronLeft className="h-[18px] w-[18px]" />
                     </button>
@@ -96,7 +96,7 @@ export function WeekStrip({ date, onChange, days, goal }: WeekStripProps) {
                         type="button"
                         onClick={() => go(shiftISO(date, 7))}
                         aria-label={t('Następny tydzień')}
-                        className="pressable-sm grid h-9 w-9 place-items-center rounded-md border border-border text-muted-foreground"
+                        className="press grid h-9 w-9 place-items-center rounded-md border border-border text-muted-foreground"
                     >
                         <ChevronRight className="h-[18px] w-[18px]" />
                     </button>
@@ -149,7 +149,7 @@ export function WeekStrip({ date, onChange, days, goal }: WeekStripProps) {
                                             strokeLinecap="butt"
                                             strokeDasharray={CIRCUMFERENCE}
                                             strokeDashoffset={CIRCUMFERENCE * (1 - share)}
-                                            className="transition-[stroke-dashoffset] duration-500"
+                                            className="transition-[stroke-dashoffset] duration-300"
                                         />
                                     )}
                                 </svg>

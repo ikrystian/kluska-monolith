@@ -33,7 +33,7 @@
     font-size: 0.875rem;
     font-weight: 500;
     border-radius: 0.375rem;
-    transition: all 0.2s;
+    transition: all var(--motion-fast) var(--ease-out);
 }
 
 .fc-wrapper .fc-button:focus {
@@ -41,7 +41,7 @@
 }
 
 .fc-wrapper .fc-daygrid-day {
-    transition: background-color 0.2s;
+    transition: background-color var(--motion-fast) var(--ease-out);
 }
 
 .fc-wrapper .fc-daygrid-day:hover {

@@ -28,23 +28,23 @@
 6ae2ecab4a34c8e0d18e71b5 - 
 6ae2ecaa4a34c8e0d18e6a22 - 
 6ae2ecab4a34c8e0d18e7599 - 
-6ae2ecaf4a34c8e0d18ec261 - Bieg na bieżni - Running at a steady pace on a treadmill to build endurance and burn energy.
-6ae2eca94a34c8e0d18e46c3 - Przysiad przedni ze sztangą - The barbell front squat with the bar resting on the front of the shoulders. Heavy on the quads and core.
-6ae2ecad4a34c8e0d18ea3c9 - Rozpiętki na maszynie butterfly - A machine fly where the arms sweep together in front, isolating the chest.
+6ae2ecaf4a34c8e0d18ec261 - 
+6ae2eca94a34c8e0d18e46c3 - 
+6ae2ecad4a34c8e0d18ea3c9 - 
 6ae2ecb04a34c8e0d18ee64d - Wykroki w marszu - Stepping forward into one lunge after another, moving across the room. It works the quads and glutes and challenges balance.
-6ae2ecaa4a34c8e0d18e62ff - Krzyżowanie linek stojąc na wyciągu - A standing cable fly where your hands cross in front of the chest. It focuses on squeezing the pecs.
-6ae2eca94a34c8e0d18e4e72 - Martwy ciąg sumo ze sztangą - A deadlift with a wide stance and narrow grip. Works the glutes, hamstrings and inner thighs.
-6ae2ecb04a34c8e0d18ed4c7 - Przysiad - The basic bodyweight squat. It trains the thighs and glutes and teaches solid lower body mechanics.
-6ae2ecaf4a34c8e0d18ecfd6 - Przysiad hakenschmidta na suwnicy - On a sled machine, you squat with your back against the pad. Works the quads and glutes.
-6ae2ecab4a34c8e0d18e70ba - Rozpiętki z hantlami - The classic flat bench dumbbell fly. The arms open in an arc to stretch and squeeze the chest.
+6ae2ecaa4a34c8e0d18e62ff - 
+6ae2eca94a34c8e0d18e4e72 - 
+6ae2ecb04a34c8e0d18ed4c7 - 
+6ae2ecaf4a34c8e0d18ecfd6 - 
+6ae2ecab4a34c8e0d18e70ba - 
 6ae2ecaf4a34c8e0d18ec9d5 - Deska boczna - A sideways plank balanced on one forearm. It builds strength in the obliques and the muscles that stabilise your trunk.
-6ae2ecaa4a34c8e0d18e6323 - Face pull stojąc na wyciągu (z liną) - Face pull with a rope attachment to hit the rear delts.
+6ae2ecaa4a34c8e0d18e6323 - 
 6ae2ecac4a34c8e0d18e9085 - Hiperekstensja - Using a hyperextension bench, you lower and raise your torso. It strengthens the lower back, glutes and hamstrings.
 6ae2ecab4a34c8e0d18e7df0 - Szrugsy z hantlami - Standing tall with dumbbells at your sides, you lift your shoulders toward your ears. It builds the upper traps and grip.
-6ae2eca94a34c8e0d18e4a84 - Uginanie ramion ze sztangą na modlitewniku - A curl with the upper arms resting on a preacher pad, which keeps the focus on the biceps.
+6ae2eca94a34c8e0d18e4a84 - 
 6ae2ecac4a34c8e0d18e8dce - Unoszenie nóg w zwisie - Hanging from a bar, you raise your legs in front of you. It works the lower abs and hip flexors.
-6ae2ecb04a34c8e0d18ed6cd - Wspięcia na palce stojąc - A bodyweight calf raise that builds lower-leg strength and ankle stability.
-6ae2eca94a34c8e0d18e4926 - Wyciskanie francuskie ze sztangą w leżeniu - The classic skull crusher: lower the bar to the forehead and extend the arms. Isolates the triceps.
+6ae2ecb04a34c8e0d18ed6cd - 
+6ae2eca94a34c8e0d18e4926 - 
 6ae2ecad4a34c8e0d18e99ad - Wymach kettlebella - A hip hinge move where you swing a kettlebell to chest height using your hips. Great for glutes, hamstrings and posterior chain power.
 6ae2eca94a34c8e0d18e582c - Burpee - A full-body move: squat, kick back to a plank, push-up, jump up. It builds endurance and strength.
 6ae2eca94a34c8e0d18e50b0 - Pompki na poręczach na ławce z podłogi - With your hands on a bench behind you and your feet on the floor, you bend and straighten your elbows. It builds the triceps, chest and shoulders.
@@ -75,7 +75,7 @@
 6ae2ecab4a34c8e0d18e7db3 - Prostowanie ramion z hantlem w siadzie - A seated overhead extension with one dumbbell held in both hands. Builds the back of the upper arms.
 6ae2ecad4a34c8e0d18ea4f4 - Przywodzenie bioder w siadzie na maszynie - Seated on a machine, you squeeze your knees together against pads. Trains the inner thighs.
 6ae2ecb04a34c8e0d18edb04 - Rower stacjonarny marsz - Pedalling out of the saddle on a stationary bike, standing on the pedals as if walking uphill. It works the legs and raises the heart rate.
-6ae2ecab4a34c8e0d18e7358 - Rozpiętki z hantlami na ławce skośnej - A dumbbell fly on an incline bench. The arms open in an arc to work the upper chest.
+6ae2ecab4a34c8e0d18e7358 - 
 6ae2ecaa4a34c8e0d18e5e27 - Rozpiętki środkowe na wyciągu - A standing cable fly at chest height. You bring the handles together in front of you to squeeze the chest.
 6ae2ecac4a34c8e0d18e87fb - Spacer farmera - A loaded carry holding a dumbbell in each hand while walking tall. Builds grip, core and total-body strength.
 6ae2ecab4a34c8e0d18e734a - Uginanie ramion z hantlami na ławce skośnej wer. 2 - The incline dumbbell curl. You sit back on an inclined bench and curl up, stretching the biceps at the start.
@@ -126,7 +126,7 @@
 6ae2ecad4a34c8e0d18ea6b3 - Stepper na maszynie - Climb on a lever stepper machine at a steady pace. It raises your heart rate and works the legs and glutes.
 6ae2ecad4a34c8e0d18e99e9 - Tureckie wstawanie z kettlebellem (w stylu przysiadu) - A Turkish get up where you come up through a squat style transition while keeping the kettlebell overhead. Trains full body control, stability and strength.
 6ae2ecac4a34c8e0d18e8e08 - Unoszenie stóp do drążka w zwisie - A tough hanging core move that brings the toes all the way up to the bar.
-6ae2ecad4a34c8e0d18ea1b6 - Wiosłowanie do góry na maszynie - On a machine, you pull the handles down and back from a high position. Targets the lats and upper back.
+6ae2ecad4a34c8e0d18ea1b6 - 6ae2ecad4a34c8e0d18ea457z
 6ae2ecab4a34c8e0d18e741d - Wiosłowanie hantlami na ławce skośnej - A chest-supported dumbbell row on an incline bench. Supporting the chest takes the lower back out of the move.
 6ae2ecad4a34c8e0d18ea14d - Wyciskanie klatki na maszynie skośnej głową w dół - A machine press that travels along a decline path. It focuses on the lower chest and triceps in a fixed, stable motion.
 6ae2eca94a34c8e0d18e4652 - Wyciskanie sztangi z podłogi - A barbell press from the floor. The floor limits the range and takes pressure off your shoulders.
@@ -139,7 +139,7 @@
 6ae2ecac4a34c8e0d18e9028 - Hollow hold - A gymnastics-style hold with your shoulders and legs lifted. It builds deep core strength.
 6ae2ecad4a34c8e0d18ea447 - Odwrotna hiperekstensja na maszynie - Lying on a machine, you swing your legs up behind you. Works the glutes and lower back.
 6ae2ecaa4a34c8e0d18e6016 - Odwrotne rąbanie drwala na wyciągu - A cable chop that travels from low to high across your body. It trains the obliques and builds rotational power.
-6ae2ecad4a34c8e0d18ea457 - Odwrócone wiosłowanie t-bar na maszynie - A reverse grip row on a t-bar style machine, chest supported. It builds the upper back and lats with a strict path.
+6ae2ecad4a34c8e0d18ea457 - 
 6ae2ecae4a34c8e0d18eb2d1 - Pchanie sanek - A heavy sled push that builds leg drive and conditioning.
 6ae2eca94a34c8e0d18e4a6e - Power snatch ze sztangą - A snatch caught overhead above parallel. It builds explosive power and speed.
 6ae2eca94a34c8e0d18e49c5 - Przysiad ze sztangą nad głową - A squat with the bar held locked out overhead. Builds mobility, stability and leg strength.

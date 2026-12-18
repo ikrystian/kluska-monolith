@@ -71,7 +71,7 @@ export function GenderStep({ value, onChange }: GenderStepProps) {
               )}
               <motion.span
                 animate={selected ? { scale: [1, 1.18, 1], rotate: [0, -8, 0] } : { scale: 1, rotate: 0 }}
-                transition={{ duration: 0.45, ease: 'easeOut' }}
+                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                 className={cn(
                   'relative grid place-items-center rounded-2xl transition-colors duration-200',
                   wide ? 'h-11 w-11' : 'h-16 w-16',

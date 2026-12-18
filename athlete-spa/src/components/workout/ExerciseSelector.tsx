@@ -34,7 +34,7 @@ function FilterChip({ active, onClick, children }: { active: boolean; onClick: (
                 'h-9 shrink-0 whitespace-nowrap rounded-full border px-3.5 text-sm font-medium transition-colors',
                 active
                     ? 'border-primary bg-primary text-primary-foreground'
-                    : 'border-border bg-secondary/40 text-muted-foreground active:scale-95'
+                    : 'border-border bg-secondary/40 text-muted-foreground press'
             )}
         >
             {children}

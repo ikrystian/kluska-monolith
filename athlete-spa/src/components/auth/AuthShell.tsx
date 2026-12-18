@@ -194,7 +194,7 @@ export function PasswordToggle({ visible, onToggle }: { visible: boolean; onTogg
       onClick={onToggle}
       aria-label={visible ? t('Ukryj hasło') : t('Pokaż hasło')}
       aria-pressed={visible}
-      className="grid h-full w-12 place-items-center rounded-r-xl text-muted-foreground transition-transform active:scale-90"
+      className="grid h-full w-12 place-items-center rounded-r-xl text-muted-foreground press"
     >
       {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
     </button>

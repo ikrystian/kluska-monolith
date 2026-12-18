@@ -96,7 +96,7 @@ export function TodayHero({ active, planned, doneToday, lastWorkout }: TodayHero
         <Dateline>{t('Trening w toku · {done}/{total} serii', { done, total })}</Dateline>
         <h2 className={heroTitle}>{active.workoutName}</h2>
         <span className="mt-4 block h-1 overflow-hidden bg-white/20" aria-hidden>
-          <span className="block h-full bg-primary transition-[width] duration-500" style={{ width: `${fraction * 100}%` }} />
+          <span className="block h-full bg-primary transition-[width] duration-300" style={{ width: `${fraction * 100}%` }} />
         </span>
         <Button asChild className={`${onPhotoPrimary} mt-4 w-full`}>
           <Link to={`/athlete/log?logId=${active.id}`}>

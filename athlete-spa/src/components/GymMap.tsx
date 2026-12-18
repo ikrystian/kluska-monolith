@@ -82,7 +82,7 @@ function GymCard({ gym, distance, onClose }: { gym: GymPoint; distance?: number;
           type="button"
           onClick={onClose}
           aria-label={t('Zamknij')}
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-secondary text-muted-foreground transition-transform active:scale-90"
+          className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-secondary text-muted-foreground press"
         >
           <X className="h-4 w-4" />
         </button>
@@ -140,7 +140,7 @@ function NearbyList({ items, onPick, onClose }: { items: { gym: GymPoint; distan
           type="button"
           onClick={onClose}
           aria-label={t('Zamknij')}
-          className="grid h-8 w-8 place-items-center rounded-full bg-secondary text-muted-foreground transition-transform active:scale-90"
+          className="grid h-8 w-8 place-items-center rounded-full bg-secondary text-muted-foreground press"
         >
           <X className="h-4 w-4" />
         </button>

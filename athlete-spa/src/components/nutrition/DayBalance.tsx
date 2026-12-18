@@ -28,7 +28,7 @@ export function CalorieRing({ eaten, goal, size = DEFAULT_RING, stroke = DEFAULT
                     strokeLinecap="butt"
                     strokeDasharray={circumference}
                     strokeDashoffset={circumference * (1 - Math.min(1, ratio))}
-                    className="transition-[stroke-dashoffset] duration-700 ease-out"
+                    className="transition-[stroke-dashoffset] duration-300 ease-out"
                 />
             </svg>
             <span className="text-center leading-none">
@@ -93,7 +93,7 @@ export function DayBalance({ totals, goal, onEditGoal }: DayBalanceProps) {
                 <button
                     type="button"
                     onClick={onEditGoal}
-                    className="pressable-sm mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary text-sm font-semibold text-primary-foreground"
+                    className="press mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary text-sm font-semibold text-primary-foreground"
                 >
                     <Target className="h-4 w-4" />
                     {t('Ustaw dzienny cel')}
@@ -117,7 +117,7 @@ export function DayBalance({ totals, goal, onEditGoal }: DayBalanceProps) {
                             </p>
                             <div className="mt-1.5 h-[3px] bg-border">
                                 <div
-                                    className="h-full transition-[width] duration-500"
+                                    className="h-full transition-[width] duration-300"
                                     style={{ width: `${target > 0 ? percent : value > 0 ? 100 : 0}%`, background: macro.color, opacity: target > 0 ? 1 : 0.45 }}
                                 />
                             </div>

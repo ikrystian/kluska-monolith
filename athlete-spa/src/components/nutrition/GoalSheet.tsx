@@ -59,7 +59,7 @@ function Chip({ active, onClick, children, inset }: { active: boolean; onClick: 
             aria-pressed={active}
             onClick={onClick}
             className={cn(
-                'pressable-sm min-w-0 rounded-xl px-3 py-2 text-left transition-colors',
+                'press min-w-0 rounded-xl px-3 py-2 text-left transition-colors',
                 active ? 'bg-foreground text-background' : inset ? 'bg-background/60 text-foreground' : 'bg-secondary/60 text-foreground'
             )}
         >

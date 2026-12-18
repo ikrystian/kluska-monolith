@@ -60,7 +60,7 @@ export function AppHeader() {
             type="button"
             onClick={goBack}
             aria-label={t('Wstecz')}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-foreground transition-transform active:scale-90 active:bg-secondary"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-foreground press active:bg-secondary"
           >
             <ChevronLeft className="h-6 w-6" />
           </button>
@@ -83,7 +83,7 @@ export function AppHeader() {
             onClick={() => haptic('tap')}
             aria-label={isSettings ? t('Wróć do profilu') : t('Ustawienia')}
             className={cn(
-              'relative grid h-11 w-11 place-items-center rounded-full transition-transform active:scale-90 active:bg-secondary',
+              'relative grid h-11 w-11 place-items-center rounded-full press active:bg-secondary',
               isSettings ? 'text-primary bg-secondary' : 'text-foreground'
             )}
           >

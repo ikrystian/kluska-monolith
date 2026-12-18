@@ -114,7 +114,7 @@ function EquatorGlobe({ fraction }: { fraction: number }) {
         pathLength={100}
         strokeDasharray={`${Math.max(progress * 100, progress > 0 ? 1.5 : 0)} 100`}
         transform="rotate(180 60 60)"
-        className="transition-[stroke-dasharray] duration-1000 ease-out"
+        className="transition-[stroke-dasharray] duration-300 ease-out"
       />
     </svg>
   );
@@ -419,7 +419,7 @@ export function ActivityTrend({
               aria-selected={metric === id}
               onClick={() => setMetric(id)}
               className={cn(
-                'rounded-full px-3 py-1 text-xs font-semibold text-muted-foreground transition-all active:scale-[0.96]',
+                'rounded-full px-3 py-1 text-xs font-semibold text-muted-foreground transition-all press',
                 metric === id && 'bg-background text-foreground'
               )}
             >

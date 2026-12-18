@@ -158,7 +158,7 @@ export function FriendsFeed({ meSummary, onProfileClick, onOpenPeople, onCreateP
         <button
           type="button"
           onClick={onOpenPeople}
-          className="flex w-full items-center gap-3 border-l-[3px] border-primary py-1.5 pl-4 text-left transition-transform active:scale-[0.99]"
+          className="flex w-full items-center gap-3 border-l-[3px] border-primary py-1.5 pl-4 text-left press-card"
         >
           <div className="flex -space-x-3">
             {incoming.slice(0, 3).map(invite => (
@@ -198,7 +198,7 @@ export function FriendsFeed({ meSummary, onProfileClick, onOpenPeople, onCreateP
                 aria-selected={active}
                 onClick={() => setFilter(chip.id)}
                 className={cn(
-                  'flex h-9 shrink-0 items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition-colors active:scale-95',
+                  'flex h-9 shrink-0 items-center gap-1.5 rounded-md border px-3 text-xs font-semibold transition-colors press',
                   active
                     ? 'border-foreground bg-foreground text-background'
                     : 'border-border text-muted-foreground hover:text-foreground'
@@ -363,7 +363,7 @@ function FriendsStrip({
           <button
             type="button"
             onClick={onAdd}
-            className="flex w-16 flex-col items-center gap-1.5 transition-transform active:scale-95"
+            className="flex w-16 flex-col items-center gap-1.5 press"
           >
             <span className="grid h-[3.75rem] w-[3.75rem] place-items-center rounded-full border-2 border-dashed border-primary/50 text-primary">
               <Plus className="h-6 w-6" />
@@ -385,7 +385,7 @@ function FriendsStrip({
                     type="button"
                     disabled={!friend.nickname}
                     onClick={() => onProfileClick(friend.userId)}
-                    className="flex w-16 flex-col items-center gap-1.5 transition-transform enabled:active:scale-95"
+                    className="flex w-16 flex-col items-center gap-1.5 press"
                     aria-label={t('Profil {name}', { name: socialName(friend) })}
                   >
                     <span
@@ -775,7 +775,7 @@ function StatusComposer({ meSummary, onCreatePost }: { meSummary?: SocialUserSum
               key={prompt}
               type="button"
               onClick={() => applyQuickPrompt(prompt)}
-              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground active:scale-95"
+              className="inline-flex h-8 shrink-0 items-center gap-1 rounded-md border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground press"
             >
               <Flame className="h-3 w-3 text-primary" />
               {prompt}
@@ -790,7 +790,7 @@ function StatusComposer({ meSummary, onCreatePost }: { meSummary?: SocialUserSum
             <button
               type="button"
               onClick={onCreatePost}
-              className="flex h-9 items-center gap-1.5 rounded-md border border-border px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary active:scale-95"
+              className="flex h-9 items-center gap-1.5 rounded-md border border-border px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary press"
             >
               <Camera className="h-3.5 w-3.5 text-social" />
               {t('Dodaj zdjęcie')}

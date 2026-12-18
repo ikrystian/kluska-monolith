@@ -83,7 +83,7 @@ function PhotoTile({
       type="button"
       onClick={onClick}
       className={cn(
-        'on-photo group relative isolate flex min-w-0 flex-col justify-between overflow-hidden rounded-lg bg-neutral-900 p-3.5 text-left transition-transform active:scale-[0.98]',
+        'on-photo group relative isolate flex min-w-0 flex-col justify-between overflow-hidden rounded-lg bg-neutral-900 p-3.5 text-left press-card',
         snow && 'ring-1 ring-inset ring-sky-200/35',
         className
       )}
@@ -92,7 +92,7 @@ function PhotoTile({
         src={photo}
         alt=""
         aria-hidden
-        className="absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-500 group-active:scale-105"
+        className="absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-300 group-active:scale-105"
         style={{ objectPosition: PHOTO_FOCUS[photo] }}
       />
       <span aria-hidden className="photo-scrim absolute inset-0 -z-10" />
@@ -224,7 +224,7 @@ function HabitsBlock({ onOpen }: { onOpen: () => void }) {
                 aria-checked={done}
                 onClick={() => void toggle(habit.id)}
                 className={cn(
-                  'pressable-sm flex h-9 shrink-0 items-center gap-1.5 rounded-md border pl-2.5 pr-3 text-[13px] font-semibold transition-colors',
+                  'press flex h-9 shrink-0 items-center gap-1.5 rounded-md border pl-2.5 pr-3 text-[13px] font-semibold transition-colors',
                   done ? 'border-transparent bg-lime text-lime-foreground' : 'border-border text-foreground'
                 )}
               >
@@ -283,7 +283,7 @@ function WeightBlock() {
     }
   };
 
-  const stepButton = 'grid h-10 w-10 shrink-0 place-items-center rounded-md border border-border transition-transform active:scale-90';
+  const stepButton = 'grid h-10 w-10 shrink-0 place-items-center rounded-md border border-border press';
 
   return (
     <div className="py-3">
@@ -425,7 +425,7 @@ export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenCha
                   key={href}
                   type="button"
                   onClick={() => go(href)}
-                  className="on-photo group relative isolate flex h-20 min-w-0 flex-col justify-end overflow-hidden rounded-md bg-neutral-900 p-2.5 text-left transition-transform active:scale-[0.97]"
+                  className="on-photo group relative isolate flex h-20 min-w-0 flex-col justify-end overflow-hidden rounded-md bg-neutral-900 p-2.5 text-left press"
                 >
                   <img src={photo} alt="" aria-hidden className="absolute inset-0 -z-10 h-full w-full object-cover" style={{ objectPosition: PHOTO_FOCUS[photo] }} />
                   <span aria-hidden className="photo-scrim-soft absolute inset-0 -z-10" />

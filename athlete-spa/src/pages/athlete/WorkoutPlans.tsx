@@ -235,14 +235,14 @@ function StageBlock({
                         type="button"
                         onClick={() => onOpenWorkout(workout, { stage: index, week: wi, day: di })}
                         aria-label={t('Otwórz trening: {name}', { name: workout.name })}
-                        className="transition-transform active:scale-90"
+                        className="press"
                       >
                         {cell}
                       </button>
                     );
                   }
                   return workout?.id ? (
-                    <Link key={di} to={`/athlete/workouts/${workout.id}`} className="transition-transform active:scale-90">
+                    <Link key={di} to={`/athlete/workouts/${workout.id}`} className="press">
                       {cell}
                     </Link>
                   ) : (

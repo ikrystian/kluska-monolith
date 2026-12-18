@@ -31,7 +31,7 @@ export function ExerciseVariantsToggle({ count, expanded, onToggle, loading, err
         onToggle();
       }}
       className={cn(
-        'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors active:scale-95',
+        'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors press',
         error
           ? 'border-destructive/50 text-destructive'
           : active

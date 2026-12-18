@@ -36,7 +36,7 @@ function AdvancedGoalEntry({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full items-center gap-3.5 rounded-2xl bg-card p-3.5 text-left transition-all hover:border-primary/30 active:scale-[0.99]"
+      className="flex w-full items-center gap-3.5 rounded-2xl bg-card p-3.5 text-left transition-all hover:border-primary/30 press-card"
     >
       <div className="grid h-11 w-11 shrink-0 place-items-center rounded-md text-primary border border-border">
         <Target className="h-5 w-5" />
@@ -112,7 +112,7 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
               <button
                 type="button"
                 onClick={() => setStep('goal')}
-                className="flex w-full items-center gap-3.5 rounded-2xl bg-card p-3.5 text-left transition-all hover:border-primary/30 active:scale-[0.99]"
+                className="flex w-full items-center gap-3.5 rounded-2xl bg-card p-3.5 text-left transition-all hover:border-primary/30 press-card"
               >
                 <div className="grid h-11 w-11 shrink-0 place-items-center rounded-md text-run border border-border">
                   <Footprints className="h-5 w-5" />
@@ -129,7 +129,7 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
                   key={program.id}
                   type="button"
                   onClick={() => handleStartProgram(program.id)}
-                  className="flex w-full items-center justify-between gap-3 rounded-2xl bg-card p-3.5 text-left transition-all hover:border-primary/30 active:scale-[0.99]"
+                  className="flex w-full items-center justify-between gap-3 rounded-2xl bg-card p-3.5 text-left transition-all hover:border-primary/30 press-card"
                 >
                   <div className="min-w-0">
                     <p className="line-clamp-2 font-semibold">{program.name}</p>

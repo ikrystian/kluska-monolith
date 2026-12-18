@@ -102,7 +102,7 @@ function Chip({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        'inline-flex h-8 flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-medium transition-[transform,colors] active:scale-[0.97]',
+        'inline-flex h-8 flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-medium transition-[transform,colors] press',
         active
           ? 'border-foreground/20 bg-secondary text-foreground font-semibold'
           : 'border-border bg-card text-muted-foreground hover:border-foreground/20 hover:text-foreground',
@@ -192,7 +192,7 @@ export function ExerciseFilters({
           aria-haspopup="dialog"
           aria-label={extraCount > 0 ? t('Filtry (aktywne: {count})', { count: extraCount }) : t('Filtry')}
           className={cn(
-            'inline-flex h-8 flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-medium transition-[transform,colors] active:scale-[0.97]',
+            'inline-flex h-8 flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-medium transition-[transform,colors] press',
             extraCount > 0
               ? 'border-foreground/20 bg-secondary font-semibold text-foreground'
               : 'border-border bg-card text-foreground hover:border-foreground/20',
@@ -214,7 +214,7 @@ export function ExerciseFilters({
                 type="button"
                 aria-label={t('Sortuj')}
                 className={cn(
-                  'inline-flex h-8 flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-medium transition-[transform,colors] active:scale-[0.97]',
+                  'inline-flex h-8 flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-medium transition-[transform,colors] press',
                   sort !== 'popularity'
                     ? 'border-foreground/20 bg-secondary font-semibold text-foreground'
                     : 'border-border bg-card text-muted-foreground hover:border-foreground/20 hover:text-foreground',

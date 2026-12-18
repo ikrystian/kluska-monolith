@@ -185,7 +185,7 @@ export function RestTimerSlide({
               type="button"
               variant="secondary"
               size="sm"
-              className="h-9 px-3 text-xs font-semibold tabular-nums active:scale-95"
+              className="h-9 px-3 text-xs font-semibold tabular-nums press"
               onClick={() => handleAddTime(-15)}
               disabled={isComplete}
             >
@@ -195,7 +195,7 @@ export function RestTimerSlide({
               type="button"
               variant="outline"
               size="icon"
-              className="h-11 w-11 rounded-2xl shrink-0 shadow-xs active:scale-90"
+              className="h-11 w-11 rounded-2xl shrink-0 shadow-xs press"
               onClick={handlePauseResume}
               disabled={isComplete}
               aria-label={isRunning ? t('Pauza') : t('Wznów')}
@@ -206,7 +206,7 @@ export function RestTimerSlide({
               type="button"
               variant="secondary"
               size="sm"
-              className="h-9 px-3 text-xs font-semibold tabular-nums active:scale-95"
+              className="h-9 px-3 text-xs font-semibold tabular-nums press"
               onClick={() => handleAddTime(15)}
               disabled={isComplete}
             >
@@ -216,7 +216,7 @@ export function RestTimerSlide({
               type="button"
               variant="secondary"
               size="sm"
-              className="h-9 px-3 text-xs font-semibold tabular-nums active:scale-95"
+              className="h-9 px-3 text-xs font-semibold tabular-nums press"
               onClick={() => handleAddTime(30)}
               disabled={isComplete}
             >

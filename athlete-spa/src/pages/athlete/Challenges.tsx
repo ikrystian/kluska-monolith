@@ -84,7 +84,7 @@ export default function ChallengesPage() {
           type="button"
           onClick={() => openSheet()}
           data-tour="challenges-new"
-          className="flex min-w-0 items-center justify-between gap-3 rounded-2xl bg-lime p-4 text-left text-lime-foreground ring-1 ring-inset ring-white/10 transition-transform active:scale-[0.98]"
+          className="flex min-w-0 items-center justify-between gap-3 rounded-2xl bg-lime p-4 text-left text-lime-foreground ring-1 ring-inset ring-white/10 press-card"
         >
           <span className="min-w-0">
             <span className="block text-[13px] font-semibold opacity-75">{t('Wyścig ze znajomym')}</span>

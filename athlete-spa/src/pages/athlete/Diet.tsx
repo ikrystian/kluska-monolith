@@ -94,7 +94,7 @@ function NoPlanNotice({ hasTrainer }: { hasTrainer: boolean }) {
             </div>
             <Link
                 to={hasTrainer ? '/athlete/chat' : '/athlete/trainers'}
-                className="pressable-sm shrink-0 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold text-foreground"
+                className="press shrink-0 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold text-foreground"
             >
                 {hasTrainer ? t('Napisz') : t('Znajdź trenera')}
             </Link>
@@ -104,7 +104,7 @@ function NoPlanNotice({ hasTrainer }: { hasTrainer: boolean }) {
 
 function ShoppingListCard() {
     return (
-        <Link to="/athlete/shopping-list" className="pressable-sm flex items-center gap-4 border-y border-border py-3">
+        <Link to="/athlete/shopping-list" className="press-card flex items-center gap-4 border-y border-border py-3">
             <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-neutral-900">
                 <img src={photos.mealPrep} alt="" aria-hidden loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
             </span>
@@ -285,7 +285,7 @@ export default function AthleteDietPage() {
                                         aria-selected={active}
                                         onClick={() => selectDay(day.dayNumber)}
                                         className={cn(
-                                            'pressable-sm flex min-w-[4.75rem] shrink-0 flex-col items-center rounded-2xl px-3 py-2 transition-colors',
+                                            'press flex min-w-[4.75rem] shrink-0 flex-col items-center rounded-2xl px-3 py-2 transition-colors',
                                             active ? 'bg-foreground text-background' : 'bg-card text-foreground'
                                         )}
                                     >

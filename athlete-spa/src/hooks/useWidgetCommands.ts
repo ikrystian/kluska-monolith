@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { isLiveWidgetSupported, takeWidgetCommands } from '@/lib/live-widget';
+import { onWorkoutCommandQueued } from '@/lib/workout-notification';
 
 /** The widget's button only queues a command; this is how soon a visible screen notices it. */
 const POLL_INTERVAL_MS = 1500;
@@ -7,9 +8,11 @@ const POLL_INTERVAL_MS = 1500;
 const MAX_COMMAND_AGE_MS = 30_000;
 
 /**
- * Carries out commands sent from the home-screen widget while the calling
- * screen is mounted. Commands are looked at on a short timer and the moment
- * the app becomes visible again; ones that went stale in between are dropped.
+ * Carries out commands sent from the home-screen widget or the workout
+ * notification (also tapped on a watch) while the calling screen is mounted.
+ * Commands are looked at the moment the native side announces one, on a short
+ * timer and when the app becomes visible again; ones that went stale in
+ * between are dropped.
  */
 export function useWidgetCommands(handlers: Record<string, () => void>, enabled = true) {
   const handlersRef = useRef(handlers);
@@ -20,9 +23,14 @@ export function useWidgetCommands(handlers: Record<string, () => void>, enabled 
 
     let cancelled = false;
     let polling = false;
+    /** Asked to look while a look was under way, which may have read the queue before the new command. */
+    let pollAgain = false;
 
     const poll = async () => {
-      if (polling) return;
+      if (polling) {
+        pollAgain = true;
+        return;
+      }
       polling = true;
       try {
         const commands = await takeWidgetCommands();
@@ -33,6 +41,10 @@ export function useWidgetCommands(handlers: Record<string, () => void>, enabled 
         }
       } finally {
         polling = false;
+        if (pollAgain && !cancelled) {
+          pollAgain = false;
+          void poll();
+        }
       }
     };
 
@@ -42,11 +54,14 @@ export function useWidgetCommands(handlers: Record<string, () => void>, enabled 
       if (document.visibilityState === 'visible') void poll();
     };
     document.addEventListener('visibilitychange', onVisible);
+    // A watch tap arrives with the screen locked, where the timer runs slowly if at all.
+    const stopListening = onWorkoutCommandQueued(() => void poll());
 
     return () => {
       cancelled = true;
       clearInterval(interval);
       document.removeEventListener('visibilitychange', onVisible);
+      stopListening();
     };
   }, [enabled]);
 }

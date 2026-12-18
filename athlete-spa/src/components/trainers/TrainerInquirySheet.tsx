@@ -107,7 +107,7 @@ export function TrainerInquirySheet({ trainer, open, onOpenChange, topic }: Trai
                       aria-pressed={goal === g}
                       onClick={() => setGoal(g)}
                       className={cn(
-                        'rounded-full border px-4 py-2 text-sm font-semibold transition-colors active:scale-95',
+                        'rounded-full border px-4 py-2 text-sm font-semibold transition-colors press',
                         goal === g
                           ? 'border-primary bg-primary text-primary-foreground'
                           : 'border-border/70 bg-card text-muted-foreground hover:text-foreground'

@@ -376,7 +376,7 @@ export function ProfileSummary() {
           type="button"
           onClick={() => setDialogOpen(true)}
           aria-label={t('Zakres podsumowania: {range}. Zmień', { range: rangeLabel(range) })}
-          className="pressable inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-secondary pl-3 pr-2.5 text-xs font-semibold"
+          className="press inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-secondary pl-3 pr-2.5 text-xs font-semibold"
         >
           <CalendarRange className="h-3.5 w-3.5 text-primary" />
           {rangeLabel(range)}

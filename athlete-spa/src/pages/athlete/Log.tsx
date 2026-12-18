@@ -46,6 +46,7 @@ import {
   WIDGET_REST_EXTENSION_SECONDS,
 } from '@/lib/live-widget';
 import { haptic } from '@/lib/haptics';
+import { prepareWorkoutNotification } from '@/lib/workout-notification';
 import { isSpotifyWidgetEnabled } from '@/lib/app-permissions';
 import { PlateCalculator } from '@/components/workout/PlateCalculator';
 import { rpeToRir } from '@/components/workout/RpeSelector';
@@ -447,7 +448,7 @@ function ExerciseRail({ statuses, activeIndex, onSelect }: {
             aria-label={t('Ćwiczenie {number}: {name}', { number: i + 1, name: status.name })}
             aria-current={isActive}
             className={cn(
-              'flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full font-display text-lg font-bold tabular-nums transition-colors active:scale-95',
+              'flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full font-display text-lg font-bold tabular-nums transition-colors press',
               isActive
                 ? 'bg-foreground px-3.5 text-background'
                 : status.isComplete
@@ -533,6 +534,11 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
   // A set takes minutes of not touching the phone — keep the screen on until
   // the athlete reaches the summary screen.
   useWakeLock(!isFinished);
+
+  // The workout notification (mirrored on a watch) needs the notification permission; asked once.
+  useEffect(() => {
+    prepareWorkoutNotification();
+  }, []);
 
   const handleViewModeChange = (mode: ViewMode) => {
     setViewMode(mode);
@@ -1616,7 +1622,7 @@ function RirButton({
               : t('Ustaw RIR (powtórzenia w zapasie)')
           }
           className={cn(
-            'flex h-11 w-full flex-col items-center justify-center rounded-xl transition-[transform,background-color,border-color] active:scale-90',
+            'flex h-11 w-full flex-col items-center justify-center rounded-xl transition-[transform,background-color,border-color] press',
             rir !== null
               ? 'bg-primary/15 text-primary ring-1 ring-primary/30'
               : isActive
@@ -1670,7 +1676,7 @@ function RirButton({
                 type="button"
                 onClick={() => handleSelectRir(option)}
                 className={cn(
-                  'flex h-10 flex-col items-center justify-center rounded-xl border text-sm font-bold tabular-nums transition-all active:scale-95',
+                  'flex h-10 flex-col items-center justify-center rounded-xl border text-sm font-bold tabular-nums transition-all press',
                   selected
                     ? 'border-primary bg-primary text-primary-foreground'
                     : 'border-border/60 bg-secondary/40 text-foreground hover:bg-secondary'
@@ -1747,7 +1753,7 @@ function SetStepperInput({
         type="button"
         onClick={() => adjust(-stepDelta)}
         aria-label={decreaseLabel}
-        className="grid h-full w-5 shrink-0 place-items-center text-muted-foreground transition-colors active:scale-90 active:bg-foreground/10 active:text-foreground sm:w-5"
+        className="grid h-full w-5 shrink-0 place-items-center text-muted-foreground transition-colors press active:bg-foreground/10 active:text-foreground sm:w-5"
       >
         <Minus className="h-3 w-3 sm:h-3.5 sm:w-3.5" strokeWidth={2.5} />
       </button>
@@ -1772,7 +1778,7 @@ function SetStepperInput({
         type="button"
         onClick={() => adjust(stepDelta)}
         aria-label={increaseLabel}
-        className="grid h-full w-5 shrink-0 place-items-center text-muted-foreground transition-colors active:scale-90 active:bg-foreground/10 active:text-foreground sm:w-5"
+        className="grid h-full w-5 shrink-0 place-items-center text-muted-foreground transition-colors press active:bg-foreground/10 active:text-foreground sm:w-5"
       >
         <Plus className="h-3 w-3 sm:h-3.5 sm:w-3.5" strokeWidth={2.5} />
       </button>
@@ -2423,7 +2429,7 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
                                   }
                                 }}
                                 className={cn(
-                                  'grid h-11 w-11 place-items-center rounded-xl transition-[transform,background-color,border-color] active:scale-90',
+                                  'grid h-11 w-11 place-items-center rounded-xl transition-[transform,background-color,border-color] press',
                                   field.value
                                     ? 'bg-volt text-volt-foreground'
                                     : hasError
@@ -3120,7 +3126,7 @@ function StartHero({ eyebrow, title, subtitle, onClick }: { eyebrow: string; tit
     <button
       type="button"
       onClick={onClick}
-      className="on-photo relative isolate -mx-4 block w-[calc(100%+2rem)] overflow-hidden bg-neutral-900 text-left transition-transform duration-150 active:scale-[0.99]"
+      className="on-photo relative isolate -mx-4 block w-[calc(100%+2rem)] overflow-hidden bg-neutral-900 text-left press-card"
     >
       <img
         src={photo}
@@ -3390,7 +3396,7 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
                 actionLabel={t('Powtórz trening')}
                 onAction={() => handleRepeatWorkout(log)}
                 trigger={
-                  <button type="button" className="flex w-[10.5rem] shrink-0 snap-start flex-col rounded-2xl bg-card p-3.5 text-left transition-transform duration-150 active:scale-[0.97]">
+                  <button type="button" className="flex w-[10.5rem] shrink-0 snap-start flex-col rounded-2xl bg-card p-3.5 text-left press">
                     <span className="eyebrow capitalize">{formatDate(logDate(log), 'EEE, d MMM')}</span>
                     <span className="mt-1 line-clamp-2 font-display text-xl font-bold uppercase leading-[1.02]">{log.workoutName}</span>
                     <span className="mt-auto flex items-center justify-between gap-2 pt-2 text-xs text-muted-foreground">

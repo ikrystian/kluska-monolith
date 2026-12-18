@@ -103,7 +103,7 @@ export function MeasurementHistory({ measurements, onDelete }: MeasurementHistor
                               type="button"
                               onClick={() => setViewer({ photos, index: i })}
                               aria-label={t('Zobacz zdjęcie {index} z {total}', { index: i + 1, total: photos.length })}
-                              className="h-16 w-12 shrink-0 overflow-hidden rounded-md transition-transform active:scale-95"
+                              className="h-16 w-12 shrink-0 overflow-hidden rounded-md press"
                             >
                               <img src={resolveMediaUrl(url)} alt="" loading="lazy" className="h-full w-full object-cover" />
                             </button>

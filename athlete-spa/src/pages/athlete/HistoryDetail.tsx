@@ -398,7 +398,7 @@ export default function HistoryDetailPage() {
                   type="button"
                   onClick={() => setIsStoryOpen(true)}
                   aria-label={t('Udostępnij zdjęcie jako Story na Instagramie')}
-                  className="absolute inset-x-2 bottom-2 flex h-9 items-center justify-center gap-1.5 rounded-full bg-black/60 text-xs font-semibold text-white backdrop-blur-md transition-transform active:scale-95"
+                  className="absolute inset-x-2 bottom-2 flex h-9 items-center justify-center gap-1.5 rounded-full bg-black/60 text-xs font-semibold text-white backdrop-blur-md press"
                 >
                   <Aperture className="h-3.5 w-3.5" /> {t('Story')}
                 </button>

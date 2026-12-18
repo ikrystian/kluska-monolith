@@ -135,7 +135,7 @@ export function ReadyMealCarousel({ meals, onSelect }: { meals: ReadyMeal[]; onS
                         key={meal.id}
                         type="button"
                         onClick={() => onSelect(meal)}
-                        className="pressable-sm flex w-[9.5rem] shrink-0 snap-start flex-col text-left"
+                        className="press flex w-[9.5rem] shrink-0 snap-start flex-col text-left"
                     >
                         <span className="relative block h-[5.5rem] w-full overflow-hidden rounded-md bg-neutral-900">
                             <img
@@ -200,7 +200,7 @@ export function ReadyMealList({
                             type="button"
                             onClick={() => setCategory(option.value)}
                             className={cn(
-                                'pressable-sm shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors',
+                                'press shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors',
                                 category === option.value ? 'bg-foreground text-background' : 'bg-secondary/60 text-muted-foreground'
                             )}
                         >

@@ -129,7 +129,7 @@ export function TrainerReviews({ trainerId, canReview }: { trainerId: string; ca
                   haptic('tap');
                   setRating(n);
                 }}
-                className="grid h-10 w-10 place-items-center rounded-full active:scale-90"
+                className="grid h-10 w-10 place-items-center rounded-full press"
               >
                 <Star className={cn('h-7 w-7', n <= rating ? 'fill-volt text-volt' : 'text-muted-foreground/40')} />
               </button>

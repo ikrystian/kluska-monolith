@@ -91,7 +91,7 @@ export function DiaryStrip({ totals, goal, isLoading }: DiarySummaryProps) {
     const over = target > 0 && eaten > target;
 
     return (
-        <Link to="/athlete/nutrition" className="pressable-sm flex items-center gap-4 border-y border-border py-3">
+        <Link to="/athlete/nutrition" className="press-card flex items-center gap-4 border-y border-border py-3">
             <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-neutral-900">
                 <img src={photos.bowlDark} alt="" aria-hidden loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
             </span>
@@ -105,7 +105,7 @@ export function DiaryStrip({ totals, goal, isLoading }: DiarySummaryProps) {
                 </div>
                 <div className="mt-1.5 h-[3px] overflow-hidden bg-secondary">
                     <div
-                        className={cn('h-full transition-[width] duration-500', over ? 'bg-destructive' : 'bg-food')}
+                        className={cn('h-full transition-[width] duration-300', over ? 'bg-destructive' : 'bg-food')}
                         style={{ width: `${target > 0 ? percent : eaten > 0 ? 100 : 0}%` }}
                     />
                 </div>
@@ -183,7 +183,7 @@ export function DiaryHero({ totals, goal, entriesCount = 0, isLoading }: DiarySu
                                 </p>
                                 <div className="mt-1.5 h-[3px] overflow-hidden bg-white/20">
                                     <div
-                                        className="h-full transition-[width] duration-500"
+                                        className="h-full transition-[width] duration-300"
                                         style={{
                                             width: `${macroTarget > 0 ? percent : value > 0 ? 100 : 0}%`,
                                             background: macro.color,
@@ -334,7 +334,7 @@ export function DietMealCard({ dayMeal, logged, isLogging, onLog }: DietMealCard
                             onClick={() => onLog(dayMeal)}
                             disabled={logged || isLogging}
                             className={cn(
-                                'flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition-transform active:scale-95 disabled:active:scale-100',
+                                'flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold press',
                                 logged ? 'bg-volt/15 text-volt' : 'bg-secondary text-foreground'
                             )}
                         >

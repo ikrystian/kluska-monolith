@@ -50,6 +50,126 @@
   letter-spacing: 0;
 }
 
+/*
+ * Ruch. Cztery zasady, które obowiązują w całej aplikacji:
+ *   1. Nigdy liniowo: ease-out, szybki start i miękkie zatrzymanie.
+ *   2. Listy wchodzą falą, element po elemencie co --motion-stagger,
+ *      a nie wszystkie naraz (.stagger-rise, staggerContainer).
+ *   3. Przycisk się wciska: scale 0.96, potem sprężyna wraca (`press`).
+ *   4. Krótko: 200–300 ms, nigdy pełna sekunda.
+ * Wyjątki: pętle tła (obroty, dryf, ticker) i odliczanie timera — tam ruch
+ * jednostajny (linear) jest poprawny, bo nie ma początku ani końca.
+ * Te same wartości w JS: src/components/motion (EASE_OUT, DURATION, STAGGER).
+ *
+ * --ease-out nadpisuje domyślne `ease-out` Tailwinda, a domyślne wartości
+ * przejść sprawiają, że każde `transition-*` bez własnego ease/duration
+ * dostaje 200 ms ease-out.
+ */
+@theme {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --motion-fast: 200ms;
+  --motion-base: 250ms;
+  --motion-slow: 300ms;
+  --motion-stagger: 40ms;
+}
+
+/* Prawdziwa sprężyna (tłumione drganie, ~20% przestrzału) tam, gdzie
+   przeglądarka zna linear(); wcześniej cubic-bezier z lekkim przestrzałem. */
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --ease-spring: linear(0, 0.123, 0.397, 0.702, 0.957, 1.123, 1.197, 1.198, 1.154, 1.092, 1.033, 0.989, 0.965, 0.958, 0.963, 0.975, 0.988, 0.998, 1.005, 1.008, 1.008, 1.006, 1.004, 1.001, 1);
+  }
+}
+
+/* Animacje bez własnej krzywej (animate-in/out z tailwindcss-animate, Radix)
+   dostają ease-out zamiast przeglądarkowego `ease`. W warstwie base, więc
+   każda klasa ease-* i każdy skrót `animation:` z krzywą ją nadpisuje. */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    animation-timing-function: var(--ease-out);
+  }
+}
+
+/*
+ * Wciśnięcie przycisku: w dół do 0.96 w 200 ms ease-out, po puszczeniu
+ * powrót sprężyną w 300 ms. Używa właściwości `scale`, więc nie gryzie się
+ * z translate/rotate elementu. `press-card` to to samo dla dużych
+ * powierzchni (kafle, karty, banery), gdzie 4% to za dużo — 0.98.
+ * Stan spoczynku ma wyższą specyficzność (:not(:active)) niż zwykłe
+ * transition-*, więc sprężyna działa także na elementach z transition-colors.
+ */
+@utility press {
+  -webkit-tap-highlight-color: transparent;
+
+  &:not(:active) {
+    transition:
+      scale var(--motion-slow) var(--ease-spring),
+      transform var(--motion-slow) var(--ease-spring),
+      background-color var(--motion-fast) var(--ease-out),
+      border-color var(--motion-fast) var(--ease-out),
+      color var(--motion-fast) var(--ease-out),
+      box-shadow var(--motion-fast) var(--ease-out),
+      opacity var(--motion-fast) var(--ease-out),
+      filter var(--motion-fast) var(--ease-out);
+  }
+
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    scale: 0.96;
+    transition:
+      scale var(--motion-fast) var(--ease-out),
+      background-color var(--motion-fast) var(--ease-out),
+      border-color var(--motion-fast) var(--ease-out),
+      color var(--motion-fast) var(--ease-out),
+      box-shadow var(--motion-fast) var(--ease-out),
+      opacity var(--motion-fast) var(--ease-out),
+      filter var(--motion-fast) var(--ease-out);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:active:not(:disabled, [aria-disabled="true"]) {
+      scale: none;
+    }
+  }
+}
+
+@utility press-card {
+  -webkit-tap-highlight-color: transparent;
+
+  &:not(:active) {
+    transition:
+      scale var(--motion-slow) var(--ease-spring),
+      transform var(--motion-slow) var(--ease-spring),
+      background-color var(--motion-fast) var(--ease-out),
+      border-color var(--motion-fast) var(--ease-out),
+      box-shadow var(--motion-fast) var(--ease-out),
+      opacity var(--motion-fast) var(--ease-out);
+  }
+
+  &:active:not(:disabled, [aria-disabled="true"]) {
+    scale: 0.98;
+    transition:
+      scale var(--motion-fast) var(--ease-out),
+      background-color var(--motion-fast) var(--ease-out),
+      border-color var(--motion-fast) var(--ease-out),
+      box-shadow var(--motion-fast) var(--ease-out),
+      opacity var(--motion-fast) var(--ease-out);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:active:not(:disabled, [aria-disabled="true"]) {
+      scale: none;
+    }
+  }
+}
+
 
 /*
  * Design system "Magazyn" — dark-first, mobile-only.
@@ -457,14 +577,18 @@ main:has([data-immersive])>#outlet {
 
 /* Tapnięcie w wiersz listy: delikatne podświetlenie zamiast skalowania. */
 .row-tap {
-  transition: background-color 0.12s ease;
+  transition: background-color var(--motion-fast) var(--ease-out);
 }
 
 .row-tap:active {
   background-color: hsl(var(--secondary));
 }
 
-/* Staggered section entrance for page loads */
+/*
+ * Wejście listy falą: dzieci .stagger-rise pojawiają się jedno po drugim co
+ * --motion-stagger (40 ms). Od 11. dziecka opóźnienie się nie zwiększa, żeby
+ * długa lista nie czekała. Indeks można też podać ręcznie: style={{ '--i': n }}.
+ */
 @keyframes rise-in {
   from {
     opacity: 0;
@@ -478,40 +602,20 @@ main:has([data-immersive])>#outlet {
 }
 
 .stagger-rise>* {
-  animation: rise-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: rise-in var(--motion-base) var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * var(--motion-stagger));
 }
 
-.stagger-rise>*:nth-child(1) {
-  animation-delay: 0ms;
-}
-
-.stagger-rise>*:nth-child(2) {
-  animation-delay: 30ms;
-}
-
-.stagger-rise>*:nth-child(3) {
-  animation-delay: 60ms;
-}
-
-.stagger-rise>*:nth-child(4) {
-  animation-delay: 90ms;
-}
-
-.stagger-rise>*:nth-child(5) {
-  animation-delay: 120ms;
-}
-
-.stagger-rise>*:nth-child(6) {
-  animation-delay: 150ms;
-}
-
-.stagger-rise>*:nth-child(7) {
-  animation-delay: 180ms;
-}
-
-.stagger-rise>*:nth-child(8) {
-  animation-delay: 210ms;
-}
+.stagger-rise>:nth-child(n + 2) { --i: 1; }
+.stagger-rise>:nth-child(n + 3) { --i: 2; }
+.stagger-rise>:nth-child(n + 4) { --i: 3; }
+.stagger-rise>:nth-child(n + 5) { --i: 4; }
+.stagger-rise>:nth-child(n + 6) { --i: 5; }
+.stagger-rise>:nth-child(n + 7) { --i: 6; }
+.stagger-rise>:nth-child(n + 8) { --i: 7; }
+.stagger-rise>:nth-child(n + 9) { --i: 8; }
+.stagger-rise>:nth-child(n + 10) { --i: 9; }
+.stagger-rise>:nth-child(n + 11) { --i: 10; }
 
 @media (prefers-reduced-motion: reduce) {
   .stagger-rise>* {
@@ -544,7 +648,7 @@ main:has([data-immersive])>#outlet {
 }
 
 .animate-shake {
-  animation: shake 0.5s ease-in-out;
+  animation: shake var(--motion-slow) var(--ease-out);
 }
 
 @keyframes slide-in-up {
@@ -560,7 +664,7 @@ main:has([data-immersive])>#outlet {
 }
 
 .animate-slide-in-up {
-  animation: slide-in-up 0.3s ease-out;
+  animation: slide-in-up var(--motion-base) var(--ease-out);
 }
 
 @keyframes fade-in {
@@ -574,9 +678,10 @@ main:has([data-immersive])>#outlet {
 }
 
 .animate-fade-in {
-  animation: fade-in 0.3s ease-out;
+  animation: fade-in var(--motion-base) var(--ease-out);
 }
 
+/* Pętla tła (pulsujący wskaźnik), nie przejście — długość i krzywa celowo inne. */
 @keyframes pulse-subtle {
 
   0%,
@@ -593,72 +698,23 @@ main:has([data-immersive])>#outlet {
   animation: pulse-subtle 2s ease-in-out infinite;
 }
 
-/* ------------------------------------------------------------------ */
-/* Micro-interactions — native mobile press feedback                   */
-/* ------------------------------------------------------------------ */
-
-.pressable,
-.pressable-md {
-  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.15s ease;
-}
-
-.pressable:active:not(:disabled),
-.pressable-md:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-.pressable-sm {
-  transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.12s ease;
-}
-
-.pressable-sm:active:not(:disabled) {
-  transform: scale(0.94);
-}
-
-.pressable-lg {
-  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
-}
-
-.pressable-lg:active:not(:disabled) {
-  transform: scale(0.985);
-}
-
-/* Subtle pressed state for any focusable card/link that doesn't opt in explicitly */
-a.pressable,
-[role="button"].pressable,
-.pressable {
-  -webkit-tap-highlight-color: transparent;
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-  .pressable,
-  .pressable-md,
-  .pressable-sm,
-  .pressable-lg {
-    transition: none;
-    transform: none;
-  }
-}
-
 /* Touch-only press feedback for ad-hoc clickable elements (cards, list rows,
    table rows) that use cursor-pointer or role="button" without opting into
-   .pressable. Opacity only — no transform, so it stays safe on table rows
-   and elements with their own transforms. */
-@media (hover: none) and (pointer: coarse) {
+   `press`. Opacity only — no transform, so it stays safe on table rows
+   and elements with their own transforms. In the base layer, so `press` and
+   any transition-* utility on the same element win. */
+@layer base {
+  @media (hover: none) and (pointer: coarse) {
 
-  .cursor-pointer,
-  [role="button"] {
-    transition: opacity 0.12s ease;
-  }
+    :where(.cursor-pointer, [role="button"]) {
+      transition: opacity var(--motion-fast) var(--ease-out);
+    }
 
-  .cursor-pointer:active:not(:disabled, [aria-disabled="true"]),
-  [role="button"]:active:not(:disabled, [aria-disabled="true"]) {
-    opacity: 0.7;
+    :where(.cursor-pointer, [role="button"]):active:not(:disabled, [aria-disabled="true"]) {
+      opacity: 0.7;
+    }
   }
 }
-
-
 
 /* ?de=true — hide .toAnimate (display: none, no reserved space) until the reveal button is pressed */
 html.de-active:not(.de-revealed) .toAnimate {
@@ -996,7 +1052,7 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
       text-decoration: underline;
       text-decoration-color: hsl(var(--primary) / 0.35);
       text-underline-offset: 4px;
-      transition: color 0.15s ease, text-decoration-color 0.15s ease;
+      transition: color var(--motion-fast) var(--ease-out), text-decoration-color var(--motion-fast) var(--ease-out);
 
       &:hover {
         color: hsl(var(--primary));
@@ -1428,7 +1484,7 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
       border: 1px solid hsl(var(--border) / 0.8);
       border-radius: var(--radius);
       background-color: hsl(var(--card));
-      transition: all 0.2s ease;
+      transition: all var(--motion-fast) var(--ease-out);
 
       &[open] {
         box-shadow: 0 2px 10px -2px hsl(var(--foreground) / 0.06);
@@ -1445,7 +1501,7 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
         cursor: pointer;
         user-select: none;
         padding: 0.25rem 0;
-        transition: color 0.15s ease;
+        transition: color var(--motion-fast) var(--ease-out);
 
         &:hover {
           color: hsl(var(--primary));
@@ -1501,7 +1557,7 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
       &::-webkit-progress-value {
         background-color: hsl(var(--primary));
         border-radius: 9999px;
-        transition: width 0.3s ease;
+        transition: width var(--motion-slow) var(--ease-out);
       }
       &::-moz-progress-bar {
         background-color: hsl(var(--primary));
@@ -1552,7 +1608,7 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
       padding: 0.6rem 1.15rem;
       border-radius: calc(var(--radius) - 2px);
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all var(--motion-fast) var(--ease-out);
       border: 1px solid transparent;
       background-color: hsl(var(--primary));
       color: hsl(var(--primary-foreground));
@@ -1593,7 +1649,7 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
       border-radius: calc(var(--radius) - 4px);
       cursor: pointer;
       vertical-align: middle;
-      transition: opacity 0.15s ease;
+      transition: opacity var(--motion-fast) var(--ease-out);
 
       &:hover {
         opacity: 0.85;
@@ -1663,7 +1719,7 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
       background-color: hsl(var(--background));
       color: hsl(var(--foreground));
       box-sizing: border-box;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color var(--motion-fast) var(--ease-out), box-shadow var(--motion-fast) var(--ease-out);
 
       &::placeholder {
         color: hsl(var(--muted-foreground) / 0.65);
@@ -1764,7 +1820,7 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
         background-color: hsl(var(--primary));
         color: hsl(var(--primary-foreground));
         cursor: pointer;
-        transition: opacity 0.15s ease;
+        transition: opacity var(--motion-fast) var(--ease-out);
 
         &:hover {
           opacity: 0.9;
@@ -1819,7 +1875,7 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
         color: hsl(var(--foreground) / 0.88);
         text-decoration: none;
         font-weight: 500;
-        transition: color 0.15s ease;
+        transition: color var(--motion-fast) var(--ease-out);
 
         &:hover {
           color: hsl(var(--primary));
@@ -1906,7 +1962,7 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
         background-color: hsl(var(--secondary));
         color: hsl(var(--secondary-foreground));
         text-decoration: none;
-        transition: all 0.15s ease;
+        transition: all var(--motion-fast) var(--ease-out);
 
         &:hover {
           background-color: hsl(var(--primary));

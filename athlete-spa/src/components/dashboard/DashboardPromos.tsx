@@ -122,7 +122,7 @@ function PromoCard({
   const body = !href ? (
     <div className={className}>{children}</div>
   ) : href.startsWith('/') ? (
-    <Link to={href} aria-label={label} className={cn(className, 'transition-transform active:scale-[0.99]')}>
+    <Link to={href} aria-label={label} className={cn(className, 'press-card')}>
       {children}
     </Link>
   ) : (
@@ -132,7 +132,7 @@ function PromoCard({
       rel="noopener noreferrer"
       aria-label={label}
       onClick={openExternal}
-      className={cn(className, 'transition-transform active:scale-[0.99]')}
+      className={cn(className, 'press-card')}
     >
       {children}
     </a>
@@ -148,7 +148,7 @@ function PromoCard({
           onClick={onDismiss}
           className={cn(
             // The pseudo-element widens the tap area to 44px without growing the icon.
-            'absolute grid h-8 w-8 place-items-center rounded-full before:absolute before:-inset-1.5 active:scale-90',
+            'absolute grid h-8 w-8 place-items-center rounded-full before:absolute before:-inset-1.5 press',
             dismissClassName
           )}
         >

@@ -180,7 +180,7 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
                           haptic('tap');
                           setSelectedId(friend.userId);
                         }}
-                        className="flex w-16 flex-col items-center gap-1.5 transition-transform enabled:active:scale-95 disabled:opacity-45"
+                        className="flex w-16 flex-col items-center gap-1.5 press disabled:opacity-45"
                       >
                         <span
                           className={cn(

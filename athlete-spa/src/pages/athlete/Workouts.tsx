@@ -319,7 +319,7 @@ export default function AthleteWorkoutsPage() {
         <button
           type="button"
           onClick={() => navigate(`/athlete/log?logId=${activeWorkout?.id}`)}
-          className="group relative flex w-full items-center justify-between gap-4 overflow-hidden rounded-2xl bg-primary p-4 text-left text-primary-foreground shadow-md ring-1 ring-inset ring-white/10 transition-all active:scale-[0.98]"
+          className="group relative flex w-full items-center justify-between gap-4 overflow-hidden rounded-2xl bg-primary p-4 text-left text-primary-foreground shadow-md ring-1 ring-inset ring-white/10 transition-all press-card"
         >
           <div className="flex min-w-0 items-center gap-3">
             <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-foreground/15 text-primary-foreground">

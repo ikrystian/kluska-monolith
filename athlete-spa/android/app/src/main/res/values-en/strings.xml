@@ -88,4 +88,14 @@
     <string name="notification_channel_cues">Audio cues</string>
     <string name="notification_cues_title">Countdown running</string>
     <string name="notification_cues_text">The cue will sound on time, even with the screen locked.</string>
+
+    <!-- The notification of a workout in progress (WorkoutNotifier), mirrored on a paired watch -->
+    <string name="notification_channel_workout">Workout in progress</string>
+    <string name="notification_channel_workout_description">The next set with a button to complete it, and the rest countdown. A paired watch shows it with the buttons.</string>
+    <string name="notification_channel_rest_over">Rest over</string>
+    <string name="notification_channel_rest_over_description">Vibrates the phone and the watch when the rest between sets ends.</string>
+    <string name="notification_workout_rest">Rest until %1$s</string>
+    <string name="notification_workout_next">Next: %1$s</string>
+    <string name="notification_workout_rest_over">Rest over</string>
+    <string name="notification_workout_complete_set">Complete set</string>
 </resources>

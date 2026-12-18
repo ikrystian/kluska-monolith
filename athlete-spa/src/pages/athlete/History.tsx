@@ -456,7 +456,7 @@ export default function HistoryPage() {
                       key={`${item.kind}-${item.id}`}
                       layout
                       exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.2, ease: 'easeOut' }}
+                      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                       className="overflow-hidden"
                     >
                       <HistoryRow

@@ -56,7 +56,7 @@ export function RpeSelector({
             type="button"
             onClick={() => select(rpe)}
             aria-label={`RPE ${rpe} — ${rpeToRir(rpe)}`}
-            className="h-9 min-w-[2.75rem] shrink-0 rounded-xl border border-border/60 text-sm font-bold tabular-nums text-muted-foreground transition-all active:scale-90"
+            className="h-9 min-w-[2.75rem] shrink-0 rounded-xl border border-border/60 text-sm font-bold tabular-nums text-muted-foreground transition-all press"
           >
             {rpe}
           </button>

@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef, useId } from 'react';
 import { haptic } from '@/lib/haptics';
 import { cancelCue, playCue, playVibrationCue, preloadCue, scheduleCue, scheduleVibrationCue } from '@/lib/cue-audio';
 import { getRestCue } from '@/lib/app-permissions';
+import { cancelRestOverNotice, scheduleRestOverNotice } from '@/lib/workout-notification';
 
 interface UseRestTimerReturn {
   timeRemaining: number;
@@ -52,7 +53,8 @@ function secondsUntil(deadline: number): number {
  * for the deadline (lib/cue-audio.ts), so it plays — over Spotify, ducking it —
  * with the app minimised, instead of when the athlete next opens the app.
  * The athlete can pick a vibration instead of the sound (getRestCue), which is
- * scheduled the same way.
+ * scheduled the same way. So is the moment the workout notification, and the
+ * watch that mirrors it, announces the end of the rest (workout-notification.ts).
  */
 export function useRestTimer(onComplete?: () => void): UseRestTimerReturn {
   const [state, setState] = useState<TimerState>(IDLE);
@@ -163,6 +165,19 @@ export function useRestTimer(onComplete?: () => void): UseRestTimerReturn {
       if (Date.now() >= deadline) return;
       cancelCue(id);
       if (cueIdRef.current === id) cueIdRef.current = null;
+    };
+  }, [deadline, instanceId]);
+
+  // The workout notification turns to "rest over" at the deadline, posted
+  // afresh so a paired watch buzzes — unless the athlete wants no signal at
+  // all. Native for the same reason as the cue; skipping cancels it, as the
+  // athlete already knows.
+  useEffect(() => {
+    if (deadline === null) return;
+    const id = `rest-over-${instanceId}-${deadline}`;
+    if (!scheduleRestOverNotice(id, deadline, getRestCue() !== 'none')) return;
+    return () => {
+      if (Date.now() < deadline) cancelRestOverNotice(id);
     };
   }, [deadline, instanceId]);
 

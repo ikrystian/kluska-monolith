@@ -116,7 +116,7 @@ export function BottomNav() {
               aria-expanded={addOpen}
               data-tour="quick-add"
               className={cn(
-                'absolute left-1/2 top-1/2 grid h-11 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-lg bg-primary text-primary-foreground transition-transform active:scale-90',
+                'absolute left-1/2 top-1/2 grid h-11 w-12 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-lg bg-primary text-primary-foreground press',
                 snow && 'shadow-[0_0_16px_-2px_rgba(125,211,252,0.55)]'
               )}
             >

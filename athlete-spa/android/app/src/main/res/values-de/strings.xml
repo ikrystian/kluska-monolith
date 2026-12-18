@@ -88,4 +88,14 @@
     <string name="notification_channel_cues">Audiosignale</string>
     <string name="notification_cues_title">Countdown läuft</string>
     <string name="notification_cues_text">Das Signal ertönt pünktlich, auch bei gesperrtem Bildschirm.</string>
+
+    <!-- The notification of a workout in progress (WorkoutNotifier), mirrored on a paired watch -->
+    <string name="notification_channel_workout">Training läuft</string>
+    <string name="notification_channel_workout_description">Der nächste Satz mit einer Schaltfläche zum Abschließen und der Pausen-Countdown. Eine gekoppelte Uhr zeigt beides mit den Schaltflächen.</string>
+    <string name="notification_channel_rest_over">Pause vorbei</string>
+    <string name="notification_channel_rest_over_description">Vibriert auf Handy und Uhr, wenn die Pause zwischen den Sätzen endet.</string>
+    <string name="notification_workout_rest">Pause bis %1$s</string>
+    <string name="notification_workout_next">Als Nächstes: %1$s</string>
+    <string name="notification_workout_rest_over">Pause vorbei</string>
+    <string name="notification_workout_complete_set">Satz abschließen</string>
 </resources>

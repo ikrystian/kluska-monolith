@@ -147,7 +147,7 @@ function Shortcuts({ leaves, snow }: { leaves: NavLeaf[]; snow: boolean }) {
               <Link
                 to={leaf.href}
                 onClick={() => haptic('tap')}
-                className="on-photo relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-xl bg-neutral-900 p-3 transition-transform active:scale-[0.97]"
+                className="on-photo relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-xl bg-neutral-900 p-3 press"
               >
                 <img src={photo} alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover" style={{ objectPosition: PHOTO_FOCUS[photo] }} />
                 <span aria-hidden className="photo-scrim-soft absolute inset-0 -z-10" />

@@ -48,7 +48,7 @@ export function MealSection({ type, entries, highlighted, onAdd, onOpenEntry, on
                     alt=""
                     aria-hidden
                     loading="lazy"
-                    className={cn('absolute inset-0 -z-10 h-full w-full object-cover transition-[filter,opacity] duration-500', !hasEntries && !highlighted && 'opacity-75 saturate-[0.35]')}
+                    className={cn('absolute inset-0 -z-10 h-full w-full object-cover transition-[filter,opacity] duration-300', !hasEntries && !highlighted && 'opacity-75 saturate-[0.35]')}
                     style={{ objectPosition: PHOTO_FOCUS[photo] }}
                 />
                 <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-black/85 via-black/55 to-black/15" />
@@ -78,7 +78,7 @@ export function MealSection({ type, entries, highlighted, onAdd, onOpenEntry, on
                         aria-hidden
                         tabIndex={-1}
                         className={cn(
-                            'pressable-sm grid h-11 w-11 shrink-0 place-items-center rounded-md',
+                            'press grid h-11 w-11 shrink-0 place-items-center rounded-md',
                             highlighted ? 'bg-primary text-primary-foreground' : 'border border-white/35 bg-white/10 text-white backdrop-blur-sm'
                         )}
                     >

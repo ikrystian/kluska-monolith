@@ -93,7 +93,7 @@ function ProfileCompleteness({ steps }: { steps: ProfileStep[] }) {
               key={key}
               type="button"
               onClick={onClick}
-              className="pressable inline-flex h-8 items-center gap-1.5 rounded-full bg-secondary px-3 text-xs font-semibold"
+              className="press inline-flex h-8 items-center gap-1.5 rounded-full bg-secondary px-3 text-xs font-semibold"
             >
               <Icon className="h-3.5 w-3.5" />
               {label}

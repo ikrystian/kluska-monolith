@@ -62,6 +62,8 @@ public final class CuePlayer {
     private static final long MAX_WAKE_LOCK_MS = 4 * 60 * 60 * 1000L;
     /** Off/on ms: three long pulses, hard to miss with the phone in a pocket. Mirrors REST_VIBRATION in cue-audio.ts. */
     private static final long[] VIBRATION_PATTERN = {0, 500, 200, 500, 200, 900};
+    /** The one schedule entry of {@link #keepAwake}; a later call extends or shortens it. */
+    private static final String KEEP_AWAKE_ID = "keep-awake";
 
     private static CuePlayer instance;
 
@@ -128,6 +130,39 @@ public final class CuePlayer {
         handler.postDelayed(runnable, delay);
         if (!vibrate) preload(src);
         applyKeepAlive();
+    }
+
+    /**
+     * Runs {@code task} at {@code at} under the same keep-alive as a cue, for
+     * work that has to happen on time while the WebView sleeps, such as the
+     * workout notification's rest-over alert. Shares the cues' ids: scheduling
+     * again replaces it and {@link #cancel} drops it. A time already past runs it now.
+     */
+    public void scheduleTask(String id, long at, boolean foreground, Runnable task) {
+        cancelInternal(id);
+        long delay = at - System.currentTimeMillis();
+        if (delay <= 0) {
+            task.run();
+            return;
+        }
+        Runnable runnable = () -> {
+            scheduled.remove(id);
+            task.run();
+            scheduleKeepAliveUpdate();
+        };
+        scheduled.put(id, new Scheduled(at, foreground, runnable));
+        handler.postDelayed(runnable, delay);
+        applyKeepAlive();
+    }
+
+    /**
+     * Keeps the CPU (and, with {@code foreground}, the process) up for
+     * {@code durationMs}, so the WebView gets to act on a command tapped on the
+     * widget or a watch while the phone sleeps. Called from such a tap, a
+     * foreground start is still allowed on Android 12+.
+     */
+    public void keepAwake(long durationMs, boolean foreground) {
+        scheduleTask(KEEP_AWAKE_ID, System.currentTimeMillis() + durationMs, foreground, () -> {});
     }
 
     public void cancel(String id) {

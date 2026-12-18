@@ -165,7 +165,7 @@ export default function ArticlePage() {
   return (
     <article className="pb-28">
       <div
-        className="fixed inset-x-0 top-0 z-50 h-[calc(env(safe-area-inset-top)+3px)] origin-left bg-primary transition-transform duration-100 ease-out"
+        className="fixed inset-x-0 top-0 z-50 h-[calc(env(safe-area-inset-top)+3px)] origin-left bg-primary transition-transform duration-200 ease-out"
         style={{ transform: `scaleX(${progress})` }}
         role="progressbar"
         aria-label={t('Postęp czytania')}
@@ -238,7 +238,7 @@ export default function ArticlePage() {
           <button
             type="button"
             onClick={openRecipeSheet}
-            className="pressable-sm mt-10 flex w-full items-center gap-3 rounded-2xl bg-food/10 p-4 text-left"
+            className="press-card mt-10 flex w-full items-center gap-3 rounded-2xl bg-food/10 p-4 text-left"
           >
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-food text-background">
               <ChefHat className="h-5 w-5" />

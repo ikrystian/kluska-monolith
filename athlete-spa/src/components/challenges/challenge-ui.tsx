@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
+import { DURATION, EASE_OUT, STAGGER } from '@/components/motion';
 import { Flag, Trophy } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { SocialAvatar, socialName } from '@/components/social/SocialAvatar';
@@ -81,7 +82,7 @@ export function RaceBars({ sides, targetKm, className }: { sides: ChallengeSides
               aria-valuenow={Math.round(pct)}
             >
               <div
-                className="h-full rounded-full transition-[width] duration-700 ease-out"
+                className="h-full rounded-full transition-[width] duration-300 ease-out"
                 style={{ width: `${pct}%`, backgroundColor: lane.color }}
               />
             </div>
@@ -120,7 +121,7 @@ export function RaceTrack({ sides, targetKm, live = false }: { sides: ChallengeS
         </motion.span>
         {lanes.map((lane, index) => {
           const pct = Math.min(100, (lane.side.km / targetKm) * 100);
-          const travel = { duration: 1.4, delay: 0.5 + index * 0.15, ease: [0.16, 1, 0.3, 1] as const };
+          const travel = { duration: DURATION.slow, delay: 0.1 + index * STAGGER, ease: EASE_OUT };
           return (
             <div
               key={lane.key}
@@ -149,7 +150,7 @@ export function RaceTrack({ sides, targetKm, live = false }: { sides: ChallengeS
                     className="absolute inset-y-0 w-12 bg-gradient-to-r from-transparent via-white/70 to-transparent"
                     initial={{ left: '-30%' }}
                     animate={{ left: '110%' }}
-                    transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 0.9, ease: 'easeInOut', delay: 2 + index * 0.3 }}
+                    transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 0.9, ease: 'easeInOut', delay: 0.6 + index * 0.3 }}
                   />
                 )}
               </motion.div>

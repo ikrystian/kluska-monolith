@@ -106,7 +106,7 @@ export function NewConversationDialog({
                   disabled={submittingId !== null}
                   onClick={() => handleSelect(contact.id)}
                   className={cn(
-                    'w-full flex items-center justify-between gap-3 rounded-2xl border p-3 text-left transition-all active:scale-[0.98]',
+                    'w-full flex items-center justify-between gap-3 rounded-2xl border p-3 text-left transition-all press-card',
                     isLead
                       ? 'border-primary/40 bg-primary/5 hover:bg-primary/10'
                       : 'border-border/60 bg-card hover:bg-secondary/70'

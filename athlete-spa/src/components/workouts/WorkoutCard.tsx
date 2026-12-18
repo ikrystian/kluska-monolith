@@ -79,7 +79,7 @@ export function WorkoutActionMenu({
           <button
             type="button"
             aria-label={t('Więcej opcji')}
-            className="grid h-8 w-8 place-items-center rounded-full bg-black/45 text-white/90 backdrop-blur-md transition-colors hover:bg-black/70 hover:text-white active:scale-95"
+            className="grid h-8 w-8 place-items-center rounded-full bg-black/45 text-white/90 backdrop-blur-md transition-colors hover:bg-black/70 hover:text-white press"
           >
             <MoreVertical className="h-4 w-4" />
           </button>
@@ -192,7 +192,7 @@ export function WorkoutGridCard({
       role="button"
       tabIndex={0}
       className={cn(
-        'group relative flex flex-col overflow-hidden rounded-2xl bg-card text-left transition-all duration-200 hover:border-border hover:shadow-lg active:scale-[0.98]',
+        'group relative flex flex-col overflow-hidden rounded-2xl bg-card text-left transition-all duration-200 hover:border-border hover:shadow-lg press-card',
         className
       )}
     >
@@ -409,7 +409,7 @@ export function WorkoutListRow({
           onClick={startAction}
           disabled={exCount === 0}
           aria-label={t('Rozpocznij trening')}
-          className="grid h-10 w-10 place-items-center rounded-md bg-primary text-primary-foreground transition-transform active:scale-90 disabled:opacity-50"
+          className="grid h-10 w-10 place-items-center rounded-md bg-primary text-primary-foreground press disabled:opacity-50"
         >
           <Play className="h-4 w-4 fill-current pl-0.5" />
         </button>

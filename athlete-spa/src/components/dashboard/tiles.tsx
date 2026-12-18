@@ -9,7 +9,7 @@ export const Tile = ({ to, className, children }: { to?: string; className?: str
   const base = 'group relative block overflow-hidden rounded-2xl bg-card p-4 transition-all duration-200';
   if (to) {
     return (
-      <Link to={to} className={cn(base, 'active:scale-[0.98]', className)}>
+      <Link to={to} className={cn(base, 'press-card', className)}>
         {children}
       </Link>
     );

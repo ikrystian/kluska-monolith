@@ -254,7 +254,7 @@ export function HistorySummary({
                     aria-label={formatDate(day.date, 'd MMMM yyyy')}
                     aria-pressed={isSelected}
                     className={cn(
-                      'relative grid h-9 place-items-center rounded-lg text-[11px] font-bold tabular-nums transition-transform active:scale-95',
+                      'relative grid h-9 place-items-center rounded-lg text-[11px] font-bold tabular-nums press',
                       dayClasses(day),
                       !day.isCurrentMonth && 'opacity-35',
                       day.isToday && !isSelected && 'ring-2 ring-foreground/70 ring-offset-1 ring-offset-card',

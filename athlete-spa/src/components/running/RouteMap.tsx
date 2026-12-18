@@ -259,7 +259,7 @@ export function RouteMap({ polyline: encodedPolyline, segments, className = '' }
                     <button
                         type="button"
                         onClick={() => setPlays(n => n + 1)}
-                        className="absolute left-3 top-3 z-10 inline-flex h-9 items-center gap-1.5 rounded-full bg-background/90 px-3 text-xs font-semibold backdrop-blur transition-transform active:scale-95"
+                        className="absolute left-3 top-3 z-10 inline-flex h-9 items-center gap-1.5 rounded-full bg-background/90 px-3 text-xs font-semibold backdrop-blur press"
                     >
                         <RotateCcw className="h-3.5 w-3.5" /> {t('Odtwórz trasę')}
                     </button>

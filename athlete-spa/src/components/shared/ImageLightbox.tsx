@@ -56,7 +56,7 @@ export function ImageLightbox({ images, index, onIndexChange, title, playGifOnce
                   type="button"
                   aria-label={t('Poprzednie zdjęcie')}
                   onClick={() => step(-1)}
-                  className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/20 text-white backdrop-blur-md transition-transform active:scale-90"
+                  className="absolute left-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/20 text-white backdrop-blur-md press"
                 >
                   <ChevronLeft className="h-5 w-5" />
                 </button>
@@ -64,7 +64,7 @@ export function ImageLightbox({ images, index, onIndexChange, title, playGifOnce
                   type="button"
                   aria-label={t('Następne zdjęcie')}
                   onClick={() => step(1)}
-                  className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/20 text-white backdrop-blur-md transition-transform active:scale-90"
+                  className="absolute right-3 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-white/20 text-white backdrop-blur-md press"
                 >
                   <ChevronRight className="h-5 w-5" />
                 </button>
