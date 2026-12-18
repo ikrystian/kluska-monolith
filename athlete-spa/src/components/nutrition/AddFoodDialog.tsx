@@ -969,8 +969,16 @@ function ScanView({ onFound }: { onFound: (product: FoodProduct) => void }) {
     const [isResolving, setIsResolving] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [manualCode, setManualCode] = useState('');
+    // The camera is closed as soon as a code is read; after a failed lookup the
+    // athlete reopens it on purpose, so the same code isn't looked up in a loop.
+    const [isScannerOpen, setIsScannerOpen] = useState(true);
+    const [pendingCode, setPendingCode] = useState<string | null>(null);
 
     const resolve = async (code: string) => {
+        if (isResolving) return;
+        haptic('tap');
+        setIsScannerOpen(false);
+        setPendingCode(code);
         setIsResolving(true);
         setError(null);
         try {
@@ -988,6 +996,12 @@ function ScanView({ onFound }: { onFound: (product: FoodProduct) => void }) {
         }
     };
 
+    const reopenScanner = () => {
+        setError(null);
+        setPendingCode(null);
+        setIsScannerOpen(true);
+    };
+
     const handleManualSubmit = (event: React.FormEvent) => {
         event.preventDefault();
         if (isResolving) return;
@@ -1002,28 +1016,49 @@ function ScanView({ onFound }: { onFound: (product: FoodProduct) => void }) {
 
     return (
         <div className="space-y-3">
-            <div className="overflow-hidden rounded-2xl">
-                <Suspense
-                    fallback={
-                        <div className="flex items-center justify-center bg-black py-16">
-                            <Loader2 className="h-6 w-6 animate-spin text-white/70" />
-                        </div>
-                    }
-                >
-                    <BarcodeScanner onDetected={resolve} paused={isResolving} />
-                </Suspense>
-            </div>
-
             {isResolving ? (
-                <p className="flex items-center justify-center gap-2 py-1 text-sm text-muted-foreground">
-                    <Sparkles className="h-4 w-4 animate-pulse text-volt" />
-                    {t('Rozpoznaję produkt…')}
-                </p>
-            ) : error ? (
-                <p className="rounded-2xl bg-destructive/10 px-3 py-2.5 text-center text-sm text-destructive">{error}</p>
+                <div
+                    role="status"
+                    aria-live="polite"
+                    className="flex flex-col items-center justify-center gap-3 rounded-2xl bg-secondary/40 px-4 py-12 text-center"
+                >
+                    <div className="relative flex h-14 w-14 items-center justify-center">
+                        <Loader2 className="absolute h-14 w-14 animate-spin text-volt/40" strokeWidth={1.5} />
+                        <ScanBarcode className="h-6 w-6 text-volt" />
+                    </div>
+                    <div className="space-y-1">
+                        <p className="font-medium">{t('Szukam produktu…')}</p>
+                        <p className="text-sm text-muted-foreground">{t('To może chwilę potrwać.')}</p>
+                    </div>
+                    {pendingCode && <p className="font-mono text-xs tabular-nums text-muted-foreground">{pendingCode}</p>}
+                </div>
+            ) : isScannerOpen ? (
+                <div className="overflow-hidden rounded-2xl">
+                    <Suspense
+                        fallback={
+                            <div className="flex items-center justify-center bg-black py-16">
+                                <Loader2 className="h-6 w-6 animate-spin text-white/70" />
+                            </div>
+                        }
+                    >
+                        <BarcodeScanner onDetected={resolve} />
+                    </Suspense>
+                </div>
             ) : (
-                <p className="text-center text-sm text-muted-foreground">{t('Nakieruj aparat na kod kreskowy lub QR produktu.')}</p>
+                <div className="flex flex-col items-center justify-center gap-3 rounded-2xl bg-secondary/40 px-4 py-8 text-center">
+                    {pendingCode && <p className="font-mono text-xs tabular-nums text-muted-foreground">{pendingCode}</p>}
+                    <Button type="button" variant="outline" className="rounded-xl" onClick={reopenScanner}>
+                        <ScanBarcode className="mr-2 h-4 w-4" />
+                        {t('Skanuj ponownie')}
+                    </Button>
+                </div>
             )}
+
+            {isResolving ? null : error ? (
+                <p className="rounded-2xl bg-destructive/10 px-3 py-2.5 text-center text-sm text-destructive">{error}</p>
+            ) : isScannerOpen ? (
+                <p className="text-center text-sm text-muted-foreground">{t('Nakieruj aparat na kod kreskowy lub QR produktu.')}</p>
+            ) : null}
 
             <form onSubmit={handleManualSubmit} className="space-y-2 rounded-2xl bg-secondary/40 p-3">
                 <Label htmlFor="manual-barcode" className="text-xs text-muted-foreground">
