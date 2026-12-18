@@ -9,7 +9,7 @@ import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
 import { useSnow } from '@/hooks/useSnow';
-import { FrostSparkle, HeaderFrostGarland } from '@/components/winter/WinterAccents';
+import { FrostSparkle, SnowEdge } from '@/components/winter/WinterAccents';
 
 export function AppHeader() {
   const { pathname, search, state } = useLocation();
@@ -91,7 +91,7 @@ export function AppHeader() {
           </Link>
         </div>
       </div>
-      {snow && <HeaderFrostGarland className="absolute inset-x-0 -bottom-[9px]" />}
+      {snow && <SnowEdge edge="bottom" />}
     </header>
   );
 }

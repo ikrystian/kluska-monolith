@@ -15,7 +15,7 @@ import { fmtNumber } from '@/components/dashboard/summary-visuals';
 import { t } from '@/i18n';
 import { useSnow } from '@/hooks/useSnow';
 import { cn } from '@/lib/utils';
-import { AvatarWinterBeanie, CardCornerSnow, CardFrostHighlight, SnowflakeMark } from '@/components/winter/WinterAccents';
+import { CardFrostHighlight, SnowCap, SnowflakeMark } from '@/components/winter/WinterAccents';
 import { photos } from '@/lib/photos';
 
 const ROLE_LABELS: Record<string, string> = {
@@ -106,7 +106,6 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
         {snow && (
           <>
             <CardFrostHighlight />
-            <CardCornerSnow className="absolute left-0 top-0 w-24 opacity-90" />
             <SnowflakeMark className="absolute -right-6 -top-6 h-32 w-32 text-white/10" />
           </>
         )}
@@ -120,7 +119,7 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
                   {isLoading ? '' : getInitials(userProfile?.name)}
                 </AvatarFallback>
               </Avatar>
-              {snow && <AvatarWinterBeanie className="absolute -left-1.5 -top-3.5 h-9 w-12 -rotate-12" />}
+              {snow && <SnowCap radius={8} outset={2} seed={3} />}
               <button
                 type="button"
                 onClick={onEditAvatar}

@@ -14,7 +14,7 @@ import { useProductUpdates } from '@/lib/product-updates';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
 import { useSnow } from '@/hooks/useSnow';
-import { NavSnowTrim, QuickAddSnowCap } from '@/components/winter/WinterAccents';
+import { SnowCap, SnowEdge } from '@/components/winter/WinterAccents';
 
 function TabLink({ href, label, icon: Icon, isActive, dot, children }: { href: string; label: string; icon?: LucideIcon; isActive: boolean; dot?: boolean; children?: React.ReactNode }) {
   return (
@@ -97,7 +97,7 @@ export function BottomNav() {
           !keepNavVisible && 'group-data-[chrome=hidden]/chrome:translate-y-full'
         )}
       >
-        {snow && <NavSnowTrim className="absolute inset-x-0 -top-[7px]" />}
+        {snow && <SnowEdge edge="top" />}
         <canvas ref={particlesRef} aria-hidden className="pointer-events-none absolute inset-x-0 -top-14 bottom-0 z-10 h-[calc(100%+3.5rem)] w-full" />
         <div data-tour="tab-bar" className="grid h-[var(--tabbar-h)] grid-cols-7">
           <TabLink href="/athlete/dashboard" label={t('Dziś')} icon={House} isActive={pathname === '/athlete/dashboard'} />
@@ -120,7 +120,7 @@ export function BottomNav() {
                 snow && 'shadow-[0_0_16px_-2px_rgba(125,211,252,0.55)]'
               )}
             >
-                            {snow && <QuickAddSnowCap className="absolute -top-[5px] left-1/2 w-[3.25rem] -translate-x-1/2" />}
+              {snow && <SnowCap radius={8} />}
               <Plus className={cn('h-6 w-6 transition-transform duration-200', addOpen && 'rotate-45')} strokeWidth={2.6} />
             </button>
           </div>

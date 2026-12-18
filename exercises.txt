@@ -126,7 +126,6 @@
 6ae2ecad4a34c8e0d18ea6b3 - Stepper na maszynie - Climb on a lever stepper machine at a steady pace. It raises your heart rate and works the legs and glutes.
 6ae2ecad4a34c8e0d18e99e9 - Tureckie wstawanie z kettlebellem (w stylu przysiadu) - A Turkish get up where you come up through a squat style transition while keeping the kettlebell overhead. Trains full body control, stability and strength.
 6ae2ecac4a34c8e0d18e8e08 - Unoszenie stóp do drążka w zwisie - A tough hanging core move that brings the toes all the way up to the bar.
-6ae2ecad4a34c8e0d18ea1b6 - 6ae2ecad4a34c8e0d18ea457z
 6ae2ecab4a34c8e0d18e741d - Wiosłowanie hantlami na ławce skośnej - A chest-supported dumbbell row on an incline bench. Supporting the chest takes the lower back out of the move.
 6ae2ecad4a34c8e0d18ea14d - Wyciskanie klatki na maszynie skośnej głową w dół - A machine press that travels along a decline path. It focuses on the lower chest and triceps in a fixed, stable motion.
 6ae2eca94a34c8e0d18e4652 - Wyciskanie sztangi z podłogi - A barbell press from the floor. The floor limits the range and takes pressure off your shoulders.
@@ -143,7 +142,7 @@
 6ae2ecae4a34c8e0d18eb2d1 - Pchanie sanek - A heavy sled push that builds leg drive and conditioning.
 6ae2eca94a34c8e0d18e4a6e - Power snatch ze sztangą - A snatch caught overhead above parallel. It builds explosive power and speed.
 6ae2eca94a34c8e0d18e49c5 - Przysiad ze sztangą nad głową - A squat with the bar held locked out overhead. Builds mobility, stability and leg strength.
-6ae2ecae4a34c8e0d18eb41c - Push press - An overhead press helped by a quick leg dip and drive. It lets you handle heavier loads for the shoulders and triceps.
+6ae2ecae4a34c8e0d18eb41c - 
 6ae2ecab4a34c8e0d18e7b05 - Renegade row z hantlami - A row from a plank position with dumbbells. It builds the back while your core fights rotation.
 6ae2ecab4a34c8e0d18e75d2 - Rotacja zewnętrzna barku z hantlem w leżeniu - A side-lying rotation with a light dumbbell, turning the forearm upward with the elbow at the side. It strengthens the rotator cuff.
 6ae2eca84a34c8e0d18e404b - Rozciąganie gumy na boki - A simple band move pulling the arms apart in front of you. It strengthens the upper back and rear shoulders and helps posture.
