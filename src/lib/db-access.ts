@@ -219,7 +219,7 @@ const policies: Record<string, CollectionPolicy> = {
     ...owned('ownerId'),
     read: async ctx => or({ published: true }, { ownerId: { $in: await ctx.actorIds() } }),
     anonymousRead: { published: true },
-    protectedFields: ['popularity', 'published'],
+    protectedFields: ['popularity', 'published', 'completed'],
   },
   workouts: owned('ownerId', { readAll: true }),
 

@@ -85,6 +85,7 @@ const exerciseSchema = z.object({
   description: z.string().optional(),
   variantOf: z.string().nullable().optional(),
   published: z.boolean().optional(),
+  completed: z.boolean().optional(),
 });
 
 interface ExerciseFormExercise {
@@ -101,6 +102,7 @@ interface ExerciseFormExercise {
   type?: 'weight' | 'duration' | 'reps';
   variantOf?: string | null;
   published?: boolean;
+  completed?: boolean;
 }
 
 function getDefaultValues(exercise: ExerciseFormExercise | null): ExerciseFormData {
@@ -119,6 +121,7 @@ function getDefaultValues(exercise: ExerciseFormExercise | null): ExerciseFormDa
     type: exercise?.type || 'weight',
     variantOf: exercise?.variantOf || null,
     published: exercise?.published ?? false,
+    completed: exercise?.completed ?? false,
   };
 }
 
@@ -134,7 +137,7 @@ interface ExerciseFormDialogProps {
   showAiAnimation?: boolean;
   /** Powiązanie z wariantami i ćwiczeniem głównym (panel admina). */
   showVariantRelations?: boolean;
-  /** Przełącznik „Opublikowane” (panel admina). */
+  /** Przełączniki „Opublikowane” i „Kompletne” (panel admina). */
   showPublished?: boolean;
 }
 
@@ -471,6 +474,30 @@ export function ExerciseFormDialog({
                         <FormLabel>Opublikowane</FormLabel>
                         <FormDescription>
                           Tylko opublikowane ćwiczenia widzą użytkownicy aplikacji.
+                        </FormDescription>
+                      </div>
+                      <FormControl>
+                        <Switch
+                          checked={Boolean(field.value)}
+                          onCheckedChange={field.onChange}
+                          disabled={isSubmitting}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              )}
+
+              {showPublished && (
+                <FormField
+                  control={form.control}
+                  name="completed"
+                  render={({ field }) => (
+                    <FormItem className="flex items-center justify-between gap-4 rounded-lg border p-3">
+                      <div className="space-y-0.5">
+                        <FormLabel>Kompletne</FormLabel>
+                        <FormDescription>
+                          Ćwiczenie jest sprawdzone i niczego w nim nie brakuje. Nie zmienia tego, kto je widzi.
                         </FormDescription>
                       </div>
                       <FormControl>

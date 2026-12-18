@@ -41,6 +41,9 @@ export interface ExercisesListViewProps {
   /** Show non-variant counts in summary and filter badges - admin feature (default: false) */
   showNonVariantCounts?: boolean;
 
+  /** Show the "Niekompletne" / "Tylko opublikowane" filter chips - admin feature (default: false) */
+  showStatusFilters?: boolean;
+
   /** Show the QR code for the public exercise page in the details - admin feature (default: false) */
   showQr?: boolean;
 
@@ -71,6 +74,8 @@ export interface ExerciseCardProps {
   onClick?: (exercise: Exercise) => void;
   /** Odznaka publikacji i akcja „Opublikuj / Cofnij publikację” (panel admina). */
   onTogglePublished?: (exercise: Exercise) => void;
+  /** Odznaka i szybki przycisk „Oznacz jako kompletne” (panel admina). */
+  onToggleCompleted?: (exercise: Exercise) => void;
 }
 
 export interface ExerciseFormProps {
@@ -100,6 +105,8 @@ export interface ExerciseFormData {
   variantOf?: string | null;
   /** Widoczne dla użytkowników w API (ustawia tylko admin). */
   published?: boolean;
+  /** Sprawdzone przez admina (ustawia tylko admin). */
+  completed?: boolean;
   /** Docelowe ID wariantów przypisanych do tego ćwiczenia głównego. */
   variantIds?: string[];
   /** Początkowe ID wariantów przed edycją (do zapisu samej różnicy). */
@@ -116,6 +123,8 @@ export interface ExerciseFiltersProps {
   sort?: ExerciseSort;
   onSortChange?: (sort: ExerciseSort) => void;
   showUsageSort?: boolean;
+  /** Chipy „Niekompletne” i „Tylko opublikowane” (panel admina). */
+  showStatusFilters?: boolean;
 }
 
 export interface ProgressDialogProps {
@@ -157,6 +166,7 @@ export const roleDefaults: Record<ExercisesRole, Partial<ExercisesListViewProps>
     showUsageSort: true,
     showUsageCount: true,
     showNonVariantCounts: true,
+    showStatusFilters: true,
     showQr: true,
     title: 'Wszystkie Ćwiczenia',
     emptyMessage: 'Brak ćwiczeń spełniających kryteria.',

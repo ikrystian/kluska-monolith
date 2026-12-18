@@ -33,6 +33,8 @@ export async function GET(request: NextRequest) {
       type: parseStringArray(searchParams.get('type')),
       equipment: parseStringArray(searchParams.get('equipment')),
       category: parseStringArray(searchParams.get('category')),
+      onlyIncomplete: searchParams.get('onlyIncomplete') === '1',
+      onlyPublished: searchParams.get('onlyPublished') === '1',
     };
 
     const facets = await getNonVariantExerciseFacets(filters);

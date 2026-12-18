@@ -58,6 +58,7 @@ export function ExercisesListView(props: ExercisesListViewProps) {
   const showUsageCount = props.showUsageCount ?? defaults.showUsageCount ?? false;
   const showNonVariantCounts = props.showNonVariantCounts ?? defaults.showNonVariantCounts ?? false;
   const showQr = props.showQr ?? defaults.showQr ?? false;
+  const showStatusFilters = props.showStatusFilters ?? defaults.showStatusFilters ?? false;
   const groupVariants = props.groupVariants ?? false;
   const title = props.title ?? defaults.title ?? 'Biblioteka Ćwiczeń';
   const emptyMessage = props.emptyMessage ?? defaults.emptyMessage ?? 'Nie znaleziono żadnych ćwiczeń.';
@@ -216,7 +217,7 @@ export function ExercisesListView(props: ExercisesListViewProps) {
           type: data.type,
           description: data.description ?? '',
           ...(manageVariants ? { variantOf: data.variantOf || null } : {}),
-          ...(role === 'admin' ? { published: Boolean(data.published) } : {}),
+          ...(role === 'admin' ? { published: Boolean(data.published), completed: Boolean(data.completed) } : {}),
           // Legacy support
           muscleGroup: data.mainMuscleGroups[0],
           image: data.mediaUrl,
@@ -237,7 +238,7 @@ export function ExercisesListView(props: ExercisesListViewProps) {
           type: data.type,
           description: data.description ?? '',
           ...(manageVariants && data.variantOf ? { variantOf: data.variantOf } : {}),
-          ...(role === 'admin' ? { published: Boolean(data.published) } : {}),
+          ...(role === 'admin' ? { published: Boolean(data.published), completed: Boolean(data.completed) } : {}),
           // Legacy support
           muscleGroup: data.mainMuscleGroups[0],
           image: data.mediaUrl,
@@ -290,6 +291,24 @@ export function ExercisesListView(props: ExercisesListViewProps) {
       toast({
         title: 'Błąd',
         description: error instanceof Error ? error.message : 'Nie udało się zmienić publikacji ćwiczenia.',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const handleToggleCompleted = async (exercise: Exercise) => {
+    const completed = !exercise.completed;
+    try {
+      await updateDoc('exercises', exercise.id, { completed });
+      toast({
+        title: completed ? 'Oznaczono jako kompletne' : 'Oznaczono jako niekompletne',
+        description: `„${exercise.name}”`,
+      });
+      refetchExercises();
+    } catch (error) {
+      toast({
+        title: 'Błąd',
+        description: error instanceof Error ? error.message : 'Nie udało się zmienić oznaczenia ćwiczenia.',
         variant: 'destructive',
       });
     }
@@ -448,6 +467,7 @@ export function ExercisesListView(props: ExercisesListViewProps) {
           sort={sort}
           onSortChange={setSort}
           showUsageSort={showUsageSort}
+          showStatusFilters={showStatusFilters}
         />
         {!isLoading && (
           <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted-foreground">
@@ -542,6 +562,7 @@ export function ExercisesListView(props: ExercisesListViewProps) {
                   allowNonOwnerEdit={role === 'admin'}
                   allowNonOwnerDelete={role === 'admin'}
                   onTogglePublished={role === 'admin' ? handleTogglePublished : undefined}
+                  onToggleCompleted={role === 'admin' ? handleToggleCompleted : undefined}
                 />
               );
               return (

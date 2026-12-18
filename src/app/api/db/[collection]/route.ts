@@ -113,6 +113,7 @@ const LEAN_SHAPERS: Record<string, (doc: any, omitted: string[]) => any> = {
     }
     if (doc.type === undefined && !omitted.includes('type')) doc.type = 'weight';
     if (doc.published === undefined && !omitted.includes('published')) doc.published = false;
+    if (doc.completed === undefined && !omitted.includes('completed')) doc.completed = false;
     doc.id = String(doc._id);
     return doc;
   },

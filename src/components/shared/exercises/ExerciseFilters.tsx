@@ -18,7 +18,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
-import { ArrowUpDown, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowUpDown, CircleDashed, Eye, Search, SlidersHorizontal, X } from 'lucide-react';
 import {
   EMPTY_EXERCISE_FILTERS,
   ExerciseLibraryFilters,
@@ -133,6 +133,7 @@ export function ExerciseFilters({
   sort,
   onSortChange,
   showUsageSort = false,
+  showStatusFilters = false,
 }: ExerciseFiltersProps) {
   const [sheetOpen, setSheetOpen] = useState(false);
   const extraCount = countExtraFilters(filters);
@@ -258,6 +259,21 @@ export function ExerciseFilters({
               </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>
+        )}
+
+        {showStatusFilters && (
+          <>
+            <Chip active={Boolean(filters.onlyIncomplete)} onClick={() => set({ onlyIncomplete: !filters.onlyIncomplete })}>
+              <CircleDashed className="h-3.5 w-3.5" />
+              <span>Niekompletne</span>
+              {filters.onlyIncomplete && <X className="h-3.5 w-3.5 text-muted-foreground" />}
+            </Chip>
+            <Chip active={Boolean(filters.onlyPublished)} onClick={() => set({ onlyPublished: !filters.onlyPublished })}>
+              <Eye className="h-3.5 w-3.5" />
+              <span>Tylko opublikowane</span>
+              {filters.onlyPublished && <X className="h-3.5 w-3.5 text-muted-foreground" />}
+            </Chip>
+          </>
         )}
 
         {activeMultiChips.map(({ key, value, label }) => {

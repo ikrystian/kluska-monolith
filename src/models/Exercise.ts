@@ -55,6 +55,8 @@ export interface IExercise extends Document {
   variantOf?: string;
   /** Tylko opublikowane ćwiczenia widzą użytkownicy w API (poza własnymi); oznacza je admin w /admin/exercises. */
   published?: boolean;
+  /** Admin sprawdził ćwiczenie i niczego w nim nie brakuje; oznacza w /admin/exercises. Nie wpływa na widoczność. */
+  completed?: boolean;
   type: 'weight' | 'duration' | 'reps';
   // openGym catalogue metadata & multilingual packs
   openGymId?: string;
@@ -135,6 +137,7 @@ const ExerciseSchema = new Schema<IExercise>(
     popularity: { type: Number, min: 0, max: 100 },
     variantOf: { type: String },
     published: { type: Boolean, default: false },
+    completed: { type: Boolean, default: false },
     type: {
       type: String,
       enum: ['weight', 'duration', 'reps'],
@@ -182,6 +185,7 @@ ExerciseSchema.index({ name: 'text' });
 ExerciseSchema.index({ popularity: -1, name: 1, _id: 1 });
 ExerciseSchema.index({ variantOf: 1 });
 ExerciseSchema.index({ published: 1 });
+ExerciseSchema.index({ completed: 1 });
 ExerciseSchema.index({ openGymId: 1 }, { sparse: true });
 
 // Usunięte ćwiczenie główne: jego warianty wracają na listę jako samodzielne ćwiczenia.

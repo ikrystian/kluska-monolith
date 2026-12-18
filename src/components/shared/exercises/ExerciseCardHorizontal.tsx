@@ -22,6 +22,8 @@ import {
   Activity,
   Eye,
   EyeOff,
+  CheckCircle2,
+  Circle,
 } from 'lucide-react';
 import { ExerciseCardProps } from './types';
 
@@ -41,6 +43,7 @@ export function ExerciseCardHorizontal({
   onShowProgress,
   onClick,
   onTogglePublished,
+  onToggleCompleted,
 }: ExerciseCardProps) {
   const isOwner = exercise.ownerId === userId;
   const canEditThis = canEdit && (isOwner || allowNonOwnerEdit);
@@ -106,6 +109,25 @@ export function ExerciseCardHorizontal({
         <div className="flex items-start justify-between gap-2">
           <h3 className="font-semibold text-sm md:text-base line-clamp-1 flex-1">{exercise.name}</h3>
 
+          {/* Szybkie oznaczanie: przy filtrze „Niekompletne” ćwiczenie od razu znika z listy. */}
+          {onToggleCompleted && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className={exercise.completed ? 'h-7 w-7 flex-shrink-0 text-emerald-600' : 'h-7 w-7 flex-shrink-0 text-muted-foreground'}
+              title={exercise.completed ? 'Kompletne — kliknij, aby cofnąć' : 'Oznacz jako kompletne'}
+              aria-label={exercise.completed ? 'Cofnij oznaczenie jako kompletne' : 'Oznacz jako kompletne'}
+              aria-pressed={Boolean(exercise.completed)}
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleCompleted(exercise);
+              }}
+            >
+              {exercise.completed ? <CheckCircle2 className="h-4 w-4" /> : <Circle className="h-4 w-4" />}
+            </Button>
+          )}
+
           {/* Actions Dropdown */}
           {showActions && (
             <div onClick={(e) => e.stopPropagation()}>
@@ -132,6 +154,12 @@ export function ExerciseCardHorizontal({
                     <DropdownMenuItem onClick={() => onTogglePublished(exercise)}>
                       {exercise.published ? <EyeOff className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />}
                       <span>{exercise.published ? 'Cofnij publikację' : 'Opublikuj'}</span>
+                    </DropdownMenuItem>
+                  )}
+                  {onToggleCompleted && (
+                    <DropdownMenuItem onClick={() => onToggleCompleted(exercise)}>
+                      {exercise.completed ? <Circle className="mr-2 h-4 w-4" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
+                      <span>{exercise.completed ? 'Oznacz jako niekompletne' : 'Oznacz jako kompletne'}</span>
                     </DropdownMenuItem>
                   )}
                   {canDeleteThis && (
@@ -178,6 +206,12 @@ export function ExerciseCardHorizontal({
                 Nieopublikowane
               </Badge>
             ))}
+          {onToggleCompleted && exercise.completed && (
+            <Badge variant="outline" className="text-[10px] gap-1 border-emerald-600 text-emerald-600">
+              <CheckCircle2 className="h-2.5 w-2.5" />
+              Kompletne
+            </Badge>
+          )}
           {showOwnerBadge && getOwnerBadge(exercise.ownerId)}
           {!showOwnerBadge && isOwner && <Badge variant="outline" className="text-[10px]">Własne</Badge>}
           {showUsageCount &&
