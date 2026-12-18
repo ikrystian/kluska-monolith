@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useForm, useFieldArray, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -30,7 +30,8 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
-import { SetTypeModal } from '@/components/workout/SetTypeModal';
+import { SetActionsSheet, SetNumberMark } from '@/components/workout/SetActionsSheet';
+import { SET_NOTE_MAX_LENGTH, describeSet, dropSetFrom } from '@/lib/set-actions';
 import { type ExerciseType, getSetTypeConfig } from '@/lib/set-type-config';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { cn } from '@/lib/utils';
@@ -85,6 +86,7 @@ const workoutSetSchema = z.object({
     restTimeSeconds: z.coerce.number()
         .min(0, t('Przerwa nie może być ujemna'))
         .max(600, t('Maksymalnie 10 minut przerwy')),
+    note: z.string().max(SET_NOTE_MAX_LENGTH).optional(),
 }).refine(data => {
     // If weightUnit is 'rpe', ensure rpe is provided
     if (data.weightUnit === 'rpe' && !data.rpe) {
@@ -654,7 +656,7 @@ function ExerciseSeriesItem({
     onConfirmRequest: (confirm: ConfirmState) => void,
 }) {
     const { toast } = useToast();
-    const { fields: setFields, append: appendSet, remove: removeSet } = useFieldArray({
+    const { fields: setFields, append: appendSet, insert: insertSet, remove: removeSet } = useFieldArray({
         control: form.control,
         name: `exerciseSeries.${index}.sets`,
     });
@@ -715,6 +717,17 @@ function ExerciseSeriesItem({
         if (lastSet) {
             appendSet({ ...lastSet });
         }
+    };
+
+    // Menu serii: kopia i drop set lądują zaraz po wskazanej serii.
+    const handleCopySet = (setIndex: number) => {
+        const source = form.getValues(`exerciseSeries.${index}.sets.${setIndex}`);
+        if (source) insertSet(setIndex + 1, { ...source, note: undefined });
+    };
+
+    const handleAddDropSet = (setIndex: number) => {
+        const source = form.getValues(`exerciseSeries.${index}.sets.${setIndex}`);
+        if (source) insertSet(setIndex + 1, dropSetFrom(source));
     };
 
     const handleClearSets = () => {
@@ -865,34 +878,54 @@ function ExerciseSeriesItem({
                                         const typeValue: SetType = form.watch(`exerciseSeries.${index}.sets.${setIndex}.type`) || SetType.WorkingSet;
                                         const typeConfig = getSetTypeConfig(typeValue);
                                         const TypeIcon = typeConfig.icon;
+                                        const setValues = form.watch(`exerciseSeries.${index}.sets.${setIndex}`);
+                                        const setNote: string = setValues?.note ?? '';
+                                        const renderSetMenu = (trigger: ReactNode) => (
+                                            <SetActionsSheet
+                                                setNumber={setIndex + 1}
+                                                subtitle={setValues ? describeSet(setValues, exerciseType, t('powt.')) : undefined}
+                                                type={typeValue}
+                                                onTypeChange={(val) => form.setValue(`exerciseSeries.${index}.sets.${setIndex}.type`, val)}
+                                                onAddDropSet={exerciseType === 'weight' ? () => handleAddDropSet(setIndex) : undefined}
+                                                onCopy={() => handleCopySet(setIndex)}
+                                                note={setNote}
+                                                onNoteChange={(value) =>
+                                                    form.setValue(`exerciseSeries.${index}.sets.${setIndex}.note`, value || undefined, { shouldDirty: true })
+                                                }
+                                                onDelete={() => removeSet(setIndex)}
+                                                canDelete={setFields.length > 1}
+                                                renderTrigger={trigger}
+                                            />
+                                        );
 
                                         return (
                                             <motion.div key={setField.id} {...listItemMotion}>
                                                 <div className={cn('grid items-center gap-1.5', gridColsClass)}>
-                                                    <span className="text-center text-sm font-semibold tabular-nums text-muted-foreground">
-                                                        {setIndex + 1}
-                                                    </span>
-                                                    <SetTypeModal
-                                                        value={typeValue}
-                                                        onChange={(val) => form.setValue(`exerciseSeries.${index}.sets.${setIndex}.type`, val)}
-                                                        onDeleteSet={() => removeSet(setIndex)}
-                                                        renderTrigger={
-                                                            <Button
-                                                                type="button"
-                                                                variant="outline"
-                                                                size="icon"
-                                                                aria-label={t('Typ serii: {name}. Dotknij, aby zmienić lub usunąć serię.', { name: typeConfig.name })}
-                                                                className={cn(
-                                                                    'h-11 w-11 rounded-lg',
-                                                                    typeConfig.bgColorClass,
-                                                                    typeConfig.borderColorClass,
-                                                                    typeConfig.colorClass
-                                                                )}
-                                                            >
-                                                                <TypeIcon className="h-4 w-4" />
-                                                            </Button>
-                                                        }
-                                                    />
+                                                    {renderSetMenu(
+                                                        <button
+                                                            type="button"
+                                                            aria-label={t('Seria {number}: {type}. Otwórz menu serii', { number: setIndex + 1, type: typeConfig.name })}
+                                                            className="grid h-11 place-items-center rounded-lg text-center text-sm font-semibold tabular-nums text-muted-foreground active:bg-secondary"
+                                                        >
+                                                            <SetNumberMark type={SetType.WorkingSet} number={setIndex + 1} hasNote={Boolean(setNote.trim())} />
+                                                        </button>
+                                                    )}
+                                                    {renderSetMenu(
+                                                        <Button
+                                                            type="button"
+                                                            variant="outline"
+                                                            size="icon"
+                                                            aria-label={t('Typ serii: {name}. Dotknij, aby otworzyć menu serii.', { name: typeConfig.name })}
+                                                            className={cn(
+                                                                'h-11 w-11 rounded-lg',
+                                                                typeConfig.bgColorClass,
+                                                                typeConfig.borderColorClass,
+                                                                typeConfig.colorClass
+                                                            )}
+                                                        >
+                                                            <TypeIcon className="h-4 w-4" />
+                                                        </Button>
+                                                    )}
 
                                                     {exerciseType === 'weight' ? (
                                                         <>
@@ -957,6 +990,9 @@ function ExerciseSeriesItem({
                                                         {...form.register(`exerciseSeries.${index}.sets.${setIndex}.restTimeSeconds`)}
                                                     />
                                                 </div>
+                                                {setNote.trim() && (
+                                                    <p className="truncate pl-8 pt-0.5 text-xs italic text-muted-foreground">{setNote}</p>
+                                                )}
                                             </motion.div>
                                         );
                                     })}

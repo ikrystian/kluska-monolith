@@ -17,6 +17,7 @@ import { type Exercise, SetType } from '@/lib/types';
 import { type ExerciseType } from '@/lib/set-type-config';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
+import { dropSetFrom } from '@/lib/set-actions';
 import {
   ChevronLeft,
   ChevronRight,
@@ -42,6 +43,7 @@ interface LogFormValues {
       completed?: boolean;
       duration?: number;
       rpe?: number;
+      note?: string;
     }[];
     tempo?: string;
     tip?: string;
@@ -406,6 +408,31 @@ export function CarouselWorkoutView({
     [form]
   );
 
+  // Insert a set right after `setIndex` (copy / drop set from the set menu)
+  const insertSetAfter = useCallback(
+    (exerciseIndex: number, setIndex: number, makeSet: (source: any) => any) => {
+      const currentSets = form.getValues(`exerciseSeries.${exerciseIndex}.sets`) || [];
+      const source = currentSets[setIndex];
+      if (!source) return;
+      const updated = [...currentSets.slice(0, setIndex + 1), makeSet(source), ...currentSets.slice(setIndex + 1)].map(
+        (s, idx) => ({ ...s, number: idx + 1 })
+      );
+      form.setValue(`exerciseSeries.${exerciseIndex}.sets`, updated);
+    },
+    [form]
+  );
+
+  const handleCopySet = useCallback(
+    (exerciseIndex: number, setIndex: number) =>
+      insertSetAfter(exerciseIndex, setIndex, (source) => ({ ...source, rpe: undefined, note: undefined, completed: false })),
+    [insertSetAfter]
+  );
+
+  const handleAddDropSet = useCallback(
+    (exerciseIndex: number, setIndex: number) => insertSetAfter(exerciseIndex, setIndex, (source) => dropSetFrom(source)),
+    [insertSetAfter]
+  );
+
   // Update set type
   const handleSetTypeChange = useCallback(
     (exerciseIndex: number, setIndex: number, type: SetType) => {
@@ -606,6 +633,17 @@ export function CarouselWorkoutView({
                           handleSetTypeChange(slide.exerciseIndex, slide.setIndex, val)
                         }
                         onDeleteSet={() => handleDeleteSet(slide.exerciseIndex, slide.setIndex)}
+                        canDeleteSet={exerciseData.sets.length > 1}
+                        onCopySet={() => handleCopySet(slide.exerciseIndex, slide.setIndex)}
+                        onAddDropSet={() => handleAddDropSet(slide.exerciseIndex, slide.setIndex)}
+                        note={setData.note}
+                        onNoteChange={(value) =>
+                          form.setValue(`exerciseSeries.${slide.exerciseIndex}.sets.${slide.setIndex}.note`, value || undefined)
+                        }
+                        restSeconds={setData.restTimeSeconds || 0}
+                        onRestChange={(value) =>
+                          form.setValue(`exerciseSeries.${slide.exerciseIndex}.sets.${slide.setIndex}.restTimeSeconds`, value)
+                        }
                         onAddSet={() => handleAddSetToExercise(slide.exerciseIndex)}
                         userId={userId}
                         isCompleted={setData.completed}

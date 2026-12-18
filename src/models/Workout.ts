@@ -35,6 +35,7 @@ const WorkoutSchema = new Schema<IWorkout>(
                         restTimeSeconds: { type: Number, required: true },
                         completed: { type: Boolean },
                         duration: { type: Number },
+                        note: { type: String, maxlength: 200 },
                     },
                 ],
             },

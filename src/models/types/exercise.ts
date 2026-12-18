@@ -90,6 +90,8 @@ export interface WorkoutSet {
   duration?: number;
   restTimeSeconds: number;
   completed?: boolean;
+  /** Notatka do serii (menu serii, maks. 200 znaków). */
+  note?: string;
 }
 
 export interface ExerciseSeries {

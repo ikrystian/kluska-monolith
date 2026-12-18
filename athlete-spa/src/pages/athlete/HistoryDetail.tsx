@@ -762,6 +762,9 @@ export default function HistoryDetailPage() {
                             )}
                           </div>
                         </div>
+                        {set.note?.trim() && (
+                          <p className="basis-full pl-[2.125rem] text-xs italic text-muted-foreground">{set.note}</p>
+                        )}
                       </div>
                     );
                   })}

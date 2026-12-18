@@ -71,7 +71,8 @@ import { exercisesLabel, plural, pluralForm, setsLabel } from '@/lib/plural';
 import { formatDate, localeTag, t, tv } from '@/i18n';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { CarouselWorkoutView } from '@/components/workout/CarouselWorkoutView';
-import { SetTypeModal } from '@/components/workout/SetTypeModal';
+import { SetActionsSheet, SetNumberMark } from '@/components/workout/SetActionsSheet';
+import { SET_NOTE_MAX_LENGTH, describeSet, dropSetFrom } from '@/lib/set-actions';
 import { getSetTypeConfig, type ExerciseType } from '@/lib/set-type-config';
 import { useMotionValue, useTransform, type PanInfo } from 'framer-motion';
 import { AnimatePresence, motion, listItemMotion } from '@/components/motion';
@@ -239,6 +240,7 @@ const setSchema = z.object({
   duration: z.coerce.number().min(0, t('Czas musi być dodatni.')).optional(),
   rpe: z.coerce.number().min(1).max(10).optional(),
   completed: z.boolean().optional(),
+  note: z.string().max(SET_NOTE_MAX_LENGTH).optional(),
 });
 
 const exerciseSeriesSchema = z.object({
@@ -272,7 +274,9 @@ function workoutToLogValues(workout: Workout): LogFormValues {
         weight: s.weight || 0,
         restTimeSeconds: s.restTimeSeconds || 60,
         duration: undefined, // WorkoutSet doesn't have duration in data.ts, but ExerciseSeries might? No.
-        completed: false
+        completed: false,
+        // Notatka trenera/autora szablonu do serii przechodzi do sesji.
+        ...(s.note ? { note: s.note } : {}),
       })),
       tempo: series.tempo || "2-0-2-0",
       tip: series.tip
@@ -1998,7 +2002,7 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
   const handleCloneSet = (setIndex: number) => {
     const source = getValues(`exerciseSeries.${index}.sets.${setIndex}`);
     if (!source) return;
-    insert(setIndex + 1, {
+    insertSetAfter(setIndex, {
       number: setIndex + 2,
       type: source.type || SetType.WorkingSet,
       reps: source.reps ?? 0,
@@ -2007,6 +2011,25 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
       duration: source.duration,
       completed: false,
     });
+  };
+
+  // Drop set: zaraz po serii, ~20% mniej ciężaru, te same powtórzenia.
+  const handleAddDropSet = (setIndex: number) => {
+    const source = getValues(`exerciseSeries.${index}.sets.${setIndex}`);
+    if (!source) return;
+    insertSetAfter(setIndex, {
+      ...dropSetFrom({
+        reps: source.reps ?? 0,
+        weight: source.weight ?? 0,
+        duration: source.duration,
+        restTimeSeconds: Number(source.restTimeSeconds) || 60,
+      }),
+      number: setIndex + 2,
+    });
+  };
+
+  const insertSetAfter = (setIndex: number, set: LogFormValues['exerciseSeries'][number]['sets'][number]) => {
+    insert(setIndex + 1, set);
     setValidationErrors(prev => {
       const next: Record<number, string> = {};
       for (const [k, v] of Object.entries(prev)) {
@@ -2199,32 +2222,46 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
                         gridColumns
                       )}
                     >
-                      {/* Set number doubles as the type picker: number = working set,
-                    colored icon = special set. The modal also allows deleting. */}
+                      {/* Set number opens the set menu (openGym-style): failure, drop set,
+                    copy, note, warm-up, type, rest after the set, delete. */}
                       <FormField
                         control={control}
                         name={`exerciseSeries.${index}.sets.${setIndex}.type`}
                         render={({ field }) => {
-                          const typeConfig = getSetTypeConfig(field.value || SetType.WorkingSet);
-                          const isWorkingSet = (field.value || SetType.WorkingSet) === SetType.WorkingSet;
-                          const TypeIcon = typeConfig.icon;
+                          const setType = field.value || SetType.WorkingSet;
+                          const typeConfig = getSetTypeConfig(setType);
+                          const isWorkingSet = setType === SetType.WorkingSet;
+                          const set = sets?.[setIndex];
+                          const note = set?.note ?? '';
                           return (
                             <FormItem className="space-y-0">
                               <FormControl>
-                                <SetTypeModal
-                                  value={field.value || SetType.WorkingSet}
-                                  onChange={field.onChange}
-                                  onDeleteSet={() => setPendingDeleteSetIndex(setIndex)}
+                                <SetActionsSheet
+                                  setNumber={setIndex + 1}
+                                  subtitle={set ? describeSet(set, exerciseType, t('powt.')) : undefined}
+                                  type={setType}
+                                  onTypeChange={field.onChange}
+                                  onAddDropSet={exerciseType === 'weight' ? () => handleAddDropSet(setIndex) : undefined}
+                                  onCopy={() => handleCloneSet(setIndex)}
+                                  note={note}
+                                  onNoteChange={(value) =>
+                                    setValue(`exerciseSeries.${index}.sets.${setIndex}.note`, value || undefined, { shouldDirty: true })
+                                  }
+                                  restSeconds={Number(set?.restTimeSeconds) || 0}
+                                  onRestChange={(seconds) =>
+                                    setValue(`exerciseSeries.${index}.sets.${setIndex}.restTimeSeconds`, seconds, { shouldDirty: true })
+                                  }
+                                  onDelete={() => setPendingDeleteSetIndex(setIndex)}
                                   renderTrigger={
                                     <button
                                       type="button"
-                                      aria-label={t('Seria {number}: {type}', { number: setIndex + 1, type: typeConfig.name })}
+                                      aria-label={t('Seria {number}: {type}. Otwórz menu serii', { number: setIndex + 1, type: typeConfig.name })}
                                       className={cn(
-                                        'flex h-11 w-full items-center justify-center rounded-lg text-xs font-semibold tabular-nums',
+                                        'flex h-11 w-full items-center justify-center rounded-lg text-xs font-semibold tabular-nums active:bg-secondary',
                                         isWorkingSet ? 'text-muted-foreground/80' : cn(typeConfig.bgColorClass, typeConfig.colorClass)
                                       )}
                                     >
-                                      {isWorkingSet ? setIndex + 1 : <TypeIcon className="h-3.5 w-3.5" />}
+                                      <SetNumberMark type={setType} number={setIndex + 1} hasNote={Boolean(note.trim())} />
                                     </button>
                                   }
                                 />
@@ -2405,6 +2442,11 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
                         )}
                       />
                     </div>
+                    {sets?.[setIndex]?.note?.trim() && (
+                      <p className="truncate px-2 pb-1.5 text-xs italic text-muted-foreground">
+                        {sets[setIndex].note}
+                      </p>
+                    )}
                   </SwipeableSetRow>
                 </motion.div>
               )

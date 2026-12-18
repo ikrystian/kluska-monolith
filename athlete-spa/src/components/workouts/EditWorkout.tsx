@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, type ReactNode } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -16,8 +16,9 @@ import { useExercisesByIds } from '@/hooks/useExercisesByIds';
 import { Loader2, Plus, Trash2, ChevronUp, ChevronDown, Copy, ChevronRight, Search } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
-import { SetTypeButton } from '@/components/workout/SetTypeModal';
-import { type ExerciseType } from '@/lib/set-type-config';
+import { SetActionsSheet } from '@/components/workout/SetActionsSheet';
+import { type ExerciseType, getSetTypeConfig } from '@/lib/set-type-config';
+import { SET_NOTE_MAX_LENGTH, describeSet, dropSetFrom } from '@/lib/set-actions';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { cn } from '@/lib/utils';
 import { AnimatePresence, motion, listItemMotion } from '@/components/motion';
@@ -54,6 +55,7 @@ const workoutSetSchema = z.object({
     restTimeSeconds: z.coerce.number()
         .min(0, t('Przerwa nie może być ujemna'))
         .max(600, t('Maksymalnie 10 minut przerwy')),
+    note: z.string().max(SET_NOTE_MAX_LENGTH).optional(),
 }).refine(data => {
     // If weightUnit is 'rpe', ensure rpe is provided
     if (data.weightUnit === 'rpe' && !data.rpe) {
@@ -159,6 +161,7 @@ export function EditWorkout({ workoutId, onSuccess, redirectPath }: EditWorkoutP
                         restTimeSeconds: set.restTimeSeconds || 60,
                         weightUnit: set.weightUnit || 'kg',
                         rpe: set.rpe,
+                        ...(set.note ? { note: set.note } : {}),
                     })),
                 })),
             };
@@ -453,7 +456,7 @@ function ExerciseSeriesItem({
 }) {
     const [weightUnit, setWeightUnit] = useState<'kg' | 'rpe'>('kg');
     const { toast } = useToast();
-    const { fields: setFields, append: appendSet, remove: removeSet } = useFieldArray({
+    const { fields: setFields, append: appendSet, insert: insertSet, remove: removeSet } = useFieldArray({
         control: form.control,
         name: `exerciseSeries.${index}.sets`,
     });
@@ -522,6 +525,42 @@ function ExerciseSeriesItem({
     const handleDuplicateSet = (setIndex: number) => {
         const set = form.getValues(`exerciseSeries.${index}.sets.${setIndex}`);
         appendSet({ ...set });
+    };
+
+    // Menu serii: kopia i drop set lądują zaraz po wskazanej serii.
+    const handleCopySetAfter = (setIndex: number) => {
+        const set = form.getValues(`exerciseSeries.${index}.sets.${setIndex}`);
+        if (set) insertSet(setIndex + 1, { ...set, note: undefined });
+    };
+
+    const handleAddDropSet = (setIndex: number) => {
+        const set = form.getValues(`exerciseSeries.${index}.sets.${setIndex}`);
+        if (set) insertSet(setIndex + 1, dropSetFrom(set));
+    };
+
+    const renderSetMenu = (setIndex: number, trigger: ReactNode) => {
+        const values = form.watch(`exerciseSeries.${index}.sets.${setIndex}`);
+        return (
+            <SetActionsSheet
+                setNumber={setIndex + 1}
+                subtitle={values ? describeSet(values, exerciseType, t('powt.')) : undefined}
+                type={values?.type || SetType.WorkingSet}
+                onTypeChange={(val) => form.setValue(`exerciseSeries.${index}.sets.${setIndex}.type`, val)}
+                onAddDropSet={exerciseType === 'weight' ? () => handleAddDropSet(setIndex) : undefined}
+                onCopy={() => handleCopySetAfter(setIndex)}
+                note={values?.note ?? ''}
+                onNoteChange={(value) =>
+                    form.setValue(`exerciseSeries.${index}.sets.${setIndex}.note`, value || undefined, { shouldDirty: true })
+                }
+                restSeconds={Number(values?.restTimeSeconds) || 0}
+                onRestChange={(seconds) =>
+                    form.setValue(`exerciseSeries.${index}.sets.${setIndex}.restTimeSeconds`, seconds, { shouldDirty: true })
+                }
+                onDelete={() => removeSet(setIndex)}
+                canDelete={setFields.length > 1}
+                renderTrigger={trigger}
+            />
+        );
     };
 
     return (
@@ -685,7 +724,19 @@ function ExerciseSeriesItem({
                                         <motion.div key={setField.id} {...listItemMotion}>
                                         <div className="grid grid-cols-2 gap-2 items-center border rounded-md p-2 bg-muted/20">
                                             <div className="col-span-2 flex justify-between items-center text-sm font-mono text-muted-foreground mb-2">
-                                                <span className="text-xs font-bold">{t('Seria {number}', { number: setIndex + 1 })}</span>
+                                                {renderSetMenu(
+                                                    setIndex,
+                                                    <button
+                                                        type="button"
+                                                        className="-mx-1 rounded px-1 text-xs font-bold active:bg-secondary"
+                                                        aria-label={t('Seria {number}. Otwórz menu serii', { number: setIndex + 1 })}
+                                                    >
+                                                        {t('Seria {number}', { number: setIndex + 1 })}
+                                                        {form.watch(`exerciseSeries.${index}.sets.${setIndex}.note`)?.trim() && (
+                                                            <span aria-hidden className="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-primary align-middle" />
+                                                        )}
+                                                    </button>
+                                                )}
                                                 <span className="sr-only">{setIndex + 1}</span>
                                                 <div className="flex gap-1">
                                                     <Button type="button" variant="ghost" size="icon" className="h-6 w-6" onClick={() => handleDuplicateSet(setIndex)}>
@@ -698,10 +749,28 @@ function ExerciseSeriesItem({
                                             </div>
 
                                             <div className="col-span-2">
-                                                <SetTypeButton
-                                                    value={form.watch(`exerciseSeries.${index}.sets.${setIndex}.type`) || SetType.WorkingSet}
-                                                    onChange={(val) => form.setValue(`exerciseSeries.${index}.sets.${setIndex}.type`, val)}
-                                                />
+                                                {(() => {
+                                                    const config = getSetTypeConfig(form.watch(`exerciseSeries.${index}.sets.${setIndex}.type`) || SetType.WorkingSet);
+                                                    const Icon = config.icon;
+                                                    return renderSetMenu(
+                                                        setIndex,
+                                                        <Button
+                                                            type="button"
+                                                            variant="outline"
+                                                            size="sm"
+                                                            aria-label={t('Typ serii: {name}. Dotknij, aby otworzyć menu serii.', { name: config.name })}
+                                                            className={cn('h-8 gap-1 px-2', config.bgColorClass, config.borderColorClass, config.colorClass)}
+                                                        >
+                                                            <Icon className="h-4 w-4" />
+                                                            <span className="max-w-[80px] truncate text-xs">{config.shortName}</span>
+                                                        </Button>
+                                                    );
+                                                })()}
+                                                {form.watch(`exerciseSeries.${index}.sets.${setIndex}.note`)?.trim() && (
+                                                    <p className="mt-1 truncate text-xs italic text-muted-foreground">
+                                                        {form.watch(`exerciseSeries.${index}.sets.${setIndex}.note`)}
+                                                    </p>
+                                                )}
                                             </div>
 
                                             {exerciseType === 'weight' ? (

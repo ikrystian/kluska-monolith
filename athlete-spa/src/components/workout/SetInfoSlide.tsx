@@ -14,10 +14,12 @@ import {
   Sparkles,
   History,
   PlusCircle,
+  NotebookPen,
 } from 'lucide-react';
 import { SetType, type Exercise } from '@/lib/types';
 import { type ExerciseType, getSetTypeConfig } from '@/lib/set-type-config';
-import { SetTypeModal } from '@/components/workout/SetTypeModal';
+import { SetActionsSheet } from '@/components/workout/SetActionsSheet';
+import { describeSet } from '@/lib/set-actions';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
@@ -50,6 +52,14 @@ export interface SetInfoSlideProps {
   onSetTypeChange?: (value: SetType) => void;
   onDeleteSet?: () => void;
   onAddSet?: () => void;
+  /** Menu serii: kopia, drop set, notatka i przerwa po serii. */
+  onCopySet?: () => void;
+  onAddDropSet?: () => void;
+  note?: string;
+  onNoteChange?: (note: string) => void;
+  restSeconds?: number;
+  onRestChange?: (seconds: number) => void;
+  canDeleteSet?: boolean;
   userId?: string | null;
   isCompleted?: boolean;
   validationError?: string | null;
@@ -220,6 +230,13 @@ export function SetInfoSlide({
   onSetTypeChange,
   onDeleteSet,
   onAddSet,
+  onCopySet,
+  onAddDropSet,
+  note,
+  onNoteChange,
+  restSeconds,
+  onRestChange,
+  canDeleteSet,
   userId,
   isCompleted,
   validationError,
@@ -268,16 +285,44 @@ export function SetInfoSlide({
         <div>
           <div className="flex items-center justify-between gap-2 mb-2">
             <div className="flex items-center gap-1.5 flex-wrap">
-              {/* Tap-to-change Set Type modal */}
+              {/* Tap the set type chip to open the set menu */}
               {onSetTypeChange ? (
-                <SetTypeModal
-                  value={setType}
-                  onChange={(newType) => {
+                <SetActionsSheet
+                  setNumber={setIndex + 1}
+                  subtitle={describeSet(
+                    { reps: actualReps, weight: actualWeight, duration: actualDuration },
+                    exerciseType,
+                    t('powt.')
+                  )}
+                  type={setType}
+                  onTypeChange={(newType) => {
                     onStartEditing?.();
                     onSetTypeChange(newType);
                   }}
-                  onDeleteSet={onDeleteSet}
-                  compact={false}
+                  onAddDropSet={exerciseType === 'weight' ? onAddDropSet : undefined}
+                  onCopy={onCopySet}
+                  note={note}
+                  onNoteChange={onNoteChange}
+                  restSeconds={restSeconds}
+                  onRestChange={onRestChange}
+                  onDelete={onDeleteSet}
+                  canDelete={canDeleteSet}
+                  renderTrigger={
+                    <button
+                      type="button"
+                      aria-label={t('Seria {number}: {type}. Otwórz menu serii', { number: setIndex + 1, type: setTypeConfig.name })}
+                      className={cn(
+                        'inline-flex h-8 items-center gap-1 rounded-lg border px-2 text-xs font-semibold transition-colors active:scale-95',
+                        setTypeConfig.bgColorClass,
+                        setTypeConfig.borderColorClass,
+                        setTypeConfig.colorClass
+                      )}
+                    >
+                      <setTypeConfig.icon className="h-4 w-4" />
+                      <span className="max-w-[80px] truncate">{setTypeConfig.shortName}</span>
+                      {note?.trim() && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-primary" />}
+                    </button>
+                  }
                 />
               ) : (
                 <span className={cn('inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold', setTypeConfig.bgColorClass, setTypeConfig.colorClass)}>
@@ -362,6 +407,14 @@ export function SetInfoSlide({
             <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span className={cn(!tipExpanded && 'line-clamp-1')}>{tip}</span>
           </button>
+        )}
+
+        {/* Set note */}
+        {note?.trim() && (
+          <p className="flex items-start gap-2 rounded-xl bg-secondary/60 px-3 py-2 text-xs italic text-muted-foreground">
+            <NotebookPen className="mt-0.5 h-3.5 w-3.5 shrink-0 not-italic" />
+            <span>{note}</span>
+          </p>
         )}
 
         {/* Validation error banner */}

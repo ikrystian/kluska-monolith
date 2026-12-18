@@ -13,6 +13,7 @@ export interface IWorkoutSet {
   restTimeSeconds: number;
   duration?: number;
   completed: boolean;
+  note?: string;
 }
 
 export interface IExerciseSeries {
@@ -63,7 +64,8 @@ const WorkoutSetSchema = new Schema<IWorkoutSet>({
   rpe: { type: Number },
   restTimeSeconds: { type: Number, default: 60 },
   duration: { type: Number },
-  completed: { type: Boolean, default: false }
+  completed: { type: Boolean, default: false },
+  note: { type: String, maxlength: 200 },
 });
 
 // We need to define a schema for the embedded exercise snapshot
