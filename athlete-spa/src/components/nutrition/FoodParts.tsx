@@ -57,7 +57,7 @@ export function MealTypePicker({ value, onChange, compact }: { value: MealType; 
                         aria-checked={active}
                         onClick={() => onChange(type)}
                         className={cn(
-                            'flex min-w-0 items-center font-semibold transition-colors',
+                            'press flex min-w-0 items-center font-semibold transition-colors',
                             compact
                                 ? cn('h-8 justify-center px-1 text-[12.5px]', active ? 'bg-foreground text-background' : 'text-muted-foreground')
                                 : cn('flex-col gap-1.5 text-[11px]', active ? 'text-foreground' : 'text-muted-foreground')
@@ -125,7 +125,7 @@ export function SubHeader({ title, onBack, action }: { title: string; onBack: ()
                 type="button"
                 onClick={onBack}
                 aria-label={t('Wstecz')}
-                className="-ml-1.5 grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors active:bg-secondary"
+                className="press -ml-1.5 grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors active:bg-secondary"
             >
                 <ArrowLeft className="h-5 w-5" />
             </button>
@@ -245,7 +245,7 @@ export function QuickAddButton({ label, busy, added, onClick }: { label: string;
             disabled={busy || added}
             aria-label={added ? t('Dodano: {label}', { label }) : label}
             className={cn(
-                'grid h-9 w-9 shrink-0 place-items-center rounded-full transition-colors',
+                'press grid h-9 w-9 shrink-0 place-items-center rounded-full transition-colors',
                 added ? 'bg-lime text-lime-foreground' : 'bg-background/70 text-primary active:bg-background'
             )}
         >

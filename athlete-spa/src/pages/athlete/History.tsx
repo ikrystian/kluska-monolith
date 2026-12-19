@@ -379,7 +379,7 @@ export default function HistoryPage() {
               aria-selected={filter === f.value}
               onClick={() => selectFilter(f.value)}
               className={cn(
-                'h-9 shrink-0 rounded-full px-3.5 text-sm font-semibold transition-colors',
+                'press h-9 shrink-0 rounded-full px-3.5 text-sm font-semibold transition-colors',
                 filter === f.value ? 'bg-foreground text-background' : 'bg-card text-muted-foreground'
               )}
             >
@@ -392,7 +392,7 @@ export default function HistoryPage() {
             type="button"
             onClick={() => setEditMode(value => !value)}
             className={cn(
-              '-my-2 shrink-0 py-2 pl-2 text-sm font-semibold transition-colors',
+              'press -my-2 shrink-0 py-2 pl-2 text-sm font-semibold transition-colors',
               editing ? 'text-volt' : 'text-muted-foreground active:text-foreground'
             )}
           >
@@ -449,7 +449,7 @@ export default function HistoryPage() {
                 description={t('Brak treningów. Czas na odpoczynek albo zaplanowanie czegoś.')}
               />
             ) : calendarView === 'strip' ? (
-              <ul className="space-y-2">
+              <ul className="stagger-rise space-y-2">
                 {dayAgendaItems.map(item => {
                   const event = toAgendaEvent(item);
                   return (

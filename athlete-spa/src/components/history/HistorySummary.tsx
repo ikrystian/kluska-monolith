@@ -145,7 +145,7 @@ export function HistorySummary({
             aria-selected={calendarView === 'month'}
             onClick={() => onCalendarViewChange('month')}
             className={cn(
-              'inline-flex h-8 items-center gap-1.5 rounded-[10px] px-2.5 text-xs font-semibold transition-colors',
+              'press inline-flex h-8 items-center gap-1.5 rounded-[10px] px-2.5 text-xs font-semibold transition-colors',
               calendarView === 'month' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'
             )}
           >
@@ -158,7 +158,7 @@ export function HistorySummary({
             aria-selected={calendarView === 'strip'}
             onClick={() => onCalendarViewChange('strip')}
             className={cn(
-              'inline-flex h-8 items-center gap-1.5 rounded-[10px] px-2.5 text-xs font-semibold transition-colors',
+              'press inline-flex h-8 items-center gap-1.5 rounded-[10px] px-2.5 text-xs font-semibold transition-colors',
               calendarView === 'strip' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'
             )}
           >
@@ -192,7 +192,7 @@ export function HistorySummary({
                 type="button"
                 onClick={() => shiftMonth(-1)}
                 aria-label={t('Poprzedni miesiąc')}
-                className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary active:bg-secondary"
+                className="press grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary active:bg-secondary"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -203,7 +203,7 @@ export function HistorySummary({
                 type="button"
                 onClick={() => shiftMonth(1)}
                 aria-label={t('Następny miesiąc')}
-                className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary active:bg-secondary"
+                className="press grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary active:bg-secondary"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>

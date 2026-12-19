@@ -300,7 +300,7 @@ function ThemeRow() {
                 setTheme(id);
               }}
               className={cn(
-                'h-8 rounded-full px-2 text-[13px] font-semibold transition-colors min-[360px]:px-3',
+                'press h-8 rounded-full px-2 text-[13px] font-semibold transition-colors min-[360px]:px-3',
                 active ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground active:text-foreground'
               )}
             >
@@ -324,7 +324,7 @@ function HintChips({ onPick }: { onPick: (hint: string) => void }) {
             haptic('tap');
             onPick(hint);
           }}
-          className="h-9 rounded-full bg-card px-3.5 text-[13px] font-semibold transition-colors active:bg-secondary"
+          className="press h-9 rounded-full bg-card px-3.5 text-[13px] font-semibold transition-colors active:bg-secondary"
         >
           {hint}
         </button>
@@ -439,7 +439,7 @@ export default function MenuPage() {
                 inputRef.current?.focus();
               }}
               aria-label={t('Wyczyść wyszukiwanie')}
-              className="absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-muted-foreground active:bg-secondary"
+              className="press absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-muted-foreground active:bg-secondary"
             >
               <X className="h-4 w-4" />
             </button>
@@ -449,7 +449,7 @@ export default function MenuPage() {
           <button
             type="button"
             onClick={closeSearch}
-            className="h-12 shrink-0 px-1 text-[15px] font-semibold text-primary active:opacity-60"
+            className="press h-12 shrink-0 px-1 text-[15px] font-semibold text-primary active:opacity-60"
           >
             {t('Anuluj')}
           </button>

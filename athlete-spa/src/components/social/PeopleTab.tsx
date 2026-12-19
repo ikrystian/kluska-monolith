@@ -105,7 +105,7 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
             type="button"
             onClick={() => setSearch('')}
             aria-label={t('Wyczyść')}
-            className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground"
+            className="press absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground"
           >
             <X className="h-4 w-4" />
           </button>
@@ -230,7 +230,7 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
                       type="button"
                       disabled={!a.nickname}
                       onClick={() => onProfileClick(a.userId)}
-                      className="flex w-full min-w-0 flex-col items-center transition-opacity enabled:hover:opacity-80"
+                      className="press-card flex w-full min-w-0 flex-col items-center transition-opacity enabled:hover:opacity-80"
                     >
                       <SocialAvatar user={a} className="h-16 w-16" />
                       <p className="mt-2.5 w-full truncate text-sm font-semibold">{socialName(a)}</p>
@@ -426,7 +426,7 @@ function PersonList({ children, highlight }: { children: ReactNode; highlight?: 
   return (
     <ul
       className={cn(
-        'divide-y divide-border',
+        'stagger-rise divide-y divide-border',
         highlight && 'border-l-[3px] border-primary pl-3'
       )}
     >

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { t, tx } from '@/i18n';
+import { PRESS_SCALE, springPress } from '@/components/motion';
 import { EASE, RevealText, Rise, RollingNumber, STAGGER } from './motion';
 
 interface SegmentedProgressProps {
@@ -99,7 +100,8 @@ export function OnboardingShell({
             type="button"
             onClick={onBack}
             aria-label={t('Wstecz')}
-            whileTap={{ scale: 0.86, x: -3 }}
+            whileTap={{ scale: PRESS_SCALE, x: -3 }}
+            transition={springPress}
             className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-foreground active:bg-secondary"
           >
             <ChevronLeft className="h-6 w-6" />
@@ -109,7 +111,7 @@ export function OnboardingShell({
             <button
               type="button"
               onClick={onSkip}
-              className="h-11 shrink-0 rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors active:bg-secondary active:text-foreground"
+              className="press h-11 shrink-0 rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors active:bg-secondary active:text-foreground"
             >
               {t('Pomiń')}
             </button>

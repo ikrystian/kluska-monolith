@@ -4,7 +4,7 @@ import { Cake, ChevronDown, HeartPulse } from 'lucide-react';
 import { pluralForm } from '@/lib/plural';
 import { cn } from '@/lib/utils';
 import { t, tx } from '@/i18n';
-import { Rise, RollingNumber } from '../motion';
+import { EASE, Rise, RollingNumber } from '../motion';
 
 interface BirthDateStepProps {
   value: string;
@@ -159,7 +159,7 @@ export function BirthDateStep({ value, onChange }: BirthDateStepProps) {
               initial={{ opacity: 0, x: -8 }}
               animate={{ opacity: 1, x: [-8, 6, -4, 0] }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.35 }}
+              transition={{ duration: 0.3, ease: EASE }}
               className="text-sm font-medium text-destructive"
             >
               {impossibleDate ? t('Taka data nie istnieje — sprawdź dzień.') : t('Wiek musi być między 13 a 100 lat.')}

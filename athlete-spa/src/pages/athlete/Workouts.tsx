@@ -373,7 +373,7 @@ export default function AthleteWorkoutsPage() {
               type="button"
               aria-label={t('Ukryj polecany')}
               onClick={() => setShowRecommendation(false)}
-              className="absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-black/50 text-white/80 backdrop-blur-md transition-colors hover:text-white"
+              className="press absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-black/50 text-white/80 backdrop-blur-md transition-colors hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
@@ -433,7 +433,7 @@ export default function AthleteWorkoutsPage() {
               type="button"
               aria-label={t('Wyczyść szukanie')}
               onClick={() => setQuery('')}
-              className="absolute right-3 top-1/2 grid h-5 w-5 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:text-foreground"
+              className="press absolute right-3 top-1/2 grid h-5 w-5 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:text-foreground"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -459,7 +459,7 @@ export default function AthleteWorkoutsPage() {
                   haptic('selection');
                 }}
                 className={cn(
-                  'flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-all',
+                  'press flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-all',
                   isSelected
                     ? 'bg-secondary text-foreground shadow-sm'
                     : 'text-muted-foreground hover:text-foreground'
@@ -498,7 +498,7 @@ export default function AthleteWorkoutsPage() {
               haptic('selection');
             }}
             className={cn(
-              'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors',
+              'press inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors',
               focusFilter === 'all'
                 ? 'bg-foreground text-background shadow-sm'
                 : 'bg-card text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
@@ -520,7 +520,7 @@ export default function AthleteWorkoutsPage() {
                   haptic('selection');
                 }}
                 className={cn(
-                  'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors',
+                  'press inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors',
                   isSelected
                     ? 'bg-foreground text-background shadow-sm'
                     : 'bg-card text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
@@ -558,7 +558,7 @@ export default function AthleteWorkoutsPage() {
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-card px-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+                  className="press inline-flex h-8 items-center gap-1.5 rounded-lg bg-card px-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
                 >
                   <ArrowUpDown className="h-3 w-3" />
                   <span className="hidden sm:inline">
@@ -593,7 +593,7 @@ export default function AthleteWorkoutsPage() {
                 aria-label={t('Widok siatki')}
                 onClick={() => handleViewChange('grid')}
                 className={cn(
-                  'grid h-7 w-7 place-items-center rounded-md transition-colors',
+                  'press grid h-7 w-7 place-items-center rounded-md transition-colors',
                   viewMode === 'grid'
                     ? 'bg-secondary text-foreground shadow-sm'
                     : 'text-muted-foreground hover:text-foreground'
@@ -606,7 +606,7 @@ export default function AthleteWorkoutsPage() {
                 aria-label={t('Widok listy')}
                 onClick={() => handleViewChange('list')}
                 className={cn(
-                  'grid h-7 w-7 place-items-center rounded-md transition-colors',
+                  'press grid h-7 w-7 place-items-center rounded-md transition-colors',
                   viewMode === 'list'
                     ? 'bg-secondary text-foreground shadow-sm'
                     : 'text-muted-foreground hover:text-foreground'

@@ -82,7 +82,7 @@ export function SetTypeModal({ value, onChange, disabled, compact = false, rende
                 type="button"
                 onClick={() => handleSelect(config.type)}
                 className={cn(
-                  "flex items-start gap-3 p-3 rounded-lg border text-left transition-all",
+                  "press-card flex items-start gap-3 p-3 rounded-lg border text-left transition-all",
                   "hover:bg-secondary/50",
                   isSelected && "ring-2 ring-primary bg-primary/5",
                   config.borderColorClass

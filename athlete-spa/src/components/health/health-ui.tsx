@@ -162,7 +162,7 @@ export function LoadError({ onRetry, className }: { onRetry: () => void; classNa
   return (
     <div role="alert" className={cn('flex items-center justify-between gap-3 text-sm', className)}>
       <span className="min-w-0 text-muted-foreground">{t('Nie udało się pobrać danych.')}</span>
-      <button type="button" onClick={onRetry} className="-my-2 shrink-0 py-2 font-semibold text-primary active:opacity-70">
+      <button type="button" onClick={onRetry} className="press -my-2 shrink-0 py-2 font-semibold text-primary active:opacity-70">
         {t('Spróbuj ponownie')}
       </button>
     </div>

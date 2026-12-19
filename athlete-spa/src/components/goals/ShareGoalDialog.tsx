@@ -133,7 +133,7 @@ export function ShareGoalDialog({ goal, onClose }: ShareGoalDialogProps) {
                 aria-checked={active}
                 onClick={() => setShareFormat(id)}
                 className={cn(
-                  'flex h-9 items-center justify-center gap-1.5 rounded-full text-xs font-semibold transition-all',
+                  'press flex h-9 items-center justify-center gap-1.5 rounded-full text-xs font-semibold transition-all',
                   active ? 'bg-card text-foreground' : 'text-muted-foreground hover:text-foreground'
                 )}
               >

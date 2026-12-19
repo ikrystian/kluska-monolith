@@ -145,7 +145,7 @@ function NearbyList({ items, onPick, onClose }: { items: { gym: GymPoint; distan
           <X className="h-4 w-4" />
         </button>
       </div>
-      <ul className="divide-y divide-border/60">
+      <ul className="stagger-rise divide-y divide-border/60">
         {items.map(({ gym, distance }) => (
           <li key={gymId(gym)}>
             <button type="button" onClick={() => onPick(gym)} className="flex w-full items-center gap-3 py-2.5 text-left active:opacity-70">

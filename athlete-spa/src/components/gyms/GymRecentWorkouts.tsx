@@ -29,7 +29,7 @@ export function GymRecentWorkouts({ gymId }: { gymId: string }) {
   return (
     <div>
       <p className="mb-1.5 text-xs font-semibold text-muted-foreground">{t('Ostatnie treningi')}</p>
-      <ul className="space-y-2">
+      <ul className="stagger-rise space-y-2">
         {workouts.map(workout => (
           <li key={workout.id} className="flex gap-3 rounded-xl bg-secondary/60 p-2.5">
             <Avatar name={workout.user?.displayName} url={workout.user?.avatarUrl} />

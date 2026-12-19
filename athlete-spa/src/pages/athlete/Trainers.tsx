@@ -381,7 +381,7 @@ export default function AthleteTrainersPage() {
               type="button"
               onClick={() => setQuery('')}
               aria-label={t('Wyczyść wyszukiwanie')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              className="press absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
             >
               <X className="h-4 w-4" />
             </button>
@@ -398,7 +398,7 @@ export default function AthleteTrainersPage() {
               haptic('tap');
             }}
             className={cn(
-              'inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition-all',
+              'press inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition-all',
               modeFilter === 'online'
                 ? 'bg-primary text-primary-foreground shadow-sm'
                 : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
@@ -414,7 +414,7 @@ export default function AthleteTrainersPage() {
               haptic('tap');
             }}
             className={cn(
-              'inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition-all',
+              'press inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition-all',
               modeFilter === 'gym'
                 ? 'bg-primary text-primary-foreground shadow-sm'
                 : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
@@ -431,7 +431,7 @@ export default function AthleteTrainersPage() {
               haptic('tap');
             }}
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all',
+              'press inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all',
               onlyOpen
                 ? 'bg-volt text-background font-bold shadow-sm'
                 : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
@@ -446,7 +446,7 @@ export default function AthleteTrainersPage() {
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-semibold text-destructive hover:bg-destructive/20 ml-auto"
+              className="press inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-semibold text-destructive hover:bg-destructive/20 ml-auto"
             >
               <X className="h-3 w-3" /> {t('Wyczyść filtry')}
             </button>
@@ -463,7 +463,7 @@ export default function AthleteTrainersPage() {
                 haptic('tap');
               }}
               className={cn(
-                'shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors',
+                'press shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors',
                 city === null
                   ? 'bg-foreground text-background'
                   : 'bg-secondary/70 text-muted-foreground hover:text-foreground'
@@ -480,7 +480,7 @@ export default function AthleteTrainersPage() {
                   haptic('tap');
                 }}
                 className={cn(
-                  'shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors',
+                  'press shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors',
                   city === c
                     ? 'bg-foreground text-background'
                     : 'bg-secondary/70 text-muted-foreground hover:text-foreground'

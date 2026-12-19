@@ -84,7 +84,7 @@ export function ProgressChart({ measurements, metric, onMetricChange }: Progress
               onClick={() => setRange(r.id)}
               aria-pressed={range === r.id}
               className={cn(
-                'px-2.5 py-1 text-xs font-bold transition-colors',
+                'press px-2.5 py-1 text-xs font-bold transition-colors',
                 range === r.id ? 'bg-foreground text-background' : 'text-muted-foreground'
               )}
             >
@@ -103,7 +103,7 @@ export function ProgressChart({ measurements, metric, onMetricChange }: Progress
               onClick={() => onMetricChange(m.key)}
               aria-pressed={metric === m.key}
               className={cn(
-                'shrink-0 rounded-md border px-3 py-1.5 text-[13px] font-semibold transition-colors',
+                'press shrink-0 rounded-md border px-3 py-1.5 text-[13px] font-semibold transition-colors',
                 metric === m.key ? 'border-foreground bg-foreground text-background' : 'border-border text-muted-foreground hover:text-foreground'
               )}
             >

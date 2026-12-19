@@ -25,7 +25,7 @@ export function PushupsPlan({ state, onShowLevels }: { state: PushupPlanState; o
         title={levelLabel(state.level)}
         action={<HeadingLink onClick={onShowLevels}>{t('Wszystkie poziomy')}</HeadingLink>}
       />
-      <ol className="divide-y divide-border border-y border-border">
+      <ol className="stagger-rise divide-y divide-border border-y border-border">
         {days.map(day => {
           const done = state.needsTest || day.day < state.day;
           const today = !state.needsTest && day.day === state.day;

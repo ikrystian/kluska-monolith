@@ -111,7 +111,7 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
             aria-pressed={layout === 'grid'}
             aria-label={t('Widok siatki')}
             className={cn(
-              'grid h-8 w-8 place-items-center transition-colors',
+              'press grid h-8 w-8 place-items-center transition-colors',
               layout === 'grid' ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'
             )}
           >
@@ -123,7 +123,7 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
             aria-pressed={layout === 'cards'}
             aria-label={t('Widok kart')}
             className={cn(
-              'grid h-8 w-8 place-items-center transition-colors',
+              'press grid h-8 w-8 place-items-center transition-colors',
               layout === 'cards' ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'
             )}
           >
@@ -173,7 +173,7 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
         </>
       ) : (
         <>
-          <ul className="grid grid-cols-2 gap-2.5">
+          <ul className="stagger-rise grid grid-cols-2 gap-2.5">
             {posts.map(post => {
               const liked = user ? post.likes?.includes(user.uid) : false;
               const likesCount = post.likes?.length || 0;
@@ -185,7 +185,7 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
                   <button
                     type="button"
                     onClick={() => setOpenPostId(post.id)}
-                    className="relative block aspect-[4/5] w-full overflow-hidden bg-secondary text-left"
+                    className="press-card relative block aspect-[4/5] w-full overflow-hidden bg-secondary text-left"
                     aria-label={
                       post.description
                         ? t('Post @{nickname}: {description}', {

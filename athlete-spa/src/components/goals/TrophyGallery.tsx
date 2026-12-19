@@ -125,7 +125,7 @@ export function AddTrophySheet({ open, onOpenChange, ownerId, prefill, onSaved }
                         URL.revokeObjectURL(photo.url);
                         setPhotos(previous => previous.filter(item => item.url !== photo.url));
                       }}
-                      className="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-black/60 text-white"
+                      className="press absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-black/60 text-white"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>

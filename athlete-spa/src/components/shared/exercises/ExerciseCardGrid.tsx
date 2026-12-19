@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from '@/components/motion';
+import { motion, springPress } from '@/components/motion';
 import { ExerciseCardProps } from './types';
 import { t, tv } from '@/i18n';
 import { getExerciseName } from '@/lib/exercise-localization';
@@ -38,8 +38,8 @@ export function ExerciseCardGrid({
 
   return (
     <motion.div
-      whileTap={{ scale: 0.97 }}
-      transition={{ duration: 0.1 }}
+      whileTap={{ scale: 0.98 }}
+      transition={springPress}
       className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border bg-card transition-[box-shadow,border-color] hover:border-primary/40"
       onClick={() => onClick?.(exercise)}
     >

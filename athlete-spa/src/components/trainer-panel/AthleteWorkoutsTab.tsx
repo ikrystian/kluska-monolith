@@ -67,7 +67,7 @@ export function AthleteWorkoutsTab({ athleteId }: { athleteId: string }) {
       {groupByMonth(items.slice(0, limit)).map(group => (
         <section key={group.key}>
           <SectionHeader title={group.label} />
-          <ul className="divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
+          <ul className="stagger-rise divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
             {group.items.map(item => (
               <li key={item.id}>
                 <HistoryRow item={item} editing={false} deleting={false} onDelete={noop} />

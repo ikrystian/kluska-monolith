@@ -172,7 +172,7 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
                 type="button"
                 onClick={() => setGoalType('distance')}
                 className={cn(
-                  'flex flex-col items-center gap-2 rounded-2xl border p-4 transition-colors',
+                  'press-card flex flex-col items-center gap-2 rounded-2xl border p-4 transition-colors',
                   goalType === 'distance' ? 'border-primary bg-primary/5' : 'border-border/60 hover:border-primary/30'
                 )}
               >
@@ -183,7 +183,7 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
                 type="button"
                 onClick={() => setGoalType('time')}
                 className={cn(
-                  'flex flex-col items-center gap-2 rounded-2xl border p-4 transition-colors',
+                  'press-card flex flex-col items-center gap-2 rounded-2xl border p-4 transition-colors',
                   goalType === 'time' ? 'border-primary bg-primary/5' : 'border-border/60 hover:border-primary/30'
                 )}
               >

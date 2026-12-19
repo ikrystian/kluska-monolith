@@ -288,7 +288,7 @@ export function FriendsFeed({ meSummary, onProfileClick, onOpenPeople, onCreateP
                   {group.entries.length}
                 </span>
               </div>
-              <ul className="space-y-3">
+              <ul className="stagger-rise space-y-3">
                 {group.entries.map(entry => {
                   switch (entry.kind) {
                     case 'activity':
@@ -351,7 +351,7 @@ function FriendsStrip({
           <button
             type="button"
             onClick={onAdd}
-            className="font-label flex items-center gap-0.5 text-[11px] font-bold text-muted-foreground active:opacity-70"
+            className="press font-label flex items-center gap-0.5 text-[11px] font-bold text-muted-foreground active:opacity-70"
           >
             {t('Zarządzaj')}
             <ChevronRight className="h-3.5 w-3.5" />

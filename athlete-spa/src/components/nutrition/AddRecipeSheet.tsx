@@ -170,7 +170,7 @@ export function AddRecipeSheet({ article, open, onOpenChange }: AddRecipeSheetPr
                                             aria-checked={dayOffset === option.offset}
                                             onClick={() => setDayOffset(option.offset)}
                                             className={cn(
-                                                'rounded-xl py-2 text-sm font-semibold transition-colors',
+                                                'press rounded-xl py-2 text-sm font-semibold transition-colors',
                                                 dayOffset === option.offset ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'
                                             )}
                                         >

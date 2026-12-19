@@ -248,7 +248,7 @@ export default function ProgressPage() {
                             aria-selected={period === p.value}
                             onClick={() => setPeriod(p.value)}
                             className={cn(
-                                'h-9 shrink-0 rounded-full px-3.5 text-sm font-semibold transition-colors',
+                                'press h-9 shrink-0 rounded-full px-3.5 text-sm font-semibold transition-colors',
                                 period === p.value ? 'bg-foreground text-background' : 'bg-card text-muted-foreground'
                             )}
                         >
@@ -609,7 +609,7 @@ export default function ProgressPage() {
             {data?.summary?.topExercises && data.summary.topExercises.length > 0 && (
                 <section>
                     <SectionHeader title={t('Najwięcej objętości')} />
-                    <div className="divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
+                    <div className="stagger-rise divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
                         {data.summary.topExercises.map((exercise, index) => (
                             <div key={exercise.name} className="flex items-center gap-3 px-3.5 py-2.5">
                                 <span className="w-4 shrink-0 text-center font-display text-xl font-bold tabular-nums text-muted-foreground">{index + 1}</span>

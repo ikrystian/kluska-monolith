@@ -95,7 +95,7 @@ function AdoptPanel({ state, onAdopt, first }: { state: PetState; onAdopt: (spec
               haptic('tap');
             }}
             className={cn(
-              'flex w-[calc((100%-1rem)/3)] flex-col items-center rounded-2xl bg-card px-2 pb-3 pt-2 ring-2 ring-transparent transition-shadow',
+              'press-card flex w-[calc((100%-1rem)/3)] flex-col items-center rounded-2xl bg-card px-2 pb-3 pt-2 ring-2 ring-transparent transition-shadow',
               species === entry.key && 'ring-primary'
             )}
           >
@@ -532,7 +532,7 @@ export default function PetPage() {
                 aria-selected={category === entry}
                 onClick={() => setCategory(entry)}
                 className={cn(
-                  'h-10 min-w-0 truncate rounded-full px-1 text-[13px] font-semibold transition-colors',
+                  'press h-10 min-w-0 truncate rounded-full px-1 text-[13px] font-semibold transition-colors',
                   category === entry ? 'bg-foreground text-background' : 'bg-card text-muted-foreground'
                 )}
               >
@@ -640,7 +640,7 @@ export default function PetPage() {
                       aria-pressed={on}
                       disabled={busy !== null}
                       onClick={() => guarded(`bg:${item.key}`, async () => void (await setRoom({ background: item.key })))}
-                      className={cn('overflow-hidden rounded-2xl bg-card text-left ring-2 ring-transparent', on && 'ring-primary')}
+                      className={cn('press-card overflow-hidden rounded-2xl bg-card text-left ring-2 ring-transparent', on && 'ring-primary')}
                     >
                       <RoomThumb id={item.key} className="aspect-[16/9] w-full" />
                       <span className="block truncate px-3 py-2 text-sm font-semibold">{tv(item.name)}</span>
@@ -666,7 +666,7 @@ export default function PetPage() {
                         aria-pressed={on}
                         disabled={busy !== null}
                         onClick={() => guarded(`decor:${item.key}`, async () => void (await setRoom({ furniture: next })))}
-                        className={cn('flex flex-col items-center gap-1 rounded-2xl bg-card p-3 ring-2 ring-transparent', on && 'ring-primary')}
+                        className={cn('press-card flex flex-col items-center gap-1 rounded-2xl bg-card p-3 ring-2 ring-transparent', on && 'ring-primary')}
                       >
                         <FurnitureThumb id={item.key} className="h-12 w-full" />
                         <span className="text-xs font-semibold leading-tight">{tv(item.name)}</span>

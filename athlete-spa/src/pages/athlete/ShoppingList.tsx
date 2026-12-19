@@ -45,7 +45,7 @@ function ItemRow({
         type="button"
         onClick={() => onRemove(item)}
         aria-label={t('Usuń z listy: {name}', { name: item.name })}
-        className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground active:bg-secondary"
+        className="press grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground active:bg-secondary"
       >
         <X className="h-4 w-4" />
       </button>
@@ -148,7 +148,7 @@ export default function ShoppingListPage() {
                   <button
                     type="button"
                     onClick={() => removeItems(bought)}
-                    className="-my-2 flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold text-primary active:opacity-70"
+                    className="press -my-2 flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold text-primary active:opacity-70"
                   >
                     <Trash2 className="h-4 w-4" /> {t('Usuń kupione')}
                   </button>

@@ -179,7 +179,7 @@ const StatTabs = ({
             onChange(tab.key);
           }}
           className={cn(
-            'flex h-8 items-center justify-center gap-1.5 rounded-full text-xs font-semibold transition-colors',
+            'press flex h-8 items-center justify-center gap-1.5 rounded-full text-xs font-semibold transition-colors',
             active === tab.key ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'
           )}
         >

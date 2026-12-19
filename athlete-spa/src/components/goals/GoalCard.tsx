@@ -104,7 +104,7 @@ export function GoalCard({ goal, busy, onUpdateProgress, onComplete, onEdit, onS
             <button
               type="button"
               aria-label={t('Opcje celu {title}', { title: goal.title })}
-              className="-mr-2 -mt-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground active:bg-secondary"
+              className="press -mr-2 -mt-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-muted-foreground active:bg-secondary"
             >
               <MoreVertical className="h-4 w-4" />
             </button>

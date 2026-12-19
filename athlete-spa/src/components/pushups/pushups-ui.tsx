@@ -22,7 +22,7 @@ export function HeadingLink({ onClick, children }: { onClick: () => void; childr
     <button
       type="button"
       onClick={onClick}
-      className="font-label -my-2 shrink-0 py-2 text-[11px] font-semibold text-muted-foreground active:text-foreground"
+      className="press font-label -my-2 shrink-0 py-2 text-[11px] font-semibold text-muted-foreground active:text-foreground"
     >
       {children}
     </button>

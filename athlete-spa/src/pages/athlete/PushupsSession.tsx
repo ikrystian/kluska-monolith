@@ -465,7 +465,7 @@ export default function PushupsSessionPage() {
           phase === 'intro' && !isLoading ? 'on-photo absolute inset-x-0 top-[env(safe-area-inset-top)]' : 'mt-[env(safe-area-inset-top)]'
         )}
       >
-        <button type="button" onClick={close} aria-label={t('Zamknij')} className="grid h-11 w-11 place-items-center rounded-full active:bg-secondary/60">
+        <button type="button" onClick={close} aria-label={t('Zamknij')} className="press grid h-11 w-11 place-items-center rounded-full active:bg-secondary/60">
           <X className="h-5 w-5" />
         </button>
         <div className="min-w-0 flex-1 text-center">
@@ -481,7 +481,7 @@ export default function PushupsSessionPage() {
           onClick={() => updateSettings({ voice: !settings.voice })}
           aria-label={settings.voice ? t('Wyłącz liczenie na głos') : t('Włącz liczenie na głos')}
           aria-pressed={settings.voice}
-          className="grid h-11 w-11 place-items-center rounded-full active:bg-secondary/60"
+          className="press grid h-11 w-11 place-items-center rounded-full active:bg-secondary/60"
         >
           {settings.voice ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5 text-muted-foreground" />}
         </button>
@@ -606,7 +606,7 @@ export default function PushupsSessionPage() {
               className="relative flex flex-1 touch-manipulation select-none flex-col items-center justify-center px-5 text-center transition-colors active:bg-secondary/50"
             >
               <span className="eyebrow">{setLabel}</span>
-              <span key={count} className={cn('font-poster mt-2 block text-[11rem] tabular-nums animate-in zoom-in-95 duration-150', !counting && count > 0 && target !== null && count >= target && 'text-volt')}>
+              <span key={count} className={cn('font-poster mt-2 block text-[11rem] tabular-nums animate-in zoom-in-95 duration-200', !counting && count > 0 && target !== null && count >= target && 'text-volt')}>
                 {counting ? Math.max(0, (target ?? 0) - count) : count}
               </span>
               <span className="font-label mt-1 block text-[12px] font-semibold text-muted-foreground">
@@ -614,7 +614,7 @@ export default function PushupsSessionPage() {
               </span>
               {target !== null && (
                 <span aria-hidden className="mt-6 block h-1 w-48 bg-border">
-                  <span className="block h-full bg-lime transition-[width] duration-150" style={{ width: `${Math.min(100, (count / Math.max(1, target)) * 100)}%` }} />
+                  <span className="block h-full bg-lime transition-[width] duration-200" style={{ width: `${Math.min(100, (count / Math.max(1, target)) * 100)}%` }} />
                 </span>
               )}
               <span className="mt-6 block text-xs text-muted-foreground">{countHint}</span>
@@ -657,7 +657,7 @@ export default function PushupsSessionPage() {
                 {t('Pomiń')}
               </Button>
             </div>
-            <button type="button" onClick={endEarly} className="font-label mt-3 py-2 text-[11px] font-semibold text-muted-foreground active:text-foreground">
+            <button type="button" onClick={endEarly} className="press font-label mt-3 py-2 text-[11px] font-semibold text-muted-foreground active:text-foreground">
               {snapshot?.mode === 'free' ? t('Zakończ trening') : t('Zakończ wcześniej')}
             </button>
           </div>

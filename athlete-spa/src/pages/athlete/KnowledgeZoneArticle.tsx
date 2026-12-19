@@ -188,7 +188,7 @@ export default function ArticlePage() {
           <button
             type="button"
             onClick={share}
-            className="grid h-10 w-10 place-items-center rounded-full bg-black/35 text-white backdrop-blur-md transition-colors hover:bg-black/50"
+            className="press grid h-10 w-10 place-items-center rounded-full bg-black/35 text-white backdrop-blur-md transition-colors hover:bg-black/50"
             aria-label={t('Udostępnij')}
           >
             <Share2 className="h-[18px] w-[18px]" />
@@ -434,7 +434,7 @@ function IngredientsCard({ article }: { article: Article }) {
                     : t('Dodaj do listy zakupów: {name}', { name: ingredient.name })
                 }
                 className={cn(
-                  'grid h-10 w-10 shrink-0 place-items-center rounded-full transition-colors',
+                  'press grid h-10 w-10 shrink-0 place-items-center rounded-full transition-colors',
                   onList ? 'text-volt' : 'text-food active:bg-secondary'
                 )}
               >

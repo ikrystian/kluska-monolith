@@ -33,7 +33,7 @@ export function HabitsToday({ habits, isDone, onToggle, doneCount }: { habits: H
         ))}
       </div>
 
-      <ul className="mt-3 divide-y divide-border border-y border-border">
+      <ul className="stagger-rise mt-3 divide-y divide-border border-y border-border">
         {habits.map(habit => {
           const done = isDone(habit.id);
           return (

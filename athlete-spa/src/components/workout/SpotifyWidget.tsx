@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Music2, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
 import { apiFetch } from '@/lib/api-client';
+import { DURATION, EASE_OUT, PRESS_SCALE, springPress } from '@/components/motion';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
 import { t } from '@/i18n';
@@ -161,9 +162,9 @@ export function SpotifyWidget({ className }: { className?: string }) {
       <div className="flex shrink-0 items-center gap-1">
         <motion.button
           type="button"
-          whileTap={{ scale: 0.8 }}
+          whileTap={{ scale: PRESS_SCALE }}
           whileHover={{ scale: 1.08 }}
-          transition={{ type: 'spring', stiffness: 500, damping: 18 }}
+          transition={springPress}
           aria-label={t('Poprzedni utwór lub od początku')}
           onClick={() => sendAction('previous')}
           className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
@@ -171,16 +172,16 @@ export function SpotifyWidget({ className }: { className?: string }) {
           <motion.span
             className="grid place-items-center"
             whileTap={{ x: -3 }}
-            transition={{ type: 'spring', stiffness: 600, damping: 14 }}
+            transition={springPress}
           >
             <SkipBack className="h-4 w-4" />
           </motion.span>
         </motion.button>
         <motion.button
           type="button"
-          whileTap={{ scale: 0.85 }}
+          whileTap={{ scale: PRESS_SCALE }}
           whileHover={{ scale: 1.06 }}
-          transition={{ type: 'spring', stiffness: 500, damping: 18 }}
+          transition={springPress}
           aria-label={state.isPlaying ? t('Pauza') : t('Odtwórz')}
           onClick={() => sendAction(state.isPlaying ? 'pause' : 'play')}
           className="relative grid h-8 w-8 place-items-center rounded-full bg-[#1DB954] text-white"
@@ -192,7 +193,7 @@ export function SpotifyWidget({ className }: { className?: string }) {
               initial={{ scale: 0.4, rotate: -90, opacity: 0 }}
               animate={{ scale: 1, rotate: 0, opacity: 1 }}
               exit={{ scale: 0.4, rotate: 90, opacity: 0 }}
-              transition={{ duration: 0.15 }}
+              transition={{ duration: DURATION.fast, ease: EASE_OUT }}
             >
               {state.isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
             </motion.span>
@@ -200,9 +201,9 @@ export function SpotifyWidget({ className }: { className?: string }) {
         </motion.button>
         <motion.button
           type="button"
-          whileTap={{ scale: 0.8 }}
+          whileTap={{ scale: PRESS_SCALE }}
           whileHover={{ scale: 1.08 }}
-          transition={{ type: 'spring', stiffness: 500, damping: 18 }}
+          transition={springPress}
           aria-label={t('Następny utwór')}
           onClick={() => sendAction('next')}
           className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
@@ -210,7 +211,7 @@ export function SpotifyWidget({ className }: { className?: string }) {
           <motion.span
             className="grid place-items-center"
             whileTap={{ x: 3 }}
-            transition={{ type: 'spring', stiffness: 600, damping: 14 }}
+            transition={springPress}
           >
             <SkipForward className="h-4 w-4" />
           </motion.span>

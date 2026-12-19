@@ -6,6 +6,7 @@ import { colorSchemeDef, useColorScheme } from '@/lib/color-scheme';
 import { pluralForm } from '@/lib/plural';
 import { cn } from '@/lib/utils';
 import { formatDecimal, t, tc } from '@/i18n';
+import { PRESS_SCALE, springPress } from '@/components/motion';
 import { CountUp, EASE, RevealText, Rise } from '../motion';
 import { ageFromIso } from './BirthDateStep';
 import { LevelBars } from './TrainingLevelStep';
@@ -94,7 +95,8 @@ function Stat({
     <motion.button
       type="button"
       onClick={onEdit}
-      whileTap={{ scale: 0.95 }}
+      whileTap={{ scale: PRESS_SCALE }}
+      transition={springPress}
       aria-label={t('{label}: {value} {unit}. Zmień', { label, value: value ?? '–', unit })}
       className="onb-card min-w-0 rounded-2xl px-3 py-3.5 text-left"
     >

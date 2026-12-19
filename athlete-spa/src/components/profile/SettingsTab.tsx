@@ -92,7 +92,7 @@ function SectionJump({ root }: { root: React.RefObject<HTMLDivElement | null> })
               document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }}
             className={cn(
-              'flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-2.5 text-[12.5px] font-semibold transition-colors',
+              'press flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-2.5 text-[12.5px] font-semibold transition-colors',
               active === id ? 'border-foreground bg-foreground text-background' : 'border-border text-muted-foreground'
             )}
           >

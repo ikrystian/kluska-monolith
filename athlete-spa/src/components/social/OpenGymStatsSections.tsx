@@ -346,7 +346,7 @@ export function MusclesSection({
                   setWeekOffset((o) => o - 1);
                   reset();
                 }}
-                className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+                className="press grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition hover:bg-secondary hover:text-foreground"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -361,7 +361,7 @@ export function MusclesSection({
                   setWeekOffset((o) => Math.min(0, o + 1));
                   reset();
                 }}
-                className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition hover:bg-secondary hover:text-foreground disabled:opacity-30"
+                className="press grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition hover:bg-secondary hover:text-foreground disabled:opacity-30"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -380,7 +380,7 @@ export function MusclesSection({
                     setSel(null);
                   }}
                   className={cn(
-                    'inline-flex h-7 items-center gap-1 rounded-lg bg-secondary px-2.5 text-xs font-semibold transition',
+                    'press inline-flex h-7 items-center gap-1 rounded-lg bg-secondary px-2.5 text-xs font-semibold transition',
                     on ? 'text-food' : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
@@ -414,7 +414,7 @@ export function MusclesSection({
                   type="button"
                   aria-expanded={more}
                   onClick={() => setMore((v) => !v)}
-                  className="mt-1.5 inline-flex w-full items-center justify-center gap-1 rounded-xl bg-secondary/60 py-2 text-xs font-semibold text-foreground transition hover:bg-secondary"
+                  className="press mt-1.5 inline-flex w-full items-center justify-center gap-1 rounded-xl bg-secondary/60 py-2 text-xs font-semibold text-foreground transition hover:bg-secondary"
                 >
                   <span>{more ? t('Pokaż mniej') : t('Pokaż więcej')}</span>
                   {more ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}

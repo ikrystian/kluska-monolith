@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { formatDistanceToNow } from 'date-fns';
-import { PersonStanding, LayoutGrid, X, Sparkles } from 'lucide-react';
+import { PersonStanding, X, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { WorkoutLog } from '@/lib/types';
 import { areaReadiness, MUSCLE_AREAS, RECOVERY_HOURS, type MuscleAreaId } from '@/lib/muscle-areas';
@@ -13,18 +13,18 @@ const VIEW_STORAGE_KEY = 'athlete-spa:muscle-recovery-view';
 
 /**
  * Which muscles are ready, calculated from the athlete's recent sessions.
- * Displays muscle groups dynamically on an interactive SVG anatomical body
- * or focused SVG part tiles.
+ * The readiness of each muscle group is always on view; the interactive
+ * anatomical body opens on demand, and that choice is remembered.
  */
 export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
   const { userProfile } = useUserProfile();
   const body = userProfile?.gender === 'female' ? 'female' : 'male';
-  const [viewMode, setViewMode] = useState<'body' | 'parts'>(() => {
-    if (typeof window !== 'undefined') {
-      const saved = window.localStorage.getItem(VIEW_STORAGE_KEY);
-      if (saved === 'body' || saved === 'parts') return saved;
+  const [showBody, setShowBody] = useState(() => {
+    try {
+      return window.localStorage.getItem(VIEW_STORAGE_KEY) === 'body';
+    } catch {
+      return false;
     }
-    return 'body';
   });
 
   const [selectedId, setSelectedId] = useState<MuscleAreaId | null>(null);
@@ -39,11 +39,12 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
   const selectedArea = areas.find(a => a.id === selectedId) ?? null;
   const areaDef = MUSCLE_AREAS.find(a => a.id === selectedId);
 
-  const handleToggleView = (next: 'body' | 'parts') => {
-    setViewMode(next);
+  const handleToggleBody = () => {
+    const next = !showBody;
+    setShowBody(next);
     haptic('tap');
     try {
-      window.localStorage.setItem(VIEW_STORAGE_KEY, next);
+      window.localStorage.setItem(VIEW_STORAGE_KEY, next ? 'body' : 'parts');
     } catch {
       // Ignore private browsing storage errors
     }
@@ -74,31 +75,20 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
           </p>
         </div>
 
-        <div className="segmented flex shrink-0 items-center rounded-md border border-border p-0.5 text-muted-foreground">
-          <button
-            type="button"
-            onClick={() => handleToggleView('body')}
-            aria-label={t('Widok sylwetki SVG')}
-            aria-pressed={viewMode === 'body'}
-            title={t('Widok sylwetki')}
-            className="grid h-7 w-8 place-items-center transition-colors hover:text-foreground"
-          >
-            <PersonStanding className="h-3.5 w-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={() => handleToggleView('parts')}
-            aria-label={t('Widok partii SVG')}
-            aria-pressed={viewMode === 'parts'}
-            title={t('Widok partii')}
-            className="grid h-7 w-8 place-items-center transition-colors hover:text-foreground"
-          >
-            <LayoutGrid className="h-3.5 w-3.5" />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={handleToggleBody}
+          aria-expanded={showBody}
+          className={cn(
+            'press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition-colors',
+            showBody ? 'bg-foreground text-background' : 'bg-secondary text-foreground'
+          )}
+        >
+          <PersonStanding className="h-4 w-4" /> {t('Sylwetka')}
+        </button>
       </div>
 
-      {viewMode === 'body' && (
+      {showBody && (
         <div className="mt-4">
           <div className="relative">
             {/* Height scale behind the figures, like a lab measuring board. */}
@@ -131,28 +121,7 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
         </div>
       )}
 
-      {viewMode === 'parts' && (
-        <ul className="mt-4 grid grid-cols-6 gap-px overflow-hidden rounded-lg border border-border bg-border">
-          {areas.map(area => {
-            const isSelected = selectedId === area.id;
-            return (
-              <li key={area.id} className="min-w-0 bg-background">
-                <button
-                  type="button"
-                  onClick={() => handleSelectArea(area.id)}
-                  aria-label={t('{area}: {percent}% regeneracji', { area: area.label, percent: Math.round(area.ready * 100) })}
-                  aria-pressed={isSelected}
-                  className={cn('flex w-full flex-col items-center px-1 pb-2 pt-2.5 transition-colors active:bg-secondary', isSelected && 'bg-secondary')}
-                >
-                  <MuscleAreaIcon id={area.id} ready={area.ready} className="h-10 w-10" />
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-
-      {/* Every area as a ledger cell: name, the number, and a hairline gauge. */}
+      {/* Every area as a ledger cell: its drawing, name, the number, and a hairline gauge. */}
       <ul className="mt-4 grid grid-cols-3 border-t border-border">
         {areas.map((area, index) => {
           const { fill, twText, statusLabel } = getReadinessColor(area.ready);
@@ -167,9 +136,12 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
                 className={cn('relative block w-full px-3 pb-3 pt-2.5 text-left transition-colors active:bg-secondary', isSelected && 'bg-secondary')}
               >
                 <span className={cn('eyebrow block truncate', isSelected && '!text-foreground')}>{area.label}</span>
-                <span className={cn('num mt-1 block text-[1.75rem]', area.ready >= 1 ? 'text-foreground' : twText)}>
-                  {Math.round(area.ready * 100)}
-                  <span className="text-[0.5em] text-muted-foreground">%</span>
+                <span className="mt-1 flex items-center justify-between gap-1">
+                  <span className={cn('num text-[1.75rem]', area.ready >= 1 ? 'text-foreground' : twText)}>
+                    {Math.round(area.ready * 100)}
+                    <span className="text-[0.5em] text-muted-foreground">%</span>
+                  </span>
+                  <MuscleAreaIcon id={area.id} ready={area.ready} className="h-8 w-8 shrink-0" />
                 </span>
                 <span aria-hidden className="mt-1.5 block h-[3px] w-full bg-border">
                   <span className="block h-full transition-[width] duration-300" style={{ width: `${Math.max(4, area.ready * 100)}%`, backgroundColor: fill }} />
@@ -201,7 +173,7 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
                 setSelectedId(null);
               }}
               aria-label={t('Zamknij podgląd partii')}
-              className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              className="press grid h-8 w-8 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
             >
               <X className="h-4 w-4" />
             </button>

@@ -730,7 +730,7 @@ export default function AthleteWorkoutPlansPage() {
                   </Button>
                 </div>
               </section>
-              <ul className="grid gap-3">
+              <ul className="stagger-rise grid gap-3">
                 {[
                   [t('Indywidualne podejście'), t('Plan dopasowany do celów i możliwości.')],
                   [t('Stały kontakt'), t('Konsultacje i korekta planu w czacie.')],

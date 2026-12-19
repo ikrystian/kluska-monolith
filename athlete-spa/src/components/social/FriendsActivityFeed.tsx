@@ -156,7 +156,7 @@ export function FriendsActivityFeed({ limit = 5 }: { limit?: number }) {
   }
 
   return (
-    <ul className="grid gap-2.5">
+    <ul className="stagger-rise grid gap-2.5">
       {activity.slice(0, limit).map(item => (
         <FriendActivityRow key={`${item.type}-${item.id}`} item={item} />
       ))}

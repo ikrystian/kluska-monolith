@@ -4240,5 +4240,16 @@
   "{count}× · {date}": "{count}× · {date}",
   "{date}: praca {time}": "{date}: work {time}",
   "{done}/{total} interwałów": "{done}/{total} intervals",
-  "„{name}” czeka w połowie. Wrócić do niego czy zacząć „{next}” od nowa?": "“{name}” is waiting half-way. Go back to it or start “{next}” fresh?"
+  "„{name}” czeka w połowie. Wrócić do niego czy zacząć „{next}” od nowa?": "“{name}” is waiting half-way. Go back to it or start “{next}” fresh?",
+  "Prywatność": "Privacy",
+  "Statystyki odwiedzin": "Visit statistics",
+  "Pliki cookie Google Analytics. Pokazują nam, które ekrany są używane.": "Google Analytics cookies. They show us which screens are used.",
+  "Za Twoją zgodą użyjemy plików cookie Google Analytics, żeby wiedzieć, które ekrany są używane. Zdanie zmienisz w ustawieniach. <privacy>Polityka prywatności</privacy>": "With your consent, we use Google Analytics cookies to learn which screens are used. You can change your mind in the settings. <privacy>Privacy policy</privacy>",
+  "Rozpocznij: {name}": "Start: {name}",
+  "Następny trening": "Next workout",
+  "Cały plan": "Full plan",
+  "Ćwiczenia dodajesz w trakcie": "Add exercises as you go",
+  "Przycisk obok nazwy zaczyna trening, a dotknięcie nazwy pokazuje ćwiczenia. Całą listę otworzysz odnośnikiem nad szablonami.": "The button next to the name starts the workout; tapping the name shows its exercises. The link above the templates opens the full list.",
+  "Dotknij treningu, aby podejrzeć ćwiczenia z poprzedniej sesji, albo strzałki, aby go powtórzyć.": "Tap a workout to preview the exercises from that session, or the arrow to repeat it.",
+  "Plany treningowe": "Training plans"
 }

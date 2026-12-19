@@ -92,7 +92,7 @@ export function HealthActivityCard({ days, state }: HealthActivityCardProps) {
               aria-pressed={metricId === id}
               onClick={() => setMetricId(id)}
               className={cn(
-                'rounded-full px-3 py-1.5 text-xs font-semibold transition-colors',
+                'press rounded-full px-3 py-1.5 text-xs font-semibold transition-colors',
                 metricId === id ? 'bg-foreground text-background' : 'text-muted-foreground'
               )}
             >

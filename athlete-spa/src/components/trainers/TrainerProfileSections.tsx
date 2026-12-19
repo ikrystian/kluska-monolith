@@ -76,7 +76,7 @@ export function AboutSection({ bio, specializations }: { bio?: string; specializ
             <button
               type="button"
               onClick={() => setExpanded(e => !e)}
-              className="font-label -my-1 mt-1 py-2 text-[11px] font-semibold text-primary"
+              className="press font-label -my-1 mt-1 py-2 text-[11px] font-semibold text-primary"
               aria-expanded={expanded}
             >
               {expanded ? t('Pokaż mniej') : t('Czytaj więcej')}
@@ -129,7 +129,7 @@ export function ServicesSection({
               <button
                 type="button"
                 onClick={() => onInquire(s.title)}
-                className="font-label -mb-2 mt-1 inline-flex items-center gap-1 py-2 text-[11px] font-semibold text-foreground active:text-primary"
+                className="press font-label -mb-2 mt-1 inline-flex items-center gap-1 py-2 text-[11px] font-semibold text-foreground active:text-primary"
               >
                 {t('Zapytaj o ofertę')} <ArrowRight className="h-3.5 w-3.5" />
               </button>

@@ -107,7 +107,7 @@ export function HealthConsentSheet({
               <button
                 type="button"
                 onClick={() => void openPrivacyPolicy()}
-                className="font-semibold text-primary underline-offset-4 hover:underline"
+                className="press font-semibold text-primary underline-offset-4 hover:underline"
               >
                 {children}
               </button>

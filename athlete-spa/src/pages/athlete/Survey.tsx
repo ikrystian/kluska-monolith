@@ -159,7 +159,7 @@ export default function AthleteSurveyPage() {
                           setAnswers(prev => ({ ...prev, [question.id]: option }));
                         }}
                         className={cn(
-                          'flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left text-sm font-medium transition-colors',
+                          'press-card flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left text-sm font-medium transition-colors',
                           selected ? 'border-primary bg-primary/10' : 'border-border/60 bg-background active:bg-secondary'
                         )}
                       >

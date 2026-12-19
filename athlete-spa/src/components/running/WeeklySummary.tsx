@@ -108,7 +108,7 @@ export function WeeklySummary({ runs, isLoading }: { runs: RunActivity[]; isLoad
             aria-pressed={period === option.id}
             onClick={() => setPeriod(option.id)}
             className={cn(
-              'rounded-full px-3 py-1 text-xs font-semibold transition-colors',
+              'press rounded-full px-3 py-1 text-xs font-semibold transition-colors',
               period === option.id ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'
             )}
           >

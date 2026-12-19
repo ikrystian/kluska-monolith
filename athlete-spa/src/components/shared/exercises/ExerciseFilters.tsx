@@ -174,7 +174,7 @@ export function ExerciseFilters({
             <button
               type="button"
               onClick={() => set({ search: '' })}
-              className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="press absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
             >
               <X className="h-4 w-4" />
               <span className="sr-only">{t('Wyczyść wyszukiwanie')}</span>

@@ -86,7 +86,7 @@ function LanguageSwitch() {
           lang={id}
           onClick={() => setLanguage(id)}
           className={cn(
-            'h-8 min-w-10 rounded-full px-2.5 text-xs font-semibold transition-colors',
+            'press h-8 min-w-10 rounded-full px-2.5 text-xs font-semibold transition-colors',
             id === active ? 'bg-white text-black' : 'text-white/75 hover:text-white',
           )}
         >

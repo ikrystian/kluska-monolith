@@ -3,7 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
 import { Camera as CameraPlugin } from '@capacitor/camera';
 import { useTheme } from 'next-themes';
-import { Bell, CalendarClock, Camera, Languages, Lightbulb, Mail, MapPin, Monitor, Moon, Palette, RotateCcw, Smartphone, Sun, SwatchBook, TimerOff, TrendingUp, Vibrate, Volume2, VolumeX, Watch, type LucideIcon } from 'lucide-react';
+import { BarChart3, Bell, CalendarClock, Camera, Languages, Lightbulb, Mail, MapPin, Monitor, Moon, Palette, RotateCcw, Smartphone, Sun, SwatchBook, TimerOff, TrendingUp, Vibrate, Volume2, VolumeX, Watch, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { ColorSchemePicker } from '@/components/color-scheme-picker';
@@ -24,6 +24,7 @@ import {
   setWeeklySummaryEnabled,
   setWorkoutRemindersEnabled,
 } from '@/lib/app-permissions';
+import { isAnalyticsAvailable, setAnalyticsConsent, useAnalyticsConsent } from '@/lib/analytics';
 import { isKeepAwakeEnabled, isKeepAwakeSupported, setKeepAwakeEnabled } from '@/lib/keep-awake';
 import { resyncLocalReminders } from '@/lib/local-reminders';
 import {
@@ -64,6 +65,7 @@ const C = {
   camera: '#8B5CF6',
   notify: 'hsl(var(--chart-5))',
   tours: 'hsl(var(--volt))',
+  analytics: 'hsl(var(--chart-2))',
 };
 
 /** Icon, title and description of a settings row whose control sits underneath. */
@@ -133,7 +135,7 @@ function ChoicePicker<T extends string>({
               aria-checked={active}
               onClick={() => onChange(id)}
               className={cn(
-                'flex h-9 items-center justify-center gap-1.5 rounded-[4px] text-xs font-semibold transition-all',
+                'press flex h-9 items-center justify-center gap-1.5 rounded-[4px] text-xs font-semibold transition-all',
                 active ? 'bg-card text-foreground' : 'text-muted-foreground hover:text-foreground'
               )}
             >
@@ -207,6 +209,7 @@ export function AppSettingsSections() {
   const [hapticsOn, setHapticsOn] = useState(() => isHapticsEnabled());
   const keepAwakeSupported = useMemo(() => isKeepAwakeSupported(), []);
   const [keepAwakeOn, setKeepAwakeOn] = useState(() => isKeepAwakeEnabled());
+  const analyticsConsent = useAnalyticsConsent();
   const account = useUser().user;
   const uid = account?.uid;
   const { data: profile } = useDoc<UserProfile>('users', uid ?? null);
@@ -661,6 +664,25 @@ export function AppSettingsSections() {
           }
         />
       </SettingsGroup>
+
+      {isAnalyticsAvailable && (
+        <SettingsGroup title={t('Prywatność')}>
+          <SettingsRow
+            icon={BarChart3}
+            color={C.analytics}
+            htmlFor="analytics-consent"
+            title={t('Statystyki odwiedzin')}
+            description={t('Pliki cookie Google Analytics. Pokazują nam, które ekrany są używane.')}
+            control={
+              <Switch
+                id="analytics-consent"
+                checked={analyticsConsent === 'granted'}
+                onCheckedChange={(checked) => setAnalyticsConsent(checked ? 'granted' : 'denied')}
+              />
+            }
+          />
+        </SettingsGroup>
+      )}
     </>
   );
 }

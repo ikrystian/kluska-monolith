@@ -180,7 +180,7 @@ function EmailSection({ userProfile }: { userProfile: UserProfile }) {
                 type="button"
                 onClick={cancel}
                 disabled={busy}
-                className="mt-1 text-xs font-semibold text-muted-foreground underline-offset-2 hover:underline disabled:opacity-50"
+                className="press mt-1 text-xs font-semibold text-muted-foreground underline-offset-2 hover:underline disabled:opacity-50"
               >
                 {t('Anuluj zmianę')}
               </button>
@@ -316,7 +316,7 @@ function ProfileEditForm({ userProfile, measuredWeight }: { userProfile: UserPro
                             field.onChange(option.value);
                           }}
                           className={cn(
-                            'h-11 rounded-xl text-sm font-semibold ring-1 transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+                            'press h-11 rounded-xl text-sm font-semibold ring-1 transition-colors disabled:cursor-not-allowed disabled:opacity-50',
                             selected ? 'bg-primary/15 text-primary ring-primary' : 'bg-secondary/60 ring-transparent'
                           )}
                         >
@@ -415,7 +415,7 @@ function ProfileEditForm({ userProfile, measuredWeight }: { userProfile: UserPro
                             field.onChange(level.value);
                           }}
                           className={cn(
-                            'flex w-full items-center gap-3 rounded-xl p-3 text-left ring-1 transition-colors',
+                            'press-card flex w-full items-center gap-3 rounded-xl p-3 text-left ring-1 transition-colors',
                             selected ? 'bg-primary/15 ring-primary' : 'bg-secondary/60 ring-transparent'
                           )}
                         >

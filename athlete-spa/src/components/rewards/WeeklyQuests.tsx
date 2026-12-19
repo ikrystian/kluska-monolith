@@ -13,7 +13,7 @@ export function WeeklyQuests({ quests }: { quests: Quest[] }) {
   if (quests.length === 0) return null;
 
   return (
-    <ul className="divide-y divide-border/60 rounded-2xl bg-card">
+    <ul className="stagger-rise divide-y divide-border/60 rounded-2xl bg-card">
       {quests.map(quest => (
         <li key={quest.id} className="flex items-center gap-3 p-3.5">
           <span

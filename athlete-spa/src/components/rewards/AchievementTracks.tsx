@@ -114,7 +114,7 @@ export function AchievementTracks({ tracks }: { tracks: Track[] }) {
   });
 
   return (
-    <ul className="divide-y divide-border/60 rounded-2xl bg-card">
+    <ul className="stagger-rise divide-y divide-border/60 rounded-2xl bg-card">
       {ordered.map(track => (
         <TrackRow key={track.id} track={track} />
       ))}

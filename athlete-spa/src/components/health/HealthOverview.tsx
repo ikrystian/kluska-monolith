@@ -207,7 +207,7 @@ function RecentWorkouts({
           {Boolean(state.error) && <LoadError onRetry={state.retry} className="mb-2 px-1" />}
           <ul
             className={cn(
-              'divide-y divide-border/50 overflow-hidden rounded-2xl bg-card transition-opacity',
+              'stagger-rise divide-y divide-border/50 overflow-hidden rounded-2xl bg-card transition-opacity',
               state.isLoading && 'opacity-60'
             )}
           >
@@ -281,7 +281,7 @@ export function HealthOverview({ athleteId, readOnly = false }: HealthOverviewPr
             aria-selected={rangeId === range.id}
             onClick={() => setRangeId(range.id)}
             className={cn(
-              'h-9 shrink-0 rounded-full px-3.5 text-sm font-semibold transition-colors',
+              'press h-9 shrink-0 rounded-full px-3.5 text-sm font-semibold transition-colors',
               rangeId === range.id ? 'bg-foreground text-background' : 'bg-card text-muted-foreground'
             )}
           >

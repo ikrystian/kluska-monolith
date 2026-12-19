@@ -175,7 +175,7 @@ export default function WorkoutDetailsPage() {
                 <h2 className="mb-2 px-1 text-xs font-semibold text-muted-foreground">
                     {t('Plan · {exercises}', { exercises: exerciseCount(workout.exerciseSeries.length) })}
                 </h2>
-                <ol className="space-y-3">
+                <ol className="stagger-rise space-y-3">
                     {workout.exerciseSeries.map((series, index) => (
                         <ExerciseRow key={index} series={series} index={index} color={color} />
                     ))}

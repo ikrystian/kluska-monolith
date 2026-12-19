@@ -243,7 +243,7 @@ export function SetActionsSheet({
                   type="button"
                   onClick={() => setShowMore((v) => !v)}
                   aria-expanded={showMore}
-                  className="flex w-full items-center justify-center gap-1 py-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                  className="press flex w-full items-center justify-center gap-1 py-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground"
                 >
                   {showMore ? t('Mniej') : t('Więcej')}
                   <ChevronDown className={cn('h-4 w-4 transition-transform', showMore && 'rotate-180')} />
@@ -308,7 +308,7 @@ export function SetActionsSheet({
                   aria-checked={selected}
                   onClick={() => setType(config.type)}
                   className={cn(
-                    'flex w-full items-start gap-3 rounded-2xl bg-card p-3 text-left ring-1 ring-border/60 transition-colors active:bg-secondary/70',
+                    'press-card flex w-full items-start gap-3 rounded-2xl bg-card p-3 text-left ring-1 ring-border/60 transition-colors active:bg-secondary/70',
                     selected && 'ring-2 ring-primary'
                   )}
                 >
@@ -400,7 +400,7 @@ export function SetActionsSheet({
                   aria-pressed={(restSeconds ?? 0) === seconds}
                   onClick={() => changeRest(seconds)}
                   className={cn(
-                    'h-11 rounded-xl text-sm font-semibold tabular-nums ring-1 ring-border/60 transition-colors',
+                    'press h-11 rounded-xl text-sm font-semibold tabular-nums ring-1 ring-border/60 transition-colors',
                     (restSeconds ?? 0) === seconds ? 'bg-primary text-primary-foreground ring-primary' : 'bg-card active:bg-secondary'
                   )}
                 >

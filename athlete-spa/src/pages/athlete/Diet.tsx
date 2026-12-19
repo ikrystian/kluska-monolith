@@ -307,7 +307,7 @@ export default function AthleteDietPage() {
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -8 }}
-                        transition={{ duration: 0.15 }}
+                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                         className="space-y-3"
                     >
                         <DaySummary dayNumber={activeDay.dayNumber} totals={totals} mealCount={activeDay.meals.length} goal={diary?.goal} />

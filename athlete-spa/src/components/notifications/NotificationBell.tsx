@@ -133,7 +133,7 @@ export function NotificationBell() {
                                     aria-selected={filter === value}
                                     onClick={() => setFilter(value)}
                                     className={cn(
-                                        'flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition-colors',
+                                        'press flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition-colors',
                                         filter === value ? 'bg-foreground text-background' : 'text-muted-foreground',
                                     )}
                                 >

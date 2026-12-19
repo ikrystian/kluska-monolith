@@ -61,7 +61,7 @@ function ProfileCompleteness({ steps }: { steps: ProfileStep[] }) {
           type="button"
           onClick={hide}
           aria-label={t('Ukryj')}
-          className="-mr-1.5 -mt-1.5 grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground active:bg-secondary"
+          className="press -mr-1.5 -mt-1.5 grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground active:bg-secondary"
         >
           <X className="h-4 w-4" />
         </button>

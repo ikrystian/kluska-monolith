@@ -273,7 +273,7 @@ function formatRecordValue(record: ProfileRecord): string {
   }
 }
 
-const LIST = 'divide-y divide-border/60 overflow-hidden rounded-2xl bg-card';
+const LIST = 'stagger-rise divide-y divide-border/60 overflow-hidden rounded-2xl bg-card';
 
 export function RecordsSection({ records }: { records: ProfileRecord[] }) {
   if (records.length === 0) return null;
@@ -384,7 +384,7 @@ export function AchievementsSection({ badges }: { badges: NonNullable<AthletePro
           type="button"
           onClick={() => setExpanded(value => !value)}
           aria-expanded={expanded}
-          className="mt-2 px-1 py-2 text-sm font-semibold text-primary"
+          className="press mt-2 px-1 py-2 text-sm font-semibold text-primary"
         >
           {expanded ? t('Pokaż mniej') : t('Pokaż wszystkie')}
         </button>
@@ -397,7 +397,7 @@ export function FavoriteGymsSection({ gyms }: { gyms: AthleteProfileData['favori
   if (gyms.length === 0) return null;
   return (
     <Section title={t('Ulubione siłownie')}>
-      <ul className="grid gap-2.5 sm:grid-cols-2">
+      <ul className="stagger-rise grid gap-2.5 sm:grid-cols-2">
         {gyms.map(gym => (
           <li key={gym.id} className="overflow-hidden rounded-2xl bg-card">
             {gym.photoUrl && <img src={resolveMediaUrl(gym.photoUrl)} alt="" loading="lazy" className="h-32 w-full object-cover" />}

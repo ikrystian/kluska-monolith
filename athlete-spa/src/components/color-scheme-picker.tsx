@@ -91,7 +91,7 @@ export function ColorSchemePicker({ className }: { className?: string }) {
               setScheme(id);
             }}
             className={cn(
-              'relative flex h-[4.75rem] min-w-0 flex-col items-start justify-between overflow-hidden rounded-2xl p-2 text-left text-white transition-shadow',
+              'press-card relative flex h-[4.75rem] min-w-0 flex-col items-start justify-between overflow-hidden rounded-2xl p-2 text-left text-white transition-shadow',
               // The ring sits outside the picture, in the scheme's own action colour.
               active && 'ring-2 ring-primary ring-offset-2 ring-offset-card'
             )}

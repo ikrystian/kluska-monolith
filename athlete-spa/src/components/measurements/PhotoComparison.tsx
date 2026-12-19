@@ -157,7 +157,7 @@ export function PhotoComparison({ measurements }: { measurements: BodyMeasuremen
                 onClick={() => setMode(id)}
                 aria-pressed={mode === id}
                 className={cn(
-                  'px-3 py-1 text-xs font-bold transition-colors',
+                  'press px-3 py-1 text-xs font-bold transition-colors',
                   mode === id ? 'bg-foreground text-background' : 'text-muted-foreground'
                 )}
               >

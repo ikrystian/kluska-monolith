@@ -5,7 +5,7 @@ import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import { useForm, useFieldArray, FormProvider, useFormContext } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { PlusCircle, Trash2, Copy, Save, Loader2, Dumbbell, ArrowLeft, ArrowRight, Play, Calendar, ChevronRight, ChevronDown, LayoutList, GalleryHorizontal, RotateCcw, Check, CheckCircle2, Timer, AlertCircle, Minus, Plus, X, Camera, Image as ImageIcon, Footprints, BookOpen, House } from 'lucide-react';
+import { PlusCircle, Trash2, Copy, Save, Loader2, Dumbbell, ArrowLeft, ArrowRight, Play, ChevronDown, LayoutList, GalleryHorizontal, Check, Timer, AlertCircle, Minus, Plus, X, Camera, Image as ImageIcon, Footprints, BookOpen, House } from 'lucide-react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { Button } from '@/components/ui/button';
@@ -14,7 +14,6 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import {
-  type TrainingPlan,
   type Workout,
   type Exercise,
   type WorkoutLog,
@@ -23,15 +22,11 @@ import {
   TrainingLevel,
   type ExerciseSeries,
   type WorkoutSet,
-  type DayPlan,
-  type PlanDayRef,
-  type RunningProgram
+  type PlanDayRef
 } from '@/lib/types';
-import { StartRunDialog } from '@/components/running/StartRunDialog';
-import { IntervalsSection } from '@/components/intervals/IntervalsSection';
+import { TrainingStart } from '@/components/workout/start/TrainingStart';
 import { intervalRepeatPath } from '@/lib/intervals/session-log';
-import { intervalFormula } from '@/lib/intervals/timeline';
-import { useCollection, useUser, useDoc, useCreateDoc, useDeleteDoc, useUpdateDoc } from '@/lib/db-hooks';
+import { useCollection, useUser, useDoc } from '@/lib/db-hooks';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import { useExerciseHistory } from '@/hooks/useExerciseHistory';
 import { noteExercises, useExercisesByIds } from '@/hooks/useExercisesByIds';
@@ -39,7 +34,6 @@ import { useRestTimer } from '@/hooks/useRestTimer';
 import { useWakeLock } from '@/hooks/useWakeLock';
 import { useWorkoutGym } from '@/hooks/useWorkoutGym';
 import { DetectedGym } from '@/components/workout/DetectedGym';
-import { PlanImageBanner, PlanImageThumb } from '@/components/workout/PlanImage';
 import { useLiveWidget } from '@/hooks/useLiveWidget';
 import { useWidgetCommands } from '@/hooks/useWidgetCommands';
 import {
@@ -68,12 +62,9 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { EmptyState } from '@/components/ui/section';
-import { MuscleRecovery } from '@/components/workout/MuscleRecovery';
 import { exercisesLabel, plural, pluralForm, setsLabel } from '@/lib/plural';
 import { formatDate, localeTag, t, tv } from '@/i18n';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { CarouselWorkoutView } from '@/components/workout/CarouselWorkoutView';
 import { SetActionsSheet, SetNumberMark } from '@/components/workout/SetActionsSheet';
 import { SET_NOTE_MAX_LENGTH, describeSet, dropSetFrom } from '@/lib/set-actions';
@@ -83,29 +74,7 @@ import { AnimatePresence, motion, listItemMotion } from '@/components/motion';
 import { cn } from '@/lib/utils';
 import { useSWRConfig } from 'swr';
 import { purgePersistedEntries } from '@/lib/swr-cache';
-import { Skeleton } from '@/components/ui/skeleton';
-import { NewTemplateTile, TemplateTile, WorkoutExercisesPreview } from '@/components/workout/TemplateCards';
-import { FOCUS_META } from '@/components/workout/template-meta';
-import { photos, PHOTO_FOCUS } from '@/lib/photos';
 import { ImageCropDialog, STORY_ASPECT } from '@/components/shared/ImageCropDialog';
-import { TourAnchor } from '@/components/tour/TourAnchor';
-import { PublicPlansList, QuickCompleteDialog, ReorderPlanDaysSheet, StartPublicPlanSheet, WEEKDAY_LABELS } from '@/components/workout/PublicPlans';
-import {
-  applyDayOrder,
-  applyTrainerDayOrder,
-  buildNextWeeksIfNeeded,
-  buildTrainerPlanCopy,
-  currentPlanPosition,
-  currentWeekIndex,
-  firstEditableWeek,
-  flattenPlanWeeks,
-  isTrainingDay,
-  nextPendingDay,
-  nextPendingPlanDay,
-  planDayKey,
-  planProgress,
-  weekHasCompletedDay,
-} from '@/lib/public-plan';
 
 /**
  * Every locally-held `workoutLogs` list read (the active-workout lookup, the
@@ -353,7 +322,7 @@ function WorkoutBuilderView({ initialData, onStart, onCancel }: { initialData: L
             type="button"
             onClick={onCancel}
             aria-label={t('Wróć')}
-            className="-ml-2 grid h-11 w-11 shrink-0 place-items-center rounded-full active:bg-secondary"
+            className="press -ml-2 grid h-11 w-11 shrink-0 place-items-center rounded-full active:bg-secondary"
           >
             <ArrowLeft className="h-5 w-5" />
           </button>
@@ -1242,7 +1211,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                   aria-pressed={viewMode === 'list'}
                   onClick={() => handleViewModeChange('list')}
                   className={cn(
-                    'grid h-7 w-7.5 place-items-center rounded-lg transition-colors',
+                    'press grid h-7 w-7.5 place-items-center rounded-lg transition-colors',
                     viewMode === 'list' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
@@ -1254,7 +1223,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                   aria-pressed={viewMode === 'carousel'}
                   onClick={() => handleViewModeChange('carousel')}
                   className={cn(
-                    'grid h-7 w-7.5 place-items-center rounded-lg transition-colors',
+                    'press grid h-7 w-7.5 place-items-center rounded-lg transition-colors',
                     viewMode === 'carousel' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
@@ -1303,7 +1272,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                     aria-label={t('Widok listy')}
                     aria-pressed={viewMode === 'list'}
                     onClick={() => handleViewModeChange('list')}
-                    className={cn('grid h-8 w-9 place-items-center rounded-lg transition-colors', viewMode === 'list' ? 'bg-background text-foreground' : 'text-muted-foreground')}
+                    className={cn('press grid h-8 w-9 place-items-center rounded-lg transition-colors', viewMode === 'list' ? 'bg-background text-foreground' : 'text-muted-foreground')}
                   >
                     <LayoutList className="h-4 w-4" />
                   </button>
@@ -1312,7 +1281,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                     aria-label={t('Widok karuzeli')}
                     aria-pressed={viewMode === 'carousel'}
                     onClick={() => handleViewModeChange('carousel')}
-                    className={cn('grid h-8 w-9 place-items-center rounded-lg transition-colors', viewMode === 'carousel' ? 'bg-background text-foreground' : 'text-muted-foreground')}
+                    className={cn('press grid h-8 w-9 place-items-center rounded-lg transition-colors', viewMode === 'carousel' ? 'bg-background text-foreground' : 'text-muted-foreground')}
                   >
                     <GalleryHorizontal className="h-4 w-4" />
                   </button>
@@ -1425,7 +1394,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                           type="button"
                           onClick={() => restTimer.addTime(15)}
                           aria-label={t('Wydłuż przerwę o 15 sekund')}
-                          className="h-10 shrink-0 rounded-xl bg-black/15 px-3 text-sm font-semibold tabular-nums active:bg-black/25"
+                          className="press h-10 shrink-0 rounded-xl bg-black/15 px-3 text-sm font-semibold tabular-nums active:bg-black/25"
                         >
                           +15 s
                         </button>
@@ -1433,7 +1402,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                           type="button"
                           onClick={dismissRest}
                           aria-label={t('Pomiń przerwę')}
-                          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-black/15 active:bg-black/25"
+                          className="press grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-black/15 active:bg-black/25"
                         >
                           <X className="h-5 w-5" />
                         </button>
@@ -1669,7 +1638,7 @@ function RirButton({
                 onChange(undefined);
                 setOpen(false);
               }}
-              className="rounded-lg px-2 py-1 text-[11px] font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
+              className="press rounded-lg px-2 py-1 text-[11px] font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
             >
               {t('Wyczyść')}
             </button>
@@ -2139,7 +2108,7 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
         {exerciseType === 'weight' && <PlateCalculator targetWeight={heaviestPlannedWeight} />}
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <button type="button" aria-label={t('Usuń ćwiczenie')} className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-muted-foreground active:bg-secondary">
+            <button type="button" aria-label={t('Usuń ćwiczenie')} className="press grid h-9 w-9 shrink-0 place-items-center rounded-xl text-muted-foreground active:bg-secondary">
               <Trash2 className="h-4 w-4" />
             </button>
           </AlertDialogTrigger>
@@ -2173,7 +2142,7 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
               type="button"
               aria-label={t('Skróć przerwę o 15 sekund')}
               onClick={() => handleRestChange(-15)}
-              className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground active:bg-background"
+              className="press grid h-8 w-8 place-items-center rounded-lg text-muted-foreground active:bg-background"
             >
               <Minus className="h-3.5 w-3.5" />
             </button>
@@ -2182,7 +2151,7 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
               type="button"
               aria-label={t('Wydłuż przerwę o 15 sekund')}
               onClick={() => handleRestChange(15)}
-              className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground active:bg-background"
+              className="press grid h-8 w-8 place-items-center rounded-lg text-muted-foreground active:bg-background"
             >
               <Plus className="h-3.5 w-3.5" />
             </button>
@@ -2273,7 +2242,7 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
                                       type="button"
                                       aria-label={t('Seria {number}: {type}. Otwórz menu serii', { number: setIndex + 1, type: typeConfig.name })}
                                       className={cn(
-                                        'flex h-11 w-full items-center justify-center rounded-lg text-xs font-semibold tabular-nums active:bg-secondary',
+                                        'press flex h-11 w-full items-center justify-center rounded-lg text-xs font-semibold tabular-nums active:bg-secondary',
                                         isWorkingSet ? 'text-muted-foreground/80' : cn(typeConfig.bgColorClass, typeConfig.colorClass)
                                       )}
                                     >
@@ -2292,7 +2261,7 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
                         disabled={!exerciseHistory?.sets[setIndex]}
                         onClick={() => applyPrevious(setIndex)}
                         aria-label={t('Wpisz wynik z poprzedniego treningu')}
-                        className="truncate rounded-lg py-1 text-center text-[11px] font-medium tabular-nums text-muted-foreground active:bg-secondary"
+                        className="press truncate rounded-lg py-1 text-center text-[11px] font-medium tabular-nums text-muted-foreground active:bg-secondary"
                       >
                         {previousLabel(setIndex)}
                       </button>
@@ -2488,1046 +2457,6 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
       </AlertDialog>
     </div>
   )
-}
-
-/** "Co mnie czeka": exercises at a glance in a sheet, with the start button under the thumb. */
-function WorkoutPreviewSheet({ trigger, title, description, exerciseSeries, actionLabel, onAction, secondaryAction }: {
-  trigger: React.ReactNode;
-  title: string;
-  description: string;
-  exerciseSeries: ExerciseSeries[] | undefined;
-  actionLabel: string;
-  onAction: () => void;
-  /** Dodatkowy przycisk nad głównym, np. „Oznacz jako wykonany”. */
-  secondaryAction?: { label: string; icon?: React.ReactNode; onClick: () => void };
-}) {
-  return (
-    <Sheet>
-      <SheetTrigger asChild>{trigger}</SheetTrigger>
-      <SheetContent side="bottom" className="template-preview-sheet flex flex-col">
-        <SheetHeader>
-          <SheetTitle className="font-display text-[2rem] font-bold uppercase leading-none">{title}</SheetTitle>
-          <SheetDescription>{description}</SheetDescription>
-        </SheetHeader>
-        <div className="no-scrollbar mt-2 min-h-0 flex-1 overflow-y-auto">
-          <WorkoutExercisesPreview exerciseSeries={exerciseSeries} />
-        </div>
-        {secondaryAction && (
-          <SheetClose asChild>
-            <Button onClick={secondaryAction.onClick} size="lg" variant="secondary" className="mt-3 w-full shrink-0">
-              {secondaryAction.icon} {secondaryAction.label}
-            </Button>
-          </SheetClose>
-        )}
-        <SheetClose asChild>
-          <Button onClick={onAction} size="lg" className={cn('w-full shrink-0', secondaryAction ? 'mt-2' : 'mt-3')}>
-            <Play className="fill-current" /> {actionLabel}
-          </Button>
-        </SheetClose>
-      </SheetContent>
-    </Sheet>
-  );
-}
-
-/**
- * Czy plan jest challenge. Plany zapisane przed zmianą mają flagę na dniach zamiast na planie —
- * wtedy też uznajemy je za challenge, dopóki trener ich nie zapisze ponownie.
- */
-function isChallengePlan(plan: TrainingPlan) {
-  return plan.isChallenge ?? !!plan.stages?.some(stage =>
-    stage.weeks?.some(week => week.days?.some(day => typeof day === 'object' && !!day?.isChallenge))
-  );
-}
-
-/** Ile treningów planu (challenge = wszystkie dni treningowe) sportowiec już wykonał. */
-function challengeProgress(plan: TrainingPlan, completedDays?: Set<string>) {
-  let total = 0;
-  let done = 0;
-  if (!isChallengePlan(plan)) return { total, done };
-  plan.stages?.forEach((stage, s) => stage.weeks?.forEach((week, w) => week.days?.forEach((day, d) => {
-    if (typeof day === 'object' && day) {
-      total += 1;
-      if (completedDays?.has(planDayKey(s, w, d))) done += 1;
-    }
-  })));
-  return { total, done };
-}
-
-/** Sposób oznaczania dni planu: szybkie oznaczenie i jego cofnięcie (tylko w aktywnym planie). */
-interface PlanDayActions {
-  onStartWorkout: (workout: Workout, planDay: PlanDayRef) => void;
-  /** Dni planu już wykonane przez sportowca (`planDayKey`). */
-  completedDays?: Set<string>;
-  /** Pokazuje ✓ przy wykonanych dniach także poza challenge. */
-  trackProgress?: boolean;
-  onQuickComplete?: (workout: Workout, planDay: PlanDayRef) => void;
-  /** Dni oznaczone bez sesji, które można cofnąć (`planDayKey`). */
-  quickDays?: Set<string>;
-  onUndoQuick?: (planDay: PlanDayRef) => void;
-  /** Wyróżniony dzień — najbliższy trening do zrobienia (`planDayKey`). */
-  highlightDay?: string;
-  /** Nazwy dni tygodnia zamiast „Dzień N”. */
-  weekdayLabels?: string[];
-}
-
-/** Dni jednego tygodnia planu; dzień treningowy otwiera podgląd z przyciskiem startu. */
-function PlanWeekDays({ plan, stageIndex, weekIndex, days, onStartWorkout, completedDays, trackProgress, onQuickComplete, quickDays, onUndoQuick, highlightDay, weekdayLabels }: PlanDayActions & {
-  plan: TrainingPlan;
-  stageIndex: number;
-  weekIndex: number;
-  days: DayPlan[] | undefined;
-}) {
-  const planIsChallenge = isChallengePlan(plan);
-  const dayLabel = (dayIndex: number) => weekdayLabels?.[dayIndex] ?? t('Dzień {number}', { number: dayIndex + 1 });
-  return (
-    <div className="divide-y divide-border/50 overflow-hidden rounded-xl bg-secondary/50">
-      {days?.map((day, dayIndex) => {
-        if (day === 'Rest Day') {
-          return (
-            <div key={dayIndex} className="flex justify-between px-3 py-2.5 text-sm text-muted-foreground">
-              <span>{dayLabel(dayIndex)}</span>
-              <span>{t('Odpoczynek')}</span>
-            </div>
-          );
-        }
-        // It's a Workout object
-        const planDay: PlanDayRef = { planId: plan.id, stage: stageIndex, week: weekIndex, day: dayIndex };
-        const key = planDayKey(stageIndex, weekIndex, dayIndex);
-        const challenge = planIsChallenge;
-        const done = (challenge || !!trackProgress) && !!completedDays?.has(key);
-        const highlighted = !done && highlightDay === key;
-        const exercises = exercisesLabel(day.exerciseSeries?.length || 0);
-        const secondaryAction = done
-          ? (onUndoQuick && quickDays?.has(key)
-            ? { label: t('Cofnij oznaczenie'), icon: <RotateCcw />, onClick: () => onUndoQuick(planDay) }
-            : undefined)
-          : (onQuickComplete
-            ? { label: t('Oznacz jako wykonany'), icon: <CheckCircle2 />, onClick: () => onQuickComplete(day, planDay) }
-            : undefined);
-        return (
-          <WorkoutPreviewSheet
-            key={dayIndex}
-            title={day.name}
-            description={challenge
-              ? t('{day} · {exercises} · Challenge', { day: dayLabel(dayIndex), exercises })
-              : t('{day} · {exercises}', { day: dayLabel(dayIndex), exercises })}
-            exerciseSeries={day.exerciseSeries}
-            actionLabel={done ? t('Zrób ponownie') : t('Rozpocznij')}
-            onAction={() => onStartWorkout(day, planDay)}
-            secondaryAction={secondaryAction}
-            trigger={
-              <button
-                type="button"
-                className={cn(
-                  'row-tap flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left',
-                  challenge && 'bg-primary/10',
-                  highlighted && 'bg-primary/10 ring-1 ring-inset ring-primary',
-                  done && 'bg-primary/20'
-                )}
-              >
-                <span className="min-w-0">
-                  <span className="flex items-center gap-2">
-                    <span className="block truncate text-sm font-semibold">{t('{day}: {name}', { day: dayLabel(dayIndex), name: day.name })}</span>
-                    {challenge && (
-                      <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary-foreground">
-                        {t('Challenge')}
-                      </span>
-                    )}
-                  </span>
-                  <span className="block text-xs text-muted-foreground">
-                    {done ? t('Wykonany') : highlighted ? t('Następny trening · {exercises}', { exercises }) : exercises}
-                  </span>
-                </span>
-                {done
-                  ? <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" />
-                  : <Play className="h-4 w-4 shrink-0 text-primary" />}
-              </button>
-            }
-          />
-        );
-      })}
-    </div>
-  );
-}
-
-/** Etapy → tygodnie → dni planu; dzień można od razu rozpocząć. Challenge jest wyróżniony, a wykonany oznaczony. */
-function PlanStagesAccordion({ plan, defaultStage, ...actions }: PlanDayActions & {
-  plan: TrainingPlan;
-  defaultStage?: string;
-}) {
-  return (
-    <Accordion type="single" collapsible defaultValue={defaultStage} className="w-full">
-      {plan.stages?.map((stage, stageIndex) => (
-        <AccordionItem value={`stage-${stageIndex}`} key={stageIndex}>
-          <AccordionTrigger>{stage.name}</AccordionTrigger>
-          <AccordionContent>
-            <div className="space-y-4">
-              {stage.weeks?.map((week, weekIndex) => (
-                <div key={weekIndex}>
-                  <h4 className="eyebrow mb-1.5">{t('Tydzień {number}', { number: weekIndex + 1 })}</h4>
-                  <PlanWeekDays plan={plan} stageIndex={stageIndex} weekIndex={weekIndex} days={week.days} {...actions} />
-                </div>
-              ))}
-            </div>
-          </AccordionContent>
-        </AccordionItem>
-      ))}
-    </Accordion>
-  );
-}
-
-/**
- * Aktywny plan publiczny sportowca: postęp, tygodnie do przełączania (bieżący
- * otwarty), szybkie oznaczanie dni, zmiana kolejności i zakończenie planu.
- */
-function ActivePlanCard({ plan, completedDays, quickLogs, onStartWorkout }: {
-  plan: TrainingPlan;
-  completedDays?: Set<string>;
-  /** Logi oznaczone bez sesji, po `planDayKey` — do cofnięcia. */
-  quickLogs: Map<string, string>;
-  onStartWorkout: (workout: Workout, planDay: PlanDayRef) => void;
-}) {
-  const { toast } = useToast();
-  const { updateDoc } = useUpdateDoc();
-  const { deleteDoc } = useDeleteDoc();
-  const weeks = plan.stages?.[0]?.weeks ?? [];
-  const thisWeek = currentWeekIndex(plan);
-  const [selectedWeek, setSelectedWeek] = useState(thisWeek);
-  const [quickTarget, setQuickTarget] = useState<{ workout: Workout; planDay: PlanDayRef } | null>(null);
-  const [reorderOpen, setReorderOpen] = useState(false);
-  const [endOpen, setEndOpen] = useState(false);
-  const weekdays = WEEKDAY_LABELS();
-
-  useEffect(() => setSelectedWeek(thisWeek), [plan.id, thisWeek]);
-
-  const progress = planProgress(plan, completedDays);
-  const next = nextPendingDay(plan, completedDays, thisWeek);
-  const quickDays = useMemo(() => new Set(quickLogs.keys()), [quickLogs]);
-  const percent = progress.total ? Math.round((progress.done / progress.total) * 100) : 0;
-  const finished = progress.total > 0 && progress.done >= progress.total;
-
-  // Kolejność ustawiamy na pierwszym tygodniu (od bieżącego), w którym nic jeszcze nie zrobiono.
-  const refWeek = firstEditableWeek(plan, completedDays, thisWeek) ?? firstEditableWeek(plan, completedDays);
-  const lockedWeeks = weeks.filter((_, w) => weekHasCompletedDay(completedDays, 0, w)).length;
-
-  const handleUndoQuick = async (planDay: PlanDayRef) => {
-    const logId = quickLogs.get(planDayKey(planDay.stage, planDay.week, planDay.day));
-    if (!logId) return;
-    try {
-      await deleteDoc('workoutLogs', logId);
-      toast({ title: t('Cofnięto oznaczenie') });
-    } catch (error) {
-      console.error('Failed to undo plan day:', error);
-      toast({ title: t('Błąd'), description: t('Nie udało się cofnąć oznaczenia.'), variant: 'destructive' });
-    }
-  };
-
-  const handleReorder = async (positions: number[]) => {
-    if (refWeek === null) return;
-    try {
-      await updateDoc('workoutPlans', plan.id, applyDayOrder(plan, positions, refWeek, completedDays));
-      toast({ title: t('Zapisano kolejność dni') });
-    } catch (error) {
-      console.error('Failed to reorder plan days:', error);
-      toast({ title: t('Błąd'), description: t('Nie udało się zapisać kolejności dni.'), variant: 'destructive' });
-    }
-  };
-
-  const handleEnd = async () => {
-    try {
-      await updateDoc('workoutPlans', plan.id, { isActive: false, completedAt: new Date().toISOString() });
-      toast({ title: t('Plan przeniesiony do archiwum') });
-    } catch (error) {
-      console.error('Failed to end plan:', error);
-      toast({ title: t('Błąd'), description: t('Nie udało się zakończyć planu.'), variant: 'destructive' });
-    }
-  };
-
-  return (
-    <section data-tour="log-active-plan" className="overflow-hidden rounded-2xl bg-card">
-      <PlanImageBanner imageUrl={plan.imageUrl} planName={plan.name} playGifOnce />
-      <div className="bg-primary p-4 text-primary-foreground">
-        <p className="text-xs font-semibold opacity-80">{t('Twój aktywny plan')}</p>
-        <h2 className="mt-1 font-display text-3xl font-bold uppercase leading-none">{plan.name}</h2>
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-primary-foreground/25">
-          <div className="h-full rounded-full bg-primary-foreground transition-all" style={{ width: `${percent}%` }} />
-        </div>
-        <p className="mt-1.5 text-sm font-semibold">
-          {finished
-            ? t('Plan ukończony! {done}/{total} treningów', { done: progress.done, total: progress.total })
-            : t('Tydzień {week} z {weeks} · {done}/{total} treningów', { week: thisWeek + 1, weeks: weeks.length, done: progress.done, total: progress.total })}
-        </p>
-      </div>
-
-      <div className="space-y-3 p-3">
-        {weeks.length > 1 && (
-          <div className="no-scrollbar -mx-3 flex gap-1.5 overflow-x-auto px-3" role="tablist" aria-label={t('Tygodnie planu')}>
-            {weeks.map((_, w) => {
-              const weekDone = weeks[w].days.every((day, d) => typeof day !== 'object' || !!completedDays?.has(planDayKey(0, w, d)));
-              return (
-                <button
-                  key={w}
-                  type="button"
-                  role="tab"
-                  aria-selected={selectedWeek === w}
-                  onClick={() => setSelectedWeek(w)}
-                  className={cn(
-                    'inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-3.5 text-sm font-semibold transition-colors',
-                    selectedWeek === w ? 'bg-foreground text-background' : 'bg-secondary text-muted-foreground',
-                    w === thisWeek && selectedWeek !== w && 'ring-1 ring-inset ring-primary'
-                  )}
-                >
-                  {weekDone && <Check className="h-3.5 w-3.5" />}
-                  {t('Tydzień {number}', { number: w + 1 })}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        <PlanWeekDays
-          plan={plan}
-          stageIndex={0}
-          weekIndex={selectedWeek}
-          days={weeks[selectedWeek]?.days}
-          onStartWorkout={onStartWorkout}
-          completedDays={completedDays}
-          trackProgress
-          onQuickComplete={(workout, planDay) => setQuickTarget({ workout, planDay })}
-          quickDays={quickDays}
-          onUndoQuick={handleUndoQuick}
-          highlightDay={next ? planDayKey(next.stage, next.week, next.day) : undefined}
-          weekdayLabels={weekdays}
-        />
-
-        <div className="grid grid-cols-2 gap-2">
-          <Button variant="secondary" size="sm" onClick={() => setReorderOpen(true)} disabled={refWeek === null}>
-            {t('Zmień kolejność dni')}
-          </Button>
-          <AlertDialog open={endOpen} onOpenChange={setEndOpen}>
-            <AlertDialogTrigger asChild>
-              <Button variant="ghost" size="sm" className="text-destructive">{t('Zakończ plan')}</Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>{t('Zakończyć plan?')}</AlertDialogTitle>
-                <AlertDialogDescription>{t('Plan trafi do archiwum w zakładce „Mój program” i zniknie ze strony głównej oraz ekranu treningu. Wykonane treningi zostaną w historii.')}</AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
-                <AlertDialogAction onClick={handleEnd}>{t('Zakończ plan')}</AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </div>
-      </div>
-
-      <QuickCompleteDialog
-        workout={quickTarget?.workout ?? null}
-        planDay={quickTarget?.planDay ?? null}
-        open={!!quickTarget}
-        onOpenChange={open => { if (!open) setQuickTarget(null); }}
-      />
-      {refWeek !== null && (
-        <ReorderPlanDaysSheet
-          days={weeks[refWeek]?.days ?? []}
-          open={reorderOpen}
-          onOpenChange={setReorderOpen}
-          onSave={handleReorder}
-          lockedWeeks={lockedWeeks}
-        />
-      )}
-    </section>
-  );
-}
-
-/**
- * Plan przypisany przez trenera: osobista kopia sportowca (żeby mógł przestawiać dni
- * w każdej chwili i oznaczać je jako wykonane), z automatycznym rozpoczęciem
- * kolejnego tygodnia ze skopiowanymi danymi z poprzedniego tygodnia.
- */
-function TrainerPlanCard({
-  assignedPlan,
-  personalCopy,
-  myPlansLoading,
-  planLogs,
-  onStartWorkout,
-}: {
-  assignedPlan: TrainingPlan;
-  personalCopy?: TrainingPlan;
-  myPlansLoading: boolean;
-  planLogs?: WorkoutLog[] | null;
-  onStartWorkout: (workout: Workout, planDay: PlanDayRef) => void;
-}) {
-  const { user } = useUser();
-  const { toast } = useToast();
-  const { createDoc } = useCreateDoc();
-  const { updateDoc } = useUpdateDoc();
-  const { deleteDoc } = useDeleteDoc();
-
-  const isOwnPlan = assignedPlan.trainerId === user?.uid;
-  const effectivePlan = isOwnPlan ? assignedPlan : (personalCopy ?? assignedPlan);
-  const canEdit = isOwnPlan || Boolean(personalCopy);
-
-  const creatingCopyRef = useRef(false);
-  const autoAdvancedKeyRef = useRef<string | null>(null);
-
-  // Tworzy osobistą kopię planu od trenera (jeśli jeszcze nie istnieje), żeby sportowiec mógł zmieniać układ dni.
-  useEffect(() => {
-    if (isOwnPlan || personalCopy || myPlansLoading || !user?.uid || creatingCopyRef.current) return;
-    creatingCopyRef.current = true;
-    createDoc('workoutPlans', buildTrainerPlanCopy(assignedPlan, user.uid)).catch(error => {
-      console.error('Failed to create trainer plan copy:', error);
-      creatingCopyRef.current = false;
-    });
-  }, [isOwnPlan, personalCopy, myPlansLoading, user?.uid, assignedPlan, createDoc]);
-
-  // Z początkiem nowego tygodnia automatycznie dopisuje kolejny tydzień ze skopiowanymi danymi z poprzedniego.
-  useEffect(() => {
-    if (!canEdit || effectivePlan.isActive === false) return;
-    const nextStages = buildNextWeeksIfNeeded(effectivePlan);
-    if (!nextStages) return;
-    const nextCount = nextStages.reduce((sum, st) => sum + st.weeks.length, 0);
-    const guardKey = `${effectivePlan.id}:${nextCount}`;
-    if (autoAdvancedKeyRef.current === guardKey) return;
-    autoAdvancedKeyRef.current = guardKey;
-    updateDoc('workoutPlans', effectivePlan.id, {
-      stages: nextStages,
-      ...(!effectivePlan.startedAt ? { startedAt: new Date().toISOString() } : {}),
-    }).catch(error => {
-      console.error('Failed to auto-start next week:', error);
-      autoAdvancedKeyRef.current = null;
-    });
-  }, [canEdit, effectivePlan, updateDoc]);
-
-  const flatWeeks = useMemo(() => flattenPlanWeeks(effectivePlan), [effectivePlan]);
-  const currentPos = currentPlanPosition(effectivePlan);
-  const [selectedLinearWeek, setSelectedLinearWeek] = useState(currentPos.linearWeek);
-  const [quickTarget, setQuickTarget] = useState<{ workout: Workout; planDay: PlanDayRef } | null>(null);
-  const [reorderOpen, setReorderOpen] = useState(false);
-  const [endOpen, setEndOpen] = useState(false);
-  const weekdays = WEEKDAY_LABELS();
-
-  useEffect(() => {
-    setSelectedLinearWeek(currentPos.linearWeek);
-  }, [effectivePlan.id, currentPos.linearWeek]);
-
-  const selectedEntry = flatWeeks[selectedLinearWeek] ?? flatWeeks[0];
-
-  // Łączymy logi przypisane do kopii oraz ewentualne wcześniejsze logi z oryginalnego planu trenera.
-  const matchingPlanIds = useMemo(() => {
-    const ids = new Set<string>([effectivePlan.id, assignedPlan.id]);
-    return ids;
-  }, [effectivePlan.id, assignedPlan.id]);
-
-  const { completedDays, quickLogs } = useMemo(() => {
-    const completed = new Set<string>();
-    const quick = new Map<string, string>();
-    planLogs?.forEach(log => {
-      if (!log.planDay || !matchingPlanIds.has(log.planDay.planId)) return;
-      const key = planDayKey(log.planDay.stage, log.planDay.week, log.planDay.day);
-      completed.add(key);
-      if (log.entryType === 'quick') quick.set(key, log.id);
-    });
-    return { completedDays: completed, quickLogs: quick };
-  }, [planLogs, matchingPlanIds]);
-
-  const quickDays = useMemo(() => new Set(quickLogs.keys()), [quickLogs]);
-  const progress = planProgress(effectivePlan, completedDays);
-  const next = nextPendingPlanDay(effectivePlan, completedDays, currentPos.linearWeek);
-  const percent = progress.total ? Math.round((progress.done / progress.total) * 100) : 0;
-  const challenge = challengeProgress(effectivePlan, completedDays);
-
-  const handleUndoQuick = async (planDay: PlanDayRef) => {
-    const logId = quickLogs.get(planDayKey(planDay.stage, planDay.week, planDay.day));
-    if (!logId) return;
-    try {
-      await deleteDoc('workoutLogs', logId);
-      toast({ title: t('Cofnięto oznaczenie') });
-    } catch (error) {
-      console.error('Failed to undo plan day:', error);
-      toast({ title: t('Błąd'), description: t('Nie udało się cofnąć oznaczenia.'), variant: 'destructive' });
-    }
-  };
-
-  const handleReorder = async (positions: number[]) => {
-    if (!selectedEntry || !canEdit) return;
-    try {
-      const update = applyTrainerDayOrder(
-        effectivePlan,
-        positions,
-        selectedEntry.stage,
-        selectedEntry.week,
-        completedDays
-      );
-      await updateDoc('workoutPlans', effectivePlan.id, update);
-
-      // Jeśli w zmienianym tygodniu były już wykonane treningi, przenosimy ich `planDay.day` na nowe pozycje.
-      const affectedLogs = (planLogs ?? []).filter(
-        log =>
-          log.planDay &&
-          matchingPlanIds.has(log.planDay.planId) &&
-          log.planDay.stage === selectedEntry.stage &&
-          log.planDay.week === selectedEntry.week
-      );
-      await Promise.all(
-        affectedLogs.map(log => {
-          const oldDay = log.planDay!.day;
-          const newDay = positions.indexOf(oldDay);
-          if (newDay === -1 || (newDay === oldDay && log.planDay!.planId === effectivePlan.id)) return Promise.resolve();
-          return updateDoc('workoutLogs', log.id, {
-            planDay: { ...log.planDay!, planId: effectivePlan.id, day: newDay },
-          });
-        })
-      );
-
-      toast({ title: t('Zapisano kolejność dni') });
-    } catch (error) {
-      console.error('Failed to reorder trainer plan days:', error);
-      toast({ title: t('Błąd'), description: t('Nie udało się zapisać kolejności dni.'), variant: 'destructive' });
-    }
-  };
-
-  const handleEnd = async () => {
-    if (!canEdit) return;
-    try {
-      await updateDoc('workoutPlans', effectivePlan.id, {
-        isActive: false,
-        completedAt: new Date().toISOString(),
-      });
-      toast({ title: t('Plan przeniesiony do archiwum') });
-    } catch (error) {
-      console.error('Failed to end trainer plan:', error);
-      toast({ title: t('Błąd'), description: t('Nie udało się zakończyć planu.'), variant: 'destructive' });
-    }
-  };
-
-  return (
-    <div className="overflow-hidden rounded-2xl bg-card">
-      <PlanImageBanner imageUrl={effectivePlan.imageUrl} planName={effectivePlan.name} playGifOnce />
-      <div className="bg-primary p-4 text-primary-foreground">
-        <p className="text-xs font-semibold opacity-80">{t('Twój plan od trenera')}</p>
-        <h2 className="mt-1 font-display text-3xl font-bold uppercase leading-none">{effectivePlan.name}</h2>
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-primary-foreground/25">
-          <div className="h-full rounded-full bg-primary-foreground transition-all" style={{ width: `${percent}%` }} />
-        </div>
-        <p className="mt-1.5 text-sm font-semibold">
-          {challenge.total > 0
-            ? t('Challenge: {done}/{total} wykonane', { done: challenge.done, total: challenge.total })
-            : t('Tydzień {week} z {weeks} · {done}/{total} treningów', {
-              week: currentPos.linearWeek + 1,
-              weeks: Math.max(1, flatWeeks.length),
-              done: progress.done,
-              total: progress.total,
-            })}
-        </p>
-      </div>
-
-      <div className="space-y-3 p-3">
-        {flatWeeks.length > 1 && (
-          <div className="no-scrollbar -mx-3 flex gap-1.5 overflow-x-auto px-3" role="tablist" aria-label={t('Tygodnie planu')}>
-            {flatWeeks.map((entry, idx) => {
-              const weekDone = entry.days.every((day, d) => !isTrainingDay(day) || completedDays.has(planDayKey(entry.stage, entry.week, d)));
-              return (
-                <button
-                  key={`${entry.stage}-${entry.week}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={selectedLinearWeek === idx}
-                  onClick={() => setSelectedLinearWeek(idx)}
-                  className={cn(
-                    'inline-flex h-9 shrink-0 items-center gap-1 rounded-full px-3.5 text-sm font-semibold transition-colors',
-                    selectedLinearWeek === idx ? 'bg-foreground text-background' : 'bg-secondary text-muted-foreground',
-                    idx === currentPos.linearWeek && selectedLinearWeek !== idx && 'ring-1 ring-inset ring-primary'
-                  )}
-                >
-                  {weekDone && <Check className="h-3.5 w-3.5" />}
-                  {t('Tydzień {number}', { number: idx + 1 })}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {effectivePlan.stages.length > 1 && selectedEntry && (
-          <p className="text-xs font-semibold text-muted-foreground">{selectedEntry.stageName}</p>
-        )}
-
-        {selectedEntry && (
-          <PlanWeekDays
-            plan={effectivePlan}
-            stageIndex={selectedEntry.stage}
-            weekIndex={selectedEntry.week}
-            days={selectedEntry.days}
-            onStartWorkout={onStartWorkout}
-            completedDays={completedDays}
-            trackProgress
-            onQuickComplete={(workout, planDay) => setQuickTarget({ workout, planDay })}
-            quickDays={quickDays}
-            onUndoQuick={handleUndoQuick}
-            highlightDay={next ? planDayKey(next.stage, next.week, next.day) : undefined}
-            weekdayLabels={weekdays}
-          />
-        )}
-
-        <div className="grid grid-cols-2 gap-2">
-          <Button variant="secondary" size="sm" onClick={() => setReorderOpen(true)} disabled={!canEdit || !selectedEntry}>
-            {t('Zmień kolejność dni')}
-          </Button>
-          <AlertDialog open={endOpen} onOpenChange={setEndOpen}>
-            <AlertDialogTrigger asChild>
-              <Button variant="ghost" size="sm" className="text-destructive" disabled={!canEdit}>{t('Zakończ plan')}</Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>{t('Zakończyć plan?')}</AlertDialogTitle>
-                <AlertDialogDescription>{t('Plan trafi do archiwum w zakładce „Mój program” i zniknie ze strony głównej oraz ekranu treningu. Wykonane treningi zostaną w historii.')}</AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
-                <AlertDialogAction onClick={handleEnd}>{t('Zakończ plan')}</AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-        </div>
-      </div>
-
-      <QuickCompleteDialog
-        workout={quickTarget?.workout ?? null}
-        planDay={quickTarget?.planDay ?? null}
-        open={!!quickTarget}
-        onOpenChange={open => { if (!open) setQuickTarget(null); }}
-      />
-      {selectedEntry && (
-        <ReorderPlanDaysSheet
-          days={selectedEntry.days ?? []}
-          open={reorderOpen}
-          onOpenChange={setReorderOpen}
-          onSave={handleReorder}
-          lockedWeeks={0}
-          description={t('Zmiana kolejności dotyczy wybranego tygodnia oraz kolejnych tygodni bez wykonanych treningów.')}
-        />
-      )}
-    </div>
-  );
-}
-
-function SectionHeader({ title, count, action }: { title: string; count?: number; action?: React.ReactNode }) {
-  return (
-    <div className="rule mb-3 flex items-end justify-between gap-3 pt-3">
-      <h2 className="font-display text-[1.625rem] font-extrabold uppercase leading-none">
-        {title}
-        {count ? <span className="num ml-2 align-top text-[0.6em] text-muted-foreground">{String(count).padStart(2, '0')}</span> : null}
-      </h2>
-      {action}
-    </div>
-  );
-}
-
-/**
- * The main way in: a full-bleed photo with the headline on it, like the cover
- * of the training section. The whole picture is the button.
- */
-function StartHero({ eyebrow, title, subtitle, onClick }: { eyebrow: string; title: string; subtitle: string; onClick: () => void }) {
-  const photo = photos.liftWoman;
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="on-photo relative isolate -mx-4 block w-[calc(100%+2rem)] overflow-hidden bg-neutral-900 text-left press-card"
-    >
-      <img
-        src={photo}
-        alt=""
-        decoding="async"
-        draggable={false}
-        className="absolute inset-0 h-full w-full select-none object-cover"
-        style={{ objectPosition: PHOTO_FOCUS[photo] }}
-      />
-      <span aria-hidden className="photo-scrim absolute inset-0" />
-      <span className="relative flex min-h-[16rem] flex-col justify-end px-5 pb-5 pt-16">
-        <span className="eyebrow flex items-center gap-1.5">
-          <Dumbbell className="h-3.5 w-3.5" /> {eyebrow}
-        </span>
-        <span className="mt-2 flex items-end justify-between gap-4">
-          <span className="font-poster block text-[4rem]">{title}</span>
-          <span className="mb-1.5 grid h-12 w-12 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground">
-            <ArrowRight className="h-5 w-5" strokeWidth={2.5} />
-          </span>
-        </span>
-        <span className="font-deck mt-1 block text-[1.125rem] text-foreground/85">{subtitle}</span>
-      </span>
-    </button>
-  );
-}
-
-/** A secondary way in, as a row: square photo, title, arrow. */
-function StartRow({ image, eyebrow, title, subtitle, onClick }: { image: string; eyebrow: string; title: string; subtitle: string; onClick: () => void }) {
-  return (
-    <button type="button" onClick={onClick} className="row-tap flex w-full items-center gap-4 border-b border-border py-3 text-left">
-      <span className="relative h-[4.5rem] w-[4.5rem] shrink-0 overflow-hidden rounded-lg bg-neutral-900">
-        <img src={image} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: PHOTO_FOCUS[image] }} />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="eyebrow block">{eyebrow}</span>
-        <span className="mt-0.5 block font-display text-[1.75rem] font-extrabold uppercase leading-none">{title}</span>
-        <span className="mt-1 block truncate text-[13px] text-muted-foreground">{subtitle}</span>
-      </span>
-      <ArrowRight className="h-5 w-5 shrink-0 text-muted-foreground" />
-    </button>
-  );
-}
-
-/** Recent templates shown alongside the "New template" tile. */
-const RECENT_TEMPLATES_LIMIT = 3;
-
-// --- SELECTION VIEW COMPONENT ---
-function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFormValues, planDay?: PlanDayRef) => void }) {
-  const { user } = useUser();
-  const supportsGeolocation = typeof navigator !== 'undefined' && 'geolocation' in navigator;
-  const [startRunDialogOpen, setStartRunDialogOpen] = useState(false);
-
-  // Trainer-prepared running programs, offered from the "Bieg" quick-start tile
-  const { data: runningPrograms } = useCollection<RunningProgram>(
-    supportsGeolocation ? 'runningPrograms' : null,
-    { isActive: true }
-  );
-
-  // Fetch plans assigned to the athlete
-  const { data: assignedPlans, isLoading: assignedPlansLoading } = useCollection<TrainingPlan>(
-    user?.uid ? 'workoutPlans' : null,
-    user?.uid ? { assignedAthleteIds: { $in: [user.uid] } } : undefined
-  );
-
-  // Fetch plans created by the athlete (if they're also a trainer)
-  const { data: myPlans, isLoading: myPlansLoading } = useCollection<TrainingPlan>(
-    user?.uid ? 'workoutPlans' : null,
-    user?.uid ? { trainerId: user.uid } : undefined
-  );
-
-  // Fetch workout templates (user's own + public)
-  const { data: workoutTemplates, isLoading: templatesLoading } = useCollection<Workout>(
-    user?.uid ? 'workouts' : null,
-    user?.uid ? { $or: [{ ownerId: 'public' }, { ownerId: user.uid }] } : undefined
-  );
-
-  // Fetch history logs
-  const { data: historyLogs } = useCollection<WorkoutLog>(
-    user?.uid ? 'workoutLogs' : null,
-    user?.uid ? { athleteId: user.uid, status: 'completed' } : undefined,
-    { sort: { endTime: -1 }, limit: 15 }
-  );
-
-  // Plany publiczne trenerów — każdy sportowiec może je rozpocząć jako własną kopię.
-  const { data: publicPlans } = useCollection<TrainingPlan>(
-    user?.uid ? 'workoutPlans' : null,
-    user?.uid ? { isPublic: true } : undefined
-  );
-  const [planToStart, setPlanToStart] = useState<TrainingPlan | null>(null);
-
-  // Kopie planów publicznych są w `myPlans`; aktywną pokazujemy osobno, resztę (zakończone) pomijamy.
-  const activePlan = useMemo(
-    () => myPlans?.filter(plan => plan.sourcePlanId && !plan.assignedFromTrainerId && plan.isActive)
-      .sort((a, b) => new Date(b.startedAt ?? 0).getTime() - new Date(a.startedAt ?? 0).getTime())[0] ?? null,
-    [myPlans]
-  );
-
-  // Osobiste kopie planów przypisanych przez trenera (klucz: ID oryginalnego planu trenera).
-  const trainerPlanCopies = useMemo(() => {
-    const map = new Map<string, TrainingPlan>();
-    myPlans?.forEach(plan => {
-      if (plan.sourcePlanId && plan.assignedFromTrainerId) {
-        map.set(plan.sourcePlanId, plan);
-      }
-    });
-    return map;
-  }, [myPlans]);
-
-  const workoutPlans = useMemo(() => {
-    const plansMap = new Map<string, TrainingPlan>();
-    assignedPlans?.forEach(plan => plansMap.set(plan.id, plan));
-    myPlans?.forEach(plan => { if (!plan.sourcePlanId) plansMap.set(plan.id, plan); });
-    return Array.from(plansMap.values());
-  }, [assignedPlans, myPlans]);
-
-  // Most recently added templates first, fallback to updatedAt then A–Z.
-  const templates = useMemo(() => {
-    const addedAt = (item: Workout) => {
-      const ts = item.createdAt ?? item.updatedAt;
-      const ms = ts ? new Date(ts).getTime() : 0;
-      return Number.isFinite(ms) ? ms : 0;
-    };
-    return [...(workoutTemplates ?? [])].sort(
-      (a, b) => addedAt(b) - addedAt(a) || a.name.localeCompare(b.name, localeTag())
-    );
-  }, [workoutTemplates]);
-
-  const recentTemplates = useMemo(() => templates.slice(0, RECENT_TEMPLATES_LIMIT), [templates]);
-
-  const handleStartWorkout = (workout: Workout, planDay?: PlanDayRef) => {
-    noteExercises(workout.exerciseSeries.map(series => series.exercise));
-    onStartBuilder(workoutToLogValues(workout), planDay);
-  };
-
-  const navigate = useNavigate();
-  const handleRepeatWorkout = (log: WorkoutLog) => {
-    if (log.interval) {
-      navigate(intervalRepeatPath(log));
-      return;
-    }
-    noteExercises(log.exercises.map(ex => ex.exercise));
-    onStartBuilder(logToLogValues(log));
-  }
-
-  const handleStartEmpty = () => {
-    onStartBuilder({
-      workoutName: t('Trening {date}', { date: formatDate(new Date(), 'd.MM') }),
-      exerciseSeries: [],
-      level: TrainingLevel.Intermediate
-    });
-  }
-
-  const plansLoading = assignedPlansLoading || myPlansLoading;
-  // Plany przypisane przez trenera są na górze (pomijamy zarchiwizowane przez sportowca); w sekcji „Plany” zostają pozostałe.
-  const assignedPlanIds = useMemo(() => new Set((assignedPlans ?? []).map(plan => plan.id)), [assignedPlans]);
-  const activeAssignedPlans = useMemo(() => {
-    if (!assignedPlans || assignedPlans.length === 0) return [];
-    if (myPlansLoading && !myPlans) return [];
-    return assignedPlans.filter(plan => plan.isActive !== false && trainerPlanCopies.get(plan.id)?.isActive !== false);
-  }, [assignedPlans, trainerPlanCopies, myPlansLoading, myPlans]);
-  const otherPlans = workoutPlans.filter(plan => !assignedPlanIds.has(plan.id));
-
-  // Dni planów, które sportowiec już wykonał (z zakończonych treningów zaczętych z planu).
-  const { data: planLogs } = useCollection<WorkoutLog>(
-    user?.uid ? 'workoutLogs' : null,
-    user?.uid ? { athleteId: user.uid, status: 'completed', 'planDay.planId': { $exists: true } } : undefined
-  );
-  const completedByPlan = useMemo(() => {
-    const byPlan = new Map<string, Set<string>>();
-    planLogs?.forEach(log => {
-      if (!log.planDay) return;
-      const days = byPlan.get(log.planDay.planId) ?? new Set<string>();
-      days.add(planDayKey(log.planDay.stage, log.planDay.week, log.planDay.day));
-      byPlan.set(log.planDay.planId, days);
-    });
-    return byPlan;
-  }, [planLogs]);
-  // Dni aktywnego planu oznaczone bez sesji — do cofnięcia (klucz dnia → id logu).
-  const activeQuickLogs = useMemo(() => {
-    const quick = new Map<string, string>();
-    if (!activePlan) return quick;
-    planLogs?.forEach(log => {
-      if (log.entryType !== 'quick' || log.planDay?.planId !== activePlan.id) return;
-      quick.set(planDayKey(log.planDay.stage, log.planDay.week, log.planDay.day), log.id);
-    });
-    return quick;
-  }, [planLogs, activePlan]);
-  const templatesPending = templatesLoading && !workoutTemplates;
-  const lastLog = historyLogs?.[0];
-  const logDate = (log: WorkoutLog) => new Date(log.endTime as unknown as string | number | Date);
-
-  return (
-    <div className="stagger-rise space-y-6">
-
-      {activePlan && (
-        <ActivePlanCard
-          plan={activePlan}
-          completedDays={completedByPlan.get(activePlan.id)}
-          quickLogs={activeQuickLogs}
-          onStartWorkout={handleStartWorkout}
-        />
-      )}
-
-      {activeAssignedPlans.length > 0 && (
-        <section data-tour="log-assigned-plan" className="space-y-3">
-          {activeAssignedPlans.map(plan => (
-            <TrainerPlanCard
-              key={plan.id}
-              assignedPlan={plan}
-              personalCopy={trainerPlanCopies.get(plan.id)}
-              myPlansLoading={myPlansLoading}
-              planLogs={planLogs}
-              onStartWorkout={handleStartWorkout}
-            />
-          ))}
-        </section>
-      )}
-
-      {/* Strength is the main way in, so it gets the cover; the run row only exists with GPS. */}
-      <div data-tour="log-quick-start" className="first:-mt-2">
-        <StartHero
-          eyebrow={t('Siłownia')}
-          title={t('Od zera')}
-          subtitle={t('Pusty trening, Twoje ćwiczenia')}
-          onClick={handleStartEmpty}
-        />
-        {supportsGeolocation && (
-          <StartRow
-            image={photos.runStreet}
-            eyebrow="GPS"
-            title={t('Bieg')}
-            subtitle={t('Zapis trasy')}
-            onClick={() => setStartRunDialogOpen(true)}
-          />
-        )}
-      </div>
-      <StartRunDialog open={startRunDialogOpen} onOpenChange={setStartRunDialogOpen} programs={runningPrograms} />
-
-      <IntervalsSection
-        renderHeader={({ count, action }) => <SectionHeader title={t('Interwały')} count={count} action={action} />}
-      />
-
-      {publicPlans && publicPlans.length > 0 && (
-        <section data-tour="log-public-plans">
-          <SectionHeader title={t('Plany publiczne')} count={publicPlans.length} />
-          <PublicPlansList plans={publicPlans} onSelect={setPlanToStart} playGifOnce />
-        </section>
-      )}
-      <StartPublicPlanSheet
-        plan={planToStart}
-        activePlan={activePlan}
-        open={!!planToStart}
-        onOpenChange={open => { if (!open) setPlanToStart(null); }}
-        playGifOnce
-      />
-
-      {historyLogs && (
-        <TourAnchor name="log-recovery">
-          <MuscleRecovery logs={historyLogs} />
-        </TourAnchor>
-      )}
-
-      {historyLogs && historyLogs.length > 0 && (
-        <section data-tour="log-recent">
-          <SectionHeader
-            title={t('Ostatnie')}
-            action={<Link to="/athlete/history" className="pb-0.5 text-sm font-semibold text-primary">{t('Cała historia')}</Link>}
-          />
-          <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-2.5 overflow-x-auto scroll-px-4 px-4 pb-1">
-            {historyLogs.slice(0, 8).map(log => (
-              <WorkoutPreviewSheet
-                key={log.id}
-                title={log.workoutName}
-                description={`${log.interval ? intervalFormula(log.interval.config) : exercisesLabel(log.exercises?.length || 0)} · ${formatDate(logDate(log), 'd MMMM yyyy')}`}
-                exerciseSeries={log.exercises}
-                actionLabel={log.interval ? t('Powtórz interwały') : t('Powtórz trening')}
-                onAction={() => handleRepeatWorkout(log)}
-                trigger={
-                  <button type="button" className="flex w-[10.5rem] shrink-0 snap-start flex-col rounded-2xl bg-card p-3.5 text-left press">
-                    <span className="eyebrow capitalize">{formatDate(logDate(log), 'EEE, d MMM')}</span>
-                    <span className="mt-1 line-clamp-2 font-display text-xl font-bold uppercase leading-[1.02]">{log.workoutName}</span>
-                    <span className="mt-auto flex items-center justify-between gap-2 pt-2 text-xs text-muted-foreground">
-                      <span className="truncate">{log.interval ? intervalFormula(log.interval.config) : exercisesLabel(log.exercises?.length || 0)}</span>
-                      <RotateCcw className="h-3.5 w-3.5 shrink-0 text-primary" />
-                    </span>
-                  </button>
-                }
-              />
-            ))}
-          </div>
-        </section>
-      )}
-
-      <section data-tour="log-templates" className="space-y-3">
-        <SectionHeader
-          title={t('Szablony')}
-          count={templates.length}
-          action={
-            <Link
-              to="/athlete/workouts"
-              className="inline-flex items-center gap-1 pb-0.5 text-sm font-semibold text-primary transition-opacity active:opacity-70"
-            >
-              {templates.length > RECENT_TEMPLATES_LIMIT
-                ? t('Wszystkie ({count})', { count: templates.length })
-                : t('Zarządzaj')}
-              <ChevronRight className="h-4 w-4" />
-            </Link>
-          }
-        />
-
-        {templatesPending ? (
-          <div className="grid grid-cols-2 gap-2.5">
-            {[1, 2, 3, 4].map(i => (
-              <Skeleton key={i} className="h-[12.5rem] rounded-2xl" />
-            ))}
-          </div>
-        ) : templates.length === 0 ? (
-          <div className="overflow-hidden rounded-2xl bg-card">
-            <img src={FOCUS_META.fullbody.cover} alt="" className="aspect-[2/1] w-full object-cover" />
-            <div className="p-5 text-center">
-              <p className="text-[15px] font-semibold">{t('Brak szablonów')}</p>
-              <p className="mx-auto mt-1 max-w-[17rem] text-sm text-muted-foreground">
-                {t('Zapisz swój stały trening, żeby zaczynać go jednym dotknięciem.')}
-              </p>
-              <Button asChild size="sm" className="mt-4 px-5">
-                <Link to="/athlete/workouts/create">
-                  <Plus /> {t('Nowy szablon')}
-                </Link>
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-2.5">
-            {recentTemplates.map(template => (
-              <TemplateTile
-                key={template.id}
-                template={template}
-                logs={historyLogs}
-                onStart={() => handleStartWorkout(template)}
-              />
-            ))}
-            <NewTemplateTile />
-          </div>
-        )}
-      </section>
-
-      {(plansLoading || otherPlans.length > 0) && (
-        <section data-tour="log-plans">
-          <SectionHeader title={t('Plany')} count={otherPlans.length} />
-          {plansLoading && otherPlans.length === 0 ? (
-            <div className="space-y-2.5">
-              {[1, 2].map(i => <div key={i} className="h-16 animate-pulse rounded-2xl bg-card" />)}
-            </div>
-          ) : (
-            <div className="divide-y divide-border border-y border-border">
-              {otherPlans.map(plan => (
-                <Sheet key={plan.id}>
-                  <SheetTrigger asChild>
-                    <button type="button" className="row-tap flex w-full items-center gap-3 px-3.5 py-3 text-left">
-                      <PlanImageThumb
-                        imageUrl={plan.imageUrl}
-                        playGifOnce
-                        fallback={
-                          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md text-primary border border-border">
-                            <Calendar className="h-5 w-5" />
-                          </span>
-                        }
-                      />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-[15px] font-semibold leading-tight">{plan.name}</span>
-                        <span className="block text-xs text-muted-foreground">{plural(plan.stages?.length || 0, 'etap', 'etapy', 'etapów')}</span>
-                      </span>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
-                    </button>
-                  </SheetTrigger>
-                  <SheetContent side="bottom" className="h-[85dvh]">
-                    <SheetHeader>
-                      <SheetTitle>{plan.name}</SheetTitle>
-                      <SheetDescription>{t('Wybierz trening z planu.')}</SheetDescription>
-                    </SheetHeader>
-                    <PlanImageBanner imageUrl={plan.imageUrl} planName={plan.name} className="my-3 rounded-xl" playGifOnce />
-                    <PlanStagesAccordion plan={plan} onStartWorkout={handleStartWorkout} completedDays={completedByPlan.get(plan.id)} />
-                  </SheetContent>
-                </Sheet>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
-
-
-    </div>
-  );
 }
 
 // --- MAIN PAGE COMPONENT ---
@@ -3744,6 +2673,27 @@ export default function LogWorkoutPage() {
     setView(startedFromPlanDay ? 'active' : 'builder');
   };
 
+  const handleStartWorkout = (workout: Workout, startedFromPlanDay?: PlanDayRef) => {
+    noteExercises(workout.exerciseSeries.map(series => series.exercise));
+    handleStartBuilder(workoutToLogValues(workout), startedFromPlanDay);
+  };
+
+  const handleRepeatWorkout = (log: WorkoutLog) => {
+    if (log.interval) {
+      navigate(intervalRepeatPath(log));
+      return;
+    }
+    noteExercises(log.exercises.map(ex => ex.exercise));
+    handleStartBuilder(logToLogValues(log));
+  };
+
+  const handleStartEmpty = () =>
+    handleStartBuilder({
+      workoutName: t('Trening {date}', { date: formatDate(new Date(), 'd.MM') }),
+      exerciseSeries: [],
+      level: TrainingLevel.Intermediate
+    });
+
   const handleStartActive = (data: LogFormValues) => {
     setBuilderData(data);
     setView('active');
@@ -3799,8 +2749,10 @@ export default function LogWorkoutPage() {
 
   return (
     <div className="page">
-      <WorkoutSelectionView
-        onStartBuilder={handleStartBuilder}
+      <TrainingStart
+        onStartWorkout={handleStartWorkout}
+        onRepeatWorkout={handleRepeatWorkout}
+        onStartEmpty={handleStartEmpty}
       />
     </div>
   );

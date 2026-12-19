@@ -431,7 +431,7 @@ export default function AthleteDashboardPage() {
     upcoming: upcoming.length > 0 ? (
       <section>
         <SectionHeader title={t('Nadchodzące')} href="/athlete/history" linkLabel={t('Kalendarz')} />
-        <div className="divide-y divide-border border-y border-border">
+        <div className="stagger-rise divide-y divide-border border-y border-border">
           {upcoming.slice(0, 4).map(item => (
             <AgendaRow key={item.id} date={item.date} title={item.title} meta={item.meta} href={item.href} />
           ))}
@@ -474,7 +474,7 @@ export default function AthleteDashboardPage() {
     plans: activeAssignedPlans.length > 0 || activePlan ? (
       <section>
         <SectionHeader title={activeAssignedPlans.length > 0 ? t('Program od trenera') : t('Twój aktywny plan')} />
-        <div className="divide-y divide-border border-y border-border">
+        <div className="stagger-rise divide-y divide-border border-y border-border">
           {activePlan && (
             <Link to="/athlete/log" className="row-tap flex items-center gap-3 py-3">
               <PlanImageThumb
@@ -525,7 +525,7 @@ export default function AthleteDashboardPage() {
     recent: recentWorkouts && recentWorkouts.length > 0 ? (
       <section>
         <SectionHeader title={t('Ostatnie treningi')} href="/athlete/history" linkLabel={t('Historia')} />
-        <div className="divide-y divide-border border-y border-border">
+        <div className="stagger-rise divide-y divide-border border-y border-border">
           {recentWorkouts.slice(0, 3).map(workout => (
             <Link
               key={workout.id}
@@ -658,7 +658,7 @@ export default function AthleteDashboardPage() {
         type="button"
         onClick={() => setIsEditing(true)}
         data-tour="dashboard-customize"
-        className="mx-auto flex h-11 items-center gap-2 px-4 text-sm font-medium text-muted-foreground active:text-foreground"
+        className="press mx-auto flex h-11 items-center gap-2 px-4 text-sm font-medium text-muted-foreground active:text-foreground"
       >
         <SlidersHorizontal className="h-4 w-4" />
         {t('Dostosuj ekran')}

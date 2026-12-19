@@ -402,7 +402,7 @@ export function SetInfoSlide({
           <button
             type="button"
             onClick={() => setTipExpanded((v) => !v)}
-            className="flex w-full items-start gap-2 rounded-xl bg-food/10 px-3 py-2 text-left text-xs text-food transition-all"
+            className="press-card flex w-full items-start gap-2 rounded-xl bg-food/10 px-3 py-2 text-left text-xs text-food transition-all"
           >
             <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span className={cn(!tipExpanded && 'line-clamp-1')}>{tip}</span>
@@ -501,7 +501,7 @@ export function SetInfoSlide({
             <button
               type="button"
               onClick={onAddSet}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors py-1 px-3 rounded-lg hover:bg-secondary/60"
+              className="press inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors py-1 px-3 rounded-lg hover:bg-secondary/60"
             >
               <PlusCircle className="h-3.5 w-3.5" />
               {t('Dodaj serię do tego ćwiczenia')}

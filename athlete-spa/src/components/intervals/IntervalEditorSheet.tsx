@@ -155,7 +155,7 @@ function StepRow({
               aria-checked={step.kind === kind}
               onClick={() => onChange({ ...step, kind })}
               className={cn(
-                'flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold transition-colors',
+                'press flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold transition-colors',
                 step.kind === kind ? (kind === 'work' ? 'bg-primary text-primary-foreground' : 'bg-volt text-volt-foreground') : 'text-muted-foreground'
               )}
             >

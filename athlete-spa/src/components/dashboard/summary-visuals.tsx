@@ -55,7 +55,7 @@ function prefersReducedMotion() {
 }
 
 /** Animates from the previously shown value to `target` with an ease-out curve. */
-export function useCountUp(target: number, durationMs = 900): number {
+export function useCountUp(target: number, durationMs = 300): number {
   const [value, setValue] = useState(target);
   const fromRef = useRef(0);
 

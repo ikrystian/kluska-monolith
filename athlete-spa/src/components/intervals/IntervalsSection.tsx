@@ -98,7 +98,7 @@ function TimerProgressSection({ progress, workTotal }: { progress: TimerProgress
           </div>
         ))}
       </div>
-      <ul className="divide-y divide-border">
+      <ul className="stagger-rise divide-y divide-border">
         {latest.map(log => {
           const data = log.interval!;
           const ratio = data.workTotal > 0 ? data.workDone / data.workTotal : 0;
@@ -223,6 +223,25 @@ function IntervalDetailSheet({
   );
 }
 
+/** Intervals left running or unsaved: the way back to them, shown above everything else on the training screen. */
+export function UnfinishedIntervalBanner() {
+  const active = useActiveInterval();
+  if (!active) return null;
+  return (
+    <Link to={RESUME_INTERVAL_PATH} className="flex items-center gap-3 rounded-2xl bg-primary px-4 py-3 text-primary-foreground press">
+      <Timer className="h-5 w-5 shrink-0" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-[11px] font-semibold uppercase tracking-wide opacity-80">
+          {active.status === 'done' ? t('Niezapisane interwały') : t('Niezakończone interwały')}
+        </span>
+        <span className="block truncate text-[15px] font-bold">{active.name}</span>
+      </span>
+      <span className="text-sm font-semibold">{active.status === 'done' ? t('Zapisz') : t('Wróć')}</span>
+      <ChevronRight className="h-4 w-4 shrink-0" />
+    </Link>
+  );
+}
+
 /**
  * "Interwały" on the training screen: the athlete's own timers and the
  * ready-made ones in a row, each opening a preview with Start / Edit /
@@ -238,7 +257,6 @@ export function IntervalsSection({ renderHeader }: { renderHeader: (props: { cou
   const [toDelete, setToDelete] = useState<IntervalEntry | null>(null);
 
   const entries = useMemo(() => [...own, ...presets], [own, presets]);
-  const active = useActiveInterval();
 
   // Saved interval sessions (workout logs with an `interval` block) — the progress of each timer.
   const { data: intervalLogs } = useCollection<WorkoutLog>(
@@ -287,29 +305,12 @@ export function IntervalsSection({ renderHeader }: { renderHeader: (props: { cou
           <button
             type="button"
             onClick={() => openEditor({ config: blankInterval(), title: t('Nowy interwał') })}
-            className="inline-flex items-center gap-1 pb-0.5 text-sm font-semibold text-primary transition-opacity active:opacity-70"
+            className="press -my-3 inline-flex items-center gap-1 py-3 text-sm font-semibold text-primary transition-opacity active:opacity-70"
           >
             <Plus className="h-4 w-4" /> {t('Nowy')}
           </button>
         ),
       })}
-
-      {active && (
-        <Link
-          to={RESUME_INTERVAL_PATH}
-          className="mb-3 flex items-center gap-3 rounded-2xl bg-primary px-4 py-3 text-primary-foreground press"
-        >
-          <Timer className="h-5 w-5 shrink-0" />
-          <span className="min-w-0 flex-1">
-            <span className="block text-[11px] font-semibold uppercase tracking-wide opacity-80">
-              {active.status === 'done' ? t('Niezapisane interwały') : t('Niezakończone interwały')}
-            </span>
-            <span className="block truncate text-[15px] font-bold">{active.name}</span>
-          </span>
-          <span className="text-sm font-semibold">{active.status === 'done' ? t('Zapisz') : t('Wróć')}</span>
-          <ChevronRight className="h-4 w-4 shrink-0" />
-        </Link>
-      )}
 
       {isLoading ? (
         <div className="-mx-4 flex gap-2.5 overflow-hidden px-4">

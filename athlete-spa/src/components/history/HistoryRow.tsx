@@ -253,7 +253,7 @@ export function HistoryRow({ item, editing, deleting, onDelete, onOpenEvent }: H
           onClick={() => onDelete(item)}
           disabled={deleting}
           aria-label={t('Usuń trening {name}', { name: log.workoutName })}
-          className="-mr-1 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-destructive/12 text-destructive transition-colors active:bg-destructive/25 disabled:opacity-50"
+          className="press -mr-1 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-destructive/12 text-destructive transition-colors active:bg-destructive/25 disabled:opacity-50"
         >
           <Trash2 className="h-[18px] w-[18px]" />
         </button>

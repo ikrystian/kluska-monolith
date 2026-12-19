@@ -176,7 +176,7 @@ export function BodyAnatomySvg({ areas, selectedArea, onSelectArea, body = 'male
           stroke-linejoin: round;
           cursor: pointer;
           outline: none;
-          transition: fill 0.3s ease, fill-opacity 0.3s ease, stroke 0.2s ease;
+          transition: fill var(--motion-slow) var(--ease-out), fill-opacity var(--motion-slow) var(--ease-out), stroke var(--motion-fast) var(--ease-out);
         }
         .body-anatomy .ba-m:hover,
         .body-anatomy .ba-m:focus-visible { stroke: hsl(var(--foreground) / 0.7); }
@@ -210,7 +210,7 @@ export function MuscleAreaIcon({ id, ready, className }: MuscleAreaIconProps) {
     >
       <style>{`
         .icon-base { fill: hsl(var(--secondary)); opacity: 0.55; }
-        .icon-active { transition: fill 0.3s ease; }
+        .icon-active { transition: fill var(--motion-slow) var(--ease-out); }
       `}</style>
 
       {id === 'chest' && (

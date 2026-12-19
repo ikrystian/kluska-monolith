@@ -137,7 +137,7 @@ export default function AthleteSocialPage() {
           <button
             type="button"
             onClick={() => user?.uid && openProfile(user.uid)}
-            className="flex min-w-0 items-end gap-3 text-left transition-opacity active:opacity-75"
+            className="press-card flex min-w-0 items-end gap-3 text-left transition-opacity active:opacity-75"
             aria-label={t('Zobacz profil {name}', { name: myProfile?.nickname ? `@${myProfile.nickname}` : meSummary.displayName })}
           >
             <SocialAvatar user={meSummary} className="h-14 w-14 shrink-0 ring-2 ring-white/80" />

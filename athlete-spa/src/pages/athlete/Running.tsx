@@ -252,7 +252,7 @@ export default function RunningPage() {
                 <button
                   type="button"
                   onClick={() => setManualOpen(true)}
-                  className="inline-flex h-10 items-center gap-1.5 rounded-md border border-white/35 bg-white/10 px-3 text-sm font-semibold backdrop-blur-sm active:bg-white/20"
+                  className="press inline-flex h-10 items-center gap-1.5 rounded-md border border-white/35 bg-white/10 px-3 text-sm font-semibold backdrop-blur-sm active:bg-white/20"
                 >
                   <Plus className="h-4 w-4" /> {t('Dodaj bieg ręcznie')}
                 </button>
@@ -263,7 +263,7 @@ export default function RunningPage() {
                   onClick={handleSyncStrava}
                   disabled={isSyncing}
                   aria-label={t('Pobierz biegi ze Strava')}
-                  className="grid h-10 w-10 place-items-center rounded-md border border-white/35 bg-white/10 backdrop-blur-sm active:bg-white/20"
+                  className="press grid h-10 w-10 place-items-center rounded-md border border-white/35 bg-white/10 backdrop-blur-sm active:bg-white/20"
                 >
                   {isSyncing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
                 </button>
@@ -346,7 +346,7 @@ export default function RunningPage() {
           </div>
 
           {!isLoading && (stats.longest || stats.fastest) && (
-            <div className="mt-3 divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
+            <div className="stagger-rise mt-3 divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
               {stats.longest && (
                 <RecordRow icon={Trophy} label={t('Najdłuższy bieg')} run={stats.longest} value={`${formatKm(stats.longest.distanceKm)} km`} />
               )}
@@ -371,7 +371,7 @@ export default function RunningPage() {
                     aria-selected={sourceFilter === f.id}
                     onClick={() => setSourceFilter(f.id)}
                     className={cn(
-                      'h-7 rounded-full px-3 text-xs font-semibold transition-colors',
+                      'press h-7 rounded-full px-3 text-xs font-semibold transition-colors',
                       sourceFilter === f.id ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'
                     )}
                   >

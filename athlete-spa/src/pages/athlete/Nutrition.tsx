@@ -171,7 +171,7 @@ export default function NutritionPage() {
                                 toast.dismiss(toastItem.id);
                                 void restoreEntry(entry);
                             }}
-                            className="-my-1 shrink-0 rounded-lg px-2 py-1 font-semibold text-primary active:bg-secondary"
+                            className="press -my-1 shrink-0 rounded-lg px-2 py-1 font-semibold text-primary active:bg-secondary"
                         >
                             {t('Cofnij')}
                         </button>

@@ -145,7 +145,7 @@ export function PushupsSettingsSheet({ open, onOpenChange }: { open: boolean; on
                   haptic('tap');
                   update({ rest: option });
                 }}
-                className="font-label flex-1 rounded-sm py-2 text-[11px] font-semibold tabular-nums text-muted-foreground"
+                className="press font-label flex-1 rounded-sm py-2 text-[11px] font-semibold tabular-nums text-muted-foreground"
               >
                 {restLabel(option)}
               </button>
@@ -193,7 +193,7 @@ export function PushupsSettingsSheet({ open, onOpenChange }: { open: boolean; on
                           })
                         }
                         className={cn(
-                          'font-label py-2.5 text-[11px] font-bold transition-colors',
+                          'press font-label py-2.5 text-[11px] font-bold transition-colors',
                           active ? 'bg-foreground text-background' : 'text-muted-foreground active:bg-secondary'
                         )}
                       >

@@ -240,7 +240,7 @@ export function GoalFormSheet({ open, onOpenChange, goal, onCreate, onUpdate }: 
               <button
                 type="button"
                 onClick={() => setMetric(null)}
-                className="-ml-1 flex min-h-9 items-center gap-0.5 text-sm font-medium text-muted-foreground"
+                className="press -ml-1 flex min-h-9 items-center gap-0.5 text-sm font-medium text-muted-foreground"
               >
                 <ChevronLeft className="h-4 w-4" /> {t('Inny rodzaj celu')}
               </button>

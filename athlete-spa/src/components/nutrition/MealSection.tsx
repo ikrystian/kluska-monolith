@@ -88,7 +88,7 @@ export function MealSection({ type, entries, highlighted, onAdd, onOpenEntry, on
             </div>
 
             {hasEntries && (
-                <ul className="divide-y divide-border border-b border-border">
+                <ul className="stagger-rise divide-y divide-border border-b border-border">
                     {entries.map((entry) => (
                         <li key={entry.id}>
                             <button

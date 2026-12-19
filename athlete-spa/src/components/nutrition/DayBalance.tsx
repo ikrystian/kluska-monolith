@@ -71,7 +71,7 @@ export function DayBalance({ totals, goal, onEditGoal }: DayBalanceProps) {
                             type="button"
                             onClick={onEditGoal}
                             aria-label={t('Zmień cel dzienny')}
-                            className="-mx-1.5 mt-1 flex max-w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-[13px] tabular-nums text-muted-foreground active:bg-secondary"
+                            className="press -mx-1.5 mt-1 flex max-w-full items-center gap-1.5 rounded-md px-1.5 py-1 text-[13px] tabular-nums text-muted-foreground active:bg-secondary"
                         >
                             <span className="truncate">
                                 {tx('<b>{eaten}</b> z {goal} kcal', {

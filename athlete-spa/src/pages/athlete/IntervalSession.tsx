@@ -609,7 +609,7 @@ export default function IntervalSessionPage() {
     return (
       <div className="fixed inset-0 z-50 flex flex-col bg-background text-foreground">
         <header className="mt-[env(safe-area-inset-top)] flex h-14 shrink-0 items-center px-3">
-          <button type="button" onClick={close} aria-label={t('Zamknij')} className="grid h-11 w-11 place-items-center rounded-full active:bg-secondary/60">
+          <button type="button" onClick={close} aria-label={t('Zamknij')} className="press grid h-11 w-11 place-items-center rounded-full active:bg-secondary/60">
             <X className="h-5 w-5" />
           </button>
         </header>
@@ -719,7 +719,7 @@ export default function IntervalSessionPage() {
   return (
     <div className={cn('fixed inset-0 z-50 flex flex-col pb-[env(safe-area-inset-bottom)] transition-colors duration-300', THEME[segment.kind])}>
       <header className="mt-[env(safe-area-inset-top)] flex h-14 shrink-0 items-center gap-2 px-3">
-        <button type="button" onClick={close} aria-label={t('Zamknij')} className="grid h-11 w-11 place-items-center rounded-full active:bg-black/10">
+        <button type="button" onClick={close} aria-label={t('Zamknij')} className="press grid h-11 w-11 place-items-center rounded-full active:bg-black/10">
           <X className="h-5 w-5" />
         </button>
         <div className="min-w-0 flex-1 text-center">
@@ -736,7 +736,7 @@ export default function IntervalSessionPage() {
           }}
           aria-label={settings.voice || settings.beep ? t('Wyłącz dźwięk') : t('Włącz dźwięk')}
           aria-pressed={settings.voice || settings.beep}
-          className="grid h-11 w-11 place-items-center rounded-full active:bg-black/10"
+          className="press grid h-11 w-11 place-items-center rounded-full active:bg-black/10"
         >
           {settings.voice || settings.beep ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5 opacity-60" />}
         </button>

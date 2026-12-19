@@ -189,7 +189,7 @@ export function PushupsHistory({ sessions, onChanged }: { sessions: PushupSessio
         {groups.map(group => (
           <div key={group.month}>
             <h3 className="eyebrow mb-1">{group.month}</h3>
-            <ul className="divide-y divide-border border-y border-border">
+            <ul className="stagger-rise divide-y divide-border border-y border-border">
               {group.entries.map(session => (
                 <li key={session.id}>
                   <button

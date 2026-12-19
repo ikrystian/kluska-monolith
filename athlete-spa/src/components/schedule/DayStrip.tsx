@@ -145,7 +145,7 @@ export function DayStrip({
                                 data-date={key}
                                 onClick={() => onDateSelect(day)}
                                 className={cn(
-                                    'flex w-11 shrink-0 snap-center flex-col items-center gap-1 rounded-xl py-2 transition-colors',
+                                    'press flex w-11 shrink-0 snap-center flex-col items-center gap-1 rounded-xl py-2 transition-colors',
                                     isSelected ? 'bg-foreground text-background' : 'active:bg-secondary',
                                     !isSelected && isToday(day) && 'text-primary'
                                 )}

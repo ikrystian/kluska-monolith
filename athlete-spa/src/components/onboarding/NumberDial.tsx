@@ -3,6 +3,7 @@ import { animate, motion, useMotionValue, useReducedMotion, type MotionStyle } f
 import { Minus, Plus } from 'lucide-react';
 import { haptic } from '@/lib/haptics';
 import { localeTag, t } from '@/i18n';
+import { PRESS_SCALE, springPress } from '@/components/motion';
 import { RollingNumber } from './motion';
 
 interface NumberDialProps {
@@ -152,7 +153,8 @@ export function NumberDial({
     onPointerLeave: stopHold,
     onPointerCancel: stopHold,
     onKeyDown: (e: KeyboardEvent<HTMLButtonElement>) => (e.key === 'Enter' || e.key === ' ') && nudge(dir),
-    whileTap: { scale: 0.94 },
+    whileTap: { scale: PRESS_SCALE },
+    transition: springPress,
     className: stepperClass,
   });
 

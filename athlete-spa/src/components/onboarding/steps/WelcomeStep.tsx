@@ -143,7 +143,7 @@ export function WelcomeStep({ name, onNext, onSkip, totalQuestions, compact }: W
         <button
           type="button"
           onClick={onSkip}
-          className="mt-1.5 h-11 w-full rounded-2xl text-sm font-semibold text-muted-foreground transition-colors active:bg-secondary"
+          className="press mt-1.5 h-11 w-full rounded-2xl text-sm font-semibold text-muted-foreground transition-colors active:bg-secondary"
         >
           {t('Pomiń na razie')}
         </button>

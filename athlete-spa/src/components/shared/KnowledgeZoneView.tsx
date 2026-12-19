@@ -131,7 +131,7 @@ export function KnowledgeZoneView({
             <button
               type="button"
               onClick={() => setQuery('')}
-              className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-secondary"
+              className="press absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-secondary"
               aria-label={t('Wyczyść wyszukiwanie')}
             >
               <X className="h-4 w-4" />
@@ -154,7 +154,7 @@ export function KnowledgeZoneView({
                       aria-selected={active}
                       onClick={() => selectCategory(name)}
                       className={cn(
-                        'flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors',
+                        'press flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors',
                         active
                           ? 'border-foreground bg-foreground text-background'
                           : 'border-border/60 bg-card text-foreground hover:bg-secondary'

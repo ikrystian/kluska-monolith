@@ -379,7 +379,7 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
                         setResults(null);
                     }}
                     aria-label={t('Wyczyść')}
-                    className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-muted-foreground active:bg-secondary"
+                    className="press absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-muted-foreground active:bg-secondary"
                 >
                     <X className="h-4 w-4" />
                 </button>
@@ -601,7 +601,7 @@ function StartScreen({
                     <SectionLabel
                         action={
                             sortedMyMeals.length > MY_MEALS_PREVIEW && (
-                                <button type="button" onClick={onShowMyMeals} className="flex items-center text-xs font-semibold text-volt">
+                                <button type="button" onClick={onShowMyMeals} className="press flex items-center text-xs font-semibold text-volt">
                                     {t('Wszystkie ({count})', { count: sortedMyMeals.length })} <ChevronRight className="h-3.5 w-3.5" />
                                 </button>
                             )
@@ -640,7 +640,7 @@ function StartScreen({
                         <button
                             type="button"
                             onClick={() => setShowAll(true)}
-                            className="flex w-full items-center justify-center gap-1 rounded-xl py-1.5 text-[13px] font-semibold text-muted-foreground active:bg-secondary/60"
+                            className="press flex w-full items-center justify-center gap-1 rounded-xl py-1.5 text-[13px] font-semibold text-muted-foreground active:bg-secondary/60"
                         >
                             {t('Pokaż więcej ({count})', { count: frequent.length - FREQUENT_PREVIEW })} <ChevronDown className="h-4 w-4" />
                         </button>
@@ -659,7 +659,7 @@ function StartScreen({
                 <section className="space-y-2">
                     <SectionLabel
                         action={
-                            <button type="button" onClick={onShowDishes} className="flex items-center text-xs font-semibold text-volt">
+                            <button type="button" onClick={onShowDishes} className="press flex items-center text-xs font-semibold text-volt">
                                 {t('Wszystkie')} <ChevronRight className="h-3.5 w-3.5" />
                             </button>
                         }
@@ -744,7 +744,7 @@ function SearchResults({
                     <SectionLabel
                         action={
                             dishes.length > 3 && (
-                                <button type="button" onClick={onShowAllDishes} className="flex items-center text-xs font-semibold text-volt">
+                                <button type="button" onClick={onShowAllDishes} className="press flex items-center text-xs font-semibold text-volt">
                                     {t('Wszystkie ({count})', { count: dishes.length })} <ChevronRight className="h-3.5 w-3.5" />
                                 </button>
                             )

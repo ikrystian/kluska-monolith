@@ -164,7 +164,7 @@ export default function CyclingPage() {
           </div>
         ) : rides.length > 0 ? (
           <>
-            <div className={cn('divide-y divide-border/60 overflow-hidden rounded-2xl bg-card')}>
+            <div className={cn('stagger-rise divide-y divide-border/60 overflow-hidden rounded-2xl bg-card')}>
               {rides.slice(0, limit).map(ride => (
                 <RideRow key={ride.id} ride={ride} />
               ))}

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ArrowDown, ArrowUp, CalendarRange, CheckCircle2, Loader2, Minus, Play, Plus } from 'lucide-react';
+import { AlertCircle, ArrowDown, ArrowUp, CalendarRange, CheckCircle2, ChevronRight, Loader2, Minus, Play, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -389,16 +389,17 @@ export function QuickCompleteDialog({ workout, planDay, open, onOpenChange, onDo
 /** Lista planów publicznych do rozpoczęcia. */
 export function PublicPlansList({ plans, onSelect, playGifOnce = false }: { plans: TrainingPlan[]; onSelect: (plan: TrainingPlan) => void; playGifOnce?: boolean }) {
   return (
-    <div className="divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
+    <div className="stagger-rise divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
       {plans.map(plan => {
         const perWeek = trainingDaysCount(publicPlanWeek(plan)?.days);
         return (
-          <button key={plan.id} type="button" onClick={() => onSelect(plan)} className="row-tap flex w-full items-center gap-3 px-3.5 py-3 text-left">
+          <button key={plan.id} type="button" onClick={() => onSelect(plan)} className="row-tap flex w-full items-center gap-3 px-3 py-3 text-left">
             <PlanImageThumb
               imageUrl={plan.imageUrl}
+              className="h-12 w-12 rounded-lg"
               playGifOnce={playGifOnce}
               fallback={
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md text-primary border border-border">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-md text-primary border border-border">
                   <CalendarRange className="h-5 w-5" />
                 </span>
               }
@@ -409,7 +410,7 @@ export function PublicPlansList({ plans, onSelect, playGifOnce = false }: { plan
                 {t('{workouts} w tygodniu', { workouts: workoutsLabel(perWeek) })}
               </span>
             </span>
-            <Play className="h-4 w-4 shrink-0 text-primary" />
+            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
           </button>
         );
       })}

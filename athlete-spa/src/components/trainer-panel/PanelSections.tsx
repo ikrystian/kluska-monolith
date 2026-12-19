@@ -100,7 +100,7 @@ export function InquiriesSection({
       {requests.length === 0 ? (
         <EmptyNote>{t('Brak nowych zapytań. Pełna wizytówka zachęca sportowców do kontaktu.')}</EmptyNote>
       ) : (
-        <ul className="space-y-4">
+        <ul className="stagger-rise space-y-4">
           {requests.map(request => (
             <li key={request.id} className="border-b border-border pb-4">
               <div className="flex items-start justify-between gap-3">
@@ -142,7 +142,7 @@ export function SchedulePreview({ sessions }: { sessions: PanelSession[] }) {
       {sessions.length === 0 ? (
         <EmptyNote>{t('Brak zaplanowanych sesji w najbliższym tygodniu.')}</EmptyNote>
       ) : (
-        <ul className="divide-y divide-border border-y border-border">
+        <ul className="stagger-rise divide-y divide-border border-y border-border">
           {sessions.map(session => {
             const at = new Date(session.date);
             return (
@@ -175,7 +175,7 @@ export function AthletesSection({ rows }: { rows: AthleteRow[] }) {
       {rows.length === 0 ? (
         <EmptyNote>{t('Nie masz jeszcze podopiecznych. Gdy przyjmiesz zapytanie, sportowiec pojawi się tutaj.')}</EmptyNote>
       ) : (
-        <ul className="divide-y divide-border border-y border-border">
+        <ul className="stagger-rise divide-y divide-border border-y border-border">
           {rows.map(row => (
             <li key={row.id}>
               <Link to={`/athlete/trainer-panel/${row.id}`} state={{ title: row.name }} className="row-tap flex items-center gap-3.5 py-3">

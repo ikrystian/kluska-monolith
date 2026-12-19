@@ -52,14 +52,14 @@ export function ActiveChallenges({
       <SectionHeader title={title} href="/athlete/challenges" />
       <div className="space-y-3">
         {shownInvites.length > 0 && (
-          <ul className="space-y-3">
+          <ul className="stagger-rise space-y-3">
             {shownInvites.map(c => (
               <ChallengeCard key={c.id ?? (c as any)._id} challenge={c} myId={myId} />
             ))}
           </ul>
         )}
         {shownRaces.length > 0 && (
-          <ul className="divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
+          <ul className="stagger-rise divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
             {shownRaces.map(c => (
               <RaceRow key={c.id ?? (c as any)._id} challenge={c} myId={myId} />
             ))}

@@ -231,7 +231,7 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
                   type="button"
                   onClick={() => setKm(String(preset))}
                   className={cn(
-                    'h-8 shrink-0 rounded-full px-3.5 text-sm font-semibold tabular-nums transition-colors',
+                    'press h-8 shrink-0 rounded-full px-3.5 text-sm font-semibold tabular-nums transition-colors',
                     kmValue === preset ? 'bg-foreground text-background' : 'bg-secondary text-muted-foreground'
                   )}
                 >
@@ -258,7 +258,7 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
                   aria-checked={duration === option.days}
                   onClick={() => setDuration(option.days)}
                   className={cn(
-                    'h-10 rounded-xl text-sm font-semibold transition-colors',
+                    'press h-10 rounded-xl text-sm font-semibold transition-colors',
                     duration === option.days ? 'bg-foreground text-background' : 'bg-secondary text-muted-foreground'
                   )}
                 >

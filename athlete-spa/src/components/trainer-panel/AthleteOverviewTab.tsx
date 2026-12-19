@@ -55,7 +55,7 @@ function GoalsSection({ athleteId }: { athleteId: string }) {
       {goals.length === 0 ? (
         <Empty icon={Target}>{t('Brak aktywnych celów.')}</Empty>
       ) : (
-        <ul className="divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
+        <ul className="stagger-rise divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
           {goals.map(goal => (
             <li key={goal.id} className="px-4 py-3">
               <div className="flex items-baseline justify-between gap-3">
@@ -93,7 +93,7 @@ function MeasurementsSection({ athleteId }: { athleteId: string }) {
       {entries.length === 0 ? (
         <Empty icon={Ruler}>{t('Brak udostępnionych pomiarów.')}</Empty>
       ) : (
-        <ul className="divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
+        <ul className="stagger-rise divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
           {entries.map(entry => {
             const details = CIRCUMFERENCES.flatMap(({ key, label }) => {
               const value = entry.circumferences?.[key];

@@ -57,7 +57,7 @@ export function MeasurementHistory({ measurements, onDelete }: MeasurementHistor
         {groups.map(group => (
           <div key={group.month}>
             <h3 className="eyebrow mb-1">{group.month}</h3>
-            <ul className="divide-y divide-border border-y border-border">
+            <ul className="stagger-rise divide-y divide-border border-y border-border">
               {group.items.map(({ entry, delta }) => {
                 const date = new Date(entry.date);
                 const circs = CIRCUMFERENCES.map(m => ({ m, v: metricValue(entry, m.key) })).filter(c => c.v !== undefined);

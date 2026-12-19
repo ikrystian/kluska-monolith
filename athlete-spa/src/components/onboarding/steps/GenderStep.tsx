@@ -4,6 +4,7 @@ import type { Gender } from '@/models/types/user';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
+import { PRESS_SCALE, springPress } from '@/components/motion';
 import { Rise } from '../motion';
 
 interface GenderStepProps {
@@ -53,8 +54,8 @@ export function GenderStep({ value, onChange }: GenderStepProps) {
                 haptic('tap');
                 onChange(option.value);
               }}
-              whileTap={option.disabled ? undefined : { scale: 0.96 }}
-              transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+              whileTap={option.disabled ? undefined : { scale: PRESS_SCALE }}
+              transition={springPress}
               className={cn(
                 'onb-card relative flex w-full rounded-3xl p-4 text-left',
                 wide ? 'items-center gap-3' : 'h-44 flex-col items-start justify-between',

@@ -133,7 +133,7 @@ export function WorkoutOverviewSheet({
                           haptic('tap');
                           onRemoveExercise(exIndex);
                         }}
-                        className="ml-1 p-1 text-muted-foreground hover:text-destructive rounded-lg transition-colors"
+                        className="press ml-1 p-1 text-muted-foreground hover:text-destructive rounded-lg transition-colors"
                         aria-label={t('Usuń {name}', { name: ex.name })}
                       >
                         <Trash2 className="h-3.5 w-3.5" />

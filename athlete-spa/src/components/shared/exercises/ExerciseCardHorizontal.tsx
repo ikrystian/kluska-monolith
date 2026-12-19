@@ -2,7 +2,7 @@
 
 import { Badge } from '@/components/ui/badge';
 import { ChevronRight } from 'lucide-react';
-import { motion } from '@/components/motion';
+import { motion, springPress } from '@/components/motion';
 import { ExerciseCardProps } from './types';
 import { t, tv } from '@/i18n';
 import { getExerciseName } from '@/lib/exercise-localization';
@@ -41,7 +41,7 @@ export function ExerciseCardHorizontal({
   return (
     <motion.div
       whileTap={{ scale: 0.98 }}
-      transition={{ duration: 0.1 }}
+      transition={springPress}
       className="group flex h-[88px] cursor-pointer items-center gap-3 rounded-2xl border bg-card p-2 pr-1 transition-colors hover:border-primary/40 hover:bg-accent/40"
       onClick={() => onClick?.(exercise)}
     >

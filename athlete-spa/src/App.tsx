@@ -3,6 +3,8 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { SWRConfig, useSWRConfig } from 'swr';
 import { bindCacheInvalidation, trackActiveKeys } from '@/lib/cache-invalidation';
 import { freshness } from '@/lib/cache-freshness';
+import { trackPageView, useAnalyticsConsent } from '@/lib/analytics';
+import { AnalyticsConsentBanner } from '@/components/analytics-consent-banner';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { createPersistentCacheProvider } from '@/lib/swr-cache';
 import { ThemeProvider } from '@/components/theme-provider';
@@ -153,6 +155,17 @@ function ThemeColorMetaSync() {
   return null;
 }
 
+/** Reports each visited screen to Google Analytics, starting with the one where consent was given. */
+function AnalyticsPageViews() {
+  const { pathname, search } = useLocation();
+  const consent = useAnalyticsConsent();
+  useEffect(() => {
+    // "/" only redirects to the dashboard, which is reported on its own.
+    if (pathname !== '/') trackPageView(pathname, search);
+  }, [pathname, search, consent]);
+  return null;
+}
+
 export default function App() {
   return (
     <SWRConfig
@@ -168,6 +181,7 @@ export default function App() {
       }}
     >
       <CacheInvalidationBinder />
+      <AnalyticsPageViews />
       <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
         <ThemeColorMetaSync />
         <AuthProvider>
@@ -267,6 +281,7 @@ export default function App() {
           </Suspense>
           <HalloweenOverlay />
           <SnowOverlay />
+          <AnalyticsConsentBanner />
 
           <Toaster
             position="top-center"

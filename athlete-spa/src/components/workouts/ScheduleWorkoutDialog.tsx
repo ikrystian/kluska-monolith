@@ -195,7 +195,7 @@ export function ScheduleWorkoutDialog({
                                 key={date.toISOString()}
                                 onClick={() => setSelectedDate(date)}
                                 className={cn(
-                                    "flex flex-col items-center justify-center min-w-[70px] h-[90px] rounded-xl transition-all snap-start border-2",
+                                    "press-card flex flex-col items-center justify-center min-w-[70px] h-[90px] rounded-xl transition-all snap-start border-2",
                                     isSelected
                                         ? "bg-secondary border-run shadow-[0_0_15px_rgba(37,99,235,0.3)]"
                                         : "bg-secondary border-transparent "

@@ -839,7 +839,7 @@ function ExerciseSeriesItem({
                                             type="button"
                                             onClick={() => handleChangeWeightUnit(unit)}
                                             className={cn(
-                                                'h-8 min-w-14 rounded-md px-3 text-xs font-semibold uppercase transition-colors',
+                                                'press h-8 min-w-14 rounded-md px-3 text-xs font-semibold uppercase transition-colors',
                                                 weightUnit === unit
                                                     ? 'bg-background text-foreground'
                                                     : 'text-muted-foreground'
@@ -905,7 +905,7 @@ function ExerciseSeriesItem({
                                                         <button
                                                             type="button"
                                                             aria-label={t('Seria {number}: {type}. Otwórz menu serii', { number: setIndex + 1, type: typeConfig.name })}
-                                                            className="grid h-11 place-items-center rounded-lg text-center text-sm font-semibold tabular-nums text-muted-foreground active:bg-secondary"
+                                                            className="press grid h-11 place-items-center rounded-lg text-center text-sm font-semibold tabular-nums text-muted-foreground active:bg-secondary"
                                                         >
                                                             <SetNumberMark type={SetType.WorkingSet} number={setIndex + 1} hasNote={Boolean(setNote.trim())} />
                                                         </button>

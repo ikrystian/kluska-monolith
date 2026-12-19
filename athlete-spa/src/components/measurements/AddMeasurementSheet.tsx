@@ -212,7 +212,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
               type="button"
               onClick={() => setShowMore(s => !s)}
               aria-expanded={showMore}
-              className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary"
+              className="press mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary"
             >
               {t('Więcej obwodów')} <ChevronDown className={cn('h-4 w-4 transition-transform', showMore && 'rotate-180')} />
             </button>
@@ -230,7 +230,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
                     type="button"
                     onClick={() => removePhoto(i)}
                     aria-label={t('Usuń zdjęcie {index}', { index: i + 1 })}
-                    className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-black/60 text-white"
+                    className="press absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-black/60 text-white"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>

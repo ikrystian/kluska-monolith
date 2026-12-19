@@ -113,7 +113,7 @@ export function RunHistoryList({ runs }: { runs: RunActivity[] }) {
               {formatKm(monthTotals.get(group.label) ?? 0, 1)} km
             </span>
           </div>
-          <div className="divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
+          <div className="stagger-rise divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
             {group.runs.map(run => (
               <RunRow key={`${run.source}-${run.id}`} run={run} />
             ))}

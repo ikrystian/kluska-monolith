@@ -84,7 +84,7 @@ export function PushupsCharts({ sessions }: { sessions: PushupSession[] }) {
                 type="button"
                 aria-pressed={view === id}
                 onClick={() => setView(id)}
-                className="font-label rounded-sm px-2.5 py-1.5 text-[10px] font-semibold text-muted-foreground"
+                className="press font-label rounded-sm px-2.5 py-1.5 text-[10px] font-semibold text-muted-foreground"
               >
                 {label}
               </button>
@@ -110,7 +110,7 @@ export function PushupsCharts({ sessions }: { sessions: PushupSession[] }) {
                   aria-pressed={range === value}
                   onClick={() => setRange(value)}
                   className={cn(
-                    'font-label rounded-sm border px-2 py-1 text-[10px] font-semibold tabular-nums',
+                    'press font-label rounded-sm border px-2 py-1 text-[10px] font-semibold tabular-nums',
                     range === value ? 'border-foreground text-foreground' : 'border-border text-muted-foreground'
                   )}
                 >

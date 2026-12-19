@@ -212,7 +212,7 @@ function Group({
         <h2 className={cn('text-[15px] font-semibold', accent && 'text-primary')}>{title}</h2>
         <span className="text-xs font-semibold tabular-nums text-muted-foreground">{items.length}</span>
       </div>
-      <ul className="space-y-3">{children}</ul>
+      <ul className="stagger-rise space-y-3">{children}</ul>
     </section>
   );
 }

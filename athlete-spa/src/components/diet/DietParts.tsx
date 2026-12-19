@@ -321,7 +321,7 @@ export function DietMealCard({ dayMeal, logged, isLogging, onLog }: DietMealCard
                                 type="button"
                                 onClick={() => setExpanded((v) => !v)}
                                 aria-expanded={expanded}
-                                className="-ml-1 flex items-center gap-1 rounded-lg px-1 py-1 text-sm font-medium text-muted-foreground active:text-foreground"
+                                className="press -ml-1 flex items-center gap-1 rounded-lg px-1 py-1 text-sm font-medium text-muted-foreground active:text-foreground"
                             >
                                 {t('Składniki ({count})', { count: meal.ingredients.length })}
                                 <ChevronDown className={cn('h-4 w-4 transition-transform', expanded && 'rotate-180')} />

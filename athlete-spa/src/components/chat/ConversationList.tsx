@@ -141,7 +141,7 @@ export function ConversationList({
                   type="button"
                   onClick={() => setSearch('')}
                   aria-label={t('Wyczyść')}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  className="press absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -154,7 +154,7 @@ export function ConversationList({
                   type="button"
                   onClick={() => setFilter('all')}
                   className={cn(
-                    'rounded-full px-3 py-1 text-[11px] font-semibold transition-colors',
+                    'press rounded-full px-3 py-1 text-[11px] font-semibold transition-colors',
                     filter === 'all'
                       ? 'bg-foreground text-background'
                       : 'bg-secondary text-muted-foreground hover:text-foreground'
@@ -166,7 +166,7 @@ export function ConversationList({
                   type="button"
                   onClick={() => setFilter('unread')}
                   className={cn(
-                    'rounded-full px-3 py-1 text-[11px] font-semibold transition-colors',
+                    'press rounded-full px-3 py-1 text-[11px] font-semibold transition-colors',
                     filter === 'unread'
                       ? 'bg-primary text-primary-foreground font-bold'
                       : 'bg-secondary text-muted-foreground hover:text-foreground'

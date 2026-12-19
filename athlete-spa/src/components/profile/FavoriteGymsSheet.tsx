@@ -100,7 +100,7 @@ export function FavoriteGymsSheet({ open, onOpenChange, userProfile, onSaved }: 
                       aria-pressed={isSelected}
                       onClick={() => toggle(gym.id)}
                       className={cn(
-                        'flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-colors',
+                        'press-card flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-colors',
                         isSelected ? 'border-primary/50 bg-primary/5' : 'border-border/60 hover:bg-secondary/50'
                       )}
                     >

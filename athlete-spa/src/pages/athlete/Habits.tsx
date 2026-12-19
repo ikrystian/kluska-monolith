@@ -404,7 +404,7 @@ function HabitForm({
                                                 type="button"
                                                 onClick={() => field.onChange(emoji)}
                                                 className={cn(
-                                                    'w-10 h-10 text-xl flex items-center justify-center rounded-md transition-all border-2',
+                                                    'press w-10 h-10 text-xl flex items-center justify-center rounded-md transition-all border-2',
                                                     field.value === emoji
                                                         ? 'border-primary bg-primary/10 scale-110'
                                                         : 'border-transparent hover:bg-secondary'
@@ -436,7 +436,7 @@ function HabitForm({
                                                 type="button"
                                                 onClick={() => field.onChange(color.value)}
                                                 className={cn(
-                                                    'w-8 h-8 rounded-full transition-all border-2',
+                                                    'press w-8 h-8 rounded-full transition-all border-2',
                                                     field.value === color.value
                                                         ? 'border-foreground scale-110'
                                                         : 'border-transparent hover:scale-105'

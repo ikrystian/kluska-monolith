@@ -728,7 +728,7 @@ function ExerciseSeriesItem({
                                                     setIndex,
                                                     <button
                                                         type="button"
-                                                        className="-mx-1 rounded px-1 text-xs font-bold active:bg-secondary"
+                                                        className="press -mx-1 rounded px-1 text-xs font-bold active:bg-secondary"
                                                         aria-label={t('Seria {number}. Otwórz menu serii', { number: setIndex + 1 })}
                                                     >
                                                         {t('Seria {number}', { number: setIndex + 1 })}
