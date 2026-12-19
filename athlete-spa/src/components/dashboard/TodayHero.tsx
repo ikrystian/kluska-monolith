@@ -3,6 +3,7 @@ import { format } from 'date-fns';
 import { ArrowRight, Check, Footprints, Play, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { exercisesLabel, setsLabel } from '@/lib/plural';
+import { repeatWorkoutPath } from '@/lib/intervals/session-log';
 import { useDoc } from '@/lib/db-hooks';
 import type { PlannedWorkout, Workout, WorkoutLog } from '@/lib/types';
 import { formatDate, localeTag, t } from '@/i18n';
@@ -162,7 +163,7 @@ export function TodayHero({ active, planned, doneToday, lastWorkout }: TodayHero
     );
   }
 
-  const repeatHref = lastWorkout ? `/athlete/log?historyId=${lastWorkout.id}` : '/athlete/log';
+  const repeatHref = lastWorkout ? repeatWorkoutPath(lastWorkout) : '/athlete/log';
   const today = new Date();
   return (
     <HeroFrame photo={gymPhotoFor(today)} snow={snow}>

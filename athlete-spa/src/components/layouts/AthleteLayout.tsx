@@ -64,7 +64,9 @@ function AthleteLayoutContent() {
   const isRunRecordPage = location.pathname.startsWith('/athlete/running/record');
   // The push-ups counter is one big tap target with the phone on the floor — nothing else on screen.
   const isPushupsSession = location.pathname === '/athlete/pushups/session';
-  const isImmersivePage = isOnboardingPage || isRunRecordPage || isPushupsSession;
+  // The interval stopwatch is full-screen colour, readable from across the room.
+  const isIntervalSession = location.pathname === '/athlete/intervals/session';
+  const isImmersivePage = isOnboardingPage || isRunRecordPage || isPushupsSession || isIntervalSession;
   // Active workout session hides the header and bottom nav, so the scroll area
   // drops the clearance padding it otherwise needs to sit between them.
   const isActiveWorkoutSession = location.pathname === '/athlete/log' && new URLSearchParams(location.search).has('logId');

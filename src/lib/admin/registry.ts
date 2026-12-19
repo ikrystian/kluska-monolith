@@ -41,6 +41,7 @@ import {
   RunningSession,
   CyclingSession,
   PushupSession,
+  IntervalTimer,
   SavedMeal,
   SocialPost,
   SocialProfile,
@@ -192,6 +193,7 @@ export const SERVER_RESOURCES: Record<string, ServerResource> = {
   runningSessions: { model: RunningSession },
   cyclingSessions: { model: CyclingSession },
   pushupSessions: { model: PushupSession },
+  intervalTimers: { model: IntervalTimer },
   stravaActivities: { model: StravaActivity },
   challenges: { model: Challenge },
 

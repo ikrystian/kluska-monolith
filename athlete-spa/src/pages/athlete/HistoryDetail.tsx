@@ -29,6 +29,8 @@ import {
 import { useDoc, useUser, useCreateDoc } from '@/lib/db-hooks';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { WorkoutRewards } from '@/components/rewards/WorkoutRewards';
+import { IntervalLogDetail } from '@/components/intervals/IntervalLogDetail';
+import { isIntervalLog } from '@/lib/intervals/session-log';
 import { PetCheer } from '@/components/pet/PetCheer';
 import type { WorkoutLog, Workout, UserProfile } from '@/lib/types';
 import { TrainingLevel } from '@/lib/types';
@@ -334,6 +336,11 @@ export default function HistoryDetailPage() {
         </Button>
       </div>
     );
+  }
+
+  // Interval sessions have no exercises: their own summary (timer, progress, rewards).
+  if (isIntervalLog(workoutLog)) {
+    return <IntervalLogDetail log={workoutLog} isOwn={isOwn} athleteName={athlete?.name} />;
   }
 
   const rawPhoto = workoutLog.photoURL || (workoutLog as unknown as { photoUrl?: string }).photoUrl;

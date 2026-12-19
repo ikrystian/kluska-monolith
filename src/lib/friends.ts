@@ -138,6 +138,10 @@ export function activityDetailsLink(collection: string, doc: Record<string, any>
 
 /** Describes a saved workout/run for the friends' notification, or null if it isn't a finished activity. */
 export function describeFinishedActivity(collection: string, doc: Record<string, any>): string | null {
+  if (collection === 'workoutLogs' && doc.status === 'completed' && doc.interval) {
+    const duration = doc.duration ? ` (${Math.round(doc.duration)} min)` : '';
+    return `zakończył(a) interwały „${doc.workoutName}”${duration}.`;
+  }
   if (collection === 'workoutLogs' && doc.status === 'completed') {
     const duration = doc.duration ? ` (${Math.round(doc.duration)} min)` : '';
     const place = doc.gymName ? ` w ${doc.gymName}` : '';

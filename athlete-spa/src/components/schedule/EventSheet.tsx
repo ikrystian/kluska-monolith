@@ -14,6 +14,8 @@ import {
 import { resolveMediaUrl } from '@/lib/api-client';
 import { formatRideClock, formatSpeed } from '@/components/cycling/cycling-format';
 import { KIND_COLOR, KIND_LABEL, formatRunPace, type AgendaEvent } from './agenda';
+import { formatDuration as formatClockSec, intervalFormula } from '@/lib/intervals/timeline';
+import { intervalRepeatPath } from '@/lib/intervals/session-log';
 import { formatDate, formatDecimal, localeTag, plural, t } from '@/i18n';
 
 function Stat({ value, label, color }: { value: string; label: string; color: string }) {
@@ -59,7 +61,39 @@ export function EventSheet({ event, onOpenChange, onOpenSession }: EventSheetPro
     let body: ReactNode = null;
     let actions: ReactNode = null;
 
-    if (event?.kind === 'completed') {
+    if (event?.kind === 'completed' && event.log.interval) {
+        const data = event.log.interval;
+        title = event.log.workoutName;
+        body = (
+            <>
+                <Stats
+                    color={color}
+                    items={[
+                        [`${data.workDone}/${data.workTotal}`, t('Interwały')],
+                        [formatClockSec(data.workSec), t('Praca')],
+                        [event.log.duration ? `${event.log.duration}` : '–', 'min'],
+                    ]}
+                />
+                <p className="px-1 text-sm text-muted-foreground">
+                    {intervalFormula(data.config)} · {data.completed ? t('Ukończono w całości') : t('Zakończono wcześniej')}
+                </p>
+            </>
+        );
+        actions = (
+            <div className="grid gap-2">
+                <Button asChild className="h-12 w-full text-base">
+                    <Link to={`/athlete/history/${event.log.id}`} state={{ title: event.log.workoutName }}>
+                        {t('Pełne podsumowanie')} <ArrowRight className="ml-2 h-4 w-4" />
+                    </Link>
+                </Button>
+                <Button asChild variant="outline" className="h-11 w-full">
+                    <Link to={intervalRepeatPath(event.log)}>
+                        <Play className="mr-2 h-4 w-4 fill-current" /> {t('Powtórz interwały')}
+                    </Link>
+                </Button>
+            </div>
+        );
+    } else if (event?.kind === 'completed') {
         const s = getLoggedWorkoutStats(event.log.exercises);
         title = event.log.workoutName;
         const photoUrl = event.log.photoURL || (event.log as unknown as { photoUrl?: string }).photoUrl;

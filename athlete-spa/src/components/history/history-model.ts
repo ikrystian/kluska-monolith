@@ -58,7 +58,15 @@ export interface TrainerHistoryItem {
 }
 
 export type HistoryItem = WorkoutHistoryItem | RunHistoryItem | RideHistoryItem | PlannedHistoryItem | TrainerHistoryItem;
-export type HistoryFilter = 'all' | 'planned' | 'trainer' | 'workout' | 'run' | 'ride';
+export type HistoryFilter = 'all' | 'planned' | 'trainer' | 'workout' | 'interval' | 'run' | 'ride';
+
+/** Interval sessions are workout logs too; the "Siłownia" and "Interwały" filters split them. */
+export function matchesFilter(item: HistoryItem, filter: HistoryFilter): boolean {
+  if (filter === 'all') return true;
+  if (filter === 'interval') return item.kind === 'workout' && !!item.log.interval;
+  if (filter === 'workout') return item.kind === 'workout' && !item.log.interval;
+  return item.kind === filter;
+}
 export type CalendarViewMode = 'month' | 'strip';
 
 export interface WorkoutStats {

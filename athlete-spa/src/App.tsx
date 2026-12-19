@@ -68,6 +68,7 @@ const CyclingPage = lazy(() => import('@/pages/athlete/Cycling'));
 const CyclingDetailPage = lazy(() => import('@/pages/athlete/CyclingDetail'));
 const PushupsPage = lazy(() => import('@/pages/athlete/Pushups'));
 const PushupsSessionPage = lazy(() => import('@/pages/athlete/PushupsSession'));
+const IntervalSessionPage = lazy(() => import('@/pages/athlete/IntervalSession'));
 const SocialPage = lazy(() => import('@/pages/athlete/Social'));
 const PublicProfilePage = lazy(() => import('@/pages/athlete/PublicProfile'));
 const ChallengesPage = lazy(() => import('@/pages/athlete/Challenges'));
@@ -235,6 +236,7 @@ export default function App() {
                 <Route path="cycling/:sessionId" element={<CyclingDetailPage />} />
                 <Route path="pushups" element={<PushupsPage />} />
                 <Route path="pushups/session" element={<PushupsSessionPage />} />
+                <Route path="intervals/session" element={<IntervalSessionPage />} />
                 {/* Podsumowanie is now the profile card on the "Ty" tab. */}
                 <Route path="summary" element={<Navigate to="/athlete/you" replace />} />
                 <Route path="templates" element={<TemplatesPage />} />

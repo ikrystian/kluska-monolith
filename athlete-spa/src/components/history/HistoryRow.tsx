@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
-import { Bike, CalendarClock, ChevronRight, Dumbbell, Footprints, MapPin, Trash2, Trophy } from 'lucide-react';
+import { Bike, CalendarClock, Check, ChevronRight, Dumbbell, Footprints, MapPin, Timer, Trash2, Trophy } from 'lucide-react';
 import { rideDetails, rideHeadline, rideTitle } from '@/components/cycling/cycling-format';
 import { cn } from '@/lib/utils';
 import { formatClock, formatKm, formatPace, runTitle } from '@/components/running/running-format';
@@ -10,6 +10,7 @@ import { KIND_COLOR, KIND_LABEL } from '@/components/schedule/agenda';
 import { pluralForm, setsLabel } from '@/lib/plural';
 import { localeTag, t } from '@/i18n';
 import type { HistoryItem } from './history-model';
+import { formatDuration as formatClockSec, intervalFormula } from '@/lib/intervals/timeline';
 
 function formatMinutes(minutes?: number): string | null {
   if (!minutes || minutes <= 0) return null;
@@ -189,10 +190,31 @@ export function HistoryRow({ item, editing, deleting, onDelete, onOpenEvent }: H
 
   const { log, stats } = item;
   const duration = formatMinutes(stats.durationMin);
+  const interval = log.interval;
   const hasVolume = stats.volume > 0;
   const details = [stats.sets > 0 ? setsLabel(stats.sets) : null, duration].filter(Boolean).join(' · ');
 
-  const content = (
+  // Interval sessions: the timer's shape and how much of it was done instead of sets and kilograms.
+  const content = interval ? (
+    <>
+      <DateBlock date={item.date} />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-center gap-1.5">
+          <Timer className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
+          <p className="truncate text-[15px] font-semibold">{log.workoutName}</p>
+          {interval.completed && (
+            <span className="inline-flex shrink-0 items-center rounded-full bg-lime/15 px-1.5 py-0.5 text-volt">
+              <Check className="h-2.5 w-2.5" strokeWidth={3} aria-label={t('Ukończono w całości')} />
+            </span>
+          )}
+        </div>
+        <p className="mt-1 truncate text-xs tabular-nums text-muted-foreground">
+          {[t('Interwały'), intervalFormula(interval.config), duration].filter(Boolean).join(' · ')}
+        </p>
+      </div>
+      <Metric value={`${interval.workDone}/${interval.workTotal}`} unit={t('praca {time}', { time: formatClockSec(interval.workSec) })} />
+    </>
+  ) : (
     <>
       <DateBlock date={item.date} />
       <div className="min-w-0 flex-1">

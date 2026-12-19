@@ -104,6 +104,8 @@ export interface WorkoutLog {
   planDay?: PlanDayRef;
   /** `quick` — dzień planu oznaczony jako wykonany bez prowadzenia sesji. */
   entryType?: 'session' | 'quick';
+  /** Sesja stopera interwałowego (wtedy `exercises` jest puste). */
+  interval?: import('./common').IntervalLogData;
 }
 
 export interface WorkoutDayExercise {

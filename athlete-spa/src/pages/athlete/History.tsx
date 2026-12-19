@@ -34,6 +34,7 @@ import { SessionDetailsDialog, type TrainingSessionData } from '@/components/sch
 import type { AgendaEvent } from '@/components/schedule/agenda';
 import {
   groupByMonth,
+  matchesFilter,
   plannedItem,
   rideItem,
   runItem,
@@ -58,6 +59,7 @@ const FILTERS: { value: HistoryFilter; label: string }[] = [
   { value: 'planned', label: t('Zaplanowane') },
   { value: 'trainer', label: t('Z trenerem') },
   { value: 'workout', label: t('Siłownia') },
+  { value: 'interval', label: t('Interwały') },
   { value: 'run', label: t('Biegi') },
   { value: 'ride', label: t('Rower') },
 ];
@@ -78,6 +80,10 @@ const EMPTY_COPY: Record<HistoryFilter, { title: string; description: string }> 
   workout: {
     title: t('Brak treningów siłowych'),
     description: t('Zakończ pierwszy trening, a zobaczysz go na liście.'),
+  },
+  interval: {
+    title: t('Brak interwałów'),
+    description: t('Zapisane sesje stopera interwałowego (Tabata, EMOM, HIIT…) trafią tutaj.'),
   },
   run: {
     title: t('Brak biegów'),
@@ -134,7 +140,10 @@ export default function HistoryPage() {
     }
   }, [viewParam]);
 
-  const [filter, setFilter] = useState<HistoryFilter>('all');
+  const filterParam = searchParams.get('filter');
+  const [filter, setFilter] = useState<HistoryFilter>(() =>
+    FILTERS.some(option => option.value === filterParam) ? (filterParam as HistoryFilter) : 'all'
+  );
   const [editMode, setEditMode] = useState(false);
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [pendingDelete, setPendingDelete] = useState<WorkoutHistoryItem | null>(null);
@@ -201,7 +210,7 @@ export default function HistoryPage() {
   }, [workoutLogs, runningSessions, stravaActivities, cyclingSessions, plannedWorkouts, trainingSessions, removedIds]);
 
   const filtered = useMemo(
-    () => (filter === 'all' ? allItems : allItems.filter(item => item.kind === filter)),
+    () => (filter === 'all' ? allItems : allItems.filter(item => matchesFilter(item, filter))),
     [allItems, filter]
   );
 
@@ -324,7 +333,9 @@ export default function HistoryPage() {
             ? '/athlete/cycling'
             : filter === 'trainer'
               ? '/athlete/trainers'
-              : '/athlete/workouts'
+              : filter === 'interval'
+                ? '/athlete/log'
+                : '/athlete/workouts'
       }
       className={buttonVariants({ size: 'sm' })}
     >
@@ -334,7 +345,9 @@ export default function HistoryPage() {
           ? t('Dodaj jazdę')
           : filter === 'trainer'
             ? t('Znajdź trenera')
-            : t('Wybierz trening')}
+            : filter === 'interval'
+              ? t('Wybierz interwał')
+              : t('Wybierz trening')}
     </Link>
   );
 

@@ -28,6 +28,9 @@ import {
   type RunningProgram
 } from '@/lib/types';
 import { StartRunDialog } from '@/components/running/StartRunDialog';
+import { IntervalsSection } from '@/components/intervals/IntervalsSection';
+import { intervalRepeatPath } from '@/lib/intervals/session-log';
+import { intervalFormula } from '@/lib/intervals/timeline';
 import { useCollection, useUser, useDoc, useCreateDoc, useDeleteDoc, useUpdateDoc } from '@/lib/db-hooks';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import { useExerciseHistory } from '@/hooks/useExerciseHistory';
@@ -3266,7 +3269,12 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
     onStartBuilder(workoutToLogValues(workout), planDay);
   };
 
+  const navigate = useNavigate();
   const handleRepeatWorkout = (log: WorkoutLog) => {
+    if (log.interval) {
+      navigate(intervalRepeatPath(log));
+      return;
+    }
     noteExercises(log.exercises.map(ex => ex.exercise));
     onStartBuilder(logToLogValues(log));
   }
@@ -3365,6 +3373,10 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
       </div>
       <StartRunDialog open={startRunDialogOpen} onOpenChange={setStartRunDialogOpen} programs={runningPrograms} />
 
+      <IntervalsSection
+        renderHeader={({ count, action }) => <SectionHeader title={t('Interwały')} count={count} action={action} />}
+      />
+
       {publicPlans && publicPlans.length > 0 && (
         <section data-tour="log-public-plans">
           <SectionHeader title={t('Plany publiczne')} count={publicPlans.length} />
@@ -3396,16 +3408,16 @@ function WorkoutSelectionView({ onStartBuilder }: { onStartBuilder: (data: LogFo
               <WorkoutPreviewSheet
                 key={log.id}
                 title={log.workoutName}
-                description={`${exercisesLabel(log.exercises?.length || 0)} · ${formatDate(logDate(log), 'd MMMM yyyy')}`}
+                description={`${log.interval ? intervalFormula(log.interval.config) : exercisesLabel(log.exercises?.length || 0)} · ${formatDate(logDate(log), 'd MMMM yyyy')}`}
                 exerciseSeries={log.exercises}
-                actionLabel={t('Powtórz trening')}
+                actionLabel={log.interval ? t('Powtórz interwały') : t('Powtórz trening')}
                 onAction={() => handleRepeatWorkout(log)}
                 trigger={
                   <button type="button" className="flex w-[10.5rem] shrink-0 snap-start flex-col rounded-2xl bg-card p-3.5 text-left press">
                     <span className="eyebrow capitalize">{formatDate(logDate(log), 'EEE, d MMM')}</span>
                     <span className="mt-1 line-clamp-2 font-display text-xl font-bold uppercase leading-[1.02]">{log.workoutName}</span>
                     <span className="mt-auto flex items-center justify-between gap-2 pt-2 text-xs text-muted-foreground">
-                      <span className="truncate">{exercisesLabel(log.exercises?.length || 0)}</span>
+                      <span className="truncate">{log.interval ? intervalFormula(log.interval.config) : exercisesLabel(log.exercises?.length || 0)}</span>
                       <RotateCcw className="h-3.5 w-3.5 shrink-0 text-primary" />
                     </span>
                   </button>
@@ -3711,6 +3723,11 @@ export default function LogWorkoutPage() {
       next.delete('historyId');
       return next;
     }, { replace: true });
+    // Powtórka interwałów to stoper, nie sesja siłowa.
+    if (repeatedLog.interval) {
+      navigate(intervalRepeatPath(repeatedLog), { replace: true });
+      return;
+    }
     if (activeWorkouts.length > 0) return; // jedna sesja naraz
     noteExercises(repeatedLog.exercises.map(ex => ex.exercise));
     setRepeatedSourceId(repeatedLog.sourceWorkoutId ?? null);

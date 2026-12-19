@@ -176,6 +176,68 @@ export interface PushupSession {
   __offline?: boolean;
 }
 
+/** Interval timer — see lib/intervals/ and the backend model. */
+export type IntervalStepKind = 'work' | 'rest';
+
+export interface IntervalStep {
+  kind: IntervalStepKind;
+  seconds: number;
+  /** What to do in this step ("Pompki", "Sprint"); empty means just "Praca" / "Przerwa". */
+  label?: string;
+}
+
+/** The shape every interval timer shares: warm-up → [steps × rounds] × sets → cool-down. */
+export interface IntervalConfig {
+  name: string;
+  description?: string;
+  warmupSec: number;
+  /** One round. */
+  steps: IntervalStep[];
+  rounds: number;
+  sets: number;
+  /** Rest between sets (ignored with one set). */
+  setRestSec: number;
+  cooldownSec: number;
+  /** Drop the trailing rest of a set's last round. */
+  skipLastRest: boolean;
+}
+
+export interface IntervalTimer extends IntervalConfig {
+  id: string;
+  ownerId: string;
+  /** Set when this document replaces one of the app's presets. */
+  presetKey?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  __offline?: boolean;
+}
+
+export type IntervalEffort = 'easy' | 'ok' | 'hard';
+
+/** What an interval session did — stored on its workout log (`WorkoutLog.interval`). */
+export interface IntervalLogData {
+  /** `preset:<key>` or `id:<timer id>` — groups the sessions of one timer. */
+  timerKey?: string;
+  timerId?: string;
+  presetKey?: string;
+  /** The timer as it was run. */
+  config: IntervalConfig;
+  plannedSec: number;
+  /** Time run, pauses excluded. */
+  elapsedSec: number;
+  workSec: number;
+  restSec: number;
+  pausedSec?: number;
+  workDone: number;
+  workTotal: number;
+  /** Every segment ran to the end. */
+  completed: boolean;
+  skipped?: number;
+  /** One character per segment of the timeline (prepare excluded): `1` ran to its end. */
+  doneMask?: string;
+  effort?: IntervalEffort;
+}
+
 export type RunningCueTrigger = 'time' | 'distance';
 
 export interface RunningCue {
