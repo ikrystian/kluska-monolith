@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { isWeeklySummaryEnabled, isWorkoutRemindersEnabled } from '@/lib/app-permissions';
+import { getPushupSettings } from '@/lib/pushups/settings';
 import { localeTag, t } from '@/i18n';
 
 /**
@@ -13,6 +14,8 @@ import { localeTag, t } from '@/i18n';
 /** Stałe identyfikatory — kolejny `schedule` z tym samym id zastępuje poprzedni. */
 const WORKOUT_IDS = [7201, 7202, 7203, 7204, 7205];
 const WEEKLY_SUMMARY_ID = 7301;
+/** Trener pompek: jedno powtarzalne przypomnienie na każdy wybrany dzień tygodnia (pn = 7401 … nd = 7407). */
+const PUSHUP_IDS = [7401, 7402, 7403, 7404, 7405, 7406, 7407];
 const CHANNEL_ID = 'reminders';
 const HOUR_MS = 3_600_000;
 
@@ -136,6 +139,36 @@ export async function syncWeeklySummaryReminder(): Promise<void> {
   }
 }
 
+/**
+ * Trener pompek: co tydzień w wybrane dni o wybranej godzinie. Ustawienia
+ * leżą na urządzeniu (lib/pushups/settings.ts), więc wystarczy je odczytać.
+ */
+export async function syncPushupReminders(): Promise<boolean> {
+  if (!isLocalRemindersSupported()) return false;
+  try {
+    await cancel(PUSHUP_IDS);
+    const { reminders } = getPushupSettings();
+    if (!reminders.enabled || reminders.weekdays.length === 0) return true;
+    if (!(await ensureReady())) return false;
+
+    await LocalNotifications.schedule({
+      notifications: reminders.weekdays.map(isoDay => ({
+        id: PUSHUP_IDS[isoDay - 1],
+        title: t('Czas na pompki'),
+        body: t('Dzisiejszy trening z planu czeka. Kilka minut i gotowe!'),
+        channelId: CHANNEL_ID,
+        // Wtyczka liczy dni od niedzieli = 1, a ustawienia od poniedziałku = 1.
+        schedule: { on: { weekday: (isoDay % 7) + 1, hour: reminders.hour, minute: reminders.minute }, allowWhileIdle: true },
+        extra: { url: '/athlete/pushups' },
+      })),
+    });
+    return true;
+  } catch (error) {
+    console.warn('Push-up reminders unavailable:', error);
+    return false;
+  }
+}
+
 /** Po zmianie przełączników w ustawieniach. */
 export function resyncLocalReminders(): void {
   void scheduleWorkoutReminders(lastWorkouts);
@@ -147,7 +180,7 @@ export async function cancelLocalReminders(): Promise<void> {
   lastWorkouts = [];
   if (!isLocalRemindersSupported()) return;
   try {
-    await cancel([...WORKOUT_IDS, WEEKLY_SUMMARY_ID]);
+    await cancel([...WORKOUT_IDS, WEEKLY_SUMMARY_ID, ...PUSHUP_IDS]);
   } catch (error) {
     console.warn('Cancelling reminders failed:', error);
   }

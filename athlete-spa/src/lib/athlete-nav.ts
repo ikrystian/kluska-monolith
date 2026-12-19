@@ -2,6 +2,7 @@ import {
   Activity,
   Award,
   BarChart3,
+  BicepsFlexed,
   Bike,
   BookOpen,
   CalendarDays,
@@ -105,6 +106,7 @@ export const athleteNavItems: NavEntry[] = [
       { href: '/athlete/exercises', label: t('Ćwiczenia'), icon: Dumbbell, description: t('Baza z instrukcjami'), keywords: [t('atlas'), t('technika'), t('mięśnie'), t('baza')] },
       { href: '/athlete/running', label: t('Bieganie'), icon: Footprints, color: 'hsl(var(--run))', description: t('Biegi z GPS i Stravy'), keywords: [t('bieg'), 'strava', 'gps', t('trasa'), t('wyzwania')] },
       { href: '/athlete/cycling', label: t('Rower'), icon: Bike, color: 'hsl(var(--ride))', description: t('Rower stacjonarny i jazdy'), keywords: [t('rower'), t('rowerek'), t('stacjonarny'), t('spinning'), t('kolarstwo'), t('jazda')] },
+      { href: '/athlete/pushups', label: t('Pompki'), icon: BicepsFlexed, description: t('Plan od zera do 100 pompek'), keywords: [t('pompki'), 'push-ups', 'pushups', t('100 pompek'), t('test'), t('licznik'), t('plan'), t('klatka'), t('wyzwanie')] },
       { href: '/athlete/history', label: t('Historia i kalendarz'), icon: CalendarDays, description: t('Treningi, biegi, rower, zaplanowane i z trenerem'), keywords: [t('dziennik'), t('log'), t('poprzednie'), t('kalendarz'), t('terminarz'), t('harmonogram'), t('plan'), t('treningi'), t('sesje')] },
     ],
   },
@@ -297,6 +299,7 @@ const EXTRA_TITLES: { match: RegExp; title: string }[] = [
   { match: /^\/athlete\/running\/record$/, title: t('Bieg') },
   { match: /^\/athlete\/running\/.+$/, title: t('Bieg') },
   { match: /^\/athlete\/exercise\/[^/]+$/, title: t('Ćwiczenie') },
+  { match: /^\/athlete\/pushups\/session$/, title: t('Pompki') },
   { match: /^\/athlete\/knowledge-zone\/manage$/, title: t('Zarządzaj artykułami') },
   { match: /^\/athlete\/knowledge-zone\/[^/]+$/, title: t('Artykuł') },
 ];

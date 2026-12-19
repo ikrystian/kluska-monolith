@@ -21,6 +21,13 @@ export const OPEN_OVERLAY_SELECTOR = [
 const EXIT_CONFIRM_WINDOW_MS = 2000;
 
 /**
+ * Dispatched on `window` (cancelable) before the back button navigates. A
+ * screen holding progress that is not saved yet (the push-ups session) calls
+ * `preventDefault()` and asks the athlete itself instead of being left.
+ */
+export const SCREEN_BACK_EVENT = 'athlete:back';
+
+/**
  * Makes Android's hardware/gesture back button behave like the rest of the OS.
  *
  * Without a listener Capacitor's default is to pop the WebView history and, at
@@ -28,8 +35,9 @@ const EXIT_CONFIRM_WINDOW_MS = 2000;
  * would skip past it, and a stray press on the dashboard would drop the athlete
  * out of a running session.
  *
- * Priority: close a running tour → dismiss an open overlay → step out of an
- * active workout → go up in the router → require a second press to actually exit.
+ * Priority: close a running tour → dismiss an open overlay → let a screen with
+ * unsaved progress ask first → step out of an active workout → go up in the
+ * router → require a second press to actually exit.
  */
 export function useAndroidBackButton() {
   const navigate = useNavigate();
@@ -57,6 +65,9 @@ export function useAndroidBackButton() {
         document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
         return;
       }
+
+      // 1.5. A screen with unsaved progress claims the gesture.
+      if (!window.dispatchEvent(new Event(SCREEN_BACK_EVENT, { cancelable: true }))) return;
 
       const { pathname, search } = locationRef.current;
 

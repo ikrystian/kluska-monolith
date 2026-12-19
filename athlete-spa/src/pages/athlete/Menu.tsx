@@ -173,6 +173,7 @@ function shortcutPhoto(href: string): string {
     ['measurements', photos.kettlebell],
     ['running', photos.runSunset],
     ['cycling', photos.ride],
+    ['pushups', photos.chalkGreen],
     ['habits', photos.stretchSun],
     ['social', photos.crewCheer],
     ['challenges', photos.race],

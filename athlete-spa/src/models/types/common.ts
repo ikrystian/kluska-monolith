@@ -142,6 +142,40 @@ export interface CyclingSession {
   points?: RunningTrackPoint[];
 }
 
+/** Entry of the push-ups trainer — see lib/pushups/plan.ts and the backend model. */
+export type PushupSessionKind = 'test' | 'training' | 'free' | 'start';
+/** `tap` — nose / chest touches the screen; `proximity` — the phone's proximity sensor; `manual` — typed in. */
+export type PushupCountMode = 'tap' | 'proximity' | 'manual';
+export type PushupFeedback = 'easy' | 'ok' | 'hard';
+
+export interface PushupSession {
+  id: string;
+  ownerId: string;
+  kind: PushupSessionKind;
+  date: string;
+  level?: number;
+  day?: number;
+  /** Planned reps per set; the last set of a training day is "at least". */
+  plannedSets?: number[];
+  sets: number[];
+  total: number;
+  /** Biggest single set — the result of a test. */
+  maxSet: number;
+  restSeconds?: number;
+  durationSec?: number;
+  completed?: boolean;
+  feedback?: PushupFeedback;
+  countMode?: PushupCountMode;
+  /** Where the plan stands after this entry (absent on free sets). */
+  nextLevel?: number;
+  nextDay?: number;
+  needsTest?: boolean;
+  notes?: string;
+  createdAt?: string;
+  /** Set on a document created offline, until the queue replays it. */
+  __offline?: boolean;
+}
+
 export type RunningCueTrigger = 'time' | 'distance';
 
 export interface RunningCue {

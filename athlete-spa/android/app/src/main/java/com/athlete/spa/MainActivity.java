@@ -7,6 +7,7 @@ import com.athlete.spa.healthconnect.HealthConnectPlugin;
 import com.athlete.spa.instagram.InstagramSharePlugin;
 import com.athlete.spa.keepawake.KeepAwakePlugin;
 import com.athlete.spa.locale.AppLocalePlugin;
+import com.athlete.spa.proximity.ProximityPlugin;
 import com.athlete.spa.runtracking.RunTrackingPlugin;
 import com.athlete.spa.widget.PetWidgetPlugin;
 import com.athlete.spa.workoutnotification.WorkoutNotificationPlugin;
@@ -23,6 +24,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(HealthConnectPlugin.class);
         registerPlugin(KeepAwakePlugin.class);
         registerPlugin(WorkoutNotificationPlugin.class);
+        registerPlugin(ProximityPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

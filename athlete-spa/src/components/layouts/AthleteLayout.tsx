@@ -62,7 +62,9 @@ function AthleteLayoutContent() {
   // frosted stats sheet) — the nav/header chrome and page-transition wrapper
   // would just eat into that space and fight its own fixed-position layout.
   const isRunRecordPage = location.pathname.startsWith('/athlete/running/record');
-  const isImmersivePage = isOnboardingPage || isRunRecordPage;
+  // The push-ups counter is one big tap target with the phone on the floor — nothing else on screen.
+  const isPushupsSession = location.pathname === '/athlete/pushups/session';
+  const isImmersivePage = isOnboardingPage || isRunRecordPage || isPushupsSession;
   // Active workout session hides the header and bottom nav, so the scroll area
   // drops the clearance padding it otherwise needs to sit between them.
   const isActiveWorkoutSession = location.pathname === '/athlete/log' && new URLSearchParams(location.search).has('logId');

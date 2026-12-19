@@ -40,6 +40,7 @@ import {
   RunningProgram,
   RunningSession,
   CyclingSession,
+  PushupSession,
   SavedMeal,
   SocialPost,
   SocialProfile,
@@ -190,6 +191,7 @@ export const SERVER_RESOURCES: Record<string, ServerResource> = {
   runningPrograms: { model: RunningProgram },
   runningSessions: { model: RunningSession },
   cyclingSessions: { model: CyclingSession },
+  pushupSessions: { model: PushupSession },
   stravaActivities: { model: StravaActivity },
   challenges: { model: Challenge },
 

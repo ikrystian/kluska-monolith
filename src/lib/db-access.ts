@@ -259,6 +259,7 @@ const policies: Record<string, CollectionPolicy> = {
   },
   runningSessions: { ...owned('ownerId'), protectedFields: ['rewardedAt', 'rewards'] },
   cyclingSessions: owned('ownerId'),
+  pushupSessions: owned('ownerId'),
   achievements: owned('ownerId'),
   habits: owned('ownerId'),
   habitlogs: owned('ownerId'),

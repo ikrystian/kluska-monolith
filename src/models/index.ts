@@ -11,6 +11,7 @@ export * from './BodyMeasurement';
 export * from './RunningSession';
 export * from './RunningProgram';
 export * from './CyclingSession';
+export * from './PushupSession';
 export * from './Goal';
 export * from './MuscleGroup';
 export * from './Gym';

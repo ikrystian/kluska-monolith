@@ -13,6 +13,7 @@ To klient bez własnego backendu. Całe API, bazę danych i logikę serwerową d
 ## Funkcje
 
 - **Trening:** szablony, aktywny trening z timerem przerw i szkicem (`useWorkoutDraft`), historia, rekordy życiowe, kalkulator talerzy, biblioteka ćwiczeń
+- **Pompki:** plan „od zera do 100” (test maksymalny → 15 poziomów po 6 dni, 5 serii z przerwą), liczenie dotykiem nosa/klatki lub czujnikiem zbliżeniowym (Android), liczenie na głos, wykresy, historia i przypomnienia w wybrane dni
 - **Bieganie:** nagrywanie trasy GPS także przy zgaszonym ekranie, sygnały głosowe interwałów, import aktywności ze Stravy, mapy tras (Mapbox), podsumowanie AI
 - **Dieta:** dziennik posiłków, skaner kodów kreskowych, własne produkty i zapisane posiłki
 - **Postępy:** pomiary ciała, wykresy, cele, nawyki, kalendarz, cotygodniowy check-in

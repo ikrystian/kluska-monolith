@@ -166,6 +166,7 @@ const adminNavItems = [
       { href: '/admin/workout-plans', label: 'Plany treningowe' },
       { href: '/admin/workout-logs', label: 'Dziennik treningów' },
       { href: '/admin/data/personalRecords', label: 'Rekordy życiowe' },
+      { href: '/admin/data/pushupSessions', label: 'Pompki' },
       { href: '/admin/gyms', label: 'Siłownie' },
     ],
   },

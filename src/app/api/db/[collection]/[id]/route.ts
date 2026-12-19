@@ -35,6 +35,7 @@ import { BodyMeasurement } from '@/models/BodyMeasurement';
 import { RunningSession } from '@/models/RunningSession';
 import { RunningProgram } from '@/models/RunningProgram';
 import { CyclingSession } from '@/models/CyclingSession';
+import { PushupSession } from '@/models/PushupSession';
 import { Goal } from '@/models/Goal';
 import { MuscleGroup } from '@/models/MuscleGroup';
 import { Gym } from '@/models/Gym';
@@ -72,6 +73,7 @@ const modelMap: Record<string, any> = {
   runningSessions: RunningSession,
   runningPrograms: RunningProgram,
   cyclingSessions: CyclingSession,
+  pushupSessions: PushupSession,
   achievements: Achievement,
   gyms: Gym,
   workouts: Workout,
