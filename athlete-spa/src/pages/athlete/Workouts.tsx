@@ -102,7 +102,7 @@ export default function AthleteWorkoutsPage() {
 
   const handleViewChange = (mode: ViewMode) => {
     setViewMode(mode);
-    haptic('selection');
+    haptic('tap');
     try {
       localStorage.setItem('athlete-workouts-view', mode);
     } catch {
@@ -203,6 +203,10 @@ export default function AthleteWorkoutsPage() {
   }, [workouts, scopeFilter, focusFilter, query, sortBy, user?.uid, historyLogs]);
 
   const hasFilters = scopeFilter !== 'all' || focusFilter !== 'all' || query.trim() !== '';
+
+  // "Moje" with nothing else narrowing the list: there are no own templates, rather than no matches.
+  const onlyMine = scopeFilter === 'mine' && focusFilter === 'all' && query.trim() === '';
+  const noMatches = hasFilters && !onlyMine;
 
   const handleResetFilters = () => {
     setScopeFilter('all');
@@ -456,7 +460,7 @@ export default function AthleteWorkoutsPage() {
                 type="button"
                 onClick={() => {
                   setScopeFilter(tab.id);
-                  haptic('selection');
+                  haptic('tap');
                 }}
                 className={cn(
                   'press flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-all',
@@ -495,7 +499,7 @@ export default function AthleteWorkoutsPage() {
             aria-selected={focusFilter === 'all'}
             onClick={() => {
               setFocusFilter('all');
-              haptic('selection');
+              haptic('tap');
             }}
             className={cn(
               'press inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors',
@@ -517,7 +521,7 @@ export default function AthleteWorkoutsPage() {
                 aria-selected={isSelected}
                 onClick={() => {
                   setFocusFilter(focusKey);
-                  haptic('selection');
+                  haptic('tap');
                 }}
                 className={cn(
                   'press inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors',
@@ -573,7 +577,7 @@ export default function AthleteWorkoutsPage() {
                     key={opt.id}
                     onClick={() => {
                       setSortBy(opt.id);
-                      haptic('selection');
+                      haptic('tap');
                     }}
                     className={cn(
                       'text-xs font-medium',
@@ -693,21 +697,21 @@ export default function AthleteWorkoutsPage() {
         )
       ) : (
         <EmptyState
-          icon={hasFilters ? Search : Dumbbell}
-          title={hasFilters ? t('Nic nie znaleziono') : t('Brak szablonów')}
+          icon={noMatches ? Search : Dumbbell}
+          title={noMatches ? t('Nic nie znaleziono') : t('Brak szablonów')}
           description={
-            hasFilters
+            noMatches
               ? t('Nie znaleziono treningów pasujących do Twoich filtrów lub szukanej frazy.')
-              : scopeFilter === 'mine'
+              : onlyMine
                 ? t('Nie utworzyłeś jeszcze żadnych własnych szablonów treningowych.')
                 : t('Brak dostępnych szablonów w tej kategorii.')
           }
           action={
-            hasFilters ? (
+            noMatches ? (
               <Button variant="secondary" size="sm" onClick={handleResetFilters}>
                 {t('Wyczyść filtry')}
               </Button>
-            ) : scopeFilter === 'mine' ? (
+            ) : onlyMine ? (
               <div className="flex justify-center gap-2">
                 <Button asChild size="sm">
                   <Link to="/athlete/workouts/create">

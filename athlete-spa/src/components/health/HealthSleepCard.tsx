@@ -29,8 +29,8 @@ const sleepStep = (percent: number) => `color-mix(in srgb, ${SLEEP_COLOR} ${perc
  */
 const PHASES: { id: SleepStage; label: string; color: string }[] = [
   { id: 'deep', label: t('Głęboki'), color: SLEEP_COLOR },
-  { id: 'light', label: t('Lekki'), color: sleepStep(75) },
-  { id: 'rem', label: t('REM'), color: sleepStep(50) },
+  { id: 'light', label: t('Lekki'), color: sleepStep(82) },
+  { id: 'rem', label: t('REM'), color: sleepStep(64) },
   { id: 'awake', label: t('Czuwanie'), color: 'hsl(var(--chart-5))' },
 ];
 

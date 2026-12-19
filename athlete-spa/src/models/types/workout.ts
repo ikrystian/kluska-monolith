@@ -65,8 +65,8 @@ export interface TrainingPlan {
   updatedAt?: string;
 }
 
-// Updated to match ExerciseSeries structure
-export type WorkoutExerciseLog = ExerciseSeries;
+/** Same structure as ExerciseSeries; older logs may carry the id next to the exercise snapshot. */
+export type WorkoutExerciseLog = ExerciseSeries & { exerciseId?: string };
 
 export interface PersonalRecord {
   id: string;

@@ -2,7 +2,7 @@
 
 import { apiFetch } from '@/lib/api-client';
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { useForm, useFieldArray, FormProvider, useFormContext } from 'react-hook-form';
+import { useForm, useFieldArray, FormProvider, useFormContext, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { PlusCircle, Trash2, Copy, Save, Loader2, Dumbbell, ArrowLeft, ArrowRight, Play, ChevronDown, LayoutList, GalleryHorizontal, Check, Timer, AlertCircle, Minus, Plus, X, Camera, Image as ImageIcon, Footprints, BookOpen, House } from 'lucide-react';
@@ -232,6 +232,9 @@ const logSchema = z.object({
 
 type LogFormValues = z.infer<typeof logSchema>;
 
+// The schema coerces inputs and fills defaults, so its input type is looser than the form's values.
+const logResolver = zodResolver(logSchema) as Resolver<LogFormValues>;
+
 
 /** Trening (z biblioteki albo z planu) jako wartości formularza dziennika. */
 function workoutToLogValues(workout: Workout): LogFormValues {
@@ -283,7 +286,7 @@ function logToLogValues(log: WorkoutLog): LogFormValues {
 // Allows the user to prepare the workout before starting the timer
 function WorkoutBuilderView({ initialData, onStart, onCancel }: { initialData: LogFormValues; onStart: (data: LogFormValues) => void; onCancel: () => void }) {
   const form = useForm<LogFormValues>({
-    resolver: zodResolver(logSchema),
+    resolver: logResolver,
     defaultValues: initialData,
   });
 
@@ -535,7 +538,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
   };
 
   const form = useForm<LogFormValues>({
-    resolver: zodResolver(logSchema),
+    resolver: logResolver,
     defaultValues: initialWorkout,
   });
 

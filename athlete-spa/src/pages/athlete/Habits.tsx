@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo, useRef } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { format, startOfWeek, addDays, isSameDay, startOfMonth, endOfMonth, addMonths, isSameMonth, getDay } from 'date-fns';
@@ -131,7 +131,8 @@ function HabitForm({
     const isEditMode = !!habit;
 
     const form = useForm<HabitFormValues>({
-        resolver: zodResolver(habitSchema),
+        // The schema coerces inputs and fills defaults, so its input type is looser than the form's values.
+        resolver: zodResolver(habitSchema) as Resolver<HabitFormValues>,
         defaultValues: isEditMode && habit
             ? {
                 name: habit.name,

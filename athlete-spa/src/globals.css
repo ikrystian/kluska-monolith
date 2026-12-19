@@ -182,7 +182,7 @@
  *     szeryfowa kursywa (font-deck) w leadach;
  *   - treść leży na tle i dzieli ją odstęp albo cienka linia, kafel (bg-card,
  *     bez obramowania) zostaje dla rzeczy, które są osobnym obiektem;
- *   - głęboka ciepła czerń i złamana biel, do tego dwa akcenty:
+ *   - chłodny grafit i krem (w jasnym motywie odwrotnie), do tego dwa akcenty:
  *       ember (--primary) — akcje: CTA, przycisk dodawania, rzeczy zaplanowane;
  *       wynik (--lime wypełnienie / --volt tekst i kreska) — postęp, zrobione,
  *         rekordy, Ty w rywalizacji.
@@ -192,36 +192,38 @@
  * zostają te same, zmienia się tylko barwa. Wszystkie wartości w HSL (bez
  * funkcji), konsumowane przez tailwind.config.ts. Tokeny --chart-1..5
  * zwalidowane pod CVD (skill dataviz) — nie podmieniać "na oko".
+ * Kolejność barw jest ta sama w obu motywach: pomarańcz, neutralny (= --volt),
+ * niebieski, żółty, zielony.
  */
 @layer base {
   :root {
     color-scheme: light;
-    --background: 40 33% 95.5%;
-    --foreground: 30 9% 8%;
-    --card: 42 45% 98.5%;
-    --card-foreground: 30 9% 8%;
-    --popover: 42 45% 98.5%;
-    --popover-foreground: 30 9% 8%;
-    --secondary: 38 22% 89%;
-    --secondary-foreground: 30 9% 12%;
-    --muted: 38 22% 91%;
-    --muted-foreground: 30 6% 35%;
-    --accent: 38 22% 89%;
-    --accent-foreground: 30 9% 8%;
+    --background: 36 42.9% 93.1%;
+    --foreground: 222 13.5% 14.5%;
+    --card: 37.5 66.7% 97.6%;
+    --card-foreground: 222 13.5% 14.5%;
+    --popover: 37.5 66.7% 97.6%;
+    --popover-foreground: 222 13.5% 14.5%;
+    --secondary: 33.9 34.3% 86.9%;
+    --secondary-foreground: 222 13.5% 14.5%;
+    --muted: 34.7 35.8% 89.6%;
+    --muted-foreground: 216.7 9.7% 36.5%;
+    --accent: 33.9 34.3% 86.9%;
+    --accent-foreground: 222 13.5% 14.5%;
     --destructive: 0 65% 48%;
     --destructive-foreground: 0 0% 100%;
-    --border: 36 16% 83%;
-    --input: 36 12% 74%;
+    --border: 34.6 27.1% 81.2%;
+    --input: 35.2 19.5% 70.8%;
     --radius: 0.5rem;
     --run: 215 76% 50%;
     --ride: 172 70% 32%;
     --food: 36 92% 38%;
     --social: 254 64% 57%;
-    --chart-1: 16 88% 43%;
-    --chart-2: 29 24% 34%;
+    --chart-1: 17.2 86.8% 38.6%;
+    --chart-2: 214.3 9.2% 29.8%;
     --chart-3: 215 76% 50%;
-    --chart-4: 255 68% 62%;
-    --chart-5: 36 92% 40%;
+    --chart-4: 46 92% 35%;
+    --chart-5: 168 70% 32%;
 
     /* Wysokości stałych elementów powłoki; #outlet rezerwuje na nie miejsce. */
     --header-h: 3.25rem;
@@ -235,31 +237,31 @@
 
   .dark {
     color-scheme: dark;
-    --background: 30 7% 5.5%;
-    --foreground: 40 28% 94%;
-    --card: 30 6% 9.5%;
-    --card-foreground: 40 28% 94%;
-    --popover: 30 6% 11.5%;
-    --popover-foreground: 40 28% 94%;
-    --secondary: 30 5% 15.5%;
-    --secondary-foreground: 40 24% 92%;
-    --muted: 30 5% 12.5%;
-    --muted-foreground: 34 10% 63%;
-    --accent: 30 5% 15.5%;
-    --accent-foreground: 40 28% 94%;
-    --destructive: 4 78% 58%;
-    --destructive-foreground: 30 7% 5.5%;
-    --border: 30 5% 17.5%;
-    --input: 30 5% 23%;
+    --background: 222 13.5% 14.5%;
+    --foreground: 33.1 44.6% 87.3%;
+    --card: 214.3 14.9% 18.4%;
+    --card-foreground: 33.1 44.6% 87.3%;
+    --popover: 212 14.6% 20.2%;
+    --popover-foreground: 33.1 44.6% 87.3%;
+    --secondary: 217.5 13.1% 23.9%;
+    --secondary-foreground: 33.1 44.6% 87.3%;
+    --muted: 213.8 13.8% 22.7%;
+    --muted-foreground: 48 5.5% 64.3%;
+    --accent: 217.5 13.1% 23.9%;
+    --accent-foreground: 33.1 44.6% 87.3%;
+    --destructive: 358 100% 71%;
+    --destructive-foreground: 222 20.8% 9.4%;
+    --border: 216 11.1% 26.5%;
+    --input: 212 9.3% 31.6%;
     --run: 212 82% 66%;
     --ride: 168 58% 52%;
     --food: 36 86% 62%;
     --social: 256 85% 78%;
     --chart-1: 16.2 92.5% 58.4%;
-    --chart-2: 29 15.5% 63.3%;
+    --chart-2: 34.8 27% 77.5%;
     --chart-3: 212 70% 62%;
-    --chart-4: 36 84% 62%;
-    --chart-5: 162 48% 54%;
+    --chart-4: 48 95% 51%;
+    --chart-5: 155 48% 44%;
   }
 
   /*
@@ -278,28 +280,28 @@
    * dopisz też w COLOR_SCHEMES (lib/color-scheme.ts).
    */
 
-  /* Żar — pomarańcz (#F76833) i piasek (#B0A193) (domyślny). */
+  /* Żar — pomarańcz (#F76833) i piasek (#D5C8B6), na jasnym tle grafit (domyślny). */
   :root,
   [data-accent='zar'] {
-    --primary: 16 88% 43%;
+    --primary: 17.2 86.8% 38.6%;
     --primary-foreground: 0 0% 100%;
-    --ring: 16 88% 43%;
-    --volt: 29 24% 34%;
+    --ring: 17.2 86.8% 38.6%;
+    --volt: 214.3 9.2% 29.8%;
     --volt-foreground: 0 0% 100%;
     --lime: 29 15.5% 63.3%;
-    --lime-foreground: 30 9% 8%;
+    --lime-foreground: 222 20.8% 9.4%;
   }
 
   .dark,
   .dark[data-accent='zar'],
   .dark [data-accent='zar'] {
     --primary: 16.2 92.5% 58.4%;
-    --primary-foreground: 30 9% 6%;
+    --primary-foreground: 222 20.8% 9.4%;
     --ring: 16.2 92.5% 58.4%;
-    --volt: 29 15.5% 63.3%;
-    --volt-foreground: 30 9% 6%;
-    --lime: 29 15.5% 63.3%;
-    --lime-foreground: 30 9% 6%;
+    --volt: 34.8 27% 77.5%;
+    --volt-foreground: 222 20.8% 9.4%;
+    --lime: 34.8 27% 77.5%;
+    --lime-foreground: 222 20.8% 9.4%;
   }
 
   /* Zmierzch — kobalt i morela. */
@@ -574,6 +576,12 @@ main:has([data-immersive])>#outlet {
   --accent: 40 20% 96% / 0.2;
   --accent-foreground: 40 28% 96%;
   --input: 40 20% 96% / 0.4;
+  /* Zdjęcie jest zawsze ciemne, więc serie wykresów biorą odcienie z ciemnego motywu. */
+  --chart-1: 16.2 92.5% 58.4%;
+  --chart-2: 34.8 27% 77.5%;
+  --chart-3: 212 70% 62%;
+  --chart-4: 48 95% 51%;
+  --chart-5: 155 48% 44%;
   color: hsl(var(--foreground));
 }
 

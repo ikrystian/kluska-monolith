@@ -43,7 +43,7 @@ const sampleArticle: Article = {
   authorId: "admin-user-id",
   authorName: "Admin",
   category: msg('Odżywianie'),
-  createdAt: { toDate: () => new Date() } as any,
+  createdAt: new Date().toISOString(),
   status: "published",
   coverImageUrl: "https://images.unsplash.com/photo-1540420773420-3366772f4999?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhdm9jYWRvfGVufDB8fHx8MTc2MDk2MjY3NHww&ixlib=rb-4.1.0&q=80&w=1080",
   imageHint: "avocado keto" // i18n-ignore
@@ -113,7 +113,7 @@ export default function ManageArticlesPage() {
           ...data,
           authorId: user.uid,
           authorName: user.displayName || 'Anonimowy autor',
-          createdAt: { toDate: () => new Date() } as any,
+          createdAt: new Date().toISOString(),
           coverImageUrl: `https://picsum.photos/seed/${new Date().getTime()}/800/600`,
           imageHint: data.title.split(' ').slice(0, 2).join(' '),
         };
@@ -178,7 +178,7 @@ export default function ManageArticlesPage() {
                         {article.status === 'published' ? t('Opublikowany') : t('Szkic')}
                       </Badge>
                     </TableCell>
-                    <TableCell>{formatDate(article.createdAt.toDate(), 'd MMM yyyy')}</TableCell>
+                    <TableCell>{formatDate(article.createdAt, 'd MMM yyyy')}</TableCell>
                     <TableCell className="text-right space-x-2">
                       {article.status === 'published' && (
                         <Button asChild variant="ghost" size="icon">

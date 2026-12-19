@@ -15,7 +15,7 @@ import {
 
 /**
  * Renders a finished workout as an Instagram Story: the workout photo fills a
- * 9:16 frame edged in the app's ember → amber → lime gradient, with the
+ * 9:16 frame edged in the app's ember → amber → sand gradient, with the
  * headline numbers on a dark fade over the lower part of the photo.
  *
  * Instagram draws its own UI over the top and bottom of a story, so the brand
@@ -134,19 +134,19 @@ function drawScrims(ctx: CanvasRenderingContext2D) {
   // the text must not depend on it: both fades reach a dark base before the text they carry.
   // Top: the brand sits at y≈300, well below the frame.
   const top = ctx.createLinearGradient(0, PHOTO_INSET, 0, 640);
-  top.addColorStop(0, 'rgba(14, 15, 17, 0.85)');
-  top.addColorStop(0.45, 'rgba(14, 15, 17, 0.68)');
-  top.addColorStop(1, 'rgba(14, 15, 17, 0)');
+  top.addColorStop(0, 'rgba(19, 22, 29, 0.85)');
+  top.addColorStop(0.45, 'rgba(19, 22, 29, 0.68)');
+  top.addColorStop(1, 'rgba(19, 22, 29, 0)');
   ctx.fillStyle = top;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
   // Bottom: label, title and stats live between y≈1030 and 1620.
   const bottom = ctx.createLinearGradient(0, 700, 0, HEIGHT - PHOTO_INSET);
-  bottom.addColorStop(0, 'rgba(14, 15, 17, 0)');
-  bottom.addColorStop(0.14, 'rgba(14, 15, 17, 0.3)');
-  bottom.addColorStop(0.28, 'rgba(14, 15, 17, 0.7)');
-  bottom.addColorStop(0.45, 'rgba(14, 15, 17, 0.88)');
-  bottom.addColorStop(1, 'rgba(14, 15, 17, 0.97)');
+  bottom.addColorStop(0, 'rgba(19, 22, 29, 0)');
+  bottom.addColorStop(0.14, 'rgba(19, 22, 29, 0.3)');
+  bottom.addColorStop(0.28, 'rgba(19, 22, 29, 0.7)');
+  bottom.addColorStop(0.45, 'rgba(19, 22, 29, 0.88)');
+  bottom.addColorStop(1, 'rgba(19, 22, 29, 0.97)');
   ctx.fillStyle = bottom;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 }
@@ -251,7 +251,7 @@ export async function renderWorkoutShareImage(photoUrl: string, workout: Workout
 
     // Stats row
     ctx.shadowColor = 'transparent';
-    ctx.fillStyle = 'rgba(244, 241, 233, 0.22)';
+    ctx.fillStyle = 'rgba(237, 224, 208, 0.22)';
     ctx.fillRect(CONTENT_X, DIVIDER_Y, CONTENT_WIDTH, 2);
 
     const tiles = buildTiles(workout.stats);

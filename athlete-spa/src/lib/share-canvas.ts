@@ -17,12 +17,12 @@ export const SHARE_SIZES: Record<ShareFormat, { width: number; height: number }>
 
 // Dark "Magazyn" theme tokens (see globals.css).
 export const COLORS = {
-  background: '#0F0E0D',
-  text: '#F4F1E9',
-  muted: '#AAA297',
-  ember: '#FF5B26',
-  amber: '#F6C344',
-  volt: '#C2F03A',
+  background: '#20232A',
+  text: '#EDE0D0',
+  muted: '#A9A79F',
+  ember: '#F76833',
+  amber: '#F1AF4B',
+  volt: '#D5C8B6',
 };
 
 export const FONT_DISPLAY = '"Archivo Variable", "Arial Narrow", sans-serif';

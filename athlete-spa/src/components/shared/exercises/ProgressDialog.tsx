@@ -140,7 +140,7 @@ export function ProgressDialog({
                 <YAxis tickLine={false} axisLine={false} tickMargin={10} />
                 <Tooltip
                   contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
-                  formatter={(value: number) => [`${value} ${exercise.type === 'duration' ? 's' : (exercise.type === 'reps' ? t('powt.') : 'kg')}`, t('Wynik')]}
+                  formatter={(value) => [`${value} ${exercise.type === 'duration' ? 's' : (exercise.type === 'reps' ? t('powt.') : 'kg')}`, t('Wynik')]}
                 />
                 <Line type="monotone" dataKey="value" stroke="hsl(var(--primary))" strokeWidth={3} dot={{ r: 4, fill: "hsl(var(--primary))" }} activeDot={{ r: 6 }} />
               </LineChart>

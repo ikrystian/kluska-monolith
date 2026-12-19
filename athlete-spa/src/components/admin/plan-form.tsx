@@ -32,7 +32,7 @@ import { t, tc } from '@/i18n';
 
 const planSchema = z.object({
     name: z.string().min(1, t('Nazwa jest wymagana.')),
-    level: z.nativeEnum(TrainingLevel, { required_error: t('Poziom jest wymagany.') }),
+    level: z.nativeEnum(TrainingLevel, { error: t('Poziom jest wymagany.') }),
     description: z.string().optional(),
     stages: z.array(z.object({
         name: z.string().min(1, t('Nazwa etapu jest wymagana.')),

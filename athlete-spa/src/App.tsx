@@ -147,7 +147,7 @@ function SnowOverlay() {
 function ThemeColorMetaSync() {
   const { resolvedTheme } = useTheme();
   useEffect(() => {
-    const color = resolvedTheme === 'light' ? '#F4F0EA' : '#202329';
+    const color = resolvedTheme === 'light' ? '#F5EFE6' : '#20232A';
     document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
       meta.setAttribute('content', color);
     });

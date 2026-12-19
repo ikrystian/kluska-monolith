@@ -280,7 +280,7 @@ export function DietMealCard({ dayMeal, logged, isLogging, onLog }: DietMealCard
                 <span className="relative shrink-0">
                     <MealPhoto type={dayMeal.type} className="h-12 w-12" />
                     {logged && (
-                        <span className="absolute inset-0 grid place-items-center rounded-md bg-black/55 text-volt">
+                        <span className="absolute inset-0 grid place-items-center rounded-md bg-black/55 text-lime">
                             <Check className="h-5 w-5" strokeWidth={3} />
                         </span>
                     )}

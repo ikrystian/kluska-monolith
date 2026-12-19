@@ -58,7 +58,7 @@ const exerciseSchema = z.object({
       t('Nieprawidłowy URL multimediów.'),
     )
     .optional(),
-  type: z.enum(['weight', 'duration', 'reps'], { required_error: t('Typ ćwiczenia jest wymagany.') }).optional(),
+  type: z.enum(['weight', 'duration', 'reps'], { error: t('Typ ćwiczenia jest wymagany.') }).optional(),
   description: z.string().optional(),
 });
 

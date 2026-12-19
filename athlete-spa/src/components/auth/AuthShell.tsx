@@ -25,7 +25,8 @@ function Brand({ title, accent }: { title: string; accent: string }) {
   return (
     <div className="flex items-end gap-3">
       <div className="min-w-0 flex-1">
-        <p className="text-xl font-semibold text-primary">#leniwakluska</p>
+        {/* Logo orange in both themes: it sits on the photo, where the light theme's darker primary is hard to read. */}
+        <p className="text-xl font-semibold text-[#F76833]">#leniwakluska</p>
         <h2 className="mt-0.5 font-display text-[3.5rem] font-bold uppercase leading-[0.92] text-white">
           {title}
           <br />

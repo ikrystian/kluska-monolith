@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useForm, useFieldArray } from 'react-hook-form';
+import { useForm, useFieldArray, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Workout, TrainingLevel, SetType, Exercise } from '@/lib/types';
@@ -34,7 +34,7 @@ import { t } from '@/i18n';
 
 const workoutSchema = z.object({
     name: z.string().min(1, t('Nazwa jest wymagana.')),
-    level: z.nativeEnum(TrainingLevel, { required_error: t('Poziom jest wymagany.') }),
+    level: z.nativeEnum(TrainingLevel, { error: t('Poziom jest wymagany.') }),
     durationMinutes: z.coerce.number().min(1, t('Czas trwania musi być większy od 0.')),
     description: z.string().optional(),
     exerciseSeries: z.array(z.object({
@@ -68,7 +68,8 @@ interface WorkoutFormProps {
 
 export function WorkoutForm({ initialData, onSubmit, isLoading }: WorkoutFormProps) {
     const form = useForm<WorkoutFormValues>({
-        resolver: zodResolver(workoutSchema),
+        // The schema coerces inputs and fills defaults, so its input type is looser than the form's values.
+        resolver: zodResolver(workoutSchema) as Resolver<WorkoutFormValues>,
         defaultValues: {
             name: initialData?.name || '',
             level: initialData?.level || TrainingLevel.Beginner,
