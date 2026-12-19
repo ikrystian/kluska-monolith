@@ -4250,5 +4250,9 @@
   "Ćwiczenia dodajesz w trakcie": "Übungen unterwegs hinzufügen",
   "Przycisk obok nazwy zaczyna trening, a dotknięcie nazwy pokazuje ćwiczenia. Całą listę otworzysz odnośnikiem nad szablonami.": "Die Taste neben dem Namen startet das Training, ein Tipp auf den Namen zeigt die Übungen. Die ganze Liste öffnest du über den Link oberhalb der Vorlagen.",
   "Dotknij treningu, aby podejrzeć ćwiczenia z poprzedniej sesji, albo strzałki, aby go powtórzyć.": "Tippe auf ein Training, um die Übungen der Einheit zu sehen, oder auf den Pfeil, um es zu wiederholen.",
-  "Plany treningowe": "Trainingspläne"
+  "Plany treningowe": "Trainingspläne",
+  "Informacje prawne": "Rechtliche Hinweise",
+  "Regulamin": "Nutzungsbedingungen",
+  "Polityka prywatności": "Datenschutzerklärung",
+  "© {year} <link>BPCoders.pl</link>. Wszelkie prawa zastrzeżone.": "© {year} <link>BPCoders.pl</link>. Alle Rechte vorbehalten."
 }

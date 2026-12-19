@@ -114,7 +114,11 @@ i w `.env`: `SMTP_HOST=localhost`, `SMTP_PORT=1025`, `SMTP_SECURE=false`, `SMTP_
 npm run db:seed          # UWAGA: najpierw CZYŚCI kolekcje (users, exercises, workouts, gyms, ...)
 npm run db:seed:running  # bezpieczny: tylko dokłada/aktualizuje ćwiczenia i szablony biegowe
 npm run db:seed:running -- --dry-run   # podgląd zmian bez zapisu
+npm run db:seed:plans    # bezpieczny: tylko dokłada/aktualizuje publiczne plany treningowe i ich szablony
+npm run db:seed:plans -- --dry-run     # kontrola danych i podgląd zmian bez zapisu
 ```
+
+`db:seed:plans` wymaga opublikowanych ćwiczeń i grafik w `upload-data` (katalog jest poza gitem, więc na każdy serwer trzeba je skopiować osobno). Treść planów jest w `scripts/data/training-plans.ts`.
 
 `db:seed` wywołuje `deleteMany({})` na kolekcjach bazy wskazanej w `MONGO_DB_URI` (a gdy zmienna nie jest ustawiona, łączy się z `mongodb://localhost:27017/kluska-monolith`). Nie uruchamiaj go na bazie z prawdziwymi danymi.
 
@@ -162,6 +166,7 @@ Funkcje zależne od brakującej integracji po prostu nie będą działać; reszt
 | `npm run typecheck` | `tsc --noEmit` (patrz uwaga niżej) |
 | `npm run db:seed` | Seed bazy, **czyści dane** (patrz wyżej) |
 | `npm run db:seed:running` | Dokłada programy i ćwiczenia biegowe |
+| `npm run db:seed:plans` | Dokłada publiczne plany treningowe i ich szablony |
 | `npm run landing:dev` / `landing:build` | Strona produktowa (`landing`) |
 
 **Stan jakości kodu**

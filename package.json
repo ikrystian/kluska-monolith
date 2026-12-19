@@ -20,6 +20,7 @@
     "media:download": "npx tsx src/lib/import-exercise-media.ts",
     "db:seed:workouts": "npx tsx scripts/seed-popular-workouts.ts",
     "db:seed:running": "npx tsx scripts/seed-running.ts",
+    "db:seed:plans": "npx tsx scripts/seed-training-plans.ts",
     "db:seed:meals": "npx tsx scripts/seed-meals.ts",
     "db:seed:rewards": "npx tsx scripts/seed-gamification-rewards.ts",
     "db:sync:recipe-meals": "npx tsx scripts/sync-recipe-meals.ts",

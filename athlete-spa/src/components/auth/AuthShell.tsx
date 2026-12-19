@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Eye, EyeOff, type LucideIcon } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { LegalFooter } from '@/components/auth/LegalFooter';
 import { PageTransition } from '@/components/motion';
 import { cn } from '@/lib/utils';
 import { getLanguage, LANGUAGES, setLanguage, t } from '@/i18n';
@@ -128,6 +129,7 @@ export function AuthShell({ mode, title, accent, subtitle, hideTabs, children, f
         </div>
 
         {footer && <div className="mt-4">{footer}</div>}
+        <LegalFooter />
       </PageTransition>
     </main>
   );

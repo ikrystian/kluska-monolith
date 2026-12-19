@@ -4251,5 +4251,9 @@
   "Ćwiczenia dodajesz w trakcie": "Add exercises as you go",
   "Przycisk obok nazwy zaczyna trening, a dotknięcie nazwy pokazuje ćwiczenia. Całą listę otworzysz odnośnikiem nad szablonami.": "The button next to the name starts the workout; tapping the name shows its exercises. The link above the templates opens the full list.",
   "Dotknij treningu, aby podejrzeć ćwiczenia z poprzedniej sesji, albo strzałki, aby go powtórzyć.": "Tap a workout to preview the exercises from that session, or the arrow to repeat it.",
-  "Plany treningowe": "Training plans"
+  "Plany treningowe": "Training plans",
+  "Informacje prawne": "Legal information",
+  "Regulamin": "Terms of service",
+  "Polityka prywatności": "Privacy policy",
+  "© {year} <link>BPCoders.pl</link>. Wszelkie prawa zastrzeżone.": "© {year} <link>BPCoders.pl</link>. All rights reserved."
 }

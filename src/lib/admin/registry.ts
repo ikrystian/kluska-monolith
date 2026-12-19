@@ -43,6 +43,8 @@ import {
   PushupSession,
   IntervalTimer,
   SavedMeal,
+  ShoppingItem,
+  SocialLike,
   SocialPost,
   SocialProfile,
   SocialStatus,
@@ -207,6 +209,7 @@ export const SERVER_RESOURCES: Record<string, ServerResource> = {
   savedMeals: { model: SavedMeal },
   meals: { model: Meal },
   foodDiaryEntries: { model: FoodDiaryEntry },
+  shoppingItems: { model: ShoppingItem },
   customProducts: { model: CustomProduct },
   nutritionGoals: { model: NutritionGoal },
 
@@ -248,6 +251,7 @@ export const SERVER_RESOURCES: Record<string, ServerResource> = {
   },
   surveyResponses: { model: SurveyResponse },
   socialPosts: { model: SocialPost },
+  socialLikes: { model: SocialLike },
   socialProfiles: { model: SocialProfile },
   socialStatuses: { model: SocialStatus },
 
