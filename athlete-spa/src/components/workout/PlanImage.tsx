@@ -3,6 +3,7 @@ import { ZoomIn } from 'lucide-react';
 import { ImageLightbox } from '@/components/shared/ImageLightbox';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { usePlayOnceMediaUrl } from '@/lib/gif';
+import { gymPhotoForName, PHOTO_FOCUS } from '@/lib/photos';
 import { resolveStoredImageUrl } from '@/lib/upload';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
@@ -47,6 +48,43 @@ export function PlanImageThumb({
       onError={() => setBroken(true)}
       className={cn('h-10 w-10 shrink-0 rounded-xl object-cover', className)}
     />
+  );
+}
+
+/**
+ * The plan's picture filling its whole parent (which must be `relative`), with
+ * the scrim that keeps text on it readable. A plan without a picture, or with a
+ * broken one, gets a gym photo, so a cover is never an empty box.
+ */
+export function PlanCover({ imageUrl, planName }: { imageUrl?: string | null; planName: string }) {
+  const [broken, setBroken] = useState(false);
+
+  useEffect(() => {
+    setBroken(false);
+  }, [imageUrl]);
+
+  const own = broken ? undefined : resolvePlanImageUrl(imageUrl);
+  const { resolvedSrc, isResolving } = usePlayOnceMediaUrl(own, true);
+  const src = own ? resolvedSrc : gymPhotoForName(planName);
+
+  return (
+    <>
+      {isResolving || !src ? (
+        <span aria-hidden className="absolute inset-0 animate-pulse bg-neutral-800" />
+      ) : (
+        <img
+          src={src}
+          alt=""
+          aria-hidden
+          loading="lazy"
+          decoding="async"
+          onError={() => own && setBroken(true)}
+          className="absolute inset-0 h-full w-full object-cover"
+          style={{ objectPosition: PHOTO_FOCUS[src] ?? '50% 50%' }}
+        />
+      )}
+      <span aria-hidden className="photo-scrim absolute inset-0" />
+    </>
   );
 }
 

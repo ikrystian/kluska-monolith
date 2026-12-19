@@ -48,7 +48,7 @@ function HeroFrame({ photo, children, snow, href, state }: { photo: string; chil
           <SnowflakeMark className="absolute -bottom-6 -right-4 h-28 w-28 text-white/10" />
         </>
       )}
-      <div className="relative flex min-h-[27rem] flex-col justify-end px-5 pb-5 pt-20">{children}</div>
+      <div className="relative flex flex-col justify-end px-5 pb-5 pt-20">{children}</div>
     </>
   );
   const classes = 'on-photo relative isolate -mx-4 -mt-2 block overflow-hidden bg-neutral-900';

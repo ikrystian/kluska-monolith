@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, ChevronRight, Dumbbell, Footprints, Play, Plus, RotateCcw, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Dumbbell, Footprints, Play, Plus, RotateCcw, type LucideIcon } from 'lucide-react';
 import { IntervalsSection, UnfinishedIntervalBanner } from '@/components/intervals/IntervalsSection';
 import { StartRunDialog } from '@/components/running/StartRunDialog';
 import { TourAnchor } from '@/components/tour/TourAnchor';
@@ -9,18 +9,19 @@ import { EmptyState, SectionHeader } from '@/components/ui/section';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MuscleRecovery } from '@/components/workout/MuscleRecovery';
-import { PlanImageBanner, PlanImageThumb } from '@/components/workout/PlanImage';
-import { PublicPlansList, StartPublicPlanSheet } from '@/components/workout/PublicPlans';
+import { PlanImageBanner } from '@/components/workout/PlanImage';
+import { StartPublicPlanSheet, trainingDaysCount } from '@/components/workout/PublicPlans';
 import { TemplateCover, TemplatePreviewSheet } from '@/components/workout/TemplateCards';
 import { lastSessionOf, relativeDay } from '@/components/workout/template-meta';
 import { useCollection, useUser } from '@/lib/db-hooks';
 import { intervalFormula } from '@/lib/intervals/timeline';
-import { exercisesLabel, plural } from '@/lib/plural';
-import { planDayKey } from '@/lib/public-plan';
+import { exercisesLabel, plural, workoutsLabel } from '@/lib/plural';
+import { planDayKey, publicPlanWeek } from '@/lib/public-plan';
 import type { PlanDayRef, RunningProgram, TrainingPlan, Workout, WorkoutLog } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { formatDate, localeTag, t } from '@/i18n';
 import { ActivePlanCard, TrainerPlanCard } from './PlanCards';
+import { PlanCarousel, PlanCoverCard } from './PlanCovers';
 import { PlanStagesAccordion } from './PlanWeekDays';
 import { RowAction, RowButton, RowList } from './TrainingRow';
 import { WorkoutPreviewSheet } from './WorkoutPreviewSheet';
@@ -50,9 +51,10 @@ function ListSkeleton() {
 }
 
 /**
- * The training screen before a session, in this order: a start without
- * preparation (empty workout or run), training plans, recent sessions,
- * templates, recovery, intervals. Every list is the same kind of row.
+ * The training screen before a session, in this order: training plans, a start
+ * without preparation (empty workout or run), recent sessions, templates,
+ * recovery, intervals. Plans are what the screen is about, so they are the only
+ * ones with large pictures; every list below is the same kind of row.
  */
 export function TrainingStart({ onStartWorkout, onRepeatWorkout, onStartEmpty }: {
   onStartWorkout: (workout: Workout, planDay?: PlanDayRef) => void;
@@ -134,6 +136,17 @@ export function TrainingStart({ onStartWorkout, onRepeatWorkout, onStartEmpty }:
     return (myPlans ?? []).filter(plan => !plan.sourcePlanId && !assignedIds.has(plan.id));
   }, [assignedPlans, myPlans]);
 
+  const plansPending = (assignedPlansLoading && !assignedPlans) || (myPlansLoading && !myPlans);
+
+  // Plany publiczne bez tych, które sportowiec widzi już wyżej wśród swoich (kopia wskazuje oryginał przez `sourcePlanId`).
+  // Czekamy na jego plany, żeby lista nie mignęła pozycjami, które zaraz znikną.
+  const availablePublicPlans = useMemo(() => {
+    if (plansPending) return [];
+    const ownIds = new Set([...activeAssignedPlans, ...otherPlans].map(plan => plan.id));
+    if (activePlan?.sourcePlanId) ownIds.add(activePlan.sourcePlanId);
+    return (publicPlans ?? []).filter(plan => !ownIds.has(plan.id));
+  }, [plansPending, activeAssignedPlans, otherPlans, activePlan, publicPlans]);
+
   const completedByPlan = useMemo(() => {
     const byPlan = new Map<string, Set<string>>();
     planLogs?.forEach(log => {
@@ -157,50 +170,34 @@ export function TrainingStart({ onStartWorkout, onRepeatWorkout, onStartEmpty }:
     );
   }, [workoutTemplates]);
 
-  const plansPending = (assignedPlansLoading && !assignedPlans) || (myPlansLoading && !myPlans);
   const hasRunningPlan = !!activePlan || activeAssignedPlans.length > 0;
   const templatesPending = templatesLoading && !workoutTemplates;
 
   const listedTemplates = templates.slice(0, TEMPLATES_LIMIT);
   // Only one public plan can run at a time: with one under way the others stay folded.
   const publicLimit = activePlan ? 0 : PUBLIC_PLANS_LIMIT;
-  const shownPublicPlans = showAllPublic ? publicPlans ?? [] : (publicPlans ?? []).slice(0, publicLimit);
+  const shownPublicPlans = showAllPublic ? availablePublicPlans : availablePublicPlans.slice(0, publicLimit);
 
   const logDate = (log: WorkoutLog) => new Date(log.endTime as unknown as string | number | Date);
   const logSize = (log: WorkoutLog) => (log.interval ? intervalFormula(log.interval.config) : exercisesLabel(log.exercises?.length || 0));
 
   return (
     <div className="stagger-rise space-y-8">
-      <div className="space-y-3">
-        <div data-tour="log-quick-start" className="flex gap-3">
-          <QuickStartTile
-            icon={Dumbbell}
-            iconClass="text-primary"
-            title={t('Pusty trening')}
-            subtitle={t('Ćwiczenia dodajesz w trakcie')}
-            onClick={onStartEmpty}
-          />
-          {supportsGeolocation && (
-            <QuickStartTile
-              icon={Footprints}
-              iconClass="text-run"
-              title={t('Bieg')}
-              subtitle={t('Zapis trasy')}
-              onClick={() => setStartRunDialogOpen(true)}
-            />
-          )}
-        </div>
-        <UnfinishedIntervalBanner />
-        <StartRunDialog open={startRunDialogOpen} onOpenChange={setStartRunDialogOpen} programs={runningPrograms} />
-      </div>
+      <UnfinishedIntervalBanner />
 
-      {(plansPending || hasRunningPlan || otherPlans.length > 0 || (publicPlans?.length ?? 0) > 0) && (
+      {(plansPending || hasRunningPlan || otherPlans.length > 0 || availablePublicPlans.length > 0) && (
         <section data-tour="log-plans">
-          <SectionHeader title={t('Plany treningowe')} href="/athlete/workout-plans" linkLabel={t('Mój program')} />
-          <div className="space-y-5">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 className="font-display min-w-0 text-[1.625rem] font-extrabold uppercase leading-none">{t('Plany treningowe')}</h2>
+            <Link to="/athlete/workout-plans" className="font-label -my-2 flex shrink-0 items-center gap-1 py-2 text-[11px] font-semibold text-muted-foreground active:text-foreground">
+              {t('Mój program')}
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+          <div className="space-y-6">
             {/* Days done decide which workout is next, so a running plan waits for them instead of swapping it. */}
             {plansPending || (hasRunningPlan && planLogsLoading && !planLogs) ? (
-              <Skeleton className="h-[14rem] rounded-2xl" />
+              <Skeleton className="h-[32rem] rounded-2xl" />
             ) : hasRunningPlan && (
               <div className="space-y-3">
                 {activePlan && <ActivePlanCard plan={activePlan} planLogs={planLogs} onStartWorkout={onStartWorkout} />}
@@ -219,50 +216,54 @@ export function TrainingStart({ onStartWorkout, onRepeatWorkout, onStartEmpty }:
             {otherPlans.length > 0 && (
               <div>
                 <h3 className="eyebrow mb-2">{t('Twoje')}</h3>
-                <RowList>
-                  {otherPlans.map(plan => (
-                    <li key={plan.id}>
-                      <Sheet>
-                        <SheetTrigger asChild>
-                          <button type="button" className="row-tap flex w-full items-center gap-3 px-3 py-3 text-left">
-                            <PlanImageThumb
-                              imageUrl={plan.imageUrl}
-                              className="h-12 w-12 rounded-lg"
-                              playGifOnce
-                              fallback={
-                                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-md border border-border text-primary">
-                                  <Calendar className="h-5 w-5" />
-                                </span>
-                              }
-                            />
-                            <span className="min-w-0 flex-1">
-                              <span className="block truncate text-[15px] font-semibold leading-tight">{plan.name}</span>
-                              <span className="block text-xs text-muted-foreground">{plural(plan.stages?.length || 0, 'etap', 'etapy', 'etapów')}</span>
-                            </span>
-                            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
-                          </button>
-                        </SheetTrigger>
-                        <SheetContent side="bottom" className="h-[85dvh]">
-                          <SheetHeader>
-                            <SheetTitle>{plan.name}</SheetTitle>
-                            <SheetDescription>{t('Wybierz trening z planu.')}</SheetDescription>
-                          </SheetHeader>
-                          <PlanImageBanner imageUrl={plan.imageUrl} planName={plan.name} className="my-3 rounded-xl" playGifOnce />
-                          <PlanStagesAccordion plan={plan} onStartWorkout={onStartWorkout} completedDays={completedByPlan.get(plan.id)} />
-                        </SheetContent>
-                      </Sheet>
-                    </li>
-                  ))}
-                </RowList>
+                <PlanCarousel
+                  plans={otherPlans}
+                  renderPlan={plan => (
+                    <Sheet>
+                      <SheetTrigger asChild>
+                        <PlanCoverCard plan={plan} facts={plural(plan.stages?.length || 0, 'etap', 'etapy', 'etapów')} action={t('Wybierz trening')} />
+                      </SheetTrigger>
+                      <SheetContent side="bottom" className="h-[85dvh]">
+                        <SheetHeader>
+                          <SheetTitle>{plan.name}</SheetTitle>
+                          <SheetDescription>{t('Wybierz trening z planu.')}</SheetDescription>
+                        </SheetHeader>
+                        <PlanImageBanner imageUrl={plan.imageUrl} planName={plan.name} className="my-3 rounded-xl" playGifOnce />
+                        <PlanStagesAccordion plan={plan} onStartWorkout={onStartWorkout} completedDays={completedByPlan.get(plan.id)} />
+                      </SheetContent>
+                    </Sheet>
+                  )}
+                />
               </div>
             )}
-            {publicPlans && publicPlans.length > 0 && (
+            {availablePublicPlans.length > 0 && (
               <div data-tour="log-public-plans">
                 <h3 className="eyebrow mb-2">{t('Plany publiczne')}</h3>
-                {shownPublicPlans.length > 0 && <PublicPlansList plans={shownPublicPlans} onSelect={setPlanToStart} playGifOnce />}
-                {publicPlans.length > shownPublicPlans.length && (
-                  <Button variant="secondary" className={cn('w-full', shownPublicPlans.length > 0 && 'mt-3')} onClick={() => setShowAllPublic(true)}>
-                    {t('Pokaż wszystkie ({count})', { count: publicPlans.length })}
+                {shownPublicPlans.length > 0 ? (
+                  <PlanCarousel
+                    plans={shownPublicPlans}
+                    renderPlan={plan => (
+                      <PlanCoverCard
+                        plan={plan}
+                        facts={t('{workouts} w tygodniu', { workouts: workoutsLabel(trainingDaysCount(publicPlanWeek(plan)?.days)) })}
+                        action={activePlan ? t('Zobacz plan') : t('Rozpocznij plan')}
+                        onClick={() => setPlanToStart(plan)}
+                      />
+                    )}
+                    end={availablePublicPlans.length > shownPublicPlans.length && (
+                      <button
+                        type="button"
+                        onClick={() => setShowAllPublic(true)}
+                        className="press-card flex w-full flex-col items-center justify-center gap-3 rounded-2xl bg-card p-4 text-center text-sm font-semibold"
+                      >
+                        <ArrowRight className="h-6 w-6 text-primary" />
+                        {t('Pokaż wszystkie ({count})', { count: availablePublicPlans.length })}
+                      </button>
+                    )}
+                  />
+                ) : (
+                  <Button variant="secondary" className="w-full" onClick={() => setShowAllPublic(true)}>
+                    {t('Pokaż wszystkie ({count})', { count: availablePublicPlans.length })}
                   </Button>
                 )}
               </div>
@@ -270,6 +271,29 @@ export function TrainingStart({ onStartWorkout, onRepeatWorkout, onStartEmpty }:
           </div>
         </section>
       )}
+
+      <div>
+        <div data-tour="log-quick-start" className="flex gap-3">
+          <QuickStartTile
+            icon={Dumbbell}
+            iconClass="text-primary"
+            title={t('Pusty trening')}
+            subtitle={t('Ćwiczenia dodajesz w trakcie')}
+            onClick={onStartEmpty}
+          />
+          {supportsGeolocation && (
+            <QuickStartTile
+              icon={Footprints}
+              iconClass="text-run"
+              title={t('Bieg')}
+              subtitle={t('Zapis trasy')}
+              onClick={() => setStartRunDialogOpen(true)}
+            />
+          )}
+        </div>
+        <StartRunDialog open={startRunDialogOpen} onOpenChange={setStartRunDialogOpen} programs={runningPrograms} />
+      </div>
+
       {historyLogs && historyLogs.length > 0 && (
         <section data-tour="log-recent">
           <SectionHeader title={t('Ostatnie')} href="/athlete/history" linkLabel={t('Cała historia')} />

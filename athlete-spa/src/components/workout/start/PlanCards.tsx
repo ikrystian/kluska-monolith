@@ -13,9 +13,8 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { PlanImageBanner } from '@/components/workout/PlanImage';
+import { PlanCover, PlanImageBanner } from '@/components/workout/PlanImage';
 import { QuickCompleteDialog, ReorderPlanDaysSheet, WEEKDAY_LABELS } from '@/components/workout/PublicPlans';
-import { TemplateCover } from '@/components/workout/TemplateCards';
 import { useToast } from '@/hooks/use-toast';
 import { useCreateDoc, useDeleteDoc, useUpdateDoc, useUser } from '@/lib/db-hooks';
 import { exercisesLabel } from '@/lib/plural';
@@ -38,7 +37,6 @@ import type { DayPlan, PlanDayRef, TrainingPlan, Workout, WorkoutLog } from '@/l
 import { cn } from '@/lib/utils';
 import { formatDate, t } from '@/i18n';
 import { PlanWeekDays, challengeProgress } from './PlanWeekDays';
-import { RowAction, RowButton } from './TrainingRow';
 import { WorkoutPreviewSheet } from './WorkoutPreviewSheet';
 
 type StartPlanWorkout = (workout: Workout, planDay: PlanDayRef) => void;
@@ -81,7 +79,9 @@ function WeekStrip({ entry, completedDays, nextKey }: { entry: PlanWeekEntry; co
 }
 
 /**
- * A plan in progress: how far it is, the current week and the next workout.
+ * A plan in progress, as the poster that opens the training screen: the plan's
+ * picture fills the card, on it how far it is, the current week and the next
+ * workout with its start button.
  * Every other week, changing the order of days and ending the plan are in the
  * sheet behind "Cały plan".
  */
@@ -252,31 +252,36 @@ function PlanCard({ plan, label, completedDays, quickLogs, canEdit, reorder, onS
   );
 
   return (
-    <article className="overflow-hidden rounded-2xl bg-card">
+    <article className="on-photo relative isolate overflow-hidden rounded-2xl bg-neutral-900">
+      <PlanCover imageUrl={plan.imageUrl} planName={plan.name} />
       <Sheet open={planOpen} onOpenChange={setPlanOpen}>
         <SheetTrigger asChild>
-          <button type="button" className="row-tap block w-full p-4 text-left">
-            <span className="flex items-center justify-between gap-3">
-              <span className="min-w-0">
-                <span className="line-clamp-2 text-[15px] font-semibold leading-tight">{plan.name}</span>
-                <span className="mt-0.5 block text-[13px] text-muted-foreground">{progressText}</span>
-              </span>
-              <span className="flex shrink-0 items-center gap-0.5 text-sm font-semibold text-primary">
+          <button type="button" className={cn('relative flex min-h-[25rem] w-full flex-col justify-between gap-16 p-5 text-left', !workout && 'min-h-[30rem]')}>
+            <span className="flex w-full items-center justify-between gap-3">
+              <span className="eyebrow min-w-0 truncate !text-foreground">{label}</span>
+              <span className="flex h-9 shrink-0 items-center gap-0.5 rounded-full bg-black/45 pl-3.5 pr-2.5 text-[13px] font-semibold backdrop-blur-sm">
                 {t('Cały plan')} <ChevronRight className="h-4 w-4" />
               </span>
             </span>
-            {currentEntry && (
-              <span className="mt-4 block">
-                <WeekStrip entry={currentEntry} completedDays={completedDays} nextKey={nextKey} />
+            <span className="block w-full">
+              <span className="font-poster line-clamp-3 pt-[0.15em] text-[3rem]">{plan.name}</span>
+              <span className="mt-3 block text-[13px] font-semibold text-foreground/85">{progressText}</span>
+              <span aria-hidden className="mt-2 block h-1 overflow-hidden rounded-full bg-white/25">
+                <span className="block h-full rounded-full bg-lime transition-[width] duration-300" style={{ width: `${percent}%` }} />
               </span>
-            )}
+              {currentEntry && (
+                <span className="mt-5 block">
+                  <WeekStrip entry={currentEntry} completedDays={completedDays} nextKey={nextKey} />
+                </span>
+              )}
+            </span>
           </button>
         </SheetTrigger>
         {planSheet}
       </Sheet>
 
       {workout && next && (
-        <div className="flex items-center border-t border-border/60">
+        <div className="relative px-5 pb-5">
           <WorkoutPreviewSheet
             title={workout.name}
             description={`${when} · ${facts}`}
@@ -285,17 +290,19 @@ function PlanCard({ plan, label, completedDays, quickLogs, canEdit, reorder, onS
             onAction={() => onStartWorkout(workout, next)}
             secondaryAction={{ label: t('Oznacz jako wykonany'), icon: <CheckCircle2 />, onClick: () => setQuickTarget({ workout, planDay: next }) }}
             trigger={
-              <RowButton
-                leading={<TemplateCover workout={workout} className="h-14 w-14 shrink-0 rounded-lg" />}
-                eyebrow={t('Następny trening')}
-                name={workout.name}
-                meta={`${when} · ${facts}`}
-              />
+              <button type="button" className="flex w-full items-center justify-between gap-3 border-t border-white/25 py-4 text-left active:opacity-70">
+                <span className="min-w-0">
+                  <span className="eyebrow block">{t('Następny trening')}</span>
+                  <span className="mt-1 line-clamp-2 text-[17px] font-semibold leading-tight">{workout.name}</span>
+                  <span className="mt-1 block truncate text-[13px] text-muted-foreground">{`${when} · ${facts}`}</span>
+                </span>
+                <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
+              </button>
             }
           />
-          <RowAction primary label={t('Rozpocznij: {name}', { name: workout.name })} onClick={() => onStartWorkout(workout, next)}>
-            <Play className="h-4 w-4 fill-current" />
-          </RowAction>
+          <Button size="lg" className="w-full" onClick={() => onStartWorkout(workout, next)}>
+            <Play className="fill-current" /> {t('Rozpocznij trening')}
+          </Button>
         </div>
       )}
 

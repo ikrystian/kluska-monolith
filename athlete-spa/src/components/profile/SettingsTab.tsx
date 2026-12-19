@@ -79,7 +79,12 @@ function SectionJump({ root }: { root: React.RefObject<HTMLDivElement | null> })
   if (sections.length < 2) return null;
 
   return (
-    <nav aria-label={t('Sekcje ustawień')} className="sticky top-0 z-20 -mx-4 border-b border-border bg-background/95 backdrop-blur-xl transition-[top] duration-300 group-data-[chrome=hidden]/chrome:top-[env(safe-area-inset-top)]">
+    // Sticky offsets count from below #outlet's top padding (--app-top), so top-0 sits right under the header and
+    // -header-h follows it up once it hides. The ::before keeps content from showing through the status bar there.
+    <nav
+      aria-label={t('Sekcje ustawień')}
+      className="sticky top-0 z-20 -mx-4 -mt-2 border-b border-border bg-background/95 backdrop-blur-xl transition-[top] duration-300 ease-out before:absolute before:inset-x-0 before:bottom-full before:h-[env(safe-area-inset-top)] before:bg-background group-data-[chrome=hidden]/chrome:top-[calc(var(--header-h)*-1)]"
+    >
       <div ref={stripRef} className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 py-2.5">
         {sections.map(({ id, title }, index) => (
           <button

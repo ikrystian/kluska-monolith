@@ -29,7 +29,7 @@ export function SettingsGroup({
   return (
     <section id={sectionId(title)} data-settings-title={title} className="settings-group scroll-mt-[calc(var(--app-top)+3.5rem)]">
       <h2 className="mb-2 flex items-baseline gap-2.5 font-display text-[1.375rem] font-extrabold uppercase leading-none">{title}</h2>
-      <div className="divide-y divide-border overflow-hidden border-y border-border">
+      <div className="divide-y divide-border  border-y border-border">
         {children}
       </div>
       {footer && <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{footer}</p>}

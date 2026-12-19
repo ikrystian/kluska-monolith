@@ -87,6 +87,13 @@ export function gymPhotoFor(date: Date): string {
   return GYM_ROTATION[date.getDay() % GYM_ROTATION.length];
 }
 
+/** Zdjęcie planu bez własnej okładki: ten sam plan ma zawsze ten sam kadr. */
+export function gymPhotoForName(name: string): string {
+  let hash = 0;
+  for (const char of name) hash = (hash * 31 + char.charCodeAt(0)) >>> 0;
+  return GYM_ROTATION[hash % GYM_ROTATION.length];
+}
+
 /**
  * Gdzie zdjęcie ma swój środek ciężkości. Kadry są pionowe, a banery szerokie,
  * więc bez tego `object-cover` ucina głowę albo sztangę.

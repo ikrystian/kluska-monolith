@@ -1,5 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ChevronLeft, Settings } from 'lucide-react';
+import { BrandTitle } from './BrandTitle';
 import { NotificationBell } from './notifications/NotificationBell';
 import { QuickChatWidget } from './chat/QuickChatWidget';
 import { useHeaderTitle } from '@/contexts/HeaderTitleContext';
@@ -69,7 +70,11 @@ export function AppHeader() {
         <h1 className={cn('flex min-w-0 flex-1 items-baseline gap-2', isRoot && 'pl-2')}>
           {screenTitle && (
             <span className="font-poster inline-flex min-w-0 items-center gap-1.5 text-[1.875rem]">
-              <span className="truncate"><span className="mr-0.5 text-primary">#</span>{screenTitle}</span>
+              {isToday ? (
+                <BrandTitle text={screenTitle} />
+              ) : (
+                <span className="truncate"><span className="mr-0.5 text-primary">#</span>{screenTitle}</span>
+              )}
               {snow && <FrostSparkle className="h-3.5 w-3.5 shrink-0 text-sky-400/80 dark:text-sky-200/80" />}
             </span>
           )}

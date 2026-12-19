@@ -123,54 +123,6 @@ export default function AthleteSocialPage() {
 
   return (
     <div className="page space-y-4">
-      {/* Crew cover: who you are here, how big your crew is, and the one action — post a photo. */}
-      <section className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900">
-        <img
-          src={photos.crewSunset}
-          alt=""
-          aria-hidden
-          className="absolute inset-0 -z-10 h-full w-full object-cover"
-          style={{ objectPosition: PHOTO_FOCUS[photos.crewSunset] }}
-        />
-        <span aria-hidden className="photo-scrim absolute inset-0 -z-10" />
-        <div className="flex min-h-[18rem] flex-col justify-end px-5 pb-5 pt-16">
-          <button
-            type="button"
-            onClick={() => user?.uid && openProfile(user.uid)}
-            className="press-card flex min-w-0 items-end gap-3 text-left transition-opacity active:opacity-75"
-            aria-label={t('Zobacz profil {name}', { name: myProfile?.nickname ? `@${myProfile.nickname}` : meSummary.displayName })}
-          >
-            <SocialAvatar user={meSummary} className="h-14 w-14 shrink-0 ring-2 ring-white/80" />
-            <span className="min-w-0 pb-0.5">
-              <span className="eyebrow block">{t('Ekipa')}</span>
-              <span className="font-poster mt-1 block truncate text-[2.5rem] normal-case">
-                {myProfile?.nickname ? `@${myProfile.nickname}` : meSummary.displayName}
-              </span>
-            </span>
-          </button>
-
-          <div className="mt-4 flex items-center justify-between gap-3 border-t border-white/25 pt-3">
-            <button type="button" onClick={() => setActiveTab('people')} className="flex items-baseline gap-4 text-left active:opacity-75">
-              <span className="flex items-baseline gap-1.5">
-                <span className="num text-[2rem]">{friendsCount}</span>
-                <span className="eyebrow">{pluralForm(friendsCount, 'znajomy', 'znajomych', 'znajomych')}</span>
-              </span>
-              {incomingCount > 0 && (
-                <span className="flex items-baseline gap-1.5">
-                  <span className="num text-[2rem] text-primary">{incomingCount}</span>
-                  <span className="eyebrow">{pluralForm(incomingCount, 'zaproszenie', 'zaproszenia', 'zaproszeń')}</span>
-                </span>
-              )}
-            </button>
-            {user && (
-              <Button onClick={() => setCreateOpen(true)} className="h-11 shrink-0 gap-1.5 px-4">
-                <Camera className="h-4 w-4" />
-                {t('Zdjęcie')}
-              </Button>
-            )}
-          </div>
-        </div>
-      </section>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
         <TabsList data-tour="social-tabs" className="grid h-12 w-full grid-cols-3">

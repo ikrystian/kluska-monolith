@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ArrowDown, ArrowUp, CalendarRange, CheckCircle2, ChevronRight, Loader2, Minus, Play, Plus } from 'lucide-react';
+import { AlertCircle, ArrowDown, ArrowUp, CheckCircle2, Loader2, Minus, Play, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -20,7 +20,7 @@ import { exercisesLabel, pluralForm, workoutsLabel } from '@/lib/plural';
 import { cn } from '@/lib/utils';
 import { apiFetch } from '@/lib/api-client';
 import { SetType, type DayPlan, type PlanDayRef, type TrainingPlan, type Workout } from '@/lib/types';
-import { PlanImageBanner, PlanImageThumb } from '@/components/workout/PlanImage';
+import { PlanImageBanner } from '@/components/workout/PlanImage';
 import {
   DEFAULT_PLAN_WEEKS,
   MAX_PLAN_WEEKS,
@@ -383,37 +383,5 @@ export function QuickCompleteDialog({ workout, planDay, open, onOpenChange, onDo
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
-}
-
-/** Lista planów publicznych do rozpoczęcia. */
-export function PublicPlansList({ plans, onSelect, playGifOnce = false }: { plans: TrainingPlan[]; onSelect: (plan: TrainingPlan) => void; playGifOnce?: boolean }) {
-  return (
-    <div className="stagger-rise divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
-      {plans.map(plan => {
-        const perWeek = trainingDaysCount(publicPlanWeek(plan)?.days);
-        return (
-          <button key={plan.id} type="button" onClick={() => onSelect(plan)} className="row-tap flex w-full items-center gap-3 px-3 py-3 text-left">
-            <PlanImageThumb
-              imageUrl={plan.imageUrl}
-              className="h-12 w-12 rounded-lg"
-              playGifOnce={playGifOnce}
-              fallback={
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-md text-primary border border-border">
-                  <CalendarRange className="h-5 w-5" />
-                </span>
-              }
-            />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-[15px] font-semibold leading-tight">{plan.name}</span>
-              <span className="block text-xs text-muted-foreground">
-                {t('{workouts} w tygodniu', { workouts: workoutsLabel(perWeek) })}
-              </span>
-            </span>
-            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
-          </button>
-        );
-      })}
-    </div>
   );
 }

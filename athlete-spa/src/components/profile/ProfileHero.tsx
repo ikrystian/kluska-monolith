@@ -110,7 +110,7 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
           </>
         )}
 
-        <div className="flex min-h-[19rem] flex-col justify-end px-5 pb-5 pt-14">
+        <div className="flex flex-col justify-end px-5 pb-5 pt-14">
           <div className="flex items-end gap-4">
             <div className="relative shrink-0">
               <Avatar className={cn('h-[88px] w-[88px] rounded-xl ring-2 ring-white/80', snow && 'ring-sky-200/70')}>

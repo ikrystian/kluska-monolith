@@ -123,7 +123,7 @@ export function DiaryHero({ totals, goal, entriesCount = 0, isLoading }: DiarySu
     const over = remaining !== null && remaining < 0;
 
     return (
-        <section className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900 px-5 pb-5 pt-36">
+        <section className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900 px-5 pb-5 pt-4">
             <img src={photos.bowlDark} alt="" aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[75%] w-full object-cover" style={{ objectPosition: '50% 35%' }} />
             <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-neutral-950 from-45% via-neutral-950/80 via-65% to-neutral-950/10" />
 
@@ -152,10 +152,10 @@ export function DiaryHero({ totals, goal, entriesCount = 0, isLoading }: DiarySu
                         <p className="mt-1.5 text-[13px] tabular-nums text-muted-foreground">
                             {target > 0
                                 ? tx('<b>{eaten}</b> z {goal} kcal', {
-                                      eaten: formatKcal(eaten),
-                                      goal: formatKcal(target),
-                                      b: (children) => <span className="font-semibold text-foreground">{children}</span>,
-                                  })
+                                    eaten: formatKcal(eaten),
+                                    goal: formatKcal(target),
+                                    b: (children) => <span className="font-semibold text-foreground">{children}</span>,
+                                })
                                 : t('Zapisuj posiłki, kalorie i makroskładniki')}
                         </p>
                     </div>
