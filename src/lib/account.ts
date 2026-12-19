@@ -6,6 +6,8 @@ import { emailChangeEmail, passwordChangedEmail, passwordResetEmail, verificatio
 
 /** Bump when the terms change materially; stored on the user at registration. */
 export const TERMS_VERSION = '2026-10-30';
+/** Bump when the privacy policy changes materially; recorded with the consent at registration (lib/consent.ts). */
+export const PRIVACY_POLICY_VERSION = '2026-10-30';
 export const MIN_PASSWORD_LENGTH = 6;
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

@@ -1477,6 +1477,31 @@ export const ADMIN_RESOURCES: AdminResource[] = [
     canCreate: false,
     note: 'Dziennik jest tylko do odczytu.',
   },
+  {
+    key: 'consentRecords',
+    label: 'Zgody (RODO)',
+    singular: 'Zgoda',
+    group: 'system',
+    icon: 'ShieldCheck',
+    description: 'Dowody zgód z rejestracji: data, wersje regulaminu i polityki prywatności, metoda, adres IP, system i urządzenie.',
+    title: ['email'],
+    search: ['email', 'userId', 'request.ip'],
+    sort: ['acceptedAt', -1],
+    columns: ['userId', 'method', 'acceptedAt', 'request.ip'],
+    readOnly: ['userId', 'event', 'method', 'email', 'consents', 'acceptedAt', 'request', 'client', 'clientRequest'],
+    fields: {
+      event: { label: 'Zdarzenie' },
+      method: { label: 'Metoda rejestracji' },
+      email: { label: 'E-mail w chwili rejestracji' },
+      consents: { label: 'Zaakceptowane dokumenty (wersje)' },
+      acceptedAt: { label: 'Data akceptacji' },
+      request: { label: 'Żądanie (IP, przeglądarka, system)' },
+      client: { label: 'Urządzenie i aplikacja (deklarowane)' },
+      clientRequest: { label: 'Żądanie aplikacji (Google)' },
+    },
+    canCreate: false,
+    note: 'Zapisywane automatycznie przy rejestracji. Tylko do odczytu.',
+  },
 ];
 
 const RESOURCE_BY_KEY = new Map(ADMIN_RESOURCES.map((resource) => [resource.key, resource]));

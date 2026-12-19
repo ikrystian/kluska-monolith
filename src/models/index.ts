@@ -13,6 +13,7 @@ export * from './RunningProgram';
 export * from './CyclingSession';
 export * from './PushupSession';
 export * from './IntervalTimer';
+export * from './ConsentRecord';
 export * from './Goal';
 export * from './MuscleGroup';
 export * from './Gym';

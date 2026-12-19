@@ -60,6 +60,7 @@ import {
 import CustomProduct from '@/models/CustomProduct';
 import { Ad, AdStat } from '@/models/Ad';
 import { AuditLog } from '@/models/AuditLog';
+import { ConsentRecord } from '@/models/ConsentRecord';
 import { friendshipPairKey } from '@/models/Friendship';
 
 type Flat = Record<string, unknown>;
@@ -287,6 +288,8 @@ export const SERVER_RESOURCES: Record<string, ServerResource> = {
   appSettings: { model: AppSettings },
   spotifyAccounts: { model: SpotifyAccount },
   auditLogs: { model: AuditLog, locked: true },
+  // GDPR evidence: written by the server at registration, never edited.
+  consentRecords: { model: ConsentRecord, locked: true },
 };
 
 export function getServerResource(key: string): ServerResource | undefined {

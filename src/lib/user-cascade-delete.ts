@@ -25,6 +25,7 @@ import { RunningSession } from '@/models/RunningSession';
 import { CyclingSession } from '@/models/CyclingSession';
 import { PushupSession } from '@/models/PushupSession';
 import { IntervalTimer } from '@/models/IntervalTimer';
+import { ConsentRecord } from '@/models/ConsentRecord';
 import { SavedMeal } from '@/models/SavedMeal';
 import { SocialLike } from '@/models/SocialLike';
 import { SocialPost } from '@/models/SocialPost';
@@ -98,6 +99,9 @@ export async function cascadeDeleteUserData(userId: string): Promise<void> {
     CyclingSession.deleteMany({ ownerId: userId }),
     PushupSession.deleteMany({ ownerId: userId }),
     IntervalTimer.deleteMany({ ownerId: userId }),
+    // Consent evidence (IP, device) goes with the account. To keep it for the limitation
+    // period instead (art. 17(3)(e) GDPR), drop this line and say so in the privacy policy.
+    ConsentRecord.deleteMany({ userId }),
     SavedMeal.deleteMany({ trainerId: userId }),
     SocialLike.deleteMany({ $or: [{ userId }, { ownerId: userId }] }),
     SocialPost.deleteMany({ authorId: userId }),

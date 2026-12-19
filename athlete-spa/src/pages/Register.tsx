@@ -6,6 +6,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth, ONBOARDING_PENDING_KEY } from '@/contexts/AuthContext';
 import { apiFetch, getApiBaseUrl } from '@/lib/api-client';
 import { getDeviceId } from '@/lib/device-id';
+import { collectClientInfo } from '@/lib/client-info';
 import { AuthField, AuthShell, PasswordToggle } from '@/components/auth/AuthShell';
 import { GoogleSignInButton } from '@/components/auth/GoogleSignInButton';
 import { ResendVerification } from '@/components/auth/ResendVerification';
@@ -99,10 +100,12 @@ export default function RegisterPage() {
       // A guest sends the device id so the backend upgrades the existing
       // per-device account in place instead of creating a fresh one.
       const guestDeviceId = isGuestUpgrade ? await getDeviceId() : undefined;
+      // Device and app the consent is given on — stored with it for GDPR (see lib/client-info).
+      const client = await collectClientInfo();
       const response = await apiFetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: name.trim(), email: email.trim(), password, role: 'athlete', guestDeviceId, acceptTerms }),
+        body: JSON.stringify({ name: name.trim(), email: email.trim(), password, role: 'athlete', guestDeviceId, acceptTerms, client }),
       });
 
       const data = await response.json();

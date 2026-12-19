@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { collectClientInfo } from '@/lib/client-info';
 import { Capacitor } from '@capacitor/core';
 import { Browser } from '@capacitor/browser';
 import {
@@ -250,10 +251,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const completeGoogleAuth = async (code: string): Promise<GoogleAuthResult> => {
+    // A new account's consent record (GDPR) gets the device and app it was made on.
+    const client = await collectClientInfo().catch(() => undefined);
     const response = await apiFetchRemote('/api/auth/google/exchange', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code }),
+      body: JSON.stringify({ code, client }),
     });
 
     const body = await response.json().catch(() => ({}) as {

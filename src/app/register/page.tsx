@@ -78,7 +78,19 @@ export default function RegisterPage() {
       const response = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, password, role, acceptTerms }),
+        body: JSON.stringify({
+          name,
+          email,
+          password,
+          role,
+          acceptTerms,
+          // Stored with the consent record (GDPR); the server adds IP and user agent itself.
+          client: {
+            platform: 'web',
+            locale: navigator.language,
+            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          },
+        }),
       });
 
       const data = await response.json();

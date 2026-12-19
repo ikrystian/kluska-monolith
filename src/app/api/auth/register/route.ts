@@ -3,10 +3,11 @@ import { connectToDatabase } from '@/lib/mongodb';
 import { User } from '@/models/User';
 import { WELCOME_MESSAGE_DELAY_MS } from '@/lib/welcome-message';
 import { EMAIL_RE, MIN_PASSWORD_LENGTH, TERMS_VERSION, issueEmailVerification } from '@/lib/account';
+import { recordRegistrationConsent } from '@/lib/consent';
 
 export async function POST(request: NextRequest) {
   try {
-    const { name, email, password, role, guestDeviceId, acceptTerms } = await request.json();
+    const { name, email, password, role, guestDeviceId, acceptTerms, client } = await request.json();
 
     if (!name || !email || !password || !role) {
       return NextResponse.json(
@@ -67,7 +68,8 @@ export async function POST(request: NextRequest) {
     user.name = name.trim();
     user.email = normalizedEmail;
     user.password = password; // Will be hashed by pre-save middleware
-    user.termsAcceptedAt = new Date();
+    const acceptedAt = new Date();
+    user.termsAcceptedAt = acceptedAt;
     user.termsVersion = TERMS_VERSION;
     // The admin's welcome chat message goes out an hour from now. A guest
     // re-submitting the form keeps the time of the first attempt.
@@ -76,6 +78,16 @@ export async function POST(request: NextRequest) {
     }
 
     const emailSent = await issueEmailVerification(user);
+
+    // GDPR: evidence of the consent — when, which versions, from which IP and device.
+    await recordRegistrationConsent({
+      userId: user._id.toString(),
+      email: normalizedEmail,
+      method: guestUser ? 'guest_email' : 'email',
+      request,
+      client,
+      acceptedAt,
+    });
 
     return NextResponse.json(
       {

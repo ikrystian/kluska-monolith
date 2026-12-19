@@ -239,6 +239,7 @@ const adminNavItems = [
     items: [
       { href: '/admin/data', label: 'Wszystkie dane' },
       { href: '/admin/data/auditLogs', label: 'Dziennik zmian' },
+      { href: '/admin/data/consentRecords', label: 'Zgody (RODO)' },
       { href: '/admin/settings', label: 'Ustawienia' },
     ],
   },

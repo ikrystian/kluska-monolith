@@ -4,6 +4,7 @@ import { connectToDatabase } from '@/lib/mongodb';
 import { User, type IUser } from '@/models/User';
 import { TERMS_VERSION, markEmailVerified, sendWelcomeEmail } from '@/lib/account';
 import { WELCOME_MESSAGE_DELAY_MS } from '@/lib/welcome-message';
+import { recordRegistrationConsent } from '@/lib/consent';
 import {
   createGoogleExchangeCode,
   getGoogleOAuthConfig,
@@ -198,6 +199,17 @@ export async function GET(request: NextRequest) {
           }
         }
       }
+    }
+
+    // GDPR: a new account (or a guest turned into one) accepted the terms on the Google notice.
+    if (isNewAccount || upgradedGuest) {
+      await recordRegistrationConsent({
+        userId: user._id.toString(),
+        email: user.email,
+        method: upgradedGuest ? 'guest_google' : 'google',
+        request,
+        acceptedAt: user.termsAcceptedAt ?? new Date(),
+      });
     }
 
     const exchangeCode = createGoogleExchangeCode({
