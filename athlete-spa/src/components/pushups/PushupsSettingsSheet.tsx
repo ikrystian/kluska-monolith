@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Bell, Hand, Smartphone, Timer, Volume2 } from 'lucide-react';
+import { Hand, Smartphone } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
@@ -18,36 +18,28 @@ const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7].map(isoDay => ({
 }));
 
 function restLabel(rest: PushupRestSetting): string {
-  return rest === 'auto' ? t('Auto') : `${rest} s`;
+  return rest === 'auto' ? t('Auto') : `${rest}`;
 }
 
-function Row({ icon: Icon, title, description, control }: { icon: typeof Bell; title: string; description?: string; control: ReactNode }) {
+function Group({ label, children, note }: { label: string; children: ReactNode; note?: string }) {
+  return (
+    <section className="mt-6">
+      <p className="eyebrow mb-2">{label}</p>
+      {children}
+      {note && <p className="mt-2 text-xs text-muted-foreground">{note}</p>}
+    </section>
+  );
+}
+
+function ToggleRow({ title, description, control }: { title: string; description?: string; control: ReactNode }) {
   return (
     <div className="flex items-center gap-3 py-3">
-      <Icon className="h-5 w-5 shrink-0 text-muted-foreground" />
       <div className="min-w-0 flex-1">
         <p className="text-[15px] font-semibold leading-snug">{title}</p>
         {description && <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>}
       </div>
       {control}
     </div>
-  );
-}
-
-function Chip({ active, onClick, children, disabled }: { active: boolean; onClick: () => void; children: ReactNode; disabled?: boolean }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      disabled={disabled}
-      onClick={onClick}
-      className={cn(
-        'h-10 min-w-10 rounded-full px-3 text-sm font-semibold transition-colors disabled:opacity-40',
-        active ? 'bg-foreground text-background' : 'bg-secondary text-secondary-foreground'
-      )}
-    >
-      {children}
-    </button>
   );
 }
 
@@ -84,6 +76,16 @@ export function PushupsSettingsSheet({ open, onOpenChange }: { open: boolean; on
     }
   };
 
+  const methods = [
+    { id: 'tap', icon: Hand, title: t('Dotyk ekranu'), text: t('Dotknij ekranu nosem lub klatką przy każdej pompce.') },
+    {
+      id: 'proximity',
+      icon: Smartphone,
+      title: t('Czujnik zbliżeniowy'),
+      text: proximity ? t('Telefon pod klatką liczy sam — bez dotykania.') : t('Niedostępny na tym urządzeniu.'),
+    },
+  ] as const;
+
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
@@ -91,129 +93,132 @@ export function PushupsSettingsSheet({ open, onOpenChange }: { open: boolean; on
         className="mx-auto max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5"
       >
         <SheetHeader className="text-left">
-          <SheetTitle>{t('Ustawienia pompek')}</SheetTitle>
-          <SheetDescription>{t('Zapisane na tym urządzeniu.')}</SheetDescription>
+          <p className="eyebrow">{t('Zapisane na tym urządzeniu.')}</p>
+          <SheetTitle className="font-display text-[1.75rem] font-extrabold uppercase leading-none">{t('Ustawienia pompek')}</SheetTitle>
+          <SheetDescription className="sr-only">{t('Liczenie, przerwy, dźwięk i przypomnienia')}</SheetDescription>
         </SheetHeader>
 
-        <section className="mt-5">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('Liczenie powtórzeń')}</h3>
-          <div className="mt-2 grid grid-cols-2 gap-2">
-            {(
-              [
-                { id: 'tap', icon: Hand, title: t('Dotyk ekranu'), text: t('Dotknij ekranu nosem lub klatką przy każdej pompce.') },
-                {
-                  id: 'proximity',
-                  icon: Smartphone,
-                  title: t('Czujnik zbliżeniowy'),
-                  text: proximity ? t('Telefon pod klatką liczy sam — bez dotykania.') : t('Niedostępny na tym urządzeniu.'),
-                },
-              ] as const
-            ).map(option => {
+        <Group label={t('Liczenie powtórzeń')}>
+          <div className="divide-y divide-border border-y border-border" role="radiogroup" aria-label={t('Liczenie powtórzeń')}>
+            {methods.map(option => {
               const active = settings.countMethod === option.id;
               const disabled = option.id === 'proximity' && !proximity;
               return (
                 <button
                   key={option.id}
                   type="button"
+                  role="radio"
+                  aria-checked={active}
                   disabled={disabled}
-                  aria-pressed={active}
                   onClick={() => {
                     haptic('tap');
                     update({ countMethod: option.id });
                   }}
-                  className={cn(
-                    'rounded-2xl border p-3 text-left transition-colors disabled:opacity-50',
-                    active ? 'border-primary bg-primary/10' : 'border-border bg-card'
-                  )}
+                  className="row-tap relative flex w-full items-center gap-3 py-3 text-left disabled:opacity-45"
                 >
-                  <option.icon className={cn('h-5 w-5', active ? 'text-primary' : 'text-muted-foreground')} />
-                  <p className="mt-2 text-sm font-semibold">{option.title}</p>
-                  <p className="mt-0.5 text-xs leading-snug text-muted-foreground">{option.text}</p>
+                  {active && <span aria-hidden className="absolute inset-y-0 -left-5 w-[3px] bg-primary" />}
+                  <option.icon className={cn('h-5 w-5 shrink-0', active ? 'text-primary' : 'text-muted-foreground')} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[15px] font-semibold">{option.title}</span>
+                    <span className="block text-xs text-muted-foreground">{option.text}</span>
+                  </span>
+                  <span
+                    aria-hidden
+                    className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-full border-2', active ? 'border-primary' : 'border-border')}
+                  >
+                    {active && <span className="h-2.5 w-2.5 rounded-full bg-primary" />}
+                  </span>
                 </button>
               );
             })}
           </div>
-        </section>
+        </Group>
 
-        <section className="mt-5">
-          <div className="flex items-center gap-2">
-            <Timer className="h-4 w-4 text-muted-foreground" />
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('Przerwa między seriami')}</h3>
-          </div>
-          <div className="mt-2 flex flex-wrap gap-2">
+        <Group label={t('Przerwa między seriami')} note={t('Auto: 60 s na poziomach 1–5, 90 s na 6–10, 120 s wyżej.')}>
+          <div className="flex segmented rounded-md border border-border p-0.5" role="group" aria-label={t('Przerwa między seriami')}>
             {REST_OPTIONS.map(option => (
-              <Chip key={String(option)} active={settings.rest === option} onClick={() => update({ rest: option })}>
+              <button
+                key={String(option)}
+                type="button"
+                aria-pressed={settings.rest === option}
+                onClick={() => {
+                  haptic('tap');
+                  update({ rest: option });
+                }}
+                className="font-label flex-1 rounded-sm py-2 text-[11px] font-semibold tabular-nums text-muted-foreground"
+              >
                 {restLabel(option)}
-              </Chip>
+              </button>
             ))}
           </div>
-          <p className="mt-2 text-xs text-muted-foreground">
-            {t('Auto: 60 s na poziomach 1–5, 90 s na 6–10, 120 s wyżej.')}
-          </p>
-        </section>
+        </Group>
 
-        <section className="mt-4 divide-y divide-border/60">
-          <Row
-            icon={Volume2}
-            title={t('Liczenie na głos')}
-            description={t('Lektor odczytuje każde powtórzenie.')}
-            control={<Switch checked={settings.voice} onCheckedChange={voice => update({ voice })} />}
-          />
-          <Row
-            icon={Volume2}
-            title={t('Sygnał dźwiękowy')}
-            description={t('Krótki dźwięk przy każdej pompce.')}
-            control={<Switch checked={settings.beep} onCheckedChange={beep => update({ beep })} />}
-          />
-          <Row
-            icon={Bell}
-            title={t('Przypomnienia')}
-            description={remindersSupported ? t('Powiadomienie w wybrane dni.') : t('Dostępne w aplikacji na Androida.')}
-            control={
-              <Switch
-                checked={reminders.enabled}
-                disabled={!remindersSupported}
-                onCheckedChange={enabled => void updateReminders({ enabled })}
-              />
-            }
-          />
-        </section>
+        <Group label={t('Dźwięk')}>
+          <div className="divide-y divide-border border-y border-border">
+            <ToggleRow
+              title={t('Liczenie na głos')}
+              description={t('Lektor odczytuje każde powtórzenie.')}
+              control={<Switch checked={settings.voice} onCheckedChange={voice => update({ voice })} />}
+            />
+            <ToggleRow
+              title={t('Sygnał dźwiękowy')}
+              description={t('Krótki dźwięk przy każdej pompce.')}
+              control={<Switch checked={settings.beep} onCheckedChange={beep => update({ beep })} />}
+            />
+          </div>
+        </Group>
 
-        {remindersSupported && reminders.enabled && (
-          <section className="mt-1 space-y-3 rounded-2xl bg-card p-3">
-            <div className="flex flex-wrap gap-1.5">
-              {WEEKDAYS.map(({ isoDay, label }) => {
-                const active = reminders.weekdays.includes(isoDay);
-                return (
-                  <Chip
-                    key={isoDay}
-                    active={active}
-                    onClick={() =>
-                      void updateReminders({
-                        weekdays: active ? reminders.weekdays.filter(day => day !== isoDay) : [...reminders.weekdays, isoDay],
-                      })
-                    }
-                  >
-                    {label}
-                  </Chip>
-                );
-              })}
-            </div>
-            <label className="flex items-center justify-between gap-3">
-              <span className="text-sm font-semibold">{t('Godzina')}</span>
-              <Input
-                type="time"
-                value={time}
-                className="h-10 w-32 rounded-xl text-center font-semibold tabular-nums"
-                onChange={event => {
-                  const [hour, minute] = event.target.value.split(':').map(Number);
-                  if (Number.isInteger(hour) && Number.isInteger(minute)) void updateReminders({ hour, minute });
-                }}
-              />
-            </label>
-            <p className="text-xs text-muted-foreground">{t('Plan zakłada dzień przerwy między treningami — np. pn, śr, pt.')}</p>
-          </section>
-        )}
+        <Group label={t('Przypomnienia')}>
+          <div className="divide-y divide-border border-y border-border">
+            <ToggleRow
+              title={t('Przypominaj o treningu')}
+              description={remindersSupported ? t('Powiadomienie w wybrane dni.') : t('Dostępne w aplikacji na Androida.')}
+              control={
+                <Switch checked={reminders.enabled} disabled={!remindersSupported} onCheckedChange={enabled => void updateReminders({ enabled })} />
+              }
+            />
+            {remindersSupported && reminders.enabled && (
+              <div className="space-y-3 py-3">
+                <div className="grid grid-cols-7 divide-x divide-border border border-border" role="group" aria-label={t('Dni tygodnia')}>
+                  {WEEKDAYS.map(({ isoDay, label }) => {
+                    const active = reminders.weekdays.includes(isoDay);
+                    return (
+                      <button
+                        key={isoDay}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={() =>
+                          void updateReminders({
+                            weekdays: active ? reminders.weekdays.filter(day => day !== isoDay) : [...reminders.weekdays, isoDay],
+                          })
+                        }
+                        className={cn(
+                          'font-label py-2.5 text-[11px] font-bold transition-colors',
+                          active ? 'bg-foreground text-background' : 'text-muted-foreground active:bg-secondary'
+                        )}
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <label className="flex items-center justify-between gap-3">
+                  <span className="text-[15px] font-semibold">{t('Godzina')}</span>
+                  <Input
+                    type="time"
+                    value={time}
+                    className="h-10 w-32 text-center font-semibold tabular-nums"
+                    onChange={event => {
+                      const [hour, minute] = event.target.value.split(':').map(Number);
+                      if (Number.isInteger(hour) && Number.isInteger(minute)) void updateReminders({ hour, minute });
+                    }}
+                  />
+                </label>
+                <p className="text-xs text-muted-foreground">{t('Plan zakłada dzień przerwy między treningami — np. pn, śr, pt.')}</p>
+              </div>
+            )}
+          </div>
+        </Group>
       </SheetContent>
     </Sheet>
   );

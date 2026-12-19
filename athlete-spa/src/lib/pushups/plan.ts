@@ -189,6 +189,16 @@ export function overallProgress(state: PushupPlanState): number {
   return Math.min(1, Math.max(0, done / total));
 }
 
+/**
+ * How long a day takes, in whole minutes: ~2.5 s a push-up plus the rests
+ * between sets. Shown before the start, so the athlete knows what they sign up for.
+ */
+export function estimateMinutes(sets: number[], restSeconds: number): number {
+  const reps = sets.reduce((sum, value) => sum + value, 0);
+  const seconds = reps * 2.5 + Math.max(0, sets.length - 1) * restSeconds;
+  return Math.max(1, Math.ceil(seconds / 60));
+}
+
 /** Rough energy cost: ~0.4 kcal a push-up at 70 kg, scaled by body weight when known. */
 export function estimateKcal(reps: number, weightKg?: number | null): number {
   const factor = weightKg && weightKg > 30 && weightKg < 250 ? weightKg / 70 : 1;
