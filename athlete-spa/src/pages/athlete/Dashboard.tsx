@@ -12,7 +12,7 @@ import { BigNumber, SectionHeader } from '@/components/ui/section';
 import { cn } from '@/lib/utils';
 import { RUN_LIST_OMIT, jsonFetcher, useCollection, useDoc, useUser } from '@/lib/db-hooks';
 import type { WorkoutLog, Goal, BodyMeasurement, RunningSession, StravaActivity, PlannedWorkout, UserProfile, TrainingPlan } from '@/lib/types';
-import { Target, Weight, ClipboardCheck, Calendar as CalendarIcon, Award, User, CheckSquare, Check, GripVertical, Eye, EyeOff, RotateCcw, LayoutGrid, Trophy, SlidersHorizontal, Users, Activity, UtensilsCrossed, BookOpen, PawPrint, type AnimatedIcon } from '@/components/animated-icons';
+import { Target, Weight, Calendar as CalendarIcon, Award, User, CheckSquare, Check, GripVertical, Eye, EyeOff, RotateCcw, LayoutGrid, Trophy, SlidersHorizontal, Users, Activity, UtensilsCrossed, BookOpen, PawPrint, type AnimatedIcon } from '@/components/animated-icons';
 import { ChevronRight } from 'lucide-react';
 import type { TrainingSessionData } from '@/components/schedule/SessionDetailsDialog';
 import { ActiveChallenges } from '@/components/challenges/ActiveChallenges';
@@ -26,6 +26,7 @@ import { DashboardPromos } from '@/components/dashboard/DashboardPromos';
 import { WeekStrip, type WeekDay } from '@/components/dashboard/WeekStrip';
 import { TodayHero } from '@/components/dashboard/TodayHero';
 import { CompleteProfileCard } from '@/components/dashboard/CompleteProfileCard';
+import { PendingSurveys } from '@/components/dashboard/PendingSurveys';
 import { HabitsToday } from '@/components/dashboard/HabitsToday';
 import { NutritionToday } from '@/components/dashboard/NutritionToday';
 import { PetCard } from '@/components/pet/PetCard';
@@ -225,19 +226,6 @@ export default function AthleteDashboardPage() {
     { trainerId: user?.uid, isActive: true, sourcePlanId: { $exists: true }, assignedFromTrainerId: { $exists: false } }
   );
   const activePlan = activePlans?.[0];
-
-  // Ankiety przypisane przez trenera, na które sportowiec jeszcze nie odpowiedział
-  const { data: assignedSurveys } = useCollection<{ id: string; title: string; trainerName: string }>(
-    user ? 'surveys' : null,
-    { assignedAthleteIds: user?.uid, status: 'active' }
-  );
-  const { data: myResponses } = useCollection<{ surveyId: string }>(
-    user ? 'surveyResponses' : null,
-    { athleteId: user?.uid }
-  );
-  const pendingSurveys = (assignedSurveys ?? []).filter(
-    survey => !myResponses?.some(response => response.surveyId === survey.id)
-  );
 
   // Upcoming trainer sessions
   const { data: trainerSessions } = useCollection<TrainingSessionData>(
@@ -617,6 +605,10 @@ export default function AthleteDashboardPage() {
 
   return (
     <div className="page space-y-7">
+      <div data-tour="week-strip" className="pt-1">
+        <WeekStrip days={weekDays} doneCount={doneThisWeek.length} target={weeklyTarget} streak={gamification?.streaks.workout} />
+      </div>
+
       <div data-tour="today-hero">
         <TodayHero
           active={activeWorkout}
@@ -626,26 +618,11 @@ export default function AthleteDashboardPage() {
         />
       </div>
 
-      <div data-tour="week-strip" className="pt-1">
-        <WeekStrip days={weekDays} doneCount={doneThisWeek.length} target={weeklyTarget} streak={gamification?.streaks.workout} />
-      </div>
+      <PendingSurveys />
 
       <CompleteProfileCard profile={userProfile} />
 
       <DashboardPromos />
-
-      {pendingSurveys.map(survey => (
-        <Link key={survey.id} to={`/athlete/surveys/${survey.id}`} className="row-tap flex items-center gap-3 border-y border-border py-3">
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md text-social border border-border">
-            <ClipboardCheck className="h-5 w-5" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[15px] font-semibold leading-tight">{t('Ankieta od trenera')}</span>
-            <span className="block truncate text-xs text-muted-foreground">{survey.title} · {survey.trainerName}</span>
-          </span>
-          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
-        </Link>
-      ))}
 
       {layout
         .filter(s => s.visible)

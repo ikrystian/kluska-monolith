@@ -5,7 +5,9 @@
  *
  * Zasada: zdjęcie otwiera ekran albo sekcję i mówi, o czym jest (sala, bieg,
  * talerz, ekipa). Nie jest tłem pod listą ani dekoracją kafla.
+ * Wyjątek: kafle szybkiego startu (startGym, startRun), gdzie zdjęcie zanika pod tekstem.
  */
+import gym from '@/assets/gym.webp';
 import liftWoman from '@/assets/photos/lift-woman.webp';
 import liftRed from '@/assets/photos/lift-red.webp';
 import liftSetup from '@/assets/photos/lift-setup.webp';
@@ -25,6 +27,8 @@ import sprintBlocks from '@/assets/photos/sprint-blocks.webp';
 import race from '@/assets/photos/race.webp';
 import stairs from '@/assets/photos/stairs.webp';
 import startDark from '@/assets/photos/start-dark.webp';
+import startGym from '@/assets/photos/start-gym.webp';
+import startRun from '@/assets/photos/start-run.webp';
 import stretchSun from '@/assets/photos/stretch-sun.webp';
 import restTrack from '@/assets/photos/rest-track.webp';
 import ride from '@/assets/photos/ride.webp';
@@ -42,6 +46,7 @@ import crewSunset from '@/assets/photos/crew-sunset.webp';
 import crewCheer from '@/assets/photos/crew-cheer.webp';
 
 export const photos = {
+  gym,
   liftWoman,
   liftRed,
   liftSetup,
@@ -61,6 +66,8 @@ export const photos = {
   race,
   stairs,
   startDark,
+  startGym,
+  startRun,
   stretchSun,
   restTrack,
   ride,
@@ -81,10 +88,13 @@ export const photos = {
 export type PhotoName = keyof typeof photos;
 
 /** Sala na dzień tygodnia: ekran "Dziś" nie wita codziennie tym samym kadrem. */
+const DAY_ROTATION = [photos.liftWoman, photos.liftRed, photos.kettlebell, photos.liftSetup, photos.plateLoad, photos.boxing, photos.gym];
+
+/** Kadry dla planów bez okładki. */
 const GYM_ROTATION = [photos.liftWoman, photos.liftRed, photos.kettlebell, photos.liftSetup, photos.plateLoad, photos.boxing, photos.chalk];
 
 export function gymPhotoFor(date: Date): string {
-  return GYM_ROTATION[date.getDay() % GYM_ROTATION.length];
+  return DAY_ROTATION[date.getDay() % DAY_ROTATION.length];
 }
 
 /** Zdjęcie planu bez własnej okładki: ten sam plan ma zawsze ten sam kadr. */
@@ -99,6 +109,8 @@ export function gymPhotoForName(name: string): string {
  * więc bez tego `object-cover` ucina głowę albo sztangę.
  */
 export const PHOTO_FOCUS: Partial<Record<string, string>> = {
+  // Kadr poziomy: przesunięty w prawo, na stojak ze sztangą.
+  [gym]: '85% 50%',
   [liftWoman]: '50% 45%',
   [liftRed]: '50% 30%',
   [liftSetup]: '50% 60%',

@@ -23,7 +23,7 @@ export function WeekStrip({ days, doneCount, target, streak }: { days: WeekDay[]
   return (
     <Link to="/athlete/history" className="block active:opacity-80" aria-label={t('Otwórz kalendarz')}>
       <div className="flex items-end justify-between gap-3 pb-3">
-        <p className="num text-[2.75rem]">
+        <p className="num text-[1.75rem]">
           <span className="text-volt">{doneCount}</span>
           <span className="text-muted-foreground">/{target}</span>
         </p>

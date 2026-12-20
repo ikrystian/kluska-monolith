@@ -1,6 +1,6 @@
 # Zdjęcia
 
-Wszystkie z Unsplash, na licencji Unsplash (https://unsplash.com/license): wolno używać w aplikacji bez opłat i bez zgody autora. Atrybucja nie jest wymagana, ale zostawiamy ją tutaj.
+Wszystkie poza oznaczonymi jako AI (na końcu listy) są z Unsplash, na licencji Unsplash (https://unsplash.com/license): wolno używać w aplikacji bez opłat i bez zgody autora. Atrybucja nie jest wymagana, ale zostawiamy ją tutaj.
 
 - `bowl-black.webp` — Andreas Rasmussen, https://unsplash.com/photos/vegetable-salad-in-white-ceramic-bowl-ZwzZ5F_pIBU
 - `bowl-dark.webp` — Sonny Mauricio, https://unsplash.com/photos/a-bowl-of-food-with-a-wooden-spoon-in-it-BS0rcWYkmiI
@@ -36,3 +36,4 @@ Wszystkie z Unsplash, na licencji Unsplash (https://unsplash.com/license): wolno
 - `meal-dinner.webp` — Caroline Attwood, https://unsplash.com/photos/grilled-fish-cooked-vegetables-and-fork-on-plate-bpPTlXWTOvg
 - `meal-snack.webp` — Monika Grabkowska, https://unsplash.com/photos/a-bowl-of-yogurt-with-fruit-on-top-g3F-FOlf51M
 - `grocery.webp` — Joshua Rawson-Harris, https://unsplash.com/photos/woman-shopping-in-grocery-store-aisle-YNaSz-E7Qss
+- `start-gym.webp`, `start-run.webp` — wygenerowane AI (Artlist, Nano Banana Pro)

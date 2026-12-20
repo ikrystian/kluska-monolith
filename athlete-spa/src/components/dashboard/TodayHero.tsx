@@ -110,7 +110,7 @@ export function TodayHero({ active, planned, doneToday, lastWorkout }: TodayHero
 
   if (doneToday) {
     return (
-      <HeroFrame photo={doneImage ?? photos.chalk} snow={snow} href={`/athlete/history/${doneToday.id}`} state={{ title: doneToday.workoutName }}>
+      <HeroFrame photo={doneImage ?? photos.gym} snow={snow} href={`/athlete/history/${doneToday.id}`} state={{ title: doneToday.workoutName }}>
         <p className="eyebrow flex items-center gap-1.5 !text-lime">
           <Check className="h-3.5 w-3.5" strokeWidth={3} /> {t('Dzisiejszy trening zrobiony')}
         </p>

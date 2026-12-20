@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2 } from 'lucide-react';
 import { useCollection, useCreateDoc, useDoc, useUser } from '@/lib/db-hooks';
@@ -49,6 +49,9 @@ export default function AthleteSurveyPage() {
 
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [sent, setSent] = useState(false);
+  // Błędy pokazujemy dopiero po pierwszej próbie wysłania; potem znikają na bieżąco.
+  const [attempted, setAttempted] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
   const missingRequired = useMemo(
     () => (survey?.questions ?? []).filter(q => q.required && !(answers[q.id] ?? '').trim()),
@@ -78,14 +81,31 @@ export default function AthleteSurveyPage() {
   const closed = survey.status !== 'active';
   const done = answered || sent;
 
+  const nothingAnswered = !survey.questions.some(q => (answers[q.id] ?? '').trim());
+
+  const showQuestion = (index: number) => {
+    const fieldset = formRef.current?.querySelectorAll('fieldset')[index];
+    fieldset?.querySelector<HTMLElement>('textarea, [role="radio"]')?.focus({ preventScroll: true });
+    fieldset?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
   const submit = async () => {
-    if (!user || missingRequired.length > 0 || saving) return;
+    if (!user || saving) return;
+    setAttempted(true);
+    if (missingRequired.length > 0 || nothingAnswered) {
+      haptic('warning');
+      showQuestion(missingRequired.length > 0 ? survey.questions.indexOf(missingRequired[0]) : 0);
+      return;
+    }
     try {
       await createDoc('surveyResponses', {
         surveyId: survey.id,
         athleteId: user.uid,
         athleteName: user.name,
-        answers: survey.questions.map(q => ({ questionId: q.id, answer: (answers[q.id] ?? '').trim() })),
+        // Pominięte pytania opcjonalne nie trafiają do zapisu: model odrzuca pustą odpowiedź.
+        answers: survey.questions
+          .map(q => ({ questionId: q.id, answer: (answers[q.id] ?? '').trim() }))
+          .filter(a => a.answer),
       });
       haptic('success');
       setSent(true);
@@ -100,7 +120,7 @@ export default function AthleteSurveyPage() {
   };
 
   return (
-    <div className="page space-y-5 pb-24">
+    <div className="page space-y-5">
 
       <header>
         <p className="text-xs font-semibold text-primary">{t('Ankieta od trenera · {name}', { name: survey.trainerName })}</p>
@@ -122,14 +142,22 @@ export default function AthleteSurveyPage() {
         </div>
       ) : (
         <form
+          ref={formRef}
+          noValidate
           className="space-y-4"
           onSubmit={e => {
             e.preventDefault();
             void submit();
           }}
         >
-          {survey.questions.map((question, index) => (
-            <fieldset key={question.id} className="space-y-2.5 rounded-2xl bg-card p-4">
+          {survey.questions.map((question, index) => {
+            const invalid = attempted && missingRequired.includes(question);
+            const errorId = `survey-error-${question.id}`;
+            return (
+            <fieldset
+              key={question.id}
+              className={cn('space-y-2.5 rounded-2xl bg-card p-4', invalid && 'ring-1 ring-destructive')}
+            >
               <legend className="px-0 text-[15px] font-semibold leading-snug">
                 {index + 1}. {question.text}
                 {question.required && <span className="ml-1 text-destructive">*</span>}
@@ -142,9 +170,20 @@ export default function AthleteSurveyPage() {
                   rows={3}
                   placeholder={t('Twoja odpowiedź')}
                   disabled={saving}
+                  aria-label={question.text}
+                  aria-required={question.required}
+                  aria-invalid={invalid}
+                  aria-describedby={invalid ? errorId : undefined}
                 />
               ) : (
-                <div role="radiogroup" className="space-y-2">
+                <div
+                  role="radiogroup"
+                  aria-label={question.text}
+                  aria-required={question.required}
+                  aria-invalid={invalid}
+                  aria-describedby={invalid ? errorId : undefined}
+                  className="space-y-2"
+                >
                   {(question.options ?? []).map(option => {
                     const selected = answers[question.id] === option;
                     return (
@@ -177,16 +216,25 @@ export default function AthleteSurveyPage() {
                   })}
                 </div>
               )}
-            </fieldset>
-          ))}
 
-          <div className="sticky bottom-[calc(var(--app-bottom,0px)+0.75rem)]">
-            <Button type="submit" size="lg" className="h-12 w-full" disabled={missingRequired.length > 0 || saving}>
+              {invalid && (
+                <p id={errorId} className="text-sm font-medium text-destructive">
+                  {question.type === 'open' ? t('Wpisz odpowiedź.') : t('Wybierz jedną z odpowiedzi.')}
+                </p>
+              )}
+            </fieldset>
+            );
+          })}
+
+          <div className="pt-2">
+            <Button type="submit" size="lg" className="h-12 w-full" disabled={saving}>
               {saving ? t('Wysyłanie…') : t('Wyślij odpowiedzi')}
             </Button>
-            {missingRequired.length > 0 && (
-              <p className="mt-2 text-center text-xs text-muted-foreground">
-                {t('Odpowiedz na pytania oznaczone gwiazdką.')}
+            {attempted && (missingRequired.length > 0 || nothingAnswered) && (
+              <p role="alert" className="mt-2 text-center text-sm font-medium text-destructive">
+                {missingRequired.length > 0
+                  ? t('Odpowiedz na pytania oznaczone gwiazdką.')
+                  : t('Odpowiedz na co najmniej jedno pytanie.')}
               </p>
             )}
           </div>

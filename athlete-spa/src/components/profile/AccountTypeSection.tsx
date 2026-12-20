@@ -19,6 +19,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useTrainerSignup } from '@/hooks/useTrainerSignup';
 import { haptic } from '@/lib/haptics';
 import { t } from '@/i18n';
+import { PasswordRow } from './PasswordRow';
 import { SettingsGroup, SettingsLinkRow, SettingsRow } from './profile-ui';
 
 const ACCOUNT_COLOR = 'hsl(var(--primary))';
@@ -143,6 +144,7 @@ export function AccountTypeSection() {
             }}
           />
         )}
+        {!isGuest && <PasswordRow email={userProfile.email} googleLinked={Boolean(userProfile.googleLinked)} />}
       </SettingsGroup>
 
       <Sheet open={sheetOpen && signupEnabled} onOpenChange={setSheetOpen}>

@@ -549,6 +549,38 @@ main:has([data-immersive])>#outlet {
   color: hsl(var(--muted-foreground));
 }
 
+/*
+ * Strzałka w okrągłym przycisku: co 4 s wyjeżdża w prawo i wraca z lewej,
+ * przez resztę cyklu stoi. Rodzic musi mieć overflow-hidden.
+ */
+.arrow-loop {
+  animation: arrow-loop 4s infinite;
+}
+
+@keyframes arrow-loop {
+  0%, 84% {
+    transform: translateX(0);
+    animation-timing-function: ease-in;
+  }
+  91% {
+    transform: translateX(2rem);
+    animation-timing-function: step-end;
+  }
+  91.01% {
+    transform: translateX(-2rem);
+    animation-timing-function: var(--ease-out);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow-loop {
+    animation: none;
+  }
+}
+
 /* Cienka linia między blokami treści, które nie mają własnego kafla. */
 .rule {
   border-top: 1px solid hsl(var(--border));
@@ -561,6 +593,13 @@ main:has([data-immersive])>#outlet {
 .photo-scrim {
   background:
     linear-gradient(to top, hsl(30 12% 4% / 0.94) 0%, hsl(30 12% 4% / 0.62) 34%, hsl(30 12% 4% / 0.12) 68%, hsl(30 12% 4% / 0.38) 100%);
+}
+
+/* Zdjęcie w części kafla: pełniejsze w prawym górnym rogu, zanika w stronę tekstu. */
+.tile-photo {
+  opacity: 0.85;
+  mask-image: linear-gradient(to right, transparent 0%, black 75%), linear-gradient(to bottom, black 50%, transparent 100%);
+  mask-composite: intersect;
 }
 
 .photo-scrim-soft {

@@ -14,6 +14,7 @@ import { StartPublicPlanSheet, trainingDaysCount } from '@/components/workout/Pu
 import { TemplateCover, TemplatePreviewSheet } from '@/components/workout/TemplateCards';
 import { lastSessionOf, relativeDay } from '@/components/workout/template-meta';
 import { useCollection, useUser } from '@/lib/db-hooks';
+import { photos } from '@/lib/photos';
 import { intervalFormula } from '@/lib/intervals/timeline';
 import { exercisesLabel, plural, workoutsLabel } from '@/lib/plural';
 import { planDayKey, publicPlanWeek } from '@/lib/public-plan';
@@ -31,12 +32,13 @@ const TEMPLATES_LIMIT = 3;
 const RECENT_LIMIT = 3;
 const PUBLIC_PLANS_LIMIT = 3;
 
-/** One of the ways to start without any preparation. */
-function QuickStartTile({ icon: Icon, iconClass, title, subtitle, onClick }: { icon: LucideIcon; iconClass: string; title: string; subtitle: string; onClick: () => void }) {
+/** One of the ways to start without any preparation. The photo covers only the right side and fades out towards the text. */
+function QuickStartTile({ icon: Icon, iconClass, photo, title, subtitle, onClick }: { icon: LucideIcon; iconClass: string; photo: string; title: string; subtitle: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="press-card flex min-w-0 flex-1 flex-col rounded-2xl bg-card p-4 text-left">
+    <button type="button" onClick={onClick} className="press-card relative isolate flex min-h-44 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl bg-card p-4 text-left">
+      <img src={photo} alt="" aria-hidden className="tile-photo absolute right-0 top-0 -z-10 h-[6.5rem] w-4/5 object-cover" />
       <Icon className={cn('h-6 w-6', iconClass)} />
-      <span className="mt-3 block font-display text-[1.375rem] font-extrabold uppercase leading-none">{title}</span>
+      <span className="mt-auto block pt-6 font-display text-[1.375rem] font-extrabold uppercase leading-none">{title}</span>
       <span className="mt-1.5 block text-[13px] leading-snug text-muted-foreground">{subtitle}</span>
     </button>
   );
@@ -51,10 +53,10 @@ function ListSkeleton() {
 }
 
 /**
- * The training screen before a session, in this order: training plans, a start
- * without preparation (empty workout or run), recent sessions, templates,
- * recovery, intervals. Plans are what the screen is about, so they are the only
- * ones with large pictures; every list below is the same kind of row.
+ * The training screen before a session, in this order: a start without
+ * preparation (empty workout or run), training plans, recent sessions,
+ * templates, recovery, intervals. Only plans have large pictures; the quick
+ * start tiles carry a faded one, and every list below is the same kind of row.
  */
 export function TrainingStart({ onStartWorkout, onRepeatWorkout, onStartEmpty }: {
   onStartWorkout: (workout: Workout, planDay?: PlanDayRef) => void;
@@ -185,6 +187,30 @@ export function TrainingStart({ onStartWorkout, onRepeatWorkout, onStartEmpty }:
     <div className="stagger-rise space-y-8">
       <UnfinishedIntervalBanner />
 
+      <div>
+        <div data-tour="log-quick-start" className="flex gap-3">
+          <QuickStartTile
+            icon={Dumbbell}
+            iconClass="text-primary"
+            photo={photos.startGym}
+            title={t('Pusty trening')}
+            subtitle={t('Ćwiczenia dodajesz w trakcie')}
+            onClick={onStartEmpty}
+          />
+          {supportsGeolocation && (
+            <QuickStartTile
+              icon={Footprints}
+              iconClass="text-run"
+              photo={photos.startRun}
+              title={t('Bieg')}
+              subtitle={t('Zapis trasy')}
+              onClick={() => setStartRunDialogOpen(true)}
+            />
+          )}
+        </div>
+        <StartRunDialog open={startRunDialogOpen} onOpenChange={setStartRunDialogOpen} programs={runningPrograms} />
+      </div>
+
       {(plansPending || hasRunningPlan || otherPlans.length > 0 || availablePublicPlans.length > 0) && (
         <section data-tour="log-plans">
           <div className="mb-3 flex items-center justify-between gap-3">
@@ -271,28 +297,6 @@ export function TrainingStart({ onStartWorkout, onRepeatWorkout, onStartEmpty }:
           </div>
         </section>
       )}
-
-      <div>
-        <div data-tour="log-quick-start" className="flex gap-3">
-          <QuickStartTile
-            icon={Dumbbell}
-            iconClass="text-primary"
-            title={t('Pusty trening')}
-            subtitle={t('Ćwiczenia dodajesz w trakcie')}
-            onClick={onStartEmpty}
-          />
-          {supportsGeolocation && (
-            <QuickStartTile
-              icon={Footprints}
-              iconClass="text-run"
-              title={t('Bieg')}
-              subtitle={t('Zapis trasy')}
-              onClick={() => setStartRunDialogOpen(true)}
-            />
-          )}
-        </div>
-        <StartRunDialog open={startRunDialogOpen} onOpenChange={setStartRunDialogOpen} programs={runningPrograms} />
-      </div>
 
       {historyLogs && historyLogs.length > 0 && (
         <section data-tour="log-recent">

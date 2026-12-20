@@ -67,14 +67,14 @@ export const TOURS: TourDef[] = [
     match: (pathname, search) => pathname === '/athlete/log' && !search.has('logId'),
     steps: [
       {
-        target: 'log-plans',
-        title: t('Plany treningowe'),
-        body: t('Programy rozpisane na tygodnie, także te od trenera. Otwórz plan, aby zobaczyć kolejne treningi.'),
-      },
-      {
         target: 'log-quick-start',
         title: t('Zacznij od razu'),
         body: t('Pusty trening budujesz w trakcie, dodając ćwiczenia po kolei. Bieg uruchamia zapis trasy z GPS.'),
+      },
+      {
+        target: 'log-plans',
+        title: t('Plany treningowe'),
+        body: t('Programy rozpisane na tygodnie, także te od trenera. Otwórz plan, aby zobaczyć kolejne treningi.'),
       },
       {
         target: 'log-recent',
