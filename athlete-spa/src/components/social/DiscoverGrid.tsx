@@ -18,11 +18,10 @@ import {
 import { useCollection, useDeleteDoc, useUpdateDoc, useUser } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { haptic } from '@/lib/haptics';
-import { resolveMediaUrl } from '@/lib/api-client';
-import { resolveStoredImageUrl } from '@/lib/upload';
 import { cn } from '@/lib/utils';
 import type { SocialPost } from '@/lib/types';
 import { PostCard } from './PostCard';
+import { PostThumbnail } from './PostMedia';
 import { CreatePostDialog } from './CreatePostDialog';
 import { EditPostDialog } from './EditPostDialog';
 import { SocialAvatar } from './SocialAvatar';
@@ -36,7 +35,7 @@ interface DiscoverGridProps {
   onCreatePost?: () => void;
 }
 
-/** Community photo wall with switchable 2-column mosaic and full-card stream. */
+/** Community photo and video wall with switchable 2-column mosaic and full-card stream. */
 export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps) {
   const { user } = useUser();
   const { toast } = useToast();
@@ -101,7 +100,7 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
       <div className="rule flex items-end justify-between gap-3 pt-3">
         <div className="min-w-0">
           <h2 className="font-display text-[1.375rem] font-extrabold uppercase leading-none">{t('Z życia społeczności')}</h2>
-          <p className="font-deck mt-1 truncate text-[0.9375rem] text-muted-foreground">{t('Zdjęcia z treningów wszystkich sportowców')}</p>
+          <p className="font-deck mt-1 truncate text-[0.9375rem] text-muted-foreground">{t('Zdjęcia i filmy wszystkich sportowców')}</p>
         </div>
 
         <div className="flex shrink-0 items-center rounded-md border border-border" role="group" aria-label={t('Widok')}>
@@ -132,6 +131,12 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
         </div>
       </div>
 
+      {user && !!posts?.length && (
+        <Button className="w-full" onClick={openCreator}>
+          <ImagePlus /> {t('Dodaj zdjęcie lub film')}
+        </Button>
+      )}
+
       {isLoading && !posts?.length ? (
         <div className="grid grid-cols-2 gap-2.5">
           {Array.from({ length: 6 }).map((_, i) => (
@@ -142,7 +147,7 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
         <EmptyState
           photo={photos.chalkGreen}
           title={t('Dodaj post')}
-          description={t('Brak postów. Wrzuć pierwsze zdjęcie z treningu!')}
+          description={t('Brak postów. Wrzuć pierwsze zdjęcie lub film z treningu!')}
           action={user ? <Button onClick={openCreator}><ImagePlus /> {t('Dodaj post')}</Button> : undefined}
         />
       ) : layout === 'cards' ? (
@@ -195,11 +200,9 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
                         : t('Post @{nickname}', { nickname: post.authorNickname })
                     }
                   >
-                    <img
-                      src={resolveMediaUrl(resolveStoredImageUrl(post.imageUrl))}
-                      alt=""
-                      loading="lazy"
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    <PostThumbnail
+                      post={post}
+                      className="h-full w-full transition-transform duration-300 group-hover:scale-105"
                     />
                     <span className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
                     <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-2.5 text-white">

@@ -21,6 +21,7 @@ const CONTENT_TYPE_BY_EXT: Record<string, string> = {
   '.bmp': 'image/bmp',
   '.mp4': 'video/mp4',
   '.webm': 'video/webm',
+  '.mov': 'video/quicktime',
 };
 
 const IMMUTABLE = 'public, max-age=31536000, immutable';

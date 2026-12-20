@@ -793,7 +793,7 @@ function StatusComposer({ meSummary, onCreatePost }: { meSummary?: SocialUserSum
               className="flex h-9 items-center gap-1.5 rounded-md border border-border px-3 text-xs font-semibold text-foreground transition-colors hover:bg-secondary press"
             >
               <Camera className="h-3.5 w-3.5 text-social" />
-              {t('Dodaj zdjęcie')}
+              {t('Dodaj zdjęcie lub film')}
             </button>
           ) : (
             <span />

@@ -1,7 +1,7 @@
-import { useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from 'next-themes';
-import { ChevronRight, LogOut, MessageSquare, Palette, Search, X } from 'lucide-react';
+import { ChevronRight, LogOut, MessageSquare, Palette } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   AlertDialog,
@@ -13,7 +13,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { EmptyState } from '@/components/ui/section';
+import { CARD, CELL, ICON, SectionTitle } from '@/components/search/menu-ui';
 import { useUserProfile } from '@/contexts/UserProfileContext';
 import { useDoc, useUser } from '@/lib/db-hooks';
 import type { UserProfile } from '@/lib/types';
@@ -24,11 +24,10 @@ import { useGamificationProfile } from '@/hooks/useGamification';
 import { useProductUpdates } from '@/lib/product-updates';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import {
-  findNavGroup,
+  isLeafVisible,
   isNavGroup,
   navItemsForRole,
   navLeavesForRole,
-  searchNavLeaves,
   type NavLeaf,
 } from '@/lib/athlete-nav';
 import { resolveMediaUrl } from '@/lib/api-client';
@@ -55,11 +54,6 @@ const SHORTCUT_COUNT = 4;
 /** Shortcuts shown until the athlete has opened enough screens of their own. */
 const DEFAULT_SHORTCUTS = ['/athlete/nutrition', '/athlete/history', '/athlete/progress', '/athlete/exercises'];
 
-/** Screens for finding a trainer; hidden from the menu once one is assigned. */
-const WITHOUT_TRAINER_HREFS = ['/athlete/trainers'];
-
-const SEARCH_HINTS = [t('trening'), t('waga'), t('makro'), t('czat'), t('kalendarz'), 'strava', t('powiadomienia'), t('motyw')];
-
 const THEME_OPTIONS = [
   { id: 'light', label: t('Jasny') },
   { id: 'dark', label: t('Ciemny') },
@@ -67,28 +61,11 @@ const THEME_OPTIONS = [
 ] as const;
 
 /**
- * Cells of one card sit on the border colour with a 1px gap, which draws even
- * hairlines between them in both directions without per-cell border logic.
- */
-const CARD = 'overflow-hidden border-t border-border';
-const CELL = 'border-b border-border bg-background transition-colors active:bg-secondary';
-const ICON = 'h-5 w-5 shrink-0 text-muted-foreground';
-
-/**
  * Keeps a one-letter word with the word after it, so a name that wraps never
  * ends a line on a stray "i" or "z" ("Grywalizacja / i nagrody").
  */
 function tidyLabel(label: string) {
   return label.replace(/(^| )([aiouwz]) /gi, '$1$2\u00a0');
-}
-
-/** Section heading in the header's condensed face, so groups read as landmarks while scrolling. */
-function SectionTitle({ id, children }: { id?: string; children: ReactNode }) {
-  return (
-    <h2 id={id} className="mb-3 font-display text-[1.375rem] font-extrabold uppercase leading-none">
-      {children}
-    </h2>
-  );
 }
 
 /** One destination of the directory: icon and name, two to a row. */
@@ -184,23 +161,6 @@ function shortcutPhoto(href: string): string {
     ['trainers', photos.boxing],
   ];
   return table.find(([key]) => href.includes(key))?.[1] ?? photos.gymBench;
-}
-
-/** A full-width row with a second line: search results and the recent list. */
-function DetailRow({ leaf, description = leaf.description }: { leaf: NavLeaf; description?: ReactNode }) {
-  const Icon = leaf.icon;
-  return (
-    <li>
-      <Link to={leaf.href} onClick={() => haptic('tap')} className={cn(CELL, 'flex items-center gap-3 px-3.5 py-3')}>
-        <Icon className={ICON} />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[15px] font-semibold leading-snug">{leaf.label}</span>
-          {description && <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">{description}</span>}
-        </span>
-        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
-      </Link>
-    </li>
-  );
 }
 
 /** Who is signed in, with level and streak at a glance; opens the profile. */
@@ -313,34 +273,14 @@ function ThemeRow() {
   );
 }
 
-function HintChips({ onPick }: { onPick: (hint: string) => void }) {
-  return (
-    <div className="flex flex-wrap gap-2">
-      {SEARCH_HINTS.map(hint => (
-        <button
-          key={hint}
-          type="button"
-          onClick={() => {
-            haptic('tap');
-            onPick(hint);
-          }}
-          className="press h-9 rounded-full bg-card px-3.5 text-[13px] font-semibold transition-colors active:bg-secondary"
-        >
-          {hint}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 /**
  * "Menu": every screen of the app on two short pages.
  *
- * Top to bottom: search, four shortcuts, then the nav groups in their fixed
+ * Top to bottom: four shortcuts, then the nav groups in their fixed
  * order as a two-column directory, and the account — profile, settings, theme,
  * logout. A workout left running is the layout's mini-player, not a row here.
- * Icons stay one quiet colour so the names do the talking; search results keep
- * the one-line hints the directory drops. Groups come from `athlete-nav`, so a
+ * Icons stay one quiet colour so the names do the talking; the search in the
+ * header keeps the one-line hints the directory drops. Groups come from `athlete-nav`, so a
  * new screen added there shows up here and in search without touching this file.
  */
 export default function MenuPage() {
@@ -351,18 +291,14 @@ export default function MenuPage() {
   const recentRoutes = useRecentRoutes();
   const isOnline = useOnlineStatus();
   const snow = useSnow();
-  const inputRef = useRef<HTMLInputElement>(null);
 
-  const [query, setQuery] = useState('');
-  const [searching, setSearching] = useState(false);
   const [logoutDialogOpen, setLogoutDialogOpen] = useState(false);
 
   const role = userProfile?.role;
 
   const trainerId = userProfile?.trainerId;
   const hasTrainer = Boolean(trainerId);
-  /** Hides the screens for finding a trainer once one is assigned. */
-  const isVisible = (leaf: NavLeaf) => !(hasTrainer && WITHOUT_TRAINER_HREFS.includes(leaf.href));
+  const isVisible = (leaf: NavLeaf) => isLeafVisible(leaf, hasTrainer);
   const groups = useMemo(
     () =>
       navItemsForRole(role)
@@ -375,7 +311,7 @@ export default function MenuPage() {
 
   const settingsLeaf = useMemo(() => navLeavesForRole(role).find(leaf => leaf.href === SETTINGS_HREF), [role]);
 
-  /** Screens opened lately, newest first — the list under an empty search. */
+  /** Screens opened lately, newest first. */
   const recentLeaves = useMemo(() => {
     const leaves = navLeavesForRole(role);
     return recentRoutes
@@ -396,14 +332,6 @@ export default function MenuPage() {
     return leaves.filter(leaf => picked.has(leaf.href) && isVisible(leaf));
   }, [recentLeaves, role, hasTrainer]);
 
-  const results = query.trim() ? searchNavLeaves(query, role).filter(isVisible) : null;
-
-  const closeSearch = () => {
-    setQuery('');
-    setSearching(false);
-    inputRef.current?.blur();
-  };
-
   const handleConfirmLogout = () => {
     haptic('impact');
     logout();
@@ -411,156 +339,57 @@ export default function MenuPage() {
   };
 
   return (
-    <div className="page space-y-6 pb-8">
-      {/* Search */}
-      <div className="flex items-center gap-2">
-        <div data-tour="menu-search" className="relative min-w-0 flex-1">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground" />
-          <input
-            ref={inputRef}
-            type="search"
-            value={query}
-            onChange={e => setQuery(e.target.value)}
-            onFocus={() => setSearching(true)}
-            placeholder={t('Szukaj ekranu lub ustawienia')}
-            aria-label={t('Szukaj w aplikacji')}
-            enterKeyHint="go"
-            onKeyDown={e => {
-              if (e.key === 'Enter' && results?.[0]) navigate(results[0].href);
-              if (e.key === 'Escape') closeSearch();
-            }}
-            className="h-12 w-full rounded-md border border-transparent bg-card pl-11 pr-10 text-[15px] outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/60 [&::-webkit-search-cancel-button]:hidden"
-          />
-          {query && (
+    <div className="page space-y-6 pb-8 pt-4!">
+      <div className="stagger-rise space-y-6">
+        {shortcutLeaves.length === SHORTCUT_COUNT && <Shortcuts leaves={shortcutLeaves} snow={snow} />}
+        {trainerId && <TrainerBanner trainerId={trainerId} />}
+
+        {groups.map(group => (
+          <DirectorySection key={group.label} title={group.label} leaves={group.items} />
+        ))}
+
+        <section aria-labelledby="menu-account">
+          <SectionTitle id="menu-account">{t('Konto')}</SectionTitle>
+          <div className={cn(CARD, 'grid grid-cols-1')}>
+            <ProfileRow snow={snow} />
+            {settingsLeaf && (
+              <Link
+                to={settingsLeaf.href}
+                onClick={() => haptic('tap')}
+                className={cn(CELL, 'flex h-14 items-center gap-3 px-3.5')}
+              >
+                <settingsLeaf.icon className={ICON} />
+                <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{settingsLeaf.label}</span>
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+              </Link>
+            )}
+            <ThemeRow />
             <button
               type="button"
               onClick={() => {
-                setQuery('');
-                inputRef.current?.focus();
+                haptic('tap');
+                setLogoutDialogOpen(true);
               }}
-              aria-label={t('Wyczyść wyszukiwanie')}
-              className="press absolute right-1.5 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-muted-foreground active:bg-secondary"
+              className={cn(CELL, 'flex h-14 w-full items-center gap-3 px-3.5 text-left text-destructive')}
             >
-              <X className="h-4 w-4" />
+              <LogOut className="h-5 w-5 shrink-0" />
+              <span className="text-[15px] font-semibold">{t('Wyloguj się')}</span>
             </button>
-          )}
-        </div>
-        {searching && (
-          <button
-            type="button"
-            onClick={closeSearch}
-            className="press h-12 shrink-0 px-1 text-[15px] font-semibold text-primary active:opacity-60"
-          >
-            {t('Anuluj')}
-          </button>
-        )}
+          </div>
+
+          <p className="mt-4 flex items-center justify-center gap-2 text-xs text-muted-foreground">
+            {snow && <SnowflakeMark className="h-3.5 w-3.5 text-sky-400/80 dark:text-sky-300/80" />}
+            <span>Leniwa Kluska {APP_VERSION}</span>
+            <span aria-hidden>·</span>
+            <span className="flex items-center gap-1.5">
+              <span className={cn('h-1.5 w-1.5 rounded-full', isOnline ? 'bg-emerald-500' : 'bg-amber-500')} />
+              {isOnline ? t('Online') : t('Offline')}
+            </span>
+          </p>
+        </section>
+
+        <AdSlot placement="menu" />
       </div>
-
-      {searching ? (
-        results ? (
-          <div aria-live="polite" className="animate-fade-in">
-            {results.length > 0 ? (
-              <section aria-labelledby="menu-results">
-                <SectionTitle id="menu-results">
-                  {plural(results.length, 'wynik', 'wyniki', 'wyników')}
-                </SectionTitle>
-                <ul className={cn(CARD, 'grid grid-cols-1')}>
-                  {results.map(leaf => {
-                    const group = findNavGroup(leaf.href)?.label;
-                    return (
-                      <DetailRow
-                        key={leaf.href}
-                        leaf={leaf}
-                        description={[group, leaf.description].filter(Boolean).join(' · ')}
-                      />
-                    );
-                  })}
-                </ul>
-              </section>
-            ) : (
-              <EmptyState
-                icon={Search}
-                title={t('Brak wyników dla „{query}”', { query: query.trim() })}
-                description={t('Sprawdź pisownię albo wybierz jedną z podpowiedzi poniżej.')}
-              />
-            )}
-            {results.length === 0 && (
-              <div className="mt-6">
-                <SectionTitle>{t('Podpowiedzi')}</SectionTitle>
-                <HintChips onPick={setQuery} />
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className="animate-fade-in space-y-6">
-            {recentLeaves.length > 0 && (
-              <section aria-labelledby="menu-recent">
-                <SectionTitle id="menu-recent">{t('Ostatnio otwierane')}</SectionTitle>
-                <ul className={cn(CARD, 'grid grid-cols-1')}>
-                  {recentLeaves.map(leaf => (
-                    <DetailRow key={leaf.href} leaf={leaf} />
-                  ))}
-                </ul>
-              </section>
-            )}
-            <section aria-labelledby="menu-hints">
-              <SectionTitle id="menu-hints">{t('Podpowiedzi')}</SectionTitle>
-              <HintChips onPick={setQuery} />
-            </section>
-          </div>
-        )
-      ) : (
-        <div className="stagger-rise space-y-6">
-          {shortcutLeaves.length === SHORTCUT_COUNT && <Shortcuts leaves={shortcutLeaves} snow={snow} />}
-          {trainerId && <TrainerBanner trainerId={trainerId} />}
-
-          {groups.map(group => (
-            <DirectorySection key={group.label} title={group.label} leaves={group.items} />
-          ))}
-
-          <section aria-labelledby="menu-account">
-            <SectionTitle id="menu-account">{t('Konto')}</SectionTitle>
-            <div className={cn(CARD, 'grid grid-cols-1')}>
-              <ProfileRow snow={snow} />
-              {settingsLeaf && (
-                <Link
-                  to={settingsLeaf.href}
-                  onClick={() => haptic('tap')}
-                  className={cn(CELL, 'flex h-14 items-center gap-3 px-3.5')}
-                >
-                  <settingsLeaf.icon className={ICON} />
-                  <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{settingsLeaf.label}</span>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
-                </Link>
-              )}
-              <ThemeRow />
-              <button
-                type="button"
-                onClick={() => {
-                  haptic('tap');
-                  setLogoutDialogOpen(true);
-                }}
-                className={cn(CELL, 'flex h-14 w-full items-center gap-3 px-3.5 text-left text-destructive')}
-              >
-                <LogOut className="h-5 w-5 shrink-0" />
-                <span className="text-[15px] font-semibold">{t('Wyloguj się')}</span>
-              </button>
-            </div>
-
-            <p className="mt-4 flex items-center justify-center gap-2 text-xs text-muted-foreground">
-              {snow && <SnowflakeMark className="h-3.5 w-3.5 text-sky-400/80 dark:text-sky-300/80" />}
-              <span>Leniwa Kluska {APP_VERSION}</span>
-              <span aria-hidden>·</span>
-              <span className="flex items-center gap-1.5">
-                <span className={cn('h-1.5 w-1.5 rounded-full', isOnline ? 'bg-emerald-500' : 'bg-amber-500')} />
-                {isOnline ? t('Online') : t('Offline')}
-              </span>
-            </p>
-          </section>
-
-          <AdSlot placement="menu" />
-        </div>
-      )}
 
       <AlertDialog open={logoutDialogOpen} onOpenChange={setLogoutDialogOpen}>
         <AlertDialogContent className="max-w-sm rounded-3xl">

@@ -324,11 +324,16 @@ export default function AthleteTrainerDetailPage() {
         )}
       </div>
 
-      {/* Floating call to action (mobile) */}
+      {/* Floating call to action (mobile). Rides down with the tab bar when it
+          hides on scroll, stopping at the safe area. The mini-player of a running
+          workout stays put in that spot, so then the bar keeps above it. */}
       <div
         className={cn(
           'app-column fixed inset-x-0 bottom-[var(--app-bottom)] z-30 px-3 pb-2 transition-[translate,opacity] duration-300 ease-out',
-          showStickyCta ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'
+          'group-has-[#mini-player]/chrome:bottom-[calc(var(--app-bottom)+4rem)]',
+          showStickyCta
+            ? 'translate-y-0 opacity-100 group-data-[chrome=hidden]/chrome:not-group-has-[#mini-player]/chrome:translate-y-[var(--tabbar-h)]'
+            : 'pointer-events-none translate-y-4 opacity-0'
         )}
         inert={!showStickyCta}
       >

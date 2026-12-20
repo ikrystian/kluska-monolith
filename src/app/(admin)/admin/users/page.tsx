@@ -54,6 +54,7 @@ import {
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
+import { AddAthleteDialog } from '@/components/admin/users/AddAthleteDialog';
 
 interface UserProfile {
   id: string;
@@ -301,7 +302,12 @@ export default function AdminUsersPage() {
 
   return (
     <div className="container mx-auto p-4 md:p-8">
-      <h1 className="mb-6 font-headline text-3xl font-bold">Zarządzanie Użytkownikami</h1>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-headline text-3xl font-bold">Zarządzanie Użytkownikami</h1>
+        {currentUserProfile?.role === 'admin' && (
+          <AddAthleteDialog trainers={regularUsers.filter(user => user.role === 'trainer')} onCreated={refetch} />
+        )}
+      </div>
       <Card>
         <CardHeader>
           <CardTitle>Wszyscy Użytkownicy</CardTitle>

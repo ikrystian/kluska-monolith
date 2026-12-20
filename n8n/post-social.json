@@ -1,0 +1,575 @@
+{
+  "name": "Kluska – post w społeczności",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "social-post",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "5c1a1000-0001-4000-8000-000000000001",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "5c1a1000-0001-4000-8000-0000000000a1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "k1",
+              "name": "temat",
+              "value": "={{ String($json.body?.temat ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "k2",
+              "name": "opis",
+              "value": "={{ String($json.body?.opis ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "k3",
+              "name": "mediaUrl",
+              "value": "={{ String($json.body?.mediaUrl ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "k4",
+              "name": "userId",
+              "value": "={{ $json.body?.userId || '6a5cf516f9fe894c859bb9af' }}",
+              "type": "string"
+            },
+            {
+              "id": "k5",
+              "name": "model",
+              "value": "google/gemini-2.5-flash",
+              "type": "string"
+            },
+            {
+              "id": "k6",
+              "name": "imageModel",
+              "value": "google/gemini-2.5-flash-image",
+              "type": "string"
+            },
+            {
+              "id": "k7",
+              "name": "kluskaUrl",
+              "value": "https://kluska.sandbox-ai.pl/api/external/social",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5c1a1000-0002-4000-8000-000000000002",
+      "name": "Konfiguracja",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.temat || $json.opis }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5c1a1000-0003-4000-8000-000000000003",
+      "name": "Czy jest treść?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { error: 'Podaj \"temat\" (opis napisze AI) albo gotowy \"opis\".' } }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "5c1a1000-0004-4000-8000-000000000004",
+      "name": "Odpowiedź 400",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.opis }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5c1a1000-0005-4000-8000-000000000005",
+      "name": "Czy opis jest gotowy?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $json.model, temperature: 0.8, messages: [ { role: 'system', content: 'Piszesz krótkie posty po polsku na tablicę społeczności aplikacji treningowej Kluska. Styl: naturalny, konkretny, motywujący, bez patosu. Maksymalnie 400 znaków, najwyżej 2 emoji i 3 hashtagi. Nie podawaj zmyślonych liczb, wyników ani badań. Zwróć wyłącznie treść posta, bez cudzysłowów, nagłówków i markdown.' }, { role: 'user', content: 'Temat posta: ' + $json.temat } ] }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "5c1a1000-0006-4000-8000-000000000006",
+      "name": "OpenRouter – opis",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        140
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Gotowy opis z żądania albo odpowiedź modelu; API przyjmuje maksymalnie 500 znaków.\nconst cfg = $('Konfiguracja').first().json;\nlet description = cfg.opis;\nif (!description) {\n  const raw = $input.first().json.choices?.[0]?.message?.content;\n  if (typeof raw !== 'string' || !raw.trim()) {\n    throw new Error('OpenRouter nie zwrócił opisu: ' + JSON.stringify($input.first().json).slice(0, 500));\n  }\n  description = raw.trim();\n}\nif (description.length > 500) {\n  description = description.slice(0, 499).replace(/\\s+\\S*$/, '') + '…';\n}\nreturn [{ json: { ...cfg, description } }];"
+      },
+      "id": "5c1a1000-0007-4000-8000-000000000007",
+      "name": "Ustal opis",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict"
+          },
+          "conditions": [
+            {
+              "id": "c3",
+              "leftValue": "={{ $json.mediaUrl }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "5c1a1000-0008-4000-8000-000000000008",
+      "name": "Czy jest plik?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.mediaUrl }}",
+        "options": {
+          "timeout": 120000,
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          }
+        }
+      },
+      "id": "5c1a1000-0009-4000-8000-000000000009",
+      "name": "Pobierz zdjęcie lub film",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        -120
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://openrouter.ai/api/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: $json.imageModel, modalities: ['image', 'text'], messages: [ { role: 'user', content: 'Wygeneruj realistyczne, pionowe zdjęcie (4:5) do posta w aplikacji treningowej. Bez tekstu, logotypów i znaków wodnych. Temat: ' + ($json.temat || $json.description) } ] }) }}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "5c1a1000-0010-4000-8000-000000000010",
+      "name": "OpenRouter – obraz",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        120
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const url = $input.first().json.choices?.[0]?.message?.images?.[0]?.image_url?.url ?? '';\nconst match = /^data:(image\\/[\\w.+-]+);base64,(.+)$/s.exec(url);\nif (!match) {\n  throw new Error('Model nie zwrócił obrazu: ' + JSON.stringify($input.first().json).slice(0, 500));\n}\nconst extension = match[1].split('/')[1];\nreturn [{ json: {}, binary: { data: { data: match[2], mimeType: match[1], fileName: 'post.' + extension, fileExtension: extension } } }];"
+      },
+      "id": "5c1a1000-0011-4000-8000-000000000011",
+      "name": "Obraz na plik",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        120
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Ustal opis').first().json.kluskaUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "userId",
+              "value": "={{ $('Ustal opis').first().json.userId }}"
+            },
+            {
+              "name": "description",
+              "value": "={{ $('Ustal opis').first().json.description }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "id": "5c1a1000-0012-4000-8000-000000000012",
+      "name": "Kluska – opublikuj post",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1980,
+        0
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ $json }}",
+        "options": {
+          "responseCode": 201
+        }
+      },
+      "id": "5c1a1000-0013-4000-8000-000000000013",
+      "name": "Odpowiedź 201",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { error: 'Nie udało się opublikować posta.', details: String($json.error?.message ?? $json.error?.description ?? $json.error ?? '') } }}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "id": "5c1a1000-0014-4000-8000-000000000014",
+      "name": "Odpowiedź 502",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2200,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Post na tablicę społeczności (webhook → Kluska)\n\n```\ncurl -X POST https://TWOJ-N8N/webhook/social-post \\\n  -H \"Content-Type: application/json\" \\\n  -H \"X-Webhook-Key: TWOJ_KLUCZ\" \\\n  -d '{ \"temat\": \"rozgrzewka przed przysiadem\" }'\n```\n\n- `temat` – opis napisze AI\n- `opis` – gotowa treść (do 500 znaków), wtedy AI nie pisze opisu\n- `mediaUrl` – adres zdjęcia lub filmu (MP4, MOV, WebM); bez niego AI wygeneruje obraz\n- `userId` – ID lub e-mail autora (domyślny w węźle Konfiguracja)\n\n**Po imporcie ustaw trzy poświadczenia Header Auth:**\n1. Webhook: `X-Webhook-Key` i własny klucz\n2. Oba węzły OpenRouter: `Authorization` i `Bearer <klucz>`\n3. Kluska – opublikuj post: `x-api-key` i wartość `EXTERNAL_SOCIAL_API_KEY` z serwera\n\nW węźle Konfiguracja sprawdź `kluskaUrl` i `userId`. Opis API: docs/api-social.md",
+        "height": 560,
+        "width": 640,
+        "color": 4
+      },
+      "id": "5c1a1000-0015-4000-8000-000000000015",
+      "name": "Instrukcja",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -620
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Konfiguracja",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Konfiguracja": {
+      "main": [
+        [
+          {
+            "node": "Czy jest treść?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Czy jest treść?": {
+      "main": [
+        [
+          {
+            "node": "Czy opis jest gotowy?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Odpowiedź 400",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Czy opis jest gotowy?": {
+      "main": [
+        [
+          {
+            "node": "Ustal opis",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "OpenRouter – opis",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter – opis": {
+      "main": [
+        [
+          {
+            "node": "Ustal opis",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Odpowiedź 502",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ustal opis": {
+      "main": [
+        [
+          {
+            "node": "Czy jest plik?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Odpowiedź 502",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Czy jest plik?": {
+      "main": [
+        [
+          {
+            "node": "Pobierz zdjęcie lub film",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "OpenRouter – obraz",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter – obraz": {
+      "main": [
+        [
+          {
+            "node": "Obraz na plik",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Odpowiedź 502",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pobierz zdjęcie lub film": {
+      "main": [
+        [
+          {
+            "node": "Kluska – opublikuj post",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Odpowiedź 502",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Obraz na plik": {
+      "main": [
+        [
+          {
+            "node": "Kluska – opublikuj post",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Odpowiedź 502",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kluska – opublikuj post": {
+      "main": [
+        [
+          {
+            "node": "Odpowiedź 201",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Odpowiedź 502",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

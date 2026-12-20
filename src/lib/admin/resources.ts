@@ -82,6 +82,8 @@ export interface AdminResource {
   heavy?: string[];
   /** A dedicated screen with a richer editor for this resource. */
   page?: { href: string; label: string };
+  /** Records open and are created on their own page, `<editorPath>/<id>` and `<editorPath>/new`, instead of the side sheet. */
+  editorPath?: string;
   canCreate?: boolean;
   note?: string;
 }
@@ -1142,13 +1144,10 @@ export const ADMIN_RESOURCES: AdminResource[] = [
     search: ['title', 'description', 'trainerName'],
     sort: ['updatedAt', -1],
     columns: ['trainerId', 'status', 'assignedAthleteIds', 'updatedAt'],
+    editorPath: '/admin/data/surveys',
     fields: {
-      description: { widget: 'textarea' },
       trainerName: { label: 'Imię autora' },
       trainerId: { label: 'Autor' },
-      questions: {
-        help: 'Każde pytanie: id (unikalny tekst), type (open | closed), text, options (lista odpowiedzi dla closed), required.',
-      },
     },
   },
   {
@@ -1170,14 +1169,15 @@ export const ADMIN_RESOURCES: AdminResource[] = [
     singular: 'Post',
     group: 'content',
     icon: 'Image',
-    description: 'Zdjęcia publikowane w społeczności — moderacja.',
+    description: 'Zdjęcia i filmy publikowane w społeczności — moderacja.',
     title: ['description', 'authorNickname'],
     subtitle: 'authorNickname',
     search: ['description', 'authorNickname'],
     sort: ['createdAt', -1],
     columns: ['imageUrl', 'authorId', 'likesCount', 'createdAt'],
     fields: {
-      imageUrl: { widget: 'image' },
+      imageUrl: { label: 'Zdjęcie / okładka filmu', widget: 'image' },
+      videoUrl: { label: 'Film' },
       authorAvatarUrl: { label: 'Awatar autora', widget: 'image' },
       authorNickname: { label: 'Pseudonim autora' },
       description: { widget: 'textarea' },

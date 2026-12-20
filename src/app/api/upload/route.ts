@@ -1,22 +1,14 @@
 import { NextResponse } from 'next/server';
-import { randomUUID } from 'crypto';
-import { mkdir, writeFile } from 'fs/promises';
-import path from 'path';
 import { getRequestUser } from '@/lib/api-auth';
+import { MAX_UPLOAD_SIZE, storeUpload } from '@/lib/upload-storage';
 
 export const runtime = 'nodejs';
 
-/** On-disk upload folder (repo root / upload-data). */
-const UPLOAD_DIR = path.join(/* turbopackIgnore: true */ process.cwd(), 'upload-data');
-
-/** Hard cap per file — comfortably covers 100 MB exercise media. */
-const MAX_FILE_SIZE = 128 * 1024 * 1024;
-
 /**
  * Images (including animated GIF), audio (running-cue sound files) and
- * MP4/WebM video (exercise animations) are accepted.
+ * MP4/WebM/MOV video (exercise animations, community posts) are accepted.
  */
-const ALLOWED_TYPE_PREFIXES = ['image/', 'audio/', 'video/mp4', 'video/webm'];
+const ALLOWED_TYPE_PREFIXES = ['image/', 'audio/', 'video/mp4', 'video/webm', 'video/quicktime'];
 
 const EXTENSION_BY_TYPE: Record<string, string> = {
   'image/jpeg': 'jpg',
@@ -36,6 +28,7 @@ const EXTENSION_BY_TYPE: Record<string, string> = {
   'audio/aac': 'aac',
   'video/mp4': 'mp4',
   'video/webm': 'webm',
+  'video/quicktime': 'mov',
 };
 
 function extensionFor(file: File): string {
@@ -83,23 +76,18 @@ export async function POST(request: Request) {
         { status: 415 },
       );
     }
-    if (file.size > MAX_FILE_SIZE) {
+    if (file.size > MAX_UPLOAD_SIZE) {
       return NextResponse.json(
-        { error: `Plik jest za duży (maks. ${Math.round(MAX_FILE_SIZE / 1024 / 1024)} MB).` },
+        { error: `Plik jest za duży (maks. ${Math.round(MAX_UPLOAD_SIZE / 1024 / 1024)} MB).` },
         { status: 413 },
       );
     }
   }
 
-  await mkdir(UPLOAD_DIR, { recursive: true });
-
   const files = [] as { url: string; name: string; size: number; type: string }[];
   for (const file of inputs) {
-    const filename = `${randomUUID()}.${extensionFor(file)}`;
-    const buffer = Buffer.from(await file.arrayBuffer());
-    await writeFile(path.join(/* turbopackIgnore: true */ UPLOAD_DIR, filename), buffer);
     files.push({
-      url: `/upload-data/${filename}`,
+      url: await storeUpload(Buffer.from(await file.arrayBuffer()), extensionFor(file)),
       name: file.name,
       size: file.size,
       type: file.type,

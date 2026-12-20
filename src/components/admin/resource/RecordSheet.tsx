@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ComponentType } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowUpRight, Copy, Info, Link2, Loader2, Save, Trash2 } from 'lucide-react';
@@ -22,6 +22,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { FieldInput } from '@/components/admin/resource/FieldInput';
 import { resourceIcon } from '@/components/admin/resource/icons';
+import { SurveyResponsePreview } from '@/components/admin/surveys/SurveyResponsePreview';
 import { useToast } from '@/hooks/use-toast';
 import {
   AdminRequestError,
@@ -36,6 +37,15 @@ import {
 import { fieldLabel, getAdminResource, type AdminResource, type FieldMeta } from '@/lib/admin/resources';
 
 type Values = Record<string, unknown>;
+
+/**
+ * Resources read more often than edited: an existing record opens on a readable
+ * view, which replaces both the raw JSON tab and the form inputs of the fields
+ * it already shows in full.
+ */
+const PREVIEWS: Record<string, { Component: ComponentType<{ record: AdminRecord }>; covers: string[] }> = {
+  surveyResponses: { Component: SurveyResponsePreview, covers: ['answers'] },
+};
 
 const isEmpty = (value: unknown) =>
   value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0);
@@ -115,14 +125,16 @@ export function RecordSheet({ resourceKey, recordId, open, onOpenChange, preset,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, fields, loadedId, isCreate, presetKey]);
 
-  const groups = useMemo(
-    () => (resource && fields ? splitFields(resource, fields, isCreate) : null),
-    [resource, fields, isCreate]
-  );
+  const groups = useMemo(() => {
+    if (!resource || !fields) return null;
+    const covered = isCreate ? [] : (PREVIEWS[resourceKey]?.covers ?? []);
+    return splitFields(resource, fields.filter((field) => !covered.includes(field.path)), isCreate);
+  }, [resource, resourceKey, fields, isCreate]);
 
   if (!resource) return null;
   const Icon = resourceIcon(resource.icon);
   const locked = resourceKey === 'auditLogs';
+  const Preview = isCreate ? undefined : PREVIEWS[resourceKey]?.Component;
 
   const setValue = (path: string, value: unknown) => {
     setValues((current) => ({ ...current, [path]: value }));
@@ -291,8 +303,9 @@ export function RecordSheet({ resourceKey, recordId, open, onOpenChange, preset,
               )}
             </div>
           ) : (
-            <Tabs defaultValue="form" className="flex min-h-0 flex-1 flex-col">
+            <Tabs defaultValue={Preview ? 'preview' : 'form'} className="flex min-h-0 flex-1 flex-col">
               <TabsList className="mx-6 mt-4 w-fit">
+                {Preview && <TabsTrigger value="preview">Podgląd</TabsTrigger>}
                 <TabsTrigger value="form">Dane</TabsTrigger>
                 {!isCreate && (
                   <TabsTrigger value="relations">
@@ -304,8 +317,14 @@ export function RecordSheet({ resourceKey, recordId, open, onOpenChange, preset,
                     )}
                   </TabsTrigger>
                 )}
-                {!isCreate && <TabsTrigger value="json">JSON</TabsTrigger>}
+                {!isCreate && !Preview && <TabsTrigger value="json">JSON</TabsTrigger>}
               </TabsList>
+
+              {Preview && record && (
+                <TabsContent value="preview" className="mt-0 min-h-0 flex-1 overflow-y-auto px-6 py-4">
+                  <Preview record={record} />
+                </TabsContent>
+              )}
 
               <TabsContent value="form" className="mt-0 min-h-0 flex-1 overflow-y-auto px-6 py-4">
                 <div key={formKey} className="space-y-6">
@@ -388,7 +407,7 @@ export function RecordSheet({ resourceKey, recordId, open, onOpenChange, preset,
                 </TabsContent>
               )}
 
-              {!isCreate && (
+              {!isCreate && !Preview && (
                 <TabsContent value="json" className="mt-0 min-h-0 flex-1 overflow-y-auto px-6 py-4">
                   <pre className="overflow-x-auto rounded-md border bg-muted/40 p-3 font-mono text-xs leading-relaxed">
                     {JSON.stringify(record, null, 2)}

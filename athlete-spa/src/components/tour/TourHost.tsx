@@ -19,6 +19,7 @@ const GIVE_UP_MS = 12_000;
 function isScreenBusy(): boolean {
   if (document.visibilityState !== 'visible') return true;
   if (document.querySelector(OPEN_OVERLAY_SELECTOR)) return true;
+  if (document.querySelector('[data-app-search]')) return true;
   // Skeletons are pulsing <div>s; a pulsing icon is decoration and does not count.
   if (document.querySelector('#outlet div.animate-pulse, #outlet [aria-busy="true"]')) return true;
   const focused = document.activeElement;

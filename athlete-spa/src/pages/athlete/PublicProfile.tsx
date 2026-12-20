@@ -36,7 +36,8 @@ import { formatDate, plural, t } from '@/i18n';
 
 interface ProfilePost {
   id: string;
-  imageUrl: string;
+  imageUrl?: string;
+  videoUrl?: string;
   likesCount?: number;
 }
 

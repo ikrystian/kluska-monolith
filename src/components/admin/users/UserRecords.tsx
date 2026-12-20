@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -26,6 +27,7 @@ interface UserRecordsProps {
 /** One collection narrowed to a single user; a row opens the full record. */
 export function UserRecords({ resourceKey, filter, label, onDeleted }: UserRecordsProps) {
   const resource = getAdminResource(resourceKey)!;
+  const router = useRouter();
   const [page, setPage] = useState(1);
   const [recordId, setRecordId] = useState<string | null>(null);
   const { fields } = useAdminSchema(resourceKey);
@@ -70,7 +72,7 @@ export function UserRecords({ resourceKey, filter, label, onDeleted }: UserRecor
               </TableHeader>
               <TableBody>
                 {rows.map((row) => (
-                  <TableRow key={row.id} className="cursor-pointer" onClick={() => setRecordId(row.id)}>
+                  <TableRow key={row.id} className="cursor-pointer" onClick={() => (resource.editorPath ? router.push(`${resource.editorPath}/${row.id}`) : setRecordId(row.id))}>
                     <TableCell className="max-w-[22rem]">
                       {/* A button, so a record can be opened from the keyboard too. */}
                       <button type="button" className="block max-w-full truncate text-left font-medium hover:underline" title={row._label}>

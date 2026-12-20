@@ -18,7 +18,7 @@ import { useUser } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { SocialPost } from '@/lib/types';
 import { placeholderImages } from '@/lib/placeholder-images';
-import { resolveStoredImageUrl } from '@/lib/upload';
+import { PostMedia } from '@/components/social/PostMedia';
 
 interface PostCardProps {
   post: SocialPost;
@@ -140,12 +140,7 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
 
         {/* Image */}
         <div className="relative">
-          <img
-            src={resolveStoredImageUrl(post.imageUrl)}
-            alt="Post image"
-            className="w-full h-auto object-cover"
-            loading="lazy"
-          />
+          <PostMedia post={post} className="w-full h-auto max-h-[80vh] object-contain" />
         </div>
 
         {/* Content */}

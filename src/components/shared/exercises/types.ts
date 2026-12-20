@@ -41,7 +41,7 @@ export interface ExercisesListViewProps {
   /** Show non-variant counts in summary and filter badges - admin feature (default: false) */
   showNonVariantCounts?: boolean;
 
-  /** Show the "Niekompletne" / "Tylko opublikowane" filter chips - admin feature (default: false) */
+  /** Show the "Niekompletne" / "Kompletne" / "Tylko opublikowane" filter chips - admin feature (default: false) */
   showStatusFilters?: boolean;
 
   /** Show the QR code for the public exercise page in the details - admin feature (default: false) */
@@ -123,7 +123,7 @@ export interface ExerciseFiltersProps {
   sort?: ExerciseSort;
   onSortChange?: (sort: ExerciseSort) => void;
   showUsageSort?: boolean;
-  /** Chipy „Niekompletne” i „Tylko opublikowane” (panel admina). */
+  /** Chipy „Niekompletne”, „Kompletne” i „Tylko opublikowane” (panel admina). */
   showStatusFilters?: boolean;
 }
 

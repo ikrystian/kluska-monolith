@@ -18,7 +18,7 @@ import { Form, FormControl, FormField, FormItem, FormMessage } from '@/component
 import { useToast } from '@/hooks/use-toast';
 import { useUpdateDoc } from '@/lib/db-hooks';
 import { SocialPost } from '@/lib/types';
-import { resolveStoredImageUrl } from '@/lib/upload';
+import { PostMedia } from '@/components/social/PostMedia';
 
 const editPostSchema = z.object({
     description: z.string().max(500, 'Opis może mieć maksymalnie 500 znaków'),
@@ -99,11 +99,7 @@ export function EditPostDialog({ open, onOpenChange, post, onSuccess }: EditPost
                     <div className="space-y-4">
                         {/* Current Image Preview */}
                         <div className="relative">
-                            <img
-                                src={resolveStoredImageUrl(post.imageUrl)}
-                                alt="Post image"
-                                className="w-full h-48 object-cover rounded-lg"
-                            />
+                            <PostMedia post={post} thumbnail className="w-full h-48 object-cover rounded-lg" />
                         </div>
 
                         <Form {...form}>

@@ -3,11 +3,13 @@ import { addDays, format, isAfter, startOfDay, startOfWeek, subMonths } from 'da
 import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
 import { CalendarCheck, CalendarDays, Dumbbell, Flame, Heart, MapPin, Medal, Star, Target, Trophy, Weight, Zap, type LucideIcon } from 'lucide-react';
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { SectionHeader } from '@/components/ui/section';
 import { CountUp, EquatorCard, fmtNumber } from '@/components/dashboard/summary-visuals';
 import { tint } from '@/components/profile/profile-ui';
 import { rewardIcon } from '@/components/rewards/reward-meta';
 import { ImageLightbox } from '@/components/shared/ImageLightbox';
+import { PostMedia, PostThumbnail } from './PostMedia';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { resolveStoredImageUrl } from '@/lib/upload';
 import { cn } from '@/lib/utils';
@@ -55,7 +57,7 @@ export interface AthleteProfileData {
   topExercises: { name: string; volume: number }[];
   activityCalendar: string[];
   recentWorkouts: { name: string; date: string; duration?: number; exerciseCount: number }[];
-  socialPhotos: { id: string; imageUrl: string; description?: string; likesCount?: number; createdAt: string }[];
+  socialPhotos: { id: string; imageUrl?: string; videoUrl?: string; description?: string; likesCount?: number; createdAt: string }[];
   workoutSessions?: ProfileWorkoutSession[];
   plannedMuscleLoad?: Record<string, number>;
 }
@@ -425,9 +427,12 @@ export function FavoriteGymsSection({ gyms }: { gyms: AthleteProfileData['favori
 
 /* ---------- Photos ---------- */
 
-export function PhotoGrid({ photos, name }: { photos: { id: string; imageUrl: string; description?: string; likesCount?: number }[]; name: string }) {
+export function PhotoGrid({ photos, name }: { photos: { id: string; imageUrl?: string; videoUrl?: string; description?: string; likesCount?: number }[]; name: string }) {
   const [index, setIndex] = useState<number | null>(null);
-  const images = useMemo(() => photos.map(photo => resolveStoredImageUrl(photo.imageUrl)), [photos]);
+  const [video, setVideo] = useState<(typeof photos)[number] | null>(null);
+  // The lightbox shows photos only; videos open in their own player.
+  const stills = useMemo(() => photos.filter(photo => !photo.videoUrl), [photos]);
+  const images = useMemo(() => stills.map(photo => resolveStoredImageUrl(photo.imageUrl)), [stills]);
 
   return (
     <>
@@ -436,11 +441,15 @@ export function PhotoGrid({ photos, name }: { photos: { id: string; imageUrl: st
           <li key={photo.id}>
             <button
               type="button"
-              onClick={() => setIndex(i)}
-              aria-label={t('Powiększ zdjęcie {index} z {total}', { index: i + 1, total: photos.length })}
+              onClick={() => (photo.videoUrl ? setVideo(photo) : setIndex(stills.indexOf(photo)))}
+              aria-label={
+                photo.videoUrl
+                  ? t('Odtwórz film {index} z {total}', { index: i + 1, total: photos.length })
+                  : t('Powiększ zdjęcie {index} z {total}', { index: i + 1, total: photos.length })
+              }
               className="relative block aspect-square w-full overflow-hidden rounded-xl bg-muted press"
             >
-              <img src={resolveMediaUrl(images[i])} alt={photo.description ?? ''} loading="lazy" className="h-full w-full object-cover" />
+              <PostThumbnail post={photo} className="h-full w-full" />
               {!!photo.likesCount && (
                 <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-xs font-semibold text-white">
                   <Heart className="h-3 w-3 fill-current" />
@@ -452,6 +461,12 @@ export function PhotoGrid({ photos, name }: { photos: { id: string; imageUrl: st
         ))}
       </ul>
       <ImageLightbox images={images} index={index} onIndexChange={setIndex} title={t('Zdjęcia: {name}', { name })} />
+      <Dialog open={!!video} onOpenChange={open => !open && setVideo(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogTitle className="pr-8 text-base">{video?.description || t('Film z treningu')}</DialogTitle>
+          {video && <PostMedia post={video} className="max-h-[70vh] w-full rounded-lg" />}
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

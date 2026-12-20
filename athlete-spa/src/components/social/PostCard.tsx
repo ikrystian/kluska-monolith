@@ -13,9 +13,8 @@ import {
 import { useUser } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { SocialPost } from '@/lib/types';
-import { resolveMediaUrl } from '@/lib/api-client';
-import { resolveStoredImageUrl } from '@/lib/upload';
 import { LikeButton } from './LikeButton';
+import { PostMedia } from './PostMedia';
 import { SocialAvatar } from './SocialAvatar';
 import { dateLocale, t } from '@/i18n';
 
@@ -141,15 +140,10 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
         <p className="whitespace-pre-wrap break-words pb-3 text-[15px] leading-relaxed">{post.description}</p>
       )}
 
-      {/* Image */}
+      {/* Photo or video */}
       <div>
         <div className="overflow-hidden rounded-lg bg-secondary">
-          <img
-            src={resolveMediaUrl(resolveStoredImageUrl(post.imageUrl))}
-            alt={post.description ? t('Zdjęcie: {description}', { description: post.description }) : t('Zdjęcie z treningu')}
-            className="block max-h-[30rem] w-full object-cover"
-            loading="lazy"
-          />
+          <PostMedia post={post} className="block max-h-[30rem] w-full" />
         </div>
       </div>
 

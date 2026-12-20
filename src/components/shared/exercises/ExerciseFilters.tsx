@@ -18,7 +18,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { cn } from '@/lib/utils';
-import { ArrowUpDown, CircleDashed, Eye, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowUpDown, CircleCheck, CircleDashed, Eye, Search, SlidersHorizontal, X } from 'lucide-react';
 import {
   EMPTY_EXERCISE_FILTERS,
   ExerciseLibraryFilters,
@@ -263,10 +263,15 @@ export function ExerciseFilters({
 
         {showStatusFilters && (
           <>
-            <Chip active={Boolean(filters.onlyIncomplete)} onClick={() => set({ onlyIncomplete: !filters.onlyIncomplete })}>
+            <Chip active={Boolean(filters.onlyIncomplete)} onClick={() => set({ onlyIncomplete: !filters.onlyIncomplete, onlyComplete: false })}>
               <CircleDashed className="h-3.5 w-3.5" />
               <span>Niekompletne</span>
               {filters.onlyIncomplete && <X className="h-3.5 w-3.5 text-muted-foreground" />}
+            </Chip>
+            <Chip active={Boolean(filters.onlyComplete)} onClick={() => set({ onlyComplete: !filters.onlyComplete, onlyIncomplete: false })}>
+              <CircleCheck className="h-3.5 w-3.5" />
+              <span>Kompletne</span>
+              {filters.onlyComplete && <X className="h-3.5 w-3.5 text-muted-foreground" />}
             </Chip>
             <Chip active={Boolean(filters.onlyPublished)} onClick={() => set({ onlyPublished: !filters.onlyPublished })}>
               <Eye className="h-3.5 w-3.5" />

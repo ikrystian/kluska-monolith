@@ -133,7 +133,8 @@ interface PublicProfileResponse {
     }>;
     socialPhotos: Array<{
         id: string;
-        imageUrl: string;
+        imageUrl?: string;
+        videoUrl?: string;
         description: string;
         likesCount: number;
         createdAt: string;
@@ -254,7 +255,7 @@ async function buildProfile(athleteId: string): Promise<SerializedJson | null> {
         PersonalRecord.countDocuments({ athleteId }),
         // Social photos (last 12)
         SocialPost.find({ authorId: athleteId })
-            .select('imageUrl description likesCount createdAt')
+            .select('imageUrl videoUrl description likesCount createdAt')
             .sort({ createdAt: -1 })
             .limit(12)
             .lean(),
@@ -610,6 +611,7 @@ async function buildProfile(athleteId: string): Promise<SerializedJson | null> {
         socialPhotos: socialPosts.map(post => ({
             id: post._id.toString(),
             imageUrl: post.imageUrl,
+            videoUrl: post.videoUrl,
             description: post.description,
             likesCount: post.likesCount,
             createdAt: post.createdAt.toISOString(),

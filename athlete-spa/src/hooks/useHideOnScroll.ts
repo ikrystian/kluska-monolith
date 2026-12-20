@@ -46,6 +46,8 @@ export function useHideOnScroll(root: HTMLElement | null, resetKey: string, enab
     const onScroll = (event: Event) => {
       const el = event.target;
       if (!(el instanceof Element)) return;
+      // The search panel lies over the screen; its scroll says nothing about the chrome.
+      if (el.closest('[data-app-search]')) return;
 
       const top = el.scrollTop;
       const delta = top - (lastTops.get(el) ?? top);

@@ -57,6 +57,12 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: true,
   },
 
+  experimental: {
+    // src/proxy.ts buffers /api bodies and silently cuts them at 10 MB by default,
+    // which breaks video uploads. Keep above MAX_UPLOAD_SIZE (lib/upload-storage).
+    proxyClientMaxBodySize: '136mb',
+  },
+
   images: {
     remotePatterns: [
       {

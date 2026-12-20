@@ -94,6 +94,7 @@ function facetsUrl(filters: ExerciseLibraryFilters): string {
     equipment: JSON.stringify(filters.equipment),
     category: JSON.stringify(filters.category),
     ...(filters.onlyIncomplete ? { onlyIncomplete: '1' } : {}),
+    ...(filters.onlyComplete ? { onlyComplete: '1' } : {}),
     ...(filters.onlyPublished ? { onlyPublished: '1' } : {}),
   });
   return `/api/admin/exercises/facets?${qs.toString()}`;

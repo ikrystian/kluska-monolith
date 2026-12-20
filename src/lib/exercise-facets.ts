@@ -160,6 +160,7 @@ export function getNonVariantExerciseFacets(filters: ExerciseLibraryFilters): Pr
     equipment: [...filters.equipment].sort(),
     category: [...filters.category].sort(),
     onlyIncomplete: Boolean(filters.onlyIncomplete),
+    onlyComplete: Boolean(filters.onlyComplete),
     onlyPublished: Boolean(filters.onlyPublished),
   };
   return cached(

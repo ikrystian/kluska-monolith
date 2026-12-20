@@ -17,6 +17,7 @@ import {
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { uploadClientFiles } from '@/lib/upload';
+import { createVideoPoster, UnplayableVideoError } from '@/lib/video-poster';
 import { useCreateDoc, useUser } from '@/lib/db-hooks';
 import { useUserProfile } from '@/contexts/UserProfileContext';
 import { t } from '@/i18n';
@@ -24,6 +25,11 @@ import { t } from '@/i18n';
 const createPostSchema = z.object({
   description: z.string().max(500, t('Opis może mieć maksymalnie 500 znaków')),
 });
+
+const MAX_IMAGE_MB = 4;
+const MAX_VIDEO_MB = 100;
+/** What /api/upload stores; MOV is what iPhones record. */
+const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
 
 type CreatePostFormValues = z.infer<typeof createPostSchema>;
 
@@ -52,22 +58,26 @@ export function CreatePostDialog({ open, onOpenChange, authorNickname, onSuccess
 
   const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
+    // Lets the same file be picked again after it was removed.
+    event.target.value = '';
     if (file) {
+      const isVideo = VIDEO_TYPES.includes(file.type);
       // Validate file type
-      if (!file.type.startsWith('image/')) {
+      if (!isVideo && !file.type.startsWith('image/')) {
         toast({
           title: t('Nieprawidłowy typ pliku'),
-          description: t('Wybierz plik graficzny.'),
+          description: t('Wybierz zdjęcie albo film MP4, MOV lub WebM.'),
           variant: 'destructive',
         });
         return;
       }
 
-      // Validate file size (4MB limit)
-      if (file.size > 4 * 1024 * 1024) {
+      if (file.size > (isVideo ? MAX_VIDEO_MB : MAX_IMAGE_MB) * 1024 * 1024) {
         toast({
           title: t('Plik jest za duży'),
-          description: t('Wybierz obraz mniejszy niż 4 MB.'),
+          description: isVideo
+            ? t('Wybierz film mniejszy niż {size} MB.', { size: MAX_VIDEO_MB })
+            : t('Wybierz obraz mniejszy niż 4 MB.'),
           variant: 'destructive',
         });
         return;
@@ -79,7 +89,7 @@ export function CreatePostDialog({ open, onOpenChange, authorNickname, onSuccess
     }
   };
 
-  const removeImage = () => {
+  const removeMedia = () => {
     setSelectedFile(null);
     if (previewUrl) {
       URL.revokeObjectURL(previewUrl);
@@ -93,21 +103,18 @@ export function CreatePostDialog({ open, onOpenChange, authorNickname, onSuccess
     setIsUploading(true);
 
     try {
-      // Upload image first
-      const uploadResult = await uploadClientFiles([selectedFile]);
-
-      if (uploadResult.length === 0) {
-        throw new Error('Upload failed');
-      }
-
-      const imageUrl = uploadResult[0].url; // Public /upload-data/... path
+      // Upload the media first; a video also gets a cover frame when one can be captured.
+      const isVideo = selectedFile.type.startsWith('video/');
+      const poster = isVideo ? await createVideoPoster(selectedFile) : null;
+      const [media, cover] = await uploadClientFiles(poster ? [selectedFile, poster] : [selectedFile]);
+      if (!media) throw new Error('Upload failed');
 
       // Create post
       await createDoc('socialPosts', {
         authorId: user.uid,
         authorNickname: authorNickname || user.name || 'Anonymous',
         authorAvatarUrl: userProfile?.avatarUrl || undefined,
-        imageUrl,
+        ...(isVideo ? { videoUrl: media.url, imageUrl: cover?.url } : { imageUrl: media.url }),
         description: data.description,
         likes: [],
         likesCount: 0,
@@ -120,14 +127,17 @@ export function CreatePostDialog({ open, onOpenChange, authorNickname, onSuccess
 
       // Reset form
       form.reset();
-      removeImage();
+      removeMedia();
       onOpenChange(false);
       onSuccess?.();
     } catch (error) {
       console.error('Error creating post:', error);
       toast({
         title: t('Błąd'),
-        description: t('Nie udało się utworzyć posta. Spróbuj ponownie.'),
+        description:
+          error instanceof UnplayableVideoError
+            ? t('Nie można odtworzyć tego filmu. Zapisz go jako MP4 (H.264) i spróbuj ponownie.')
+            : t('Nie udało się utworzyć posta. Spróbuj ponownie.'),
         variant: 'destructive',
       });
     } finally {
@@ -138,7 +148,7 @@ export function CreatePostDialog({ open, onOpenChange, authorNickname, onSuccess
   const handleOpenChange = (newOpen: boolean) => {
     if (!newOpen && !isUploading) {
       form.reset();
-      removeImage();
+      removeMedia();
     }
     onOpenChange(newOpen);
   };
@@ -155,13 +165,13 @@ export function CreatePostDialog({ open, onOpenChange, authorNickname, onSuccess
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            {/* Image Upload */}
+            {/* Photo or video */}
             <div className="space-y-2">
               {!previewUrl ? (
                 <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-8 text-center">
                   <input
                     type="file"
-                    accept="image/*"
+                    accept={['image/*', ...VIDEO_TYPES].join(',')}
                     onChange={handleFileSelect}
                     className="hidden"
                     id="image-upload"
@@ -169,26 +179,39 @@ export function CreatePostDialog({ open, onOpenChange, authorNickname, onSuccess
                   <label htmlFor="image-upload" className="cursor-pointer">
                     <Upload className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
                     <p className="text-sm text-muted-foreground">
-                      {t('Kliknij, aby dodać zdjęcie')}
+                      {t('Kliknij, aby dodać zdjęcie lub film')}
                     </p>
                     <p className="text-xs text-muted-foreground mt-1">
-                      {t('PNG, JPG do 4 MB')}
+                      {t('Zdjęcie do 4 MB, film do {size} MB', { size: MAX_VIDEO_MB })}
                     </p>
                   </label>
                 </div>
               ) : (
                 <div className="relative">
-                  <img
-                    src={previewUrl}
-                    alt={t('Podgląd')}
-                    className="w-full h-48 object-cover rounded-lg"
-                  />
+                  {selectedFile?.type.startsWith('video/') ? (
+                    <video
+                      src={previewUrl}
+                      aria-label={t('Podgląd')}
+                      className="h-64 w-full rounded-lg bg-black object-contain"
+                      controls
+                      muted
+                      playsInline
+                    />
+                  ) : (
+                    <img
+                      src={previewUrl}
+                      alt={t('Podgląd')}
+                      className="w-full h-48 object-cover rounded-lg"
+                    />
+                  )}
                   <Button
                     type="button"
                     variant="destructive"
                     size="sm"
                     className="absolute top-2 right-2"
-                    onClick={removeImage}
+                    aria-label={t('Usuń')}
+                    disabled={isUploading}
+                    onClick={removeMedia}
                   >
                     <X className="h-4 w-4" />
                   </Button>

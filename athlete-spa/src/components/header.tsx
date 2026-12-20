@@ -1,8 +1,11 @@
+import { useRef } from 'react';
+import { AnimatePresence } from 'framer-motion';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronLeft, Settings } from 'lucide-react';
+import { ChevronLeft, Search, Settings } from 'lucide-react';
 import { BrandTitle } from './BrandTitle';
 import { NotificationBell } from './notifications/NotificationBell';
 import { QuickChatWidget } from './chat/QuickChatWidget';
+import { AppSearchBar, AppSearchPanel, useAppSearch } from './search/AppSearch';
 import { useHeaderTitle } from '@/contexts/HeaderTitleContext';
 import { useUserProfile } from '@/contexts/UserProfileContext';
 import { getScreenTitle, isRootPath, keepsChromeVisible } from '@/lib/athlete-nav';
@@ -18,6 +21,8 @@ export function AppHeader() {
   const { customTitle } = useHeaderTitle();
   const { userProfile } = useUserProfile();
   const snow = useSnow();
+  const appSearch = useAppSearch();
+  const searchButtonRef = useRef<HTMLButtonElement>(null);
 
   const isSettings = pathname === '/athlete/settings' || (pathname === '/athlete/you' && new URLSearchParams(search).get('tab') === 'settings');
   // Root screens are reachable from the bottom bar, so they get a big title.
@@ -44,59 +49,95 @@ export function AppHeader() {
     }
   };
 
+  const cancelSearch = () => {
+    appSearch.close();
+    // The button is inert until the bar over it is gone.
+    requestAnimationFrame(() => searchButtonRef.current?.focus());
+  };
+
   // One header for every athlete screen: same height, title style and right-hand
   // actions. Only the leading slot changes — a back button on subpages, nothing
-  // on the root screens the bottom bar reaches.
+  // on the root screens the bottom bar reaches. Searching covers the whole row.
   return (
-    <header
-      className={cn(
-        'app-column fixed inset-x-0 top-0 z-30 h-[var(--app-top)] border-b border-border bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl transition-transform duration-300 ease-out',
-        snow && 'border-b border-sky-300/30 bg-gradient-to-b from-sky-200/20 via-background/90 to-background/90 dark:border-sky-200/15 dark:from-sky-300/[0.08]',
-        !keepHeaderVisible && 'group-data-[chrome=hidden]/chrome:-translate-y-full'
-      )}
-    >
-      <div className="flex h-[var(--header-h)] items-center gap-1 pl-2 pr-2">
-        {!isRoot && (
-          <button
-            type="button"
-            onClick={goBack}
-            aria-label={t('Wstecz')}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-foreground press active:bg-secondary"
-          >
-            <ChevronLeft className="h-6 w-6" />
-          </button>
+    <>
+      <header
+        className={cn(
+          'app-column fixed inset-x-0 top-0 z-30 h-[var(--app-top)] border-b border-border bg-background/95 pt-[env(safe-area-inset-top)] backdrop-blur-xl transition-transform duration-300 ease-out',
+          snow && 'border-b border-sky-300/30 bg-gradient-to-b from-sky-200/20 via-background/90 to-background/90 dark:border-sky-200/15 dark:from-sky-300/[0.08]',
+          !keepHeaderVisible && !appSearch.searching && 'group-data-[chrome=hidden]/chrome:-translate-y-full'
         )}
-
-        <h1 className={cn('flex min-w-0 flex-1 items-baseline gap-2', isRoot && 'pl-2')}>
-          {screenTitle && (
-            <span className="font-poster inline-flex min-w-0 items-center gap-1.5 text-[1.875rem]">
-              {isToday ? (
-                <BrandTitle text={screenTitle} />
-              ) : (
-                <span className="truncate"><span className="mr-0.5 text-primary">#</span>{screenTitle}</span>
-              )}
-              {snow && <FrostSparkle className="h-3.5 w-3.5 shrink-0 text-sky-400/80 dark:text-sky-200/80" />}
-            </span>
-          )}
-        </h1>
-
-        <div data-tour="header-actions" className="flex shrink-0 items-center">
-          <NotificationBell />
-          <QuickChatWidget />
-          <Link
-            to={isSettings ? '/athlete/you' : '/athlete/settings'}
-            onClick={() => haptic('tap')}
-            aria-label={isSettings ? t('Wróć do profilu') : t('Ustawienia')}
-            className={cn(
-              'relative grid h-11 w-11 place-items-center rounded-full press active:bg-secondary',
-              isSettings ? 'text-primary bg-secondary' : 'text-foreground'
+      >
+        <div className="relative">
+          <div inert={appSearch.searching} className="flex h-[var(--header-h)] items-center gap-1 pl-2 pr-2">
+            {!isRoot && (
+              <button
+                type="button"
+                onClick={goBack}
+                aria-label={t('Wstecz')}
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-foreground press active:bg-secondary"
+              >
+                <ChevronLeft className="h-6 w-6" />
+              </button>
             )}
-          >
-            <Settings className="h-[22px] w-[22px]" />
-          </Link>
+
+            <h1 className={cn('flex min-w-0 flex-1 items-baseline gap-2', isRoot && 'pl-2')}>
+              {screenTitle && (
+                <span
+                  className={cn(
+                    'font-poster inline-flex min-w-0 items-center gap-1.5 text-[1.875rem]',
+                    // The wordmark shrinks to fit beside the four actions on narrow phones instead of being cut.
+                    isToday && 'text-[clamp(1.125rem,calc((100vw-204px)/6.3),1.875rem)]'
+                  )}
+                >
+                  {isToday ? (
+                    <BrandTitle text={screenTitle} />
+                  ) : (
+                    <span className="truncate"><span className="mr-0.5 text-primary">#</span>{screenTitle}</span>
+                  )}
+                  {snow && <FrostSparkle className="h-3.5 w-3.5 shrink-0 text-sky-400/80 dark:text-sky-200/80" />}
+                </span>
+              )}
+            </h1>
+
+            <div data-tour="header-actions" className="flex shrink-0 items-center">
+              <NotificationBell />
+              <QuickChatWidget />
+              <button
+                ref={searchButtonRef}
+                type="button"
+                data-tour="menu-search"
+                onClick={() => {
+                  haptic('tap');
+                  appSearch.open();
+                }}
+                aria-label={t('Szukaj w aplikacji')}
+                aria-expanded={appSearch.searching}
+                className="grid h-11 w-11 place-items-center rounded-full text-foreground press active:bg-secondary"
+              >
+                <Search className="h-[22px] w-[22px]" />
+              </button>
+              <Link
+                to={isSettings ? '/athlete/you' : '/athlete/settings'}
+                onClick={() => haptic('tap')}
+                aria-label={isSettings ? t('Wróć do profilu') : t('Ustawienia')}
+                className={cn(
+                  'relative grid h-11 w-11 place-items-center rounded-full press active:bg-secondary',
+                  isSettings ? 'text-primary bg-secondary' : 'text-foreground'
+                )}
+              >
+                <Settings className="h-[22px] w-[22px]" />
+              </Link>
+            </div>
+          </div>
+          <AnimatePresence>
+            {appSearch.searching && <AppSearchBar key="search-bar" search={appSearch} onCancel={cancelSearch} />}
+          </AnimatePresence>
         </div>
-      </div>
-      {snow && <SnowEdge edge="bottom" />}
-    </header>
+        {snow && <SnowEdge edge="bottom" />}
+      </header>
+      <AnimatePresence>
+        {appSearch.searching && <AppSearchPanel key="search-panel" search={appSearch} />}
+      </AnimatePresence>
+    </>
   );
 }

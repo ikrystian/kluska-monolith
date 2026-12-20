@@ -105,6 +105,12 @@ export function ResourceView({ resourceKey }: { resourceKey: string }) {
     return filters;
   }, [searchParams]);
   const openRecordId = searchParams.get('record');
+  const editorPath = resource?.editorPath;
+
+  // Links across the panel point at `?record=<id>`; a resource with its own editor page opens there.
+  useEffect(() => {
+    if (editorPath && openRecordId) router.replace(`${editorPath}/${openRecordId}`);
+  }, [editorPath, openRecordId, router]);
 
   const setParam = (key: string, value: string | null) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -241,7 +247,7 @@ export function ResourceView({ resourceKey }: { resourceKey: string }) {
             </Button>
           )}
           {canCreate && (
-            <Button onClick={() => setCreating(true)}>
+            <Button onClick={() => (editorPath ? router.push(`${editorPath}/new?${searchParams.toString()}`) : setCreating(true))}>
               <Plus className="mr-2 h-4 w-4" /> Dodaj
             </Button>
           )}
@@ -360,7 +366,7 @@ export function ResourceView({ resourceKey }: { resourceKey: string }) {
                     <TableRow
                       key={row.id}
                       className={cn('cursor-pointer', selected.has(row.id) && 'bg-muted/50')}
-                      onClick={() => setParam('record', row.id)}
+                      onClick={() => (editorPath ? router.push(`${editorPath}/${row.id}`) : setParam('record', row.id))}
                     >
                       {!locked && (
                         <TableCell onClick={(event) => event.stopPropagation()}>
@@ -438,7 +444,7 @@ export function ResourceView({ resourceKey }: { resourceKey: string }) {
       <RecordSheet
         resourceKey={resourceKey}
         recordId={creating ? null : openRecordId}
-        open={creating || Boolean(openRecordId)}
+        open={!editorPath && (creating || Boolean(openRecordId))}
         onOpenChange={(open) => {
           if (open) return;
           setCreating(false);

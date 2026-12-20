@@ -17,7 +17,10 @@ export interface SocialPost {
   authorId: string;
   authorNickname: string;
   authorAvatarUrl?: string;
-  imageUrl: string;
+  /** The photo, or the cover frame of a video (absent when no frame could be captured). */
+  imageUrl?: string;
+  /** Set for video posts only. */
+  videoUrl?: string;
   description?: string;
   likes: string[];
   createdAt: Timestamp;

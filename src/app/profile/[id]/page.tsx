@@ -1,5 +1,6 @@
 'use client';
 
+import { PostMedia } from '@/components/social/PostMedia';
 import { useEffect, useState, use } from 'react';
 import { motion } from 'framer-motion';
 import { format, differenceInDays, startOfWeek, eachDayOfInterval, subMonths } from 'date-fns';
@@ -121,7 +122,8 @@ interface PublicProfileData {
     }>;
     socialPhotos: Array<{
         id: string;
-        imageUrl: string;
+        imageUrl?: string;
+        videoUrl?: string;
         description: string;
         likesCount: number;
         createdAt: string;
@@ -493,11 +495,6 @@ export default function PublicProfilePage({ params }: { params: Promise<{ id: st
 
     // Normalise a stored image reference. New uploads store a `/upload-data/...`
     // path (or an absolute URL); legacy rows stored a bare UploadThing key.
-    const getImageUrl = (imageUrl: string) => {
-        if (/^(https?:|\/)/.test(imageUrl)) return imageUrl;
-        return `https://utfs.io/f/${imageUrl}`;
-    };
-
     return (
         <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 overflow-x-hidden">
             {/* Animated background elements */}
@@ -1170,9 +1167,9 @@ export default function PublicProfilePage({ params }: { params: Promise<{ id: st
                                         className="relative aspect-square rounded-xl overflow-hidden cursor-pointer group"
                                         onClick={() => setSelectedPhoto(photo)}
                                     >
-                                        <img
-                                            src={getImageUrl(photo.imageUrl)}
-                                            alt={photo.description || 'Zdjęcie'}
+                                        <PostMedia
+                                            post={photo}
+                                            thumbnail
                                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                                         />
                                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
@@ -1212,9 +1209,8 @@ export default function PublicProfilePage({ params }: { params: Promise<{ id: st
                         >
                             <X className="h-6 w-6" />
                         </button>
-                        <img
-                            src={getImageUrl(selectedPhoto.imageUrl)}
-                            alt={selectedPhoto.description || 'Zdjęcie'}
+                        <PostMedia
+                            post={selectedPhoto}
                             className="w-full h-auto max-h-[80vh] object-contain rounded-xl"
                         />
                         <div className="mt-4 text-white">

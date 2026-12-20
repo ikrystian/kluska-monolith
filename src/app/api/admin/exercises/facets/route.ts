@@ -34,6 +34,7 @@ export async function GET(request: NextRequest) {
       equipment: parseStringArray(searchParams.get('equipment')),
       category: parseStringArray(searchParams.get('category')),
       onlyIncomplete: searchParams.get('onlyIncomplete') === '1',
+      onlyComplete: searchParams.get('onlyComplete') === '1',
       onlyPublished: searchParams.get('onlyPublished') === '1',
     };
 

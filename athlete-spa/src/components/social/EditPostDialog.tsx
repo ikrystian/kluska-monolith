@@ -18,8 +18,7 @@ import { Form, FormControl, FormField, FormItem, FormMessage } from '@/component
 import { useToast } from '@/hooks/use-toast';
 import { useUpdateDoc } from '@/lib/db-hooks';
 import { SocialPost } from '@/lib/types';
-import { resolveMediaUrl } from '@/lib/api-client';
-import { resolveStoredImageUrl } from '@/lib/upload';
+import { PostThumbnail } from './PostMedia';
 import { t } from '@/i18n';
 
 const editPostSchema = z.object({
@@ -99,13 +98,9 @@ export function EditPostDialog({ open, onOpenChange, post, onSuccess }: EditPost
 
                 {post && (
                     <div className="space-y-4">
-                        {/* Current Image Preview */}
+                        {/* Current photo or video */}
                         <div className="relative">
-                            <img
-                                src={resolveMediaUrl(resolveStoredImageUrl(post.imageUrl))}
-                                alt={t('Zdjęcie posta')}
-                                className="w-full h-48 object-cover rounded-lg"
-                            />
+                            <PostThumbnail post={post} className="w-full h-48 rounded-lg" />
                         </div>
 
                         <Form {...form}>

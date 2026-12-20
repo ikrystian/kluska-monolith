@@ -228,6 +228,13 @@ export function navLeafColor(leaf: NavLeaf): string {
   return leaf.color ?? findNavGroup(leaf.href)?.color ?? 'hsl(var(--muted-foreground))';
 }
 
+/** Screens for finding a trainer; hidden from the menu and search once one is assigned. */
+const WITHOUT_TRAINER_HREFS = ['/athlete/trainers'];
+
+export function isLeafVisible(leaf: NavLeaf, hasTrainer: boolean): boolean {
+  return !(hasTrainer && WITHOUT_TRAINER_HREFS.includes(leaf.href));
+}
+
 /** Lower-cased, diacritics stripped — "ćwiczenia" matches "cwiczenia". */
 function normalize(text: string): string {
   return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ł/g, 'l').replace(/ß/g, 'ss').toLowerCase();
