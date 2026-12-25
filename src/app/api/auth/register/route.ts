@@ -4,9 +4,19 @@ import { User } from '@/models/User';
 import { WELCOME_MESSAGE_DELAY_MS } from '@/lib/welcome-message';
 import { EMAIL_RE, MIN_PASSWORD_LENGTH, TERMS_VERSION, issueEmailVerification } from '@/lib/account';
 import { recordRegistrationConsent } from '@/lib/consent';
+import { getAppSettings } from '@/lib/app-settings';
+import { clientIp } from '@/lib/request-meta';
+import { createRateLimiter, tooManyRequests } from '@/lib/rate-limit';
+
+// Per address and hour; a shared gym network still fits.
+const registrations = createRateLimiter({ limit: 20, windowMs: 60 * 60_000 });
 
 export async function POST(request: NextRequest) {
   try {
+    const ip = clientIp(request.headers);
+    const wait = ip ? registrations.take(ip) : 0;
+    if (wait > 0) return tooManyRequests(wait);
+
     const { name, email, password, role, guestDeviceId, acceptTerms, client } = await request.json();
 
     if (!name || !email || !password || !role) {
@@ -21,6 +31,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: 'Nieprawidłowy typ konta.' },
         { status: 400 }
+      );
+    }
+
+    // Same admin switch as /api/account/become-trainer: a trainer account can reach
+    // athletes' data, so it must not be open to anyone while the switch is off.
+    if (role === 'trainer' && !(await getAppSettings()).trainerSignupEnabled) {
+      return NextResponse.json(
+        { error: 'Rejestracja kont trenera jest chwilowo niedostępna.' },
+        { status: 403 }
       );
     }
 

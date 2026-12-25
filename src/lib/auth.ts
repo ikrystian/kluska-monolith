@@ -5,8 +5,24 @@ import bcrypt from 'bcryptjs';
 import { connectToDatabase } from '@/lib/mongodb';
 import { User } from '@/models/User';
 import { env } from '@/lib/env';
+import { clientIp } from '@/lib/request-meta';
+import { createRateLimiter, TOO_MANY_ATTEMPTS } from '@/lib/rate-limit';
 
 export const EMAIL_NOT_VERIFIED = 'EMAIL_NOT_VERIFIED';
+
+const INVALID_CREDENTIALS = 'Nieprawidłowy e-mail lub hasło.';
+
+const LOGIN_WINDOW_MS = 15 * 60_000;
+// Failed logins only. Per account *and* address, so a stranger guessing
+// someone's password can't lock the owner out of their own network.
+const failedByAccount = createRateLimiter({ limit: 10, windowMs: LOGIN_WINDOW_MS });
+const failedByIp = createRateLimiter({ limit: 50, windowMs: LOGIN_WINDOW_MS });
+
+export class LoginBlockedError extends Error {
+  constructor(readonly retryAfter: number) {
+    super(TOO_MANY_ATTEMPTS);
+  }
+}
 
 export interface VerifiedCredentialsUser {
   id: string;
@@ -21,20 +37,40 @@ export interface VerifiedCredentialsUser {
  * tokens for the athlete SPA/Capacitor). Keeping one implementation avoids
  * the two auth paths drifting apart.
  */
-export async function verifyCredentials(email: string, password: string): Promise<VerifiedCredentialsUser> {
+export async function verifyCredentials(
+  email: unknown,
+  password: unknown,
+  headers: Headers
+): Promise<VerifiedCredentialsUser> {
+  // The JSON route could otherwise pass a query object instead of an address.
+  if (typeof email !== 'string' || typeof password !== 'string') throw new Error(INVALID_CREDENTIALS);
+
+  const ip = clientIp(headers);
+  const accountKey = `${ip ?? '-'}|${email.toLowerCase().trim()}`;
+  const wait = Math.max(failedByAccount.retryAfter(accountKey), ip ? failedByIp.retryAfter(ip) : 0);
+  if (wait > 0) throw new LoginBlockedError(wait);
+  const countFailure = () => {
+    failedByAccount.hit(accountKey);
+    if (ip) failedByIp.hit(ip);
+  };
+
   await connectToDatabase();
 
   const user = await User.findOne({ email });
 
+  // One message for both cases, so the form doesn't reveal which e-mails have an account.
   if (!user) {
-    throw new Error('No user found with this email');
+    countFailure();
+    throw new Error(INVALID_CREDENTIALS);
   }
 
   const isPasswordValid = await bcrypt.compare(password, user.password);
 
   if (!isPasswordValid) {
-    throw new Error('Invalid password');
+    countFailure();
+    throw new Error(INVALID_CREDENTIALS);
   }
+  failedByAccount.reset(accountKey);
 
   // Checked only after the password so it doesn't reveal unverified accounts.
   if (user.emailVerified === false) {
@@ -59,7 +95,7 @@ export const authOptions: NextAuthOptions = {
         rememberMe: { label: 'Remember Me', type: 'checkbox' },
         impersonationToken: { label: 'Impersonation token', type: 'text' },
       },
-      async authorize(credentials) {
+      async authorize(credentials, req) {
         await connectToDatabase();
 
         // Impersonation: only with a signed, short-lived token from /api/auth/impersonate,
@@ -90,7 +126,11 @@ export const authOptions: NextAuthOptions = {
           throw new Error('Email and password are required');
         }
 
-        const user = await verifyCredentials(credentials.email, credentials.password);
+        const user = await verifyCredentials(
+          credentials.email,
+          credentials.password,
+          new Headers((req?.headers ?? {}) as Record<string, string>)
+        );
 
         return {
           ...user,

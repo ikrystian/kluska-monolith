@@ -6,6 +6,7 @@ import { WorkoutLog } from '@/models/WorkoutLog';
 import { RunningSession } from '@/models/RunningSession';
 import { Notification } from '@/models/Notification';
 import { pushToUsers } from '@/lib/push';
+import { notifyTrainerOfRecords } from '@/lib/trainer-alerts';
 import { getOrCreateGamificationProfile, grantPoints } from './gamification-service';
 import {
   calculateLevelFromXP,
@@ -393,6 +394,7 @@ export async function onWorkoutCompleted(
   const closedByOther = Boolean(options.actorId && options.actorId !== userId);
   if (!closedByOther) await markAchievementsSeen(userId);
   await notifyRewards(userId, sync, { push: closedByOther });
+  void notifyTrainerOfRecords(userId, newRecords, options.actorId);
 
   return summary;
 }

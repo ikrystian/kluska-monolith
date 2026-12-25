@@ -4,6 +4,8 @@ import { mkdir, readFile, writeFile } from 'fs/promises';
 import net from 'net';
 import path from 'path';
 import mongoose from 'mongoose';
+import { getRequestUser } from '@/lib/api-auth';
+import { createRateLimiter, tooManyRequests } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 
@@ -32,6 +34,9 @@ const EXT_BY_MIME: Record<string, string> = {
   'image/webp': 'webp',
   'image/gif': 'gif',
 };
+
+/** Every image is paid for: per user and hour. */
+const generations = createRateLimiter({ limit: 30, windowMs: 60 * 60_000 });
 
 class ImageInputError extends Error {
   status: number;
@@ -378,6 +383,12 @@ async function persistGeneratedImage(image: ExtractedImage): Promise<string> {
  */
 export async function POST(request: Request) {
   try {
+    const user = await getRequestUser(request);
+    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (user.isGuest) {
+      return NextResponse.json({ error: 'Generowanie obrazków wymaga konta.' }, { status: 403 });
+    }
+
     const body = await request.json().catch(() => null);
     const exerciseName = (
       typeof body?.exerciseName === 'string'
@@ -402,6 +413,9 @@ export async function POST(request: Request) {
     if (!apiKey) {
       return NextResponse.json({ error: 'Missing OPEN_ROUTER_API_KEY' }, { status: 500 });
     }
+
+    const wait = generations.take(user.id);
+    if (wait > 0) return tooManyRequests(wait, 'Osiągnięto limit generowania obrazków. Spróbuj ponownie później.');
 
     const [currentImageDataUrl, personImageDataUrl] = await Promise.all([
       currentImageUrl

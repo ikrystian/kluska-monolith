@@ -19,6 +19,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useTrainerSignup } from '@/hooks/useTrainerSignup';
 import { haptic } from '@/lib/haptics';
 import { t } from '@/i18n';
+import { DeleteAccountRow } from './DeleteAccountRow';
 import { PasswordRow } from './PasswordRow';
 import { SettingsGroup, SettingsLinkRow, SettingsRow } from './profile-ui';
 
@@ -145,6 +146,11 @@ export function AccountTypeSection() {
           />
         )}
         {!isGuest && <PasswordRow email={userProfile.email} googleLinked={Boolean(userProfile.googleLinked)} />}
+        <DeleteAccountRow
+          email={userProfile.email}
+          hasPassword={!isGuest && !userProfile.googleLinked}
+          isTrainer={userProfile.role === 'trainer'}
+        />
       </SettingsGroup>
 
       <Sheet open={sheetOpen && signupEnabled} onOpenChange={setSheetOpen}>

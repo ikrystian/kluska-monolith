@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { EMAIL_NOT_VERIFIED, verifyCredentials } from '@/lib/auth';
+import { EMAIL_NOT_VERIFIED, LoginBlockedError, verifyCredentials } from '@/lib/auth';
 import { signAthleteToken } from '@/lib/jwt';
+import { tooManyRequests } from '@/lib/rate-limit';
 
 /**
  * Bearer-token login endpoint for cross-origin clients (the athlete SPA,
@@ -19,11 +20,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const user = await verifyCredentials(email, password);
+    const user = await verifyCredentials(email, password, request.headers);
     const token = signAthleteToken(user, Boolean(rememberMe));
 
     return NextResponse.json({ token, user });
   } catch (error) {
+    if (error instanceof LoginBlockedError) return tooManyRequests(error.retryAfter);
     if (error instanceof Error && error.message === EMAIL_NOT_VERIFIED) {
       return NextResponse.json(
         {

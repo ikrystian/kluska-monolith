@@ -634,6 +634,7 @@ export function CarouselWorkoutView({
                         }
                         exerciseDetails={exerciseDetails}
                         setIndex={slide.setIndex}
+                        setTypes={exerciseData.sets.map((set) => set.type)}
                         totalSets={exerciseData.sets.length}
                         setType={setData.type}
                         targetReps={setData.reps}

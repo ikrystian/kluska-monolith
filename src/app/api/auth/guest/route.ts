@@ -3,6 +3,11 @@ import crypto from 'crypto';
 import { connectToDatabase } from '@/lib/mongodb';
 import { User } from '@/models/User';
 import { signAthleteToken } from '@/lib/jwt';
+import { clientIp } from '@/lib/request-meta';
+import { createRateLimiter, tooManyRequests } from '@/lib/rate-limit';
+
+// Per address and hour. Generous: mobile networks put many phones behind one address.
+const guestLogins = createRateLimiter({ limit: 60, windowMs: 60 * 60_000 });
 
 // Device identifiers we accept: Android ANDROID_ID (hex), iOS
 // identifierForVendor (UUID) and the SPA's web fallback (crypto.randomUUID).
@@ -18,6 +23,10 @@ const DEVICE_ID_PATTERN = /^[A-Za-z0-9._-]{8,128}$/;
  */
 export async function POST(request: NextRequest) {
   try {
+    const ip = clientIp(request.headers);
+    const wait = ip ? guestLogins.take(ip) : 0;
+    if (wait > 0) return tooManyRequests(wait);
+
     const { deviceId } = await request.json();
 
     if (typeof deviceId !== 'string' || !DEVICE_ID_PATTERN.test(deviceId)) {

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import useSWR from 'swr';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import {
@@ -26,7 +27,12 @@ export default function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<'athlete' | 'trainer' | 'admin'>('athlete');
+  const [role, setRole] = useState<'athlete' | 'trainer'>('athlete');
+  // Trainer accounts are open only while the admin switch is on; the API checks it too.
+  const { data: settings } = useSWR<{ trainerSignupEnabled?: boolean }>('/api/public/settings', (url: string) =>
+    fetch(url).then(response => (response.ok ? response.json() : {}))
+  );
+  const canBeTrainer = settings?.trainerSignupEnabled === true;
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
   const [uiLoading, setUiLoading] = useState(false);
@@ -82,7 +88,7 @@ export default function RegisterPage() {
           name,
           email,
           password,
-          role,
+          role: canBeTrainer ? role : 'athlete',
           acceptTerms,
           // Stored with the consent record (GDPR); the server adds IP and user agent itself.
           client: {
@@ -194,12 +200,12 @@ export default function RegisterPage() {
             />
             <p className="text-xs text-muted-foreground">Minimum 6 znaków</p>
           </div>
-          <div className="grid gap-3">
+          {canBeTrainer && <div className="grid gap-3">
             <Label className="font-semibold">Wybierz typ konta</Label>
             <RadioGroup
               defaultValue="athlete"
               className="grid grid-cols-2 gap-3"
-              onValueChange={(value: 'athlete' | 'trainer' | 'admin') => setRole(value)}
+              onValueChange={(value: 'athlete' | 'trainer') => setRole(value)}
               disabled={isLoading}
             >
               <div className="flex items-center space-x-2 rounded-lg border border-input p-3 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
@@ -211,7 +217,7 @@ export default function RegisterPage() {
                 <Label htmlFor="r-trainer" className="cursor-pointer font-normal">Trener</Label>
               </div>
             </RadioGroup>
-          </div>
+          </div>}
           <div className="flex items-start gap-2">
             <Checkbox
               id="acceptTerms"

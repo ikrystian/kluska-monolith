@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { isValidObjectId } from 'mongoose';
 import { connectToDatabase } from '@/lib/mongodb';
@@ -17,14 +18,17 @@ function corsHeaders() {
   };
 }
 
-const DEFAULT_SECRET = 'kluska-external-posts-secret-token';
+/** Used to be the default key and is published in this repository, so it must never unlock the endpoint. */
+const PUBLIC_SAMPLE_KEY = 'kluska-external-posts-secret-token';
 
-function getExpectedAuthCode(): string {
-  return (
-    process.env.EXTERNAL_POSTS_API_KEY ||
-    process.env.EXTERNAL_API_KEY ||
-    DEFAULT_SECRET
-  );
+function getExpectedAuthCode(): string | null {
+  const key = (process.env.EXTERNAL_POSTS_API_KEY || process.env.EXTERNAL_API_KEY || '').trim();
+  return key && key !== PUBLIC_SAMPLE_KEY ? key : null;
+}
+
+function sameKey(provided: string, expected: string): boolean {
+  const digest = (value: string) => createHash('sha256').update(value).digest();
+  return timingSafeEqual(digest(provided), digest(expected));
 }
 
 function extractAuthCode(request: NextRequest, body: any): string | null {
@@ -141,7 +145,17 @@ export async function POST(request: NextRequest) {
     const providedCode = extractAuthCode(request, rawBody);
     const expectedCode = getExpectedAuthCode();
 
-    if (!providedCode || providedCode !== expectedCode) {
+    if (!expectedCode) {
+      return NextResponse.json(
+        {
+          error: 'Endpoint wyłączony (Service Unavailable)',
+          message: 'Ustaw na serwerze własny klucz w EXTERNAL_POSTS_API_KEY.',
+        },
+        { status: 503, headers: corsHeaders() }
+      );
+    }
+
+    if (!providedCode || !sameKey(providedCode, expectedCode)) {
       return NextResponse.json(
         {
           error: 'Brak autoryzacji (Unauthorized)',

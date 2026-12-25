@@ -29,6 +29,8 @@ import { intervalRepeatPath } from '@/lib/intervals/session-log';
 import { useCollection, useUser, useDoc } from '@/lib/db-hooks';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import { useExerciseHistory } from '@/hooks/useExerciseHistory';
+import { suggestSet } from '@/lib/weight-suggestion';
+import { SetSuggestionRow } from '@/components/workout/SetSuggestionRow';
 import { noteExercises, useExercisesByIds } from '@/hooks/useExercisesByIds';
 import { useRestTimer } from '@/hooks/useRestTimer';
 import { useWakeLock } from '@/hooks/useWakeLock';
@@ -2086,6 +2088,32 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
     clearValidationError(setIndex);
   };
 
+  // One suggestion at a time, for the set that is up next; every row carrying its own would drown the table.
+  const nextSetIndex = (watchedSets ?? []).findIndex(set => !set?.completed);
+  const suggestion =
+    exerciseHistory && nextSetIndex >= 0
+      ? suggestSet({
+          exerciseType,
+          setTypes: watchedSets.map(set => set?.type),
+          setIndex: nextSetIndex,
+          previousSets: exerciseHistory.sets,
+          previousDate: exerciseHistory.lastWorkoutDate,
+        })
+      : null;
+
+  const applySuggestion = () => {
+    if (!suggestion) return;
+    haptic('tap');
+    if (suggestion.weight !== undefined) setValue(`exerciseSeries.${index}.sets.${nextSetIndex}.weight`, suggestion.weight);
+    setValue(`exerciseSeries.${index}.sets.${nextSetIndex}.reps`, suggestion.reps);
+    // The values above are in the form already, but not yet in this render.
+    setValidationErrors(prev => {
+      const next = { ...prev };
+      delete next[nextSetIndex];
+      return next;
+    });
+  };
+
   const previousLabel = (setIndex: number) => {
     const previous = exerciseHistory?.sets[setIndex];
     if (!previous) return '–';
@@ -2165,6 +2193,8 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
           </div>
         )}
       </div>
+
+      {suggestion && <SetSuggestionRow suggestion={suggestion} onApply={applySuggestion} className="mb-2" />}
 
       <div className="rounded-xl bg-card p-1.5">
         {/* Column labels mirror the set rows below */}

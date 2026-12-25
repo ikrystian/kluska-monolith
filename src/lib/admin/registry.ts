@@ -175,7 +175,7 @@ export const SERVER_RESOURCES: Record<string, ServerResource> = {
   conversations: {
     model: Conversation,
     async beforeDelete(record) {
-      await Message.deleteMany({ conversationId: record.conversationId });
+      await Message.deleteMany({ conversationId: { $in: [String(record._id), record.conversationId] } });
     },
   },
   messages: { model: Message },

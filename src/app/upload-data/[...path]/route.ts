@@ -85,6 +85,9 @@ export async function GET(
     'Accept-Ranges': 'bytes',
     ETag: etag,
     'Last-Modified': fileStat.mtime.toUTCString(),
+    'X-Content-Type-Options': 'nosniff',
+    // SVG uploaded before the type was refused: without this its scripts run on our domain.
+    ...(ext === '.svg' ? { 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" } : {}),
   };
 
   // A revalidation (e.g. a forced reload): answer without touching the file.

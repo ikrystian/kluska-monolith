@@ -16,7 +16,6 @@ const EXTENSION_BY_TYPE: Record<string, string> = {
   'image/gif': 'gif',
   'image/webp': 'webp',
   'image/avif': 'avif',
-  'image/svg+xml': 'svg',
   'image/bmp': 'bmp',
   'audio/mpeg': 'mp3',
   'audio/mp3': 'mp3',
@@ -37,7 +36,8 @@ function extensionFor(file: File): string {
   const fromName = file.name.includes('.')
     ? file.name.split('.').pop()!.toLowerCase().replace(/[^a-z0-9]/g, '')
     : '';
-  return fromName || 'bin';
+  // An unknown type must not smuggle an .svg in by name.
+  return fromName && fromName !== 'svg' ? fromName : 'bin';
 }
 
 /**
@@ -70,7 +70,8 @@ export async function POST(request: Request) {
   }
 
   for (const file of inputs) {
-    if (!ALLOWED_TYPE_PREFIXES.some(prefix => file.type.startsWith(prefix))) {
+    // SVG can carry scripts and would run on this domain when opened directly.
+    if (/svg/i.test(file.type) || !ALLOWED_TYPE_PREFIXES.some(prefix => file.type.startsWith(prefix))) {
       return NextResponse.json(
         { error: `Nieobsługiwany typ pliku: ${file.type || 'nieznany'}.` },
         { status: 415 },

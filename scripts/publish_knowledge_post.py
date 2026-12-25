@@ -91,7 +91,7 @@ load_env_file(os.path.join(PROJECT_DIR, ".env"))
 APP_URL = os.getenv("APP_URL", "http://localhost:3001").rstrip("/")
 DEFAULT_API_URL = os.getenv("KLUSKA_API_URL", f"{APP_URL}/api/external/posts")
 DEFAULT_OPENROUTER_KEY = os.getenv("OPENROUTER_API_KEY") or os.getenv("OPEN_ROUTER_API_KEY", "")
-DEFAULT_KLUSKA_KEY = os.getenv("EXTERNAL_POSTS_API_KEY") or os.getenv("KLUSKA_API_KEY", "kluska-external-posts-secret-token")
+DEFAULT_KLUSKA_KEY = os.getenv("EXTERNAL_POSTS_API_KEY") or os.getenv("KLUSKA_API_KEY", "")
 DEFAULT_USER_ID = os.getenv("KLUSKA_USER_ID", "6a5cf516f9fe894c859bb9af")
 DEFAULT_MODEL = os.getenv("OPENROUTER_MODEL", "google/gemini-2.5-flash")
 
@@ -317,6 +317,8 @@ def generate_article(topic: str, user_id: str, openrouter_key: str, model: str) 
 
 
 def publish_to_kluska(post_payload: dict, api_url: str, kluska_key: str):
+    if not kluska_key:
+        raise SystemExit("[-] Błąd: brak klucza. Ustaw EXTERNAL_POSTS_API_KEY (taki sam jak na serwerze) albo podaj --kluska-key.")
     headers = {
         "Content-Type": "application/json",
         "x-api-key": kluska_key,

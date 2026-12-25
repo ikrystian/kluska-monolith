@@ -57,6 +57,8 @@ export interface IUser extends Document {
   // after registration, then replaced by the time it was actually sent.
   welcomeMessageDueAt?: Date;
   welcomeMessageSentAt?: Date;
+  /** Last activity of the break the trainer was already alerted about (lib/trainer-alerts). */
+  idleAlertedFor?: Date;
   avatarUrl?: string;
   location?: string;
   socialLinks?: {
@@ -123,6 +125,7 @@ const UserSchema = new Schema<IUser>(
     termsVersion: { type: String },
     welcomeMessageDueAt: { type: Date },
     welcomeMessageSentAt: { type: Date },
+    idleAlertedFor: { type: Date },
     avatarUrl: { type: String },
     location: { type: String },
     socialLinks: {
@@ -208,6 +211,7 @@ const UserSchema = new Schema<IUser>(
         delete ret.pendingEmailExpires;
         delete ret.welcomeMessageDueAt;
         delete ret.welcomeMessageSentAt;
+        delete ret.idleAlertedFor;
         return ret;
       },
     },

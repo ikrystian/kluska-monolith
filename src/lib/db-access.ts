@@ -164,6 +164,8 @@ const USER_PROTECTED_FIELDS = [
   // The e-mail changes only through the confirmation link (api/account/email).
   'email',
   'googleId',
+  // Kept by the trainer alerts job (lib/trainer-alerts).
+  'idleAlertedFor',
   'pendingEmail',
   'pendingEmailTokenHash',
   'pendingEmailExpires',

@@ -27,6 +27,8 @@ import { PlateCalculator } from '@/components/workout/PlateCalculator';
 import { RpeSelector } from '@/components/workout/RpeSelector';
 import { ExerciseDetailDialog } from '@/components/shared/exercises/ExerciseDetailDialog';
 import { useExerciseHistory } from '@/hooks/useExerciseHistory';
+import { suggestSet } from '@/lib/weight-suggestion';
+import { SetSuggestionRow } from './SetSuggestionRow';
 import { ExerciseHistoryBadge } from '@/components/workout/ExerciseProgressIndicator';
 import { inSentence, t } from '@/i18n';
 
@@ -34,6 +36,8 @@ export interface SetInfoSlideProps {
   exerciseName: string;
   exerciseDetails?: Exercise;
   setIndex: number;
+  /** Types of all sets of this exercise, to pair them with the last workout's. */
+  setTypes: SetType[];
   totalSets: number;
   setType: SetType;
   targetReps?: number;
@@ -212,6 +216,7 @@ export function SetInfoSlide({
   exerciseName,
   exerciseDetails,
   setIndex,
+  setTypes,
   totalSets,
   setType,
   targetReps,
@@ -271,6 +276,25 @@ export function SetInfoSlide({
       if (previousSet.weight !== undefined) onWeightChange(previousSet.weight);
       if (previousSet.reps !== undefined) onRepsChange(previousSet.reps);
     }
+  };
+
+  const suggestion =
+    exerciseHistory && !isCompleted
+      ? suggestSet({
+          exerciseType,
+          setTypes,
+          setIndex,
+          previousSets: exerciseHistory.sets,
+          previousDate: exerciseHistory.lastWorkoutDate,
+        })
+      : null;
+
+  const applySuggestion = () => {
+    if (!suggestion) return;
+    haptic('tap');
+    onStartEditing?.();
+    if (suggestion.weight !== undefined) onWeightChange(suggestion.weight);
+    onRepsChange(suggestion.reps);
   };
 
   const handleFocus = () => {
@@ -396,6 +420,8 @@ export function SetInfoSlide({
             </Button>
           </div>
         )}
+
+        {suggestion && <SetSuggestionRow suggestion={suggestion} onApply={applySuggestion} />}
 
         {/* Tip chip */}
         {tip && (

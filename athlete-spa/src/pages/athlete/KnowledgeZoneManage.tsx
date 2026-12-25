@@ -3,7 +3,19 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Article, ArticleCategory } from '@/lib/types';
-import { Button } from '@/components/ui/button';
+import { useUserProfile } from '@/contexts/UserProfileContext';
+import { useCollection, useCreateDoc, useDeleteDoc, useUpdateDoc, useUser } from '@/lib/db-hooks';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PlusCircle, Loader2, Edit, Trash2, Library, Eye, BookOpen } from 'lucide-react';
@@ -24,7 +36,7 @@ import { z } from 'zod';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { formatDate, msg, t, tv } from '@/i18n';
+import { formatDate, t, tv } from '@/i18n';
 
 const articleSchema = z.object({
   title: z.string().min(1, t('Tytuł jest wymagany.')),
@@ -35,40 +47,23 @@ const articleSchema = z.object({
 
 type ArticleFormValues = z.infer<typeof articleSchema>;
 
-const sampleArticle: Article = {
-  id: "sample-id",
-  // Sample content stands in for an article from the server, which is never translated.
-  title: "Wprowadzenie do Diety Ketogenicznej", // i18n-ignore
-  content: "<h1>Czym jest dieta ketogeniczna?</h1><p>Dieta ketogeniczna, zwana inaczej dietą keto, to plan żywieniowy o bardzo niskiej zawartości węglowodanów i wysokiej zawartości tłuszczów, który zmusza organizm do spalania tłuszczu jako głównego źródła energii.</p><h2>Jak to działa?</h2><p>Poprzez drastyczne ograniczenie spożycia węglowodanów (zwykle poniżej 50 gramów dziennie), doprowadzasz organizm do stanu metabolicznego zwanego ketozą. W ketozie organizm staje się niezwykle wydajny w spalaniu tłuszczu na energię. W wątrobie tłuszcze są przekształcane w ketony, które mogą dostarczać energię dla mózgu.</p>", // i18n-ignore
-  authorId: "admin-user-id",
-  authorName: "Admin",
-  category: msg('Odżywianie'),
-  createdAt: new Date().toISOString(),
-  status: "published",
-  coverImageUrl: "https://images.unsplash.com/photo-1540420773420-3366772f4999?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhdm9jYWRvfGVufDB8fHx8MTc2MDk2MjY3NHww&ixlib=rb-4.1.0&q=80&w=1080",
-  imageHint: "avocado keto" // i18n-ignore
-};
-
-const sampleCategories = [
-  { id: 'odzywianie', name: msg('Odżywianie') },
-  { id: 'trening-silowy', name: msg('Trening Siłowy') },
-  { id: 'regeneracja', name: msg('Regeneracja') },
-  { id: 'suplementacja', name: msg('Suplementacja') },
-];
-
 export default function ManageArticlesPage() {
-  // Mock user
-  const user = { uid: 'admin-user-id', displayName: 'Admin' };
-
+  const { user } = useUser();
+  const { userProfile } = useUserProfile();
   const { toast } = useToast();
+  const { createDoc } = useCreateDoc();
+  const { updateDoc } = useUpdateDoc();
+  const { deleteDoc } = useDeleteDoc();
   const [isDialogOpen, setDialogOpen] = useState(false);
   const [editingArticle, setEditingArticle] = useState<Article | null>(null);
+  const [deletingArticle, setDeletingArticle] = useState<Article | null>(null);
 
-  // Mock data state
-  const [articles, setArticles] = useState<Article[]>([sampleArticle]);
-  const [categories] = useState<ArticleCategory[]>(sampleCategories as any);
-  const isLoading = false;
-  const categoriesLoading = false;
+  const { data: articles, isLoading, refetch } = useCollection<Article>(
+    user ? 'articles' : null,
+    { authorId: user?.uid },
+    { sort: { createdAt: -1 } }
+  );
+  const { data: categories, isLoading: categoriesLoading } = useCollection<ArticleCategory>('articleCategories');
 
   const form = useForm<ArticleFormValues>({
     resolver: zodResolver(articleSchema),
@@ -97,31 +92,21 @@ export default function ManageArticlesPage() {
 
   const onSubmit = async (data: ArticleFormValues) => {
     if (!user) return;
-
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 500));
-
     try {
       if (editingArticle) {
-        // Update mock
-        setArticles(prev => prev.map(a => a.id === editingArticle.id ? { ...a, ...data } : a));
+        await updateDoc('articles', editingArticle.id, data);
         toast({ title: t('Sukces!'), description: t('Artykuł został zaktualizowany.') });
       } else {
-        // Create mock
-        const newArticle: Article = {
-          id: Math.random().toString(36).substr(2, 9),
+        await createDoc('articles', {
           ...data,
           authorId: user.uid,
-          authorName: user.displayName || 'Anonimowy autor',
-          createdAt: new Date().toISOString(),
-          coverImageUrl: `https://picsum.photos/seed/${new Date().getTime()}/800/600`,
-          imageHint: data.title.split(' ').slice(0, 2).join(' '),
-        };
-        setArticles(prev => [...prev, newArticle]);
+          authorName: userProfile?.name || user.name || t('Anonimowy autor'),
+        });
         toast({ title: t('Sukces!'), description: t('Artykuł został utworzony.') });
       }
       setDialogOpen(false);
       setEditingArticle(null);
+      await refetch();
     } catch (e) {
       console.error(e);
       toast({ title: t('Błąd'), description: t('Wystąpił błąd podczas zapisywania.'), variant: 'destructive' });
@@ -130,12 +115,14 @@ export default function ManageArticlesPage() {
 
   const handleDelete = async (articleId: string) => {
     try {
-      setArticles(prev => prev.filter(a => a.id !== articleId));
-      toast({ title: t('Usunięto!'), description: t('Artykuł został usunięty.'), variant: 'destructive' });
+      await deleteDoc('articles', articleId);
+      toast({ title: t('Usunięto!'), description: t('Artykuł został usunięty.') });
+      await refetch();
     } catch (e) {
+      console.error(e);
       toast({ title: t('Błąd'), description: t('Nie udało się usunąć artykułu.'), variant: 'destructive' });
     }
-  }
+  };
 
   return (
     <div className="page">
@@ -182,13 +169,13 @@ export default function ManageArticlesPage() {
                     <TableCell className="text-right space-x-2">
                       {article.status === 'published' && (
                         <Button asChild variant="ghost" size="icon">
-                          <Link to={`/knowledge-zone/${article.id}`} target="_blank"><Eye className="h-4 w-4" /></Link>
+                          <Link to={`/athlete/knowledge-zone/${article.id}`} aria-label={t('Podgląd')}><Eye className="h-4 w-4" /></Link>
                         </Button>
                       )}
-                      <Button variant="outline" size="icon" onClick={() => openDialog(article)}>
+                      <Button variant="outline" size="icon" onClick={() => openDialog(article)} aria-label={t('Edytuj')}>
                         <Edit className="h-4 w-4" />
                       </Button>
-                      <Button variant="destructive" size="icon" onClick={() => handleDelete(article.id)}>
+                      <Button variant="destructive" size="icon" onClick={() => setDeletingArticle(article)} aria-label={t('Usuń')}>
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </TableCell>
@@ -206,6 +193,26 @@ export default function ManageArticlesPage() {
           </Table>
         </CardContent>
       </Card>
+
+      <AlertDialog open={deletingArticle !== null} onOpenChange={(open) => !open && setDeletingArticle(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('Usunąć artykuł?')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('Artykuł „{title}” zniknie na stałe.', { title: deletingArticle?.title ?? '' })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => deletingArticle && void handleDelete(deletingArticle.id)}
+              className={buttonVariants({ variant: 'destructive' })}
+            >
+              {t('Usuń')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent >
