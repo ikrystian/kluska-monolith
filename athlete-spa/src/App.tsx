@@ -15,11 +15,6 @@ import { NativePushBridge } from '@/components/native-push-bridge';
 import { NativeRunBridge } from '@/components/native-run-bridge';
 import { NativeDeepLinks } from '@/components/native-widget-bridge';
 
-import LoginPage from '@/pages/Login';
-import RegisterPage from '@/pages/Register';
-import ForgotPasswordPage from '@/pages/ForgotPassword';
-import GoogleCallbackPage from '@/pages/GoogleCallback';
-
 import AthleteLayout from '@/components/layouts/AthleteLayout';
 import OnboardingLayout from '@/components/layouts/OnboardingLayout';
 import KnowledgeZoneLayout from '@/components/layouts/KnowledgeZoneLayout';
@@ -41,6 +36,11 @@ const HalloweenScene = lazy(() =>
 const SnowScene = lazy(() =>
   import('@/components/auth/SnowScene').then((module) => ({ default: module.SnowScene }))
 );
+
+const LoginPage = lazy(() => import('@/pages/Login'));
+const RegisterPage = lazy(() => import('@/pages/Register'));
+const ForgotPasswordPage = lazy(() => import('@/pages/ForgotPassword'));
+const GoogleCallbackPage = lazy(() => import('@/pages/GoogleCallback'));
 
 const DietPage = lazy(() => import('@/pages/athlete/Diet'));
 const ChatPage = lazy(() => import('@/pages/athlete/Chat'));
@@ -188,7 +188,7 @@ export default function App() {
           <NativePushBridge />
           <NativeRunBridge />
           <NativeDeepLinks />
-          {/* Safety net for routes rendered outside AthleteLayout (onboarding,
+          {/* For routes rendered outside AthleteLayout (sign-in, onboarding,
           and anything not covered by the in-layout Suspense boundary). */}
           <Suspense fallback={<FullScreenFallback />}>
             <Routes>
