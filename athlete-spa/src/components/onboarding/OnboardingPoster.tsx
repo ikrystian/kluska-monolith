@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion';
 import { Check } from 'lucide-react';
 import gymPhoto from '@/assets/auth-gym.jpg';
-import logoMark from '@/assets/logo-mark.png';
+import logoMark from '@/assets/logo-mark.webp';
 import type { OnboardingState } from '@/hooks/useOnboarding';
 import { colorSchemeDef, useColorScheme } from '@/lib/color-scheme';
 import { formatNumber, t } from '@/i18n';

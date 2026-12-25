@@ -8,7 +8,7 @@ import { PageTransition } from '@/components/motion';
 import { cn } from '@/lib/utils';
 import { getLanguage, LANGUAGES, setLanguage, t } from '@/i18n';
 import gymPhoto from '@/assets/auth-gym.jpg';
-import logoMark from '@/assets/logo-mark.png';
+import logoMark from '@/assets/logo-mark.webp';
 
 /** Gym photo under a dark scrim that fades into the page, so white text stays legible. */
 function GymBackdrop({ className }: { className?: string }) {
