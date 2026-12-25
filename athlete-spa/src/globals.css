@@ -497,7 +497,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
   width: 100%;
-  max-width: 76rem;
   height: 100dvh;
   margin-inline: auto;
   overflow: hidden;

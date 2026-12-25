@@ -16,7 +16,7 @@ import {
   Layers,
   Calendar,
 } from 'lucide-react';
-import { useCollection, useUser, useCreateDoc, useDeleteDoc, WORKOUT_LOG_LIST_OMIT } from '@/lib/db-hooks';
+import { useCollection, useUser, useCreateDoc, useDeleteDoc } from '@/lib/db-hooks';
 import type { Workout, WorkoutLog } from '@/lib/types';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import { Button } from '@/components/ui/button';
@@ -124,8 +124,7 @@ export default function AthleteWorkoutsPage() {
   // Fetch Logs to know last completed session per template
   const { data: historyLogs } = useCollection<WorkoutLog>(
     user ? 'workoutLogs' : null,
-    user ? { athleteId: user.uid, status: 'completed' } : undefined,
-    { omit: WORKOUT_LOG_LIST_OMIT }
+    user ? { athleteId: user.uid, status: 'completed' } : undefined
   );
 
   // Counts
@@ -627,7 +626,7 @@ export default function AthleteWorkoutsPage() {
       {/* Main List / Grid Display */}
       {isLoading ? (
         viewMode === 'grid' ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-1">
             {Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
@@ -664,7 +663,7 @@ export default function AthleteWorkoutsPage() {
         )
       ) : visible.length > 0 ? (
         viewMode === 'grid' ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-1">
             {visible.map(w => (
               <WorkoutGridCard
                 key={w.id}
