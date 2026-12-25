@@ -61,6 +61,7 @@ const MenuPage = lazy(() => import('@/pages/athlete/Menu'));
 const NutritionPage = lazy(() => import('@/pages/athlete/Nutrition'));
 const OnboardingPage = lazy(() => import('@/pages/athlete/Onboarding'));
 const PetPage = lazy(() => import('@/pages/athlete/Pet'));
+const RecapPage = lazy(() => import('@/pages/athlete/Recap'));
 const ProgressPage = lazy(() => import('@/pages/athlete/Progress'));
 const RunningPage = lazy(() => import('@/pages/athlete/Running'));
 const RunRecordPage = lazy(() => import('@/pages/athlete/RunRecord'));
@@ -242,6 +243,7 @@ export default function App() {
                 <Route path="profile" element={<LegacyProfileRedirect />} />
                 <Route path="pet" element={<PetPage />} />
                 <Route path="progress" element={<ProgressPage />} />
+                <Route path="recap" element={<RecapPage />} />
                 <Route path="running" element={<RunningPage />} />
                 <Route path="running/record" element={<RunRecordPage />} />
                 <Route path="running/strava/:activityId" element={<RunDetailStravaPage />} />

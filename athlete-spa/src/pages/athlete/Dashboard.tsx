@@ -431,7 +431,7 @@ export default function AthleteDashboardPage() {
 
     'week-stats': (
       <section>
-        <SectionHeader title={t('Ten tydzień')} href="/athlete/progress" linkLabel={t('Wykresy')} />
+        <SectionHeader title={t('Ten tydzień')} href="/athlete/recap" linkLabel={t('Podsumowanie')} />
         <div className="grid grid-cols-3 divide-x divide-border border-y border-border">
           <WeekStat
             to="/athlete/history"

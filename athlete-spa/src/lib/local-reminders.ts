@@ -114,7 +114,7 @@ export async function scheduleWorkoutReminders(workouts: WorkoutReminderInput[])
   }
 }
 
-/** Co niedzielę o 18:00 — zaproszenie do obejrzenia tygodnia w historii. */
+/** Co niedzielę o 18:00 — zaproszenie do obejrzenia podsumowania tygodnia. */
 export async function syncWeeklySummaryReminder(): Promise<void> {
   if (!isLocalRemindersSupported()) return;
   try {
@@ -130,7 +130,7 @@ export async function syncWeeklySummaryReminder(): Promise<void> {
           channelId: CHANNEL_ID,
           // Wtyczka liczy dni tygodnia od niedzieli = 1.
           schedule: { on: { weekday: 1, hour: 18, minute: 0 }, allowWhileIdle: true },
-          extra: { url: '/athlete/history' },
+          extra: { url: '/athlete/recap' },
         },
       ],
     });
