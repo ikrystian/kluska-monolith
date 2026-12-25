@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useSWR from 'swr';
 import { isToday, isYesterday } from 'date-fns';
@@ -22,8 +22,6 @@ import {
 } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import { StartRunDialog } from '@/components/running/StartRunDialog';
-import { ManualRideSheet } from '@/components/cycling/ManualRideSheet';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import { useTodayHabits } from '@/hooks/useTodayHabits';
 import { jsonFetcher, useCollection, useCreateDoc, useUser } from '@/lib/db-hooks';
@@ -36,6 +34,22 @@ import type { BodyMeasurement, RunningProgram } from '@/lib/types';
 import { formatDate, localeTag, t, tc } from '@/i18n';
 import { useSnow } from '@/hooks/useSnow';
 import { CardFrostHighlight, SnowflakeMark } from '@/components/winter/WinterAccents';
+
+// This sheet sits in the tab bar, so whatever it imports loads at app start —
+// these two bring the whole form stack with them.
+const StartRunDialog = lazy(() =>
+  import('@/components/running/StartRunDialog').then((module) => ({ default: module.StartRunDialog }))
+);
+const ManualRideSheet = lazy(() =>
+  import('@/components/cycling/ManualRideSheet').then((module) => ({ default: module.ManualRideSheet }))
+);
+
+/** `true` from the first time `open` was, so a lazy dialog stays mounted for its closing animation. */
+function useOpenedOnce(open: boolean): boolean {
+  const [opened, setOpened] = useState(open);
+  if (open && !opened) setOpened(true);
+  return opened;
+}
 
 function formatKg(value: number) {
   return value.toLocaleString(localeTag(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -338,6 +352,8 @@ export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenCha
   const snow = useSnow();
   const [runOpen, setRunOpen] = useState(false);
   const [rideOpen, setRideOpen] = useState(false);
+  const runOpened = useOpenedOnce(runOpen);
+  const rideOpened = useOpenedOnce(rideOpen);
   const [mounted, setMounted] = useState(false);
 
   const { data: programs } = useCollection<RunningProgram>(open || runOpen ? 'runningPrograms' : null, { isActive: true });
@@ -438,8 +454,12 @@ export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenCha
         </SheetContent>
       </Sheet>
 
-      <StartRunDialog open={runOpen} onOpenChange={setRunOpen} programs={programs} />
-      <ManualRideSheet open={rideOpen} onOpenChange={setRideOpen} onSaved={() => undefined} />
+      <Suspense fallback={null}>
+        {runOpened && <StartRunDialog open={runOpen} onOpenChange={setRunOpen} programs={programs} />}
+      </Suspense>
+      <Suspense fallback={null}>
+        {rideOpened && <ManualRideSheet open={rideOpen} onOpenChange={setRideOpen} onSaved={() => undefined} />}
+      </Suspense>
     </>
   );
 }
