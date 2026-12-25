@@ -225,6 +225,9 @@
     --chart-4: 46 92% 35%;
     --chart-5: 168 70% 32%;
 
+    /* Delikatne przyciemnienie ku dołowi, kładzione na każde wypełnienie (zob. "Wypełnienia"). */
+    --surface-shade: linear-gradient(to bottom, transparent 15%, hsl(30 25% 12% / 0.07) 100%);
+
     /* Wysokości stałych elementów powłoki; #outlet rezerwuje na nie miejsce. */
     --header-h: 3.25rem;
     --tabbar-h: 3.75rem;
@@ -237,6 +240,7 @@
 
   .dark {
     color-scheme: dark;
+    --surface-shade: linear-gradient(to bottom, transparent 15%, hsl(222 25% 5% / 0.12) 100%);
     --background: 222 13.5% 14.5%;
     --foreground: 33.1 44.6% 87.3%;
     --card: 214.3 14.9% 18.4%;
@@ -465,6 +469,44 @@
   ::-webkit-scrollbar {
     width: 0;
     height: 0;
+  }
+}
+
+/*
+ * Wypełnienia. Elementy nie mają płaskiego koloru: każde tło z tokenu (bg-card,
+ * bg-primary, bg-secondary/60…) dostaje delikatne przyciemnienie ku dołowi.
+ * Kolor zostaje w background-color, więc stany active:/hover: działają bez zmian,
+ * a warstwa base sprawia, że własny gradient (bg-gradient-*) i `bg-none` wygrywają.
+ * Wyjątki: tło strony (bg-background), lekkie tinty (bg-primary/10) i elementy
+ * `sticky`, które muszą zlać się z powierzchnią pod sobą.
+ * Własny CSS: `background: var(--surface-shade), hsl(var(--token))`.
+ */
+@layer base {
+  :where(
+    .bg-card,
+    .bg-popover,
+    .bg-secondary,
+    .bg-muted,
+    .bg-accent,
+    .bg-primary,
+    .bg-destructive,
+    .bg-lime,
+    .bg-volt,
+    .bg-run,
+    .bg-ride,
+    .bg-food,
+    .bg-social,
+    [class^="bg-card/"],
+    [class*=" bg-card/"],
+    [class^="bg-popover/"],
+    [class*=" bg-popover/"],
+    [class^="bg-secondary/"],
+    [class*=" bg-secondary/"],
+    [class^="bg-muted/"],
+    [class*=" bg-muted/"],
+    .data-\[state\=checked\]\:bg-primary[data-state="checked"]
+  ):where(:not(.sticky)) {
+    background-image: var(--surface-shade);
   }
 }
 

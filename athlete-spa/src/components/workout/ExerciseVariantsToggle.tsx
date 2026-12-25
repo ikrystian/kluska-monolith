@@ -19,7 +19,7 @@ interface ExerciseVariantsToggleProps {
   className?: string;
 }
 
-/** Przycisk "Pokaż warianty (N)" pod ćwiczeniem głównym w oknie wyboru ćwiczenia. */
+/** Pasek "Pokaż warianty (N)": stopka karty ćwiczenia głównego, na całą jej szerokość. */
 export function ExerciseVariantsToggle({ count, expanded, onToggle, loading, error, matchingCount, className }: ExerciseVariantsToggleProps) {
   const active = expanded && !error;
   return (
@@ -31,12 +31,8 @@ export function ExerciseVariantsToggle({ count, expanded, onToggle, loading, err
         onToggle();
       }}
       className={cn(
-        'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors press',
-        error
-          ? 'border-destructive/50 text-destructive'
-          : active
-            ? 'border-primary bg-primary/10 text-primary'
-            : 'border-border bg-card text-muted-foreground hover:border-primary/50 hover:text-foreground',
+        'row-tap flex min-h-10 w-full shrink-0 items-center justify-center gap-1.5 border-t px-3 text-xs font-medium',
+        error ? 'text-destructive' : active ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:text-foreground',
         className
       )}
     >
@@ -91,7 +87,7 @@ export interface WrapExerciseVariantCardOptions {
 
 /**
  * Opakowuje kartę ćwiczenia w liście/siatce: dla ćwiczenia głównego z wariantami
- * dodaje przycisk "Pokaż warianty", a dla rozwiniętych wariantów — wcięcie i wyróżnienie.
+ * dokłada w tej samej ramce pasek "Pokaż warianty", a dla rozwiniętych wariantów — wcięcie i wyróżnienie.
  */
 export function wrapExerciseVariantCard({
   card,
@@ -136,23 +132,16 @@ export function wrapExerciseVariantCard({
       error={expanded && state?.status === 'error'}
       onToggle={() => (expanded && state?.status === 'error' ? variants.retry(exercise.id) : variants.toggle(exercise.id))}
       matchingCount={isFiltering ? exercise.matchingVariantCount : undefined}
-      // A grid column is narrow: full width, wrapping into two lines when needed.
-      className={
-        viewMode === 'grid'
-          ? 'h-auto min-h-9 w-full flex-wrap justify-center gap-x-1 gap-y-0 py-1 leading-tight'
-          : undefined
-      }
+      // A grid column is narrow: wrap into two lines when needed.
+      className={viewMode === 'grid' ? 'flex-wrap gap-x-1 gap-y-0 py-1 leading-tight' : undefined}
     />
   );
-  return viewMode === 'grid' ? (
-    <div className="flex h-full flex-col gap-1.5">
-      <div className="min-h-0 flex-1">{card}</div>
+  // One tile for the exercise and its variants bar: the frame and the fill belong
+  // to the wrapper, so the card inside gives up its own.
+  return (
+    <div className="flex h-full flex-col overflow-hidden rounded-2xl border bg-card">
+      <div className="min-h-0 flex-1 [&>*]:rounded-none [&>*]:border-0 [&>*]:bg-transparent [&>*]:bg-none">{card}</div>
       {toggle}
-    </div>
-  ) : (
-    <div>
-      {card}
-      <div className="flex pl-3 pt-1.5">{toggle}</div>
     </div>
   );
 }

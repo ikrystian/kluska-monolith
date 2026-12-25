@@ -42,12 +42,12 @@
   height: 3px;
   margin: 1rem 1rem 0;
   border-radius: 999px;
-  background: hsl(var(--secondary));
+  background: var(--surface-shade), hsl(var(--secondary));
 }
 
 .app-tour .introjs-progressbar {
   border-radius: 999px;
-  background: hsl(var(--lime));
+  background: var(--surface-shade), hsl(var(--lime));
   transition: width var(--motion-base) var(--ease-out);
 }
 
@@ -142,7 +142,7 @@
   padding: 0 1.125rem;
   border: 0;
   border-radius: 999px;
-  background: hsl(var(--primary));
+  background: var(--surface-shade), hsl(var(--primary));
   color: hsl(var(--primary-foreground));
   font-size: 0.9375rem;
   font-weight: 600;
@@ -157,7 +157,7 @@
 
 .app-tour .introjs-prevbutton {
   min-width: 0;
-  background: hsl(var(--secondary));
+  background: var(--surface-shade), hsl(var(--secondary));
   color: hsl(var(--secondary-foreground));
 }
 

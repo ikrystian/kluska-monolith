@@ -291,7 +291,7 @@ export default function App() {
             toastOptions={{
               duration: 4000,
               style: {
-                background: 'hsl(var(--popover))',
+                background: 'var(--surface-shade), hsl(var(--popover))',
                 color: 'hsl(var(--popover-foreground))',
                 border: '1px solid hsl(var(--border))',
                 borderRadius: '0.875rem',

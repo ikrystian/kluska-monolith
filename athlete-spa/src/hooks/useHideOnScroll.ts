@@ -4,16 +4,21 @@ import { useEffect } from 'react';
 const THRESHOLD = 12;
 /** Always visible this close to the top of the page. */
 const TOP_ZONE = 24;
+/** Counts as the very end of the page; covers fractional scroll positions. */
+const BOTTOM_ZONE = 4;
 /**
  * Hiding the header resizes the scroll container, which can clamp scrollTop
  * near the bottom and look like an upward scroll. Ignore scrolls right after a toggle.
  */
 const SETTLE_MS = 350;
 
+type Chrome = 'visible' | 'hidden' | 'bottom';
+
 /**
  * Facebook-style chrome: `root` gets `data-chrome="hidden"` while the user
  * scrolls down (hide the header and bottom nav), and `"visible"` again as soon
- * as they scroll up or reach the top.
+ * as they scroll up or reach the top. At the very end of the page it is
+ * `"bottom"`: the bottom nav comes back, the header stays away.
  *
  * The attribute is written straight to the element: a `setState` would
  * re-render the whole layout in the middle of a scroll. The layout must not
@@ -34,14 +39,14 @@ export function useHideOnScroll(root: HTMLElement | null, resetKey: string, enab
     const lastTops = new WeakMap<Element, number>();
     let travelled = 0;
     let settledAt = 0;
-    let current = false;
+    let current: Chrome = 'visible';
 
-    const set = (next: boolean) => {
+    const set = (next: Chrome) => {
       if (next === current) return;
       current = next;
       settledAt = performance.now() + SETTLE_MS;
       travelled = 0;
-      root.dataset.chrome = next ? 'hidden' : 'visible';
+      root.dataset.chrome = next;
     };
 
     const onScroll = (event: Event) => {
@@ -56,15 +61,18 @@ export function useHideOnScroll(root: HTMLElement | null, resetKey: string, enab
 
       // Horizontal scrollers (carousels, chip rows) fire scroll too, but don't move vertically.
       if (delta === 0) return;
+      const atBottom = top >= el.scrollHeight - el.clientHeight - BOTTOM_ZONE;
+      // Before the settle check: a quick flick can end here with no later scroll event.
+      if (atBottom && current !== 'visible') return set('bottom');
       if (performance.now() < settledAt) return;
-      if (top <= TOP_ZONE) return set(false);
+      if (top <= TOP_ZONE) return set('visible');
       // Rubber-banding past either edge reports bogus deltas.
       if (top < 0 || top > el.scrollHeight - el.clientHeight) return;
 
       // Reset the running total when the direction flips.
       travelled = Math.sign(delta) === Math.sign(travelled) ? travelled + delta : delta;
-      if (travelled >= THRESHOLD) set(true);
-      else if (travelled <= -THRESHOLD) set(false);
+      if (travelled >= THRESHOLD) set(atBottom ? 'bottom' : 'hidden');
+      else if (travelled <= -THRESHOLD) set('visible');
     };
 
     root.addEventListener('scroll', onScroll, { capture: true, passive: true });

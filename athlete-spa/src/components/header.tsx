@@ -64,7 +64,7 @@ export function AppHeader() {
         className={cn(
           'app-column fixed inset-x-0 top-0 z-30 h-[var(--app-top)] border-b border-border bg-background/95 pt-[env(safe-area-inset-top)] transition-transform duration-300 ease-out',
           snow && 'border-b border-sky-300/30 bg-gradient-to-b from-sky-200/20 via-background/90 to-background/90 dark:border-sky-200/15 dark:from-sky-300/[0.08]',
-          !keepHeaderVisible && !appSearch.searching && 'group-data-[chrome=hidden]/chrome:-translate-y-full'
+          !keepHeaderVisible && !appSearch.searching && 'group-data-[chrome=hidden]/chrome:-translate-y-full group-data-[chrome=bottom]/chrome:-translate-y-full'
         )}
       >
         <div className="relative">
