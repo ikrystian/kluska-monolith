@@ -556,14 +556,7 @@ function ActivityCard({
       </div>
 
       {photo && (
-        <div className="relative isolate mt-3 aspect-[4/3] w-full overflow-hidden rounded-lg bg-secondary">
-          <img
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 h-full w-full scale-110 object-cover blur-xl"
-            src={photo}
-            alt=""
-            loading="lazy"
-          />
+        <div className="mt-3 aspect-[4/3] w-full overflow-hidden rounded-lg bg-neutral-900">
           <img
             className="m-auto max-h-full object-contain"
             src={photo}
