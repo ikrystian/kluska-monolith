@@ -41,6 +41,7 @@ const workoutSchema = z.object({
         exerciseId: z.string().min(1, t('Ćwiczenie jest wymagane.')), // We store ID in form, map to object on submit
         tempo: z.string().min(1, t('Tempo jest wymagane (np. 3-0-1-0).')),
         tip: z.string().optional(),
+        supersetId: z.string().optional(),
         sets: z.array(z.object({
             number: z.coerce.number(),
             type: z.nativeEnum(SetType),
@@ -79,6 +80,7 @@ export function WorkoutForm({ initialData, onSubmit, isLoading }: WorkoutFormPro
                 exerciseId: series.exercise.id,
                 tempo: series.tempo,
                 tip: series.tip,
+                supersetId: series.supersetId,
                 sets: series.sets,
             })) || [],
         },
@@ -119,6 +121,7 @@ export function WorkoutForm({ initialData, onSubmit, isLoading }: WorkoutFormPro
                 exercise,
                 tempo: series.tempo,
                 tip: series.tip,
+                supersetId: series.supersetId,
                 sets: series.sets.map((set, idx) => ({ ...set, number: idx + 1 })),
             });
         }

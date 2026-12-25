@@ -9,6 +9,8 @@ import {
 } from 'lucide-react';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import { useToast } from '@/hooks/use-toast';
+import { supersetLabels } from '@/lib/superset';
+import { SupersetBadge } from '@/components/workout/SupersetMarks';
 import { cn } from '@/lib/utils';
 import { tint } from '@/components/profile/profile-ui';
 import { ScheduleWorkoutDialog } from '@/components/workouts/ScheduleWorkoutDialog';
@@ -97,6 +99,7 @@ export default function WorkoutDetailsPage() {
     const color = levelColor(workout.level);
     const isPublic = workout.ownerId === 'public';
     const sets = totalSets(workout.exerciseSeries);
+    const exerciseLabels = supersetLabels(workout.exerciseSeries);
     const coverUrl = resolveWorkoutImageUrl(workout.imageUrl);
 
     return (
@@ -177,7 +180,7 @@ export default function WorkoutDetailsPage() {
                 </h2>
                 <ol className="stagger-rise space-y-3">
                     {workout.exerciseSeries.map((series, index) => (
-                        <ExerciseRow key={index} series={series} index={index} color={color} />
+                        <ExerciseRow key={index} series={series} index={index} label={exerciseLabels[index]} color={color} />
                     ))}
                 </ol>
             </section>
@@ -202,7 +205,7 @@ function Stat({
     );
 }
 
-function ExerciseRow({ series, index, color }: { series: ExerciseSeries; index: number; color: string }) {
+function ExerciseRow({ series, index, label, color }: { series: ExerciseSeries; index: number; label: string | null; color: string }) {
     const [open, setOpen] = useState(false);
     const { exercise } = series;
     const target = seriesTarget(series);
@@ -237,6 +240,7 @@ function ExerciseRow({ series, index, color }: { series: ExerciseSeries; index: 
                     <p className="truncate font-headline text-base font-bold">{exercise.name}</p>
                     {muscles && <p className="truncate text-xs text-muted-foreground">{muscles}</p>}
                     <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-semibold tabular-nums">
+                        <SupersetBadge label={label} />
                         <span style={{ color }}>
                             {target.sets} × {target.value}
                             {isDuration ? ' s' : ''}

@@ -4465,5 +4465,12 @@
   "Tydzień i miesiąc w liczbach": "Your week and month in numbers",
   "udostępnij": "share",
   "W tym okresie nie ma zapisanych treningów.": "No workouts were logged in this period.",
-  "Zainstaluj aplikację Instagram, aby udostępnić obrazek.": "Install the Instagram app to share the picture."
+  "Zainstaluj aplikację Instagram, aby udostępnić obrazek.": "Install the Instagram app to share the picture.",
+  "Superseria": "Superset",
+  "Superseria {label}": "Superset {label}",
+  "Rozłącz superserię": "Split superset",
+  "Połącz z następnym": "Superset with next",
+  "Bez przerwy, potem {name}": "No rest, then {name}",
+  "Przerwa po całej rundzie": "Rest after the whole round",
+  "Zakończ serię → {name}": "Finish set → {name}"
 }

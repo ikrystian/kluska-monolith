@@ -26,6 +26,7 @@ import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
 import { warmupFor, type WarmupSet } from '@/lib/warmup';
 import { getPreferredBarWeight } from '@/lib/plate-math';
+import { SupersetBadge } from '@/components/workout/SupersetMarks';
 import { PlateCalculator } from '@/components/workout/PlateCalculator';
 import { RpeSelector } from '@/components/workout/RpeSelector';
 import { ExerciseDetailDialog } from '@/components/shared/exercises/ExerciseDetailDialog';
@@ -64,6 +65,10 @@ export interface SetInfoSlideProps {
   onAddDropSet?: () => void;
   /** Puts warm-up sets before the first set; offered on that set only. */
   onAddWarmup?: (sets: WarmupSet[]) => void;
+  /** The exercise's place in a superset, e.g. „A1”. */
+  supersetLabel?: string | null;
+  /** Exercise that follows with no rest in between; `null` when a rest does. */
+  nextLabel?: string | null;
   /** All sets of the exercise, to work out the warm-up from. */
   exerciseSets?: { type?: SetType; weight?: number; completed?: boolean }[];
   note?: string;
@@ -245,6 +250,8 @@ export function SetInfoSlide({
   onCopySet,
   onAddDropSet,
   onAddWarmup,
+  supersetLabel,
+  nextLabel,
   exerciseSets,
   note,
   onNoteChange,
@@ -372,6 +379,7 @@ export function SetInfoSlide({
               <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold text-muted-foreground bg-secondary/80 tabular-nums">
                 {t('Seria {number}/{total}', { number: setIndex + 1, total: totalSets })}
               </span>
+              <SupersetBadge label={supersetLabel} />
 
               {tempo && (
                 <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-medium text-muted-foreground bg-secondary/50">
@@ -582,9 +590,11 @@ export function SetInfoSlide({
               {t('Seria zaliczona · Dalej')}
             </span>
           ) : (
-            <span className="flex items-center gap-2">
-              <Check className="h-5 w-5 stroke-[2.5]" />
-              {t('Zakończ serię → Przerwa')}
+            <span className="flex min-w-0 items-center gap-2">
+              <Check className="h-5 w-5 shrink-0 stroke-[2.5]" />
+              <span className="truncate">
+                {nextLabel ? t('Zakończ serię → {name}', { name: nextLabel }) : t('Zakończ serię → Przerwa')}
+              </span>
             </span>
           )}
         </Button>

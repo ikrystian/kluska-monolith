@@ -36,6 +36,8 @@ import type { PlanDayRef, TrainingPlan, UserProfile, Workout, WorkoutLog } from 
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
+import { supersetLabels } from '@/lib/superset';
+import { SupersetBadge } from '@/components/workout/SupersetMarks';
 import { cn } from '@/lib/utils';
 import { tint } from '@/components/profile/profile-ui';
 import { TrainerAvatar } from '@/components/trainers/TrainerAvatar';
@@ -130,12 +132,15 @@ function PlanDayDialog({
               </DialogDescription>
             </DialogHeader>
             <ul className="space-y-2">
-              {(workout.exerciseSeries ?? []).map((series, i) => {
+              {(workout.exerciseSeries ?? []).map((series, i, all) => {
                 const target = seriesTarget(series);
                 const weight = topWeight(series);
                 return (
                   <li key={i} className="rounded-xl bg-secondary/40 p-3">
-                    <p className="text-sm font-semibold">{series.exercise.name}</p>
+                    <p className="flex items-center gap-2 text-sm font-semibold">
+                      <SupersetBadge label={supersetLabels(all)[i]} />
+                      <span className="min-w-0">{series.exercise.name}</span>
+                    </p>
                     <p className="mt-0.5 text-xs text-muted-foreground">
                       {target.sets} × {target.value} {target.unit}
                       {weight !== null && ` · ${t('do {weight} kg', { weight })}`}

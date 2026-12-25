@@ -71,6 +71,7 @@ const exerciseSeriesSchema = z.object({
     exerciseId: z.string().min(1, 'Wybierz ćwiczenie'),
     tempo: z.string().max(20, 'Tempo zbyt długie').optional(),
     tip: z.string().max(100, 'Wskazówka zbyt długa').optional(),
+    supersetId: z.string().optional(),
     sets: z.array(workoutSetSchema).min(1, 'Dodaj przynajmniej jedną serię'),
 });
 
@@ -140,12 +141,13 @@ export function EditWorkout({ workoutId, onSuccess, redirectPath }: EditWorkoutP
                     exerciseId: exerciseIdOf(series.exercise),
                     tempo: series.tempo || '',
                     tip: series.tip || '',
+                    supersetId: series.supersetId,
                     sets: series.sets.map(set => ({
                         type: set.type || SetType.WorkingSet,
                         reps: set.reps,
                         weight: set.weight,
                         duration: set.duration,
-                        restTimeSeconds: set.restTimeSeconds || 60,
+                        restTimeSeconds: set.restTimeSeconds ?? 60,
                         weightUnit: set.weightUnit || 'kg',
                         rpe: set.rpe,
                     })),
@@ -229,6 +231,7 @@ export function EditWorkout({ workoutId, onSuccess, redirectPath }: EditWorkoutP
                     exercise,
                     tempo: series.tempo || '',
                     tip: series.tip,
+                    supersetId: series.supersetId,
                     sets: series.sets.map((set, index) => ({ ...set, number: index + 1 })),
                 };
             });

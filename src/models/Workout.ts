@@ -26,6 +26,7 @@ const WorkoutSchema = new Schema<IWorkout>(
                 exercise: { type: Schema.Types.Mixed, required: true }, // Storing full exercise object for now, or could be ref
                 tempo: { type: String },
                 tip: { type: String },
+                supersetId: { type: String, maxlength: 40 },
                 sets: [
                     {
                         number: { type: Number, required: true },

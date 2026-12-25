@@ -32,6 +32,15 @@ import { useToast } from '@/hooks/use-toast';
 import { useNavigate } from 'react-router-dom';
 import { SetActionsSheet, SetNumberMark } from '@/components/workout/SetActionsSheet';
 import { SET_NOTE_MAX_LENGTH, describeSet, dropSetFrom } from '@/lib/set-actions';
+import {
+    isLinkedWithNext,
+    orderWithMove,
+    orderWithout,
+    prepareSupersetsForOrder,
+    supersetLabels,
+    toggleSupersetInForm,
+} from '@/lib/superset';
+import { SupersetBadge, SupersetLinkButton } from '@/components/workout/SupersetMarks';
 import { type ExerciseType, getSetTypeConfig } from '@/lib/set-type-config';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { cn } from '@/lib/utils';
@@ -105,6 +114,7 @@ const exerciseSeriesSchema = z.object({
     exerciseId: z.string().min(1, t('Wybierz ćwiczenie')),
     tempo: z.string().max(20, t('Tempo zbyt długie')).optional(),
     tip: z.string().max(100, t('Wskazówka zbyt długa')).optional(),
+    supersetId: z.string().optional(),
     sets: z.array(workoutSetSchema).min(1, t('Dodaj przynajmniej jedną serię')),
 });
 
@@ -283,6 +293,7 @@ export function CreateWorkout({ onSuccess, redirectPath }: CreateWorkoutProps) {
                     exercise,
                     tempo: series.tempo || '',
                     tip: series.tip,
+                    supersetId: series.supersetId,
                     sets: series.sets.map((set, index) => ({ ...set, number: index + 1 })),
                 };
             });
@@ -365,11 +376,19 @@ export function CreateWorkout({ onSuccess, redirectPath }: CreateWorkoutProps) {
         setOpenExerciseIndex(exerciseFields.length);
     };
 
+    const exerciseLabels = supersetLabels(exerciseSeries ?? []);
+
+    const handleMoveExercise = (from: number, to: number) => {
+        prepareSupersetsForOrder(form, orderWithMove(exerciseFields.length, from, to));
+        moveExercise(from, to);
+    };
+
     const handleRemoveExercise = (index: number) => {
         setConfirm({
             title: t('Usunąć ćwiczenie?'),
             description: t('Stracisz wszystkie serie dodane do tego ćwiczenia.'),
             onConfirm: () => {
+                prepareSupersetsForOrder(form, orderWithout(exerciseFields.length, index));
                 removeExercise(index);
                 if (openExerciseIndex === index) {
                     setOpenExerciseIndex(null);
@@ -539,7 +558,8 @@ export function CreateWorkout({ onSuccess, redirectPath }: CreateWorkoutProps) {
                                         index={index}
                                         form={form}
                                         remove={handleRemoveExercise}
-                                        move={moveExercise}
+                                        move={handleMoveExercise}
+                                        supersetLabel={exerciseLabels[index]}
                                         isFirst={index === 0}
                                         isLast={index === exerciseFields.length - 1}
                                         exercises={allExercises}
@@ -548,6 +568,13 @@ export function CreateWorkout({ onSuccess, redirectPath }: CreateWorkoutProps) {
                                         onToggle={() => setOpenExerciseIndex(openExerciseIndex === index ? null : index)}
                                         onConfirmRequest={setConfirm}
                                     />
+                                    {index < exerciseFields.length - 1 && (
+                                        <SupersetLinkButton
+                                            linked={isLinkedWithNext(exerciseSeries ?? [], index)}
+                                            onToggle={() => toggleSupersetInForm(form, index)}
+                                            className="mt-3"
+                                        />
+                                    )}
                                 </motion.div>
                             ))}
                         </AnimatePresence>
@@ -635,6 +662,7 @@ function ExerciseSeriesItem({
     form,
     remove,
     move,
+    supersetLabel,
     isFirst,
     isLast,
     exercises,
@@ -647,6 +675,7 @@ function ExerciseSeriesItem({
     form: any,
     remove: (index: number) => void,
     move: (from: number, to: number) => void,
+    supersetLabel: string | null,
     isFirst: boolean,
     isLast: boolean,
     exercises: Exercise[],
@@ -765,7 +794,7 @@ function ExerciseSeriesItem({
                     <CollapsibleTrigger asChild>
                         <button type="button" className="flex min-h-12 min-w-0 flex-1 items-center gap-3 text-left">
                             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
-                                {index + 1}
+                                {supersetLabel ?? index + 1}
                             </span>
                             <span className="min-w-0 flex-1">
                                 <span className={cn('block truncate text-base font-semibold', !selectedExercise && 'text-muted-foreground')}>

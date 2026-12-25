@@ -4464,5 +4464,12 @@
   "Tydzień i miesiąc w liczbach": "Woche und Monat in Zahlen",
   "udostępnij": "teilen",
   "W tym okresie nie ma zapisanych treningów.": "In diesem Zeitraum wurden keine Trainings erfasst.",
-  "Zainstaluj aplikację Instagram, aby udostępnić obrazek.": "Installiere die Instagram-App, um das Bild zu teilen."
+  "Zainstaluj aplikację Instagram, aby udostępnić obrazek.": "Installiere die Instagram-App, um das Bild zu teilen.",
+  "Superseria": "Supersatz",
+  "Superseria {label}": "Supersatz {label}",
+  "Rozłącz superserię": "Supersatz trennen",
+  "Połącz z następnym": "Mit nächster verbinden",
+  "Bez przerwy, potem {name}": "Ohne Pause, dann {name}",
+  "Przerwa po całej rundzie": "Pause nach der ganzen Runde",
+  "Zakończ serię → {name}": "Satz beenden → {name}"
 }

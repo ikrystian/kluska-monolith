@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
 import { dropSetFrom } from '@/lib/set-actions';
 import type { WarmupSet } from '@/lib/warmup';
+import { isLinkedWithNext, orderedSets, restSecondsOf, supersetLabels } from '@/lib/superset';
 import {
   ChevronLeft,
   ChevronRight,
@@ -48,6 +49,7 @@ interface LogFormValues {
     }[];
     tempo?: string;
     tip?: string;
+    supersetId?: string;
   }[];
   level: string;
   durationMinutes?: number;
@@ -67,6 +69,8 @@ export interface CarouselWorkoutViewProps {
   onSetComplete: (exerciseIndex: number, setIndex: number) => void;
   onAddExercise?: (exerciseId: string, exercise?: Exercise) => void;
   onRemoveExercise?: (exerciseIndex: number) => void;
+  /** Joins an exercise with the next one into a superset, or splits them. */
+  onToggleSuperset?: (exerciseIndex: number) => void;
   userId?: string | null;
   workoutName?: string;
   onFinishWorkout?: () => void;
@@ -83,6 +87,7 @@ export function CarouselWorkoutView({
   onSetComplete,
   onAddExercise,
   onRemoveExercise,
+  onToggleSuperset,
   userId,
   onFinishWorkout,
   completedElsewhere,
@@ -94,7 +99,7 @@ export function CarouselWorkoutView({
   const [validationSlideIndex, setValidationSlideIndex] = useState<number | null>(null);
   const [overviewSheetOpen, setOverviewSheetOpen] = useState(false);
   const isValidatingRef = useRef(false);
-  /** True while bringing up the rest slide of a set completed elsewhere: it is done already, nothing to validate. */
+  /** True during a jump that finishes no set: to another set, or past one completed elsewhere. */
   const externalJumpRef = useRef(false);
   const exerciseRailRef = useRef<HTMLDivElement>(null);
   const dotsContainerRef = useRef<HTMLDivElement>(null);
@@ -102,35 +107,19 @@ export function CarouselWorkoutView({
   // Watch exerciseSeries for reactive updates
   const exerciseSeries = useWatch({ control: form.control, name: 'exerciseSeries' }) || [];
 
-  // Generate slide data: a set-info slide and a rest-timer slide for each set
+  // A set-info slide for each set in the order it is done, and a rest slide
+  // where a rest follows. The last one stays also without a rest: it ends the workout.
   const slides = useMemo((): SlideData[] => {
-    const result: SlideData[] = [];
-    let globalSetIndex = 0;
-
-    exerciseSeries.forEach((exercise, exerciseIndex) => {
-      exercise.sets.forEach((_, setIndex) => {
-        // Set info slide
-        result.push({
-          type: 'set-info',
-          exerciseIndex,
-          setIndex,
-          globalSetIndex,
-        });
-
-        // Rest timer slide
-        result.push({
-          type: 'rest-timer',
-          exerciseIndex,
-          setIndex,
-          globalSetIndex,
-        });
-
-        globalSetIndex++;
-      });
+    const order = orderedSets(exerciseSeries);
+    return order.flatMap(({ exerciseIndex, setIndex, rest }, globalSetIndex) => {
+      const ref = { exerciseIndex, setIndex, globalSetIndex };
+      const hasRestSlide =
+        globalSetIndex === order.length - 1 ||
+        (rest && restSecondsOf(exerciseSeries[exerciseIndex].sets[setIndex]) > 0);
+      return [{ type: 'set-info' as const, ...ref }, ...(hasRestSlide ? [{ type: 'rest-timer' as const, ...ref }] : [])];
     });
-
-    return result;
   }, [exerciseSeries]);
+  const labels = useMemo(() => supersetLabels(exerciseSeries), [exerciseSeries]);
 
   const currentSlide = slides[currentSlideIndex];
 
@@ -212,12 +201,16 @@ export function CarouselWorkoutView({
       const newIndex = api.selectedScrollSnap();
       const previousIndex = currentSlideIndex;
 
-      // Moving from set-info to rest-timer: validate & complete set
+      // Going on from a set (to its rest, or straight to the next set of a round): validate & complete it
       if (!externalJumpRef.current && previousIndex < slides.length && newIndex < slides.length) {
         const previousSlide = slides[previousIndex];
         const newSlide = slides[newIndex];
 
-        if (previousSlide?.type === 'set-info' && newSlide?.type === 'rest-timer') {
+        if (
+          previousSlide?.type === 'set-info' &&
+          newIndex > previousIndex &&
+          (newSlide?.type === 'rest-timer' || newIndex === previousIndex + 1)
+        ) {
           const validation = validateSet(previousSlide.exerciseIndex, previousSlide.setIndex);
 
           if (!validation.valid) {
@@ -252,13 +245,15 @@ export function CarouselWorkoutView({
   // Embla emits 'select' within scrollTo, so the flag covers exactly this jump.
   useEffect(() => {
     if (!api || !completedElsewhere) return;
-    const target = slides.findIndex(
+    const completed = slides.findIndex(
       (s) =>
-        s.type === 'rest-timer' &&
+        s.type === 'set-info' &&
         s.exerciseIndex === completedElsewhere.exerciseIndex &&
         s.setIndex === completedElsewhere.setIndex
     );
-    if (target < 0 || target === api.selectedScrollSnap()) return;
+    // Its rest, or the next set of the round when there is none.
+    const target = completed + 1;
+    if (completed < 0 || target >= slides.length || target === api.selectedScrollSnap()) return;
     externalJumpRef.current = true;
     try {
       api.scrollTo(target);
@@ -269,47 +264,40 @@ export function CarouselWorkoutView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [api, completedElsewhere?.nonce]);
 
-  // Next set info for rest slide
+  // What comes after a slide, for the rest slide's preview and the button that ends a set
   const getNextSetInfo = useCallback(
-    (exerciseIndex: number, setIndex: number) => {
-      const currentExercise = exerciseSeries[exerciseIndex];
-      if (!currentExercise) return null;
-
-      const isLastSetOfExercise = setIndex === currentExercise.sets.length - 1;
-
-      if (isLastSetOfExercise) {
-        const nextExerciseIndex = exerciseIndex + 1;
-        if (nextExerciseIndex < exerciseSeries.length) {
-          const nextExerciseDetails = getCurrentExerciseDetails(nextExerciseIndex);
-          const nextSet = exerciseSeries[nextExerciseIndex]?.sets[0];
-          return {
-            exerciseName: nextExerciseDetails?.name || t('Następne ćwiczenie'),
-            setNumber: 1,
-            totalSetsInExercise: exerciseSeries[nextExerciseIndex]?.sets.length,
-            isNewExercise: true,
-            targetWeight: nextSet?.weight,
-            targetReps: nextSet?.reps,
-            targetDuration: nextSet?.duration,
-          };
-        }
-        // Last set of workout
-        return null;
-      }
-
-      // Next set in current exercise
-      const exerciseDetails = getCurrentExerciseDetails(exerciseIndex);
-      const nextSet = currentExercise.sets[setIndex + 1];
+    (slideIndex: number) => {
+      const slide = slides[slideIndex];
+      const next = slides.slice(slideIndex + 1).find((s) => s.type === 'set-info');
+      // Last set of workout
+      if (!slide || !next) return null;
+      const nextSets = exerciseSeries[next.exerciseIndex]?.sets ?? [];
+      const nextSet = nextSets[next.setIndex];
       return {
-        exerciseName: exerciseDetails?.name || t('Ćwiczenie'),
-        setNumber: setIndex + 2,
-        totalSetsInExercise: currentExercise.sets.length,
-        isNewExercise: false,
+        exerciseName: getCurrentExerciseDetails(next.exerciseIndex)?.name || t('Następne ćwiczenie'),
+        setNumber: next.setIndex + 1,
+        totalSetsInExercise: nextSets.length,
+        isNewExercise: next.exerciseIndex !== slide.exerciseIndex,
         targetWeight: nextSet?.weight,
         targetReps: nextSet?.reps,
         targetDuration: nextSet?.duration,
       };
     },
-    [exerciseSeries, getCurrentExerciseDetails]
+    [slides, exerciseSeries, getCurrentExerciseDetails]
+  );
+
+  /** Goes to a slide without finishing the set on screen, unless it is that of a rest. */
+  const goToSlide = useCallback(
+    (index: number) => {
+      if (!api) return;
+      externalJumpRef.current = slides[index]?.type === 'set-info';
+      try {
+        api.scrollTo(index);
+      } finally {
+        externalJumpRef.current = false;
+      }
+    },
+    [api, slides]
   );
 
   // Advance forward with validation
@@ -317,9 +305,8 @@ export function CarouselWorkoutView({
     if (!api || currentSlideIndex >= slides.length - 1) return;
 
     const currentSlideData = slides[currentSlideIndex];
-    const nextSlideData = slides[currentSlideIndex + 1];
 
-    if (currentSlideData?.type === 'set-info' && nextSlideData?.type === 'rest-timer') {
+    if (currentSlideData?.type === 'set-info') {
       const validation = validateSet(currentSlideData.exerciseIndex, currentSlideData.setIndex);
 
       if (!validation.valid) {
@@ -353,10 +340,10 @@ export function CarouselWorkoutView({
 
       if (slideIdx >= 0 && api) {
         haptic('tap');
-        api.scrollTo(slideIdx);
+        goToSlide(slideIdx);
       }
     },
-    [exerciseSeries, slides, api]
+    [exerciseSeries, slides, api, goToSlide]
   );
 
   // Jump directly to a set
@@ -367,10 +354,10 @@ export function CarouselWorkoutView({
       );
       if (slideIdx >= 0 && api) {
         haptic('tap');
-        api.scrollTo(slideIdx);
+        goToSlide(slideIdx);
       }
     },
-    [slides, api]
+    [slides, api, goToSlide]
   );
 
   // Timer complete handler
@@ -399,7 +386,7 @@ export function CarouselWorkoutView({
         type: lastSet?.type || SetType.WorkingSet,
         reps: lastSet?.reps || 0,
         weight: lastSet?.weight || 0,
-        restTimeSeconds: lastSet?.restTimeSeconds || 60,
+        restTimeSeconds: lastSet?.restTimeSeconds ?? 60,
         duration: lastSet?.duration,
         rpe: undefined,
         completed: false,
@@ -464,12 +451,12 @@ export function CarouselWorkoutView({
     [insertSetAfter]
   );
 
-  /** Exercise to bring back into view once the slides include its new warm-up sets. */
-  const warmupJumpRef = useRef<number | null>(null);
+  /** Set to bring back into view once a change has put the slides in a new order. */
+  const revealRef = useRef<{ exerciseIndex: number; setIndex: number } | null>(null);
   const handleAddWarmup = useCallback(
     (exerciseIndex: number, warmup: WarmupSet[]) => {
       const currentSets = form.getValues(`exerciseSeries.${exerciseIndex}.sets`) || [];
-      warmupJumpRef.current = exerciseIndex;
+      revealRef.current = { exerciseIndex, setIndex: 0 };
       form.setValue(
         `exerciseSeries.${exerciseIndex}.sets`,
         [...warmup, ...currentSets].map((s, idx) => ({ ...s, number: idx + 1 }))
@@ -482,10 +469,17 @@ export function CarouselWorkoutView({
   // Update set type
   const handleSetTypeChange = useCallback(
     (exerciseIndex: number, setIndex: number, type: SetType) => {
+      // In a superset the type decides when the set is done.
+      if (labels[exerciseIndex]) revealRef.current = { exerciseIndex, setIndex };
       form.setValue(`exerciseSeries.${exerciseIndex}.sets.${setIndex}.type`, type);
     },
-    [form]
+    [form, labels]
   );
+
+  const handleToggleSuperset = (exerciseIndex: number) => {
+    revealRef.current = { exerciseIndex: currentExerciseIndex, setIndex: currentSetIndex };
+    onToggleSuperset?.(exerciseIndex);
+  };
 
   // Form field mutators
   const handleStartEditing = useCallback(
@@ -524,10 +518,12 @@ export function CarouselWorkoutView({
   );
 
   useEffect(() => {
-    const exerciseIndex = warmupJumpRef.current;
-    if (!api || exerciseIndex === null) return;
-    warmupJumpRef.current = null;
-    const target = slides.findIndex((s) => s.type === 'set-info' && s.exerciseIndex === exerciseIndex && s.setIndex === 0);
+    const reveal = revealRef.current;
+    if (!api || !reveal) return;
+    revealRef.current = null;
+    const target = slides.findIndex(
+      (s) => s.type === 'set-info' && s.exerciseIndex === reveal.exerciseIndex && s.setIndex === reveal.setIndex
+    );
     if (target < 0) return;
     // Embla has to learn about the new slides first; the jump completes no set.
     api.reInit();
@@ -561,6 +557,8 @@ export function CarouselWorkoutView({
     exerciseId: ex.exerciseId,
     name: getCurrentExerciseDetails(idx)?.name || t('Ćwiczenie {number}', { number: idx + 1 }),
     sets: ex.sets || [],
+    supersetLabel: labels[idx],
+    linkedWithNext: isLinkedWithNext(exerciseSeries, idx),
   }));
 
   const activeExerciseData = exerciseSeries[currentExerciseIndex];
@@ -594,7 +592,7 @@ export function CarouselWorkoutView({
                       : 'border-border/60 bg-card text-muted-foreground hover:text-foreground'
                 )}
               >
-                <span>{idx + 1}.</span>
+                <span className={cn(labels[idx] && !isActive && 'text-primary')}>{labels[idx] ?? `${idx + 1}.`}</span>
                 <span className="max-w-[7.5rem] truncate">
                   {exDetails?.name || t('Ćw. {number}', { number: idx + 1 })}
                 </span>
@@ -702,6 +700,12 @@ export function CarouselWorkoutView({
                         onAddDropSet={() => handleAddDropSet(slide.exerciseIndex, slide.setIndex)}
                         onAddWarmup={(sets) => handleAddWarmup(slide.exerciseIndex, sets)}
                         exerciseSets={exerciseData.sets}
+                        supersetLabel={labels[slide.exerciseIndex]}
+                        nextLabel={
+                          slides[index + 1]?.type === 'set-info'
+                            ? getNextSetInfo(index)?.exerciseName ?? null
+                            : null
+                        }
                         note={setData.note}
                         onNoteChange={(value) =>
                           form.setValue(`exerciseSeries.${slide.exerciseIndex}.sets.${slide.setIndex}.note`, value || undefined)
@@ -737,8 +741,8 @@ export function CarouselWorkoutView({
                     )}
                   >
                     <RestTimerSlide
-                      restTimeSeconds={setData.restTimeSeconds || 60}
-                      nextSetInfo={getNextSetInfo(slide.exerciseIndex, slide.setIndex)}
+                      restTimeSeconds={setData.restTimeSeconds ?? 60}
+                      nextSetInfo={getNextSetInfo(index)}
                       isActive={currentSlideIndex === index}
                       onComplete={handleTimerComplete}
                       onSkip={handleSkip}
@@ -830,7 +834,7 @@ export function CarouselWorkoutView({
                 type="button"
                 onClick={() => {
                   haptic('tap');
-                  api?.scrollTo(index);
+                  goToSlide(index);
                 }}
                 className={cn(
                   'h-1 rounded-full shrink-0 transition-all duration-200',
@@ -859,6 +863,7 @@ export function CarouselWorkoutView({
         onJumpToSet={jumpToSet}
         onAddExercise={onAddExercise}
         onRemoveExercise={onRemoveExercise}
+        onToggleSuperset={onToggleSuperset && handleToggleSuperset}
         onFinishWorkout={onFinishWorkout}
       />
     </div>

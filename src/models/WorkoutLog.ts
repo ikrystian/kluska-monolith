@@ -21,6 +21,8 @@ export interface IExerciseSeries {
   exercise: IExercise; // Embed full exercise snapshot
   tempo: string;
   tip?: string;
+  /** Neighbouring exercises with the same id were done as a superset. */
+  supersetId?: string;
   sets: IWorkoutSet[];
 }
 
@@ -136,6 +138,7 @@ const ExerciseSeriesSchema = new Schema<IExerciseSeries>({
   exercise: { type: ExerciseSnapshotSchema, required: true },
   tempo: { type: String, default: "2-0-2-0" },
   tip: { type: String },
+  supersetId: { type: String, maxlength: 40 },
   sets: [WorkoutSetSchema]
 });
 

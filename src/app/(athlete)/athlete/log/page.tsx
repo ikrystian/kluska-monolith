@@ -93,6 +93,7 @@ const exerciseSeriesSchema = z.object({
   sets: z.array(setSchema).default([]),
   tempo: z.string().default("2-0-2-0"),
   tip: z.string().optional(),
+  supersetId: z.string().optional(),
 });
 
 const logSchema = z.object({
@@ -411,7 +412,8 @@ function ActiveWorkoutView({ initialWorkout, allExercises, onFinishWorkout, isLo
           exercise: exerciseSnapshot,
           sets: series.sets || [],
           tempo: series.tempo,
-          tip: series.tip
+          tip: series.tip,
+          supersetId: series.supersetId
         };
       });
 
@@ -487,7 +489,8 @@ function ActiveWorkoutView({ initialWorkout, allExercises, onFinishWorkout, isLo
           exercise: exerciseSnapshot,
           sets: series.sets || [],
           tempo: series.tempo,
-          tip: series.tip
+          tip: series.tip,
+          supersetId: series.supersetId
         };
       });
 
@@ -601,7 +604,8 @@ function ActiveWorkoutView({ initialWorkout, allExercises, onFinishWorkout, isLo
         exercise: exerciseSnapshot,
         sets: series.sets || [],
         tempo: series.tempo,
-        tip: series.tip
+        tip: series.tip,
+        supersetId: series.supersetId
       };
     });
 
@@ -1375,12 +1379,13 @@ function WorkoutSelectionView({ onStartBuilder, allExercises }: { onStartBuilder
           type: s.type || SetType.WorkingSet,
           reps: s.reps || 0,
           weight: s.weight || 0,
-          restTimeSeconds: s.restTimeSeconds || 60,
+          restTimeSeconds: s.restTimeSeconds ?? 60,
           duration: undefined, // WorkoutSet doesn't have duration in data.ts, but ExerciseSeries might? No.
           completed: false
         })),
         tempo: series.tempo || "2-0-2-0",
-        tip: series.tip
+        tip: series.tip,
+        supersetId: series.supersetId
       })),
       level: workout.level || TrainingLevel.Intermediate
     };
@@ -1397,12 +1402,13 @@ function WorkoutSelectionView({ onStartBuilder, allExercises }: { onStartBuilder
           type: s.type || SetType.WorkingSet,
           reps: s.reps,
           weight: s.weight,
-          restTimeSeconds: s.restTimeSeconds || 60,
+          restTimeSeconds: s.restTimeSeconds ?? 60,
           duration: s.duration,
           completed: false
         })),
         tempo: ex.tempo || "2-0-2-0",
-        tip: ex.tip
+        tip: ex.tip,
+        supersetId: ex.supersetId
       })),
       level: TrainingLevel.Intermediate
     };
@@ -1694,12 +1700,13 @@ export default function LogWorkoutPage() {
             type: s.type,
             reps: s.reps,
             weight: s.weight,
-            restTimeSeconds: s.restTimeSeconds || 60,
+            restTimeSeconds: s.restTimeSeconds ?? 60,
             completed: s.completed,
             duration: s.duration
           })),
           tempo: ex.tempo || "2-0-2-0",
-          tip: ex.tip
+          tip: ex.tip,
+          supersetId: ex.supersetId
         })),
         level: TrainingLevel.Intermediate, // Default or fetch from somewhere if needed
         // We might want to pass startTime too if we want correct timer
@@ -1742,12 +1749,13 @@ export default function LogWorkoutPage() {
               type: s.type || SetType.WorkingSet,
               reps: s.reps || 0,
               weight: s.weight || 0,
-              restTimeSeconds: s.restTimeSeconds || 60,
+              restTimeSeconds: s.restTimeSeconds ?? 60,
               duration: undefined,
               completed: false
             })),
             tempo: series.tempo || "2-0-2-0",
-            tip: series.tip
+            tip: series.tip,
+            supersetId: series.supersetId
           };
         }),
         level: preselectedWorkout.level || TrainingLevel.Intermediate

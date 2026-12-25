@@ -47,6 +47,8 @@ import { SetTypeBadge } from '@/components/workout/SetTypeModal';
 import { rpeToRir } from '@/components/workout/RpeSelector';
 import { useHeaderTitle } from '@/contexts/HeaderTitleContext';
 import { toast } from '@/hooks/use-toast';
+import { supersetLabels } from '@/lib/superset';
+import { SupersetBadge } from '@/components/workout/SupersetMarks';
 import { cn } from '@/lib/utils';
 import { formatDate, localeTag, plural, pluralForm, t, tv } from '@/i18n';
 
@@ -280,12 +282,13 @@ export default function HistoryDetailPage() {
           exercise: ex.exercise,
           tempo: ex.tempo || '2-0-2-0',
           tip: ex.tip || '',
+          supersetId: ex.supersetId,
           sets: (ex.sets || []).map((s, idx) => ({
             number: idx + 1,
             type: s.type,
             reps: s.reps || 10,
             weight: s.weight || 0,
-            restTimeSeconds: s.restTimeSeconds || 90,
+            restTimeSeconds: s.restTimeSeconds ?? 90,
             completed: false,
           })),
         })),
@@ -590,7 +593,7 @@ export default function HistoryDetailPage() {
         </div>
 
         <div className="space-y-4">
-          {workoutLog.exercises.map((series, exIndex) => {
+          {workoutLog.exercises.map((series, exIndex, allSeries) => {
             const exercise = series.exercise;
             const exType = exercise?.type || 'weight';
             const sets = series.sets || [];
@@ -633,6 +636,7 @@ export default function HistoryDetailPage() {
                         {exercise?.name || t('Nieznane ćwiczenie')}
                       </h4>
                       <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                        <SupersetBadge label={supersetLabels(allSeries)[exIndex]} />
                         <Badge variant="outline" className="h-5 px-1.5 text-[11px] gap-1">
                           {exType === 'weight' && <Dumbbell className="h-2.5 w-2.5" />}
                           {exType === 'reps' && <Repeat className="h-2.5 w-2.5" />}

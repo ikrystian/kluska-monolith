@@ -1,7 +1,7 @@
 'use client';
 
 import { apiFetch } from '@/lib/api-client';
-import { useState, useEffect, useMemo, useRef, useCallback, memo, type ReactNode } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback, memo, Fragment, type ReactNode } from 'react';
 import { useForm, useFieldArray, useWatch, FormProvider, useFormContext, type Control, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -31,6 +31,16 @@ import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import { useExerciseHistory } from '@/hooks/useExerciseHistory';
 import { suggestSet } from '@/lib/weight-suggestion';
 import { warmupFor } from '@/lib/warmup';
+import {
+  afterSet,
+  isLinkedWithNext,
+  nextOpenSet,
+  orderWithout,
+  prepareSupersetsForOrder,
+  supersetLabels,
+  toggleSupersetInForm,
+} from '@/lib/superset';
+import { SupersetBadge, SupersetLinkButton } from '@/components/workout/SupersetMarks';
 import { getPreferredBarWeight } from '@/lib/plate-math';
 import { SetSuggestionRow } from '@/components/workout/SetSuggestionRow';
 import { noteExercises, useExercisesByIds } from '@/hooks/useExercisesByIds';
@@ -258,6 +268,7 @@ const exerciseSeriesSchema = z.object({
   sets: z.array(setSchema).default([]),
   tempo: z.string().default("2-0-2-0"),
   tip: z.string().optional(),
+  supersetId: z.string().optional(),
 });
 
 const logSchema = z.object({
@@ -285,14 +296,15 @@ function workoutToLogValues(workout: Workout): LogFormValues {
         type: s.type || SetType.WorkingSet,
         reps: s.reps || 0,
         weight: s.weight || 0,
-        restTimeSeconds: s.restTimeSeconds || 60,
+        restTimeSeconds: s.restTimeSeconds ?? 60,
         duration: undefined, // WorkoutSet doesn't have duration in data.ts, but ExerciseSeries might? No.
         completed: false,
         // Notatka trenera/autora szablonu do serii przechodzi do sesji.
         ...(s.note ? { note: s.note } : {}),
       })),
       tempo: series.tempo || "2-0-2-0",
-      tip: series.tip
+      tip: series.tip,
+      supersetId: series.supersetId
     })),
     level: workout.level || TrainingLevel.Intermediate
   };
@@ -309,12 +321,13 @@ function logToLogValues(log: WorkoutLog): LogFormValues {
         type: s.type || SetType.WorkingSet,
         reps: s.reps,
         weight: s.weight,
-        restTimeSeconds: s.restTimeSeconds || 60,
+        restTimeSeconds: s.restTimeSeconds ?? 60,
         duration: s.duration,
         completed: false
       })),
       tempo: ex.tempo || "2-0-2-0",
-      tip: ex.tip
+      tip: ex.tip,
+      supersetId: ex.supersetId
     })),
     level: TrainingLevel.Intermediate
   };
@@ -339,6 +352,8 @@ function WorkoutBuilderView({ initialData, onStart, onCancel }: { initialData: L
     isLoading: isLoadingExercises,
     remember: rememberExercise,
   } = useExercisesByIds(form.watch('exerciseSeries').map(series => series.exerciseId));
+
+  const builderLabels = supersetLabels(form.watch('exerciseSeries'));
 
   const handleAddExercise = (exerciseId: string, exercise?: Exercise) => {
     if (exercise) rememberExercise(exercise);
@@ -407,11 +422,15 @@ function WorkoutBuilderView({ initialData, onStart, onCancel }: { initialData: L
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="line-clamp-2 text-[15px] font-semibold leading-tight">{exerciseDetails?.name || (isLoadingExercises ? t('Ładowanie...') : t('Nieznane ćwiczenie'))}</p>
+                          <SupersetBadge label={builderLabels[index]} className="mt-1" />
                           <p className="truncate text-xs text-muted-foreground">
                             {exerciseDetails?.mainMuscleGroups?.map(mg => tv(mg.name)).join(', ') || t('Ogólnorozwojowe')}
                           </p>
                         </div>
-                        <Button type="button" variant="ghost" size="icon" className="shrink-0 text-muted-foreground" aria-label={t('Usuń ćwiczenie')} onClick={() => remove(index)}>
+                        <Button type="button" variant="ghost" size="icon" className="shrink-0 text-muted-foreground" aria-label={t('Usuń ćwiczenie')} onClick={() => {
+                          prepareSupersetsForOrder(form, orderWithout(fields.length, index));
+                          remove(index);
+                        }}>
                           <Trash2 className="h-4 w-4" />
                         </Button>
                       </div>
@@ -439,7 +458,7 @@ function WorkoutBuilderView({ initialData, onStart, onCancel }: { initialData: L
 // Horizontal strip of chips: one per exercise. Gives orientation (where am I,
 // what's done, what's left) and jump navigation without listing everything.
 function ExerciseRail({ statuses, activeIndex, onSelect }: {
-  statuses: { name: string; isComplete: boolean }[];
+  statuses: { name: string; isComplete: boolean; label: string | null; linkedWithNext: boolean }[];
   activeIndex: number;
   onSelect: (index: number) => void;
 }) {
@@ -456,8 +475,8 @@ function ExerciseRail({ statuses, activeIndex, onSelect }: {
       {statuses.map((status, i) => {
         const isActive = i === activeIndex;
         return (
+          <Fragment key={i}>
           <button
-            key={i}
             ref={el => { chipRefs.current[i] = el; }}
             type="button"
             onClick={() => onSelect(i)}
@@ -474,7 +493,7 @@ function ExerciseRail({ statuses, activeIndex, onSelect }: {
           >
             {isActive ? (
               <>
-                {i + 1}
+                {status.label ?? i + 1}
                 <span className="max-w-[9rem] truncate font-body text-[13px] font-semibold">
                   {status.name}
                 </span>
@@ -482,9 +501,11 @@ function ExerciseRail({ statuses, activeIndex, onSelect }: {
             ) : status.isComplete ? (
               <Check className="h-4 w-4" />
             ) : (
-              i + 1
+              status.label ?? i + 1
             )}
           </button>
+          {status.linkedWithNext && <span aria-hidden className="-mx-1.5 h-0.5 w-1.5 shrink-0 self-center bg-primary" />}
+          </Fragment>
         );
       })}
     </div>
@@ -542,15 +563,39 @@ function LiveExerciseRail({ control, exercises, activeIndex, onSelect }: {
   activeIndex: number;
   onSelect: (index: number) => void;
 }) {
-  const statuses = useLiveSeries(control).map(s => {
+  const series = useLiveSeries(control);
+  const labels = supersetLabels(series);
+  const statuses = series.map((s, i) => {
     const total = s.sets?.length ?? 0;
     const done = s.sets?.filter(set => set.completed).length ?? 0;
     return {
       name: exercises?.find(ex => ex.id === s.exerciseId)?.name ?? t('Ćwiczenie'),
       isComplete: total > 0 && done === total,
+      label: labels[i],
+      linkedWithNext: isLinkedWithNext(series, i),
     };
   });
   return <ExerciseRail statuses={statuses} activeIndex={activeIndex} onSelect={onSelect} />;
+}
+
+/** Says which part of a superset the open exercise is, and what is done right after it. */
+function LiveSupersetInfo({ control, exercises, index }: { control: LogControl; exercises: Exercise[] | null; index: number }) {
+  const series = useLiveSeries(control);
+  const label = supersetLabels(series)[index];
+  if (!label) return null;
+  const next = isLinkedWithNext(series, index) ? exercises?.find(ex => ex.id === series[index + 1].exerciseId)?.name : undefined;
+  return (
+    <p className="mb-1 flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+      <SupersetBadge label={label} />
+      <span className="truncate">{next ? t('Bez przerwy, potem {name}', { name: next }) : t('Przerwa po całej rundzie')}</span>
+    </p>
+  );
+}
+
+function LiveSupersetLink({ control, index, onToggle }: { control: LogControl; index: number; onToggle: (index: number) => void }) {
+  const series = useLiveSeries(control);
+  if (index >= series.length - 1) return null;
+  return <SupersetLinkButton linked={isLinkedWithNext(series, index)} onToggle={() => onToggle(index)} className="mt-3" />;
 }
 
 /**
@@ -573,12 +618,12 @@ function WorkoutLiveWidget({ control, exercises, activeExerciseIndex, isFinished
   const series = useLiveSeries(control);
   const workoutName = useWatch({ control, name: 'workoutName' });
   const { total, completed } = countSets(series);
-  const current = series.find(s => (s.sets?.length ?? 0) > 0 && s.sets.some(set => !set.completed)) ?? series[activeExerciseIndex];
+  const next = nextOpenSet(series);
+  const current = series[next?.exerciseIndex ?? activeExerciseIndex];
   const currentExercise = exercises?.find(ex => ex.id === current?.exerciseId);
-  const nextSetIndex = current?.sets?.findIndex(set => !set.completed) ?? -1;
   const nextSet =
-    nextSetIndex >= 0
-      ? describeSetForWidget(currentExercise?.type ?? 'weight', current.sets[nextSetIndex], nextSetIndex + 1, current.sets.length)
+    next
+      ? describeSetForWidget(currentExercise?.type ?? 'weight', current.sets[next.setIndex], next.setIndex + 1, current.sets.length)
       : t('Wszystkie serie zrobione');
   const workoutPath = workoutLogId ? `/athlete/log?logId=${workoutLogId}` : '/athlete';
 
@@ -680,13 +725,6 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
     }
   };
 
-  const handleSetCompleted = useCallback((restSeconds: number) => {
-    if (restSeconds > 0) {
-      restTimer.start(restSeconds);
-      setIsResting(true);
-    }
-  }, [restTimer.start]);
-
   const dismissRest = () => {
     restTimer.reset();
     setIsResting(false);
@@ -696,6 +734,21 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
     resolver: logResolver,
     defaultValues: initialWorkout,
   });
+
+  // In a superset the next exercise comes up at once; the rest waits for the end of the round.
+  const handleSetCompleted = useCallback((exerciseIndex: number, setIndex: number) => {
+    const { next, restSeconds } = afterSet(form.getValues('exerciseSeries'), exerciseIndex, setIndex);
+    if (next) setActiveExerciseIndex(next.exerciseIndex);
+    if (restSeconds === null) {
+      restTimer.reset();
+      setIsResting(false);
+    } else if (restSeconds > 0) {
+      restTimer.start(restSeconds);
+      setIsResting(true);
+    }
+  }, [form, restTimer.start, restTimer.reset]);
+
+  const handleToggleSuperset = useCallback((index: number) => toggleSupersetInForm(form, index), [form]);
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,
@@ -749,27 +802,24 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
   // same rules as tapping it here — an incomplete set is reported, not forced.
   const completeNextSetFromWidget = () => {
     const series = form.getValues('exerciseSeries');
-    for (let i = 0; i < series.length; i++) {
-      const setIndex = series[i].sets?.findIndex(set => !set.completed) ?? -1;
-      if (setIndex < 0) continue;
+    const next = nextOpenSet(series);
+    if (!next) return;
+    const { exerciseIndex, setIndex } = next;
 
-      const set = series[i].sets[setIndex];
-      const exerciseType = allExercises?.find(ex => ex.id === series[i].exerciseId)?.type ?? 'weight';
-      const check = validateSetValues(exerciseType, set);
-      if (!check.valid) {
-        haptic('warning');
-        showWidgetNotice(check.error ? t('{error} w aplikacji', { error: check.error }) : t('Uzupełnij dane serii w aplikacji'));
-        return;
-      }
-
-      form.setValue(`exerciseSeries.${i}.sets.${setIndex}.completed`, true);
-      setActiveExerciseIndex(i);
-      haptic('tap');
-      // The inline countdown is the list view's; the carousel runs the set's rest slide.
-      if (viewMode === 'list') handleSetCompleted(Number(set.restTimeSeconds) || 0);
-      else setCarouselCompletion(prev => ({ exerciseIndex: i, setIndex, nonce: (prev?.nonce ?? 0) + 1 }));
+    const exerciseType = allExercises?.find(ex => ex.id === series[exerciseIndex].exerciseId)?.type ?? 'weight';
+    const check = validateSetValues(exerciseType, series[exerciseIndex].sets[setIndex]);
+    if (!check.valid) {
+      haptic('warning');
+      showWidgetNotice(check.error ? t('{error} w aplikacji', { error: check.error }) : t('Uzupełnij dane serii w aplikacji'));
       return;
     }
+
+    form.setValue(`exerciseSeries.${exerciseIndex}.sets.${setIndex}.completed`, true);
+    setActiveExerciseIndex(exerciseIndex);
+    haptic('tap');
+    // The inline countdown is the list view's; the carousel runs the set's rest slide.
+    if (viewMode === 'list') handleSetCompleted(exerciseIndex, setIndex);
+    else setCarouselCompletion(prev => ({ exerciseIndex, setIndex, nonce: (prev?.nonce ?? 0) + 1 }));
   };
   useWidgetCommands(
     {
@@ -830,7 +880,8 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
           exercise: exerciseSnapshot,
           sets: series.sets || [],
           tempo: series.tempo,
-          tip: series.tip
+          tip: series.tip,
+          supersetId: series.supersetId
         };
       });
 
@@ -930,7 +981,8 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
           exercise: exerciseSnapshot,
           sets: series.sets || [],
           tempo: series.tempo,
-          tip: series.tip
+          tip: series.tip,
+          supersetId: series.supersetId
         };
       });
 
@@ -1008,6 +1060,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
   };
 
   const handleRemoveExercise = (index: number) => {
+    prepareSupersetsForOrder(form, orderWithout(fields.length, index));
     remove(index);
     if (index === activeExerciseIndex) {
       if (index > 0) {
@@ -1083,7 +1136,8 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
         exercise: exerciseSnapshot,
         sets: series.sets || [],
         tempo: series.tempo,
-        tip: series.tip
+        tip: series.tip,
+        supersetId: series.supersetId
       };
     });
 
@@ -1413,6 +1467,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                 onSetComplete={handleSetComplete}
                 onAddExercise={handleAddExercise}
                 onRemoveExercise={handleRemoveExercise}
+                onToggleSuperset={handleToggleSuperset}
                 userId={user?.uid || null}
                 onFinishWorkout={() => setIsFinished(true)}
                 completedElsewhere={carouselCompletion}
@@ -1432,6 +1487,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
               <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto pb-24">
                 {currentExercise ? (
                   <div className={newExerciseId === currentExercise.exerciseId ? 'animate-slide-in-up' : ''}>
+                    <LiveSupersetInfo control={form.control} exercises={allExercises} index={activeExerciseIndex} />
                     <ExerciseCard
                       key={currentExercise.id}
                       index={activeExerciseIndex}
@@ -1441,6 +1497,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                       userId={user?.uid || null}
                       onSetCompleted={handleSetCompleted}
                     />
+                    <LiveSupersetLink control={form.control} index={activeExerciseIndex} onToggle={handleToggleSuperset} />
                   </div>
                 ) : (
                   <EmptyState icon={Dumbbell} title={t('Pusty trening')} description={t('Dodaj pierwsze ćwiczenie, aby zacząć.')} className="mt-4" />
@@ -1972,7 +2029,7 @@ function SwipeableSetRow({
   );
 }
 
-const ExerciseCard = memo(function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExercises, userId, onSetCompleted }: { index: number, exerciseDetails: Exercise | undefined, onRemoveExercise: (index: number) => void, isLoadingExercises: boolean, userId: string | null, onSetCompleted?: (restSeconds: number) => void }) {
+const ExerciseCard = memo(function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExercises, userId, onSetCompleted }: { index: number, exerciseDetails: Exercise | undefined, onRemoveExercise: (index: number) => void, isLoadingExercises: boolean, userId: string | null, onSetCompleted?: (exerciseIndex: number, setIndex: number) => void }) {
   const { control, setValue, getValues } = useFormContext<LogFormValues>();
   const { fields, append, insert, remove } = useFieldArray({
     control,
@@ -2038,8 +2095,7 @@ const ExerciseCard = memo(function ExerciseCard({ index, exerciseDetails, onRemo
 
     // Kick off the rest countdown when a set gets checked off
     if (!currentValue) {
-      const rest = Number(getValues(`exerciseSeries.${index}.sets.${setIndex}.restTimeSeconds`)) || 0;
-      onSetCompleted?.(rest);
+      onSetCompleted?.(index, setIndex);
       return true;
     }
 
@@ -2073,7 +2129,7 @@ const ExerciseCard = memo(function ExerciseCard({ index, exerciseDetails, onRemo
         type: lastType || SetType.WorkingSet,
         reps: lastReps,
         weight: lastWeight,
-        restTimeSeconds: Number(lastRest) || 60,
+        restTimeSeconds: Number(lastRest ?? 60),
         completed: false
       });
     } else {
@@ -2096,7 +2152,7 @@ const ExerciseCard = memo(function ExerciseCard({ index, exerciseDetails, onRemo
       type: source.type || SetType.WorkingSet,
       reps: source.reps ?? 0,
       weight: source.weight ?? 0,
-      restTimeSeconds: Number(source.restTimeSeconds) || 60,
+      restTimeSeconds: Number(source.restTimeSeconds ?? 60),
       duration: source.duration,
       completed: false,
     });
@@ -2111,7 +2167,7 @@ const ExerciseCard = memo(function ExerciseCard({ index, exerciseDetails, onRemo
         reps: source.reps ?? 0,
         weight: source.weight ?? 0,
         duration: source.duration,
-        restTimeSeconds: Number(source.restTimeSeconds) || 60,
+        restTimeSeconds: Number(source.restTimeSeconds ?? 60),
       }),
       number: setIndex + 2,
     });
@@ -2697,12 +2753,15 @@ export default function LogWorkoutPage() {
             type: s.type,
             reps: s.reps,
             weight: s.weight,
-            restTimeSeconds: s.restTimeSeconds || 60,
+            restTimeSeconds: s.restTimeSeconds ?? 60,
             completed: s.completed,
-            duration: s.duration
+            duration: s.duration,
+            rpe: s.rpe,
+            note: s.note
           })),
           tempo: ex.tempo || "2-0-2-0",
-          tip: ex.tip
+          tip: ex.tip,
+          supersetId: ex.supersetId
         })),
         level: TrainingLevel.Intermediate, // Default or fetch from somewhere if needed
         // We might want to pass startTime too if we want correct timer
@@ -2749,12 +2808,13 @@ export default function LogWorkoutPage() {
               type: s.type || SetType.WorkingSet,
               reps: s.reps || 0,
               weight: s.weight || 0,
-              restTimeSeconds: s.restTimeSeconds || 60,
+              restTimeSeconds: s.restTimeSeconds ?? 60,
               duration: undefined,
               completed: false
             })),
             tempo: series.tempo || "2-0-2-0",
-            tip: series.tip
+            tip: series.tip,
+            supersetId: series.supersetId
           };
         }),
         level: preselectedWorkout.level || TrainingLevel.Intermediate

@@ -100,5 +100,7 @@ export interface ExerciseSeries {
   exercise: Exercise;
   tempo: string;
   tip?: string;
+  /** Neighbouring exercises with the same id are done as a superset. */
+  supersetId?: string;
   sets: WorkoutSet[];
 }
