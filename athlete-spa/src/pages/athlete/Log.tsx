@@ -5,7 +5,7 @@ import { useState, useEffect, useMemo, useRef, useCallback, memo, type ReactNode
 import { useForm, useFieldArray, useWatch, FormProvider, useFormContext, type Control, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { PlusCircle, Trash2, Copy, Save, Loader2, Dumbbell, ArrowLeft, ArrowRight, Play, ChevronDown, LayoutList, GalleryHorizontal, Check, Timer, AlertCircle, Minus, Plus, X, Camera, Image as ImageIcon, Footprints, BookOpen, House } from 'lucide-react';
+import { PlusCircle, Trash2, Copy, Save, Loader2, Dumbbell, ArrowLeft, ArrowRight, Play, ChevronDown, LayoutList, GalleryHorizontal, Check, Timer, AlertCircle, Minus, Plus, X, Camera, Image as ImageIcon, Footprints, BookOpen, House, Flame } from 'lucide-react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { Button } from '@/components/ui/button';
@@ -30,6 +30,8 @@ import { useCollection, useUser, useDoc } from '@/lib/db-hooks';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import { useExerciseHistory } from '@/hooks/useExerciseHistory';
 import { suggestSet } from '@/lib/weight-suggestion';
+import { warmupFor } from '@/lib/warmup';
+import { getPreferredBarWeight } from '@/lib/plate-math';
 import { SetSuggestionRow } from '@/components/workout/SetSuggestionRow';
 import { noteExercises, useExercisesByIds } from '@/hooks/useExercisesByIds';
 import { secondsUntil, useRestTimer } from '@/hooks/useRestTimer';
@@ -2128,6 +2130,17 @@ const ExerciseCard = memo(function ExerciseCard({ index, exerciseDetails, onRemo
     haptic('tap');
   };
 
+  const warmup = exerciseType === 'weight' ? warmupFor(watchedSets ?? [], exerciseHistory?.sets, getPreferredBarWeight()) : [];
+
+  const handleAddWarmup = () => {
+    // Read again on tap: the bar may have been changed in the plate calculator since the last render.
+    const sets = warmupFor(getValues(`exerciseSeries.${index}.sets`), exerciseHistory?.sets, getPreferredBarWeight());
+    if (sets.length === 0) return;
+    insert(0, sets);
+    setValidationErrors(prev => Object.fromEntries(Object.entries(prev).map(([k, v]) => [Number(k) + sets.length, v])));
+    haptic('tap');
+  };
+
   const confirmDeleteSet = () => {
     if (pendingDeleteSetIndex === null) return;
     const removeIdx = pendingDeleteSetIndex;
@@ -2236,6 +2249,17 @@ const ExerciseCard = memo(function ExerciseCard({ index, exerciseDetails, onRemo
           )}
           {tip && <p className="mt-1 text-[13px] italic text-muted-foreground">{t('Wskazówka: {tip}', { tip })}</p>}
         </div>
+        {warmup.length > 0 && (
+          <button
+            type="button"
+            aria-label={t('Dodaj serie rozgrzewkowe')}
+            title={t('Dodaj serie rozgrzewkowe')}
+            onClick={handleAddWarmup}
+            className="press grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border/60 text-food active:bg-secondary"
+          >
+            <Flame className="h-4 w-4" />
+          </button>
+        )}
         {exerciseType === 'weight' && <PlateCalculator targetWeight={heaviestPlannedWeight} />}
         <AlertDialog>
           <AlertDialogTrigger asChild>

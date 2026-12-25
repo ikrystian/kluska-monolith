@@ -18,6 +18,7 @@ import { type ExerciseType } from '@/lib/set-type-config';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
 import { dropSetFrom } from '@/lib/set-actions';
+import type { WarmupSet } from '@/lib/warmup';
 import {
   ChevronLeft,
   ChevronRight,
@@ -463,6 +464,21 @@ export function CarouselWorkoutView({
     [insertSetAfter]
   );
 
+  /** Exercise to bring back into view once the slides include its new warm-up sets. */
+  const warmupJumpRef = useRef<number | null>(null);
+  const handleAddWarmup = useCallback(
+    (exerciseIndex: number, warmup: WarmupSet[]) => {
+      const currentSets = form.getValues(`exerciseSeries.${exerciseIndex}.sets`) || [];
+      warmupJumpRef.current = exerciseIndex;
+      form.setValue(
+        `exerciseSeries.${exerciseIndex}.sets`,
+        [...warmup, ...currentSets].map((s, idx) => ({ ...s, number: idx + 1 }))
+      );
+      haptic('tap');
+    },
+    [form]
+  );
+
   // Update set type
   const handleSetTypeChange = useCallback(
     (exerciseIndex: number, setIndex: number, type: SetType) => {
@@ -506,6 +522,23 @@ export function CarouselWorkoutView({
     },
     [form]
   );
+
+  useEffect(() => {
+    const exerciseIndex = warmupJumpRef.current;
+    if (!api || exerciseIndex === null) return;
+    warmupJumpRef.current = null;
+    const target = slides.findIndex((s) => s.type === 'set-info' && s.exerciseIndex === exerciseIndex && s.setIndex === 0);
+    if (target < 0) return;
+    // Embla has to learn about the new slides first; the jump completes no set.
+    api.reInit();
+    externalJumpRef.current = true;
+    try {
+      api.scrollTo(target, true);
+    } finally {
+      externalJumpRef.current = false;
+    }
+    setCurrentSlideIndex(target);
+  }, [api, slides]);
 
   if (slides.length === 0) {
     return (
@@ -667,6 +700,8 @@ export function CarouselWorkoutView({
                         canDeleteSet={exerciseData.sets.length > 1}
                         onCopySet={() => handleCopySet(slide.exerciseIndex, slide.setIndex)}
                         onAddDropSet={() => handleAddDropSet(slide.exerciseIndex, slide.setIndex)}
+                        onAddWarmup={(sets) => handleAddWarmup(slide.exerciseIndex, sets)}
+                        exerciseSets={exerciseData.sets}
                         note={setData.note}
                         onNoteChange={(value) =>
                           form.setValue(`exerciseSeries.${slide.exerciseIndex}.sets.${slide.setIndex}.note`, value || undefined)

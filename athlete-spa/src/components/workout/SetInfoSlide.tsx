@@ -15,6 +15,7 @@ import {
   History,
   PlusCircle,
   NotebookPen,
+  Flame,
 } from 'lucide-react';
 import { SetType, type Exercise } from '@/lib/types';
 import { type ExerciseType, getSetTypeConfig } from '@/lib/set-type-config';
@@ -23,6 +24,8 @@ import { describeSet } from '@/lib/set-actions';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
+import { warmupFor, type WarmupSet } from '@/lib/warmup';
+import { getPreferredBarWeight } from '@/lib/plate-math';
 import { PlateCalculator } from '@/components/workout/PlateCalculator';
 import { RpeSelector } from '@/components/workout/RpeSelector';
 import { ExerciseDetailDialog } from '@/components/shared/exercises/ExerciseDetailDialog';
@@ -59,6 +62,10 @@ export interface SetInfoSlideProps {
   /** Menu serii: kopia, drop set, notatka i przerwa po serii. */
   onCopySet?: () => void;
   onAddDropSet?: () => void;
+  /** Puts warm-up sets before the first set; offered on that set only. */
+  onAddWarmup?: (sets: WarmupSet[]) => void;
+  /** All sets of the exercise, to work out the warm-up from. */
+  exerciseSets?: { type?: SetType; weight?: number; completed?: boolean }[];
   note?: string;
   onNoteChange?: (note: string) => void;
   restSeconds?: number;
@@ -237,6 +244,8 @@ export function SetInfoSlide({
   onAddSet,
   onCopySet,
   onAddDropSet,
+  onAddWarmup,
+  exerciseSets,
   note,
   onNoteChange,
   restSeconds,
@@ -265,6 +274,11 @@ export function SetInfoSlide({
     ((previousSet.weight !== undefined && previousSet.weight > 0) ||
       (previousSet.reps !== undefined && previousSet.reps > 0) ||
       (previousSet.duration !== undefined && previousSet.duration > 0));
+
+  const warmup =
+    exerciseType === 'weight' && setIndex === 0 && onAddWarmup && exerciseSets
+      ? warmupFor(exerciseSets, exerciseHistory?.sets, getPreferredBarWeight())
+      : [];
 
   const applyPrevious = () => {
     if (!previousSet) return;
@@ -367,6 +381,18 @@ export function SetInfoSlide({
             </div>
 
             <div className="flex items-center gap-1 shrink-0">
+              {warmup.length > 0 && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => onAddWarmup?.(warmup)}
+                  aria-label={t('Dodaj serie rozgrzewkowe')}
+                  className="h-8 w-8 rounded-xl text-food press"
+                >
+                  <Flame className="h-4 w-4" />
+                </Button>
+              )}
               {exerciseDetails && (
                 <Button
                   type="button"
