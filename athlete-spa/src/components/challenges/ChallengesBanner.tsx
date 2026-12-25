@@ -8,6 +8,7 @@ import { challengeBucket, challengeSides, useChallenges } from '@/lib/challenges
 /**
  * Way into running challenges from the friends feed: new invitations stand
  * out, otherwise a quiet row counts the live races or invites to start one.
+ * A bare row: the card around it belongs to the feed.
  */
 export function ChallengesBanner() {
   const { user } = useUser();
@@ -23,11 +24,11 @@ export function ChallengesBanner() {
     return (
       <Link
         to="/athlete/challenges"
-        className="flex w-full items-center gap-3 rounded-2xl border border-volt/30 bg-volt/10 p-3 text-left press-card"
+        className="row-tap flex w-full items-center gap-3 px-4 py-3 text-left"
       >
         <div className="flex -space-x-3">
           {from.slice(0, 3).map(u => (
-            <SocialAvatar key={u.userId} user={u} className="h-9 w-9 border-2 border-background" />
+            <SocialAvatar key={u.userId} user={u} className="h-9 w-9 border-2 border-card" />
           ))}
         </div>
         <p className="min-w-0 flex-1 text-sm">
@@ -44,8 +45,8 @@ export function ChallengesBanner() {
   }
 
   return (
-    <Link to="/athlete/challenges" className="row-tap flex items-center gap-3 rounded-2xl bg-card px-3.5 py-3">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-volt border border-border">
+    <Link to="/athlete/challenges" className="row-tap flex items-center gap-3 px-4 py-3">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-secondary text-volt">
         <Footprints className="h-[18px] w-[18px]" />
       </span>
       <span className="min-w-0 flex-1">

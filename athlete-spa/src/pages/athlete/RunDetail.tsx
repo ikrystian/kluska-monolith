@@ -2,56 +2,46 @@
 
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { Footprints, Calendar, Clock, Route, TrendingUp, Mountain, Sparkles } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { useDoc, useUser } from '@/lib/db-hooks';
+import { RUN_LIST_OMIT, useCollection, useDoc, useUser } from '@/lib/db-hooks';
 import { ActivityRecords } from '@/components/records/ActivityRecords';
 import { runRecordItem, useRunRecords } from '@/components/records/activity-records';
 import { PetCheer } from '@/components/pet/PetCheer';
 import { apiFetch } from '@/lib/api-client';
+import { SectionHeader } from '@/components/ui/section';
 import { computeElevationGain, computeRunSplits } from '@/lib/geo';
 import { buildKmSegments, cumulativeDistances, samplesFromPoints, type LatLngTuple, type PaceSample } from '@/lib/run-pace';
+import { profileFromPoints, secondHalfDelta, trackFromPoints } from '@/lib/run-insights';
 import { useThresholdPace } from '@/hooks/useThresholdPace';
 import { PaceDistribution } from '@/components/running/PaceDistribution';
 import { useHeaderTitle } from '@/contexts/HeaderTitleContext';
+import { CoachSummaryBanner, RunDetailSkeleton, RunElevation, RunHero, RunInsights, RunSplits, type RunOverview } from '@/components/running/RunDetailSections';
 import { getRunningSessionName } from '@/components/running/running-format';
 import type { RunningSession, UserProfile } from '@/lib/types';
-import { formatDate, formatDecimal, formatNumber, t } from '@/i18n';
+import { formatNumber, t } from '@/i18n';
 
 // Mapbox GL + its CSS only load when a run with a saved route is opened.
 const RouteMap = lazy(() =>
   import('@/components/running/RouteMap').then((m) => ({ default: m.RouteMap }))
 );
 
-function formatPace(pace: number) {
-  if (!pace || !Number.isFinite(pace)) return '-';
-  const minutes = Math.floor(pace);
-  const seconds = Math.round((pace - minutes) * 60);
-  return `${minutes}:${seconds.toString().padStart(2, '0')}/km`;
-}
-
-function formatTime(totalSeconds: number) {
-  const seconds = Math.round(totalSeconds);
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  const secs = seconds % 60;
-  if (hours > 0) return `${hours}h ${minutes}m ${secs}s`;
-  return `${minutes}m ${secs}s`;
-}
+const toOverview = (session: RunningSession): RunOverview => ({
+  date: session.date,
+  distanceKm: session.distance,
+  durationMin: session.duration,
+  avgPace: session.avgPace,
+  notes: session.notes,
+});
 
 /**
  * Dedicated page for a manually-logged or GPS-tracked run.
  *
- * Mirrors RunDetailStrava's layout (stat grid + per-km splits) so a run
- * recorded in-app reads the same way as one synced from Strava — built from
- * our own stored GPS points (incl. altitude) instead of a third-party API,
- * so heart-rate/cadence/kudos sections Strava has don't apply here.
+ * Laid out like a magazine story: photo with the key numbers, the route, what
+ * stood out, then kilometres, elevation and pace zones, each in its own section.
+ * Everything is computed from our own stored GPS points; manually logged runs
+ * have none, so they only show the sections their data supports.
  */
 export default function RunDetailPage() {
   const { sessionId } = useParams();
@@ -75,9 +65,19 @@ export default function RunDetailPage() {
 
   const splits = useMemo(() => (session?.points ? computeRunSplits(session.points) : []), [session?.points]);
   const elevationGain = useMemo(
-    () => (session?.points ? computeElevationGain(session.points) : 0),
+    () => (session?.points?.some(p => p.alt != null) ? computeElevationGain(session.points) : null),
     [session?.points]
   );
+
+  const halfDelta = useMemo(() => (session?.points ? secondHalfDelta(trackFromPoints(session.points)) : null), [session?.points]);
+  const profile = useMemo(() => (session?.points ? profileFromPoints(session.points) : null), [session?.points]);
+
+  const { data: latest } = useCollection<RunningSession>(
+    session ? 'runningSessions' : null,
+    { ownerId: session?.ownerId },
+    { sort: { date: -1 }, limit: 50, omit: RUN_LIST_OMIT }
+  );
+  const recent = useMemo(() => latest?.map(toOverview) ?? null, [latest]);
 
   // Fetched once per run; reopening the dialog reuses the saved summary
   const handleOpenSummary = async () => {
@@ -90,7 +90,7 @@ export default function RunDetailPage() {
       const response = await apiFetch(`/api/athlete/running/${sessionId}/summary`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ elevationGainM: elevationGain, splits }),
+        body: JSON.stringify({ elevationGainM: elevationGain ?? 0, splits }),
       });
       if (!response.ok) throw new Error(`Status ${response.status}`);
       const data = await response.json();
@@ -123,25 +123,7 @@ export default function RunDetailPage() {
   );
 
   if (isLoading) {
-    return (
-      <div className="page">
-        <Card>
-          <CardHeader>
-            <Skeleton className="h-7 w-3/4 mb-2" />
-            <Skeleton className="h-4 w-1/2" />
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <Skeleton className="h-[400px] w-full" />
-            <div className="grid grid-cols-2 gap-4">
-              <Skeleton className="h-20 w-full" />
-              <Skeleton className="h-20 w-full" />
-              <Skeleton className="h-20 w-full" />
-              <Skeleton className="h-20 w-full" />
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
+    return <RunDetailSkeleton />;
   }
 
   if (!session) {
@@ -153,10 +135,13 @@ export default function RunDetailPage() {
     );
   }
 
+  const run = toOverview(session);
   const rewardDistance = session.rewards ? formatNumber(session.rewards.distanceKm, { maximumFractionDigits: 1 }) : '';
 
   return (
-    <div className="page space-y-4">
+    <div className="page space-y-8">
+      <RunHero run={run} athleteName={isOwn ? undefined : athlete?.name} elevationGain={elevationGain} />
+
       {isOwn && session.rewards && (
         <PetCheer
           pet={session.rewards.pet}
@@ -172,113 +157,35 @@ export default function RunDetailPage() {
         />
       )}
       <ActivityRecords items={(records ?? []).map(runRecordItem)} />
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            {formatDate(new Date(session.date), 'EEEE, d MMMM yyyy, HH:mm')}
-            {isOwn && (
-              <Button variant="outline" size="sm" className="ml-auto" onClick={handleOpenSummary}>
-                <Sparkles className="mr-2 h-4 w-4" /> {t('Zobacz podsumowanie')}
-              </Button>
-            )}
-          </CardTitle>
-          {!isOwn && athlete?.name && <p className="text-sm text-muted-foreground">{athlete.name}</p>}
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-6">
 
-            {session.notes && <p className="text-sm text-muted-foreground">{session.notes}</p>}
-
-            {session.polyline && (
-              <div className="rounded-lg border overflow-hidden">
-                <Suspense fallback={<Skeleton className="h-[400px] w-full" />}>
-                  <RouteMap polyline={session.polyline} segments={kmSegments} />
-                </Suspense>
-              </div>
-            )}
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="rounded-lg border p-4">
-                <div className="flex items-center gap-2 text-muted-foreground mb-1">
-                  <Route className="h-4 w-4" />
-                  <span className="text-xs">{t('Dystans')}</span>
-                </div>
-                <p className="text-2xl font-bold">{formatDecimal(session.distance, 2)} km</p>
-              </div>
-
-              <div className="rounded-lg border p-4">
-                <div className="flex items-center gap-2 text-muted-foreground mb-1">
-                  <Clock className="h-4 w-4" />
-                  <span className="text-xs">{t('Czas ruchu')}</span>
-                </div>
-                <p className="text-2xl font-bold">{formatTime(session.duration * 60)}</p>
-              </div>
-
-              <div className="rounded-lg border p-4">
-                <div className="flex items-center gap-2 text-muted-foreground mb-1">
-                  <TrendingUp className="h-4 w-4" />
-                  <span className="text-xs">{t('Średnie tempo')}</span>
-                </div>
-                <p className="text-2xl font-bold">{formatPace(session.avgPace)}</p>
-              </div>
-
-              <div className="rounded-lg border p-4">
-                <div className="flex items-center gap-2 text-muted-foreground mb-1">
-                  <Mountain className="h-4 w-4" />
-                  <span className="text-xs">{t('Przewyższenie')}</span>
-                </div>
-                <p className="text-2xl font-bold">{Math.round(elevationGain)} m</p>
-              </div>
-            </div>
-
-            {paceSamples.length > 0 && (
-              <>
-                <Separator />
-                <PaceDistribution
-                  samples={paceSamples}
-                  thresholdSecPerKm={thresholdSecPerKm}
-                  thresholdSource={thresholdSource}
-                  onThresholdChange={setThresholdPace}
-                  isOwn={isOwn}
-                />
-              </>
-            )}
-
-            {splits.length > 0 && (
-              <>
-                <Separator />
-                <div>
-                  <h3 className="font-semibold mb-3">{t('Podziały na kilometry')}</h3>
-                  <div className="space-y-2">
-                    {splits.map((split, index) => (
-                      <div
-                        key={split.km}
-                        className="flex items-center justify-between text-sm border-l-4 border-primary pl-3 py-1"
-                        style={kmSegments[index] ? { borderLeftColor: kmSegments[index].color } : undefined}
-                      >
-                        <span className="font-medium">
-                          {t('Km {km}', { km: split.km })}
-                          {split.distanceM < 950 && ` (${Math.round(split.distanceM)} m)`}
-                        </span>
-                        <div className="flex gap-6">
-                          <span>{formatTime(split.elapsedS)}</span>
-                          <span className="text-muted-foreground">{formatPace(split.avgPaceMinPerKm)}</span>
-                          {split.elevationGainM > 1 && (
-                            <span className="flex items-center gap-1 text-muted-foreground">
-                              <Mountain className="h-3 w-3" />
-                              {Math.round(split.elevationGainM)}m
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </>
-            )}
+      {session.polyline && (
+        <section>
+          <SectionHeader title={t('Trasa')} />
+          <div className="-mx-4 overflow-hidden">
+            <Suspense fallback={<Skeleton className="h-[340px] w-full rounded-none" />}>
+              <RouteMap polyline={session.polyline} segments={kmSegments} className="h-[340px]" />
+            </Suspense>
           </div>
-        </CardContent>
-      </Card>
+        </section>
+      )}
+
+      <RunInsights run={run} splits={splits} halfDelta={halfDelta} recent={recent} />
+
+      {isOwn && <CoachSummaryBanner onOpen={handleOpenSummary} />}
+
+      <RunSplits splits={splits} segments={kmSegments} />
+
+      {profile && <RunElevation profile={profile} />}
+
+      {paceSamples.length > 0 && (
+        <PaceDistribution
+          samples={paceSamples}
+          thresholdSecPerKm={thresholdSecPerKm}
+          thresholdSource={thresholdSource}
+          onThresholdChange={setThresholdPace}
+          isOwn={isOwn}
+        />
+      )}
 
       <Dialog open={isSummaryOpen} onOpenChange={setIsSummaryOpen}>
         <DialogContent className="max-w-md">

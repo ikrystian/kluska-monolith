@@ -128,13 +128,12 @@ export function PlanWeekDays({ plan, stageIndex, weekIndex, days, onStartWorkout
   );
 }
 
-/** Etapy → tygodnie → dni planu; dzień można od razu rozpocząć. Challenge jest wyróżniony, a wykonany oznaczony. */
-export function PlanStagesAccordion({ plan, defaultStage, ...actions }: PlanDayActions & {
+/** Etapy (domyślnie rozwinięte) → tygodnie → dni planu; dzień można od razu rozpocząć. Challenge jest wyróżniony, a wykonany oznaczony. */
+export function PlanStagesAccordion({ plan, ...actions }: PlanDayActions & {
   plan: TrainingPlan;
-  defaultStage?: string;
 }) {
   return (
-    <Accordion type="single" collapsible defaultValue={defaultStage} className="w-full">
+    <Accordion type="multiple" defaultValue={plan.stages?.map((_, index) => `stage-${index}`)} className="w-full">
       {plan.stages?.map((stage, stageIndex) => (
         <AccordionItem value={`stage-${stageIndex}`} key={stageIndex}>
           <AccordionTrigger>{stage.name}</AccordionTrigger>

@@ -3,26 +3,39 @@
 import { apiFetch } from '@/lib/api-client';
 import { lazy, Suspense, useState, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ExternalLink, MessageCircle, ThumbsUp, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { SectionHeader } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Separator } from '@/components/ui/separator';
-import { Activity, Calendar, Clock, Route, TrendingUp, Heart, Mountain, Zap, Trophy, User } from 'lucide-react';
 import * as polyline from 'polyline-encoded';
 import {
   buildKmSegments,
   cumulativeDistances,
   samplesFromStreams,
+  formatPaceSec,
   type LatLngTuple,
   type PaceSample,
 } from '@/lib/run-pace';
 import { useThresholdPace } from '@/hooks/useThresholdPace';
 import { ActivityRecords } from '@/components/records/ActivityRecords';
 import { runRecordItem, useRunRecords } from '@/components/records/activity-records';
+import {
+  RunDetailSkeleton,
+  RunElevation,
+  RunExtras,
+  RunHero,
+  RunInsights,
+  RunSplits,
+  type RunDetailSplit,
+  type RunOverview,
+} from '@/components/running/RunDetailSections';
+import { STRAVA_COLOR } from '@/components/running/RunHistoryList';
+import { useCollection, useUser } from '@/lib/db-hooks';
+import { elevationProfile, secondHalfDelta, trackFromStreams } from '@/lib/run-insights';
+import type { StravaActivity } from '@/lib/types';
 import { PaceDistribution } from '@/components/running/PaceDistribution';
 import { useHeaderTitle } from '@/contexts/HeaderTitleContext';
-import { formatDate, formatDecimal, plural, t } from '@/i18n';
+import { formatNumber, plural, t } from '@/i18n';
 
 // Mapbox GL + its CSS only load when an activity that actually has a route is opened.
 const RouteMap = lazy(() =>
@@ -72,34 +85,20 @@ interface StravaStreams {
   latlng?: LatLngTuple[];
   velocity_smooth?: number[];
   moving?: boolean[];
-}
-
-function formatPace(speedMs: number) {
-  if (!speedMs || speedMs === 0) return '-';
-  const paceMinPerKm = 1000 / (speedMs * 60);
-  const minutes = Math.floor(paceMinPerKm);
-  const seconds = Math.round((paceMinPerKm - minutes) * 60);
-  return `${minutes}:${seconds.toString().padStart(2, '0')}/km`;
-}
-
-function formatTime(seconds: number) {
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  const secs = seconds % 60;
-  if (hours > 0) return `${hours}h ${minutes}m ${secs}s`;
-  return `${minutes}m ${secs}s`;
+  altitude?: number[];
 }
 
 /**
  * Dedicated page for a synced Strava activity, replacing the dialog that used
  * to show this inline on /athlete/running — a real route gives it a
- * shareable URL and back-navigation instead of modal state.
+ * shareable URL and back-navigation instead of modal state. Same sections as
+ * RunDetail, plus what only Strava knows (heart rate, calories, kudos).
  */
 export default function RunDetailStravaPage() {
   const { activityId } = useParams();
   const [activity, setActivity] = useState<StravaDetailedActivity | null>(null);
   const [streams, setStreams] = useState<StravaStreams | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useHeaderTitle(activity?.name);
@@ -166,225 +165,138 @@ export default function RunDetailStravaPage() {
     activity?.average_speed ? 1000 / activity.average_speed / 1.15 : 300
   );
 
+  const splits = useMemo<RunDetailSplit[]>(
+    () =>
+      (activity?.splits_metric ?? [])
+        .filter((s) => s.average_speed > 0)
+        .map((s) => ({
+          km: s.split,
+          distanceM: s.distance,
+          elapsedS: s.moving_time,
+          avgPaceMinPerKm: 1000 / s.average_speed / 60,
+          elevationGainM: Math.max(0, s.elevation_difference ?? 0),
+          heartRate: s.average_heartrate,
+        })),
+    [activity]
+  );
+
+  const halfDelta = useMemo(
+    () => (streams?.distance && streams.time ? secondHalfDelta(trackFromStreams(streams.distance, streams.time, streams.moving)) : null),
+    [streams]
+  );
+  const profile = useMemo(
+    () => (streams?.distance && streams.altitude ? elevationProfile(streams.distance, streams.altitude) : null),
+    [streams]
+  );
+
+  const { user } = useUser();
+  const { data: latest } = useCollection<StravaActivity>(
+    user ? 'stravaActivities' : null,
+    { ownerId: user?.uid },
+    { sort: { date: -1 }, limit: 50 }
+  );
+  const recent = useMemo(
+    () => latest?.map((a) => ({ date: a.date, distanceKm: a.distance / 1000, durationMin: a.movingTime / 60 })) ?? null,
+    [latest]
+  );
+
+  if (isLoading) return <RunDetailSkeleton />;
+
+  if (!activity) {
+    return (
+      <div className="page text-center">
+        <h2 className="text-xl font-semibold">{t('Błąd podczas ładowania')}</h2>
+        {error && <p className="mt-1 text-muted-foreground">{error}</p>}
+      </div>
+    );
+  }
+
+  const run: RunOverview = {
+    date: activity.start_date,
+    distanceKm: activity.distance / 1000,
+    durationMin: activity.moving_time / 60,
+    avgPace: activity.average_speed ? 1000 / activity.average_speed / 60 : 0,
+    notes: activity.description,
+  };
+
+  const extras = [
+    ...(activity.average_heartrate ? [{ label: t('Puls średni'), value: String(Math.round(activity.average_heartrate)), unit: 'bpm' }] : []),
+    ...(activity.max_heartrate ? [{ label: t('Puls maks.'), value: String(Math.round(activity.max_heartrate)), unit: 'bpm' }] : []),
+    ...(activity.calories ? [{ label: t('Kalorie'), value: formatNumber(Math.round(activity.calories)), unit: 'kcal' }] : []),
+    ...(activity.max_speed ? [{ label: t('Maks. tempo'), value: formatPaceSec(1000 / activity.max_speed), unit: '/km' }] : []),
+    // i18n-ignore
+    ...(activity.average_cadence ? [{ label: t('Kadencja'), value: String(Math.round(activity.average_cadence)), unit: 'spm' }] : []),
+  ];
+
+  const social = [
+    ...(activity.kudos_count ? [{ icon: ThumbsUp, text: plural(activity.kudos_count, 'polubienie', 'polubienia', 'polubień') }] : []),
+    ...(activity.comment_count ? [{ icon: MessageCircle, text: plural(activity.comment_count, 'komentarz', 'komentarze', 'komentarzy') }] : []),
+    ...((activity.athlete_count ?? 0) > 1
+      ? [{ icon: Users, text: plural(activity.athlete_count!, 'uczestnik', 'uczestników', 'uczestników') }]
+      : []),
+  ];
+
   return (
-    <div className="page space-y-4">
+    <div className="page space-y-8">
+      <RunHero
+        run={run}
+        elevationGain={activity.total_elevation_gain ?? null}
+        badge={
+          <span
+            className="inline-block rounded-full px-2.5 py-1 text-xs font-bold text-black"
+            style={{ background: `var(--surface-shade), ${STRAVA_COLOR}` }}
+          >
+            Strava
+          </span>
+        }
+      />
+
       <ActivityRecords items={(records ?? []).map(runRecordItem)} />
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Activity className="h-5 w-5 text-[#FC4C02]" />
-            {isLoading ? t('Ładowanie...') : activity?.name || t('Szczegóły aktywności')}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {error && (
-            <div className="rounded-lg bg-destructive/10 p-4 text-destructive">
-              <p className="font-medium">{t('Błąd podczas ładowania')}</p>
-              <p className="text-sm">{error}</p>
-            </div>
-          )}
 
-          {isLoading ? (
-            <div className="space-y-4">
-              <Skeleton className="h-48 w-full" />
-              <Skeleton className="h-24 w-full" />
-              <Skeleton className="h-32 w-full" />
-            </div>
-          ) : activity ? (
-            <div className="space-y-6">
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge variant="secondary" className="bg-[#FC4C02]/10 text-[#FC4C02]">
-                  {activity.type}
-                </Badge>
-                <span className="text-sm text-muted-foreground">
-                  <Calendar className="inline h-4 w-4 mr-1" />
-                  {formatDate(new Date(activity.start_date), 'EEEE, d MMMM yyyy, HH:mm')}
-                </span>
-              </div>
+      {routePolyline && (
+        <section>
+          <SectionHeader title={t('Trasa')} />
+          <div className="-mx-4 overflow-hidden">
+            <Suspense fallback={<Skeleton className="h-[340px] w-full rounded-none" />}>
+              <RouteMap polyline={routePolyline} segments={kmSegments} className="h-[340px]" />
+            </Suspense>
+          </div>
+        </section>
+      )}
 
-              {activity.description && (
-                <p className="text-sm text-muted-foreground">{activity.description}</p>
-              )}
+      <RunInsights run={run} splits={splits} halfDelta={halfDelta} recent={recent} />
 
-              {routePolyline && (
-                <div className="rounded-lg border overflow-hidden">
-                  <Suspense fallback={<Skeleton className="h-[400px] w-full" />}>
-                    <RouteMap polyline={routePolyline} segments={kmSegments} />
-                  </Suspense>
-                </div>
-              )}
+      <RunExtras items={extras} />
 
-              <div className="grid grid-cols-2 gap-4">
-                <div className="rounded-lg border p-4">
-                  <div className="flex items-center gap-2 text-muted-foreground mb-1">
-                    <Route className="h-4 w-4" />
-                    <span className="text-xs">{t('Dystans')}</span>
-                  </div>
-                  <p className="text-2xl font-bold">{formatDecimal(activity.distance / 1000, 2)} km</p>
-                </div>
+      <RunSplits splits={splits} segments={kmSegments} />
 
-                <div className="rounded-lg border p-4">
-                  <div className="flex items-center gap-2 text-muted-foreground mb-1">
-                    <Clock className="h-4 w-4" />
-                    <span className="text-xs">{t('Czas ruchu')}</span>
-                  </div>
-                  <p className="text-2xl font-bold">{formatTime(activity.moving_time)}</p>
-                </div>
+      {profile && <RunElevation profile={profile} />}
 
-                <div className="rounded-lg border p-4">
-                  <div className="flex items-center gap-2 text-muted-foreground mb-1">
-                    <TrendingUp className="h-4 w-4" />
-                    <span className="text-xs">{t('Średnie tempo')}</span>
-                  </div>
-                  <p className="text-2xl font-bold">{formatPace(activity.average_speed || 0)}</p>
-                </div>
+      {paceSamples.length > 0 && (
+        <PaceDistribution
+          samples={paceSamples}
+          thresholdSecPerKm={thresholdSecPerKm}
+          thresholdSource={thresholdSource}
+          onThresholdChange={setThresholdPace}
+        />
+      )}
 
-                <div className="rounded-lg border p-4">
-                  <div className="flex items-center gap-2 text-muted-foreground mb-1">
-                    <Mountain className="h-4 w-4" />
-                    <span className="text-xs">{t('Przewyższenie')}</span>
-                  </div>
-                  <p className="text-2xl font-bold">{Math.round(activity.total_elevation_gain || 0)} m</p>
-                </div>
-              </div>
-
-              {(activity.average_heartrate || activity.calories || activity.max_speed) && (
-                <>
-                  <Separator />
-                  <div className="grid grid-cols-2 gap-4">
-                    {activity.average_heartrate && (
-                      <div className="flex items-center gap-3">
-                        <Heart className="h-5 w-5 text-destructive" />
-                        <div>
-                          <p className="text-xs text-muted-foreground">{t('Puls średni')}</p>
-                          <p className="font-semibold">{Math.round(activity.average_heartrate)} bpm</p>
-                        </div>
-                      </div>
-                    )}
-
-                    {activity.max_heartrate && (
-                      <div className="flex items-center gap-3">
-                        <Heart className="h-5 w-5 text-destructive" />
-                        <div>
-                          <p className="text-xs text-muted-foreground">{t('Puls maks.')}</p>
-                          <p className="font-semibold">{Math.round(activity.max_heartrate)} bpm</p>
-                        </div>
-                      </div>
-                    )}
-
-                    {activity.calories && (
-                      <div className="flex items-center gap-3">
-                        <Zap className="h-5 w-5 text-primary" />
-                        <div>
-                          <p className="text-xs text-muted-foreground">{t('Kalorie')}</p>
-                          <p className="font-semibold">{activity.calories} kcal</p>
-                        </div>
-                      </div>
-                    )}
-
-                    {activity.max_speed && (
-                      <div className="flex items-center gap-3">
-                        <TrendingUp className="h-5 w-5 text-volt" />
-                        <div>
-                          <p className="text-xs text-muted-foreground">{t('Maks. tempo')}</p>
-                          <p className="font-semibold">{formatPace(activity.max_speed)}</p>
-                        </div>
-                      </div>
-                    )}
-
-                    {activity.average_cadence && (
-                      <div className="flex items-center gap-3">
-                        <Activity className="h-5 w-5 text-run" />
-                        <div>
-                          <p className="text-xs text-muted-foreground">{t('Kadencja')}</p>
-                          {/* i18n-ignore */}
-                          <p className="font-semibold">{Math.round(activity.average_cadence)} spm</p>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </>
-              )}
-
-              {(activity.kudos_count || activity.comment_count) && (
-                <>
-                  <Separator />
-                  <div className="flex gap-6">
-                    {activity.kudos_count !== undefined && activity.kudos_count > 0 && (
-                      <div className="flex items-center gap-2">
-                        <Trophy className="h-4 w-4 text-food" />
-                        <span className="text-sm">{plural(activity.kudos_count, 'polubienie', 'polubienia', 'polubień')}</span>
-                      </div>
-                    )}
-                    {activity.comment_count !== undefined && activity.comment_count > 0 && (
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm">💬 {plural(activity.comment_count, 'komentarz', 'komentarze', 'komentarzy')}</span>
-                      </div>
-                    )}
-                    {activity.athlete_count !== undefined && activity.athlete_count > 1 && (
-                      <div className="flex items-center gap-2">
-                        <User className="h-4 w-4" />
-                        <span className="text-sm">{plural(activity.athlete_count, 'uczestnik', 'uczestników', 'uczestników')}</span>
-                      </div>
-                    )}
-                  </div>
-                </>
-              )}
-
-              {paceSamples.length > 0 && (
-                <>
-                  <Separator />
-                  <PaceDistribution
-                    samples={paceSamples}
-                    thresholdSecPerKm={thresholdSecPerKm}
-                    thresholdSource={thresholdSource}
-                    onThresholdChange={setThresholdPace}
-                  />
-                </>
-              )}
-
-              {activity.splits_metric && activity.splits_metric.length > 0 && (
-                <>
-                  <Separator />
-                  <div>
-                    <h3 className="font-semibold mb-3">{t('Podziały na kilometry')}</h3>
-                    <div className="space-y-2">
-                      {activity.splits_metric.map((split, index) => (
-                        <div
-                          key={index}
-                          className="flex items-center justify-between text-sm border-l-4 border-[#FC4C02] pl-3 py-1"
-                          style={kmSegments[index] ? { borderLeftColor: kmSegments[index].color } : undefined}
-                        >
-                          <span className="font-medium">{t('Km {km}', { km: split.split })}</span>
-                          <div className="flex gap-6">
-                            <span>{formatTime(split.elapsed_time)}</span>
-                            <span className="text-muted-foreground">{formatPace(split.average_speed)}</span>
-                            {split.average_heartrate && (
-                              <span className="text-destructive">{Math.round(split.average_heartrate)} bpm</span>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </>
-              )}
-
-              <div className="flex justify-end">
-                <a
-                  href={`https://www.strava.com/activities/${activity.id}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-sm text-[#FC4C02] hover:underline"
-                >
-                  {t('Zobacz na Strava')}
-                  <Activity className="h-4 w-4" />
-                </a>
-              </div>
-            </div>
-          ) : null}
-        </CardContent>
-      </Card>
+      <section className="rule space-y-4 pt-4">
+        {social.length > 0 && (
+          <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+            {social.map(({ icon: Icon, text }) => (
+              <li key={text} className="flex items-center gap-1.5">
+                <Icon className="h-4 w-4 text-muted-foreground" /> {text}
+              </li>
+            ))}
+          </ul>
+        )}
+        <Button asChild variant="secondary" className="w-full">
+          <a href={`https://www.strava.com/activities/${activity.id}`} target="_blank" rel="noopener noreferrer">
+            {t('Zobacz na Strava')} <ExternalLink />
+          </a>
+        </Button>
+      </section>
     </div>
   );
 }

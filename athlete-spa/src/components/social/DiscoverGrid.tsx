@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Heart, ImagePlus, LayoutGrid, Loader2, Rows3 } from 'lucide-react';
+import { Heart, ImagePlus, LayoutGrid, Loader2, Rows3, type LucideIcon } from 'lucide-react';
 import { EmptyState } from '@/components/ui/section';
 import { photos } from '@/lib/photos';
 import { Button } from '@/components/ui/button';
@@ -30,12 +30,23 @@ import { t } from '@/i18n';
 const PAGE_SIZE = 24;
 type DiscoverLayout = 'grid' | 'cards';
 
+const LAYOUTS: { id: DiscoverLayout; label: string; icon: LucideIcon }[] = [
+  { id: 'grid', label: t('Siatka'), icon: LayoutGrid },
+  { id: 'cards', label: t('Posty'), icon: Rows3 },
+];
+
+/** One wide tile, then four small ones. A tile left alone in the last row goes wide too, so there are no holes. */
+function isWideTile(index: number, total: number): boolean {
+  const place = index % 5;
+  return place === 0 || (index === total - 1 && place % 2 === 1);
+}
+
 interface DiscoverGridProps {
   onProfileClick: (userId: string) => void;
   onCreatePost?: () => void;
 }
 
-/** Community photo and video wall with switchable 2-column mosaic and full-card stream. */
+/** Community photo and video wall with switchable mosaic and full-card stream. */
 export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps) {
   const { user } = useUser();
   const { toast } = useToast();
@@ -86,7 +97,7 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
 
   if (error) {
     return (
-      <div className="rule py-6">
+      <div className="rounded-2xl bg-card p-4">
         <p className="mb-3 text-sm text-muted-foreground">{t('Nie udało się załadować postów.')}</p>
         <Button size="sm" variant="outline" onClick={() => refetch()}>
           {t('Spróbuj ponownie')}
@@ -97,50 +108,42 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
 
   return (
     <div className="stagger-rise space-y-4">
-      <div className="rule flex items-end justify-between gap-3 pt-3">
+      <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="font-display text-[1.375rem] font-extrabold uppercase leading-none">{t('Z życia społeczności')}</h2>
-          <p className="font-deck mt-1 truncate text-[0.9375rem] text-muted-foreground">{t('Zdjęcia i filmy wszystkich sportowców')}</p>
+          <h2 className="font-display text-[1.625rem] font-extrabold uppercase leading-none tracking-normal [word-spacing:0.1em]">{t('Z życia społeczności')}</h2>
+          <p className="font-deck mt-1 text-[1rem] leading-snug text-muted-foreground">{t('Zdjęcia i filmy wszystkich sportowców')}</p>
         </div>
-
-        <div className="flex shrink-0 items-center rounded-md border border-border" role="group" aria-label={t('Widok')}>
-          <button
-            type="button"
-            onClick={() => setLayout('grid')}
-            aria-pressed={layout === 'grid'}
-            aria-label={t('Widok siatki')}
-            className={cn(
-              'press grid h-8 w-8 place-items-center transition-colors',
-              layout === 'grid' ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'
-            )}
-          >
-            <LayoutGrid className="h-4 w-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setLayout('cards')}
-            aria-pressed={layout === 'cards'}
-            aria-label={t('Widok kart')}
-            className={cn(
-              'press grid h-8 w-8 place-items-center transition-colors',
-              layout === 'cards' ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'
-            )}
-          >
-            <Rows3 className="h-4 w-4" />
-          </button>
-        </div>
+        {user && !!posts?.length && (
+          <Button className="h-11 shrink-0 gap-1.5 px-4" onClick={openCreator} aria-label={t('Dodaj zdjęcie lub film')}>
+            <ImagePlus /> {t('Dodaj')}
+          </Button>
+        )}
       </div>
 
-      {user && !!posts?.length && (
-        <Button className="w-full" onClick={openCreator}>
-          <ImagePlus /> {t('Dodaj zdjęcie lub film')}
-        </Button>
+      {!!posts?.length && (
+        <div className="grid grid-cols-2 gap-1 rounded-full bg-card p-1" role="group" aria-label={t('Widok')}>
+          {LAYOUTS.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setLayout(id)}
+              aria-pressed={layout === id}
+              className={cn(
+                'press flex h-10 items-center justify-center gap-2 rounded-full text-[13px] font-semibold',
+                layout === id ? 'bg-foreground text-background [background-image:var(--surface-shade)]' : 'text-muted-foreground'
+              )}
+            >
+              <Icon className="h-4 w-4" />
+              {label}
+            </button>
+          ))}
+        </div>
       )}
 
       {isLoading && !posts?.length ? (
         <div className="grid grid-cols-2 gap-2.5">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Skeleton key={i} className="aspect-[4/5] rounded-2xl" />
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skeleton key={i} className={cn('rounded-2xl', isWideTile(i, 5) ? 'col-span-2 aspect-[5/4]' : 'aspect-[4/5]')} />
           ))}
         </div>
       ) : !posts?.length ? (
@@ -179,18 +182,19 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
       ) : (
         <>
           <ul className="stagger-rise grid grid-cols-2 gap-2.5">
-            {posts.map(post => {
+            {posts.map((post, index) => {
+              const wide = isWideTile(index, posts.length);
               const liked = user ? post.likes?.includes(user.uid) : false;
               const likesCount = post.likes?.length || 0;
               return (
                 <li
                   key={post.id}
-                  className="group relative overflow-hidden rounded-lg bg-card"
+                  className={cn('group relative overflow-hidden rounded-2xl bg-card', wide && 'col-span-2')}
                 >
                   <button
                     type="button"
                     onClick={() => setOpenPostId(post.id)}
-                    className="press-card relative block aspect-[4/5] w-full overflow-hidden bg-secondary text-left"
+                    className={cn('press-card relative block w-full overflow-hidden bg-secondary text-left', wide ? 'aspect-[5/4]' : 'aspect-[4/5]')}
                     aria-label={
                       post.description
                         ? t('Post @{nickname}: {description}', {
@@ -204,8 +208,11 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
                       post={post}
                       className="h-full w-full transition-transform duration-300 group-hover:scale-105"
                     />
-                    <span className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
-                    <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-2.5 text-white">
+                    <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
+                    <div className={cn('absolute inset-x-0 bottom-0 text-white', wide ? 'p-4' : 'p-3')}>
+                      {wide && post.description && (
+                        <p className="mb-2 line-clamp-2 text-[15px] font-medium leading-snug">{post.description}</p>
+                      )}
                       <div className="flex min-w-0 items-center gap-1.5">
                         <SocialAvatar
                           user={{
@@ -228,14 +235,14 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
                       aria-pressed={liked}
                       aria-label={liked ? t('Cofnij polubienie') : t('Polub')}
                       className={cn(
-                        'absolute right-2 top-2 flex h-8 items-center gap-1 rounded-full px-2.5 text-xs font-bold backdrop-blur-md press',
+                        'press absolute right-2 top-2 flex h-10 min-w-10 items-center justify-center gap-1 rounded-full px-3 text-xs font-bold backdrop-blur-md',
                         liked
                           ? 'bg-primary text-primary-foreground'
                           : 'bg-black/45 text-white hover:bg-black/60'
                       )}
                     >
                       <Heart className={cn('h-3.5 w-3.5', liked && 'fill-current')} />
-                      <span className="tabular-nums">{likesCount}</span>
+                      {likesCount > 0 && <span className="tabular-nums">{likesCount}</span>}
                     </button>
                   )}
                 </li>

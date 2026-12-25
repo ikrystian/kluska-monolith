@@ -272,10 +272,20 @@ function WeightBlock() {
   const [saved, setSaved] = useState<number | null>(null);
   const shown = weight ?? last?.weight ?? 75;
   const justSaved = saved !== null && saved === shown;
+  /** The text being typed into the weight field; `null` while it is not being edited. */
+  const [editing, setEditing] = useState<string | null>(null);
 
   const nudge = (delta: number) => {
     haptic('tap');
     setWeight(Math.max(20, Math.round((shown + delta) * 10) / 10));
+  };
+
+  /** Takes the typed value (a comma or a dot both work); anything that is not a number leaves the weight as it was. */
+  const commitTyped = () => {
+    if (editing === null) return;
+    const parsed = Number(editing.replace(',', '.').trim());
+    setEditing(null);
+    if (Number.isFinite(parsed) && parsed > 0) setWeight(Math.max(20, Math.round(parsed * 10) / 10));
   };
 
   const save = async () => {
@@ -312,10 +322,25 @@ function WeightBlock() {
         <button type="button" onClick={() => nudge(-0.1)} aria-label={t('Zmniejsz o 0,1 kg')} className={stepButton}>
           <Minus className="h-4 w-4" />
         </button>
-        <p className="min-w-0 flex-1 text-center">
-          <span className="num text-[2.25rem]">{formatKg(shown)}</span>
+        <div className="flex min-w-0 flex-1 items-baseline justify-center">
+          <input
+            type="text"
+            inputMode="decimal"
+            aria-label={t('Waga')}
+            value={editing ?? formatKg(shown)}
+            onFocus={(event) => {
+              setEditing(formatKg(shown));
+              event.currentTarget.select();
+            }}
+            onChange={(event) => setEditing(event.target.value)}
+            onBlur={commitTyped}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') event.currentTarget.blur();
+            }}
+            className="num w-[4.5rem] min-w-0 rounded-md bg-transparent text-center text-[2.25rem] leading-none outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
           <span className="ml-1 text-sm font-semibold text-muted-foreground">kg</span>
-        </p>
+        </div>
         <button type="button" onClick={() => nudge(0.1)} aria-label={t('Zwiększ o 0,1 kg')} className={stepButton}>
           <Plus className="h-4 w-4" />
         </button>

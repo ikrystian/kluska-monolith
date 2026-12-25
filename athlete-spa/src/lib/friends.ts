@@ -82,7 +82,8 @@ export interface FriendGoalPost extends LikeState {
 export const SOCIAL_KEYS = {
   athletes: '/api/social/athletes',
   friends: '/api/social/friends',
-  activity: '/api/social/friends/activity',
+  // The server's own default is 30 entries, which a busy crew fills in a few days; 100 is its maximum.
+  activity: '/api/social/friends/activity?limit=100',
   statuses: '/api/social/statuses',
   goals: '/api/social/goals',
 } as const;

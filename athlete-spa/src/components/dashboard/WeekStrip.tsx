@@ -28,10 +28,6 @@ export function WeekStrip({ days, doneCount, target, streak }: { days: WeekDay[]
           <span className="text-muted-foreground">/{target}</span>
         </p>
         <div className="pb-1 text-right">
-          <p className="eyebrow inline-flex items-center gap-1.5">
-            {snow && <SnowflakeMark className="h-3 w-3 shrink-0 text-sky-400 dark:text-sky-300" />}
-            {t('Ten tydzień')}
-          </p>
           {streak ? (
             <p className="mt-0.5 flex items-center justify-end gap-1 text-[13px] text-muted-foreground">
               <Flame className="h-3.5 w-3.5 text-primary" />

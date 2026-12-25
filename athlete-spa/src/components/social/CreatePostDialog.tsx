@@ -168,7 +168,7 @@ export function CreatePostDialog({ open, onOpenChange, authorNickname, onSuccess
             {/* Photo or video */}
             <div className="space-y-2">
               {!previewUrl ? (
-                <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-8 text-center">
+                <div className="rounded-2xl bg-secondary text-center">
                   <input
                     type="file"
                     accept={['image/*', ...VIDEO_TYPES].join(',')}
@@ -176,9 +176,9 @@ export function CreatePostDialog({ open, onOpenChange, authorNickname, onSuccess
                     className="hidden"
                     id="image-upload"
                   />
-                  <label htmlFor="image-upload" className="cursor-pointer">
-                    <Upload className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-                    <p className="text-sm text-muted-foreground">
+                  <label htmlFor="image-upload" className="block cursor-pointer px-6 py-10">
+                    <Upload className="mx-auto mb-3 h-7 w-7 text-primary" />
+                    <p className="text-[15px] font-semibold">
                       {t('Kliknij, aby dodać zdjęcie lub film')}
                     </p>
                     <p className="text-xs text-muted-foreground mt-1">
@@ -192,7 +192,7 @@ export function CreatePostDialog({ open, onOpenChange, authorNickname, onSuccess
                     <video
                       src={previewUrl}
                       aria-label={t('Podgląd')}
-                      className="h-64 w-full rounded-lg bg-black object-contain"
+                      className="h-64 w-full rounded-2xl bg-black object-contain"
                       controls
                       muted
                       playsInline
@@ -201,7 +201,7 @@ export function CreatePostDialog({ open, onOpenChange, authorNickname, onSuccess
                     <img
                       src={previewUrl}
                       alt={t('Podgląd')}
-                      className="w-full h-48 object-cover rounded-lg"
+                      className="max-h-72 w-full rounded-2xl bg-secondary object-contain"
                     />
                   )}
                   <Button

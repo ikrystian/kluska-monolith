@@ -25,12 +25,12 @@ export function LikeButton({ liked, count, disabled, onClick }: LikeButtonProps)
       aria-pressed={liked}
       aria-label={`${liked ? t('Cofnij polubienie') : t('Polub')} · ${plural(count, 'osoba lubi to', 'osoby lubią to', 'osób lubi to')}`}
       className={cn(
-        'flex h-10 items-center gap-2 rounded-full px-3.5 text-sm font-semibold transition-all press disabled:opacity-60',
-        liked ? 'bg-primary/12 text-primary' : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
+        'press flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full px-2.5 text-sm font-semibold disabled:opacity-60',
+        liked ? 'text-primary' : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
       )}
     >
       <Heart className={cn('h-5 w-5 transition-transform', liked && 'fill-current')} />
-      <span className="tabular-nums">{count}</span>
+      {count > 0 && <span className="tabular-nums">{count}</span>}
     </button>
   );
 }

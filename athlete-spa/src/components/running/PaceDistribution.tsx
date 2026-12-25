@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { SectionHeader } from '@/components/ui/section';
 import { cn } from '@/lib/utils';
 import { formatPaceSec, paceDistribution, parsePaceSec, zoneRangeLabel, type PaceSample } from '@/lib/run-pace';
 import { t } from '@/i18n';
@@ -31,7 +32,7 @@ interface PaceDistributionProps {
   isOwn?: boolean;
 }
 
-/** Strava-style "pace distribution": time spent in each pace zone as a bar chart. */
+/** Strava-style "pace distribution": time spent in each pace zone, one bar per zone. */
 export function PaceDistribution({
   samples,
   thresholdSecPerKm,
@@ -40,7 +41,6 @@ export function PaceDistribution({
   isOwn = true,
 }: PaceDistributionProps) {
   const buckets = useMemo(() => paceDistribution(samples, thresholdSecPerKm), [samples, thresholdSecPerKm]);
-  const maxPct = Math.max(...buckets.map(b => b.pct), 1);
 
   const [editorOpen, setEditorOpen] = useState(false);
   const [draft, setDraft] = useState('');
@@ -53,102 +53,92 @@ export function PaceDistribution({
 
   return (
     <div>
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h3 className="font-semibold">{t('Rozkład tempa')}</h3>
-          <p className="text-xs text-muted-foreground">
-            {t('Tempo progowe {pace}/km · {source}', {
-              pace: formatPaceSec(thresholdSecPerKm),
-              source:
-                !isOwn && thresholdSource === 'estimated'
-                  ? t('szacowane z najszybszego biegu sportowca')
-                  : SOURCE_LABEL[thresholdSource],
-            })}
-          </p>
-        </div>
-        <Popover open={editorOpen} onOpenChange={openEditor}>
-          <PopoverTrigger asChild>
-            <Button variant="outline" size="sm" className="gap-1.5">
-              <Pencil className="h-3.5 w-3.5" />
-              {t('Tempo progowe')}
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent align="end" className="w-64 space-y-3">
-            <div>
-              <p className="text-sm font-semibold">{t('Tempo progowe')}</p>
-              <p className="text-xs text-muted-foreground">{t('Tempo, które utrzymasz przez ok. 60 minut (min:s na km).')}</p>
-            </div>
-            <Input
-              inputMode="numeric"
-              placeholder={t('np. 5:00')}
-              value={draft}
-              onChange={e => setDraft(e.target.value)}
-              aria-invalid={draft !== '' && parsedDraft === null}
-            />
-            <div className="flex justify-between gap-2">
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  onThresholdChange(null);
-                  setEditorOpen(false);
-                }}
-              >
-                {t('Szacuj automatycznie')}
+      <SectionHeader
+        title={t('Rozkład tempa')}
+        action={
+          <Popover open={editorOpen} onOpenChange={openEditor}>
+            <PopoverTrigger asChild>
+              <Button variant="ghost" size="sm" className="-my-2 -mr-3 px-3 text-muted-foreground">
+                <Pencil />
+                {t('Tempo progowe')}
               </Button>
-              <Button
-                size="sm"
-                disabled={parsedDraft === null}
-                onClick={() => {
-                  onThresholdChange(parsedDraft);
-                  setEditorOpen(false);
-                }}
-              >
-                {t('Zapisz')}
-              </Button>
-            </div>
-          </PopoverContent>
-        </Popover>
-      </div>
+            </PopoverTrigger>
+            <PopoverContent align="end" className="w-64 space-y-3">
+              <div>
+                <p className="text-sm font-semibold">{t('Tempo progowe')}</p>
+                <p className="text-xs text-muted-foreground">{t('Tempo, które utrzymasz przez ok. 60 minut (min:s na km).')}</p>
+              </div>
+              <Input
+                inputMode="numeric"
+                placeholder={t('np. 5:00')}
+                value={draft}
+                onChange={e => setDraft(e.target.value)}
+                aria-invalid={draft !== '' && parsedDraft === null}
+              />
+              <div className="flex justify-between gap-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    onThresholdChange(null);
+                    setEditorOpen(false);
+                  }}
+                >
+                  {t('Szacuj automatycznie')}
+                </Button>
+                <Button
+                  size="sm"
+                  disabled={parsedDraft === null}
+                  onClick={() => {
+                    onThresholdChange(parsedDraft);
+                    setEditorOpen(false);
+                  }}
+                >
+                  {t('Zapisz')}
+                </Button>
+              </div>
+            </PopoverContent>
+          </Popover>
+        }
+      />
+      <p className="-mt-1 mb-5 text-[13px] text-muted-foreground">
+        {t('Tempo progowe {pace}/km · {source}', {
+          pace: formatPaceSec(thresholdSecPerKm),
+          source:
+            !isOwn && thresholdSource === 'estimated'
+              ? t('szacowane z najszybszego biegu sportowca')
+              : SOURCE_LABEL[thresholdSource],
+        })}
+      </p>
 
-      {/* Bars */}
-      <div className="flex h-44 items-end gap-2 rounded-lg border p-3 pb-0" role="img" aria-label={t('Czas w strefach tempa')}>
-        {buckets.map(({ zone, pct }) => (
-          <div key={zone.id} className="flex h-full flex-1 flex-col items-center justify-end gap-1">
-            <span className="text-xs font-semibold tabular-nums">{Math.round(pct)}%</span>
-            <div
-              className="w-full max-w-12 rounded-t-md transition-[height] duration-300"
-              style={{ height: `${(pct / maxPct) * 75}%`, minHeight: pct > 0 ? 3 : 0, backgroundColor: zone.color }}
-            />
-          </div>
-        ))}
-      </div>
-      <div className="flex gap-2 px-3 pt-1.5">
-        {buckets.map(({ zone }, i) => (
-          <span key={zone.id} className="flex-1 text-center text-xs font-semibold text-muted-foreground">
-            Z{i + 1}
-          </span>
-        ))}
-      </div>
-
-      {/* Zone table */}
-      <div className="mt-3 divide-y rounded-lg border text-sm">
+      <ul className="space-y-5" aria-label={t('Czas w strefach tempa')}>
         {buckets.map(({ zone, seconds, pct }, i) => (
-          <div key={zone.id} className={cn('flex items-center gap-3 px-3 py-2', seconds === 0 && 'text-muted-foreground')}>
-            <span className="h-3 w-3 shrink-0 rounded-sm" style={{ backgroundColor: zone.color }} />
-            <span className="min-w-0 flex-1 truncate font-medium">
-              Z{i + 1} {zone.name}
-            </span>
-            <span className="hidden text-xs text-muted-foreground tabular-nums">
-              {zoneRangeLabel(zone, thresholdSecPerKm)}/km
-            </span>
-            <span className="w-14 text-right tabular-nums">{formatDuration(seconds)}</span>
-            <span className="w-10 text-right font-semibold tabular-nums">{Math.round(pct)}%</span>
-          </div>
+          <li key={zone.id} className={cn(seconds === 0 && 'opacity-50')}>
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="min-w-0 truncate text-[15px] font-semibold">
+                <span className="mr-1.5 text-muted-foreground">Z{i + 1}</span>
+                {zone.name}
+              </span>
+              <span className="flex shrink-0 items-baseline gap-3">
+                <span className="text-[13px] tabular-nums text-muted-foreground">{formatDuration(seconds)}</span>
+                <span className="num w-12 text-right text-[1.375rem]">{Math.round(pct)}%</span>
+              </span>
+            </div>
+            <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-secondary">
+              <div
+                className="h-full rounded-full transition-[width] duration-300"
+                style={{
+                  width: `${pct}%`,
+                  minWidth: pct > 0 ? 6 : 0,
+                  background: `var(--surface-shade), ${zone.color}`,
+                }}
+              />
+            </div>
+          </li>
         ))}
-      </div>
+      </ul>
 
-      <Collapsible className="mt-2">
+      <Collapsible className="mt-5">
         <CollapsibleTrigger className="group flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground">
           {t('Co oznaczają strefy?')}
           <ChevronDown className="h-3.5 w-3.5 transition-transform group-data-[state=open]:rotate-180" />

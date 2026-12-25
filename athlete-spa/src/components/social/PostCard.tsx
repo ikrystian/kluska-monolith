@@ -89,9 +89,9 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
   };
 
   return (
-    <article className="overflow-hidden border-b border-border pb-2">
+    <article className="overflow-hidden rounded-2xl bg-card">
       {/* Header */}
-      <div className="flex items-center gap-3 pb-3 pt-4">
+      <div className="flex items-center gap-2 py-3 pl-4 pr-2">
         <button
           type="button"
           className="flex min-w-0 flex-1 items-center gap-3 text-left transition-opacity hover:opacity-80"
@@ -104,18 +104,20 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
               nickname: post.authorNickname,
               avatarUrl: post.authorAvatarUrl,
             }}
-            className="h-10 w-10 "
+            className="h-11 w-11 shrink-0"
           />
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">@{post.authorNickname}</p>
+            <p className="truncate text-[15px] font-semibold">@{post.authorNickname}</p>
             <p className="text-xs text-muted-foreground">{formatTimeAgo(post.createdAt)}</p>
           </div>
         </button>
 
+        <LikeButton liked={isLiked} count={post.likes?.length || 0} disabled={isLiking} onClick={handleLike} />
+
         {(isAuthor || isAdmin) && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0 rounded-full text-muted-foreground" aria-label={t('Opcje posta')}>
+              <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-full text-muted-foreground" aria-label={t('Opcje posta')}>
                 <MoreVertical className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
@@ -135,22 +137,13 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
         )}
       </div>
 
-      {/* Description */}
+      <div className="bg-secondary">
+        <PostMedia post={post} className="block max-h-[30rem] w-full" />
+      </div>
+
       {post.description && (
-        <p className="whitespace-pre-wrap break-words pb-3 text-[15px] leading-relaxed">{post.description}</p>
+        <p className="whitespace-pre-wrap break-words p-4 text-[15px] leading-relaxed">{post.description}</p>
       )}
-
-      {/* Photo or video */}
-      <div>
-        <div className="overflow-hidden rounded-lg bg-secondary">
-          <PostMedia post={post} className="block max-h-[30rem] w-full" />
-        </div>
-      </div>
-
-      {/* Action bar */}
-      <div className="-mx-2 mt-1 flex items-center justify-between py-1">
-        <LikeButton liked={isLiked} count={post.likes?.length || 0} disabled={isLiking} onClick={handleLike} />
-      </div>
     </article>
   );
 }
