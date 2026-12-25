@@ -4499,5 +4499,14 @@
   "Profil trasy": "Streckenprofil",
   "Najniżej": "Tiefster Punkt",
   "Najwyżej": "Höchster Punkt",
-  "Trasa": "Strecke"
+  "Trasa": "Strecke",
+  "Trening, jedzenie i nawyki w jednym miejscu. Paski wypełniają się w ciągu dnia, a dotknięcie kafla przenosi do szczegółów.": "Training, Essen und Gewohnheiten an einem Ort. Die Balken füllen sich im Laufe des Tages, und ein Tipp auf eine Kachel führt zu den Details.",
+  "Zrobiony": "Erledigt",
+  "Czeka": "Offen",
+  "z {total} kcal": "von {total} kcal",
+  "z {total} g": "von {total} g",
+  "z {total} zapisanych": "von {total} erfasst",
+  "z {total} odhaczonych": "von {total} abgehakt",
+  "{summary}, zaliczone": "{summary}, geschafft",
+  "Wolne": "Frei"
 }

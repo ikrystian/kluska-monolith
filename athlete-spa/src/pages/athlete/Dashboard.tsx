@@ -347,13 +347,20 @@ export default function AthleteDashboardPage() {
     const goals: DailyGoal[] = [
       {
         id: 'training',
-        label: restDay ? t('Odpoczynek') : t('Trening'),
-        hint: trained
-          ? t('zrobiony')
+        label: t('Trening'),
+        value: trained
+          ? t('Zrobiony')
+          : restDay
+            ? t('Wolne')
+            : plannedToday
+              ? format(new Date(plannedToday.date), 'HH:mm')
+              : t('Czeka'),
+        detail: trained
+          ? (doneToday?.workoutName ?? t('Bieg'))
           : restDay
             ? t('dzień wolny, liczy się')
             : plannedToday
-              ? t('zaplanowany na {time}', { time: format(new Date(plannedToday.date), 'HH:mm') })
+              ? plannedToday.workoutName
               : t('jeszcze przed Tobą'),
         progress: trained || restDay ? 1 : 0,
         tone: 'primary',
@@ -364,7 +371,8 @@ export default function AthleteDashboardPage() {
         ? {
           id: 'calories',
           label: t('Kalorie'),
-          hint: `${kcal(totals.calories)} / ${kcal(goal.dailyCalories)} kcal`,
+          value: kcal(totals.calories),
+          detail: t('z {total} kcal', { total: kcal(goal.dailyCalories) }),
           progress: goal.dailyCalories > 0 ? totals.calories / goal.dailyCalories : 0,
           tone: 'food',
           href: '/athlete/nutrition',
@@ -373,7 +381,9 @@ export default function AthleteDashboardPage() {
           // No calorie target yet, so "ate properly" means three logged meals.
           id: 'meals',
           label: t('Posiłki'),
-          hint: t('{count} / 3 zapisane', { count: Math.min(mealsLogged, 3) }),
+          value: String(Math.min(mealsLogged, 3)),
+          detail: t('z {total} zapisanych', { total: 3 }),
+          steps: 3,
           progress: mealsLogged / 3,
           tone: 'food',
           href: '/athlete/nutrition',
@@ -381,7 +391,8 @@ export default function AthleteDashboardPage() {
       {
         id: 'protein',
         label: t('Białko'),
-        hint: `${Math.round(totals.protein)} / ${proteinTarget} g`,
+        value: String(Math.round(totals.protein)),
+        detail: t('z {total} g', { total: proteinTarget }),
         progress: proteinTarget > 0 ? totals.protein / proteinTarget : 0,
         tone: 'run',
         href: '/athlete/nutrition',
@@ -393,7 +404,9 @@ export default function AthleteDashboardPage() {
       goals.push({
         id: 'habits',
         label: t('Nawyki'),
-        hint: t('{done} / {total} odhaczone', { done: habitsDone, total: todayHabits.length }),
+        value: String(habitsDone),
+        detail: t('z {total} odhaczonych', { total: todayHabits.length }),
+        steps: todayHabits.length,
         progress: habitsDone / todayHabits.length,
         tone: 'volt',
         href: '/athlete/habits',

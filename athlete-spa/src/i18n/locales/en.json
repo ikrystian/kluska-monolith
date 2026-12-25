@@ -4500,5 +4500,14 @@
   "Profil trasy": "Route profile",
   "Najniżej": "Lowest",
   "Najwyżej": "Highest",
-  "Trasa": "Route"
+  "Trasa": "Route",
+  "Trening, jedzenie i nawyki w jednym miejscu. Paski wypełniają się w ciągu dnia, a dotknięcie kafla przenosi do szczegółów.": "Workouts, food and habits in one place. The bars fill up through the day, and tapping a tile takes you to the details.",
+  "Zrobiony": "Done",
+  "Czeka": "To do",
+  "z {total} kcal": "of {total} kcal",
+  "z {total} g": "of {total} g",
+  "z {total} zapisanych": "of {total} logged",
+  "z {total} odhaczonych": "of {total} ticked off",
+  "{summary}, zaliczone": "{summary}, completed",
+  "Wolne": "Rest"
 }

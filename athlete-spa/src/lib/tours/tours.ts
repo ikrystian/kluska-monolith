@@ -36,7 +36,7 @@ export const TOURS: TourDef[] = [
       {
         target: 'dashboard-daily-goals',
         title: t('Cele dnia'),
-        body: t('Trening, jedzenie i nawyki w jednym miejscu. Pierścienie wypełniają się w ciągu dnia, a dotknięcie wiersza przenosi do szczegółów.'),
+        body: t('Trening, jedzenie i nawyki w jednym miejscu. Paski wypełniają się w ciągu dnia, a dotknięcie kafla przenosi do szczegółów.'),
       },
       {
         target: 'tab-bar',
