@@ -16,7 +16,7 @@ import {
   Layers,
   Calendar,
 } from 'lucide-react';
-import { useCollection, useUser, useCreateDoc, useDeleteDoc } from '@/lib/db-hooks';
+import { useCollection, useUser, useCreateDoc, useDeleteDoc, WORKOUT_LOG_LIST_OMIT } from '@/lib/db-hooks';
 import type { Workout, WorkoutLog } from '@/lib/types';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import { Button } from '@/components/ui/button';
@@ -124,7 +124,8 @@ export default function AthleteWorkoutsPage() {
   // Fetch Logs to know last completed session per template
   const { data: historyLogs } = useCollection<WorkoutLog>(
     user ? 'workoutLogs' : null,
-    user ? { athleteId: user.uid, status: 'completed' } : undefined
+    user ? { athleteId: user.uid, status: 'completed' } : undefined,
+    { omit: WORKOUT_LOG_LIST_OMIT }
   );
 
   // Counts

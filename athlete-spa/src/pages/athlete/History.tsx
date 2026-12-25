@@ -17,7 +17,7 @@ import {
 import { Button, buttonVariants } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
-import { RIDE_LIST_OMIT, RUN_LIST_OMIT, useCollection, useUser } from '@/lib/db-hooks';
+import { RIDE_LIST_OMIT, RUN_LIST_OMIT, useCollection, useUser, WORKOUT_LOG_LIST_OMIT } from '@/lib/db-hooks';
 import { apiFetch } from '@/lib/api-client';
 import type { CyclingSession, PlannedWorkout, RunningSession, StravaActivity, WorkoutLog } from '@/lib/types';
 import { fromCyclingSession } from '@/components/cycling/cycling-format';
@@ -158,7 +158,7 @@ export default function HistoryPage() {
   const { data: workoutLogs, isLoading, refetch } = useCollection<WorkoutLog>(
     user?.uid ? 'workoutLogs' : null,
     user?.uid ? { athleteId: user.uid } : undefined,
-    { sort: { endTime: -1 } }
+    { sort: { endTime: -1 }, omit: WORKOUT_LOG_LIST_OMIT }
   );
 
   const { data: plannedWorkouts, isLoading: plannedLoading } = useCollection<PlannedWorkout>(

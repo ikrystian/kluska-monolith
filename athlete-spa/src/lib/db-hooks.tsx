@@ -44,6 +44,21 @@ export interface CollectionOptions {
 export const RUN_LIST_OMIT = ['points'];
 /** Same for rides: GPS samples are only needed on the detail screen. */
 export const RIDE_LIST_OMIT = ['points'];
+/**
+ * For lists of workout logs. Every log carries a full copy of each exercise;
+ * lists need its type, main muscles and sets, not the texts and pictures.
+ */
+export const WORKOUT_LOG_LIST_OMIT = [
+  'instructions',
+  'description',
+  'original_name',
+  'translations',
+  'mediaUrl',
+  'setup',
+  'muscleMap',
+  'secondaryMuscleGroups',
+  'mainMuscleGroups.imageUrl',
+].map((field) => `exercises.exercise.${field}`);
 
 export async function swrFetcher(url: string) {
   const response = await apiFetch(url);
