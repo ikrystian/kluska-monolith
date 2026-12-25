@@ -7,7 +7,7 @@ import {
   type Transition,
   type Variants,
 } from 'framer-motion';
-import { useLocation, useOutlet, useNavigationType } from 'react-router-dom';
+import { useLocation, useOutlet } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { RouteFallback } from '@/components/route-fallback';
 import { ScreenErrorBoundary } from '@/components/error-boundary';
@@ -55,21 +55,6 @@ export function AppMotionConfig({ children }: { children: ReactNode }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Navigation direction detection                                      */
-/* ------------------------------------------------------------------ */
-
-/**
- * Returns the perceived navigation direction for the current route change.
- * POP (browser back/forward, refresh) is treated as "back"; PUSH/REPLACE are
- * treated as "forward". Combined with AnimatePresence initial={false}, this
- * produces a native mobile stack slide without edge-cases on first mount.
- */
-export function useNavigationDirection(): 'forward' | 'back' {
-  const type = useNavigationType();
-  return type === 'POP' ? 'back' : 'forward';
-}
-
-/* ------------------------------------------------------------------ */
 /* Page transitions                                                    */
 /* ------------------------------------------------------------------ */
 
@@ -78,44 +63,33 @@ const pageTransition: Transition = {
   ease: EASE_OUT,
 };
 
-const pageExitTransition: Transition = {
-  duration: DURATION.fast,
-  ease: EASE_OUT,
-};
-
-/** Lightweight crossfade — opacity only, fully GPU-composited. */
+/** Lightweight fade-in — opacity only, fully GPU-composited. */
 export const pageVariantsPush: Variants = {
   initial: { opacity: 0 },
   animate: {
     opacity: 1,
     transition: pageTransition,
   },
-  exit: {
-    opacity: 0,
-    transition: pageExitTransition,
-  },
 };
 
-/** Same symmetric effect for back navigation. */
-export const pageVariantsPop: Variants = pageVariantsPush;
-
 /**
- * Drop-in replacement for react-router's <Outlet /> that animates
- * transitions between routes using mobile native push/pop directions.
+ * Drop-in replacement for react-router's <Outlet /> that fades each screen in.
  *
- * Place inside a relatively positioned container with overflow hidden
- * for the smoothest stack-like behaviour.
+ * The screen being left is unmounted at once, with no exit animation: both
+ * screens sit in normal flow, so keeping the old one around pushed the new one
+ * below it until the exit ended, and the phone paid for two mounted screens.
  */
 export function AnimatedOutlet({ className }: { className?: string }) {
   const location = useLocation();
   const outlet = useOutlet();
-  const direction = useNavigationDirection();
-  const variants = direction === 'back' ? pageVariantsPop : pageVariantsPush;
 
-  // Freeze data-hook output for the whole exit+enter animation so async
-  // responses landing mid-slide don't reflow the moving screens. Unfrozen
-  // when the enter animation completes (or by the store's safety timeout).
+  // Freeze data-hook output for the enter animation so async responses landing
+  // mid-fade don't reflow the moving screen. Unfrozen when the animation
+  // completes (or by the store's safety timeout).
   const prevPathRef = useRef(location.pathname);
+  // The very first screen appears as is; every later one fades in.
+  const hasNavigatedRef = useRef(false);
+  if (prevPathRef.current !== location.pathname) hasNavigatedRef.current = true;
   useLayoutEffect(() => {
     if (prevPathRef.current !== location.pathname) {
       prevPathRef.current = location.pathname;
@@ -124,26 +98,22 @@ export function AnimatedOutlet({ className }: { className?: string }) {
   }, [location.pathname]);
 
   return (
-    <AnimatePresence mode="sync" initial={false}>
-      <motion.div
-        key={location.pathname}
-        variants={variants}
-        initial="initial"
-        animate="animate"
-        exit="exit"
-        onAnimationComplete={(definition) => {
-          if (definition === 'animate') endPageTransition();
-        }}
-        style={{ willChange: 'opacity' }}
-        className={cn('min-h-full', className)}
-      >
-        {/* Lazily-loaded page chunks suspend here, so the nav/header/bottom-nav
-            shell stays mounted and only the content area shows the spinner. */}
-        <ScreenErrorBoundary>
-          <Suspense fallback={<RouteFallback />}>{outlet}</Suspense>
-        </ScreenErrorBoundary>
-      </motion.div>
-    </AnimatePresence>
+    <motion.div
+      key={location.pathname}
+      variants={pageVariantsPush}
+      initial={hasNavigatedRef.current ? 'initial' : false}
+      animate="animate"
+      onAnimationComplete={(definition) => {
+        if (definition === 'animate') endPageTransition();
+      }}
+      className={cn('min-h-full', className)}
+    >
+      {/* Lazily-loaded page chunks suspend here, so the nav/header/bottom-nav
+          shell stays mounted and only the content area shows the spinner. */}
+      <ScreenErrorBoundary>
+        <Suspense fallback={<RouteFallback />}>{outlet}</Suspense>
+      </ScreenErrorBoundary>
+    </motion.div>
   );
 }
 
