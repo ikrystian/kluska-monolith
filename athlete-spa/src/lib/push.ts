@@ -9,7 +9,7 @@ const NATIVE_TOKEN_KEY = 'athlete-spa:native-push-token';
 export const NATIVE_PUSH_CHANNEL_ID = 'default';
 
 /** The high-importance Android channel FCM messages target (heads-up banners). Idempotent. */
-async function ensureNativePushChannel(): Promise<void> {
+export async function ensureNativePushChannel(): Promise<void> {
   if (Capacitor.getPlatform() !== 'android') return;
   await PushNotifications.createChannel({
     id: NATIVE_PUSH_CHANNEL_ID,
@@ -17,6 +17,11 @@ async function ensureNativePushChannel(): Promise<void> {
     importance: 4,
     visibility: 1,
   });
+}
+
+/** Whether this phone is registered for native push, i.e. the backend can reach it with the app closed. */
+export function hasNativePushToken(): boolean {
+  return window.localStorage.getItem(NATIVE_TOKEN_KEY) !== null;
 }
 
 async function sendNativeTokenToBackend(token: string): Promise<boolean> {
@@ -274,7 +279,7 @@ export async function unsubscribeFromNativePush(): Promise<void> {
 }
 
 export interface NativePushHandlers {
-  /** A push arrived while the app is open — Android doesn't show these in the tray. */
+  /** A push arrived while the app is open; the plugin puts it in the tray too (`presentationOptions`). */
   onForeground: (notification: { title?: string; body?: string; data: Record<string, string> }) => void;
   /** The user tapped a notification in the tray. */
   onTap: (data: Record<string, string>) => void;

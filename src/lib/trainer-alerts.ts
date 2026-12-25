@@ -90,7 +90,7 @@ export async function sendIdleAthleteAlerts(now: Date = new Date()): Promise<num
       'Podopieczny przestał trenować',
       `${athlete.name}: ${days} dni bez treningu. Może warto się odezwać?`,
       panelLink(id),
-      { push: true, actorId: id }
+      { actorId: id }
     );
     sent += 1;
   }
@@ -114,7 +114,7 @@ export async function notifyTrainerOfRecords(
       records.length === 1 ? 'Rekord podopiecznego' : 'Rekordy podopiecznego',
       `${athlete.name}: ${names}${more}`,
       panelLink(athleteId),
-      { push: true, actorId: athleteId }
+      { actorId: athleteId }
     );
   } catch (error) {
     console.error('Failed to notify the trainer about records:', error);

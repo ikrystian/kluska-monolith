@@ -4,8 +4,7 @@ import { GamificationProfile, IGamificationProfile } from '@/models/Gamification
 import { AchievementBadge } from '@/models/AchievementBadge';
 import { WorkoutLog } from '@/models/WorkoutLog';
 import { RunningSession } from '@/models/RunningSession';
-import { Notification } from '@/models/Notification';
-import { pushToUsers } from '@/lib/push';
+import { createNotifications } from '@/lib/notifications';
 import { notifyTrainerOfRecords } from '@/lib/trainer-alerts';
 import { getOrCreateGamificationProfile, grantPoints } from './gamification-service';
 import {
@@ -213,8 +212,7 @@ export async function syncProgress(userId: string): Promise<SyncResult> {
 /** Powiadomienie o zdobyczach. Nigdy nie rzuca — nie może wywrócić zapisu, który je wywołał. */
 async function notifyRewards(
   userId: string,
-  result: Pick<SyncResult, 'unlocked' | 'goalsCompleted'>,
-  options: { push: boolean }
+  result: Pick<SyncResult, 'unlocked' | 'goalsCompleted'>
 ) {
   try {
     const lines: { title: string; message: string }[] = [];
@@ -243,10 +241,9 @@ async function notifyRewards(
     if (lines.length === 0) return;
 
     const link = '/athlete/goals';
-    await Notification.insertMany(
-      lines.map(line => ({ userId, type: 'success', ...line, link, isRead: false, metadata: { kind: 'reward' } }))
+    await createNotifications(
+      lines.map(line => ({ userId, type: 'success' as const, ...line, link, metadata: { kind: 'reward' } }))
     );
-    if (options.push) await pushToUsers([userId], { title: lines[0].title, body: lines[0].message, url: link });
   } catch (error) {
     console.error('Failed to notify about rewards:', error);
   }
@@ -389,11 +386,11 @@ export async function onWorkoutCompleted(
     }
   );
 
-  // Push tylko gdy trening zamknął ktoś inny (trener) — sam użytkownik widzi podsumowanie na ekranie,
-  // więc jego osiągnięcia nie czekają już na osobną celebrację.
+  // Gdy trening zamknął sam użytkownik, widzi podsumowanie na ekranie, więc jego osiągnięcia
+  // nie czekają już na osobną celebrację.
   const closedByOther = Boolean(options.actorId && options.actorId !== userId);
   if (!closedByOther) await markAchievementsSeen(userId);
-  await notifyRewards(userId, sync, { push: closedByOther });
+  await notifyRewards(userId, sync);
   void notifyTrainerOfRecords(userId, newRecords, options.actorId);
 
   return summary;
@@ -481,7 +478,7 @@ export async function onRunLogged(
     };
 
     await RunningSession.updateOne({ _id: runId }, { $set: { rewards: summary } });
-    await notifyRewards(userId, sync, { push: false });
+    await notifyRewards(userId, sync);
     return summary;
   } catch (error) {
     console.error('Failed to reward run:', error);
@@ -493,7 +490,7 @@ export async function onRunLogged(
 export async function onActivityLogged(userId: string): Promise<void> {
   try {
     const sync = await syncProgress(userId);
-    await notifyRewards(userId, sync, { push: false });
+    await notifyRewards(userId, sync);
   } catch (error) {
     console.error('Failed to sync gamification progress:', error);
   }

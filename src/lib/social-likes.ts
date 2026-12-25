@@ -76,7 +76,6 @@ export async function notifyLike(likerId: string, target: LikeTarget, targetKey:
 
     const name = (await getUserSummaries([likerId])).get(likerId)?.displayName ?? 'Ktoś';
     await notifyUser(target.ownerId, 'Nowe polubienie', `${name} lubi ${target.label}.`, target.link, {
-      push: true,
       metadata: { kind: 'like', likeKey },
       actorId: likerId,
     });

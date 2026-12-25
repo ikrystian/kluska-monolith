@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
-import { Friendship, Notification, SocialProfile, User } from '@/models';
+import { Friendship, SocialProfile, User } from '@/models';
+import { createNotifications, type NewNotification } from '@/lib/notifications';
 import { pushToUsers } from '@/lib/push';
 
 export { pushToUsers };
@@ -60,8 +61,8 @@ export async function getUserSummaries(userIds: string[]): Promise<Map<string, S
 }
 
 /**
- * In-app notification for social events, optionally pushed to the user's
- * devices too. Failures never break the request that triggered it.
+ * In-app notification, also pushed to the user's devices unless `push: false`.
+ * Failures never break the request that triggered it.
  */
 export async function notifyUser(
   userId: string,
@@ -71,8 +72,7 @@ export async function notifyUser(
   options: { push?: boolean; metadata?: Record<string, string>; actorId?: string } = {}
 ) {
   try {
-    await Notification.create({ userId, type: 'info', title, message, link, isRead: false, metadata: options.metadata, actorId: options.actorId });
-    if (options.push) await pushToUsers([userId], { title, body: message, url: link });
+    await createNotifications([{ userId, title, message, link, metadata: options.metadata, actorId: options.actorId }], { push: options.push });
   } catch (error) {
     console.error('Failed to notify user:', error);
   }
@@ -100,28 +100,17 @@ export async function notifyFriendsOfActivity(userId: string, message: string, d
     const body = `${name} ${message}`;
     const url = '/athlete/dashboard';
 
-    const notifications = recipients.map(id => ({ userId: id, type: 'info', title, message: body, link: url, isRead: false, actorId: userId }));
+    const notifications: NewNotification[] = recipients.map(id => ({ userId: id, title, message: body, link: url, actorId: userId }));
     if (trainerId) {
       notifications.push({
         userId: trainerId,
-        type: 'info',
         title: `${account?.name || name}: nowa aktywność`,
         message: `${account?.name || name} ${message}`,
         link: detailsLink ?? url,
-        isRead: false,
         actorId: userId,
       });
     }
-    await Notification.insertMany(notifications);
-
-    await pushToUsers(recipients, { title, body, url });
-    if (trainerId) {
-      await pushToUsers([trainerId], {
-        title: `${account?.name || name}: nowa aktywność`,
-        body: `${account?.name || name} ${message}`,
-        url: detailsLink ?? url,
-      });
-    }
+    await createNotifications(notifications);
   } catch (error) {
     console.error('Failed to notify friends of activity:', error);
   }

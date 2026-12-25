@@ -321,12 +321,13 @@ async function expireGrant(connectionId: string, sealedToken?: string): Promise<
   healthLog('google.reauth_required', { connectionId });
   try {
     await recordConsentEvent({ userId: connection.userId, type: 'reauth_required', provider: GOOGLE_HEALTH_PROVIDER });
-    // In-app only (no push), and the text names no health value.
+    // Kept off the push services, and the text names no health value.
     await notifyUser(
       connection.userId,
       'Połącz ponownie Google Health',
       'Dostęp do Google Health wygasł. Połącz konto ponownie w ustawieniach, żeby dalej synchronizować dane.',
-      SETTINGS_LINK
+      SETTINGS_LINK,
+      { push: false }
     );
   } catch (error) {
     healthLogError('google.reauth_notice_failed', error, { connectionId });

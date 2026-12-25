@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { useUser } from '@/contexts/AuthContext';
 import { apiFetch } from '@/lib/api-client';
+import { NOTIFICATION_PUSHED_EVENT, showNewNotifications } from '@/lib/list-notifications';
 
 export interface Notification {
     _id: string; // Changed from id to _id to match API/Model
@@ -11,6 +12,8 @@ export interface Notification {
     message: string;
     link?: string;
     isRead: boolean;
+    /** Already delivered to the user's phone as a push. */
+    pushed?: boolean;
     createdAt: string;
     /** Set when the notification is about a person: their name and picture. */
     actor?: { id: string; name: string; avatarUrl?: string };
@@ -49,6 +52,7 @@ export function useNotifications() {
             setUnreadCount(data.meta.unreadCount);
             setTotal(data.meta.total);
             setHasError(false);
+            void showNewNotifications(user.uid, data.data);
         } catch (error) {
             console.error('Failed to fetch notifications', error);
             setHasError(true);
@@ -139,10 +143,12 @@ export function useNotifications() {
             if (document.visibilityState === 'visible' && Date.now() - lastFetchAt >= POLL_INTERVAL_MS) refresh();
         };
         document.addEventListener('visibilitychange', onVisibilityChange);
+        window.addEventListener(NOTIFICATION_PUSHED_EVENT, refresh);
 
         return () => {
             clearInterval(interval);
             document.removeEventListener('visibilitychange', onVisibilityChange);
+            window.removeEventListener(NOTIFICATION_PUSHED_EVENT, refresh);
         };
     }, [fetchNotifications]);
 

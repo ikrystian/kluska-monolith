@@ -210,7 +210,7 @@ export async function onChallengeSettled(c: IChallenge, options: { forfeitedBy?:
           'Remis w wyzwaniu',
           `Ty i ${nameOf(c, opponentOf(c, userId))} kończycie wyzwanie na ${target} km z takim samym wynikiem.`,
           link,
-          { push: true, actorId: opponentOf(c, userId) }
+          { actorId: opponentOf(c, userId) }
         )
       )
     );
@@ -229,7 +229,7 @@ export async function onChallengeSettled(c: IChallenge, options: { forfeitedBy?:
         ? `Dobiegasz do ${target} km przed ${nameOf(c, loserId)}.${reward}`
         : `Na koniec wyzwania masz więcej kilometrów niż ${nameOf(c, loserId)} (${score}).${reward}`;
 
-  const notifications = [notifyUser(winnerId, 'Wygrane wyzwanie! 🏆', winMessage, link, { push: true, actorId: loserId })];
+  const notifications = [notifyUser(winnerId, 'Wygrane wyzwanie! 🏆', winMessage, link, { actorId: loserId })];
 
   if (options.forfeitedBy !== loserId) {
     const loseMessage =
@@ -237,7 +237,7 @@ export async function onChallengeSettled(c: IChallenge, options: { forfeitedBy?:
         ? `${nameOf(c, winnerId)} dobiega do ${target} km przed Tobą. Czas na rewanż?`
         : `${nameOf(c, winnerId)} ma więcej kilometrów na koniec wyzwania (${score}). Czas na rewanż?`;
     notifications.push(
-      notifyUser(loserId, `${nameOf(c, winnerId)} wygrywa wyzwanie`, loseMessage, link, { push: true, actorId: winnerId })
+      notifyUser(loserId, `${nameOf(c, winnerId)} wygrywa wyzwanie`, loseMessage, link, { actorId: winnerId })
     );
   }
 
@@ -256,7 +256,7 @@ async function notifyLeadChange(before: IChallenge, after: IChallenge) {
     `${nameOf(after, next)} prowadzi w wyzwaniu`,
     `${formatKm(progressOf(after, next))} vs ${formatKm(progressOf(after, trailingId))} km, cel: ${formatKm(after.targetKm)} km. Czas na bieg!`,
     challengeLink(String(after._id)),
-    { push: true, actorId: next }
+    { actorId: next }
   );
 }
 

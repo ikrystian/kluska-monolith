@@ -10,6 +10,7 @@ import {
   setPushNotificationsEnabled,
 } from '@/lib/app-permissions';
 import { invalidateMatching } from '@/lib/cache-invalidation';
+import { announcePushedNotification } from '@/lib/list-notifications';
 import { hasGrantedNativePushPermission, isNativePushSupported, startNativePushSession } from '@/lib/push';
 
 function normalizeNotificationUrl(url: string | undefined): string | null {
@@ -83,6 +84,12 @@ export function NativePushBridge() {
 
     startNativePushSession({
       onForeground: ({ title, body, data }) => {
+        // An entry of the notification list: the tray already shows it, so only the bell has to catch up.
+        if (data.notificationId) {
+          announcePushedNotification(data.notificationId);
+          return;
+        }
+
         const targetUrl = normalizeNotificationUrl(data.url);
         const isChat = data.type === 'chat' || Boolean(targetUrl?.startsWith('/athlete/chat'));
         if (isChat) {

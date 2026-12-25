@@ -4,6 +4,7 @@ import { getAppUrl, getAthleteAppUrl, sendEmail } from '@/lib/email';
 import { productUpdateEmail } from '@/lib/email-templates';
 import { localizeUpdate } from '@/lib/product-updates';
 import { buildUnsubscribeUrl, recipientFilter } from '@/lib/product-updates-server';
+import { createNotifications, pushNotifications } from '@/lib/notifications';
 import { Notification } from '@/models/Notification';
 import { ProductUpdate, type IProductUpdate } from '@/models/ProductUpdate';
 import { User } from '@/models/User';
@@ -139,16 +140,21 @@ export async function runDelivery(updateId: string): Promise<boolean> {
 
         if (notification && !alreadyNotified.has(userId)) {
           try {
-            await Notification.create({
-              userId,
-              type: 'info',
-              title: texts.title,
-              message: texts.summary || truncate(texts.body, NOTIFICATION_PREVIEW) || texts.title,
-              link: WHATS_NEW_PATH,
-              isRead: false,
-              metadata: { kind: 'product-update', updateId: idString },
-            });
+            const saved = await createNotifications(
+              [
+                {
+                  userId,
+                  title: texts.title,
+                  message: texts.summary || truncate(texts.body, NOTIFICATION_PREVIEW) || texts.title,
+                  link: WHATS_NEW_PATH,
+                  metadata: { kind: 'product-update', updateId: idString },
+                },
+              ],
+              { push: false }
+            );
             counters['delivery.notifications'] = 1;
+            // Awaited here, unlike elsewhere: one user at a time, not the whole audience at once.
+            await pushNotifications(saved);
           } catch (error) {
             console.error(`Product update ${idString}: notification for ${userId} failed:`, error);
           }

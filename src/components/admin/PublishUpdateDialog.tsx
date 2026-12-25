@@ -169,7 +169,7 @@ export function PublishUpdateDialog({ open, onOpenChange, update, onPublished }:
             <p className="text-sm font-semibold">Dodatkowo powiadom</p>
             <div className="flex items-center justify-between gap-4">
               <div>
-                <Label htmlFor="publish-notification" className="cursor-pointer">Wpis w dzwonku</Label>
+                <Label htmlFor="publish-notification" className="cursor-pointer">Wpis w dzwonku i push na telefon</Label>
                 <p className="text-xs text-muted-foreground">
                   {recipients ? `Dostanie ${people(recipients.notification)}.` : 'Liczę odbiorców…'}
                 </p>
