@@ -2065,3 +2065,13 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
   color: hsl(var(--primary));
   font-variant-numeric: tabular-nums;
 }
+
+/*
+ * Aplikacja na Androida: bez rozmycia tła. WebView liczy je od nowa w każdej
+ * klatce przewijania, a plakietki na zdjęciach mają własne półprzezroczyste tło.
+ * Klasę `native-android` ustawia bootstrap.tsx.
+ */
+.native-android [class*="backdrop-blur"] {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
