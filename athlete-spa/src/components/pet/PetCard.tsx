@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Drumstick, Gift, Heart, Zap, type LucideIcon } from 'lucide-react';
 import { SectionHeader } from '@/components/ui/section';
@@ -47,8 +47,22 @@ function Stat({ icon: Icon, label, value, color }: { icon: LucideIcon; label: st
  * dla czytników ekranu.
  */
 function PetScene({ room, avatar, bubble, label, children }: { room: PetState['room']; avatar: ReactNode; bubble: string; label: string; children: ReactNode }) {
+  const sceneRef = useRef<HTMLDivElement>(null);
+
+  // Kilkadziesiąt pętli SVG kosztuje klatki także wtedy, gdy karta jest poza
+  // ekranem. Atrybut wprost na elemencie, bez renderowania sceny (pet.css).
+  useEffect(() => {
+    const scene = sceneRef.current;
+    if (!scene || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => {
+      scene.toggleAttribute('data-paused', !entry.isIntersecting);
+    });
+    observer.observe(scene);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className="on-photo relative isolate overflow-hidden rounded-xl bg-[hsl(30_12%_7%)] has-[a:active]:opacity-90">
+    <div ref={sceneRef} className="on-photo relative isolate overflow-hidden rounded-xl bg-[hsl(30_12%_7%)] has-[a:active]:opacity-90">
       <PetRoom background={room.background} furniture={room.furniture} className="absolute inset-x-0 top-0 h-[calc(100%-7.5rem)] w-full rounded-none">
         {avatar}
       </PetRoom>
