@@ -136,7 +136,7 @@ export function ExercisePreviewPager({
         </AnimatePresence>
       </div>
 
-      <div className="shrink-0 border-t border-border/60 bg-background/90 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur">
+      <div className="shrink-0 border-t border-border/60 bg-background/95 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3">
         <Button type="button" className="h-12 w-full text-base" onClick={() => onAdd(exercise.id, exercise)}>
           <PlusCircle className="mr-2 h-5 w-5" />
           {t('Dodaj do treningu')}

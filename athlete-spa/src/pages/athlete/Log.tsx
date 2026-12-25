@@ -1345,7 +1345,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
               </div>
 
               {/* Docked controls: thumb reach, always in the same place. */}
-              <div id="docker-control" className="app-column fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/95 px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl">
+              <div id="docker-control" className="app-column fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/95 px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2">
                 <div className="flex items-center gap-2">
                   <Button
                     type="button"

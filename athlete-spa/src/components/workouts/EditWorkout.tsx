@@ -421,7 +421,7 @@ export function EditWorkout({ workoutId, onSuccess, redirectPath }: EditWorkoutP
                 </div>
             </div>
 
-            <div className="app-column fixed inset-x-0 bottom-[var(--app-bottom)] z-30 border-t border-border/70 bg-background/95 p-3 backdrop-blur-xl">
+            <div className="app-column fixed inset-x-0 bottom-[var(--app-bottom)] z-30 border-t border-border/70 bg-background/95 p-3">
                 <Button type="submit" disabled={isUpdating} className="w-full">
                     {isUpdating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     {t('Zapisz Zmiany')}

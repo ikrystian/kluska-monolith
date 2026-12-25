@@ -92,7 +92,7 @@ export function BottomNav() {
         id="bottom-nav"
         ref={navRef}
         className={cn(
-          'app-column fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl transition-transform duration-300 ease-out',
+          'app-column fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] transition-transform duration-300 ease-out',
           snow && 'border-sky-300/40 bg-gradient-to-t from-background/95 via-background/95 to-sky-100/20 dark:border-sky-200/20 dark:to-sky-950/20',
           !keepNavVisible && 'group-data-[chrome=hidden]/chrome:translate-y-full'
         )}

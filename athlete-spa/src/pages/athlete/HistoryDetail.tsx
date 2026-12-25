@@ -770,7 +770,7 @@ export default function HistoryDetailPage() {
           leaving an empty strip. */}
       {isOwn && <section
         id="thumb-zone"
-        className="sticky bottom-4 z-20 rounded-2xl border border-border/80 bg-background/90 p-3 backdrop-blur-md transition-transform duration-300 ease-out group-data-[chrome=hidden]/chrome:translate-y-[var(--tabbar-h)]"
+        className="sticky bottom-4 z-20 rounded-2xl border border-border/80 bg-background/95 p-3 transition-transform duration-300 ease-out group-data-[chrome=hidden]/chrome:translate-y-[var(--tabbar-h)]"
       >
         <div className="flex items-center gap-2.5">
           <Button

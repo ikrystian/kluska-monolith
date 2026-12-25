@@ -259,7 +259,7 @@ export function EventSheet({ event, onOpenChange, onOpenSession }: EventSheetPro
                         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 pb-4">{body}</div>
 
                         {actions && (
-                            <div className="shrink-0 border-t border-border/60 bg-background/90 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur">
+                            <div className="shrink-0 border-t border-border/60 bg-background/95 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3">
                                 {actions}
                             </div>
                         )}

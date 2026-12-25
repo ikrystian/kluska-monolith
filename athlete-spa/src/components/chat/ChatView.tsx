@@ -59,7 +59,7 @@ export function ChatView({
 
   return (
     <div data-immersive className="flex h-full flex-col bg-background">
-      <header className="flex shrink-0 items-center justify-between gap-1 border-b border-border/60 bg-background/95 px-2 py-2.5 backdrop-blur-md">
+      <header className="flex shrink-0 items-center justify-between gap-1 border-b border-border/60 bg-background/95 px-2 py-2.5">
         <div className="flex min-w-0 items-center gap-2">
           <Button
             variant="ghost"

@@ -183,7 +183,7 @@ export function WorkoutOverviewSheet({
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 border-t border-border/60 bg-background/95 backdrop-blur flex items-center gap-2.5">
+        <div className="p-4 border-t border-border/60 bg-background/95 flex items-center gap-2.5">
           {onAddExercise && (
             <AddExerciseSheet
               onAddExercise={onAddExercise}

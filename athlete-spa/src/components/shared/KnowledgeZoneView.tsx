@@ -116,7 +116,7 @@ export function KnowledgeZoneView({
 
       <AdSlot placement="knowledge" className="mb-5" />
 
-      <div className="sticky top-[env(safe-area-inset-top)] z-20 -mx-4 mb-5 space-y-3 bg-background/85 px-4 py-2 backdrop-blur-md">
+      <div className="sticky top-[env(safe-area-inset-top)] z-20 -mx-4 mb-5 space-y-3 bg-background/95 px-4 py-2">
         <div className="relative">
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input

@@ -238,7 +238,7 @@ export function ExerciseDetailDialog({
     );
 
     const actions = hasActions && (
-        <div className="flex shrink-0 gap-2 border-t border-border/60 bg-background/90 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur">
+        <div className="flex shrink-0 gap-2 border-t border-border/60 bg-background/95 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3">
             {onEdit && (
                 <Button variant="outline" className="flex-1" onClick={() => onEdit(exercise)}>
                     <Edit className="mr-2 h-4 w-4" />

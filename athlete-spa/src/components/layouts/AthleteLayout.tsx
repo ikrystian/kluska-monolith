@@ -172,7 +172,7 @@ function AthleteLayoutContent() {
           <OfflineBanner />
           <PullToRefreshIndicator ref={indicatorRef} />
           {/* The padding belongs to the scroller, so content slides under the
-              frosted header and tab bar instead of stopping at their edge.
+              header and tab bar instead of stopping at their edge.
               --outlet-clearance is what the bottom bars cover: the tab bar,
               plus the mini-player while a workout runs elsewhere. */}
           <div

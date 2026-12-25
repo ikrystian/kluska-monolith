@@ -30,7 +30,7 @@ export function MessageInput({ onSendMessage }: MessageInputProps) {
   };
 
   return (
-    <footer className="shrink-0 border-t border-border/60 bg-background/95 px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md">
+    <footer className="shrink-0 border-t border-border/60 bg-background/95 px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
       <form onSubmit={handleSubmit} className="mx-auto flex max-w-3xl items-center gap-2">
         <input
           ref={inputRef}
