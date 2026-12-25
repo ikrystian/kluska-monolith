@@ -16,25 +16,17 @@ import {
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
-import {
-    TrendingUp,
-    TrendingDown,
-    Dumbbell,
-    Weight,
-    Ruler,
-    BarChart3,
-    Activity,
-    Loader2,
-    Calendar,
-} from 'lucide-react';
+import { TrendingUp, Dumbbell, Weight, Activity, Loader2 } from 'lucide-react';
 import { useUser, jsonFetcher } from '@/lib/db-hooks';
 import { TourAnchor } from '@/components/tour/TourAnchor';
 import { SectionHeader } from '@/components/ui/section';
-import { cn } from '@/lib/utils';
+import { FilterChips, Chip, ChipRow } from '@/components/ui/filter-chips';
+import { StatTile, Trend } from '@/components/ui/stat';
+import { NoData } from '@/components/ui/states';
+import { Progress } from '@/components/ui/progress';
+import { ChartTooltipBox } from '@/components/ui/chart-tooltip';
 import { formatDate, formatDecimal, formatNumber, t, tc } from '@/i18n';
 import { useEffect } from 'react';
 
@@ -80,45 +72,6 @@ interface ProgressData {
         topExercises: Array<{ name: string; volume: number }>;
     };
 }
-
-const StatCard = ({
-    title,
-    value,
-    unit,
-    icon: Icon,
-    trend,
-    isLoading,
-}: {
-    title: string;
-    value: string | number;
-    unit?: string;
-    icon: React.ElementType;
-    trend?: number;
-    isLoading: boolean;
-}) => (
-    <div className="rounded-2xl bg-card p-4">
-        <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold text-muted-foreground">{title}</p>
-            <Icon className="h-4 w-4 text-muted-foreground/50" />
-        </div>
-        {isLoading ? (
-            <Skeleton className="mt-2 h-8 w-24" />
-        ) : (
-            <div className="mt-2 flex flex-wrap items-baseline gap-2">
-                <p className={cn('font-display font-bold leading-none tabular-nums', String(value).length > 9 ? 'line-clamp-2 text-2xl' : 'text-[2rem]')}>
-                    {value}
-                    {unit && <span className="ml-1 font-body text-sm font-semibold text-muted-foreground">{unit}</span>}
-                </p>
-                {trend !== undefined && trend !== 0 && (
-                    <span className={`inline-flex items-center gap-0.5 text-xs font-semibold tabular-nums ${trend > 0 ? 'text-volt' : 'text-destructive'}`}>
-                        {trend > 0 ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
-                        {Math.abs(trend)}%
-                    </span>
-                )}
-            </div>
-        )}
-    </div>
-);
 
 const periods = [
     { value: '7d', label: t('7 dni') },
@@ -229,61 +182,53 @@ export default function ProgressPage() {
     const latestWeight = data?.bodyWeight?.at(-1)?.weight;
 
     const NoDataMessage = ({ message }: { message: string }) => (
-        <div className="flex h-56 flex-col items-center justify-center text-center">
-            <BarChart3 className="mb-2 h-6 w-6 text-muted-foreground" />
-            <p className="text-sm font-medium">{message}</p>
-            <p className="text-xs text-muted-foreground">{t('Dodaj więcej treningów, aby zobaczyć wykresy.')}</p>
-        </div>
+        <NoData className="h-56" title={message} hint={t('Dodaj więcej treningów, aby zobaczyć wykresy.')} />
     );
 
     return (
-        <div className="page space-y-4">
+        <div className="page space-y-6">
             <TourAnchor name="progress-period">
-                <div className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4" role="tablist" aria-label={t('Okres')}>
-                    {periods.map(p => (
-                        <button
-                            key={p.value}
-                            type="button"
-                            role="tab"
-                            aria-selected={period === p.value}
-                            onClick={() => setPeriod(p.value)}
-                            className={cn(
-                                'press h-9 shrink-0 rounded-full px-3.5 text-sm font-semibold transition-colors',
-                                period === p.value ? 'bg-foreground text-background' : 'bg-card text-muted-foreground'
-                            )}
-                        >
-                            {p.label}
-                        </button>
-                    ))}
-                </div>
+                <FilterChips
+                    label={t('Okres')}
+                    chips={periods.map(p => ({ id: p.value, label: p.label }))}
+                    value={period}
+                    onChange={setPeriod}
+                />
             </TourAnchor>
 
             {/* Summary Cards */}
             <div data-tour="progress-summary" className="grid grid-cols-2 gap-2.5">
-                <StatCard
-                    title={t('Objętość')}
+                <StatTile
+                    label={t('Objętość')}
                     value={formatNumber(data?.summary?.totalVolume ?? 0)}
                     unit="kg"
                     icon={Dumbbell}
-                    trend={data?.summary?.volumeChange}
+                    hint={
+                        data?.summary?.volumeChange ? (
+                            <Trend value={data.summary.volumeChange}>{Math.abs(data.summary.volumeChange)}%</Trend>
+                        ) : undefined
+                    }
                     isLoading={combinedLoading}
                 />
-                <StatCard
-                    title={t('Treningi')}
+                <StatTile
+                    label={t('Treningi')}
                     value={data?.summary?.workoutCount || 0}
                     icon={Activity}
                     isLoading={combinedLoading}
                 />
-                <StatCard
-                    title={t('Obecna waga')}
-                    value={latestWeight != null ? formatNumber(latestWeight, { minimumFractionDigits: 1 }) : '-'}
-                    unit="kg"
+                <StatTile
+                    label={t('Obecna waga')}
+                    value={latestWeight != null ? formatNumber(latestWeight, { minimumFractionDigits: 1 }) : '–'}
+                    unit={latestWeight != null ? 'kg' : undefined}
                     icon={Weight}
                     isLoading={combinedLoading}
                 />
-                <StatCard
-                    title={t('Top ćwiczenie')}
-                    value={data?.summary?.topExercises?.[0]?.name || '-'}
+                <StatTile
+                    label={t('Top ćwiczenie')}
+                    value={
+                        // A name, not a number: smaller, and in two lines rather than cut short.
+                        <span className="line-clamp-2 whitespace-normal text-[1.375rem]">{data?.summary?.topExercises?.[0]?.name || '–'}</span>
+                    }
                     icon={TrendingUp}
                     isLoading={combinedLoading}
                 />
@@ -506,12 +451,11 @@ export default function ProgressPage() {
                         <CardHeader>
                             <CardTitle>{t('Obwody ciała w czasie')}</CardTitle>
                             <CardDescription>{t('Każda partia na osobnym mini-wykresie')}</CardDescription>
-                            <div className="flex flex-wrap gap-2 pt-2">
+                            <ChipRow wrap label={t('Obwody')} className="pt-2">
                                 {Object.entries(circumferenceLabels).map(([key, label]) => (
-                                    <Button
+                                    <Chip
                                         key={key}
-                                        variant={selectedCircumferences.includes(key) ? 'default' : 'outline'}
-                                        size="sm"
+                                        active={selectedCircumferences.includes(key)}
                                         onClick={() => {
                                             setSelectedCircumferences(prev =>
                                                 prev.includes(key)
@@ -521,9 +465,9 @@ export default function ProgressPage() {
                                         }}
                                     >
                                         {label}
-                                    </Button>
+                                    </Chip>
                                 ))}
-                            </div>
+                            </ChipRow>
                         </CardHeader>
                         <CardContent>
                             {combinedLoading ? (
@@ -547,7 +491,7 @@ export default function ProgressPage() {
                                         return (
                                             <div key={key} className="rounded-2xl bg-card p-4">
                                                 <div className="flex items-center justify-between">
-                                                    <p className="text-xs font-semibold text-muted-foreground">
+                                                    <p className="eyebrow">
                                                         {circumferenceLabels[key]}
                                                     </p>
                                                     {delta != null && delta !== 0 && (
@@ -575,10 +519,10 @@ export default function ProgressPage() {
                                                                     cursor={{ stroke: 'hsl(var(--border))' }}
                                                                     content={({ active, payload }) =>
                                                                         active && payload?.length ? (
-                                                                            <div className="rounded-lg border border-border/60 bg-popover px-2.5 py-1.5 text-xs">
-                                                                                <p className="font-medium">{(payload[0].payload as any).formattedDateFull}</p>
+                                                                            <ChartTooltipBox>
+                                                                                <p className="font-semibold">{(payload[0].payload as any).formattedDateFull}</p>
                                                                                 <p className="tabular-nums text-muted-foreground">{formatDecimal(Number(payload[0].value), 1)} cm</p>
-                                                                            </div>
+                                                                            </ChartTooltipBox>
                                                                         ) : null
                                                                     }
                                                                 />
@@ -615,12 +559,13 @@ export default function ProgressPage() {
                                 <span className="w-4 shrink-0 text-center font-display text-xl font-bold tabular-nums text-muted-foreground">{index + 1}</span>
                                 <div className="min-w-0 flex-1">
                                     <p className="truncate text-sm font-semibold">{exercise.name}</p>
-                                    <div className="mt-1 h-1 overflow-hidden rounded-full bg-secondary">
-                                        <div
-                                            className="h-full rounded-full bg-primary"
-                                            style={{ width: `${(exercise.volume / data.summary.topExercises[0].volume) * 100}%` }}
-                                        />
-                                    </div>
+                                    <Progress
+                                        aria-hidden
+                                        size="sm"
+                                        className="mt-1.5"
+                                        color="hsl(var(--primary))"
+                                        value={(exercise.volume / data.summary.topExercises[0].volume) * 100}
+                                    />
                                 </div>
                                 <span className="shrink-0 text-[13px] tabular-nums text-muted-foreground">{formatNumber(exercise.volume)} kg</span>
                             </div>

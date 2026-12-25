@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Check, Dumbbell, Plus, Trash2, ArrowRight } from 'lucide-react';
+import { Check, Plus, Trash2 } from 'lucide-react';
 import { SupersetBadge, SupersetLinkButton } from '@/components/workout/SupersetMarks';
 import { AddExerciseSheet } from '@/components/workout/AddExerciseSheet';
 import { cn } from '@/lib/utils';
@@ -88,7 +88,7 @@ export function WorkoutOverviewSheet({
               {t('Wybierz serię, aby natychmiast do niej przejść.')}
             </SheetDescription>
           </SheetHeader>
-          <Progress value={progressPercent} className="h-1.5 mt-3" />
+          <Progress value={progressPercent} className="mt-3" />
         </div>
 
         {/* Exercises List */}

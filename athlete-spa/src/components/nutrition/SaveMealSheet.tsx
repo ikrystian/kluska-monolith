@@ -100,7 +100,6 @@ function MealForm({ draft, onClose }: { draft: MealDraft; onClose: () => void })
                 aria-label={t('Nazwa')}
                 autoComplete="off"
                 enterKeyHint="done"
-                className="h-12 rounded-2xl border-transparent bg-secondary/60 text-[15px]"
             />
 
             <ul className="max-h-[32dvh] divide-y divide-border/50 overflow-y-auto overscroll-contain rounded-2xl bg-secondary/40">
@@ -118,7 +117,7 @@ function MealForm({ draft, onClose }: { draft: MealDraft; onClose: () => void })
             <MacroSummary {...totals} calories={Math.round(totals.calories)} />
 
             <Button type="submit" className="h-12 w-full text-[15px]" disabled={!valid || isSaving}>
-                {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <BookmarkPlus className="mr-2 h-4 w-4" />}
+                {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <BookmarkPlus className="h-4 w-4" />}
                 {t('Zapisz posiłek')}
             </Button>
         </form>

@@ -3,11 +3,10 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Footprints, Plus, Trophy, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { EmptyState } from '@/components/ui/section';
+import { EmptyState, SectionHeader } from '@/components/ui/section';
 import { useUser } from '@/lib/db-hooks';
 import { useFriends } from '@/lib/friends';
 import { haptic } from '@/lib/haptics';
-import { cn } from '@/lib/utils';
 import {
   challengeBucket,
   challengeResult,
@@ -17,6 +16,7 @@ import {
 } from '@/lib/challenges';
 import { ChallengeCard } from '@/components/challenges/ChallengeCard';
 import { ChallengeSheet } from '@/components/challenges/ChallengeSheet';
+import { LoadError } from '@/components/ui/states';
 import { plural, t, tc } from '@/i18n';
 import { photos } from '@/lib/photos';
 
@@ -78,7 +78,7 @@ export default function ChallengesPage() {
   );
 
   return (
-    <div className="page space-y-5">
+    <div className="page space-y-6">
       <section className="grid grid-cols-[1fr_auto] gap-2.5">
         <button
           type="button"
@@ -116,15 +116,7 @@ export default function ChallengesPage() {
       </section>
 
       {error && !challenges ? (
-        <EmptyState
-          icon={Footprints}
-          title={t('Nie udało się wczytać wyzwań')}
-          action={
-            <Button size="sm" variant="outline" onClick={() => mutate()}>
-              {t('Spróbuj ponownie')}
-            </Button>
-          }
-        />
+        <LoadError onRetry={() => mutate()} title={t('Nie udało się wczytać wyzwań')} />
       ) : isLoading && !challenges ? (
         <div className="space-y-3">
           {Array.from({ length: 3 }).map((_, i) => (
@@ -208,10 +200,7 @@ function Group({
   if (items.length === 0) return null;
   return (
     <section>
-      <div className="mb-2.5 flex items-baseline gap-2 px-1">
-        <h2 className={cn('text-[15px] font-semibold', accent && 'text-primary')}>{title}</h2>
-        <span className="text-xs font-semibold tabular-nums text-muted-foreground">{items.length}</span>
-      </div>
+      <SectionHeader title={title} count={items.length} accent={accent} />
       <ul className="stagger-rise space-y-3">{children}</ul>
     </section>
   );

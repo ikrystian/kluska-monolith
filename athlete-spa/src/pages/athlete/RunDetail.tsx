@@ -19,6 +19,8 @@ import { PaceDistribution } from '@/components/running/PaceDistribution';
 import { useHeaderTitle } from '@/contexts/HeaderTitleContext';
 import { CoachSummaryBanner, RunDetailSkeleton, RunElevation, RunHero, RunInsights, RunSplits, type RunOverview } from '@/components/running/RunDetailSections';
 import { getRunningSessionName } from '@/components/running/running-format';
+import { NotFound } from '@/components/ui/states';
+import { Footprints } from 'lucide-react';
 import type { RunningSession, UserProfile } from '@/lib/types';
 import { formatNumber, t } from '@/i18n';
 
@@ -128,10 +130,13 @@ export default function RunDetailPage() {
 
   if (!session) {
     return (
-      <div className="page text-center">
-        <h2 className="text-xl font-semibold">{t('Nie znaleziono biegu')}</h2>
-        <p className="text-muted-foreground">{t('Nie można załadować szczegółów tego biegu.')}</p>
-      </div>
+      <NotFound
+        icon={Footprints}
+        title={t('Nie znaleziono biegu')}
+        description={t('Nie można załadować szczegółów tego biegu.')}
+        backTo="/athlete/running"
+        backLabel={t('Wróć do biegów')}
+      />
     );
   }
 
@@ -139,7 +144,7 @@ export default function RunDetailPage() {
   const rewardDistance = session.rewards ? formatNumber(session.rewards.distanceKm, { maximumFractionDigits: 1 }) : '';
 
   return (
-    <div className="page space-y-8">
+    <div className="page space-y-6">
       <RunHero run={run} athleteName={isOwn ? undefined : athlete?.name} elevationGain={elevationGain} />
 
       {isOwn && session.rewards && (

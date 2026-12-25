@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, useIsPresent, useReducedMotion, type Variants } from 'framer-motion';
-import { ChevronRight, Search, X } from 'lucide-react';
+import { CircleX, Search, X } from 'lucide-react';
 import { DURATION, EASE_OUT } from '@/components/motion';
 import { EmptyState } from '@/components/ui/section';
+import { RowChevron } from '@/components/ui/pill';
 import { useUserProfile } from '@/contexts/UserProfileContext';
 import { SCREEN_BACK_EVENT } from '@/hooks/useAndroidBackButton';
 import { useRecentRoutes } from '@/hooks/useRecentRoutes';
@@ -77,29 +78,31 @@ const fade: Variants = {
   open: { opacity: 1, transition: CLOSE },
 };
 /**
- * The field opens out of the header's magnifier: it starts as a square under
- * that icon and its left edge travels to the far side, with the icon riding on
- * it. Both use the same share of the field's width, so they stay together.
+ * The field opens out of the header's magnifier: its left edge starts under that
+ * icon and travels to the far side, with the icon riding on it. The magnifier is
+ * the first of three 44px header buttons and the field ends before the last one,
+ * so the distance is the field's width less a constant.
  */
-const COLLAPSED = '86%';
+const COLLAPSED = 'calc(100% - 85px)';
+const EXPANDED = 'calc(0% - 0px)';
 const fieldReveal: Variants = {
   closed: { clipPath: `inset(0% 0% 0% ${COLLAPSED} round 6px)`, opacity: 0, transition: CLOSE },
   open: {
-    clipPath: 'inset(0% 0% 0% 0% round 6px)',
+    clipPath: `inset(0% 0% 0% ${EXPANDED} round 6px)`,
     opacity: 1,
     transition: { ...OPEN, opacity: { duration: 0.08 } },
   },
 };
 const iconRide: Variants = {
   closed: { x: COLLAPSED, transition: CLOSE },
-  open: { x: '0%', transition: OPEN },
+  open: { x: EXPANDED, transition: OPEN },
 };
 /** The text waits for the icon to pass over it. */
 const textReveal: Variants = {
   closed: { opacity: 0, transition: { duration: 0.08 } },
   open: { opacity: 1, transition: { ...CLOSE, delay: 0.14 } },
 };
-const cancelSlide: Variants = {
+const closeSlide: Variants = {
   closed: { opacity: 0, x: 16, transition: CLOSE },
   open: { opacity: 1, x: 0, transition: { ...OPEN, delay: 0.08 } },
 };
@@ -108,7 +111,7 @@ const panelReveal: Variants = {
   open: { opacity: 1, y: 0, transition: OPEN },
 };
 
-/** Field and "Anuluj" covering the whole header row. Mount it only while searching, inside `AnimatePresence`. */
+/** Field and close button covering the whole header row. Mount it only while searching, inside `AnimatePresence`. */
 export function AppSearchBar({ search, onCancel }: { search: AppSearchState; onCancel: () => void }) {
   const { query, setQuery, results } = search;
   const navigate = useNavigate();
@@ -127,7 +130,7 @@ export function AppSearchBar({ search, onCancel }: { search: AppSearchState; onC
       initial="closed"
       animate="open"
       exit="closed"
-      className={cn('absolute inset-0 z-10 flex items-center gap-2 px-4', !isPresent && 'pointer-events-none')}
+      className={cn('absolute inset-0 z-10 flex items-center gap-1 pl-4 pr-2', !isPresent && 'pointer-events-none')}
     >
       <motion.span aria-hidden variants={fade} className="absolute inset-0 bg-background" />
       <motion.div
@@ -168,17 +171,18 @@ export function AppSearchBar({ search, onCancel }: { search: AppSearchState; onC
             aria-label={t('Wyczyść wyszukiwanie')}
             className="press absolute right-1.5 top-1/2 z-10 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-muted-foreground active:bg-secondary"
           >
-            <X className="h-4 w-4" />
+            <CircleX className="h-4 w-4" />
           </button>
         )}
       </motion.div>
       <motion.button
         type="button"
-        variants={reduceMotion ? fade : cancelSlide}
+        variants={reduceMotion ? fade : closeSlide}
         onClick={onCancel}
-        className="relative h-11 shrink-0 px-1 text-[15px] font-semibold text-primary active:opacity-60"
+        aria-label={t('Zamknij')}
+        className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full text-foreground active:bg-secondary"
       >
-        {t('Anuluj')}
+        <X className="h-[22px] w-[22px]" />
       </motion.button>
     </motion.div>
   );
@@ -195,7 +199,7 @@ function DetailRow({ leaf, description = leaf.description }: { leaf: NavLeaf; de
           <span className="block truncate text-[15px] font-semibold leading-snug">{leaf.label}</span>
           {description && <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">{description}</span>}
         </span>
-        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+        <RowChevron />
       </Link>
     </li>
   );

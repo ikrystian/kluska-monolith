@@ -6,6 +6,7 @@ import { Check, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { GarmentArt } from '@/components/shop/GarmentArt';
+import { Chip, ChipRow, FilterChips } from '@/components/ui/filter-chips';
 import { CATEGORY_LABEL, PRODUCTS, formatPrice, type Product, type ProductCategory } from '@/lib/shop';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
@@ -160,25 +161,21 @@ function ProductSheet({ product, onClose }: { product: Product; onClose: () => v
 
         <div>
           <p className="mb-2.5 text-sm font-semibold">{t('Rozmiar')}</p>
-          <div className="flex flex-wrap gap-2">
+          <ChipRow wrap label={t('Rozmiar')}>
             {product.sizes.map(option => (
-              <button
+              <Chip
                 key={option}
-                type="button"
-                aria-pressed={option === size}
+                className="min-w-12"
+                active={option === size}
                 onClick={() => {
                   haptic('tap');
                   setSize(option);
                 }}
-                className={cn(
-                  'h-11 min-w-12 rounded-xl px-3 text-[15px] font-semibold press',
-                  option === size ? 'bg-foreground text-background' : 'bg-secondary text-foreground'
-                )}
               >
                 {option}
-              </button>
+              </Chip>
             ))}
-          </div>
+          </ChipRow>
         </div>
 
         <ul className="space-y-1.5 text-sm text-muted-foreground">
@@ -221,33 +218,22 @@ export default function ShopPage() {
   };
 
   return (
-    <div className="page space-y-4">
+    <div className="page space-y-6">
       <section className="rounded-2xl bg-lime p-4 text-lime-foreground">
         <p className="text-[13px] font-semibold opacity-75">{t('Merch leniwakluska')}</p>
         <p className="mt-0.5 font-display text-[2.25rem] font-bold uppercase leading-none">{t('Noś swoją formę')}</p>
         <p className="mt-2 text-sm font-medium opacity-80">{t('Bluzy i koszulki na trening i po nim.')}</p>
       </section>
 
-      <div className="flex gap-2" role="tablist" aria-label={t('Kategoria')}>
-        {FILTERS.map(option => (
-          <button
-            key={option.value}
-            type="button"
-            role="tab"
-            aria-selected={option.value === filter}
-            onClick={() => {
-              haptic('tap');
-              setFilter(option.value);
-            }}
-            className={cn(
-              'h-10 rounded-full px-4 text-sm font-semibold press',
-              option.value === filter ? 'bg-foreground text-background' : 'bg-card text-muted-foreground'
-            )}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
+      <FilterChips
+        label={t('Kategoria')}
+        chips={FILTERS.map(option => ({ id: option.value, label: option.label }))}
+        value={filter}
+        onChange={next => {
+          haptic('tap');
+          setFilter(next);
+        }}
+      />
 
       <div className="grid grid-cols-2 gap-2.5">
         {products.map(product => (

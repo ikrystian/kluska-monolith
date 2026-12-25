@@ -103,7 +103,10 @@ export interface Quest {
 export interface AthleteStats {
   totalVolumeKg: number;
   bestWorkoutVolumeKg: number;
+  /** What rewards count: strength workouts, plus runs since they joined in (see the backend's `RUNS_AS_WORKOUTS_FROM`). */
   workoutCount: number;
+  /** Every workout and run. Missing from an older backend, whose `workoutCount` holds no runs. */
+  trainingCount?: number;
   totalSets: number;
   totalReps: number;
   totalMinutes: number;
@@ -111,6 +114,7 @@ export interface AthleteStats {
   currentStreakDays: number;
   longestStreakDays: number;
   runKm: number;
+  runCount: number;
   prCount: number;
   goalsCompleted: number;
 }

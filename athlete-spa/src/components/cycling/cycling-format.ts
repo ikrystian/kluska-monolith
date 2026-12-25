@@ -56,9 +56,12 @@ export function rideTitle(ride: Pick<RideActivity, 'title' | 'rideType'>): strin
   return ride.title || RIDE_TYPE_LABEL[ride.rideType];
 }
 
+/** Speed without its unit, for tiles that show the unit smaller. */
+export const speedValue = (kmh: number) => formatNumber(kmh, { maximumFractionDigits: 1 });
+
 export function formatSpeed(kmh?: number): string {
   if (!kmh || !Number.isFinite(kmh)) return '–';
-  return `${formatNumber(kmh, { maximumFractionDigits: 1 })} km/h`;
+  return `${speedValue(kmh)} km/h`;
 }
 
 /** "1:05:12" / "42:30" from minutes. */

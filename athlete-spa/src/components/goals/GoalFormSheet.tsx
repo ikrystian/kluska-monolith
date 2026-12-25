@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { format } from 'date-fns';
-import { ChevronLeft, Loader2, Search } from 'lucide-react';
+import { ChevronLeft, Loader2 } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,6 +11,7 @@ import type { Exercise } from '@/lib/types';
 import type { GoalInput, GoalMetric, GoalView } from '@/hooks/useRewards';
 import { formatNumber, t, tv } from '@/i18n';
 import { GOAL_TEMPLATES, templateFor, tint } from '@/components/rewards/reward-meta';
+import { SearchField } from '@/components/ui/search-field';
 
 /** Przyjmuje „82,5” tak samo jak „82.5” — polska klawiatura daje przecinek. */
 function parseNumber(raw: string): number | null {
@@ -61,10 +62,7 @@ function ExercisePicker({ selectedId, onSelect }: { selectedId?: string; onSelec
 
   return (
     <div>
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input value={search} onChange={event => setSearch(event.target.value)} placeholder={t('Szukaj ćwiczenia')} className="pl-9" />
-      </div>
+      <SearchField value={search} onChange={setSearch} placeholder={t('Szukaj ćwiczenia')} />
       <ul className="mt-2 max-h-52 overflow-y-auto rounded-xl bg-secondary/50">
         {isLoading && !exercises ? (
           <li className="flex items-center justify-center p-4 text-muted-foreground">
@@ -305,7 +303,7 @@ export function GoalFormSheet({ open, onOpenChange, goal, onCreate, onUpdate }: 
             )}
 
             <Button type="submit" className="w-full" disabled={saving}>
-              {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {saving && <Loader2 className="h-4 w-4 animate-spin" />}
               {editing ? t('Zapisz zmiany') : t('Ustaw cel')}
             </Button>
           </form>
@@ -383,7 +381,7 @@ export function GoalProgressSheet({ goal, onClose, onSave }: ProgressSheetProps)
               </p>
             )}
             <Button type="submit" className="mt-4 w-full" disabled={saving}>
-              {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {saving && <Loader2 className="h-4 w-4 animate-spin" />}
               {t('Zapisz')}
             </Button>
           </form>

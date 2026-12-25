@@ -29,7 +29,7 @@ export function WeeklyQuests({ quests }: { quests: Quest[] }) {
               <p className={cn('truncate text-sm font-semibold', quest.completed && 'text-muted-foreground')}>{quest.title}</p>
               <p className="shrink-0 text-xs font-semibold tabular-nums text-volt">+{quest.xp} XP</p>
             </div>
-            <Progress value={(quest.progress / quest.target) * 100} className="mt-2 h-1.5" />
+            <Progress value={(quest.progress / quest.target) * 100} className="mt-2" />
             <p className="mt-1 text-xs tabular-nums text-muted-foreground">
               {questValue(quest, quest.progress)} / {questValue(quest, quest.target)}
             </p>

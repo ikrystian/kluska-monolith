@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Check, Loader2, MapPin, Search } from 'lucide-react';
+import { Check, Loader2, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { SearchField } from '@/components/ui/search-field';
 import { useCollection, useUser, useUpdateDoc } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -66,17 +66,7 @@ export function FavoriteGymsSheet({ open, onOpenChange, userProfile, onSaved }: 
           <SheetDescription>{t('Wybierz miejsca, w których trenujesz najczęściej.')}</SheetDescription>
         </SheetHeader>
 
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            type="search"
-            value={search}
-            onChange={e => setSearch(e.target.value)}
-            placeholder={t('Szukaj siłowni')}
-            aria-label={t('Szukaj siłowni')}
-            className="h-11 rounded-full pl-10"
-          />
-        </div>
+        <SearchField value={search} onChange={setSearch} placeholder={t('Szukaj siłowni')} />
 
         <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
           {isLoading && !gyms ? (
@@ -130,7 +120,7 @@ export function FavoriteGymsSheet({ open, onOpenChange, userProfile, onSaved }: 
         </div>
 
         <Button className="h-11 w-full font-semibold" disabled={!isDirty || isSaving} onClick={handleSave}>
-          {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          {isSaving && <Loader2 className="h-4 w-4 animate-spin" />}
           {selected.length > 0 ? t('Zapisz ({count})', { count: selected.length }) : t('Zapisz')}
         </Button>
       </SheetContent>

@@ -13,7 +13,6 @@ import {
   Dumbbell,
   Flag,
   Footprints,
-  History,
   IdCard,
   Layers,
   LayoutDashboard,
@@ -32,7 +31,6 @@ import {
   TrendingUp,
   PawPrint,
   Trophy,
-  User,
   UserCheck,
   Users,
   UtensilsCrossed,
@@ -277,8 +275,8 @@ export const ROOT_TITLES: Record<string, string> = {
   '/athlete/log': t('Trening'),
   '/athlete/diet': t('Dieta'),
   '/athlete/social': t('Ekipa'),
+  '/athlete/chat': t('Czat'),
   '/athlete/menu': t('Menu'),
-  '/athlete/you': t('Ty'),
 };
 
 export const ROOT_PATHS = Object.keys(ROOT_TITLES);

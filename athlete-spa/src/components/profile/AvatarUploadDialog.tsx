@@ -214,7 +214,7 @@ export function AvatarUploadDialog({
                                 onClick={() => fileInputRef.current?.click()}
                                 className="w-full"
                             >
-                                <Upload className="mr-2 h-4 w-4" />
+                                <Upload className="h-4 w-4" />
                                 {t('Wybierz zdjęcie')}
                             </Button>
                             <input
@@ -269,8 +269,8 @@ export function AvatarUploadDialog({
                         onClick={handleUpload}
                         disabled={!completedCrop || isLoading}
                     >
-                        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        <Camera className="mr-2 h-4 w-4" />
+                        {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+                        <Camera className="h-4 w-4" />
                         {t('Zapisz avatar')}
                     </Button>
                 </DialogFooter>

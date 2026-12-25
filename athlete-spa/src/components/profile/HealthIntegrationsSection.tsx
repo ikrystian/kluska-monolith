@@ -4,18 +4,9 @@ import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { Capacitor } from '@capacitor/core';
 import { ChartLine, Download, HeartPulse, Loader2, RefreshCw, Smartphone, Trash2, UserCheck } from 'lucide-react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
-import { Button, buttonVariants, type ButtonProps } from '@/components/ui/button';
+import { Button, type ButtonProps } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useAuth } from '@/contexts/AuthContext';
 import { HEALTH_API_PREFIX, hasHealthSource, useCanUseHealth, useHealthStatus } from '@/hooks/useHealth';
 import { useToast } from '@/hooks/use-toast';
@@ -187,50 +178,6 @@ function PillButton({
 /** Extra actions under a row, lined up with its text. */
 function RowActions({ children }: { children: ReactNode }) {
   return <div className="-mt-1 flex flex-wrap gap-2 pb-3.5 pl-[4rem] pr-4">{children}</div>;
-}
-
-function ConfirmDialog({
-  open,
-  onOpenChange,
-  title,
-  description,
-  actionLabel,
-  busy,
-  onConfirm,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  title: string;
-  description: string;
-  actionLabel: string;
-  busy: boolean;
-  onConfirm: () => void;
-}) {
-  return (
-    <AlertDialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={busy}>{t('Anuluj')}</AlertDialogCancel>
-          <AlertDialogAction
-            disabled={busy}
-            className={buttonVariants({ variant: 'destructive' })}
-            onClick={(event) => {
-              // Stay open until the server answers; the caller closes it.
-              event.preventDefault();
-              onConfirm();
-            }}
-          >
-            {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-            {actionLabel}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
-  );
 }
 
 function GoogleHealthRow({
@@ -913,10 +860,12 @@ export function HealthIntegrationsSection() {
 
       <ConfirmDialog
         open={removalOpen}
-        onOpenChange={setRemovalOpen}
+        // Stay open until the server answers; `removeConfirmed` closes it.
+        keepOpen
+        onOpenChange={open => busy !== 'remove' && setRemovalOpen(open)}
         title={removalText.title}
         description={removalText.description}
-        actionLabel={removalText.action}
+        confirmLabel={removalText.action}
         busy={busy === 'remove'}
         onConfirm={() => void removeConfirmed()}
       />

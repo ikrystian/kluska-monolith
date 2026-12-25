@@ -1,13 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  type CarouselApi,
-} from '@/components/ui/carousel';
+import { CheckCircle2, ChevronRight, Clock } from 'lucide-react';
+import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel';
 import { SectionHeader } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCollection } from '@/lib/db-hooks';
@@ -33,28 +27,6 @@ export function KnowledgeSlider() {
   const { data: categories } = useCollection<ArticleCategory>('articleCategories');
   const { readIds } = useReadArticles();
 
-  const [api, setApi] = useState<CarouselApi>();
-  const [canScrollPrev, setCanScrollPrev] = useState(false);
-  const [canScrollNext, setCanScrollNext] = useState(false);
-
-  useEffect(() => {
-    if (!api) return;
-
-    const onSelect = () => {
-      setCanScrollPrev(api.canScrollPrev());
-      setCanScrollNext(api.canScrollNext());
-    };
-
-    onSelect();
-    api.on('select', onSelect);
-    api.on('reInit', onSelect);
-
-    return () => {
-      api.off('select', onSelect);
-      api.off('reInit', onSelect);
-    };
-  }, [api]);
-
   const orderedCategories = useMemo(
     () => categories?.map(c => c.name) ?? [],
     [categories]
@@ -69,46 +41,12 @@ export function KnowledgeSlider() {
     <section>
       <SectionHeader
         title={t('Baza wiedzy')}
-        action={
-          <div className="flex items-center gap-2">
-            <div className="hidden sm:flex items-center gap-0.5">
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground"
-                disabled={!canScrollPrev}
-                onClick={() => api?.scrollPrev()}
-                aria-label={t('Poprzedni artykuł')}
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground"
-                disabled={!canScrollNext}
-                onClick={() => api?.scrollNext()}
-                aria-label={t('Następny artykuł')}
-              >
-                <ChevronRight className="h-4 w-4" />
-              </Button>
-            </div>
-            <Link
-              to="/athlete/knowledge-zone"
-              className="font-label -my-2 flex shrink-0 items-center gap-1 py-2 text-[11px] font-semibold text-muted-foreground transition-colors hover:text-foreground active:text-foreground"
-            >
-              {t('Wszystkie')}
-              <ChevronRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-        }
+        href="/athlete/knowledge-zone"
+        linkLabel={t('Wszystkie')}
       />
 
       <div className="-mx-4">
         <Carousel
-          setApi={setApi}
           opts={{
             align: 'start',
             containScroll: 'trimSnaps',
@@ -149,7 +87,7 @@ export function KnowledgeSlider() {
                     >
                       <Link
                         to={`/athlete/knowledge-zone/${article.id}`}
-                        className="group/card flex h-full flex-col overflow-hidden rounded-2xl bg-card shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md press-card"
+                        className="group/card flex h-full flex-col overflow-hidden rounded-2xl bg-card press-card"
                       >
                         <div className="relative aspect-[16/10] w-full overflow-hidden bg-secondary">
                           <img

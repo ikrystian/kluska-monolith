@@ -117,7 +117,7 @@ export function HealthSleepCard({ lastSleep, isLastSleepLoading, sleeps, from, t
         {lastSleep ? (
           <div>
             <div className="flex items-baseline justify-between gap-3">
-              <p className="shrink-0 text-xs font-semibold text-muted-foreground">{t('Ostatnia noc')}</p>
+              <p className="shrink-0 eyebrow">{t('Ostatnia noc')}</p>
               <p className="truncate text-xs text-muted-foreground">
                 {formatDate(dateFromKey(lastSleep.date), 'EEEEEE, d MMM')} · {formatDate(new Date(lastSleep.startAt), 'HH:mm')}–
                 {formatDate(new Date(lastSleep.endAt), 'HH:mm')}
@@ -132,7 +132,7 @@ export function HealthSleepCard({ lastSleep, isLastSleepLoading, sleeps, from, t
 
         <div className={lastSleep || isLastSleepLoading ? 'mt-4 border-t border-border/50 pt-4' : undefined}>
           <CardBody state={state} isEmpty={!hasNights} skeleton={<Skeleton className="h-40 w-full rounded-xl" />}>
-            <p className="text-xs font-semibold text-muted-foreground">{t('Czas snu noc po nocy')}</p>
+            <p className="eyebrow">{t('Czas snu noc po nocy')}</p>
             <ChartContainer config={chartConfig} className="mt-3 aspect-auto h-40 w-full">
               <BarChart data={points} margin={{ top: 4, right: 4, left: 0, bottom: 0 }} barCategoryGap={barGap(rangeDays)}>
                 <CartesianGrid vertical={false} stroke="hsl(var(--border))" strokeOpacity={0.6} />

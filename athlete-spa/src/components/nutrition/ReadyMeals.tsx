@@ -20,8 +20,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FoodList, FoodRow, MacroSummary, SectionLabel, ServingsStepper } from '@/components/nutrition/FoodParts';
+import { Chip, ChipRow } from '@/components/ui/filter-chips';
 import { formatNumber, plural, pluralForm, t } from '@/i18n';
-import { cn } from '@/lib/utils';
 import { photos, PHOTO_FOCUS } from '@/lib/photos';
 
 /**
@@ -189,25 +189,17 @@ export function ReadyMealList({
     return (
         <div className="space-y-3">
             <div className="-mx-5">
-                <div className="no-scrollbar flex w-0 min-w-full gap-1.5 overflow-x-auto px-5 pb-0.5">
+                <ChipRow className="mx-0 w-0 min-w-full px-5" label={t('Kategoria')}>
                     {[
                         { value: null, label: t('Wszystkie') } as const,
                         ...(category === 'mine' || (myMeals && myMeals.length > 0) ? [{ value: 'mine', label: t('Moje') } as const] : []),
                         ...DISH_CATEGORIES.filter((c) => c.value !== 'other'),
                     ].map((option) => (
-                        <button
-                            key={option.value ?? 'all'}
-                            type="button"
-                            onClick={() => setCategory(option.value)}
-                            className={cn(
-                                'press shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors',
-                                category === option.value ? 'bg-foreground text-background' : 'bg-secondary/60 text-muted-foreground'
-                            )}
-                        >
+                        <Chip key={option.value ?? 'all'} active={category === option.value} onClick={() => setCategory(option.value)}>
                             {option.label}
-                        </button>
+                        </Chip>
                     ))}
-                </div>
+                </ChipRow>
             </div>
 
             {isLoading && !meals ? (
@@ -357,7 +349,7 @@ export function ReadyMealDetail({ meal, date, mealType, onPreview, onSaved, onEr
                     onClick={handleDelete}
                     disabled={isSaving || isDeleting}
                 >
-                    {isDeleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />}
+                    {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                     {confirmDelete ? t('Na pewno usunąć posiłek?') : t('Usuń z moich posiłków')}
                 </Button>
             )}
@@ -366,13 +358,13 @@ export function ReadyMealDetail({ meal, date, mealType, onPreview, onSaved, onEr
                 {recipe && (
                     <Button asChild variant="secondary" className="h-12 w-full text-[15px]">
                         <Link to={recipe}>
-                            <BookOpen className="mr-2 h-4 w-4" />
+                            <BookOpen className="h-4 w-4" />
                             {t('Przejdź do przepisu')}
                         </Link>
                     </Button>
                 )}
                 <Button className="h-12 w-full text-[15px]" onClick={handleSave} disabled={isSaving || isDeleting}>
-                    {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
+                    {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
                     {t('Dodaj · {kcal} kcal', { kcal: added.calories })}
                 </Button>
             </div>

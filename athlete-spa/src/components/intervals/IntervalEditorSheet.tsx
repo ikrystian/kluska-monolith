@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
+import { SegmentedControl } from '@/components/ui/segmented';
 import { useCreateDoc, useUpdateDoc } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { haptic } from '@/lib/haptics';
@@ -122,7 +123,7 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
 }
 
 function Heading({ children }: { children: React.ReactNode }) {
-  return <h3 className="font-label mt-6 border-b border-border pb-2 text-[11px] font-semibold text-muted-foreground">{children}</h3>;
+  return <h3 className="eyebrow mt-6 border-b border-border pb-2">{children}</h3>;
 }
 
 
@@ -146,23 +147,16 @@ function StepRow({
     <li className="border-b border-border py-3">
       <div className="flex items-center gap-2">
         <span className="num w-6 shrink-0 text-center text-sm text-muted-foreground">{index + 1}</span>
-        <div role="radiogroup" aria-label={t('Rodzaj kroku')} className="flex shrink-0 overflow-hidden rounded-md border border-border">
-          {(['work', 'rest'] as const).map(kind => (
-            <button
-              key={kind}
-              type="button"
-              role="radio"
-              aria-checked={step.kind === kind}
-              onClick={() => onChange({ ...step, kind })}
-              className={cn(
-                'press flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold transition-colors',
-                step.kind === kind ? (kind === 'work' ? 'bg-primary text-primary-foreground' : 'bg-volt text-volt-foreground') : 'text-muted-foreground'
-              )}
-            >
-              {SEGMENT_LABELS[kind]}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          size="sm"
+          label={t('Rodzaj kroku')}
+          options={[
+            { value: 'work', label: SEGMENT_LABELS.work, dot: 'hsl(var(--primary))' },
+            { value: 'rest', label: SEGMENT_LABELS.rest, dot: 'hsl(var(--volt))' },
+          ]}
+          value={step.kind}
+          onChange={kind => onChange({ ...step, kind })}
+        />
         <span className="flex-1" />
         <button type="button" aria-label={t('Wyżej')} disabled={index === 0} onClick={() => onMove(-1)} className={iconButton}>
           <ArrowUp className="h-4 w-4" />

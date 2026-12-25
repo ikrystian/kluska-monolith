@@ -4,7 +4,6 @@ import { apiFetch } from '@/lib/api-client';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  ChevronRight,
   Footprints,
   Gauge,
   Loader2,
@@ -20,7 +19,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { EmptyState } from '@/components/ui/section';
+import { EmptyState, SectionHeader } from '@/components/ui/section';
 import { useToast } from '@/hooks/use-toast';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
@@ -43,8 +42,13 @@ import {
 } from '@/components/running/running-format';
 import { TourAnchor } from '@/components/tour/TourAnchor';
 import { AdSlot } from '@/components/ads/AdSlot';
+import { SegmentedControl } from '@/components/ui/segmented';
+import { StatTile } from '@/components/ui/stat';
+import { RowChevron } from '@/components/ui/pill';
+import { PhotoBackdrop } from '@/components/ui/photo-banner';
+import { formatPaceSec } from '@/lib/run-pace';
 import { plural, t } from '@/i18n';
-import { photos, PHOTO_FOCUS } from '@/lib/photos';
+import { photos } from '@/lib/photos';
 
 type SourceFilter = 'all' | 'app' | 'strava';
 
@@ -57,34 +61,6 @@ const SOURCE_FILTERS: { id: SourceFilter; label: string }[] = [
 /** Shortest run that counts towards the fastest-pace record, so a 200 m sprint doesn't win. */
 const PACE_RECORD_MIN_KM = 1;
 
-function StatTile({
-  icon: Icon,
-  color,
-  label,
-  value,
-  isLoading,
-}: {
-  icon: LucideIcon;
-  color: string;
-  label: string;
-  value: string;
-  isLoading: boolean;
-}) {
-  return (
-    <div className="rounded-2xl bg-card p-4">
-      <span className="grid h-9 w-9 place-items-center" style={{ color }}>
-        <Icon className="h-[18px] w-[18px]" />
-      </span>
-      <p className="mt-3 text-xs font-semibold text-muted-foreground">{label}</p>
-      {isLoading ? (
-        <Skeleton className="mt-1 h-7 w-20" />
-      ) : (
-        <p className="mt-0.5 truncate font-display text-2xl font-bold tabular-nums">{value}</p>
-      )}
-    </div>
-  );
-}
-
 function RecordRow({ icon: Icon, label, run, value }: { icon: LucideIcon; label: string; run: RunActivity; value: string }) {
   const content = (
     <>
@@ -96,7 +72,7 @@ function RecordRow({ icon: Icon, label, run, value }: { icon: LucideIcon; label:
         <p className="truncate text-sm font-semibold">{runTitle(run)}</p>
       </div>
       <span className="shrink-0 font-display text-xl font-bold tabular-nums">{value}</span>
-      {run.href && <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/70" />}
+      {run.href && <RowChevron />}
     </>
   );
   const className = 'flex items-center gap-3 px-4 py-3';
@@ -110,15 +86,6 @@ function RecordRow({ icon: Icon, label, run, value }: { icon: LucideIcon; label:
     </Link>
   ) : (
     <div className={className}>{content}</div>
-  );
-}
-
-function SectionTitle({ children, action }: { children: React.ReactNode; action?: React.ReactNode }) {
-  return (
-    <div className="mb-2 flex items-center justify-between gap-3 px-1">
-      <h2 className="text-[15px] font-semibold leading-tight">{children}</h2>
-      {action}
-    </div>
   );
 }
 
@@ -226,16 +193,9 @@ export default function RunningPage() {
   };
 
   return (
-    <div className="page space-y-5">
+    <div className="page space-y-6">
       <section data-tour="running-start" className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900">
-        <img
-          src={photos.runSunset}
-          alt=""
-          aria-hidden
-          className="absolute inset-0 -z-10 h-full w-full object-cover"
-          style={{ objectPosition: PHOTO_FOCUS[photos.runSunset] }}
-        />
-        <span aria-hidden className="photo-scrim absolute inset-0 -z-10" />
+        <PhotoBackdrop src={photos.runSunset} eager />
         <div className="flex min-h-[20rem] flex-col justify-end px-5 pb-5 pt-16">
           <button type="button" onClick={openPrimary} className="group flex min-w-0 items-end justify-between gap-4 text-left">
             <span className="min-w-0">
@@ -293,7 +253,7 @@ export default function RunningPage() {
                 <span className="block text-[15px] font-semibold leading-tight">{t('Ścigaj się ze znajomymi')}</span>
                 <span className="block truncate text-xs text-muted-foreground">{t('Kto pierwszy przebiegnie 50 km? Rzuć wyzwanie.')}</span>
               </span>
-              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+              <RowChevron />
             </Link>
           }
         />
@@ -301,7 +261,7 @@ export default function RunningPage() {
 
       {supportsGeolocation && runningPrograms && runningPrograms.length > 0 && (
         <section>
-          <SectionTitle>{t('Treningi od trenera')}</SectionTitle>
+          <SectionHeader title={t('Treningi od trenera')} />
           <div className="no-scrollbar -mx-4 flex snap-x scroll-pl-4 gap-2.5 overflow-x-auto px-4">
             {runningPrograms.map(program => (
               <button
@@ -337,12 +297,12 @@ export default function RunningPage() {
 
       {(isLoading || runs.length > 0) && (
         <section>
-          <SectionTitle>{t('Łącznie')}</SectionTitle>
-          <div className="grid grid-cols-2 gap-3">
-            <StatTile icon={Route} color="hsl(var(--run))" label={t('Dystans')} value={`${formatKm(stats.totalDistance, 1)} km`} isLoading={isLoading} />
+          <SectionHeader title={t('Łącznie')} />
+          <div className="grid grid-cols-2 gap-2.5">
+            <StatTile icon={Route} color="hsl(var(--run))" label={t('Dystans')} value={formatKm(stats.totalDistance, 1)} unit="km" isLoading={isLoading} />
             <StatTile icon={Footprints} color="hsl(var(--run))" label={t('Biegi')} value={String(stats.totalRuns)} isLoading={isLoading} />
             <StatTile icon={Timer} color="hsl(var(--run))" label={t('Czas')} value={formatHours(stats.totalDuration)} isLoading={isLoading} />
-            <StatTile icon={Gauge} color="hsl(var(--run))" label={t('Śr. tempo')} value={formatPace(stats.avgPace)} isLoading={isLoading} />
+            <StatTile icon={Gauge} color="hsl(var(--run))" label={t('Śr. tempo')} value={formatPaceSec(stats.avgPace * 60)} unit="/km" isLoading={isLoading} />
           </div>
 
           {!isLoading && (stats.longest || stats.fastest) && (
@@ -359,31 +319,20 @@ export default function RunningPage() {
       )}
 
       <section data-tour="running-history">
-        <SectionTitle
+        <SectionHeader
+          title={t('Historia')}
           action={
             hasStrava && runs.length > 0 ? (
-              <div className="flex gap-1 segmented rounded-md border border-border p-0.5" role="tablist" aria-label={t('Źródło biegów')}>
-                {SOURCE_FILTERS.map(f => (
-                  <button
-                    key={f.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={sourceFilter === f.id}
-                    onClick={() => setSourceFilter(f.id)}
-                    className={cn(
-                      'press h-7 rounded-full px-3 text-xs font-semibold transition-colors',
-                      sourceFilter === f.id ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'
-                    )}
-                  >
-                    {f.label}
-                  </button>
-                ))}
-              </div>
+              <SegmentedControl
+                size="sm"
+                label={t('Źródło biegów')}
+                options={SOURCE_FILTERS.map(f => ({ value: f.id, label: f.label }))}
+                value={sourceFilter}
+                onChange={setSourceFilter}
+              />
             ) : undefined
           }
-        >
-          {t('Historia')}
-        </SectionTitle>
+        />
 
         {isLoading ? (
           <div className="space-y-px overflow-hidden rounded-2xl bg-card">
@@ -408,7 +357,7 @@ export default function RunningPage() {
             title={t('Brak biegów')}
             description={supportsGeolocation ? t('Nagraj pierwszy bieg z GPS albo dodaj go ręcznie.') : t('Dodaj swój pierwszy bieg.')}
             action={
-              <div className="flex flex-wrap justify-center gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button size="sm" onClick={openPrimary}>
                   {supportsGeolocation ? t('Rozpocznij bieg') : t('Dodaj bieg')}
                 </Button>

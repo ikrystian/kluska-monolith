@@ -1134,7 +1134,7 @@ export function PetRoom({
   return (
     <div
       className={cn(
-        'relative overflow-hidden rounded-3xl bg-card',
+        'relative overflow-hidden rounded-2xl bg-card',
         snow && 'ring-1 ring-inset ring-sky-300/40 dark:ring-sky-200/25',
         className
       )}

@@ -213,13 +213,7 @@ export function TrainingStart({ onStartWorkout, onRepeatWorkout, onStartEmpty }:
 
       {(plansPending || hasRunningPlan || otherPlans.length > 0 || availablePublicPlans.length > 0) && (
         <section data-tour="log-plans">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 className="font-display min-w-0 text-[1.625rem] font-extrabold uppercase leading-none">{t('Plany treningowe')}</h2>
-            <Link to="/athlete/workout-plans" className="font-label -my-2 flex shrink-0 items-center gap-1 py-2 text-[11px] font-semibold text-muted-foreground active:text-foreground">
-              {t('Mój program')}
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
+          <SectionHeader title={t('Plany treningowe')} href="/athlete/workout-plans" linkLabel={t('Mój program')} />
           <div className="space-y-6">
             {/* Days done decide which workout is next, so a running plan waits for them instead of swapping it. */}
             {plansPending || (hasRunningPlan && planLogsLoading && !planLogs) ? (

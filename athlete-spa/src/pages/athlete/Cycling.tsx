@@ -1,14 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bike, ChevronRight, Flame, Map as MapIcon, Plus, Route, Timer, type LucideIcon } from 'lucide-react';
+import { Bike, Flame, Map as MapIcon, Plus, Route, Timer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { EmptyState } from '@/components/ui/section';
+import { EmptyState, SectionHeader } from '@/components/ui/section';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
 import { RIDE_LIST_OMIT, useCollection, useUser } from '@/lib/db-hooks';
 import type { CyclingSession } from '@/lib/types';
-import { tint } from '@/components/profile/profile-ui';
 import { ManualRideSheet } from '@/components/cycling/ManualRideSheet';
 import {
   RIDE_COLOR,
@@ -20,26 +19,12 @@ import {
 } from '@/components/cycling/cycling-format';
 import { formatHours, formatKm } from '@/components/running/running-format';
 import { AdSlot } from '@/components/ads/AdSlot';
+import { StatTile } from '@/components/ui/stat';
+import { RowChevron } from '@/components/ui/pill';
 import { formatDate, formatNumber, t } from '@/i18n';
 import { photos } from '@/lib/photos';
 
 const PAGE_SIZE = 20;
-
-function StatTile({ icon: Icon, label, value, isLoading }: { icon: LucideIcon; label: string; value: string; isLoading: boolean }) {
-  return (
-    <div className="rounded-2xl bg-card p-4">
-      <span className="grid h-9 w-9 place-items-center" style={{ color: RIDE_COLOR }}>
-        <Icon className="h-[18px] w-[18px]" />
-      </span>
-      <p className="mt-3 text-xs font-semibold text-muted-foreground">{label}</p>
-      {isLoading ? (
-        <Skeleton className="mt-1 h-7 w-20" />
-      ) : (
-        <p className="mt-0.5 truncate font-display text-2xl font-bold tabular-nums">{value}</p>
-      )}
-    </div>
-  );
-}
 
 function RideRow({ ride }: { ride: RideActivity }) {
   const headline = rideHeadline(ride);
@@ -64,13 +49,9 @@ function RideRow({ ride }: { ride: RideActivity }) {
         <p className="font-display text-xl font-bold leading-none tabular-nums">{headline.value}</p>
         <p className="mt-1 text-xs font-semibold text-muted-foreground">{headline.unit}</p>
       </div>
-      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/70" />
+      <RowChevron />
     </Link>
   );
-}
-
-function SectionTitle({ children }: { children: React.ReactNode }) {
-  return <h2 className="mb-2 px-1 text-[15px] font-semibold leading-tight">{children}</h2>;
 }
 
 export default function CyclingPage() {
@@ -105,7 +86,7 @@ export default function CyclingPage() {
   };
 
   return (
-    <div className="page space-y-5">
+    <div className="page space-y-6">
       <section className="grid grid-cols-[1fr_auto] gap-2.5">
         <button
           type="button"
@@ -124,7 +105,7 @@ export default function CyclingPage() {
         {/* Placeholder for the outdoor GPS tracker, so the next step is visible already. */}
         <div
           aria-disabled
-          className="flex w-[4.5rem] flex-col items-center justify-center gap-1 rounded-2xl border border-dashed border-border/70 bg-card px-1 text-center text-muted-foreground"
+          className="flex w-[4.5rem] flex-col items-center justify-center gap-1 rounded-2xl bg-card px-1 text-center text-muted-foreground"
         >
           <MapIcon className="h-5 w-5" />
           <span className="text-[10px] font-semibold leading-tight">{t('Teren z GPS — wkrótce')}</span>
@@ -133,15 +114,17 @@ export default function CyclingPage() {
 
       {(isLoading || rides.length > 0) && (
         <section>
-          <SectionTitle>{t('Łącznie')}</SectionTitle>
-          <div className="grid grid-cols-2 gap-3">
-            <StatTile icon={Bike} label={t('Jazdy')} value={String(stats.count)} isLoading={isLoading} />
-            <StatTile icon={Timer} label={t('Czas')} value={formatHours(stats.duration)} isLoading={isLoading} />
-            <StatTile icon={Route} label={t('Dystans')} value={`${formatKm(stats.distance, 1)} km`} isLoading={isLoading} />
+          <SectionHeader title={t('Łącznie')} />
+          <div className="grid grid-cols-2 gap-2.5">
+            <StatTile color={RIDE_COLOR} icon={Bike} label={t('Jazdy')} value={String(stats.count)} isLoading={isLoading} />
+            <StatTile color={RIDE_COLOR} icon={Timer} label={t('Czas')} value={formatHours(stats.duration)} isLoading={isLoading} />
+            <StatTile color={RIDE_COLOR} icon={Route} label={t('Dystans')} value={formatKm(stats.distance, 1)} unit="km" isLoading={isLoading} />
             <StatTile
+              color={RIDE_COLOR}
               icon={Flame}
               label={t('Spalone kalorie')}
-              value={`${formatNumber(Math.round(stats.calories))} kcal`}
+              value={formatNumber(Math.round(stats.calories))}
+              unit="kcal"
               isLoading={isLoading}
             />
           </div>
@@ -149,7 +132,7 @@ export default function CyclingPage() {
       )}
 
       <section>
-        <SectionTitle>{t('Historia')}</SectionTitle>
+        <SectionHeader title={t('Historia')} />
         {isLoading ? (
           <div className="space-y-px overflow-hidden rounded-2xl bg-card">
             {Array.from({ length: 4 }).map((_, i) => (

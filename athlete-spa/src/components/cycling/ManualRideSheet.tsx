@@ -156,7 +156,7 @@ export function ManualRideSheet({
               value={(field.value as number | undefined) ?? ''}
             />
           </FormControl>
-          <p className="text-center text-xs font-semibold text-muted-foreground">{label}</p>
+          <p className="text-center eyebrow">{label}</p>
         </FormItem>
       )}
     />
@@ -303,7 +303,7 @@ export function ManualRideSheet({
             />
 
             <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={isLoading}>
-              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
               {t('Zapisz jazdę')}
             </Button>
           </form>

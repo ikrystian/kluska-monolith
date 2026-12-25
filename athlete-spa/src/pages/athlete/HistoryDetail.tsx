@@ -4,19 +4,15 @@ import { useState, useMemo } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { differenceInMinutes } from 'date-fns';
 import {
-  Activity,
   Aperture,
-  Award,
   CheckCircle2,
   Clock,
   Copy,
   Dumbbell,
   Flame,
-  Layers,
   Lightbulb,
   MapPin,
   MessageSquare,
-  Play,
   Repeat,
   RotateCcw,
   Share2,
@@ -49,6 +45,9 @@ import { useHeaderTitle } from '@/contexts/HeaderTitleContext';
 import { toast } from '@/hooks/use-toast';
 import { supersetLabels } from '@/lib/superset';
 import { SupersetBadge } from '@/components/workout/SupersetMarks';
+import { StatTile } from '@/components/ui/stat';
+import { NotFound } from '@/components/ui/states';
+import { CardHeading, SectionHeader } from '@/components/ui/section';
 import { cn } from '@/lib/utils';
 import { formatDate, localeTag, plural, pluralForm, t, tv } from '@/i18n';
 
@@ -335,16 +334,13 @@ export default function HistoryDetailPage() {
 
   if (!workoutLog) {
     return (
-      <div className="page py-24 text-center">
-        <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-secondary">
-          <Dumbbell className="h-8 w-8 text-muted-foreground" />
-        </span>
-        <h2 className="mt-4 font-headline text-2xl font-bold">{t('Nie znaleziono sesji')}</h2>
-        <p className="mb-6 mt-1 text-muted-foreground">{t('Nie można załadować podsumowania treningu lub zostało ono usunięte.')}</p>
-        <Button className="px-6" onClick={() => navigate('/athlete/history')}>
-          {t('Wróć do historii')}
-        </Button>
-      </div>
+      <NotFound
+        icon={Dumbbell}
+        title={t('Nie znaleziono sesji')}
+        description={t('Nie można załadować podsumowania treningu lub zostało ono usunięte.')}
+        backTo="/athlete/history"
+        backLabel={t('Wróć do historii')}
+      />
     );
   }
 
@@ -359,7 +355,7 @@ export default function HistoryDetailPage() {
   const completedDate = workoutLog.endTime ? new Date(workoutLog.endTime) : null;
 
   return (
-    <div className="page space-y-4">
+    <div className="page space-y-6">
       {/* Summary */}
       <section className="rounded-2xl bg-card p-4">
         {/* Details on the left, workout photo (when there is one) on the right */}
@@ -431,88 +427,46 @@ export default function HistoryDetailPage() {
         )}
       </section>
 
-      {/* Key Performance Indicators (KPIs) 4-tile grid */}
       <section className="grid grid-cols-2 gap-2.5">
-        {/* Total Volume */}
-        <div className="rounded-2xl bg-card p-4">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold text-muted-foreground">{t('Tonaż')}</span>
-            <Flame className="h-4 w-4" />
-          </div>
-          <p className="mt-2 font-display text-[2.25rem] font-bold leading-none tabular-nums">
-            {(stats?.totalVolume || 0).toLocaleString(localeTag())}
-            <span className="ml-1 font-body text-sm font-semibold text-muted-foreground">kg</span>
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t('{count} {sets} siłowych', {
-              count: stats?.weightSetsCount || 0,
-              sets: pluralForm(stats?.weightSetsCount || 0, 'seria', 'serie', 'serii'),
-            })}
-          </p>
-        </div>
-
-        {/* Duration */}
-        <div className="rounded-2xl bg-card p-4">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold text-muted-foreground">{t('Czas')}</span>
-            <Clock className="h-4 w-4" />
-          </div>
-          <p className="mt-2 font-display text-[2.25rem] font-bold leading-none tabular-nums">
-            {formatDuration(stats?.duration)}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {stats?.density ? `${stats.density} kg/min` : t('Łączny czas sesji')}
-          </p>
-        </div>
-
-        {/* Exercises & Sets */}
-        <div className="rounded-2xl bg-card p-4">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold text-muted-foreground">{t('Ćwiczenia')}</span>
-            <Dumbbell className="h-4 w-4" />
-          </div>
-          <p className="mt-2 font-display text-[2.25rem] font-bold leading-none tabular-nums">
-            {workoutLog.exercises.length}
-            <span className="ml-1 font-body text-sm font-semibold text-muted-foreground">{t('ćw.')}</span>
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {t('{sets} ({reps} powt.)', {
-              sets: plural(stats?.totalSets || 0, 'seria', 'serie', 'serii'),
-              reps: stats?.totalReps || 0,
-            })}
-          </p>
-        </div>
-
-        {/* Max Weight / Intensity */}
-        <div className="rounded-2xl bg-card p-4">
-          <div className="flex items-center justify-between text-muted-foreground">
-            <span className="text-xs font-semibold text-muted-foreground">{t('Szczyt')}</span>
-            {stats?.maxWeight && stats.maxWeight > 0 ? (
-              <TrendingUp className="h-4 w-4" />
-            ) : (
-              <Zap className="h-4 w-4" />
-            )}
-          </div>
-          <p className="mt-2 font-display text-[2.25rem] font-bold leading-none tabular-nums">
-            {stats?.maxWeight && stats.maxWeight > 0 ? (
-              <>
-                {stats.maxWeight}
-                <span className="ml-1 font-body text-sm font-semibold text-muted-foreground">kg</span>
-              </>
-            ) : stats?.avgRpe ? (
-              `RPE ${stats.avgRpe}`
-            ) : (
-              '-'
-            )}
-          </p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {stats?.peakEstimated1RM && stats.peakEstimated1RM > 0
+        <StatTile
+          label={t('Tonaż')}
+          icon={Flame}
+          value={(stats?.totalVolume || 0).toLocaleString(localeTag())}
+          unit="kg"
+          hint={t('{count} {sets} siłowych', {
+            count: stats?.weightSetsCount || 0,
+            sets: pluralForm(stats?.weightSetsCount || 0, 'seria', 'serie', 'serii'),
+          })}
+        />
+        <StatTile
+          label={t('Czas')}
+          icon={Clock}
+          value={formatDuration(stats?.duration)}
+          hint={stats?.density ? `${stats.density} kg/min` : t('Łączny czas sesji')}
+        />
+        <StatTile
+          label={t('Ćwiczenia')}
+          icon={Dumbbell}
+          value={workoutLog.exercises.length}
+          unit={t('ćw.')}
+          hint={t('{sets} ({reps} powt.)', {
+            sets: plural(stats?.totalSets || 0, 'seria', 'serie', 'serii'),
+            reps: stats?.totalReps || 0,
+          })}
+        />
+        <StatTile
+          label={t('Szczyt')}
+          icon={stats?.maxWeight ? TrendingUp : Zap}
+          value={stats?.maxWeight ? stats.maxWeight : stats?.avgRpe ? `RPE ${stats.avgRpe}` : '-'}
+          unit={stats?.maxWeight ? 'kg' : undefined}
+          hint={
+            stats?.peakEstimated1RM && stats.peakEstimated1RM > 0
               ? t('Szac. 1RM: ~{weight} kg', { weight: stats.peakEstimated1RM })
               : stats?.avgRpe
                 ? t('Średnie RPE: {rpe}', { rpe: stats.avgRpe })
-                : t('Maks. obciążenie')}
-          </p>
-        </div>
+                : t('Maks. obciążenie')
+          }
+        />
       </section>
 
       {isOwn && workoutLog.rewards && workoutLog.rewards.xp > 0 && <WorkoutRewards rewards={workoutLog.rewards} />}
@@ -533,15 +487,11 @@ export default function HistoryDetailPage() {
 
       {/* Muscle Groups Distribution */}
       {stats?.muscleGroups && stats.muscleGroups.length > 0 && (
-        <section className="rounded-2xl border border-border/70 bg-card/70 p-5">
-          <div className="flex items-center justify-between">
-            <h3 className="text-xs font-semibold text-muted-foreground">
-              {t('Zaangażowane partie mięśniowe')}
-            </h3>
-            <span className="text-xs text-muted-foreground">
-              {plural(stats.muscleGroups.length, 'partia', 'partie', 'partii')}
-            </span>
-          </div>
+        <section className="rounded-2xl bg-card p-4">
+          <CardHeading
+            title={t('Zaangażowane partie mięśniowe')}
+            note={plural(stats.muscleGroups.length, 'partia', 'partie', 'partii')}
+          />
 
           {/* Progress bar split */}
           <div className="mt-3 flex h-2.5 w-full overflow-hidden rounded-full bg-secondary">
@@ -567,7 +517,7 @@ export default function HistoryDetailPage() {
               return (
                 <div
                   key={mg.name}
-                  className="flex items-center gap-1.5 rounded-full border border-border/60 bg-secondary/50 px-3 py-1 text-xs"
+                  className="flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs"
                 >
                   <span className={cn('h-2 w-2 rounded-full', dot)} />
                   <span className="font-medium text-foreground">{tv(mg.name)}</span>
@@ -582,15 +532,12 @@ export default function HistoryDetailPage() {
       )}
 
       {/* Exercise List & Sets Breakdown */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between px-1">
-          <h2 className="text-xs font-semibold text-muted-foreground">
-            {t('Ćwiczenia')} · {workoutLog.exercises.length}
-          </h2>
-          <span className="text-xs text-muted-foreground">
-            {t('Łącznie {sets}', { sets: plural(stats?.totalSets || 0, 'seria', 'serie', 'serii') })}
-          </span>
-        </div>
+      <section>
+        <SectionHeader
+          title={t('Ćwiczenia')}
+          count={workoutLog.exercises.length}
+          note={t('Łącznie {sets}', { sets: plural(stats?.totalSets || 0, 'seria', 'serie', 'serii') })}
+        />
 
         <div className="space-y-4">
           {workoutLog.exercises.map((series, exIndex, allSeries) => {
@@ -607,17 +554,17 @@ export default function HistoryDetailPage() {
             return (
               <article
                 key={exIndex}
-                className="overflow-hidden rounded-2xl border border-border/70 bg-card/80"
+                className="overflow-hidden rounded-2xl bg-card"
               >
                 {/* Exercise Header */}
-                <div className="flex flex-col gap-3 border-b border-border/50 bg-secondary/25 p-4">
+                <div className="flex flex-col gap-3 border-b border-border/60 p-4">
                   <div className="flex items-center gap-3 min-w-0">
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md font-headline text-xs font-bold text-primary border border-border">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-secondary font-headline text-xs font-bold">
                       {exIndex + 1}
                     </span>
 
                     {resolvedImg && (
-                      <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl border border-border/60 bg-secondary">
+                      <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-secondary">
                         <img
                           src={resolvedImg}
                           alt={exercise?.name}
@@ -644,7 +591,7 @@ export default function HistoryDetailPage() {
                           {exType === 'weight' ? t('Ciężar') : exType === 'reps' ? t('Powt.') : t('Czas')}
                         </Badge>
                         {series.tempo && (
-                          <span className="font-mono text-[11px] text-muted-foreground bg-secondary px-1.5 py-0.5 rounded-sm">
+                          <span className="text-[11px] text-muted-foreground bg-secondary px-1.5 py-0.5 rounded-sm">
                             {t('Tempo {tempo}', { tempo: series.tempo })}
                           </span>
                         )}
@@ -655,7 +602,7 @@ export default function HistoryDetailPage() {
                   <div className="flex items-center justify-between gap-3 self-end">
                     {exVolume > 0 && (
                       <div className="text-right">
-                        <p className="font-mono text-sm font-bold tabular-nums text-foreground">
+                        <p className="text-sm font-bold tabular-nums text-foreground">
                           {exVolume.toLocaleString(localeTag())} kg
                         </p>
                         <p className="text-xs text-muted-foreground">{t('Objętość')}</p>
@@ -686,7 +633,7 @@ export default function HistoryDetailPage() {
                         className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 hover:bg-secondary/15 transition-colors"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md font-mono text-xs font-semibold text-muted-foreground border border-border">
+                          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-xs font-semibold tabular-nums text-muted-foreground border border-border">
                             {setIndex + 1}
                           </span>
                           <SetTypeBadge type={set.type} showLabel={false} />
@@ -697,7 +644,7 @@ export default function HistoryDetailPage() {
                           )}
                         </div>
 
-                        <div className="flex items-center gap-3 font-mono">
+                        <div className="flex items-center gap-3 tabular-nums">
                           {/* 1RM chip */}
                           {est1RM && (
                             <span
@@ -756,12 +703,12 @@ export default function HistoryDetailPage() {
 
       {/* Trainer Feedback Section */}
       {workoutLog.feedback && (
-        <section className="rounded-2xl border border-primary/30 bg-primary/5 p-5">
+        <section className="rounded-2xl bg-card p-4">
           <div className="flex items-center gap-2 text-primary font-semibold text-sm">
             <MessageSquare className="h-4 w-4" />
             <span>{isOwn ? t('Komentarz od Twojego Trenera') : t('Komentarz trenera')}</span>
           </div>
-          <div className="mt-3 rounded-2xl bg-background/80 p-4 border border-border/60">
+          <div className="mt-3 rounded-xl bg-secondary p-4">
             <p className="italic text-foreground text-sm leading-relaxed">
               "{workoutLog.feedback}"
             </p>

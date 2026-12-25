@@ -4,6 +4,8 @@ import { Check, CheckCircle2, Flag, MessageSquare, RotateCcw, Timer } from 'luci
 import { Button } from '@/components/ui/button';
 import { WorkoutRewards } from '@/components/rewards/WorkoutRewards';
 import { PetCheer } from '@/components/pet/PetCheer';
+import { StatRow, Trend } from '@/components/ui/stat';
+import { CardHeading } from '@/components/ui/section';
 import { useCollection } from '@/lib/db-hooks';
 import type { IntervalLogData, WorkoutLog } from '@/models/types';
 import { buildTimeline, formatDuration, formatLength, intervalFormula } from '@/lib/intervals/timeline';
@@ -102,20 +104,14 @@ export function IntervalLogDetail({ log, isOwn, athleteName }: { log: WorkoutLog
           <Timer className="h-3.5 w-3.5 text-primary" /> {t('Interwały')} · {intervalFormula(data.config)}
         </p>
 
-        <div className="mt-4 grid grid-cols-3 divide-x divide-border border-y border-border">
-          {(
-            [
-              [t('Czas'), formatDuration(data.elapsedSec || (log.duration ?? 0) * 60)],
-              [t('Praca'), formatDuration(data.workSec)],
-              [t('Interwały'), `${data.workDone}/${data.workTotal}`],
-            ] as const
-          ).map(([label, value]) => (
-            <div key={label} className="px-3 py-3 first:pl-0">
-              <p className="eyebrow">{label}</p>
-              <p className="num mt-1 text-[1.625rem]">{value}</p>
-            </div>
-          ))}
-        </div>
+        <StatRow
+          className="mt-4"
+          items={[
+            { label: t('Czas'), value: formatDuration(data.elapsedSec || (log.duration ?? 0) * 60) },
+            { label: t('Praca'), value: formatDuration(data.workSec) },
+            { label: t('Interwały'), value: `${data.workDone}/${data.workTotal}` },
+          ]}
+        />
         <div className="mt-4">
           <RunStrip data={data} />
         </div>
@@ -150,7 +146,7 @@ export function IntervalLogDetail({ log, isOwn, athleteName }: { log: WorkoutLog
 
       {log.feedback && (
         <section className="rounded-2xl bg-card p-4">
-          <h3 className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+          <h3 className="eyebrow flex items-center gap-1.5">
             <MessageSquare className="h-3.5 w-3.5" /> {t('Notatka')}
           </h3>
           <p className="mt-2 whitespace-pre-line text-[15px]">{log.feedback}</p>
@@ -159,23 +155,20 @@ export function IntervalLogDetail({ log, isOwn, athleteName }: { log: WorkoutLog
 
       {history.length > 1 && (
         <section className="rounded-2xl bg-card p-4">
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <h3 className="text-[15px] font-bold">{t('Postęp w tym interwale')}</h3>
-              <p className="text-xs text-muted-foreground">
-                {t('{sessions} · praca łącznie {time}', {
-                  sessions: plural(history.length, 'sesja', 'sesje', 'sesji'),
-                  time: formatLength(history.reduce((sum, item) => sum + (item.interval?.workSec ?? 0), 0)),
-                })}
-              </p>
-            </div>
-            {workDelta !== null && workDelta !== 0 && (
-              <span className={cn('num text-[1.125rem]', workDelta > 0 ? 'text-volt' : 'text-muted-foreground')}>
-                {workDelta > 0 ? '+' : '−'}
-                {formatDuration(Math.abs(workDelta))}
-              </span>
-            )}
-          </div>
+          <CardHeading
+            title={t('Postęp w tym interwale')}
+            note={t('{sessions} · praca łącznie {time}', {
+              sessions: plural(history.length, 'sesja', 'sesje', 'sesji'),
+              time: formatLength(history.reduce((sum, item) => sum + (item.interval?.workSec ?? 0), 0)),
+            })}
+            action={
+              workDelta ? (
+                <span className="shrink-0 text-xs">
+                  <Trend value={workDelta}>{formatDuration(Math.abs(workDelta))}</Trend>
+                </span>
+              ) : undefined
+            }
+          />
           <div className="mt-4">
             <ProgressBars logs={history} currentId={log.id} />
           </div>
@@ -194,8 +187,7 @@ export function IntervalLogDetail({ log, isOwn, athleteName }: { log: WorkoutLog
       )}
 
       <section className="rounded-2xl bg-card p-4">
-        <h3 className="text-[15px] font-bold">{data.config.name}</h3>
-        {data.config.description && <p className="mt-1 text-sm text-muted-foreground">{data.config.description}</p>}
+        <CardHeading title={data.config.name} note={data.config.description} />
         <IntervalStructure config={data.config} className="mt-2" />
       </section>
 

@@ -1,18 +1,10 @@
 import { useMemo, useState } from 'react';
 import { format } from 'date-fns';
 import { ArrowDownRight, ArrowUpRight, Camera, Eye, Trash2 } from 'lucide-react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { ImageLightbox } from '@/components/shared/ImageLightbox';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { GroupHeader, SectionHeader } from '@/components/ui/section';
 import { resolveMediaUrl } from '@/lib/api-client';
 import type { BodyMeasurement } from '@/lib/types';
 import { formatDate, formatDecimal, t } from '@/i18n';
@@ -48,15 +40,12 @@ export function MeasurementHistory({ measurements, onDelete }: MeasurementHistor
 
   return (
     <section>
-      <div className="rule mb-3 pt-3">
-        <p className="eyebrow">{t('Dziennik')}</p>
-        <h2 className="mt-1 font-display text-[1.75rem] font-extrabold uppercase leading-none">{t('Historia pomiarów')}</h2>
-      </div>
+      <SectionHeader kicker={t('Dziennik')} title={t('Historia pomiarów')} />
 
       <div className="space-y-6">
         {groups.map(group => (
           <div key={group.month}>
-            <h3 className="eyebrow mb-1">{group.month}</h3>
+            <GroupHeader className="mb-1" title={group.month} />
             <ul className="stagger-rise divide-y divide-border border-y border-border">
               {group.items.map(({ entry, delta }) => {
                 const date = new Date(entry.date);
@@ -156,30 +145,20 @@ export function MeasurementHistory({ measurements, onDelete }: MeasurementHistor
         title={t('Zdjęcia pomiaru')}
       />
 
-      <AlertDialog open={!!pendingDelete} onOpenChange={o => !o && setPendingDelete(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('Usunąć ten pomiar?')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {pendingDelete &&
-                t('Pomiar z {date} zniknie z historii i wykresów. Tej operacji nie można cofnąć.', {
-                  date: formatDate(new Date(pendingDelete.date), 'd MMMM yyyy'),
-                })}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                if (pendingDelete) void onDelete(pendingDelete);
-                setPendingDelete(null);
-              }}
-            >
-              {t('Usuń')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={!!pendingDelete}
+        onOpenChange={o => !o && setPendingDelete(null)}
+        title={t('Usunąć ten pomiar?')}
+        description={pendingDelete &&
+        t('Pomiar z {date} zniknie z historii i wykresów. Tej operacji nie można cofnąć.', {
+          date: formatDate(new Date(pendingDelete.date), 'd MMMM yyyy'),
+        })}
+        confirmLabel={t('Usuń')}
+        onConfirm={() => {
+          if (pendingDelete) void onDelete(pendingDelete);
+          setPendingDelete(null);
+        }}
+      />
     </section>
   );
 }

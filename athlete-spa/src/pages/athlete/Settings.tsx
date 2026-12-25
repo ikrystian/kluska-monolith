@@ -1,17 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { buttonVariants } from '@/components/ui/button';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { SettingsTab } from '@/components/profile/SettingsTab';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useUser } from '@/lib/db-hooks';
 import { useAuth } from '@/contexts/AuthContext';
 import { haptic } from '@/lib/haptics';
@@ -38,25 +28,17 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="page space-y-5">
+    <div className="page space-y-6">
       <SettingsTab onLogout={handleLogout} />
 
-      <AlertDialog open={guestLogoutOpen} onOpenChange={setGuestLogoutOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('Wylogować konto gościa?')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('Twoje dane są przypisane do tego urządzenia. Po wylogowaniu stracisz do nich dostęp. Załóż konto, aby je zachować.')}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
-            <AlertDialogAction onClick={doLogout} className={buttonVariants({ variant: 'destructive' })}>
-              {t('Rozumiem, wyloguj mnie')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={guestLogoutOpen}
+        onOpenChange={setGuestLogoutOpen}
+        title={t('Wylogować konto gościa?')}
+        description={t('Twoje dane są przypisane do tego urządzenia. Po wylogowaniu stracisz do nich dostęp. Załóż konto, aby je zachować.')}
+        confirmLabel={t('Rozumiem, wyloguj mnie')}
+        onConfirm={doLogout}
+      />
     </div>
   );
 }

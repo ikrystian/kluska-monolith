@@ -1,20 +1,13 @@
 import { useState } from 'react';
 import { Heart, ImagePlus, LayoutGrid, Loader2, Rows3, type LucideIcon } from 'lucide-react';
-import { EmptyState } from '@/components/ui/section';
+import { EmptyState, SectionHeader } from '@/components/ui/section';
 import { photos } from '@/lib/photos';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { SegmentedControl } from '@/components/ui/segmented';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { LoadError } from '@/components/ui/states';
 import { useCollection, useDeleteDoc, useUpdateDoc, useUser } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { haptic } from '@/lib/haptics';
@@ -97,47 +90,31 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
 
   if (error) {
     return (
-      <div className="rounded-2xl bg-card p-4">
-        <p className="mb-3 text-sm text-muted-foreground">{t('Nie udało się załadować postów.')}</p>
-        <Button size="sm" variant="outline" onClick={() => refetch()}>
-          {t('Spróbuj ponownie')}
-        </Button>
-      </div>
+      <LoadError onRetry={() => refetch()} title={t('Nie udało się wczytać postów')} />
     );
   }
 
   return (
     <div className="stagger-rise space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="font-display text-[1.625rem] font-extrabold uppercase leading-none tracking-normal [word-spacing:0.1em]">{t('Z życia społeczności')}</h2>
-          <p className="font-deck mt-1 text-[1rem] leading-snug text-muted-foreground">{t('Zdjęcia i filmy wszystkich sportowców')}</p>
-        </div>
-        {user && !!posts?.length && (
-          <Button className="h-11 shrink-0 gap-1.5 px-4" onClick={openCreator} aria-label={t('Dodaj zdjęcie lub film')}>
-            <ImagePlus /> {t('Dodaj')}
-          </Button>
-        )}
-      </div>
+      <SectionHeader
+        title={t('Z życia społeczności')}
+        note={t('Zdjęcia i filmy wszystkich sportowców')}
+        action={
+          user && !!posts?.length ? (
+            <Button size="sm" onClick={openCreator} aria-label={t('Dodaj zdjęcie lub film')}>
+              <ImagePlus /> {t('Dodaj')}
+            </Button>
+          ) : undefined
+        }
+      />
 
       {!!posts?.length && (
-        <div className="grid grid-cols-2 gap-1 rounded-full bg-card p-1" role="group" aria-label={t('Widok')}>
-          {LAYOUTS.map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setLayout(id)}
-              aria-pressed={layout === id}
-              className={cn(
-                'press flex h-10 items-center justify-center gap-2 rounded-full text-[13px] font-semibold',
-                layout === id ? 'bg-foreground text-background [background-image:var(--surface-shade)]' : 'text-muted-foreground'
-              )}
-            >
-              <Icon className="h-4 w-4" />
-              {label}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          label={t('Widok')}
+          options={LAYOUTS.map(({ id, label, icon }) => ({ value: id, label, icon }))}
+          value={layout}
+          onChange={setLayout}
+        />
       )}
 
       {isLoading && !posts?.length ? (
@@ -174,7 +151,7 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
               disabled={isLoading}
               onClick={() => setLimit(l => l + PAGE_SIZE)}
             >
-              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
               {t('Pokaż więcej')}
             </Button>
           )}
@@ -256,7 +233,7 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
               disabled={isLoading}
               onClick={() => setLimit(l => l + PAGE_SIZE)}
             >
-              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
               {t('Pokaż więcej')}
             </Button>
           )}
@@ -293,24 +270,16 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
         }}
       />
 
-      <AlertDialog open={!!deletingPostId} onOpenChange={open => !open && setDeletingPostId(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('Usunąć ten post?')}</AlertDialogTitle>
-            <AlertDialogDescription>{t('Ta operacja jest nieodwracalna.')}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleDeleteConfirm}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              {isDeleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {t('Usuń')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={!!deletingPostId}
+        keepOpen
+        busy={isDeleting}
+        onOpenChange={open => !open && !isDeleting && setDeletingPostId(null)}
+        title={t('Usunąć ten post?')}
+        description={t('Ta operacja jest nieodwracalna.')}
+        confirmLabel={t('Usuń')}
+        onConfirm={handleDeleteConfirm}
+      />
     </div>
   );
 }

@@ -2,8 +2,8 @@ import { Check, Target } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { DAYS_PER_LEVEL, getLevelPlan, type PushupPlanState } from '@/lib/pushups/plan';
 import { levelLabel, levelRange, pushupsCount } from './pushups-format';
-import { HeadingLink, PushupsHeading } from './pushups-ui';
 import { t } from '@/i18n';
+import { SectionAction, SectionHeader } from '@/components/ui/section';
 
 function Status({ kind }: { kind: 'done' | 'today' }) {
   return kind === 'today' ? (
@@ -20,10 +20,10 @@ export function PushupsPlan({ state, onShowLevels }: { state: PushupPlanState; o
 
   return (
     <section>
-      <PushupsHeading
+      <SectionHeader
         kicker={t('Plan · {done}/{days} dni · wynik testu {range}', { done: doneCount, days: DAYS_PER_LEVEL, range: levelRange(state.level) })}
         title={levelLabel(state.level)}
-        action={<HeadingLink onClick={onShowLevels}>{t('Wszystkie poziomy')}</HeadingLink>}
+        action={<SectionAction onClick={onShowLevels}>{t('Wszystkie poziomy')}</SectionAction>}
       />
       <ol className="stagger-rise divide-y divide-border border-y border-border">
         {days.map(day => {

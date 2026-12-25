@@ -34,6 +34,7 @@ import {
 } from '@/lib/intervals/session-log';
 import { clearActiveInterval, readActiveInterval, writeActiveInterval, type ActiveIntervalSession } from '@/lib/intervals/active-session';
 import { SEGMENT_FILL } from '@/components/intervals/interval-colors';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import type { IntervalConfig, IntervalEffort, WorkoutLog } from '@/models/types';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
@@ -572,20 +573,15 @@ export default function IntervalSessionPage() {
   );
 
   const discardDialog = (
-    <AlertDialog open={confirmDiscard} onOpenChange={setConfirmDiscard}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t('Odrzucić ten trening?')}</AlertDialogTitle>
-          <AlertDialogDescription>{t('Sesja nie trafi do historii i nie policzy się do postępów.')}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{t('Wróć')}</AlertDialogCancel>
-          <AlertDialogAction onClick={discard} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
-            {t('Odrzuć')}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      open={confirmDiscard}
+      onOpenChange={setConfirmDiscard}
+      title={t('Odrzucić ten trening?')}
+      description={t('Sesja nie trafi do historii i nie policzy się do postępów.')}
+      confirmLabel={t('Odrzuć')}
+      cancelLabel={t('Wróć')}
+      onConfirm={discard}
+    />
   );
 
   if (!segments || !segment || !totals || !meta) {
@@ -653,7 +649,7 @@ export default function IntervalSessionPage() {
               : t('Zrobione {percent}% interwałów.', { percent: Math.round(workRatio * 100) })}
           </p>
 
-          <h2 className="font-label mt-6 text-[11px] font-semibold text-muted-foreground">{t('Jak było?')}</h2>
+          <h2 className="eyebrow mt-6">{t('Jak było?')}</h2>
           <div role="radiogroup" aria-label={t('Jak było?')} className="mt-2 grid grid-cols-3 divide-x divide-border border-y border-border">
             {(['easy', 'ok', 'hard'] as const).map(value => (
               <button
@@ -807,7 +803,7 @@ export default function IntervalSessionPage() {
             <AlertDialogTitle>{t('Zakończyć interwały?')}</AlertDialogTitle>
             <AlertDialogDescription>{t('Możesz zapisać to, co już zrobione, albo odrzucić sesję.')}</AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="gap-2 sm:flex-col sm:space-x-0">
+          <AlertDialogFooter className="gap-2">
             <AlertDialogAction onClick={endEarly}>{t('Zakończ i podsumuj')}</AlertDialogAction>
             <AlertDialogAction
               onClick={event => {
@@ -815,7 +811,8 @@ export default function IntervalSessionPage() {
                 setConfirmQuit(false);
                 setConfirmDiscard(true);
               }}
-              className="bg-transparent text-destructive hover:bg-destructive/10"
+              variant="ghost"
+              className="text-destructive"
             >
               {t('Odrzuć sesję')}
             </AlertDialogAction>

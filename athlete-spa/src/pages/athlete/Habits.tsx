@@ -6,11 +6,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { format, startOfWeek, addDays, isSameDay, startOfMonth, endOfMonth, addMonths, isSameMonth, getDay } from 'date-fns';
 
-import {
-    Card,
-    CardContent,
-    CardHeader,
-} from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import type { Habit, HabitLog, FrequencyType } from '@/lib/types';
@@ -22,8 +17,6 @@ import {
     Edit,
     Trash2,
     CheckSquare,
-    ChevronLeft,
-    ChevronRight,
     Flame,
     Calendar,
     CalendarDays,
@@ -44,16 +37,6 @@ import {
     DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
-import {
     Form,
     FormControl,
     FormField,
@@ -73,11 +56,18 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { AnimatePresence, motion, listItemMotion } from '@/components/motion';
 import { Progress } from '@/components/ui/progress';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { EmptyState } from '@/components/ui/section';
+import { SegmentedControl } from '@/components/ui/segmented';
+import { PeriodNav } from '@/components/ui/period-nav';
+import { Stat } from '@/components/ui/stat';
+import { Chip, ChipRow } from '@/components/ui/filter-chips';
 import { formatDate, pluralForm, t } from '@/i18n';
 
 // --- CONSTANTS ---
+
+const DEFAULT_HABIT_COLOR = '#10b981';
 
 const EMOJI_OPTIONS = ['💪', '📚', '🏃', '💻', '🧘', '🎯', '⏰', '💧', '🥗', '😴', '🎨', '🎵', '🚴', '🏋️', '🧠', '❤️'];
 
@@ -106,7 +96,7 @@ const COLOR_OPTIONS = [
 const habitSchema = z.object({
     name: z.string().min(1, t('Nazwa jest wymagana.')),
     icon: z.string().default('💪'),
-    color: z.string().default('#10b981'),
+    color: z.string().default(DEFAULT_HABIT_COLOR),
     frequencyType: z.enum(['daily', 'specific_days', 'every_x_days']).default('daily'),
     selectedDays: z.array(z.number()).default([]),
     repeatInterval: z.number().min(2).max(365).default(2),
@@ -137,7 +127,7 @@ function HabitForm({
             ? {
                 name: habit.name,
                 icon: habit.icon || '💪',
-                color: habit.color || '#10b981',
+                color: habit.color || DEFAULT_HABIT_COLOR,
                 frequencyType: habit.frequency?.type || 'daily',
                 selectedDays: habit.frequency?.daysOfWeek || [],
                 repeatInterval: habit.frequency?.repeatEvery || 2,
@@ -147,7 +137,7 @@ function HabitForm({
             : {
                 name: '',
                 icon: '💪',
-                color: '#10b981',
+                color: DEFAULT_HABIT_COLOR,
                 frequencyType: 'daily',
                 selectedDays: [],
                 repeatInterval: 2,
@@ -227,54 +217,16 @@ function HabitForm({
                             <FormItem>
                                 <FormLabel>{t('Częstotliwość')}</FormLabel>
                                 <FormControl>
-                                    <RadioGroup
-                                        onValueChange={field.onChange}
+                                    <SegmentedControl
+                                        label={t('Częstotliwość')}
+                                        options={[
+                                            { value: 'daily', label: t('Codziennie') },
+                                            { value: 'specific_days', label: t('Wybrane dni') },
+                                            { value: 'every_x_days', label: t('Co X dni') },
+                                        ]}
                                         value={field.value}
-                                        className="flex flex-wrap gap-2"
-                                    >
-                                        <div className="flex items-center">
-                                            <RadioGroupItem value="daily" id="freq-daily" className="peer sr-only" />
-                                            <Label
-                                                htmlFor="freq-daily"
-                                                className={cn(
-                                                    'px-3 py-2 rounded-md border cursor-pointer transition-colors',
-                                                    field.value === 'daily'
-                                                        ? 'bg-primary text-primary-foreground border-primary'
-                                                        : 'bg-background hover:bg-secondary'
-                                                )}
-                                            >
-                                                {t('Codziennie')}
-                                            </Label>
-                                        </div>
-                                        <div className="flex items-center">
-                                            <RadioGroupItem value="specific_days" id="freq-specific" className="peer sr-only" />
-                                            <Label
-                                                htmlFor="freq-specific"
-                                                className={cn(
-                                                    'px-3 py-2 rounded-md border cursor-pointer transition-colors',
-                                                    field.value === 'specific_days'
-                                                        ? 'bg-primary text-primary-foreground border-primary'
-                                                        : 'bg-background hover:bg-secondary'
-                                                )}
-                                            >
-                                                {t('Wybrane dni')}
-                                            </Label>
-                                        </div>
-                                        <div className="flex items-center">
-                                            <RadioGroupItem value="every_x_days" id="freq-interval" className="peer sr-only" />
-                                            <Label
-                                                htmlFor="freq-interval"
-                                                className={cn(
-                                                    'px-3 py-2 rounded-md border cursor-pointer transition-colors',
-                                                    field.value === 'every_x_days'
-                                                        ? 'bg-primary text-primary-foreground border-primary'
-                                                        : 'bg-background hover:bg-secondary'
-                                                )}
-                                            >
-                                                {t('Co X dni')}
-                                            </Label>
-                                        </div>
-                                    </RadioGroup>
+                                        onChange={field.onChange}
+                                    />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
@@ -285,20 +237,18 @@ function HabitForm({
                     {frequencyType === 'specific_days' && (
                         <div className="space-y-2">
                             <Label>{t('Wybierz dni tygodnia')}</Label>
-                            <div className="flex flex-wrap gap-2">
+                            <ChipRow wrap label={t('Wybierz dni tygodnia')}>
                                 {WEEK_DAYS.map((day) => (
-                                    <Button
+                                    <Chip
                                         key={day.id}
-                                        type="button"
-                                        variant={selectedDays.includes(day.id) ? 'default' : 'outline'}
-                                        size="sm"
+                                        active={selectedDays.includes(day.id)}
                                         onClick={() => toggleDay(day.id)}
-                                        className="w-12"
+                                        className="w-12 px-0"
                                     >
                                         {day.label}
-                                    </Button>
+                                    </Chip>
                                 ))}
-                            </div>
+                            </ChipRow>
                             {selectedDays.length === 0 && (
                                 <p className="text-sm text-destructive">{t('Wybierz przynajmniej jeden dzień')}</p>
                             )}
@@ -333,40 +283,15 @@ function HabitForm({
                     {/* Duration Goal */}
                     <div className="space-y-3">
                         <Label>{t('Cel (opcjonalne)')}</Label>
-                        <RadioGroup
+                        <SegmentedControl
+                            label={t('Cel (opcjonalne)')}
+                            options={[
+                                { value: 'infinite', label: t('Bezterminowo') },
+                                { value: 'duration', label: t('Cel dniowy') },
+                            ]}
                             value={hasDuration ? 'duration' : 'infinite'}
-                            onValueChange={(v) => form.setValue('hasDuration', v === 'duration')}
-                            className="flex flex-wrap gap-2"
-                        >
-                            <div className="flex items-center">
-                                <RadioGroupItem value="infinite" id="dur-infinite" className="peer sr-only" />
-                                <Label
-                                    htmlFor="dur-infinite"
-                                    className={cn(
-                                        'px-3 py-2 rounded-md border cursor-pointer transition-colors',
-                                        !hasDuration
-                                            ? 'bg-primary text-primary-foreground border-primary'
-                                            : 'bg-background hover:bg-secondary'
-                                    )}
-                                >
-                                    {t('Bezterminowo')}
-                                </Label>
-                            </div>
-                            <div className="flex items-center">
-                                <RadioGroupItem value="duration" id="dur-days" className="peer sr-only" />
-                                <Label
-                                    htmlFor="dur-days"
-                                    className={cn(
-                                        'px-3 py-2 rounded-md border cursor-pointer transition-colors',
-                                        hasDuration
-                                            ? 'bg-primary text-primary-foreground border-primary'
-                                            : 'bg-background hover:bg-secondary'
-                                    )}
-                                >
-                                    {t('Cel dniowy')}
-                                </Label>
-                            </div>
-                        </RadioGroup>
+                            onChange={(value) => form.setValue('hasDuration', value === 'duration')}
+                        />
 
                         {hasDuration && (
                             <FormField
@@ -467,7 +392,7 @@ function HabitForm({
                     </DialogClose>
                     <Button type="submit" disabled={isSubmitDisabled}>
                         {(form.formState.isSubmitting || isLoading) && (
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            <Loader2 className="h-4 w-4 animate-spin" />
                         )}
                         {isEditMode ? t('Zapisz Zmiany') : t('Dodaj Nawyk')}
                     </Button>
@@ -478,6 +403,61 @@ function HabitForm({
 }
 
 // --- MAIN PAGE COMPONENT ---
+
+/** Icon, name and rhythm of a habit, with its menu; the same over the week and the month. */
+function HabitHeader({ habit, frequency, onEdit, onDelete }: { habit: Habit; frequency: string; onEdit: () => void; onDelete: () => void }) {
+    return (
+        <div className="flex items-center gap-3 border-b border-border/60 p-3">
+            <span
+                aria-hidden
+                className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-lg"
+                style={{ backgroundColor: `${habit.color || DEFAULT_HABIT_COLOR}20` }}
+            >
+                {habit.icon || '💪'}
+            </span>
+            <div className="min-w-0 flex-1">
+                <p className="truncate text-[15px] font-semibold">{habit.name}</p>
+                <p className="text-xs text-muted-foreground">{frequency}</p>
+            </div>
+            <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="shrink-0" aria-label={t('Opcje')}>
+                        <MoreVertical />
+                    </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={onEdit}>
+                        <Edit className="h-4 w-4" />
+                        {t('Edytuj')}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem onClick={onDelete} className="text-destructive focus:text-destructive">
+                        <Trash2 className="h-4 w-4" />
+                        {t('Usuń')}
+                    </DropdownMenuItem>
+                </DropdownMenuContent>
+            </DropdownMenu>
+        </div>
+    );
+}
+
+/** Tick for one day, filled with the habit's own colour. */
+function HabitCheck({ habit, checked, disabled, onToggle, className }: { habit: Habit; checked: boolean; disabled: boolean; onToggle: () => void; className?: string }) {
+    const color = habit.color || DEFAULT_HABIT_COLOR;
+    return (
+        <Checkbox
+            checked={checked}
+            onCheckedChange={onToggle}
+            disabled={disabled}
+            className={cn(
+                'transition-all',
+                checked && 'border-transparent data-[state=checked]:border-transparent',
+                disabled && 'opacity-40',
+                className
+            )}
+            style={checked ? { backgroundColor: color, borderColor: color } : undefined}
+        />
+    );
+}
 
 export default function HabitsPage() {
     const [isHabitDialogOpen, setHabitDialogOpen] = useState(false);
@@ -836,31 +816,26 @@ export default function HabitsPage() {
         }
     };
 
+    const openNewHabit = () => {
+        setEditingHabit(null);
+        setHabitDialogOpen(true);
+    };
+    const hasHabits = !!habits && habits.length > 0;
+    const isWeek = viewMode === 'week';
+    const todayStr = format(new Date(), 'yyyy-MM-dd');
+
     return (
         <>
-            <AlertDialog
+            <ConfirmDialog
                 open={!!habitToDelete}
+                keepOpen
+                busy={isDeleting}
                 onOpenChange={(open) => !open && setHabitToDelete(null)}
-            >
-                <AlertDialogContent>
-                    <AlertDialogHeader>
-                        <AlertDialogTitle>{t('Czy na pewno chcesz usunąć ten nawyk?')}</AlertDialogTitle>
-                        <AlertDialogDescription>
-                            {t('Ta operacja jest nieodwracalna. Nawyk “{name}” zostanie trwale usunięty wraz z całą historią.', { name: habitToDelete?.name ?? '' })}
-                        </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                        <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
-                        <AlertDialogAction
-                            onClick={handleDeleteHabit}
-                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                        >
-                            {isDeleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                            {t('Usuń')}
-                        </AlertDialogAction>
-                    </AlertDialogFooter>
-                </AlertDialogContent>
-            </AlertDialog>
+                title={t('Czy na pewno chcesz usunąć ten nawyk?')}
+                description={t('Ta operacja jest nieodwracalna. Nawyk “{name}” zostanie trwale usunięty wraz z całą historią.', { name: habitToDelete?.name ?? '' })}
+                confirmLabel={t('Usuń')}
+                onConfirm={handleDeleteHabit}
+            />
 
             <Dialog open={isHabitDialogOpen} onOpenChange={setHabitDialogOpen}>
                 <DialogContent className="max-w-md">
@@ -873,362 +848,163 @@ export default function HabitsPage() {
                 </DialogContent>
             </Dialog>
 
-            <div className="page">
-                {/* --- Header --- */}
-                <div data-tour="habits-add" className="mb-4">
-                    <Button
-                        onClick={() => {
-                            setEditingHabit(null);
-                            setHabitDialogOpen(true);
-                        }}
-                        className="w-full shrink-0"
-                    >
-                        <PlusCircle className="mr-2 h-4 w-4" />
-                        {t('Dodaj Nawyk')}
-                    </Button>
-                </div>
+            <div className="page space-y-6">
+                <Button data-tour="habits-add" className="w-full" onClick={openNewHabit}>
+                    <PlusCircle />
+                    {t('Dodaj Nawyk')}
+                </Button>
 
-                {/* --- Stats Card --- */}
-                {habits && habits.length > 0 && (
-                    <Card data-tour="habits-stats" className="mb-6">
-                        <CardContent className="p-4">
-                            <div className="flex flex-col gap-4">
-                                <div className="flex items-center gap-3">
-                                    <div
-                                        className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
-                                        style={{ backgroundColor: 'hsl(var(--primary) / 0.1)' }}
-                                    >
-                                        <Flame className="h-5 w-5 text-primary" />
-                                    </div>
-                                    <div>
-                                        <p className="text-xs text-muted-foreground">
-                                            {t('Wykonanie w tym tygodniu')}
-                                        </p>
-                                        <p className="text-xl font-bold">{stats.completionRate}%</p>
-                                    </div>
-                                </div>
-                                <div className="flex-1 w-full">
-                                    <Progress value={stats.completionRate} className="h-2" />
-                                    <p className="text-xs text-muted-foreground mt-1 text-right">
-                                        {t('{done} / {total} wykonanych', { done: stats.totalCompleted, total: stats.totalPossible })}
-                                    </p>
-                                </div>
-                            </div>
-                        </CardContent>
-                    </Card>
+                {hasHabits && (
+                    <section data-tour="habits-stats" className="rounded-2xl bg-card p-4">
+                        <Stat label={t('Wykonanie w tym tygodniu')} icon={Flame} color="hsl(var(--primary))" value={stats.completionRate} unit="%" />
+                        <Progress className="mt-3" value={stats.completionRate} aria-label={t('Wykonanie w tym tygodniu')} />
+                        <p className="mt-2 text-xs text-muted-foreground">
+                            {t('{done} / {total} wykonanych', { done: stats.totalCompleted, total: stats.totalPossible })}
+                        </p>
+                    </section>
                 )}
 
-                {/* --- View Toggle & Navigation --- */}
-                <div data-tour="habits-view" className="flex flex-col gap-3 mb-4">
-                    {/* View Mode Toggle */}
-                    <div className="flex items-center justify-center gap-2">
-                        <Button
-                            variant={viewMode === 'week' ? 'default' : 'outline'}
-                            size="sm"
-                            onClick={() => setViewMode('week')}
-                            className="flex items-center gap-2"
-                        >
-                            <CalendarDays className="h-4 w-4" />
-                            {t('Tydzień')}
+                <div data-tour="habits-view" className="space-y-3">
+                    <SegmentedControl
+                        label={t('Widok')}
+                        options={[
+                            { value: 'week', label: t('Tydzień'), icon: CalendarDays },
+                            { value: 'month', label: t('Miesiąc'), icon: Calendar },
+                        ]}
+                        value={viewMode}
+                        onChange={setViewMode}
+                    />
+                    <PeriodNav
+                        onPrevious={isWeek ? goToPreviousWeek : goToPreviousMonth}
+                        onNext={isWeek ? goToNextWeek : goToNextMonth}
+                        previousLabel={isWeek ? t('Poprzedni tydzień') : t('Poprzedni miesiąc')}
+                        nextLabel={isWeek ? t('Następny tydzień') : t('Następny miesiąc')}
+                    >
+                        {isWeek
+                            ? `${formatDate(weekDates[0], 'd MMM')} – ${formatDate(weekDates[6], 'd MMM')}`
+                            : formatDate(currentMonthStart, 'LLLL yyyy')}
+                    </PeriodNav>
+                    {!(isWeek ? isCurrentWeek : isCurrentMonth) && (
+                        <Button variant="ghost" size="sm" className="w-full" onClick={isWeek ? goToCurrentWeek : goToCurrentMonth}>
+                            {t('Dziś')}
                         </Button>
-                        <Button
-                            variant={viewMode === 'month' ? 'default' : 'outline'}
-                            size="sm"
-                            onClick={() => setViewMode('month')}
-                            className="flex items-center gap-2"
-                        >
-                            <Calendar className="h-4 w-4" />
-                            {t('Miesiąc')}
-                        </Button>
-                    </div>
-
-                    {/* Navigation */}
-                    <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-1 flex-1 justify-center min-w-0">
-                            <Button
-                                variant="outline"
-                                size="icon"
-                                onClick={viewMode === 'week' ? goToPreviousWeek : goToPreviousMonth}
-                                className="h-8 w-8 shrink-0"
-                            >
-                                <ChevronLeft className="h-4 w-4" />
-                            </Button>
-                            <span className="font-medium text-xs text-center truncate px-1">
-                                {viewMode === 'week'
-                                    ? `${formatDate(weekDates[0], 'd MMM')} – ${formatDate(weekDates[6], 'd MMM')}`
-                                    : formatDate(currentMonthStart, 'LLLL yyyy')
-                                }
-                            </span>
-                            <Button
-                                variant="outline"
-                                size="icon"
-                                onClick={viewMode === 'week' ? goToNextWeek : goToNextMonth}
-                                className="h-8 w-8 shrink-0"
-                            >
-                                <ChevronRight className="h-4 w-4" />
-                            </Button>
-                        </div>
-                        {((viewMode === 'week' && !isCurrentWeek) || (viewMode === 'month' && !isCurrentMonth)) && (
-                            <Button
-                                variant="ghost"
-                                size="sm"
-                                onClick={viewMode === 'week' ? goToCurrentWeek : goToCurrentMonth}
-                                className="shrink-0 text-xs px-2"
-                            >
-                                {t('Dziś')}
-                            </Button>
-                        )}
-                    </div>
+                    )}
                 </div>
 
-                {/* --- Habits Grid (Desktop) / Cards (Mobile) --- */}
                 {isLoading ? (
-                    <Card>
-                        <CardContent className="p-4">
-                            <div className="space-y-4">
-                                {Array.from({ length: 3 }).map((_, i) => (
-                                    <div key={i} className="flex items-center gap-3">
-                                        <Skeleton className="h-10 w-10 rounded-full shrink-0" />
-                                        <div className="flex-1 space-y-2">
-                                            <Skeleton className="h-4 w-32" />
-                                            <Skeleton className="h-3 w-24" />
+                    <div className="space-y-3">
+                        {Array.from({ length: 3 }).map((_, i) => (
+                            <Skeleton key={i} className="h-40 w-full rounded-2xl" />
+                        ))}
+                    </div>
+                ) : hasHabits ? (
+                    <div className="space-y-3">
+                        <AnimatePresence>
+                            {habits.map((habit, index) => (
+                                <motion.article key={habit.id} custom={index} {...listItemMotion} className="overflow-hidden rounded-2xl bg-card">
+                                    <HabitHeader
+                                        habit={habit}
+                                        frequency={getFrequencyLabel(habit)}
+                                        onEdit={() => {
+                                            setEditingHabit(habit);
+                                            setHabitDialogOpen(true);
+                                        }}
+                                        onDelete={() => setHabitToDelete(habit)}
+                                    />
+                                    {isWeek ? (
+                                        <div className="grid grid-cols-7 gap-1 p-2">
+                                            {weekDates.map((date, idx) => {
+                                                const dateStr = weekDateStrings[idx];
+                                                const isToday = isSameDay(date, new Date());
+                                                return (
+                                                    <div key={dateStr} className="flex flex-col items-center gap-1">
+                                                        <span className={cn('text-xs font-medium', isToday ? 'text-primary' : 'text-muted-foreground')}>
+                                                            {formatDate(date, 'EEEEEE')}
+                                                        </span>
+                                                        <span
+                                                            className={cn(
+                                                                'grid h-6 w-6 place-items-center rounded-full text-xs font-bold',
+                                                                isToday && 'bg-primary text-primary-foreground'
+                                                            )}
+                                                        >
+                                                            {format(date, 'd')}
+                                                        </span>
+                                                        {isHabitActiveOnDay(habit, dateStr) ? (
+                                                            <HabitCheck
+                                                                habit={habit}
+                                                                checked={!!isHabitCompleted(habit.id, dateStr)}
+                                                                disabled={dateStr > todayStr}
+                                                                onToggle={() => toggleHabitCompletion(habit.id, dateStr)}
+                                                                className="h-7 w-7 rounded-md"
+                                                            />
+                                                        ) : (
+                                                            <span aria-hidden className="grid h-7 w-7 place-items-center text-xs text-muted-foreground/30">
+                                                                —
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                );
+                                            })}
                                         </div>
-                                    </div>
-                                ))}
-                            </div>
-                        </CardContent>
-                    </Card>
-                ) : habits && habits.length > 0 ? (
-                    <>
-                        {/* Week View */}
-                        {viewMode === 'week' && (
-                            <>
-                                {/* Mobile View - Card Layout */}
-                                <div className="block space-y-3">
-                                    <AnimatePresence>
-                                        {habits.map((habit, index) => (
-                                            <motion.div key={habit.id} custom={index} {...listItemMotion}>
-                                                <Card className="overflow-hidden">
-                                                    <CardContent className="p-0">
-                                                        {/* Habit Header */}
-                                                        <div className="flex items-center gap-3 p-3 border-b bg-muted/30">
-                                                            <div
-                                                                className="w-10 h-10 rounded-full flex items-center justify-center text-lg shrink-0"
-                                                                style={{ backgroundColor: `${habit.color || '#10b981'}20` }}
-                                                            >
-                                                                {habit.icon || '💪'}
-                                                            </div>
-                                                            <div className="flex-1 min-w-0">
-                                                                <p className="font-medium truncate">{habit.name}</p>
-                                                                <p className="text-xs text-muted-foreground">{getFrequencyLabel(habit)}</p>
-                                                            </div>
-                                                            <DropdownMenu>
-                                                                <DropdownMenuTrigger asChild>
-                                                                    <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0">
-                                                                        <MoreVertical className="h-4 w-4" />
-                                                                    </Button>
-                                                                </DropdownMenuTrigger>
-                                                                <DropdownMenuContent align="end">
-                                                                    <DropdownMenuItem onClick={() => { setEditingHabit(habit); setHabitDialogOpen(true); }}>
-                                                                        <Edit className="mr-2 h-4 w-4" />
-                                                                        {t('Edytuj')}
-                                                                    </DropdownMenuItem>
-                                                                    <DropdownMenuItem onClick={() => setHabitToDelete(habit)} className="text-destructive focus:text-destructive">
-                                                                        <Trash2 className="mr-2 h-4 w-4" />
-                                                                        {t('Usuń')}
-                                                                    </DropdownMenuItem>
-                                                                </DropdownMenuContent>
-                                                            </DropdownMenu>
-                                                        </div>
-                                                        {/* Week Days Grid */}
-                                                        <div className="grid grid-cols-7 gap-1 p-2">
-                                                            {weekDates.map((date, idx) => {
-                                                                const dateStr = weekDateStrings[idx];
-                                                                const isToday = isSameDay(date, new Date());
-                                                                const isCompleted = isHabitCompleted(habit.id, dateStr);
-                                                                const isFuture = dateStr > format(new Date(), 'yyyy-MM-dd');
-                                                                const isActiveDay = isHabitActiveOnDay(habit, dateStr);
-
-                                                                return (
-                                                                    <div key={dateStr} className="flex flex-col items-center gap-1">
-                                                                        <span className={cn(
-                                                                            "text-xs font-medium",
-                                                                            isToday ? "text-primary" : "text-muted-foreground"
-                                                                        )}>
-                                                                            {formatDate(date, 'EEEEEE')}
-                                                                        </span>
-                                                                        <span className={cn(
-                                                                            "text-xs font-bold w-6 h-6 flex items-center justify-center rounded-full",
-                                                                            isToday && "bg-primary text-primary-foreground"
-                                                                        )}>
-                                                                            {format(date, 'd')}
-                                                                        </span>
-                                                                        {isActiveDay ? (
-                                                                            <Checkbox
-                                                                                checked={!!isCompleted}
-                                                                                onCheckedChange={() => toggleHabitCompletion(habit.id, dateStr)}
-                                                                                disabled={isFuture}
-                                                                                className={cn(
-                                                                                    'h-7 w-7 rounded-md transition-all',
-                                                                                    isCompleted && 'border-transparent data-[state=checked]:border-transparent',
-                                                                                    isFuture && 'opacity-40'
-                                                                                )}
-                                                                                style={isCompleted ? { backgroundColor: habit.color || '#10b981', borderColor: habit.color || '#10b981' } : undefined}
-                                                                            />
-                                                                        ) : (
-                                                                            <div className="h-7 w-7 rounded-md flex items-center justify-center text-muted-foreground/30 text-xs">
-                                                                                —
-                                                                            </div>
-                                                                        )}
-                                                                    </div>
-                                                                );
-                                                            })}
-                                                        </div>
-                                                    </CardContent>
-                                                </Card>
-                                            </motion.div>
-                                        ))}
-                                    </AnimatePresence>
-                                </div>
-
-                            </>
-                        )}
-
-                        {/* Month View */}
-                        {viewMode === 'month' && (
-                            <div className="space-y-4">
-                                {habits.map((habit) => (
-                                    <Card key={habit.id} className="overflow-hidden">
-                                        <CardHeader className="pb-2">
-                                            <div className="flex items-center justify-between">
-                                                <div className="flex items-center gap-3">
-                                                    <div
-                                                        className="w-10 h-10 rounded-full flex items-center justify-center text-lg shrink-0"
-                                                        style={{ backgroundColor: `${habit.color || '#10b981'}20` }}
-                                                    >
-                                                        {habit.icon || '💪'}
-                                                    </div>
-                                                    <div>
-                                                        <p className="font-medium">{habit.name}</p>
-                                                        <p className="text-xs text-muted-foreground">{getFrequencyLabel(habit)}</p>
-                                                    </div>
-                                                </div>
-                                                <DropdownMenu>
-                                                    <DropdownMenuTrigger asChild>
-                                                        <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0">
-                                                            <MoreVertical className="h-4 w-4" />
-                                                        </Button>
-                                                    </DropdownMenuTrigger>
-                                                    <DropdownMenuContent align="end">
-                                                        <DropdownMenuItem onClick={() => { setEditingHabit(habit); setHabitDialogOpen(true); }}>
-                                                            <Edit className="mr-2 h-4 w-4" />
-                                                            {t('Edytuj')}
-                                                        </DropdownMenuItem>
-                                                        <DropdownMenuItem onClick={() => setHabitToDelete(habit)} className="text-destructive focus:text-destructive">
-                                                            <Trash2 className="mr-2 h-4 w-4" />
-                                                            {t('Usuń')}
-                                                        </DropdownMenuItem>
-                                                    </DropdownMenuContent>
-                                                </DropdownMenu>
-                                            </div>
-                                        </CardHeader>
-                                        <CardContent>
-                                            {/* Month Calendar Header */}
-                                            <div className="grid grid-cols-7 gap-1 mb-2">
+                                    ) : (
+                                        <div className="p-3">
+                                            <div className="mb-1 grid grid-cols-7 gap-1">
                                                 {[t('Pon'), t('Wt'), t('Śr'), t('Czw'), t('Pt'), t('Sob'), t('Ndz')].map((day) => (
-                                                    <div key={day} className="text-center text-xs font-medium text-muted-foreground py-1">
+                                                    <div key={day} className="py-1 text-center text-xs font-medium text-muted-foreground">
                                                         {day}
                                                     </div>
                                                 ))}
                                             </div>
-                                            {/* Month Calendar Grid */}
                                             <div className="grid grid-cols-7 gap-1">
                                                 {monthDates.map((date) => {
                                                     const dateStr = format(date, 'yyyy-MM-dd');
-                                                    const isToday = isSameDay(date, new Date());
-                                                    const isCurrentMonthDay = isSameMonth(date, currentMonthStart);
-                                                    const isCompleted = isHabitCompleted(habit.id, dateStr);
-                                                    const isFuture = dateStr > format(new Date(), 'yyyy-MM-dd');
-                                                    const isActiveDay = isHabitActiveOnDay(habit, dateStr);
-
+                                                    const inMonth = isSameMonth(date, currentMonthStart);
                                                     return (
                                                         <div
                                                             key={dateStr}
-                                                            className={cn(
-                                                                'aspect-square flex flex-col items-center justify-center rounded-md text-xs relative',
-                                                                !isCurrentMonthDay && 'opacity-30'
-                                                            )}
+                                                            className={cn('flex aspect-square flex-col items-center justify-center text-xs', !inMonth && 'opacity-30')}
                                                         >
-                                                            <span className={cn(
-                                                                'text-[11px] w-5 h-5 flex items-center justify-center rounded-full mb-0.5',
-                                                                isToday && 'bg-primary text-primary-foreground font-bold'
-                                                            )}>
+                                                            <span
+                                                                className={cn(
+                                                                    'mb-0.5 grid h-5 w-5 place-items-center rounded-full text-[11px]',
+                                                                    isSameDay(date, new Date()) && 'bg-primary font-bold text-primary-foreground'
+                                                                )}
+                                                            >
                                                                 {format(date, 'd')}
                                                             </span>
-                                                            {isCurrentMonthDay && isActiveDay ? (
-                                                                <Checkbox
-                                                                    checked={!!isCompleted}
-                                                                    onCheckedChange={() => toggleHabitCompletion(habit.id, dateStr)}
-                                                                    disabled={isFuture}
-                                                                    className={cn(
-                                                                        'h-5 w-5 rounded transition-all',
-                                                                        isCompleted && 'border-transparent data-[state=checked]:border-transparent',
-                                                                        isFuture && 'opacity-40'
-                                                                    )}
-                                                                    style={isCompleted ? { backgroundColor: habit.color || '#10b981', borderColor: habit.color || '#10b981' } : undefined}
+                                                            {inMonth && isHabitActiveOnDay(habit, dateStr) ? (
+                                                                <HabitCheck
+                                                                    habit={habit}
+                                                                    checked={!!isHabitCompleted(habit.id, dateStr)}
+                                                                    disabled={dateStr > todayStr}
+                                                                    onToggle={() => toggleHabitCompletion(habit.id, dateStr)}
+                                                                    className="h-5 w-5 rounded"
                                                                 />
                                                             ) : (
-                                                                <div className="h-5 w-5" />
+                                                                <span aria-hidden className="h-5 w-5" />
                                                             )}
                                                         </div>
                                                     );
                                                 })}
                                             </div>
-                                        </CardContent>
-                                    </Card>
-                                ))}
-                            </div>
-                        )}
-                    </>
+                                        </div>
+                                    )}
+                                </motion.article>
+                            ))}
+                        </AnimatePresence>
+                    </div>
                 ) : (
-                    <Card>
-                        <CardContent className="py-12">
-                            <div className="text-center">
-                                <CheckSquare className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-                                <h3 className="font-headline text-xl font-semibold mb-2">
-                                    {t('Brak nawyków')}
-                                </h3>
-                                <p className="text-muted-foreground mb-4 text-sm">
-                                    {t('Dodaj swój pierwszy nawyk, aby zacząć śledzić postępy.')}
-                                </p>
-                                <Button
-                                    onClick={() => {
-                                        setEditingHabit(null);
-                                        setHabitDialogOpen(true);
-                                    }}
-                                >
-                                    <PlusCircle className="mr-2 h-4 w-4" />
-                                    {t('Dodaj Pierwszy Nawyk')}
-                                </Button>
-                            </div>
-                        </CardContent>
-                    </Card>
-                )}
-
-                {/* --- Add Habit Card --- */}
-                {habits && habits.length > 0 && (
-                    <Card
-                        onClick={() => {
-                            setEditingHabit(null);
-                            setHabitDialogOpen(true);
-                        }}
-                        className="mt-4 flex items-center justify-center border-dashed hover:border-primary hover:bg-secondary/30 transition-colors cursor-pointer py-6"
-                    >
-                        <CardContent className="flex items-center gap-2 text-muted-foreground p-0 text-sm">
-                            <PlusCircle className="h-4 w-4" />
-                            <span>{t('Dodaj kolejny nawyk')}</span>
-                        </CardContent>
-                    </Card>
+                    <EmptyState
+                        icon={CheckSquare}
+                        title={t('Brak nawyków')}
+                        description={t('Dodaj swój pierwszy nawyk, aby zacząć śledzić postępy.')}
+                        action={
+                            <Button size="sm" onClick={openNewHabit}>
+                                <PlusCircle />
+                                {t('Dodaj Pierwszy Nawyk')}
+                            </Button>
+                        }
+                    />
                 )}
             </div>
         </>

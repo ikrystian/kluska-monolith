@@ -97,7 +97,7 @@ export function RestTimerSlide({
   const isWorkoutEnd = nextSetInfo === null;
 
   return (
-    <div className="flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-border/70 bg-card p-4 sm:p-5 shadow-lg shadow-black/5">
+    <div className="flex h-full flex-col justify-between overflow-hidden rounded-2xl bg-card p-4">
       {/* Header */}
       <div className="text-center pt-1">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary/80 text-xs font-semibold text-muted-foreground">
@@ -200,7 +200,7 @@ export function RestTimerSlide({
               disabled={isComplete}
               aria-label={isRunning ? t('Pauza') : t('Wznów')}
             >
-              {isRunning ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5 fill-current ml-0.5" />}
+              {isRunning ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5 fill-current " />}
             </Button>
             <Button
               type="button"
@@ -229,7 +229,7 @@ export function RestTimerSlide({
       {/* Next Set Preview Card */}
       <div className="pt-2">
         {nextSetInfo ? (
-          <div className="rounded-2xl border border-border/60 bg-secondary/30 p-3.5 transition-all">
+          <div className="rounded-xl bg-secondary p-3.5 transition-all">
             <div className="flex items-center justify-between gap-2 mb-1">
               <span className="text-[11px] font-bold tracking-wider uppercase text-muted-foreground flex items-center gap-1">
                 <Dumbbell className="h-3.5 w-3.5 text-primary" />
@@ -284,7 +284,7 @@ export function RestTimerSlide({
             type="button"
             size="lg"
             variant="volt"
-            className="w-full h-13 text-base font-bold shadow-md shadow-lime/20"
+            className="w-full h-13 text-base font-bold"
             onClick={onFinishWorkout || handleSkip}
           >
             <span className="flex items-center gap-2">
@@ -297,7 +297,7 @@ export function RestTimerSlide({
             type="button"
             size="lg"
             variant="volt"
-            className="w-full h-13 text-base font-bold shadow-md shadow-lime/20"
+            className="w-full h-13 text-base font-bold"
             onClick={handleSkip}
           >
             <span className="flex items-center gap-2">

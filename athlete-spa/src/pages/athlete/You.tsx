@@ -57,7 +57,7 @@ export default function YouPage() {
   };
 
   return (
-    <div className="page space-y-5">
+    <div className="page space-y-6">
       <TourAnchor name="you-hero">
         <ProfileHero onEditProfile={editProfile} onEditAvatar={() => setOpenPanel('avatar')} />
       </TourAnchor>

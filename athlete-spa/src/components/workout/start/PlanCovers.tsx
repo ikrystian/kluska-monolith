@@ -1,25 +1,16 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { PlanCover } from '@/components/workout/PlanImage';
-import { TrainingLevel, type TrainingPlan } from '@/lib/types';
+import { levelLabel } from '@/components/workouts/workout-format';
+import { type TrainingPlan } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { t } from '@/i18n';
-
-const levelLabel = (level: TrainingLevel | undefined) => {
-  switch (level) {
-    case TrainingLevel.Beginner: return t('Początkujący');
-    case TrainingLevel.Intermediate: return t('Średniozaawansowany');
-    case TrainingLevel.Advanced: return t('Zaawansowany');
-    default: return null;
-  }
-};
 
 /** A plan as a poster: its picture fills the card, the name and facts lie on it. The whole card opens the plan. */
 export const PlanCoverCard = forwardRef<
   HTMLButtonElement,
   ButtonHTMLAttributes<HTMLButtonElement> & { plan: TrainingPlan; facts: string; action: string }
 >(({ plan, facts, action, className, ...props }, ref) => {
-  const level = levelLabel(plan.level);
+  const level = plan.level ? levelLabel(plan.level) : null;
   return (
     <button
       ref={ref}

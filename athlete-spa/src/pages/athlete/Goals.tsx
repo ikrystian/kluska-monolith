@@ -6,16 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { EmptyState, SectionHeader } from '@/components/ui/section';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { useCollection, useUser } from '@/lib/db-hooks';
 import { haptic } from '@/lib/haptics';
 import { formatNumber, plural, t, tv, tx } from '@/i18n';
@@ -34,6 +24,8 @@ import { photos } from '@/lib/photos';
 import { WeeklyQuests } from '@/components/rewards/WeeklyQuests';
 import { AchievementTracks } from '@/components/rewards/AchievementTracks';
 import { TourAnchor } from '@/components/tour/TourAnchor';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { LoadError } from '@/components/ui/states';
 
 const errorMessage = (cause: unknown, fallback: string) => (cause instanceof Error ? cause.message : fallback);
 
@@ -148,11 +140,10 @@ export default function GoalsAndRewardsPage() {
   if (error && !overview) {
     return (
       <div className="page">
-        <EmptyState
-          icon={Target}
+        <LoadError
+          onRetry={() => void refresh()}
           title={t('Nie udało się wczytać celów')}
           description={t('Sprawdź połączenie i spróbuj ponownie.')}
-          action={<Button onClick={() => void refresh()}>{t('Spróbuj ponownie')}</Button>}
         />
       </div>
     );
@@ -160,7 +151,7 @@ export default function GoalsAndRewardsPage() {
 
   if (isLoading && !overview) {
     return (
-      <div className="page space-y-5" aria-busy="true">
+      <div className="page space-y-6" aria-busy="true">
         <Skeleton className="-mx-4 -mt-2 h-[17rem] rounded-none" />
         <Skeleton className="h-32 w-full rounded-2xl" />
         <Skeleton className="h-48 w-full rounded-2xl" />
@@ -179,7 +170,7 @@ export default function GoalsAndRewardsPage() {
       </TourAnchor>
 
       <Button variant="outline" className="w-full" data-tour="goals-checkin" onClick={() => void handleCheckin()}>
-        <CalendarCheck className="mr-2 h-4 w-4" />
+        <CalendarCheck className="h-4 w-4" />
         {t('Dzienny Check-in')}
       </Button>
 
@@ -353,20 +344,14 @@ export default function GoalsAndRewardsPage() {
         onClose={() => setGoalToShare(null)}
       />
 
-      <AlertDialog open={goalToDelete !== null} onOpenChange={open => !open && setGoalToDelete(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('Usunąć ten cel?')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('„{title}” zniknie razem z historią postępu. Tego nie da się cofnąć.', { title: goalToDelete?.title ?? '' })}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
-            <AlertDialogAction onClick={() => void handleDelete()}>{t('Usuń cel')}</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={goalToDelete !== null}
+        onOpenChange={open => !open && setGoalToDelete(null)}
+        title={t('Usunąć ten cel?')}
+        description={t('„{title}” zniknie razem z historią postępu. Tego nie da się cofnąć.', { title: goalToDelete?.title ?? '' })}
+        confirmLabel={t('Usuń cel')}
+        onConfirm={() => void handleDelete()}
+      />
     </div>
   );
 }

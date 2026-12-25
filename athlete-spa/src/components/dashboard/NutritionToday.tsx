@@ -1,29 +1,11 @@
 import { Link } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { SectionHeader } from '@/components/ui/section';
+import { MacroStats } from '@/components/nutrition/MacroStats';
 import { photos, PHOTO_FOCUS } from '@/lib/photos';
 import { cn } from '@/lib/utils';
 import type { DiaryGoal, DiaryTotals } from '@/lib/nutrition';
 import { localeTag, t } from '@/i18n';
-
-export function Macro({ label, value, target, color = 'hsl(var(--food))' }: { label: string; value: number; target?: number; color?: string }) {
-  const percent = target ? Math.min(100, (value / target) * 100) : 0;
-  return (
-    <div className="min-w-0 px-3 py-3 first:pl-0 last:pr-0">
-      <p className="eyebrow flex items-center gap-1.5 truncate">
-        <span aria-hidden className="h-2 w-[3px]" style={{ background: color }} />
-        {label}
-      </p>
-      <p className="mt-1 truncate text-[12px] tabular-nums text-muted-foreground">
-        <span className="num text-[1.75rem] text-foreground">{Math.round(value)}</span>
-        {target ? `/${target}` : ''} g
-      </p>
-      <div className="mt-1.5 h-[3px] bg-border">
-        <div className="h-full transition-[width] duration-300" style={{ width: `${percent}%`, background: color }} />
-      </div>
-    </div>
-  );
-}
 
 /**
  * Food today: a meal photo as the cover with the calories left set big on it
@@ -90,11 +72,7 @@ export function NutritionToday({ totals, goal }: { totals: DiaryTotals; goal: Di
         )}
       </div>
 
-      <div className="mt-1 grid grid-cols-3 divide-x divide-border border-b border-border">
-        <Macro label={t('Białko')} value={totals.protein} target={goal?.dailyProtein} color="hsl(var(--run))" />
-        <Macro label={t('Węgle')} value={totals.carbs} target={goal?.dailyCarbs} color="hsl(var(--food))" />
-        <Macro label={t('Tłuszcz')} value={totals.fat} target={goal?.dailyFat} color="hsl(var(--primary))" />
-      </div>
+      <MacroStats totals={totals} goal={goal} className="mt-1 border-t-0" />
     </section>
   );
 }

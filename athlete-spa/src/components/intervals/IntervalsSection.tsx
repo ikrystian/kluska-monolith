@@ -4,16 +4,10 @@ import { Check, ChevronRight, Copy, Flag, Pencil, Play, Plus, RotateCcw, Timer, 
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { RowChevron } from '@/components/ui/pill';
+import { Progress } from '@/components/ui/progress';
+import { StatRow } from '@/components/ui/stat';
 import { useCollection, useDeleteDoc } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { useIntervalTimers } from '@/hooks/useIntervalTimers';
@@ -83,21 +77,15 @@ function TimerProgressSection({ progress, workTotal }: { progress: TimerProgress
   const latest = progress.logs.slice(0, 5);
   return (
     <section className="mt-5">
-      <h3 className="font-label border-b border-border pb-2 text-[11px] font-semibold text-muted-foreground">{t('Twoje postępy')}</h3>
-      <div className="grid grid-cols-3 divide-x divide-border border-b border-border">
-        {(
-          [
-            [t('Sesje'), String(progress.count)],
-            [t('W całości'), String(progress.completedCount)],
-            [t('Praca łącznie'), formatLength(progress.totalWorkSec)],
-          ] as const
-        ).map(([label, value]) => (
-          <div key={label} className="px-3 py-3 first:pl-0">
-            <p className="eyebrow">{label}</p>
-            <p className="num mt-1 text-[1.375rem]">{value}</p>
-          </div>
-        ))}
-      </div>
+      <h3 className="eyebrow border-b border-border pb-2">{t('Twoje postępy')}</h3>
+      <StatRow
+        className="border-t-0"
+        items={[
+          { label: t('Sesje'), value: progress.count },
+          { label: t('W całości'), value: progress.completedCount },
+          { label: t('Praca łącznie'), value: formatLength(progress.totalWorkSec) },
+        ]}
+      />
       <ul className="stagger-rise divide-y divide-border">
         {latest.map(log => {
           const data = log.interval!;
@@ -120,10 +108,8 @@ function TimerProgressSection({ progress, workTotal }: { progress: TimerProgress
                       .join(' · ')}
                   </span>
                 </span>
-                <span aria-hidden className="h-1.5 w-12 shrink-0 overflow-hidden rounded-full bg-secondary">
-                  <span className="block h-full bg-volt" style={{ width: `${Math.round(ratio * 100)}%` }} />
-                </span>
-                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+                <Progress aria-hidden className="w-12 shrink-0" value={ratio * 100} />
+                <RowChevron />
               </Link>
             </li>
           );
@@ -365,31 +351,19 @@ export function IntervalsSection({ renderHeader }: { renderHeader: (props: { cou
         }}
       />
 
-      <AlertDialog open={!!toDelete} onOpenChange={open => !open && setToDelete(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{toDelete?.preset ? t('Przywrócić oryginał?') : t('Usunąć interwał?')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {toDelete?.preset
-                ? t('Twoje zmiany w „{name}” znikną, a wróci gotowa wersja.', { name: toDelete.preset.name })
-                : t('„{name}” zniknie z listy. Tego nie da się cofnąć.', { name: toDelete?.config.name ?? '' })}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
-            <AlertDialogAction
-              disabled={deleting}
-              onClick={event => {
-                event.preventDefault();
-                void remove();
-              }}
-              className={toDelete?.preset ? undefined : 'bg-destructive text-destructive-foreground hover:bg-destructive/90'}
-            >
-              {toDelete?.preset ? t('Przywróć') : t('Usuń')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={!!toDelete}
+        onOpenChange={open => !open && setToDelete(null)}
+        title={toDelete?.preset ? t('Przywrócić oryginał?') : t('Usunąć interwał?')}
+        description={toDelete?.preset
+          ? t('Twoje zmiany w „{name}” znikną, a wróci gotowa wersja.', { name: toDelete.preset.name })
+          : t('„{name}” zniknie z listy. Tego nie da się cofnąć.', { name: toDelete?.config.name ?? '' })}
+        confirmLabel={toDelete?.preset ? t('Przywróć') : t('Usuń')}
+        destructive={!toDelete?.preset}
+        busy={deleting}
+        keepOpen
+        onConfirm={() => void remove()}
+      />
     </section>
   );
 }

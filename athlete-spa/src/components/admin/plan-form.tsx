@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -24,10 +23,11 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
 import { Plus, Trash2, Loader2, Calendar } from 'lucide-react';
 import { useCollection } from '@/lib/db-hooks';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { SectionHeader } from '@/components/ui/section';
+import { levelLabel } from '@/components/workouts/workout-format';
 import { t, tc } from '@/i18n';
 
 const planSchema = z.object({
@@ -43,13 +43,6 @@ const planSchema = z.object({
 });
 
 type PlanFormValues = z.infer<typeof planSchema>;
-
-// The enum values are stored data; this is only what the user reads.
-const LEVEL_LABELS: Record<TrainingLevel, string> = {
-    [TrainingLevel.Beginner]: t('Początkujący'),
-    [TrainingLevel.Intermediate]: t('Średniozaawansowany'),
-    [TrainingLevel.Advanced]: t('Zaawansowany'),
-};
 
 interface PlanFormProps {
     initialData?: TrainingPlan;
@@ -144,7 +137,7 @@ export function PlanForm({ initialData, onSubmit, isLoading }: PlanFormProps) {
                                         </FormControl>
                                         <SelectContent>
                                             {Object.values(TrainingLevel).map((level) => (
-                                                <SelectItem key={level} value={level}>{LEVEL_LABELS[level]}</SelectItem>
+                                                <SelectItem key={level} value={level}>{levelLabel(level)}</SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
@@ -167,12 +160,14 @@ export function PlanForm({ initialData, onSubmit, isLoading }: PlanFormProps) {
                 </Card>
 
                 <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                        <h2 className="text-xl font-semibold">{t('Etapy Treningowe')}</h2>
-                        <Button type="button" onClick={() => appendStage({ name: t('Etap {n}', { n: stageFields.length + 1 }), weeks: [{ days: Array(7).fill('Rest Day') }] })} variant="outline">
-                            <Plus className="mr-2 h-4 w-4" /> {t('Dodaj Etap')}
-                        </Button>
-                    </div>
+                    <SectionHeader
+                        title={t('Etapy Treningowe')}
+                        action={
+                            <Button type="button" size="sm" onClick={() => appendStage({ name: t('Etap {n}', { n: stageFields.length + 1 }), weeks: [{ days: Array(7).fill('Rest Day') }] })} variant="outline">
+                                <Plus /> {t('Dodaj Etap')}
+                            </Button>
+                        }
+                    />
 
                     {stageFields.map((stageField, stageIndex) => (
                         <Card key={stageField.id}>
@@ -208,7 +203,7 @@ export function PlanForm({ initialData, onSubmit, isLoading }: PlanFormProps) {
 
                 <div className="flex justify-end">
                     <Button type="submit" size="lg" disabled={isLoading}>
-                        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
                         {t('Zapisz Plan')}
                     </Button>
                 </div>
@@ -228,7 +223,7 @@ function StageWeeks({ stageIndex, form, workouts, daysOfWeek, isLoading }: any) 
             <div className="flex items-center justify-between">
                 <h4 className="text-sm font-medium text-muted-foreground">{t('Tygodnie w tym etapie')}</h4>
                 <Button type="button" variant="secondary" size="sm" onClick={() => appendWeek({ days: Array(7).fill('Rest Day') })} disabled={isLoading}>
-                    <Plus className="mr-2 h-3 w-3" /> {t('Dodaj Tydzień')}
+                    <Plus className="h-3 w-3" /> {t('Dodaj Tydzień')}
                 </Button>
             </div>
             <Tabs defaultValue="week-0" className="w-full">
@@ -241,7 +236,7 @@ function StageWeeks({ stageIndex, form, workouts, daysOfWeek, isLoading }: any) 
                     <TabsContent key={weekField.id} value={`week-${weekIndex}`} className="space-y-4 mt-4">
                         <div className="flex justify-end">
                             <Button type="button" variant="ghost" size="sm" onClick={() => removeWeek(weekIndex)} disabled={weekFields.length === 1 || isLoading} className="text-destructive">
-                                <Trash2 className="mr-2 h-3 w-3" /> {t('Usuń Tydzień')}
+                                <Trash2 className="h-3 w-3" /> {t('Usuń Tydzień')}
                             </Button>
                         </div>
                         <div className="grid grid-cols-1 gap-4">

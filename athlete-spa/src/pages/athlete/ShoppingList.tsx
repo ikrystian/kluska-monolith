@@ -7,6 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, SectionHeader } from '@/components/ui/section';
 import { RECIPES_HREF } from '@/components/diet/RecipeShelf';
+import { Input } from '@/components/ui/input';
 import { formatShoppingEntry, parseShoppingInput, useShoppingList } from '@/lib/shopping';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
@@ -93,17 +94,17 @@ export default function ShoppingListPage() {
   return (
     <div className="page space-y-6 pb-8">
       <form onSubmit={submit} className="flex items-center gap-2">
-        <input
+        <Input
           value={text}
           onChange={event => setText(event.target.value)}
           placeholder={t('Dodaj pozycję, np. 2 kg ziemniaków')}
           aria-label={t('Nowa pozycja na liście zakupów')}
           enterKeyHint="done"
           maxLength={120}
-          className="h-12 min-w-0 flex-1 rounded-2xl border border-transparent bg-card px-4 text-[15px] outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/60"
+          className="min-w-0 flex-1"
         />
-        <Button type="submit" size="icon" className="h-12 w-12 shrink-0 rounded-2xl" disabled={!text.trim()} aria-label={t('Dodaj')}>
-          <Plus className="h-5 w-5" />
+        <Button type="submit" size="icon" className="h-12 w-12 shrink-0" disabled={!text.trim()} aria-label={t('Dodaj')}>
+          <Plus />
         </Button>
       </form>
 
@@ -121,7 +122,7 @@ export default function ShoppingListPage() {
           action={
             <Button asChild variant="secondary">
               <Link to={RECIPES_HREF}>
-                <ChefHat className="mr-2 h-4 w-4" />
+                <ChefHat className="h-4 w-4" />
                 {t('Przeglądaj przepisy')}
               </Link>
             </Button>

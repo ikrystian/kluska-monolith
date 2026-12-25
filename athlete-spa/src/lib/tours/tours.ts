@@ -41,7 +41,7 @@ export const TOURS: TourDef[] = [
       {
         target: 'tab-bar',
         title: t('Główne zakładki'),
-        body: t('Dziś, Trening, Dieta, Ekipa i Twój profil są zawsze pod kciukiem. Wszystkie pozostałe ekrany znajdziesz w <strong>Menu</strong>.'),
+        body: t('Dziś, Trening, Dieta, Ekipa i Czat są zawsze pod kciukiem. Wszystkie pozostałe ekrany znajdziesz w <strong>Menu</strong>.'),
       },
       {
         target: 'quick-add',
@@ -50,8 +50,8 @@ export const TOURS: TourDef[] = [
       },
       {
         target: 'header-actions',
-        title: t('Powiadomienia, czat, wyszukiwarka, ustawienia'),
-        body: t('Dzwonek zbiera nowości, dymek otwiera rozmowy, lupa znajduje ekrany i ustawienia, a zębatka prowadzi do ustawień aplikacji.'),
+        title: t('Wyszukiwarka, powiadomienia, profil'),
+        body: t('Lupa znajduje ekrany i ustawienia, dzwonek zbiera nowości, a Twoje zdjęcie otwiera profil. Ustawienia aplikacji są w profilu i w Menu.'),
       },
       {
         target: 'dashboard-customize',

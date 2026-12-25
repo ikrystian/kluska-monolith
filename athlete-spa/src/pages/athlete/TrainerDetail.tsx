@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ComponentType, type SVGProps } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import useSWR from 'swr';
 import { Clock, Languages, MapPin, MessageSquare, Star, UserCheck, Users, Wifi } from 'lucide-react';
 import { useCollection, useDoc, useUser, jsonFetcher } from '@/lib/db-hooks';
@@ -28,6 +28,9 @@ import {
   TestimonialsSection,
 } from '@/components/trainers/TrainerProfileSections';
 import { AVAILABILITY, MODE_LABEL, RESPONSE_LABEL, publishedCard } from '@/components/trainers/trainer-meta';
+import { NotFound } from '@/components/ui/states';
+import { PhotoBackdrop } from '@/components/ui/photo-banner';
+import { StatRow, type StatProps } from '@/components/ui/stat';
 import { formatDecimal, pluralForm, t } from '@/i18n';
 
 const SHELL = 'page pb-24';
@@ -37,34 +40,6 @@ const FALLBACK_COVER = photos.gymBench;
 
 /** Więcej niż trzy liczby nie mieszczą się w rzędzie na telefonie. */
 const MAX_FACTS = 3;
-
-interface Fact {
-  value: string;
-  label: string;
-  /** Ocena: obok liczby gwiazdka. */
-  rating?: boolean;
-}
-
-/** Liczby pod zdjęciem: ocena, podopieczni, staż. Rozdzielone linią, bez kafli. */
-function FactsRow({ facts }: { facts: Fact[] }) {
-  if (facts.length === 0) return null;
-  return (
-    <dl
-      className="stagger-rise grid divide-x divide-border border-b border-border"
-      style={{ gridTemplateColumns: `repeat(${facts.length}, minmax(0, 1fr))` }}
-    >
-      {facts.map(f => (
-        <div key={f.label} className="flex min-w-0 flex-col py-3.5 pl-3 first:pl-0">
-          <dt className="eyebrow order-last mt-1.5 leading-tight">{f.label}</dt>
-          <dd className="flex items-center gap-1">
-            <span className="num text-[2rem]">{f.value}</span>
-            {f.rating && <Star className="h-4 w-4 fill-volt text-volt" aria-hidden />}
-          </dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
 
 type SocialIcon = ComponentType<SVGProps<SVGSVGElement>>;
 
@@ -91,7 +66,6 @@ function DetailSkeleton() {
 
 export default function AthleteTrainerDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
   const { user } = useUser();
 
   const { data: me } = useDoc<UserProfile>(user ? 'users' : null, user?.uid || null);
@@ -123,14 +97,13 @@ export default function AthleteTrainerDetailPage() {
 
   if (!trainer || trainer.role !== 'trainer') {
     return (
-      <div className="page pt-10">
-        <EmptyState
-          icon={Users}
-          title={t('Nie znaleziono trenera')}
-          description={t('Ten profil nie istnieje lub nie jest profilem trenera.')}
-          action={<Button onClick={() => navigate('/athlete/trainers')}>{t('Wszyscy trenerzy')}</Button>}
-        />
-      </div>
+      <NotFound
+        icon={Users}
+        title={t('Nie znaleziono trenera')}
+        description={t('Ten profil nie istnieje lub nie jest profilem trenera.')}
+        backTo="/athlete/trainers"
+        backLabel={t('Wszyscy trenerzy')}
+      />
     );
   }
 
@@ -148,12 +121,16 @@ export default function AthleteTrainerDetailPage() {
 
   const contact = { trainerId: trainer.id, isMine, pending, card, onInquire: () => openInquiry() };
 
-  const facts: Fact[] = [];
+  const facts: StatProps[] = [];
   if (reviews && reviews.count > 0 && reviews.average !== null) {
     facts.push({
-      value: formatDecimal(reviews.average, 1),
+      value: (
+        <span className="flex items-center gap-1">
+          {formatDecimal(reviews.average, 1)}
+          <Star className="h-4 w-4 fill-volt text-volt" aria-hidden />
+        </span>
+      ),
       label: pluralForm(reviews.count, 'opinia', 'opinie', 'opinii'),
-      rating: true,
     });
   }
   if (stats && stats.athletesCount > 0) {
@@ -178,14 +155,7 @@ export default function AthleteTrainerDetailPage() {
     <div className={SHELL}>
       {/* Okładka: zdjęcie trenera, imię wielkimi literami, jedno zdanie o nim. */}
       <header className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900">
-        <img
-          src={cover}
-          alt=""
-          aria-hidden
-          className="absolute inset-0 -z-10 h-full w-full object-cover"
-          style={{ objectPosition: PHOTO_FOCUS[cover] ?? '50% 35%' }}
-        />
-        <span aria-hidden className="photo-scrim absolute inset-0 -z-10" />
+        <PhotoBackdrop src={cover} eager focus={PHOTO_FOCUS[cover] ?? '50% 35%'} />
 
         {availability && (
           <span className="font-label absolute right-4 top-4 inline-flex items-center gap-2 rounded-md bg-black/45 px-2.5 py-1.5 text-[10px] font-semibold backdrop-blur-md">
@@ -228,7 +198,7 @@ export default function AthleteTrainerDetailPage() {
         </div>
       </header>
 
-      <FactsRow facts={facts.slice(0, MAX_FACTS)} />
+      {facts.length > 0 && <StatRow items={facts.slice(0, MAX_FACTS)} className="border-t-0" />}
 
       {(meta.length > 0 || socials.length > 0) && (
         <div className="flex items-center justify-between gap-3 border-b border-border py-3">
@@ -301,15 +271,7 @@ export default function AthleteTrainerDetailPage() {
         {!isMine && (
           <Reveal>
             <div className="on-photo relative isolate overflow-hidden rounded-md bg-neutral-900">
-              <img
-                src={photos.locker}
-                alt=""
-                aria-hidden
-                loading="lazy"
-                className="absolute inset-0 -z-10 h-full w-full object-cover"
-                style={{ objectPosition: PHOTO_FOCUS[photos.locker] }}
-              />
-              <span aria-hidden className="photo-scrim absolute inset-0 -z-10" />
+              <PhotoBackdrop src={photos.locker} />
               <div className="flex min-h-[18rem] flex-col justify-end p-5">
                 <p className="font-poster text-[3rem]">{t('Gotowy na zmianę?')}</p>
                 <p className="font-deck mt-2 max-w-[20rem] text-[1.0625rem] leading-snug text-foreground/85">

@@ -7,8 +7,8 @@ import { BarChart3, Bell, CalendarClock, Camera, Languages, Lightbulb, Mail, Map
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { ColorSchemePicker } from '@/components/color-scheme-picker';
+import { SegmentedControl } from '@/components/ui/segmented';
 import { useToast } from '@/hooks/use-toast';
-import { cn } from '@/lib/utils';
 import { haptic, isHapticsEnabled, isHapticsSupported, setHapticsEnabled } from '@/lib/haptics';
 import {
   isBrowserNotificationSupported,
@@ -46,7 +46,7 @@ import type { UserProfile } from '@/models/types';
 import { areToursEnabled, saveTourPrefs } from '@/lib/tours/storage';
 import { saveProfileFields } from '@/lib/profile-fields';
 import { getLanguage, LANGUAGES, setLanguage, t, tc, type Language } from '@/i18n';
-import { SettingsGroup, SettingsRow, tint } from './profile-ui';
+import { SettingsGroup, SettingsRow } from './profile-ui';
 
 const THEME_OPTIONS = [
   { id: 'light', label: t('Jasny'), icon: Sun },
@@ -119,32 +119,12 @@ function ChoicePicker<T extends string>({
   return (
     <div className="py-3.5">
       <PickerHeader icon={icon} color={color} title={title} description={description} />
-      <div
-        role="radiogroup"
-        aria-label={ariaLabel}
-        className="grid gap-1 segmented rounded-md border border-border p-0.5"
-        style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
-      >
-        {options.map(({ id, label, icon: Icon }) => {
-          const active = value === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              onClick={() => onChange(id)}
-              className={cn(
-                'press flex h-9 items-center justify-center gap-1.5 rounded-[4px] text-xs font-semibold transition-all',
-                active ? 'bg-card text-foreground' : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              {Icon && <Icon className="h-3.5 w-3.5" />}
-              {label}
-            </button>
-          );
-        })}
-      </div>
+      <SegmentedControl
+        label={ariaLabel}
+        options={options.map(({ id, label, icon: optionIcon }) => ({ value: id, label, icon: optionIcon }))}
+        value={value}
+        onChange={onChange}
+      />
     </div>
   );
 }

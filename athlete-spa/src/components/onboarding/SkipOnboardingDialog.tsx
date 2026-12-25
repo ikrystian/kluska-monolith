@@ -59,13 +59,14 @@ export function SkipOnboardingDialog({ open, onOpenChange, onConfirmSkip, remain
           </p>
         )}
 
-        <AlertDialogFooter className="flex-col gap-2 sm:flex-col sm:space-x-0">
-          <AlertDialogCancel className="m-0 h-12 w-full rounded-2xl border-0 bg-primary text-base font-semibold text-primary-foreground hover:bg-primary/90">
+        <AlertDialogFooter className="flex-col gap-2">
+          <AlertDialogCancel className="m-0 w-full border-0 bg-primary text-primary-foreground active:bg-primary/85 active:text-primary-foreground">
             {t('Dokończę teraz')}
           </AlertDialogCancel>
           <AlertDialogAction
+            variant="ghost"
             onClick={onConfirmSkip}
-            className="m-0 h-12 w-full rounded-2xl bg-transparent text-sm font-semibold text-muted-foreground hover:bg-secondary"
+            className="m-0 w-full text-muted-foreground"
           >
             {t('Pomiń mimo to')}
           </AlertDialogAction>

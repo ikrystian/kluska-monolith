@@ -1,32 +1,42 @@
 import { useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { CalendarDays, Dumbbell, House, LayoutGrid, Plus, Users, UtensilsCrossed, type LucideIcon } from 'lucide-react';
+import { CalendarDays, Dumbbell, House, Menu, MessageCircle, Plus, Users, UtensilsCrossed, type LucideIcon } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { useUnreadChatCount } from '@/components/chat/hooks/useConversations';
 import { QuickAddSheet } from '@/components/quick-add-sheet';
-import { useUserProfile } from '@/contexts/UserProfileContext';
 import { keepsChromeVisible } from '@/lib/athlete-nav';
-import { resolveMediaUrl } from '@/lib/api-client';
 import { haptic } from '@/lib/haptics';
 import { useIsTablet } from '@/hooks/useIsTablet';
 import { useParticleMorph } from '@/hooks/useParticleMorph';
 import { useProductUpdates } from '@/lib/product-updates';
 import { cn } from '@/lib/utils';
-import { t } from '@/i18n';
+import { plural, t } from '@/i18n';
 import { useSnow } from '@/hooks/useSnow';
 import { SnowCap, SnowEdge } from '@/components/winter/WinterAccents';
 
-function TabLink({ href, label, icon: Icon, isActive, dot, children }: { href: string; label: string; icon?: LucideIcon; isActive: boolean; dot?: boolean; children?: React.ReactNode }) {
+interface TabLinkProps {
+  href: string;
+  label: string;
+  icon: LucideIcon;
+  isActive: boolean;
+  /** Something new behind the tab, without a number. */
+  dot?: boolean;
+  /** Number of unread items; hidden at zero. */
+  count?: number;
+  /** Full name for screen readers when the label alone doesn't say it all. */
+  ariaLabel?: string;
+}
+
+function TabLink({ href, label, icon: Icon, isActive, dot, count = 0, ariaLabel }: TabLinkProps) {
   return (
     <Link
       to={href}
       onClick={() => haptic('tap')}
-      aria-label={label}
+      aria-label={ariaLabel}
       aria-current={isActive ? 'page' : undefined}
       data-tab-key={href}
-      title={label}
       className={cn(
-        'relative flex h-full flex-col items-center justify-center gap-1 transition-colors active:opacity-70',
+        'relative flex h-full min-w-0 flex-col items-center justify-center gap-1 transition-colors active:opacity-70',
         isActive ? 'text-foreground' : 'text-muted-foreground'
       )}
     >
@@ -38,21 +48,28 @@ function TabLink({ href, label, icon: Icon, isActive, dot, children }: { href: s
           className="absolute inset-x-3 top-0 h-[2px] bg-foreground"
         />
       )}
-      <span data-tab-icon className="grid place-items-center">
-        {Icon ? <Icon className="h-[22px] w-[22px]" strokeWidth={isActive ? 2.4 : 2} /> : children}
+      <span className="relative grid h-7 place-items-center">
+        <span data-tab-icon className="grid place-items-center">
+          <Icon className="h-[22px] w-[22px]" strokeWidth={isActive ? 2.4 : 2} />
+        </span>
+        {dot && <span aria-hidden className="absolute -right-1 top-0.5 h-2 w-2 rounded-full bg-primary ring-2 ring-background" />}
+        {count > 0 && (
+          <span aria-hidden className="absolute -top-0.5 left-1/2 ml-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold leading-none text-primary-foreground ring-2 ring-background">
+            {count > 99 ? '99+' : count}
+          </span>
+        )}
       </span>
-      {dot && <span aria-hidden className="absolute left-1/2 top-2.5 ml-2.5 h-2 w-2 rounded-full bg-primary ring-2 ring-background" />}
-      {/* <span className={cn('max-w-full truncate px-0.5 text-[11px] leading-none', isActive ? 'font-semibold' : 'font-medium')}>{label}</span> */}
+      <span className={cn('max-w-full truncate text-[10px] leading-none tracking-tight', isActive ? 'font-bold' : 'font-medium')}>{label}</span>
     </Link>
   );
 }
 
 export function BottomNav() {
   const { pathname, search } = useLocation();
-  const { userProfile } = useUserProfile();
   const [addOpen, setAddOpen] = useState(false);
   const isTablet = useIsTablet();
   const { unreadCount: unreadUpdates } = useProductUpdates();
+  const unreadMessages = useUnreadChatCount();
   const snow = useSnow();
   const navRef = useRef<HTMLElement>(null);
   const particlesRef = useRef<HTMLCanvasElement>(null);
@@ -61,7 +78,7 @@ export function BottomNav() {
   // hidden so it doesn't cover the workout controls.
   const isActiveWorkoutSession = pathname === '/athlete/log' && new URLSearchParams(search).has('logId');
 
-  const youActive = pathname === '/athlete/you' || pathname === '/athlete/you/edit' || pathname === '/athlete/profile';
+  const chatActive = pathname.startsWith('/athlete/chat');
   const menuActive = pathname === '/athlete/menu';
   const dietActive = pathname.startsWith('/athlete/diet') || pathname.startsWith('/athlete/nutrition');
   // Slides away with the header on scroll (same chrome state, same pinned screens).
@@ -73,18 +90,15 @@ export function BottomNav() {
       : pathname.startsWith('/athlete/log') ? '/athlete/log'
         : dietActive ? '/athlete/diet'
           : pathname.startsWith('/athlete/social') ? '/athlete/social'
-            : isTablet && historyActive ? '/athlete/history'
-              : !isTablet && menuActive ? '/athlete/menu'
-                : youActive ? '/athlete/you'
+            : chatActive ? '/athlete/chat'
+              : isTablet && historyActive ? '/athlete/history'
+                : !isTablet && menuActive ? '/athlete/menu'
                   : null;
   useParticleMorph(navRef, particlesRef, activeTab);
 
   if (isActiveWorkoutSession) {
     return null;
   }
-
-  const userName = userProfile?.name?.trim();
-  const youLabel = userName ? userName.split(/\s+/)[0] : t('Ty');
 
   return (
     <>
@@ -126,20 +140,24 @@ export function BottomNav() {
           </div>
 
           <TabLink href="/athlete/social" label={t('Ekipa')} icon={Users} isActive={pathname.startsWith('/athlete/social')} />
+          <TabLink
+            href="/athlete/chat"
+            label={t('Czat')}
+            icon={MessageCircle}
+            isActive={chatActive}
+            count={unreadMessages}
+            ariaLabel={
+              unreadMessages > 0
+                ? t('Czat: {messages}', { messages: plural(unreadMessages, 'nowa wiadomość', 'nowe wiadomości', 'nowych wiadomości') })
+                : undefined
+            }
+          />
           {/* On a tablet the menu is the left pane, so its slot goes to the calendar. */}
           {isTablet ? (
             <TabLink href="/athlete/history" label={t('Grafik')} icon={CalendarDays} isActive={historyActive} />
           ) : (
-            <TabLink href="/athlete/menu" label={t('Menu')} icon={LayoutGrid} isActive={menuActive} dot={unreadUpdates > 0} />
+            <TabLink href="/athlete/menu" label={t('Menu')} icon={Menu} isActive={menuActive} dot={unreadUpdates > 0} />
           )}
-          <TabLink href="/athlete/you" label={''} isActive={youActive}>
-            <Avatar className={cn('h-[36px] w-[36px]', youActive && 'ring-2 ring-foreground ring-offset-1 ring-offset-background')}>
-              {userProfile?.avatarUrl && <AvatarImage src={resolveMediaUrl(userProfile.avatarUrl)} alt="" />}
-              <AvatarFallback className="bg-secondary text-[10px] font-semibold">
-                {userProfile?.name?.[0]?.toUpperCase() ?? t('Ty').charAt(0)}
-              </AvatarFallback>
-            </Avatar>
-          </TabLink>
         </div>
       </nav>
 

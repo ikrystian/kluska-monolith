@@ -151,24 +151,24 @@ export function ExerciseActionsMenu({
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onClick={() => void copyId(exercise)}>
-            <Copy className="mr-2 h-4 w-4" />
+            <Copy className="h-4 w-4" />
             <span>{t('Kopiuj ID')}</span>
           </DropdownMenuItem>
           {showProgress && (
             <DropdownMenuItem onClick={() => onShowProgress(exercise)}>
-              <ChartIcon className="mr-2 h-4 w-4" />
+              <ChartIcon className="h-4 w-4" />
               <span>{t('Zobacz Postęp')}</span>
             </DropdownMenuItem>
           )}
           {canEdit && (
             <DropdownMenuItem onClick={() => onEdit(exercise)}>
-              <Edit className="mr-2 h-4 w-4" />
+              <Edit className="h-4 w-4" />
               <span>{t('Edytuj')}</span>
             </DropdownMenuItem>
           )}
           {canDelete && (
             <DropdownMenuItem onClick={() => onDelete(exercise)}>
-              <Trash2 className="mr-2 h-4 w-4 text-destructive" />
+              <Trash2 className="h-4 w-4 text-destructive" />
               <span className="text-destructive">{t('Usuń')}</span>
             </DropdownMenuItem>
           )}

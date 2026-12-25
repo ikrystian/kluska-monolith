@@ -12,6 +12,8 @@ import { haptic } from '@/lib/haptics';
 import { useUser } from '@/lib/db-hooks';
 import { useFriends } from '@/lib/friends';
 import { SocialAvatar, socialName } from '@/components/social/SocialAvatar';
+import { Chip, ChipRow } from '@/components/ui/filter-chips';
+import { SegmentedControl } from '@/components/ui/segmented';
 import { formatDate, plural, t, tx } from '@/i18n';
 import {
   CHALLENGE_LIMITS,
@@ -224,48 +226,32 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
                 km
               </span>
             </div>
-            <div className="no-scrollbar -mx-5 mt-2.5 flex gap-2 overflow-x-auto px-5">
+            <ChipRow className="-mx-5 mt-2.5 px-5" label={t('Dystans')}>
               {KM_PRESETS.map(preset => (
-                <button
-                  key={preset}
-                  type="button"
-                  onClick={() => setKm(String(preset))}
-                  className={cn(
-                    'press h-8 shrink-0 rounded-full px-3.5 text-sm font-semibold tabular-nums transition-colors',
-                    kmValue === preset ? 'bg-foreground text-background' : 'bg-secondary text-muted-foreground'
-                  )}
-                >
+                <Chip key={preset} active={kmValue === preset} onClick={() => setKm(String(preset))}>
                   {preset === 21.1
                     ? t('{km} · pół', { km: formatChallengeKm(preset) })
                     : preset === 42.2
                       ? t('{km} · maraton', { km: formatChallengeKm(preset) })
                       : formatChallengeKm(preset)}
-                </button>
+                </Chip>
               ))}
-            </div>
+            </ChipRow>
             {errors.km && km !== '' && <p className="mt-1.5 text-sm font-medium text-destructive">{errors.km}</p>}
           </div>
 
           {/* Deadline */}
           <div>
             <p className="mb-2.5 text-sm font-semibold">{t('Ile czasu?')}</p>
-            <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label={t('Czas trwania')}>
-              {[...DURATION_PRESETS, { days: 'custom' as const, label: t('Data') }].map(option => (
-                <button
-                  key={option.days}
-                  type="button"
-                  role="radio"
-                  aria-checked={duration === option.days}
-                  onClick={() => setDuration(option.days)}
-                  className={cn(
-                    'press h-10 rounded-xl text-sm font-semibold transition-colors',
-                    duration === option.days ? 'bg-foreground text-background' : 'bg-secondary text-muted-foreground'
-                  )}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl
+              label={t('Czas trwania')}
+              options={[
+                ...DURATION_PRESETS.map(preset => ({ value: preset.days as Duration, label: preset.label })),
+                { value: 'custom', label: t('Data') },
+              ]}
+              value={duration}
+              onChange={setDuration}
+            />
             {duration === 'custom' && (
               <Input
                 type="date"

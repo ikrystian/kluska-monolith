@@ -2,16 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Check, Hand, Loader2, Minus, Play, Plus, SkipForward, Smartphone, Target, Trophy, Volume2, VolumeX, X, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { useCreateDoc, useUser } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { usePushups } from '@/hooks/usePushups';
@@ -19,7 +9,7 @@ import { useRestTimer } from '@/hooks/useRestTimer';
 import { useWakeLock } from '@/hooks/useWakeLock';
 import { SCREEN_BACK_EVENT } from '@/hooks/useAndroidBackButton';
 import { haptic } from '@/lib/haptics';
-import { photos, PHOTO_FOCUS } from '@/lib/photos';
+import { photos } from '@/lib/photos';
 import { cn } from '@/lib/utils';
 import type { PushupFeedback } from '@/models/types';
 import {
@@ -43,7 +33,11 @@ import {
   levelRange,
   pushupsCount,
 } from '@/components/pushups/pushups-format';
-import { SetStrip, Stepper } from '@/components/pushups/pushups-ui';
+import { SetStrip } from '@/components/pushups/pushups-ui';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { PhotoBackdrop } from '@/components/ui/photo-banner';
+import { Progress } from '@/components/ui/progress';
+import { Stepper } from '@/components/ui/stepper';
 import { t } from '@/i18n';
 
 type Mode = 'training' | 'test' | 'free';
@@ -441,14 +435,7 @@ export default function PushupsSessionPage() {
       {/* Intro opens on a photo, like every first screen of the app. */}
       {phase === 'intro' && !isLoading && (
         <section className="on-photo relative isolate shrink-0 overflow-hidden bg-neutral-900">
-          <img
-            src={photos.startDark}
-            alt=""
-            aria-hidden
-            className="absolute inset-0 -z-10 h-full w-full object-cover"
-            style={{ objectPosition: PHOTO_FOCUS[photos.startDark] }}
-          />
-          <span aria-hidden className="photo-scrim absolute inset-0 -z-10" />
+          <PhotoBackdrop src={photos.startDark} eager />
           <div className="flex min-h-[15rem] flex-col justify-end px-5 pb-5 pt-[calc(4rem+env(safe-area-inset-top))]">
             <p className="eyebrow">{mode === 'training' ? modeTitle : mode === 'test' ? t('Jedna seria, ile dasz radę') : t('Bez wpływu na plan')}</p>
             <h1 className="font-poster mt-2 text-[3.5rem]">
@@ -613,9 +600,7 @@ export default function PushupsSessionPage() {
                 {counting ? t('zostało') : target !== null && count < target ? t('cel: {reps}', { reps: target }) : t('powtórzeń')}
               </span>
               {target !== null && (
-                <span aria-hidden className="mt-6 block h-1 w-48 bg-border">
-                  <span className="block h-full bg-lime transition-[width] duration-200" style={{ width: `${Math.min(100, (count / Math.max(1, target)) * 100)}%` }} />
-                </span>
+                <Progress aria-hidden size="sm" className="mt-6 w-48" value={(count / Math.max(1, target)) * 100} />
               )}
               <span className="mt-6 block text-xs text-muted-foreground">{countHint}</span>
             </button>
@@ -780,27 +765,19 @@ export default function PushupsSessionPage() {
         )}
       </main>
 
-      <AlertDialog open={confirmQuit} onOpenChange={setConfirmQuit}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{phase === 'summary' ? t('Odrzucić wynik?') : t('Przerwać trening?')}</AlertDialogTitle>
-            <AlertDialogDescription>{t('Ta sesja nie zostanie zapisana.')}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('Wróć')}</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive text-destructive-foreground"
-              onClick={() => {
-                timer.reset();
-                stopSpeaking();
-                goBack();
-              }}
-            >
-              {phase === 'summary' ? t('Odrzuć') : t('Przerwij')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={confirmQuit}
+        onOpenChange={setConfirmQuit}
+        title={phase === 'summary' ? t('Odrzucić wynik?') : t('Przerwać trening?')}
+        description={t('Ta sesja nie zostanie zapisana.')}
+        confirmLabel={phase === 'summary' ? t('Odrzuć') : t('Przerwij')}
+        cancelLabel={t('Wróć')}
+        onConfirm={() => {
+          timer.reset();
+          stopSpeaking();
+          goBack();
+        }}
+      />
     </div>
   );
 }

@@ -156,7 +156,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
     const meta = CIRCUMFERENCES.find(c => c.key === key)!;
     return (
       <label key={key} className="block">
-        <span className="mb-1 block text-xs font-semibold text-muted-foreground">{meta.label}</span>
+        <span className="mb-1 block eyebrow">{meta.label}</span>
         <Input
           inputMode="decimal"
           placeholder={hint(key)}
@@ -182,7 +182,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
         <div className="space-y-6">
           {/* Weight */}
           <div>
-            <p className="mb-2 text-xs font-semibold text-muted-foreground">{t('Waga')}</p>
+            <p className="mb-2 eyebrow">{t('Waga')}</p>
             <div className="flex items-center gap-3">
               <Button type="button" variant="outline" size="icon" className="h-12 w-12 shrink-0 rounded-full" aria-label={t('Zmniejsz wagę o 0,1 kg')} onClick={() => nudgeWeight(-0.1)}>
                 <Minus className="h-5 w-5" />
@@ -206,7 +206,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
 
           {/* Circumferences */}
           <div>
-            <p className="mb-2 text-xs font-semibold text-muted-foreground">{t('Obwody (cm)')}</p>
+            <p className="mb-2 eyebrow">{t('Obwody (cm)')}</p>
             <div className="grid grid-cols-2 gap-3">{PRIMARY.map(field)}</div>
             <button
               type="button"
@@ -221,7 +221,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
 
           {/* Photos */}
           <div>
-            <p className="mb-2 text-xs font-semibold text-muted-foreground">{t('Zdjęcia sylwetki')}</p>
+            <p className="mb-2 eyebrow">{t('Zdjęcia sylwetki')}</p>
             <div className="grid grid-cols-4 gap-2">
               {photos.map((p, i) => (
                 <div key={p.url} className="relative aspect-[3/4] overflow-hidden rounded-xl border border-border/60">
@@ -262,7 +262,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
 
           {/* Date + sharing */}
           <div className="space-y-3">
-            <label className="flex items-center justify-between gap-3 rounded-2xl border border-border/60 px-4 py-3">
+            <label className="flex items-center justify-between gap-3 rounded-2xl bg-secondary px-4 py-3">
               <span className="text-sm font-semibold">{t('Data pomiaru')}</span>
               <input
                 type="date"
@@ -272,7 +272,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
                 className="bg-transparent text-right text-sm font-medium outline-none"
               />
             </label>
-            <label className="flex items-center gap-3 rounded-2xl border border-border/60 px-4 py-3">
+            <label className="flex items-center gap-3 rounded-2xl bg-secondary px-4 py-3">
               <Eye className="h-4 w-4 shrink-0 text-muted-foreground" />
               <span className="flex-1">
                 <span className="block text-sm font-semibold">{t('Udostępnij trenerowi')}</span>
@@ -289,7 +289,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
           )}
 
           <Button className="h-12 w-full text-base" onClick={submit} disabled={saving}>
-            {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {saving && <Loader2 className="h-4 w-4 animate-spin" />}
             {t('Zapisz pomiar')}
           </Button>
         </div>

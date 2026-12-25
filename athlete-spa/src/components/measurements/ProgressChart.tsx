@@ -3,7 +3,11 @@ import { subDays } from 'date-fns';
 import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
 import { LineChart as LineChartIcon } from 'lucide-react';
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
-import { cn } from '@/lib/utils';
+import { SegmentedControl } from '@/components/ui/segmented';
+import { FilterChips } from '@/components/ui/filter-chips';
+import { SectionHeader } from '@/components/ui/section';
+import { ChartTooltipBox } from '@/components/ui/chart-tooltip';
+import { StatRow } from '@/components/ui/stat';
 import type { BodyMeasurement } from '@/lib/types';
 import { formatDate, formatDecimal, inSentence, t } from '@/i18n';
 import { METRICS, formatDelta, metricOf, seriesOf, type MetricKey } from './measurement-utils';
@@ -29,12 +33,12 @@ function ChartTip({ active, payload, unit }: TooltipProps) {
   if (!active || !payload?.length) return null;
   const { fullDate, value } = payload[0].payload;
   return (
-    <div className="rounded-md border border-border bg-popover px-3 py-2">
-      <p className="text-xs text-muted-foreground">{fullDate}</p>
-      <p className="num text-[1.375rem]">
-        {formatDecimal(value, 1)} <span className="text-xs font-medium text-muted-foreground">{unit}</span>
+    <ChartTooltipBox>
+      <p className="font-semibold first-letter:uppercase">{fullDate}</p>
+      <p className="mt-0.5 tabular-nums text-muted-foreground">
+        {formatDecimal(value, 1)} {unit}
       </p>
-    </div>
+    </ChartTooltipBox>
   );
 }
 
@@ -70,47 +74,30 @@ export function ProgressChart({ measurements, metric, onMetricChange }: Progress
   const metricName = inSentence(label);
 
   return (
-    <section className="rule pt-3">
-      <div className="flex items-end justify-between gap-3">
-        <div className="min-w-0">
-          <p className="eyebrow">{t('Trend')}</p>
-          <h2 className="mt-1 truncate font-display text-[1.75rem] font-extrabold uppercase leading-none">{label}</h2>
-        </div>
-        <div className="flex segmented rounded-md border border-border p-0.5" role="group" aria-label={t('Zakres czasu')}>
-          {RANGES.map(r => (
-            <button
-              key={r.id}
-              type="button"
-              onClick={() => setRange(r.id)}
-              aria-pressed={range === r.id}
-              className={cn(
-                'press px-2.5 py-1 text-xs font-bold transition-colors',
-                range === r.id ? 'bg-foreground text-background' : 'text-muted-foreground'
-              )}
-            >
-              {r.label}
-            </button>
-          ))}
-        </div>
-      </div>
+    <section>
+      <SectionHeader
+        kicker={t('Trend')}
+        title={label}
+        action={
+          <SegmentedControl
+            size="sm"
+            className="shrink-0"
+            label={t('Zakres czasu')}
+            options={RANGES.map(r => ({ value: r.id, label: r.label }))}
+            value={range}
+            onChange={setRange}
+          />
+        }
+      />
 
       {available.length > 1 && (
-        <div className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {available.map(m => (
-            <button
-              key={m.key}
-              type="button"
-              onClick={() => onMetricChange(m.key)}
-              aria-pressed={metric === m.key}
-              className={cn(
-                'press shrink-0 rounded-md border px-3 py-1.5 text-[13px] font-semibold transition-colors',
-                metric === m.key ? 'border-foreground bg-foreground text-background' : 'border-border text-muted-foreground hover:text-foreground'
-              )}
-            >
-              {m.label}
-            </button>
-          ))}
-        </div>
+        <FilterChips
+          className="mt-3"
+          label={t('Miara na wykresie')}
+          chips={available.map(m => ({ id: m.key, label: m.label }))}
+          value={metric}
+          onChange={onMetricChange}
+        />
       )}
 
       {data.length < 2 ? (
@@ -153,18 +140,14 @@ export function ProgressChart({ measurements, metric, onMetricChange }: Progress
             </AreaChart>
           </ChartContainer>
 
-          <dl className="mt-3 grid grid-cols-3 divide-x divide-border border-y border-border py-3 text-center">
-            {[
-              [t('Start'), `${formatDecimal(start, 1)} ${unit}`],
-              [t('Teraz'), `${formatDecimal(now, 1)} ${unit}`],
-              [t('Zmiana'), formatDelta(now - start, unit)],
-            ].map(([k, v]) => (
-              <div key={k} className="flex flex-col-reverse px-2">
-                <dt className="eyebrow mt-1">{k}</dt>
-                <dd className="num text-[1.5rem]">{v}</dd>
-              </div>
-            ))}
-          </dl>
+          <StatRow
+            className="mt-3"
+            items={[
+              { label: t('Start'), value: formatDecimal(start, 1), unit },
+              { label: t('Teraz'), value: formatDecimal(now, 1), unit },
+              { label: t('Zmiana'), value: formatDelta(now - start, unit) },
+            ]}
+          />
         </>
       )}
     </section>

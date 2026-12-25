@@ -44,7 +44,7 @@ export function RpeSelector({
   return (
     <div className={cn('space-y-1.5', className)}>
       <div className="flex items-baseline justify-between gap-2 px-0.5">
-        <span className="text-xs font-semibold text-muted-foreground">
+        <span className="eyebrow">
           RPE
         </span>
         <span className="text-[11px] text-muted-foreground">{t('jak ciężka była seria?')}</span>

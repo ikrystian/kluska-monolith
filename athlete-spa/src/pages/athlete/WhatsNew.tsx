@@ -43,7 +43,7 @@ export default function WhatsNewPage() {
   }
 
   return (
-    <div className="page space-y-3">
+    <div className="page space-y-4">
       {updates.map(update => (
         <div key={update.id} className="rounded-2xl bg-card p-4">
           <UpdateCard update={update} highlight={newOnArrival.current?.has(update.id)} />

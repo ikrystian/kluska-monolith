@@ -1,5 +1,6 @@
 import { Trophy } from 'lucide-react';
 import type { RecordItem } from '@/components/records/activity-records';
+import { CardHeading } from '@/components/ui/section';
 import { plural, t } from '@/i18n';
 
 /** Records broken in one activity: the result, how much better it is and what it beat. */
@@ -8,15 +9,15 @@ export function ActivityRecords({ items }: { items: RecordItem[] }) {
 
   return (
     <section className="rounded-2xl bg-food/15 p-4">
-      <div className="flex items-center gap-2.5">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-food text-black">
-          <Trophy className="h-5 w-5" />
-        </span>
-        <div>
-          <h3 className="text-[15px] font-bold">{t('Pobite rekordy')}</h3>
-          <p className="text-xs text-muted-foreground">{plural(items.length, 'rekord', 'rekordy', 'rekordów')}</p>
-        </div>
-      </div>
+      <CardHeading
+        icon={
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-food text-black">
+            <Trophy className="h-5 w-5" />
+          </span>
+        }
+        title={t('Pobite rekordy')}
+        note={plural(items.length, 'rekord', 'rekordy', 'rekordów')}
+      />
 
       <ul className="mt-4 grid gap-2.5">
         {items.map(item => (

@@ -12,6 +12,7 @@ import { ChatView } from '@/components/chat/ChatView';
 import { NewConversationDialog } from '@/components/chat/NewConversationDialog';
 import { useChat } from '@/components/chat/hooks/useChat';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/section';
 import { t } from '@/i18n';
 
 const CHAT_PATH = '/athlete/chat';
@@ -31,17 +32,17 @@ function CenteredLoader({ label }: { label: string }) {
 
 function ChatNotFound({ title, onBack }: { title: string; onBack: () => void }) {
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center">
-      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-secondary text-muted-foreground">
-        <MessageSquareOff className="h-7 w-7" />
-      </span>
-      <h2 className="font-display text-xl font-bold uppercase tracking-tight text-foreground">{title}</h2>
-      <p className="max-w-xs text-xs text-muted-foreground">
-        {t('Mogła zostać usunięta albo link jest nieaktualny.')}
-      </p>
-      <Button variant="outline" onClick={onBack}>
-        {t('Wróć do wiadomości')}
-      </Button>
+    <div className="page">
+      <EmptyState
+        icon={MessageSquareOff}
+        title={title}
+        description={t('Mogła zostać usunięta albo link jest nieaktualny.')}
+        action={
+          <Button variant="outline" size="sm" onClick={onBack}>
+            {t('Wróć do wiadomości')}
+          </Button>
+        }
+      />
     </div>
   );
 }

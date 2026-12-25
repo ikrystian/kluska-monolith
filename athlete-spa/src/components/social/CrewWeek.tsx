@@ -4,6 +4,7 @@ import type { FriendActivityItem, SocialUserSummary } from '@/lib/friends';
 import { cn } from '@/lib/utils';
 import { formatDate, formatDecimal, pluralForm, t } from '@/i18n';
 import { SocialAvatar, socialName } from './SocialAvatar';
+import { CardHeading } from '@/components/ui/section';
 
 const MAX_FACES = 3;
 /** The feed asks for at most this many entries (SOCIAL_KEYS.activity). */
@@ -46,10 +47,7 @@ export function CrewWeek({ activity }: { activity: FriendActivityItem[] }) {
 
   return (
     <div className="p-4">
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 className="font-display text-[1.375rem] font-extrabold uppercase leading-none tracking-normal [word-spacing:0.1em]">{t('Tydzień ekipy')}</h2>
-        <span className="truncate text-xs text-muted-foreground">{t('Ostatnie 7 dni')}</span>
-      </div>
+      <CardHeading title={t('Tydzień ekipy')} note={t('Ostatnie 7 dni')} />
 
       <p className="mt-3 flex flex-wrap items-baseline gap-x-5 gap-y-1">
         {totals.map(total => (

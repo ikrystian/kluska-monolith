@@ -1,7 +1,10 @@
 import type { ReactNode } from 'react';
-import { ArrowLeft, Check, ChevronRight, Coffee, Cookie, Loader2, Minus, Moon, Plus, Sun, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, Check, Coffee, Cookie, Loader2, Minus, Moon, Plus, Sun, type LucideIcon } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { SegmentedControl } from '@/components/ui/segmented';
+import { Chip, ChipRow } from '@/components/ui/filter-chips';
+import { RowChevron } from '@/components/ui/pill';
 
 import { MEAL_TYPES, MEAL_TYPE_LABELS, formatGrams, formatKcal, type DiaryGoal, type DiaryTotals, type FoodServing, type MealType } from '@/lib/nutrition';
 import { cn } from '@/lib/utils';
@@ -45,8 +48,20 @@ export function MealPhoto({ type, className, muted }: { type: MealType; classNam
  * icons for a single slim row — used where the picker sits above a long list.
  */
 export function MealTypePicker({ value, onChange, compact }: { value: MealType; onChange: (type: MealType) => void; compact?: boolean }) {
+    if (compact) {
+        return (
+            <SegmentedControl
+                size="sm"
+                fill
+                label={t('Posiłek')}
+                options={MEAL_TYPES.map((type) => ({ value: type, label: MEAL_TYPE_LABELS[type] }))}
+                value={value}
+                onChange={onChange}
+            />
+        );
+    }
     return (
-        <div className={cn('grid grid-cols-4', compact ? 'segmented gap-0.5 rounded-md border border-border p-0.5' : 'gap-1.5')} role="radiogroup" aria-label={t('Posiłek')}>
+        <div className="grid grid-cols-4 gap-1.5" role="radiogroup" aria-label={t('Posiłek')}>
             {MEAL_TYPES.map((type) => {
                 const active = value === type;
                 return (
@@ -57,20 +72,16 @@ export function MealTypePicker({ value, onChange, compact }: { value: MealType; 
                         aria-checked={active}
                         onClick={() => onChange(type)}
                         className={cn(
-                            'press flex min-w-0 items-center font-semibold transition-colors',
-                            compact
-                                ? cn('h-8 justify-center px-1 text-[12.5px]', active ? 'bg-foreground text-background' : 'text-muted-foreground')
-                                : cn('flex-col gap-1.5 text-[11px]', active ? 'text-foreground' : 'text-muted-foreground')
+                            'press flex min-w-0 flex-col items-center gap-1.5 text-[11px] font-semibold transition-colors',
+                            active ? 'text-foreground' : 'text-muted-foreground'
                         )}
                     >
-                        {!compact && (
-                            <MealPhoto
-                                type={type}
-                                muted={!active}
-                                className={cn('aspect-square w-full ring-offset-2 ring-offset-background transition-shadow', active && 'ring-2 ring-food')}
-                            />
-                        )}
-                        <span className={cn('truncate', !compact && 'font-label w-full text-center text-[9.5px] font-bold')}>{MEAL_TYPE_LABELS[type]}</span>
+                        <MealPhoto
+                            type={type}
+                            muted={!active}
+                            className={cn('aspect-square w-full ring-offset-2 ring-offset-background transition-shadow', active && 'ring-2 ring-food')}
+                        />
+                        <span className="font-label w-full truncate text-center text-[9.5px] font-bold">{MEAL_TYPE_LABELS[type]}</span>
                     </button>
                 );
             })}
@@ -138,7 +149,7 @@ export function SubHeader({ title, onBack, action }: { title: string; onBack: ()
 export function SectionLabel({ children, action }: { children: ReactNode; action?: ReactNode }) {
     return (
         <div className="flex items-center justify-between gap-3">
-            <p className="eyebrow uppercase tracking-wide">{children}</p>
+            <p className="eyebrow">{children}</p>
             {action}
         </div>
     );
@@ -229,7 +240,7 @@ export function FoodRow({
             </button>
             {trailing ?? (
                 <span className="grid h-9 w-9 shrink-0 place-items-center">
-                    <ChevronRight className="h-4 w-4 text-muted-foreground/60" />
+                    <RowChevron />
                 </span>
             )}
         </li>
@@ -311,26 +322,14 @@ const MAX_GRAMS = 5000;
 export function UnitPicker({ servings, value, onChange }: { servings: FoodServing[]; value: number | null; onChange: (index: number | null) => void }) {
     const options = [...servings.map((serving, index) => ({ index: index as number | null, label: serving.label, detail: `${formatNumber(serving.grams)} g` })), { index: null, label: t('gramy'), detail: '' }];
     return (
-        <div className="-mx-5 overflow-x-auto px-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="radiogroup" aria-label={t('Jednostka')}>
-            <div className="flex w-max gap-1.5">
-                {options.map((option) => (
-                    <button
-                        key={option.index ?? 'g'}
-                        type="button"
-                        role="radio"
-                        aria-checked={value === option.index}
-                        onClick={() => onChange(option.index)}
-                        className={cn(
-                            'press flex shrink-0 items-baseline gap-1.5 rounded-full px-3.5 py-2 text-[13px] font-semibold transition-colors',
-                            value === option.index ? 'bg-foreground text-background' : 'bg-secondary/60 text-muted-foreground'
-                        )}
-                    >
-                        {option.label}
-                        {option.detail && <span className="text-[11px] font-medium opacity-70">{option.detail}</span>}
-                    </button>
-                ))}
-            </div>
-        </div>
+        <ChipRow className="-mx-5 px-5" label={t('Jednostka')}>
+            {options.map((option) => (
+                <Chip key={option.index ?? 'g'} active={value === option.index} onClick={() => onChange(option.index)}>
+                    {option.label}
+                    {option.detail && <span className="text-[11px] font-medium opacity-70">{option.detail}</span>}
+                </Chip>
+            ))}
+        </ChipRow>
     );
 }
 

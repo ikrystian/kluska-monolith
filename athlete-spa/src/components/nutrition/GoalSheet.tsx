@@ -435,7 +435,7 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
             </section>
 
             <Button type="button" className="h-12 w-full text-[15px]" onClick={handleSave} disabled={isSaving}>
-                {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {isSaving && <Loader2 className="h-4 w-4 animate-spin" />}
                 {t('Zapisz cel · {kcal} kcal', { kcal: formatKcal(calories) })}
             </Button>
         </div>

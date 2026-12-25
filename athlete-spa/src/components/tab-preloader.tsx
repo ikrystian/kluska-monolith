@@ -1,13 +1,14 @@
 import { useEffect } from 'react';
 import { whenIdle } from '@/lib/idle';
 
-/** The tab bar's screens (the dashboard ships with the app itself), most used first. */
+/** The tab bar's screens and the profile from the header (the dashboard ships with the app itself), most used first. */
 const TAB_SCREENS = [
   () => import('@/pages/athlete/Log'),
   () => import('@/pages/athlete/Diet'),
   () => import('@/pages/athlete/Menu'),
-  () => import('@/pages/athlete/You'),
   () => import('@/pages/athlete/Social'),
+  () => import('@/pages/athlete/Chat'),
+  () => import('@/pages/athlete/You'),
 ];
 
 let started = false;

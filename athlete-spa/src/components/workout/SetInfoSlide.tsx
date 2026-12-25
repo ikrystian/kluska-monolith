@@ -323,7 +323,7 @@ export function SetInfoSlide({
   };
 
   return (
-    <div className="flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-border/70 bg-card p-4 sm:p-5 shadow-lg shadow-black/5">
+    <div className="flex h-full flex-col justify-between overflow-hidden rounded-2xl bg-card p-4">
       {/* Scrollable Body to prevent any viewport overflow */}
       <div className="min-h-0 flex-1 overflow-y-auto no-scrollbar space-y-3.5 pr-0.5">
         {/* Card Header: Set Type, Info & Exercise Identity */}
@@ -423,7 +423,7 @@ export function SetInfoSlide({
 
         {/* Previous session benchmark */}
         {hasPrevious && (
-          <div className="flex items-center justify-between gap-2 rounded-2xl bg-secondary/40 border border-border/50 px-3 py-2 text-xs">
+          <div className="flex items-center justify-between gap-2 rounded-xl bg-secondary px-3 py-2 text-xs">
             <div className="flex items-center gap-2 min-w-0">
               <History className="h-4 w-4 shrink-0 text-primary" />
               <div className="min-w-0 truncate">
@@ -577,7 +577,7 @@ export function SetInfoSlide({
           size="lg"
           variant={isCompleted ? 'outline' : 'volt'}
           className={cn(
-            'w-full h-13 text-base font-bold shadow-md transition-all',
+            'w-full h-13 text-base font-bold transition-all',
             isCompleted
               ? 'border-volt/50 bg-volt/10 text-volt hover:bg-volt/20 hover:text-volt'
               : 'shadow-lime/20 press-card'

@@ -8,6 +8,7 @@ import { t, tc, tv } from '@/i18n';
 import { useSnow } from '@/hooks/useSnow';
 import { cn } from '@/lib/utils';
 import { SnowflakeMark } from '@/components/winter/WinterAccents';
+import { Progress } from '@/components/ui/progress';
 import { PetAvatar } from './PetAvatar';
 import { PET_IN_ROOM, PetRoom } from './PetRoom';
 import { MOOD_LABEL, petLine, STAGE_LABEL } from './pet-meta';
@@ -33,9 +34,7 @@ function Stat({ icon: Icon, label, value, color }: { icon: LucideIcon; label: st
         {clamped}
         <span className="text-[0.5em] text-muted-foreground">%</span>
       </p>
-      <div className="mt-1.5 h-[3px] bg-border" role="progressbar" aria-label={label} aria-valuenow={clamped} aria-valuemin={0} aria-valuemax={100}>
-        <div className="h-full transition-[width] duration-300" style={{ width: `${clamped}%`, background: color }} />
-      </div>
+      <Progress className="mt-1.5" size="sm" aria-label={label} color={color} value={clamped} />
     </div>
   );
 }
@@ -161,9 +160,7 @@ export function PetCard() {
 
         {progress.nextStage && (
           <div className="mt-2">
-            <div className="h-[3px] bg-border">
-              <div className="h-full bg-primary transition-[width] duration-300" style={{ width: `${Math.round(progress.stageProgress * 100)}%` }} />
-            </div>
+            <Progress aria-hidden size="sm" value={progress.stageProgress * 100} />
             <p className="mt-1.5 text-[12px] tabular-nums text-muted-foreground">
               {t('{xp} XP do etapu {stage}', { xp: progress.xpToNextStage, stage: STAGE_LABEL[progress.nextStage] })}
             </p>

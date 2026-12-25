@@ -1,17 +1,11 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
-import { format, addDays, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay, getMonth, getYear } from 'date-fns';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
+import { format, startOfMonth, endOfMonth, eachDayOfInterval, isSameDay } from 'date-fns';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { PeriodNav } from '@/components/ui/period-nav';
 import { useCreateDoc, useUser } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { Workout } from '@/lib/types';
@@ -140,46 +134,32 @@ export function ScheduleWorkoutDialog({
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className=" p-0 overflow-hidden gap-0">
-                <div className="p-6 pb-0">
-                    <DialogHeader className="mb-2">
-                        <DialogTitle className="text-2xl font-bold ">{t('Zaplanuj trening')}</DialogTitle>
-                        <DialogDescription className="text-muted-foreground">
+            <DialogContent className="gap-0 overflow-hidden p-0">
+                <div className="p-5 pb-0">
+                    <DialogHeader>
+                        <DialogTitle>{t('Zaplanuj trening')}</DialogTitle>
+                        <DialogDescription>
                             {t('Wybierz czas, aby zaplanować trening')}
                         </DialogDescription>
                     </DialogHeader>
 
                     {/* Month Navigation */}
-                    <div className="flex items-center justify-between mt-6 mb-4">
-                        <h3 className="text-xl font-semibold  capitalize">
-                            {formatDate(currentMonthDate, 'MMMM')}
-                        </h3>
-                        <div className="flex gap-2">
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => handleMonthChange(-1)}
-                                className="h-8 w-8 text-run hover:text-run "
-                            >
-                                <ChevronLeft className="h-5 w-5" />
-                            </Button>
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => handleMonthChange(1)}
-                                className="h-8 w-8 text-run hover:text-run "
-                            >
-                                <ChevronRight className="h-5 w-5" />
-                            </Button>
-                        </div>
-                    </div>
+                    <PeriodNav
+                        className="mb-3 mt-4"
+                        onPrevious={() => handleMonthChange(-1)}
+                        onNext={() => handleMonthChange(1)}
+                        previousLabel={t('Poprzedni miesiąc')}
+                        nextLabel={t('Następny miesiąc')}
+                    >
+                        {formatDate(currentMonthDate, 'LLLL')}
+                    </PeriodNav>
                 </div>
 
                 {/* Horizontal Date Picker */}
                 <div
                     ref={scrollContainerRef}
                     className={cn(
-                        "flex overflow-x-auto pb-6 px-6 gap-2 scrollbar-hide snap-x cursor-grab active:cursor-grabbing",
+                        "flex overflow-x-auto pb-4 px-5 gap-2 scrollbar-hide snap-x cursor-grab active:cursor-grabbing",
                         isDragging && "snap-none" // Disable snap while dragging for smoothness
                     )}
                     style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
@@ -194,38 +174,26 @@ export function ScheduleWorkoutDialog({
                             <button
                                 key={date.toISOString()}
                                 onClick={() => setSelectedDate(date)}
+                                type="button"
+                                aria-pressed={isSelected}
                                 className={cn(
-                                    "press-card flex flex-col items-center justify-center min-w-[70px] h-[90px] rounded-xl transition-all snap-start border-2",
-                                    isSelected
-                                        ? "bg-secondary border-run shadow-[0_0_15px_rgba(37,99,235,0.3)]"
-                                        : "bg-secondary border-transparent "
+                                    'press-card flex h-20 min-w-16 snap-start flex-col items-center justify-center gap-1 rounded-xl',
+                                    isSelected ? 'bg-foreground text-background' : 'bg-secondary text-muted-foreground'
                                 )}
                             >
-                                <span className={cn(
-                                    "text-2xl font-bold mb-1",
-                                    isSelected ? "text-foreground" : "text-muted-foreground"
-                                )}>
-                                    {format(date, 'd')}
-                                </span>
-                                <span className={cn(
-                                    "text-xs font-medium",
-                                    isSelected ? "text-foreground" : "text-muted-foreground"
-                                )}>
-                                    {formatDayName(date)}
-                                </span>
-                                {isSelected && (
-                                    <div className="w-1.5 h-1.5 rounded-full bg-white mt-2" />
-                                )}
+                                <span className="num text-[1.625rem]">{format(date, 'd')}</span>
+                                <span className="text-xs font-semibold">{formatDayName(date)}</span>
                             </button>
                         );
                     })}
                 </div>
 
                 {/* Time Picker */}
-                <div className="px-6 py-4 flex items-center justify-center gap-4">
+                <div className="flex items-center justify-center gap-3 px-5 py-2">
                     <div className="relative">
-                        <input
+                        <Input
                             type="text"
+                            inputMode="numeric"
                             value={hour}
                             onChange={(e) => {
                                 let val = e.target.value.replace(/\D/g, '');
@@ -234,14 +202,14 @@ export function ScheduleWorkoutDialog({
                                 setHour(val);
                             }}
                             onBlur={() => setHour(hour.padStart(2, '0'))}
-                            className="w-24 h-16 bg-secondary border border-border rounded-lg text-center text-3xl font-bold  focus:border-run focus:outline-none focus:ring-1 focus:ring-run"
+                            className="num h-16 w-24 text-center text-[2rem]"
                         />
-                        {/* Blue indicator line/dot simulation if needed, but input border is cleaner */}
                     </div>
-                    <span className="text-4xl font-bold text-muted-foreground">:</span>
+                    <span className="num text-[2rem] text-muted-foreground">:</span>
                     <div className="relative">
-                        <input
+                        <Input
                             type="text"
+                            inputMode="numeric"
                             value={minute}
                             onChange={(e) => {
                                 let val = e.target.value.replace(/\D/g, '');
@@ -250,16 +218,16 @@ export function ScheduleWorkoutDialog({
                                 setMinute(val);
                             }}
                             onBlur={() => setMinute(minute.padStart(2, '0'))}
-                            className="w-24 h-16 bg-secondary border border-border rounded-lg text-center text-3xl font-bold  focus:border-run focus:outline-none focus:ring-1 focus:ring-run"
+                            className="num h-16 w-24 text-center text-[2rem]"
                         />
                     </div>
                 </div>
 
-                <div className="p-6 pt-2">
+                <div className="p-5 pt-3">
                     <Button
                         onClick={handleSchedule}
                         disabled={!selectedDate || isLoading}
-                        className="w-full h-12 text-lg font-semibold  text-black"
+                        className="w-full"
                     >
                         {isLoading ? t('Planowanie...') : t('Zaplanuj trening')}
                     </Button>

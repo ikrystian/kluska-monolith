@@ -12,8 +12,7 @@ import { BigNumber, SectionHeader } from '@/components/ui/section';
 import { cn } from '@/lib/utils';
 import { RUN_LIST_OMIT, jsonFetcher, useCollection, useDoc, useUser } from '@/lib/db-hooks';
 import type { WorkoutLog, Goal, BodyMeasurement, RunningSession, StravaActivity, PlannedWorkout, UserProfile, TrainingPlan } from '@/lib/types';
-import { Target, Weight, Calendar as CalendarIcon, Award, User, CheckSquare, Check, GripVertical, Eye, EyeOff, RotateCcw, LayoutGrid, Trophy, SlidersHorizontal, Users, Activity, UtensilsCrossed, BookOpen, PawPrint, type AnimatedIcon } from '@/components/animated-icons';
-import { ChevronRight } from 'lucide-react';
+import { Target, Calendar as CalendarIcon, Award, CheckSquare, Check, GripVertical, Eye, EyeOff, RotateCcw, LayoutGrid, Trophy, SlidersHorizontal, Users, Activity, UtensilsCrossed, BookOpen, PawPrint, type AnimatedIcon } from '@/components/animated-icons';
 import type { TrainingSessionData } from '@/components/schedule/SessionDetailsDialog';
 import { ActiveChallenges } from '@/components/challenges/ActiveChallenges';
 import { FriendsActivityFeed } from '@/components/social/FriendsActivityFeed';
@@ -32,6 +31,7 @@ import { NutritionToday } from '@/components/dashboard/NutritionToday';
 import { PetCard } from '@/components/pet/PetCard';
 import { KnowledgeSlider } from '@/components/dashboard/KnowledgeSlider';
 import { PlanImageThumb } from '@/components/workout/PlanImage';
+import { RowChevron } from '@/components/ui/pill';
 import { todayISO, type DiaryResponse } from '@/lib/nutrition';
 import { exercisesLabel } from '@/lib/plural';
 import { dateLocale, formatDate, localeTag, plural, t } from '@/i18n';
@@ -112,7 +112,7 @@ function AgendaRow({ date, title, meta, href }: { date: Date; title: string; met
         <span className="block truncate text-[15px] font-semibold leading-tight">{title}</span>
         <span className="block truncate text-xs text-muted-foreground">{meta}</span>
       </span>
-      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+      <RowChevron />
     </Link>
   );
 }
@@ -303,9 +303,13 @@ export default function AthleteDashboardPage() {
     return manual + strava;
   }, [runningSessions, stravaActivities, weekStart, weekEnd]);
 
-  const ranToday =
-    (runningSessions ?? []).some(s => isSameDay(new Date(s.date), today)) ||
-    (stravaActivities ?? []).some(a => isSameDay(new Date(a.date), today));
+  // A run is a workout like any other in the week's numbers.
+  const runDates = useMemo(
+    () => [...(runningSessions ?? []), ...(stravaActivities ?? [])].map(run => new Date(run.date)),
+    [runningSessions, stravaActivities]
+  );
+  const ranToday = runDates.some(date => isSameDay(date, today));
+  const trainedThisWeek = doneThisWeek.length + runDates.filter(date => isWithinInterval(date, { start: weekStart, end: weekEnd })).length;
 
   const weekVolume = doneThisWeek.reduce((sum, w) => sum + logVolume(w), 0);
   const currentWeight = latestMeasurements?.[0]?.weight;
@@ -314,7 +318,7 @@ export default function AthleteDashboardPage() {
 
   const isLoading = workoutsLoading || goalsLoading || measurementsLoading || runningLoading || stravaLoading;
 
-  const weeklyTarget = Math.max(plannedThisWeek.length, doneThisWeek.length, 3);
+  const weeklyTarget = Math.max(plannedThisWeek.length, trainedThisWeek, 3);
 
   // Current week, day by day: completed / planned / rest
   const weekDays = useMemo<WeekDay[]>(() => {
@@ -325,11 +329,11 @@ export default function AthleteDashboardPage() {
         label: formatDate(d, 'EEEEEE'),
         day: d.getDate(),
         isToday: isSameDay(d, today),
-        done: recentWorkouts?.some(w => isSameDay(new Date(w.endTime), d)) || false,
+        done: Boolean(recentWorkouts?.some(w => isSameDay(new Date(w.endTime), d))) || runDates.some(date => isSameDay(date, d)),
         planned: plannedThisWeek.some(p => isSameDay(new Date(p.date), d)),
       };
     });
-  }, [recentWorkouts, plannedThisWeek, weekStart, today]);
+  }, [recentWorkouts, runDates, plannedThisWeek, weekStart, today]);
 
   /* ---------- Cele dnia ---------- */
 
@@ -394,7 +398,7 @@ export default function AthleteDashboardPage() {
         value: String(Math.round(totals.protein)),
         detail: t('z {total} g', { total: proteinTarget }),
         progress: proteinTarget > 0 ? totals.protein / proteinTarget : 0,
-        tone: 'run',
+        tone: 'protein',
         href: '/athlete/nutrition',
       },
     ];
@@ -492,7 +496,7 @@ export default function AthleteDashboardPage() {
                   {t('Twój aktywny plan')} · {plural(activePlan.stages?.[0]?.weeks?.length ?? 0, 'tydzień', 'tygodnie', 'tygodni')}
                 </span>
               </span>
-              <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+              <RowChevron />
             </Link>
           )}
           {activeAssignedPlans.slice(0, 2).map(plan => {
@@ -513,7 +517,7 @@ export default function AthleteDashboardPage() {
                     {plural(plan.stages.length, 'etap', 'etapy', 'etapów')} · {plural(totalWeeks, 'tydzień', 'tygodnie', 'tygodni')}
                   </span>
                 </span>
-                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+                <RowChevron />
               </Link>
             );
           })}
@@ -585,16 +589,16 @@ export default function AthleteDashboardPage() {
   if (isEditing) {
     return (
       <div className="page">
-        <div className="mb-4 flex items-center justify-between gap-3 px-1">
-          <div className="min-w-0">
-            <h2 className="text-lg font-bold leading-tight">{t('Układ ekranu')}</h2>
-            <p className="text-sm text-muted-foreground">{t('Przeciągnij lub ukryj sekcje.')}</p>
-          </div>
-          <Button size="sm" onClick={() => setIsEditing(false)} className="shrink-0">
-            <Check className="h-4 w-4" />
-            {t('Gotowe')}
-          </Button>
-        </div>
+        <SectionHeader
+          title={t('Układ ekranu')}
+          note={t('Przeciągnij lub ukryj sekcje.')}
+          action={
+            <Button size="sm" onClick={() => setIsEditing(false)} className="shrink-0">
+              <Check />
+              {t('Gotowe')}
+            </Button>
+          }
+        />
 
         <Reorder.Group
           as="div"
@@ -617,9 +621,9 @@ export default function AthleteDashboardPage() {
   }
 
   return (
-    <div className="page space-y-7">
+    <div className="page space-y-6">
       <div data-tour="week-strip" className="pt-1">
-        <WeekStrip days={weekDays} doneCount={doneThisWeek.length} target={weeklyTarget} streak={gamification?.streaks.workout} />
+        <WeekStrip days={weekDays} doneCount={trainedThisWeek} target={weeklyTarget} streak={gamification?.streaks.workout} />
       </div>
 
       <div data-tour="today-hero">

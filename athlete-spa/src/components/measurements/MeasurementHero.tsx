@@ -1,8 +1,9 @@
 import { ArrowDownRight, ArrowUpRight, Minus, Plus, Scale } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { PhotoBackdrop } from '@/components/ui/photo-banner';
 import { cn } from '@/lib/utils';
-import { photos, PHOTO_FOCUS } from '@/lib/photos';
+import { photos } from '@/lib/photos';
 import { formatDecimal, plural, t } from '@/i18n';
 import { formatDelta, relativeDays, type SeriesPoint } from './measurement-utils';
 
@@ -64,14 +65,7 @@ export function MeasurementHero({ weights, isLoading, onAdd }: MeasurementHeroPr
 
   return (
     <section className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900">
-      <img
-        src={photos.chalk}
-        alt=""
-        aria-hidden
-        className="absolute inset-0 -z-10 h-full w-full object-cover"
-        style={{ objectPosition: PHOTO_FOCUS[photos.chalk] }}
-      />
-      <span aria-hidden className="photo-scrim absolute inset-0 -z-10" />
+      <PhotoBackdrop src={photos.chalk} eager />
 
       <div className="flex min-h-[20rem] flex-col justify-end px-5 pb-5 pt-14">
         <p className="eyebrow flex items-center gap-1.5">

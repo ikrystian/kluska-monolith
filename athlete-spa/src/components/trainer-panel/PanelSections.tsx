@@ -1,9 +1,10 @@
-import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, CalendarDays, ChevronRight, Dumbbell, Inbox, Layers, Users, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, CalendarDays, Dumbbell, Inbox, Layers, Users, type LucideIcon } from 'lucide-react';
 import type { TrainerRequest } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
+import { SectionHeader, EmptyState } from '@/components/ui/section';
+import { RowChevron } from '@/components/ui/pill';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
 import { formatDate, t, tv } from '@/i18n';
@@ -24,26 +25,6 @@ const initials = (name: string) =>
     .join('')
     .toUpperCase();
 
-function SectionHeader({ id, title, count }: { id: string; title: string; count?: number }) {
-  return (
-    <div className="rule mb-3 flex items-end justify-between gap-2 pt-3">
-      <h2 id={id} className="font-display text-[1.375rem] font-extrabold uppercase leading-none">
-        {title}
-      </h2>
-      {count !== undefined && (
-        <span className="num text-[1.125rem] text-muted-foreground">{String(count).padStart(2, '0')}</span>
-      )}
-    </div>
-  );
-}
-
-function EmptyNote({ children }: { children: ReactNode }) {
-  return (
-    <p className="font-deck max-w-[22rem] text-[1.0625rem] leading-snug text-muted-foreground">
-      {children}
-    </p>
-  );
-}
 
 interface StatTile {
   label: string;
@@ -98,7 +79,7 @@ export function InquiriesSection({
     <section aria-labelledby="panel-inquiries">
       <SectionHeader id="panel-inquiries" title={t('Zapytania o współpracę')} count={requests.length} />
       {requests.length === 0 ? (
-        <EmptyNote>{t('Brak nowych zapytań. Pełna wizytówka zachęca sportowców do kontaktu.')}</EmptyNote>
+        <EmptyState className="border-t-0 py-0" description={t('Brak nowych zapytań. Pełna wizytówka zachęca sportowców do kontaktu.')} />
       ) : (
         <ul className="stagger-rise space-y-4">
           {requests.map(request => (
@@ -140,7 +121,7 @@ export function SchedulePreview({ sessions }: { sessions: PanelSession[] }) {
     <section aria-labelledby="panel-schedule">
       <SectionHeader id="panel-schedule" title={t('Harmonogram · najbliższe 7 dni')} count={sessions.length} />
       {sessions.length === 0 ? (
-        <EmptyNote>{t('Brak zaplanowanych sesji w najbliższym tygodniu.')}</EmptyNote>
+        <EmptyState className="border-t-0 py-0" description={t('Brak zaplanowanych sesji w najbliższym tygodniu.')} />
       ) : (
         <ul className="stagger-rise divide-y divide-border border-y border-border">
           {sessions.map(session => {
@@ -173,7 +154,7 @@ export function AthletesSection({ rows }: { rows: AthleteRow[] }) {
     <section aria-labelledby="panel-athletes">
       <SectionHeader id="panel-athletes" title={t('Przegląd podopiecznych')} count={rows.length} />
       {rows.length === 0 ? (
-        <EmptyNote>{t('Nie masz jeszcze podopiecznych. Gdy przyjmiesz zapytanie, sportowiec pojawi się tutaj.')}</EmptyNote>
+        <EmptyState className="border-t-0 py-0" description={t('Nie masz jeszcze podopiecznych. Gdy przyjmiesz zapytanie, sportowiec pojawi się tutaj.')} />
       ) : (
         <ul className="stagger-rise divide-y divide-border border-y border-border">
           {rows.map(row => (
@@ -199,7 +180,7 @@ export function AthletesSection({ rows }: { rows: AthleteRow[] }) {
                   {row.lastWorkoutAt ? formatDate(row.lastWorkoutAt, 'd MMM') : '–'}
                   <span className="block text-[11px]">{t('ostatni trening')}</span>
                 </span>
-                <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-muted-foreground" />
+                <RowChevron />
               </Link>
             </li>
           ))}

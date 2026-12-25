@@ -4,20 +4,19 @@ import { useDoc, useUser, useCreateDoc } from '@/lib/db-hooks';
 import { Workout, type ExerciseSeries } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-    ArrowLeft, ArrowRight, Calendar, ChevronDown, Clock, Copy, Dumbbell, Edit, Flame, Layers, Lightbulb, Play,
-} from 'lucide-react';
+import { Calendar, ChevronDown, Copy, Dumbbell, Edit, Flame, Lightbulb, Play } from 'lucide-react';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import { useToast } from '@/hooks/use-toast';
 import { supersetLabels } from '@/lib/superset';
 import { SupersetBadge } from '@/components/workout/SupersetMarks';
 import { cn } from '@/lib/utils';
-import { tint } from '@/components/profile/profile-ui';
 import { ScheduleWorkoutDialog } from '@/components/workouts/ScheduleWorkoutDialog';
 import { resolveWorkoutImageUrl } from '@/components/workout/template-meta';
 import {
     exerciseCount, exerciseTypeInfo, levelColor, levelLabel, seriesTarget, topWeight, totalSets,
 } from '@/components/workouts/workout-format';
+import { SectionHeader } from '@/components/ui/section';
+import { NotFound } from '@/components/ui/states';
 import { plural, t, tv } from '@/i18n';
 
 export default function WorkoutDetailsPage() {
@@ -74,7 +73,7 @@ export default function WorkoutDetailsPage() {
 
     if (isLoading) {
         return (
-            <div className="page space-y-5">
+            <div className="page space-y-6">
                 <Skeleton className="h-72 w-full rounded-2xl" />
                 <Skeleton className="h-16 w-full rounded-2xl" />
                 <Skeleton className="h-24 w-full rounded-2xl" />
@@ -85,14 +84,13 @@ export default function WorkoutDetailsPage() {
 
     if (!workout) {
         return (
-            <div className="page py-20 text-center">
-                <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-secondary">
-                    <Dumbbell className="h-6 w-6 text-muted-foreground" />
-                </span>
-                <h2 className="mt-4 font-headline text-2xl font-bold">{t('Nie znaleziono treningu')}</h2>
-                <p className="mb-6 mt-1 text-muted-foreground">{t('Trening o podanym ID nie istnieje lub został usunięty.')}</p>
-                <Button  onClick={() => navigate(-1)}>{t('Wróć')}</Button>
-            </div>
+            <NotFound
+                icon={Dumbbell}
+                title={t('Nie znaleziono treningu')}
+                description={t('Trening o podanym ID nie istnieje lub został usunięty.')}
+                backTo="/athlete/workouts"
+                backLabel={t('Wróć do treningów')}
+            />
         );
     }
 
@@ -103,7 +101,7 @@ export default function WorkoutDetailsPage() {
     const coverUrl = resolveWorkoutImageUrl(workout.imageUrl);
 
     return (
-        <div className="page space-y-4">
+        <div className="page space-y-6">
             {/* Hero: what it is, and the one thing to do with it */}
             <section className="overflow-hidden rounded-2xl bg-primary text-primary-foreground ring-1 ring-inset ring-white/10">
                 {coverUrl && <img src={coverUrl} alt="" className="h-40 w-full object-cover" />}
@@ -166,7 +164,7 @@ export default function WorkoutDetailsPage() {
 
             {workout.description && (
                 <section>
-                    <h2 className="mb-2 px-1 text-xs font-semibold text-muted-foreground">{t('Opis')}</h2>
+                    <SectionHeader title={t('Opis')} />
                     <p className="rounded-2xl bg-card p-4 text-sm leading-relaxed text-muted-foreground">
                         {workout.description}
                     </p>
@@ -175,32 +173,13 @@ export default function WorkoutDetailsPage() {
 
             {/* Exercises */}
             <section>
-                <h2 className="mb-2 px-1 text-xs font-semibold text-muted-foreground">
-                    {t('Plan · {exercises}', { exercises: exerciseCount(workout.exerciseSeries.length) })}
-                </h2>
+                <SectionHeader title={t('Plan')} note={exerciseCount(workout.exerciseSeries.length)} />
                 <ol className="stagger-rise space-y-3">
                     {workout.exerciseSeries.map((series, index) => (
                         <ExerciseRow key={index} series={series} index={index} label={exerciseLabels[index]} color={color} />
                     ))}
                 </ol>
             </section>
-        </div>
-    );
-}
-
-function Stat({
-    icon: Icon, value, unit, label, color,
-}: { icon: typeof Clock; value: string; unit: string; label: string; color: string }) {
-    return (
-        <div className="flex flex-col items-center gap-1 px-2">
-            <span className="grid h-8 w-8 place-items-center" style={{ color }}>
-                <Icon className="h-4 w-4" />
-            </span>
-            <p className="font-display text-4xl font-bold leading-none tabular-nums">
-                {value}
-                {unit && <span className="ml-0.5 font-headline text-xs font-bold text-muted-foreground">{unit}</span>}
-            </p>
-            <p className="text-xs font-semibold text-muted-foreground">{label}</p>
         </div>
     );
 }
@@ -259,7 +238,7 @@ function ExerciseRow({ series, index, label, color }: { series: ExerciseSeries; 
 
             {open && (
                 <div className="space-y-3 border-t border-border/60 bg-secondary/20 p-3">
-                    <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+                    <div className="flex items-center gap-1.5 eyebrow">
                         <TypeIcon className="h-3.5 w-3.5" /> {typeLabel}
                     </div>
                     <div className="overflow-hidden rounded-xl bg-card text-sm">

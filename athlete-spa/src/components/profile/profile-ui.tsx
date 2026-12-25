@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, type LucideIcon } from 'lucide-react';
+import { type LucideIcon } from 'lucide-react';
 import { Label } from '@/components/ui/label';
+import { sectionTitleClass } from '@/components/ui/section';
+import { RowChevron } from '@/components/ui/pill';
 import { cn } from '@/lib/utils';
 
 export const tint = (color: string, pct: number) => `color-mix(in srgb, ${color} ${pct}%, transparent)`;
@@ -28,8 +30,8 @@ export function SettingsGroup({
 }) {
   return (
     <section id={sectionId(title)} data-settings-title={title} className="settings-group scroll-mt-[calc(var(--app-top)+3.5rem)]">
-      <h2 className="mb-2 flex items-baseline gap-2.5 font-display text-[1.375rem] font-extrabold uppercase leading-none">{title}</h2>
-      <div className="divide-y divide-border  border-y border-border">
+      <h2 className={cn(sectionTitleClass, 'mb-3 flex items-baseline gap-2.5')}>{title}</h2>
+      <div className="divide-y divide-border border-y border-border">
         {children}
       </div>
       {footer && <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{footer}</p>}
@@ -94,7 +96,7 @@ export function SettingsLinkRow({
         {description && <p className="mt-0.5 truncate text-xs text-muted-foreground">{description}</p>}
       </div>
       {value !== undefined && <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{value}</span>}
-      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/70" />
+      <RowChevron />
     </>
   );
   const className =

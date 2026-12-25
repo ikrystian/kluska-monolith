@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
 import { ArrowRight, Check, Footprints, Play, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { exercisesLabel, setsLabel } from '@/lib/plural';
+import { exercisesLabel } from '@/lib/plural';
 import { repeatWorkoutPath } from '@/lib/intervals/session-log';
 import { useDoc } from '@/lib/db-hooks';
 import type { PlannedWorkout, Workout, WorkoutLog } from '@/lib/types';
@@ -13,6 +13,7 @@ import { gymPhotosFrom, photos } from '@/lib/photos';
 import { PhotoSlideshow } from '@/components/dashboard/PhotoSlideshow';
 import type { ReactNode } from 'react';
 import { resolveWorkoutImageUrl } from '@/components/workout/template-meta';
+import { Progress } from '@/components/ui/progress';
 
 const volumeOf = (log: WorkoutLog) =>
   log.exercises.reduce(
@@ -91,9 +92,7 @@ export function TodayHero({ active, planned, doneToday, lastWorkout }: TodayHero
       <HeroFrame photo={photos.liftSetup} snow={snow}>
         <Dateline>{t('Trening w toku · {done}/{total} serii', { done, total })}</Dateline>
         <h2 className={heroTitle}>{active.workoutName}</h2>
-        <span className="mt-4 block h-1 overflow-hidden bg-white/20" aria-hidden>
-          <span className="block h-full bg-primary transition-[width] duration-300" style={{ width: `${fraction * 100}%` }} />
-        </span>
+        <Progress aria-hidden size="sm" className="mt-4" indicatorClassName="bg-primary" value={fraction * 100} />
         <Button asChild className={`${onPhotoPrimary} mt-4 w-full`}>
           <Link to={`/athlete/log?logId=${active.id}`}>
             <Play className="fill-current" /> {t('Wróć do treningu')}

@@ -1,33 +1,6 @@
 import type { ReactNode } from 'react';
-import { Minus, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
-
-/** Section opener of the push-ups screens: a hairline, a small label and a condensed title (as Pomiary / Trend). */
-export function PushupsHeading({ kicker, title, action, className }: { kicker: string; title: ReactNode; action?: ReactNode; className?: string }) {
-  return (
-    <div className={cn('rule mb-3 flex items-end justify-between gap-3 pt-3', className)}>
-      <div className="min-w-0">
-        <p className="eyebrow">{kicker}</p>
-        <h2 className="mt-1 truncate font-display text-[1.75rem] font-extrabold uppercase leading-none">{title}</h2>
-      </div>
-      {action}
-    </div>
-  );
-}
-
-/** Small action at the right of a heading: wide caps, no box. */
-export function HeadingLink({ onClick, children }: { onClick: () => void; children: ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="press font-label -my-2 shrink-0 py-2 text-[11px] font-semibold text-muted-foreground active:text-foreground"
-    >
-      {children}
-    </button>
-  );
-}
 
 /** Number with a small unit next to it, the way weights and kilometres are printed in the app. */
 export function Num({ value, unit, className }: { value: ReactNode; unit?: string; className?: string }) {
@@ -36,22 +9,6 @@ export function Num({ value, unit, className }: { value: ReactNode; unit?: strin
       {value}
       {unit && <span className="ml-1 font-body text-[0.4em] font-semibold normal-case text-muted-foreground">{unit}</span>}
     </span>
-  );
-}
-
-/** − value + for correcting a count after the set. */
-export function Stepper({ value, onChange, label }: { value: number; onChange: (value: number) => void; label: string }) {
-  const button = 'grid h-10 w-10 place-items-center rounded-md border border-border press active:bg-secondary';
-  return (
-    <div className="flex items-center gap-1" role="group" aria-label={label}>
-      <button type="button" aria-label={t('Mniej')} onClick={() => onChange(Math.max(0, value - 1))} className={button}>
-        <Minus className="h-4 w-4" />
-      </button>
-      <span className="num w-12 text-center text-[1.75rem]">{value}</span>
-      <button type="button" aria-label={t('Więcej')} onClick={() => onChange(Math.min(999, value + 1))} className={button}>
-        <Plus className="h-4 w-4" />
-      </button>
-    </div>
   );
 }
 

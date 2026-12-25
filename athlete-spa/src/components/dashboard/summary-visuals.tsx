@@ -17,7 +17,8 @@ import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
 import { Globe2 } from 'lucide-react';
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
 import { Skeleton } from '@/components/ui/skeleton';
-import { cn } from '@/lib/utils';
+import { SegmentedControl } from '@/components/ui/segmented';
+import { NoData } from '@/components/ui/states';
 import { formatDate, localeTag, pluralForm, t } from '@/i18n';
 
 /* ---------- Constants & colour identity ---------- */
@@ -136,7 +137,7 @@ export function EquatorCard({ km, isLoading }: { km: number; isLoading: boolean 
     <div className="flex items-center gap-4 rounded-2xl bg-card p-4">
       <EquatorGlobe fraction={fraction} />
       <div className="min-w-0">
-        <p className="text-xs font-semibold text-muted-foreground">{t('Dookoła świata')}</p>
+        <p className="eyebrow">{t('Dookoła świata')}</p>
         {isLoading ? (
           <Skeleton className="mt-2 h-7 w-40" />
         ) : (
@@ -204,7 +205,7 @@ export function TankCard({ tons, isLoading }: { tons: number; isLoading: boolean
 
   return (
     <div className="rounded-2xl bg-card p-4">
-      <p className="text-xs font-semibold text-muted-foreground">{t('Ciężka artyleria')}</p>
+      <p className="eyebrow">{t('Ciężka artyleria')}</p>
       {isLoading ? (
         <Skeleton className="mt-2 h-7 w-40" />
       ) : (
@@ -250,7 +251,7 @@ export function TimeSplit({
   return (
     <div className="rounded-2xl bg-card p-4">
       <div className="flex items-baseline justify-between gap-2">
-        <p className="text-xs font-semibold text-muted-foreground">{t('Czas aktywności')}</p>
+        <p className="eyebrow">{t('Czas aktywności')}</p>
         <p className="font-display text-2xl font-bold tabular-nums">{formatMinutes(total)}</p>
       </div>
       <div className="mt-3 flex h-3 gap-0.5 overflow-hidden rounded-full">
@@ -407,34 +408,22 @@ export function ActivityTrend({
     <div className="rounded-2xl bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-xs font-semibold text-muted-foreground">{t('Aktywność w czasie')}</p>
+          <p className="eyebrow">{t('Aktywność w czasie')}</p>
           <p className="text-xs text-muted-foreground">{t('{metric} na {period}', { metric: m.label, period: GRANULARITY[granularity].noun })}</p>
         </div>
-        <div className="flex segmented rounded-md border border-border p-0.5" role="tablist" aria-label={t('Miara na wykresie')}>
-          {(Object.keys(METRICS) as MetricId[]).map(id => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={metric === id}
-              onClick={() => setMetric(id)}
-              className={cn(
-                'rounded-full px-3 py-1 text-xs font-semibold text-muted-foreground transition-all press',
-                metric === id && 'bg-background text-foreground'
-              )}
-            >
-              {METRICS[id].label}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          size="sm"
+          label={t('Miara na wykresie')}
+          options={(Object.keys(METRICS) as MetricId[]).map(id => ({ value: id, label: METRICS[id].label }))}
+          value={metric}
+          onChange={setMetric}
+        />
       </div>
 
       {isLoading ? (
         <Skeleton className="mt-4 h-48 w-full rounded-2xl" />
       ) : !hasData ? (
-        <div className="mt-4 grid h-48 place-items-center rounded-2xl border border-dashed border-border text-sm text-muted-foreground">
-          {t('Brak danych w tym okresie')}
-        </div>
+        <NoData className="h-48" />
       ) : (
         <ChartContainer config={config} className="mt-4 aspect-auto h-48 w-full">
           <BarChart data={buckets} margin={{ top: 4, right: 4, left: -16, bottom: 0 }} barCategoryGap={2}>

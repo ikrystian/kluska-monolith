@@ -111,13 +111,13 @@ export function GoalCard({ goal, busy, onUpdateProgress, onComplete, onEdit, onS
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={() => onEdit(goal)}>
-              <Pencil className="mr-2 h-4 w-4" /> {t('Edytuj')}
+              <Pencil className="h-4 w-4" /> {t('Edytuj')}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => onShare(goal)}>
-              <Share2 className="mr-2 h-4 w-4" /> {t('Udostępnij')}
+              <Share2 className="h-4 w-4" /> {t('Udostępnij')}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => onDelete(goal)} className="text-destructive focus:text-destructive">
-              <Trash2 className="mr-2 h-4 w-4" /> {t('Usuń')}
+              <Trash2 className="h-4 w-4" /> {t('Usuń')}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -127,12 +127,12 @@ export function GoalCard({ goal, busy, onUpdateProgress, onComplete, onEdit, onS
         <p className={cn('min-w-0 text-xs font-medium', TONE[pace.tone])}>{pace.text}</p>
         {goal.reached ? (
           <Button size="sm" className="shrink-0" disabled={busy} onClick={() => onComplete(goal)}>
-            <Sparkles className="mr-1.5 h-4 w-4" /> {t('Odbierz nagrodę')}
+            <Sparkles className="h-4 w-4" /> {t('Odbierz nagrodę')}
           </Button>
         ) : (
           !goal.auto && (
             <Button size="sm" variant="secondary" className="shrink-0" onClick={() => onUpdateProgress(goal)}>
-              <Plus className="mr-1 h-4 w-4" /> {t('Postęp')}
+              <Plus className="h-4 w-4" /> {t('Postęp')}
             </Button>
           )
         )}

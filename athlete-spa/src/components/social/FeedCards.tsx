@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useSWRConfig } from 'swr';
-import { Activity, Bike, ChevronRight, Dumbbell, Footprints, Loader2, Target, Trash2, Waves, type LucideIcon } from 'lucide-react';
+import { Activity, Bike, Dumbbell, Footprints, Loader2, Target, Trash2, Waves, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+import { RowChevron } from '@/components/ui/pill';
 import { apiFetch, resolveMediaUrl } from '@/lib/api-client';
 import { resolveStoredImageUrl } from '@/lib/upload';
 import { useUser } from '@/lib/db-hooks';
@@ -197,7 +198,7 @@ export function ActivityCard({
       {detailsHref && (
         <span className="flex min-h-11 items-center justify-between border-t border-border px-4 text-[13px] font-semibold">
           {item.type === 'run' ? t('Szczegóły biegu') : t('Szczegóły treningu')}
-          <ChevronRight className="h-4 w-4 text-muted-foreground" />
+          <RowChevron />
         </span>
       )}
     </>
@@ -248,7 +249,7 @@ export function GoalCard({ goal, onProfileClick }: { goal: FriendGoalPost; onPro
         </div>
         <Progress
           value={progress}
-          className="mt-3 h-2"
+          className="mt-3"
           aria-label={t('{title}: {percent}% ukończono', { title: goal.title, percent })}
         />
         <p className="mt-2 flex justify-between gap-3 text-[13px] text-muted-foreground">

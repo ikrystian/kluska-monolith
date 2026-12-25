@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { EmptyState } from '@/components/ui/section';
+import { EmptyState, SectionHeader } from '@/components/ui/section';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
 import { usePet } from '@/hooks/usePet';
@@ -20,6 +20,9 @@ import { ChestArt, type ChestState } from '@/components/pet/ChestArt';
 import { PetStats } from '@/components/pet/PetStats';
 import { CATEGORY_META, itemEffect, MOOD_LABEL, petLine, SLOT_LABEL, STAGE_LABEL } from '@/components/pet/pet-meta';
 import { tint } from '@/components/rewards/reward-meta';
+import { FilterChips } from '@/components/ui/filter-chips';
+import { Progress } from '@/components/ui/progress';
+import { LoadError } from '@/components/ui/states';
 import { localeTag, t, tv } from '@/i18n';
 
 const CATEGORIES: PetItemCategory[] = ['food', 'toy', 'clothes', 'decor'];
@@ -208,7 +211,7 @@ function LootArt({ itemKey }: { itemKey: string }) {
 /* ---------- Ekran ---------- */
 
 export default function PetPage() {
-  const { state, pet, isLoading, error, adopt, buy, feed, play, stroke, equip, setRoom, openChest, rename, switchPet } = usePet();
+  const { state, pet, isLoading, error, refresh, adopt, buy, feed, play, stroke, equip, setRoom, openChest, rename, switchPet } = usePet();
   const [tab, setTab] = useState('care');
   const [category, setCategory] = useState<PetItemCategory>('food');
   const [action, setAction] = useState<PetAction>('idle');
@@ -268,8 +271,8 @@ export default function PetPage() {
 
   if (isLoading) {
     return (
-      <div className="page space-y-4">
-        <Skeleton className="aspect-[320/220] w-full rounded-3xl" />
+      <div className="page space-y-6">
+        <Skeleton className="aspect-[320/220] w-full rounded-2xl" />
         <Skeleton className="h-16 w-full rounded-2xl" />
         <Skeleton className="h-40 w-full rounded-2xl" />
       </div>
@@ -279,7 +282,7 @@ export default function PetPage() {
   if (error || !state) {
     return (
       <div className="page">
-        <EmptyState title={t('Nie udało się wczytać zwierzaka')} description={t('Sprawdź połączenie i spróbuj ponownie.')} />
+        <LoadError title={t('Nie udało się wczytać zwierzaka')} onRetry={() => void refresh()} />
       </div>
     );
   }
@@ -339,7 +342,7 @@ export default function PetPage() {
     });
 
   return (
-    <div className="page space-y-4">
+    <div className="page space-y-6">
       {/* Pokój */}
       <PetRoom
         background={state.room.background}
@@ -418,9 +421,7 @@ export default function PetPage() {
             {t('{stage} · poz. {level}', { stage: STAGE_LABEL[pet.progress.stage], level: pet.progress.level })}
           </span>
         </div>
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-secondary">
-          <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${Math.round(pet.progress.stageProgress * 100)}%` }} />
-        </div>
+        <Progress className="mt-3" size="lg" value={pet.progress.stageProgress * 100} aria-label={t('Postęp poziomu')} />
         <p className="mt-1.5 text-xs text-muted-foreground">
           {pet.progress.nextStage
             ? t('Jeszcze {xp} pkt doświadczenia do etapu {stage} — rośnie z każdym kilometrem i każdą toną.', {
@@ -444,9 +445,9 @@ export default function PetPage() {
         </TabsList>
 
         {/* Opieka */}
-        <TabsContent value="care" className="space-y-4">
+        <TabsContent value="care" className="space-y-6">
           <section>
-            <h2 className="mb-2 px-1 text-[15px] font-semibold">{t('Nakarm')}</h2>
+            <SectionHeader title={t('Nakarm')} />
             {food.length === 0 ? (
               <EmptyState
                 title={t('Plecak jest pusty')}
@@ -484,7 +485,7 @@ export default function PetPage() {
           </section>
 
           <section>
-            <h2 className="mb-2 px-1 text-[15px] font-semibold">{t('Pobaw się')}</h2>
+            <SectionHeader title={t('Pobaw się')} />
             {toys.length === 0 ? (
               <EmptyState
                 title={t('Nie masz jeszcze zabawek')}
@@ -523,23 +524,12 @@ export default function PetPage() {
 
         {/* Sklep */}
         <TabsContent value="shop" className="space-y-3">
-          <div className="grid grid-cols-4 gap-1.5" role="tablist" aria-label={t('Kategoria')}>
-            {CATEGORIES.map(entry => (
-              <button
-                key={entry}
-                type="button"
-                role="tab"
-                aria-selected={category === entry}
-                onClick={() => setCategory(entry)}
-                className={cn(
-                  'press h-10 min-w-0 truncate rounded-full px-1 text-[13px] font-semibold transition-colors',
-                  category === entry ? 'bg-foreground text-background' : 'bg-card text-muted-foreground'
-                )}
-              >
-                {CATEGORY_META[entry].label}
-              </button>
-            ))}
-          </div>
+          <FilterChips
+            label={t('Kategoria')}
+            chips={CATEGORIES.map(entry => ({ id: entry, label: CATEGORY_META[entry].label }))}
+            value={category}
+            onChange={setCategory}
+          />
 
           <div className="divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
             {shopItems.map(item => {
@@ -577,9 +567,9 @@ export default function PetPage() {
         </TabsContent>
 
         {/* Szafa i pokój */}
-        <TabsContent value="wardrobe" className="space-y-4">
+        <TabsContent value="wardrobe" className="space-y-6">
           <section>
-            <h2 className="mb-2 px-1 text-[15px] font-semibold">{t('Ubranka')}</h2>
+            <SectionHeader title={t('Ubranka')} />
             {state.catalog.some(item => item.category === 'clothes' && owned.has(item.key)) ? (
               <div className="divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
                 {SLOTS.flatMap(slot =>
@@ -627,7 +617,7 @@ export default function PetPage() {
           </section>
 
           <section>
-            <h2 className="mb-2 px-1 text-[15px] font-semibold">{t('Otoczenie')}</h2>
+            <SectionHeader title={t('Otoczenie')} />
             <div className="grid grid-cols-2 gap-2">
               {state.catalog
                 .filter(item => item.decor === 'background' && owned.has(item.key))
@@ -652,7 +642,7 @@ export default function PetPage() {
 
           {state.catalog.some(item => item.decor === 'furniture' && owned.has(item.key)) && (
             <section>
-              <h2 className="mb-2 px-1 text-[15px] font-semibold">{t('Meble')}</h2>
+              <SectionHeader title={t('Meble')} />
               <div className="grid grid-cols-3 gap-2">
                 {state.catalog
                   .filter(item => item.decor === 'furniture' && owned.has(item.key))

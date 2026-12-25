@@ -1,7 +1,9 @@
 import { useMemo, useRef, useState } from 'react';
 import { differenceInCalendarDays } from 'date-fns';
-import { ArrowLeftRight, ChevronsLeftRight, ImageOff, TrendingDown, TrendingUp } from 'lucide-react';
+import { ChevronsLeftRight, ImageOff, TrendingDown, TrendingUp } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { SegmentedControl } from '@/components/ui/segmented';
+import { SectionHeader } from '@/components/ui/section';
 import { resolveMediaUrl } from '@/lib/api-client';
 import type { BodyMeasurement } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -140,33 +142,26 @@ export function PhotoComparison({ measurements }: { measurements: BodyMeasuremen
   const dayGap = distinct ? Math.abs(differenceInCalendarDays(new Date(after.date), new Date(before.date))) : null;
 
   return (
-    <section className="rule pt-3">
-      <div className="flex items-end justify-between gap-3">
-        <div>
-          <p className="eyebrow flex items-center gap-1.5">
-            <ArrowLeftRight className="h-3.5 w-3.5" /> {t('Sylwetka')}
-          </p>
-          <h2 className="mt-1 font-display text-[1.75rem] font-extrabold uppercase leading-none">{t('Przed i po')}</h2>
-        </div>
-        {withPhotos.length > 1 && (
-          <div className="flex segmented rounded-md border border-border p-0.5" role="group" aria-label={t('Tryb porównania')}>
-            {([['side', t('Obok')], ['slider', t('Suwak')]] as const).map(([id, text]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setMode(id)}
-                aria-pressed={mode === id}
-                className={cn(
-                  'press px-3 py-1 text-xs font-bold transition-colors',
-                  mode === id ? 'bg-foreground text-background' : 'text-muted-foreground'
-                )}
-              >
-                {text}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+    <section>
+      <SectionHeader
+        kicker={t('Sylwetka')}
+        title={t('Przed i po')}
+        action={
+          withPhotos.length > 1 ? (
+            <SegmentedControl
+              size="sm"
+              className="shrink-0"
+              label={t('Tryb porównania')}
+              options={[
+                { value: 'side', label: t('Obok') },
+                { value: 'slider', label: t('Suwak') },
+              ]}
+              value={mode}
+              onChange={setMode}
+            />
+          ) : undefined
+        }
+      />
 
       <div className="mt-4">
         {mode === 'slider' && withPhotos.length > 1 ? <Slider before={before} after={after} /> : <SideBySide before={before} after={after} />}

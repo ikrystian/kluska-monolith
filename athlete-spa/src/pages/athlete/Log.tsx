@@ -5,24 +5,21 @@ import { useState, useEffect, useMemo, useRef, useCallback, memo, Fragment, type
 import { useForm, useFieldArray, useWatch, FormProvider, useFormContext, type Control, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { PlusCircle, Trash2, Copy, Save, Loader2, Dumbbell, ArrowLeft, ArrowRight, Play, ChevronDown, LayoutList, GalleryHorizontal, Check, Timer, AlertCircle, Minus, Plus, X, Camera, Image as ImageIcon, Footprints, BookOpen, House, Flame } from 'lucide-react';
+import { PlusCircle, Trash2, Copy, Save, Loader2, Dumbbell, ArrowLeft, ArrowRight, Play, ChevronDown, LayoutList, GalleryHorizontal, Check, Timer, AlertCircle, Minus, Plus, X, Camera, Image as ImageIcon, House, Flame } from 'lucide-react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { Button } from '@/components/ui/button';
 import { FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import {
   type Workout,
   type Exercise,
   type WorkoutLog,
-  type UserProfile,
   SetType,
   TrainingLevel,
-  type ExerciseSeries,
   type WorkoutSet,
-  type PlanDayRef
+  type PlanDayRef,
 } from '@/lib/types';
 import { TrainingStart } from '@/components/workout/start/TrainingStart';
 import { intervalRepeatPath } from '@/lib/intervals/session-log';
@@ -66,17 +63,6 @@ import { ExerciseHistoryBadge } from '@/components/workout/ExerciseProgressIndic
 import { SpotifyWidget } from '@/components/workout/SpotifyWidget';
 import { ExerciseThumb } from '@/components/shared/exercises/ExerciseCardParts';
 import { AddExerciseSheet } from '@/components/workout/AddExerciseSheet';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { EmptyState } from '@/components/ui/section';
 import { exercisesLabel, plural, pluralForm, setsLabel } from '@/lib/plural';
 import { formatDate, localeTag, t, tv } from '@/i18n';
@@ -90,6 +76,10 @@ import { cn } from '@/lib/utils';
 import { useSWRConfig } from 'swr';
 import { purgePersistedEntries } from '@/lib/swr-cache';
 import { ImageCropDialog, STORY_ASPECT } from '@/components/shared/ImageCropDialog';
+import { SegmentedControl } from '@/components/ui/segmented';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { StatRow } from '@/components/ui/stat';
+import { Progress } from '@/components/ui/progress';
 
 /**
  * Every locally-held `workoutLogs` list read (the active-workout lookup, the
@@ -545,12 +535,13 @@ function SessionSegments({ control }: { control: LogControl }) {
         const total = s.sets?.length ?? 0;
         const done = s.sets?.filter(set => set.completed).length ?? 0;
         return (
-          <span key={i} className="h-1 flex-1 overflow-hidden rounded-full bg-secondary">
-            <span
-              className={cn('block h-full rounded-full transition-[width] duration-300', total > 0 && done === total ? 'bg-volt' : 'bg-primary')}
-              style={{ width: `${total > 0 ? (done / total) * 100 : 0}%` }}
-            />
-          </span>
+          <Progress
+            key={i}
+            size="sm"
+            className="flex-1"
+            indicatorClassName={total > 0 && done === total ? undefined : 'bg-primary'}
+            value={total > 0 ? (done / total) * 100 : 0}
+          />
         );
       })}
     </div>
@@ -1254,20 +1245,13 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
             <h2 className="mt-1 line-clamp-2 font-display text-[3rem] font-bold uppercase leading-[0.95]">{form.getValues('workoutName')}</h2>
           </div>
 
-          <div className="grid grid-cols-3 divide-x divide-border/50 rounded-2xl bg-card py-3.5 text-center">
-            <div>
-              <p className="font-display text-[1.875rem] font-bold leading-none tabular-nums">{elapsedMinutes}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{pluralForm(elapsedMinutes, 'minuta', 'minuty', 'minut')}</p>
-            </div>
-            <div>
-              <p className="font-display text-[1.875rem] font-bold leading-none tabular-nums">{loggedSetsCount}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{pluralForm(loggedSetsCount, 'seria', 'serie', 'serii')}</p>
-            </div>
-            <div>
-              <p className="font-display text-[1.875rem] font-bold leading-none tabular-nums">{Math.round(finishedVolume).toLocaleString(localeTag())}</p>
-              <p className="mt-1 text-xs text-muted-foreground">{t('kg objętości')}</p>
-            </div>
-          </div>
+          <StatRow
+            items={[
+              { value: elapsedMinutes, label: pluralForm(elapsedMinutes, 'minuta', 'minuty', 'minut') },
+              { value: loggedSetsCount, label: pluralForm(loggedSetsCount, 'seria', 'serie', 'serii') },
+              { value: Math.round(finishedVolume).toLocaleString(localeTag()), label: t('kg objętości') },
+            ]}
+          />
 
           <DetectedGym status={workoutGym.status} match={workoutGym.match} onDismiss={workoutGym.dismiss} />
 
@@ -1306,30 +1290,21 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
           </Button>
           <Button onClick={() => setIsFinished(false)} variant="ghost" className="w-full">{t('Wróć do treningu')}</Button>
 
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
+          <ConfirmDialog
+            trigger={
               <Button variant="ghost" className="w-full text-destructive active:text-destructive">{t('Odrzuć bez zapisywania')}</Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>{t('Odrzucić trening?')}</AlertDialogTitle>
-                <AlertDialogDescription>
-                  {loggedSetsCount > 0
-                    ? t('Stracisz bezpowrotnie {sets} i {minutes} pracy. Tego nie da się cofnąć.', {
-                      sets: setsLabel(loggedSetsCount),
-                      minutes: plural(elapsedMinutes, 'minuta', 'minuty', 'minut'),
-                    })
-                    : t('Sesja zostanie usunięta bez zapisu. Tego nie da się cofnąć.')}
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>{t('Wróć do treningu')}</AlertDialogCancel>
-                <AlertDialogAction onClick={handleDiscardWorkout} className="bg-destructive text-destructive-foreground">
-                  {loggedSetsCount > 0 ? t('Zaryzykuję, odrzuć') : t('Odrzuć')}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+            }
+            title={t('Odrzucić trening?')}
+            description={loggedSetsCount > 0
+            ? t('Stracisz bezpowrotnie {sets} i {minutes} pracy. Tego nie da się cofnąć.', {
+              sets: setsLabel(loggedSetsCount),
+              minutes: plural(elapsedMinutes, 'minuta', 'minuty', 'minut'),
+            })
+            : t('Sesja zostanie usunięta bez zapisu. Tego nie da się cofnąć.')}
+            confirmLabel={loggedSetsCount > 0 ? t('Zaryzykuję, odrzuć') : t('Odrzuć')}
+            cancelLabel={t('Wróć do treningu')}
+            onConfirm={handleDiscardWorkout}
+          />
         </div>
       </div>
       </>
@@ -1384,32 +1359,16 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                 </span>
               </button>
 
-              <div className="flex h-8 shrink-0 items-center segmented rounded-md border border-border p-0.5" role="tablist" aria-label={t('Przełącznik widoku')}>
-                <button
-                  type="button"
-                  aria-label={t('Widok listy')}
-                  aria-pressed={viewMode === 'list'}
-                  onClick={() => handleViewModeChange('list')}
-                  className={cn(
-                    'press grid h-7 w-7.5 place-items-center rounded-lg transition-colors',
-                    viewMode === 'list' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
-                  )}
-                >
-                  <LayoutList className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  aria-label={t('Widok karuzeli')}
-                  aria-pressed={viewMode === 'carousel'}
-                  onClick={() => handleViewModeChange('carousel')}
-                  className={cn(
-                    'press grid h-7 w-7.5 place-items-center rounded-lg transition-colors',
-                    viewMode === 'carousel' ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground hover:text-foreground'
-                  )}
-                >
-                  <GalleryHorizontal className="h-3.5 w-3.5" />
-                </button>
-              </div>
+              <SegmentedControl
+                size="sm"
+                label={t('Przełącznik widoku')}
+                options={[
+                  { value: 'list', label: null, icon: LayoutList, ariaLabel: t('Widok listy') },
+                  { value: 'carousel', label: null, icon: GalleryHorizontal, ariaLabel: t('Widok karuzeli') },
+                ]}
+                value={viewMode}
+                onChange={handleViewModeChange}
+              />
 
               <ElapsedClock startTime={startTime} />
               <Button type="submit" size="sm" variant="volt">
@@ -1432,26 +1391,6 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                     </FormItem>
                   )}
                 />
-                <div className="flex h-10 shrink-0 items-center segmented rounded-md border border-border p-0.5">
-                  <button
-                    type="button"
-                    aria-label={t('Widok listy')}
-                    aria-pressed={viewMode === 'list'}
-                    onClick={() => handleViewModeChange('list')}
-                    className={cn('press grid h-8 w-9 place-items-center rounded-lg transition-colors', viewMode === 'list' ? 'bg-background text-foreground' : 'text-muted-foreground')}
-                  >
-                    <LayoutList className="h-4 w-4" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label={t('Widok karuzeli')}
-                    aria-pressed={viewMode === 'carousel'}
-                    onClick={() => handleViewModeChange('carousel')}
-                    className={cn('press grid h-8 w-9 place-items-center rounded-lg transition-colors', viewMode === 'carousel' ? 'bg-background text-foreground' : 'text-muted-foreground')}
-                  >
-                    <GalleryHorizontal className="h-4 w-4" />
-                  </button>
-                </div>
               </div>
             )}
 
@@ -1819,13 +1758,13 @@ function RirButton({
                 className={cn(
                   'flex h-10 flex-col items-center justify-center rounded-xl border text-sm font-bold tabular-nums transition-all press',
                   selected
-                    ? 'border-primary bg-primary text-primary-foreground'
+                    ? 'border-foreground bg-foreground text-background'
                     : 'border-border/60 bg-secondary/40 text-foreground hover:bg-secondary'
                 )}
               >
                 <span className="leading-none">{option}</span>
                 {option === 0 && (
-                  <span className={cn('mt-0.5 text-[9px] font-medium leading-none', selected ? 'text-primary-foreground/85' : 'text-muted-foreground')}>
+                  <span className={cn('mt-0.5 text-[9px] font-medium leading-none', selected ? 'text-background/85' : 'text-muted-foreground')}>
                     {t('upadek')}
                   </span>
                 )}
@@ -2317,27 +2256,17 @@ const ExerciseCard = memo(function ExerciseCard({ index, exerciseDetails, onRemo
           </button>
         )}
         {exerciseType === 'weight' && <PlateCalculator targetWeight={heaviestPlannedWeight} />}
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
+        <ConfirmDialog
+          trigger={
             <button type="button" aria-label={t('Usuń ćwiczenie')} className="press grid h-9 w-9 shrink-0 place-items-center rounded-xl text-muted-foreground active:bg-secondary">
               <Trash2 className="h-4 w-4" />
             </button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>{t('Usunąć ćwiczenie?')}</AlertDialogTitle>
-              <AlertDialogDescription>
-                {t('Wszystkie serie tego ćwiczenia zostaną utracone.')}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
-              <AlertDialogAction onClick={() => onRemoveExercise(index)} className="bg-destructive text-destructive-foreground">
-                {t('Usuń')}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+          }
+          title={t('Usunąć ćwiczenie?')}
+          description={t('Wszystkie serie tego ćwiczenia zostaną utracone.')}
+          confirmLabel={t('Usuń')}
+          onConfirm={() => onRemoveExercise(index)}
+        />
       </div>
 
       {/* Adding a set stays at the top, above the table: new sets appear
@@ -2652,22 +2581,14 @@ const ExerciseCard = memo(function ExerciseCard({ index, exerciseDetails, onRemo
         </AnimatePresence>
       </div>
 
-      <AlertDialog open={pendingDeleteSetIndex !== null} onOpenChange={(open) => !open && setPendingDeleteSetIndex(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('Usunąć serię?')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('Seria {number} zostanie usunięta z tego ćwiczenia.', { number: (pendingDeleteSetIndex ?? 0) + 1 })}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
-            <AlertDialogAction onClick={confirmDeleteSet} className="bg-destructive text-destructive-foreground">
-              {t('Usuń')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={pendingDeleteSetIndex !== null}
+        onOpenChange={(open) => !open && setPendingDeleteSetIndex(null)}
+        title={t('Usunąć serię?')}
+        description={t('Seria {number} zostanie usunięta z tego ćwiczenia.', { number: (pendingDeleteSetIndex ?? 0) + 1 })}
+        confirmLabel={t('Usuń')}
+        onConfirm={confirmDeleteSet}
+      />
     </div>
   )
 });

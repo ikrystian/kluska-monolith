@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarCheck, ChevronRight, Info, Layers, Medal, Settings2, Target, Trophy, Zap, type LucideIcon } from 'lucide-react';
+import { CalendarCheck, Info, Layers, Medal, Settings2, Target, Trophy, Zap, type LucideIcon } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { useCreateDoc, useUser } from '@/lib/db-hooks';
@@ -16,36 +16,13 @@ import { PushupsSettingsSheet } from '@/components/pushups/PushupsSettingsSheet'
 import { PushupsLevelSheet } from '@/components/pushups/PushupsLevelSheet';
 import { PushupsCharts } from '@/components/pushups/PushupsCharts';
 import { PushupsHistory } from '@/components/pushups/PushupsHistory';
-import { PushupsHeading } from '@/components/pushups/pushups-ui';
 import { levelLabel } from '@/components/pushups/pushups-format';
+import { Stat, StatRow } from '@/components/ui/stat';
+import { RowChevron } from '@/components/ui/pill';
+import { SectionHeader } from '@/components/ui/section';
 import { formatNumber, t } from '@/i18n';
 
 const SESSION = '/athlete/pushups/session';
-
-/** Value under a small label, divided from its neighbours by a hairline (as on Cele i nagrody). */
-function Counter({ icon: Icon, label, value, accent }: { icon: LucideIcon; label: string; value: string; accent?: boolean }) {
-  return (
-    <div className="min-w-0 px-3 py-3 first:pl-0 last:pr-0">
-      <p className="eyebrow flex items-center gap-1.5 truncate">
-        <Icon className="h-3 w-3 shrink-0 text-primary" />
-        <span className="truncate">{label}</span>
-      </p>
-      <p className={accent ? 'num mt-1 truncate text-[1.75rem] text-volt' : 'num mt-1 truncate text-[1.75rem]'}>{value}</p>
-    </div>
-  );
-}
-
-function Lifetime({ value, unit, label }: { value: string; unit?: string; label: string }) {
-  return (
-    <div className="min-w-0">
-      <p className="num text-[1.5rem]">
-        {value}
-        {unit && <span className="ml-1 font-body text-xs font-semibold text-muted-foreground">{unit}</span>}
-      </p>
-      <p className="mt-1 truncate text-xs text-muted-foreground">{label}</p>
-    </div>
-  );
-}
 
 /** One row of the shortcuts under the counters: icon, label, chevron. */
 function ShortcutRow({ to, onClick, icon: Icon, label, detail }: { to?: string; onClick?: () => void; icon: LucideIcon; label: string; detail: string }) {
@@ -56,7 +33,7 @@ function ShortcutRow({ to, onClick, icon: Icon, label, detail }: { to?: string; 
         <span className="block text-[15px] font-semibold leading-snug">{label}</span>
         <span className="block truncate text-xs text-muted-foreground">{detail}</span>
       </span>
-      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+      <RowChevron />
     </>
   );
   const className = 'row-tap flex w-full items-center gap-3 py-3 text-left';
@@ -118,7 +95,7 @@ export default function PushupsPage() {
   };
 
   return (
-    <div className="page space-y-7">
+    <div className="page space-y-6">
       <section>
         <PushupsHero
           state={state}
@@ -136,17 +113,26 @@ export default function PushupsPage() {
         ) : (
           sessions.length > 0 && (
             <>
-              <div className="grid grid-cols-3 divide-x divide-border border-b border-border">
-                <Counter icon={Trophy} label={t('Rekord testu')} value={String(stats.bestTest)} accent={stats.goalReached} />
-                <Counter icon={Medal} label={t('Najlepsza seria')} value={String(stats.bestSet)} />
-                <Counter icon={CalendarCheck} label={t('Tygodnie z rzędu')} value={String(stats.weekStreak)} />
-              </div>
+              <StatRow
+                className="border-t-0"
+                items={[
+                  {
+                    icon: Trophy,
+                    color: 'hsl(var(--primary))',
+                    label: t('Rekord testu'),
+                    value: stats.bestTest,
+                    valueColor: stats.goalReached ? 'hsl(var(--volt))' : undefined,
+                  },
+                  { icon: Medal, color: 'hsl(var(--primary))', label: t('Najlepsza seria'), value: stats.bestSet },
+                  { icon: CalendarCheck, color: 'hsl(var(--primary))', label: t('Tygodnie z rzędu'), value: stats.weekStreak },
+                ]}
+              />
               <div className="pt-3.5">
                 <p className="eyebrow">{t('Twój dorobek')}</p>
                 <div className="mt-2 grid grid-cols-3 gap-3">
-                  <Lifetime value={formatNumber(stats.total)} label={t('Wszystkie pompki')} />
-                  <Lifetime value={String(stats.trainingDays)} label={t('Treningi z planu')} />
-                  <Lifetime value={`≈ ${formatNumber(Math.round(estimateKcal(stats.total, weight)))}`} unit="kcal" label={t('Spalone kalorie')} />
+                  <Stat size="sm" value={formatNumber(stats.total)} label={t('Wszystkie pompki')} />
+                  <Stat size="sm" value={String(stats.trainingDays)} label={t('Treningi z planu')} />
+                  <Stat size="sm" value={`≈ ${formatNumber(Math.round(estimateKcal(stats.total, weight)))}`} unit="kcal" label={t('Spalone kalorie')} />
                 </div>
               </div>
             </>
@@ -169,7 +155,7 @@ export default function PushupsPage() {
 
       {!state.started && !isLoading && (
         <section>
-          <PushupsHeading kicker={t('{count} poziomów po {days} dni', { count: LEVEL_COUNT, days: DAYS_PER_LEVEL })} title={t('Plan treningowy')} />
+          <SectionHeader kicker={t('{count} poziomów po {days} dni', { count: LEVEL_COUNT, days: DAYS_PER_LEVEL })} title={t('Plan treningowy')} />
           <ShortcutRow icon={Layers} label={t('Zobacz wszystkie poziomy')} detail={t('Od pierwszej pompki do setki w jednej serii')} onClick={() => setLevelsOpen(true)} />
         </section>
       )}
@@ -180,7 +166,7 @@ export default function PushupsPage() {
       {!isLoading && sessions.length > 0 && <PushupsHistory sessions={sessions} onChanged={refetch} />}
 
       <section>
-        <PushupsHeading kicker={t('Poradnik')} title={t('Jak to działa')} />
+        <SectionHeader kicker={t('Poradnik')} title={t('Jak to działa')} />
         <Accordion type="single" collapsible className="border-y border-border">
           <AccordionItem value="plan">
             <AccordionTrigger className="text-[15px] font-semibold">{t('Plan treningowy')}</AccordionTrigger>
@@ -209,7 +195,7 @@ export default function PushupsPage() {
         </Accordion>
         <Link to="/athlete/exercises" className="row-tap flex items-center justify-between border-b border-border py-3 text-sm font-semibold">
           {t('Warianty pompek w bazie ćwiczeń')}
-          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+          <RowChevron />
         </Link>
         <p className="mt-3 flex items-start gap-1.5 text-xs text-muted-foreground">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />

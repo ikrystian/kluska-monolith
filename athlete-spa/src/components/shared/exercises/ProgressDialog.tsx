@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { Exercise, WorkoutLog } from '@/lib/types';
+import { WorkoutLog } from '@/lib/types';
 import { useCollection } from '@/lib/db-hooks';
 import {
   Dialog,
@@ -10,7 +10,8 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
-import { Loader2, LineChart as ChartIcon } from 'lucide-react';
+import { NoData } from '@/components/ui/states';
+import { Loader2 } from 'lucide-react';
 import {
   LineChart,
   Line,
@@ -117,20 +118,15 @@ export function ProgressDialog({
             <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
           </div>
         ) : chartData.length < 2 ? (
-          <div className="h-[300px] flex flex-col items-center justify-center text-center p-4 border-2 border-dashed rounded-lg">
-            <ChartIcon className="h-12 w-12 text-muted-foreground mb-4" />
-            <p className="text-muted-foreground">{t('Za mało danych, aby wyświetlić wykres.')}</p>
-            <p className="text-sm text-muted-foreground">
-              {chartData.length === 0
+          <NoData
+            className="h-[300px]"
+            title={t('Za mało danych, aby wyświetlić wykres.')}
+            hint={
+              chartData.length === 0
                 ? t('Nie znaleziono żadnych ukończonych treningów z tym ćwiczeniem.')
-                : t('Wykonaj to ćwiczenie w co najmniej dwóch treningach, aby zobaczyć postęp.')}
-            </p>
-            {chartData.length === 1 && (
-              <p className="text-xs text-muted-foreground mt-2">
-                {t('Znaleziono 1 trening. Dodaj jeszcze jeden, aby zobaczyć wykres.')}
-              </p>
-            )}
-          </div>
+                : t('Znaleziono 1 trening. Dodaj jeszcze jeden, aby zobaczyć wykres.')
+            }
+          />
         ) : (
           <div className="h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">

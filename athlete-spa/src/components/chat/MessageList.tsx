@@ -82,16 +82,16 @@ export function MessageList({
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
         </div>
       ) : messages.length === 0 ? (
-        <div className="mx-auto my-6 max-w-sm rounded-3xl border border-border/70 bg-card/60 p-5 text-center shadow-xs">
+        <div className="mx-auto my-6 max-w-sm rounded-2xl bg-card p-5 text-center">
           <div className="relative mx-auto mb-3 h-16 w-16">
-            <TrainerAvatar trainer={contact} className="h-16 w-16 text-xl ring-2 ring-primary/40" />
+            <TrainerAvatar trainer={contact} className="h-16 w-16 text-xl" />
             {isTrainer && (
               <span className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full bg-volt text-[10px] font-black text-background ring-2 ring-card">
                 ✓
               </span>
             )}
           </div>
-          <h3 className="font-display text-xl font-bold uppercase tracking-tight text-foreground">{t('Rozpocznij rozmowę')}</h3>
+          <h3 className="font-display text-[1.375rem] font-extrabold uppercase leading-none">{t('Rozpocznij rozmowę')}</h3>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
             {isTrainer
               ? t('Napisz do {name}. Zadaj pytanie o technikę, plan treningowy, zalecenia dietetyczne lub wspólną współpracę.', {
@@ -102,13 +102,13 @@ export function MessageList({
 
           {onSendStarter && isTrainer && (
             <div className="mt-4 space-y-1.5 text-left">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{t('Szybkie pytania:')}</p>
+              <p className="eyebrow">{t('Szybkie pytania:')}</p>
               {TRAINER_STARTERS.map(starter => (
                 <button
                   key={starter}
                   type="button"
                   onClick={() => onSendStarter(starter)}
-                  className="w-full rounded-xl border border-border/60 bg-background/80 p-2 text-left text-xs text-foreground/90 transition-all press-card active:bg-primary/5"
+                  className="press-card flex min-h-11 w-full items-center rounded-xl bg-secondary px-3 py-2 text-left text-[13px]"
                 >
                   {starter}
                 </button>

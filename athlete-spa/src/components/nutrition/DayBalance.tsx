@@ -1,7 +1,8 @@
 import { PencilLine, Target } from 'lucide-react';
 
-import { MACROS, formatGrams, formatKcal, type DiaryGoal, type DiaryTotals } from '@/lib/nutrition';
+import { formatKcal, type DiaryGoal, type DiaryTotals } from '@/lib/nutrition';
 import { BigNumber } from '@/components/ui/section';
+import { MacroStats } from '@/components/nutrition/MacroStats';
 import { cn } from '@/lib/utils';
 import { t, tx } from '@/i18n';
 
@@ -100,31 +101,7 @@ export function DayBalance({ totals, goal, onEditGoal }: DayBalanceProps) {
                 </button>
             )}
 
-            <div className="mt-4 grid grid-cols-3 divide-x divide-border border-y border-border">
-                {MACROS.map((macro) => {
-                    const value = totals[macro.key];
-                    const target = goal?.[macro.goalKey] ?? 0;
-                    const percent = target > 0 ? Math.min(100, (value / target) * 100) : 0;
-                    return (
-                        <div key={macro.key} className="min-w-0 px-3 py-3 first:pl-0 last:pr-0">
-                            <p className="eyebrow flex items-center gap-1.5">
-                                <span className="h-2 w-[3px] shrink-0" style={{ background: macro.color }} />
-                                <span className="truncate">{macro.label}</span>
-                            </p>
-                            <p className="mt-1 truncate text-[12px] tabular-nums text-muted-foreground">
-                                <span className="num text-[1.75rem] text-foreground">{formatGrams(Math.round(value))}</span>
-                                {target > 0 ? `/${target} g` : ' g'}
-                            </p>
-                            <div className="mt-1.5 h-[3px] bg-border">
-                                <div
-                                    className="h-full transition-[width] duration-300"
-                                    style={{ width: `${target > 0 ? percent : value > 0 ? 100 : 0}%`, background: macro.color, opacity: target > 0 ? 1 : 0.45 }}
-                                />
-                            </div>
-                        </div>
-                    );
-                })}
-            </div>
+            <MacroStats totals={totals} goal={goal} className="mt-4" />
         </section>
     );
 }

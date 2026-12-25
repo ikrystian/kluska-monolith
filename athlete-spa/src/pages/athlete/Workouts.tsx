@@ -1,26 +1,10 @@
-import { useMemo, useState, useEffect } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  ArrowRight,
-  ArrowUpDown,
-  Clock,
-  Dumbbell,
-  Flame,
-  LayoutGrid,
-  List,
-  Play,
-  Plus,
-  Search,
-  Sparkles,
-  X,
-  Layers,
-  Calendar,
-} from 'lucide-react';
+import { ArrowRight, ArrowUpDown, Dumbbell, Flame, LayoutGrid, List, Play, Plus, Search } from 'lucide-react';
 import { useCollection, useUser, useCreateDoc, useDeleteDoc } from '@/lib/db-hooks';
 import type { Workout, WorkoutLog } from '@/lib/types';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/section';
 import { cn } from '@/lib/utils';
@@ -28,35 +12,19 @@ import { haptic } from '@/lib/haptics';
 import { useToast } from '@/hooks/use-toast';
 import { WorkoutGridCard, WorkoutListRow } from '@/components/workouts/WorkoutCard';
 import { ScheduleWorkoutDialog } from '@/components/workouts/ScheduleWorkoutDialog';
-import { TemplatePreviewSheet } from '@/components/workout/TemplateCards';
-import {
-  recommendTemplate,
-  FOCUS_META,
-  FOCUS_ORDER,
-  templateCover,
-  templateFocus,
-  lastSessionOf,
-  type TemplateFocus,
-} from '@/components/workout/template-meta';
-import { exerciseCount, totalSets } from '@/components/workouts/workout-format';
-import { plural, pluralForm } from '@/lib/plural';
+import { FOCUS_META, FOCUS_ORDER, templateFocus, lastSessionOf, type TemplateFocus } from '@/components/workout/template-meta';
+import { pluralForm } from '@/lib/plural';
 import { localeTag, t, tx } from '@/i18n';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { SegmentedControl } from '@/components/ui/segmented';
+import { SearchField } from '@/components/ui/search-field';
+import { FilterChips } from '@/components/ui/filter-chips';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 
 type ScopeFilter = 'all' | 'mine' | 'public';
 type SortOption = 'recent' | 'name-asc' | 'duration-asc' | 'duration-desc' | 'exercises-desc';
@@ -89,7 +57,6 @@ export default function AthleteWorkoutsPage() {
   const [focusFilter, setFocusFilter] = useState<TemplateFocus | 'all'>('all');
   const [query, setQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('recent');
-  const [showRecommendation, setShowRecommendation] = useState(true);
 
   // View mode with persistence
   const [viewMode, setViewMode] = useState<ViewMode>(() => {
@@ -136,12 +103,6 @@ export default function AthleteWorkoutsPage() {
     () => (workouts ?? []).filter(w => w.ownerId === 'public').length,
     [workouts]
   );
-
-  // Daily recommendation (based on muscle recovery readiness)
-  const recommendation = useMemo(() => {
-    if (!workouts || workouts.length === 0) return null;
-    return recommendTemplate(workouts, historyLogs);
-  }, [workouts, historyLogs]);
 
   // Filtering & Sorting
   const visible = useMemo(() => {
@@ -278,44 +239,17 @@ export default function AthleteWorkoutsPage() {
 
   return (
     <div className="page stagger-rise space-y-4">
-      {/* Top Header & CTAs */}
-      <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="font-display text-3xl font-bold uppercase tracking-tight sm:text-4xl">
-            {t('Szablony treningowe')}
-          </h1>
-          <p className="mt-0.5 text-xs font-medium text-muted-foreground">
-            {isLoading
-              ? t('Wczytywanie bazy…')
-              : t('{templates} w bazie · {count} Twoich', {
-                  templates: plural(workouts?.length ?? 0, 'szablon', 'szablony', 'szablonów'),
-                  count: myCount,
-                })}
-          </p>
-        </div>
-
-        <div data-tour="workouts-actions" className="flex items-center gap-2">
-          <Button
-            asChild
-            variant="secondary"
-            size="sm"
-            className="h-10 flex-1 gap-1.5 text-xs font-semibold sm:flex-none"
-          >
-            <Link to="/athlete/log">
-              <Play className="h-3.5 w-3.5 fill-primary text-primary" /> {t('Pusty trening')}
-            </Link>
-          </Button>
-
-          <Button
-            asChild
-            size="sm"
-            className="h-10 flex-1 gap-1.5 text-xs font-bold shadow-sm sm:flex-none"
-          >
-            <Link to="/athlete/workouts/create">
-              <Plus className="h-4 w-4" /> {t('Nowy szablon')}
-            </Link>
-          </Button>
-        </div>
+      <div data-tour="workouts-actions" className="grid grid-cols-2 gap-2.5">
+        <Button asChild variant="secondary">
+          <Link to="/athlete/log">
+            <Play className="fill-primary text-primary" /> {t('Pusty trening')}
+          </Link>
+        </Button>
+        <Button asChild>
+          <Link to="/athlete/workouts/create">
+            <Plus /> {t('Nowy szablon')}
+          </Link>
+        </Button>
       </div>
 
       {/* Active Workout Banner */}
@@ -323,14 +257,14 @@ export default function AthleteWorkoutsPage() {
         <button
           type="button"
           onClick={() => navigate(`/athlete/log?logId=${activeWorkout?.id}`)}
-          className="group relative flex w-full items-center justify-between gap-4 overflow-hidden rounded-2xl bg-primary p-4 text-left text-primary-foreground shadow-md ring-1 ring-inset ring-white/10 transition-all press-card"
+          className="group relative flex w-full items-center justify-between gap-4 overflow-hidden rounded-2xl bg-primary p-4 text-left text-primary-foreground ring-1 ring-inset ring-white/10 transition-all press-card"
         >
           <div className="flex min-w-0 items-center gap-3">
             <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-foreground/15 text-primary-foreground">
               <Flame className="h-6 w-6 animate-pulse" />
             </span>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary-foreground/80">
+              <div className="flex items-center gap-1.5 eyebrow !text-primary-foreground/80">
                 <span className="inline-block h-2 w-2 animate-ping rounded-full bg-emerald-400" />
                 <span>{t('Trening w toku')}</span>
               </div>
@@ -345,200 +279,39 @@ export default function AthleteWorkoutsPage() {
         </button>
       )}
 
-      {/* Daily Recommendation Hero */}
-      {showRecommendation && recommendation && !hasFilters && (
-        <section className="relative overflow-hidden rounded-2xl bg-card hidden">
-          <div className="relative aspect-[21/9] w-full overflow-hidden bg-secondary/60 sm:aspect-[24/9]">
-            <img
-              src={templateCover(recommendation.template)}
-              alt=""
-              className="h-full w-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-card via-black/40 to-black/60" />
-
-            {/* Badges */}
-            <div className="absolute left-3 top-3 flex items-center gap-2">
-              <span className="inline-flex items-center gap-1 font-label rounded-sm bg-primary px-1.5 py-1 text-[10px] font-bold text-primary-foreground shadow-sm">
-                <Sparkles className="h-3 w-3" /> {t('Polecany na dziś')}
-              </span>
-              <span className="font-label inline-flex items-center gap-1.5 rounded-sm bg-black/60 px-1.5 py-1 text-[10px] font-bold text-white backdrop-blur-md">
-                <span
-                  className="h-1.5 w-1.5 rounded-full"
-                  style={{
-                    backgroundColor:
-                      FOCUS_META[templateFocus(recommendation.template.exerciseSeries)].accent,
-                  }}
-                />
-                {FOCUS_META[templateFocus(recommendation.template.exerciseSeries)].label}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              aria-label={t('Ukryj polecany')}
-              onClick={() => setShowRecommendation(false)}
-              className="press absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-black/50 text-white/80 backdrop-blur-md transition-colors hover:text-white"
-            >
-              <X className="h-4 w-4" />
-            </button>
-
-            <div className="absolute bottom-2.5 left-3.5 right-3.5">
-              <p className="eyebrow !text-white/80">{recommendation.reason}</p>
-              <h2 className="line-clamp-1 font-display text-2xl font-bold uppercase text-white drop-shadow-sm sm:text-3xl">
-                {recommendation.template.name}
-              </h2>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3 p-3.5">
-            <p className="text-xs font-medium text-muted-foreground">
-              {recommendation.template.durationMinutes} min ·{' '}
-              {exerciseCount(recommendation.template.exerciseSeries?.length ?? 0)} ·{' '}
-              {plural(totalSets(recommendation.template.exerciseSeries), 'seria', 'serie', 'serii')}
-            </p>
-
-            <div className="flex items-center gap-2">
-              <TemplatePreviewSheet
-                template={recommendation.template}
-                trigger={
-                  <Button variant="secondary" size="sm" className="h-9 px-3.5 text-xs font-semibold">
-                    {t('Podgląd')}
-                  </Button>
-                }
-                onStart={() => handleStartWorkout(recommendation.template)}
-                lastSession={lastSessionOf(recommendation.template, historyLogs)}
-              />
-              <Button
-                size="sm"
-                onClick={() => handleStartWorkout(recommendation.template)}
-                className="h-9 gap-1.5 px-4 text-xs font-bold"
-              >
-                <Play className="h-3.5 w-3.5 fill-current" /> {t('Rozpocznij')}
-              </Button>
-            </div>
-          </div>
-        </section>
-      )}
-
       {/* Search & Filter Controls */}
       <div data-tour="workouts-filters" className="space-y-2.5">
         {/* Search Input */}
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            type="search"
-            value={query}
-            onChange={e => setQuery(e.target.value)}
-            placeholder={t('Szukaj szablonu lub ćwiczenia…')}
-            className="h-11 rounded-xl bg-card pl-10 pr-9 text-sm"
-          />
-          {query.trim() !== '' && (
-            <button
-              type="button"
-              aria-label={t('Wyczyść szukanie')}
-              onClick={() => setQuery('')}
-              className="press absolute right-3 top-1/2 grid h-5 w-5 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:text-foreground"
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          )}
-        </div>
+        <SearchField value={query} onChange={setQuery} placeholder={t('Szukaj szablonu lub ćwiczenia…')} />
 
         {/* Scope Tabs (Wszystkie / Moje / Publiczne) */}
-        <div className="grid grid-cols-3 gap-1 segmented rounded-md border border-border p-0.5">
-          {SCOPE_TABS.map(tab => {
-            const isSelected = scopeFilter === tab.id;
-            const count =
-              tab.id === 'all'
-                ? workouts?.length
-                : tab.id === 'mine'
-                  ? myCount
-                  : publicCount;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => {
-                  setScopeFilter(tab.id);
-                  haptic('tap');
-                }}
-                className={cn(
-                  'press flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-all',
-                  isSelected
-                    ? 'bg-secondary text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                <span>{tab.label}</span>
-                {count !== undefined && (
-                  <span
-                    className={cn(
-                      'rounded-full px-1.5 py-0.2 text-[10px] font-bold',
-                      isSelected
-                        ? 'bg-background/80 text-foreground'
-                        : 'bg-secondary/60 text-muted-foreground'
-                    )}
-                  >
-                    {count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+        <SegmentedControl
+          label={t('Czyje szablony')}
+          options={SCOPE_TABS.map(tab => ({
+            value: tab.id,
+            label: tab.label,
+            count: tab.id === 'all' ? workouts?.length : tab.id === 'mine' ? myCount : publicCount,
+          }))}
+          value={scopeFilter}
+          onChange={scope => {
+            setScopeFilter(scope);
+            haptic('tap');
+          }}
+        />
 
         {/* Muscle Focus Pills Carousel */}
-        <div
-          className="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4"
-          role="tablist"
-          aria-label={t('Filtr partii mięśniowych')}
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={focusFilter === 'all'}
-            onClick={() => {
-              setFocusFilter('all');
-              haptic('tap');
-            }}
-            className={cn(
-              'press inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors',
-              focusFilter === 'all'
-                ? 'bg-foreground text-background shadow-sm'
-                : 'bg-card text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
-            )}
-          >
-            {t('Wszystkie partie')}
-          </button>
-          {FOCUS_ORDER.map(focusKey => {
-            const meta = FOCUS_META[focusKey];
-            const isSelected = focusFilter === focusKey;
-            return (
-              <button
-                key={focusKey}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                onClick={() => {
-                  setFocusFilter(focusKey);
-                  haptic('tap');
-                }}
-                className={cn(
-                  'press inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors',
-                  isSelected
-                    ? 'bg-foreground text-background shadow-sm'
-                    : 'bg-card text-muted-foreground hover:bg-secondary/60 hover:text-foreground'
-                )}
-              >
-                <span
-                  className="h-2 w-2 rounded-full"
-                  style={{ backgroundColor: meta.accent }}
-                />
-                {meta.label}
-              </button>
-            );
-          })}
-        </div>
+        <FilterChips
+          label={t('Filtr partii mięśniowych')}
+          chips={[
+            { id: 'all' as const, label: t('Wszystkie partie') },
+            ...FOCUS_ORDER.map(id => ({ id, label: FOCUS_META[id].label, dot: FOCUS_META[id].accent })),
+          ]}
+          value={focusFilter}
+          onChange={focus => {
+            setFocusFilter(focus);
+            haptic('tap');
+          }}
+        />
 
         {/* Sub-toolbar: Count + Sort + View mode switcher */}
         <div className="flex items-center justify-between px-0.5 pt-1 text-xs">
@@ -591,34 +364,16 @@ export default function AthleteWorkoutsPage() {
             </DropdownMenu>
 
             {/* View Mode Switcher */}
-            <div className="flex items-center segmented rounded-md border border-border p-0.5">
-              <button
-                type="button"
-                aria-label={t('Widok siatki')}
-                onClick={() => handleViewChange('grid')}
-                className={cn(
-                  'press grid h-7 w-7 place-items-center rounded-md transition-colors',
-                  viewMode === 'grid'
-                    ? 'bg-secondary text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                <LayoutGrid className="h-3.5 w-3.5" />
-              </button>
-              <button
-                type="button"
-                aria-label={t('Widok listy')}
-                onClick={() => handleViewChange('list')}
-                className={cn(
-                  'press grid h-7 w-7 place-items-center rounded-md transition-colors',
-                  viewMode === 'list'
-                    ? 'bg-secondary text-foreground shadow-sm'
-                    : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                <List className="h-3.5 w-3.5" />
-              </button>
-            </div>
+            <SegmentedControl
+              size="sm"
+              label={t('Przełącznik widoku')}
+              options={[
+                { value: 'grid', label: null, icon: LayoutGrid, ariaLabel: t('Widok siatki') },
+                { value: 'list', label: null, icon: List, ariaLabel: t('Widok listy') },
+              ]}
+              value={viewMode}
+              onChange={handleViewChange}
+            />
           </div>
         </div>
       </div>
@@ -649,7 +404,7 @@ export default function AthleteWorkoutsPage() {
             {Array.from({ length: 6 }).map((_, i) => (
               <div
                 key={i}
-                className="flex items-center gap-3.5 rounded-2xl border border-border/40 bg-card p-3"
+                className="flex items-center gap-3.5 rounded-2xl bg-card p-3"
               >
                 <Skeleton className="h-16 w-16 shrink-0 rounded-xl" />
                 <div className="min-w-0 flex-1 space-y-2">
@@ -749,31 +504,17 @@ export default function AthleteWorkoutsPage() {
       )}
 
       {/* Delete Confirmation Alert Dialog */}
-      <AlertDialog
+      <ConfirmDialog
         open={Boolean(deletingWorkout)}
         onOpenChange={open => !open && setDeletingWorkout(null)}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('Usunąć szablon?')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('Czy na pewno chcesz usunąć szablon „{name}”? Tej operacji nie można cofnąć.', {
-                name: deletingWorkout?.name ?? '',
-              })}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isDeleting}>{t('Anuluj')}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleConfirmDelete}
-              disabled={isDeleting}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              {isDeleting ? t('Usuwanie…') : t('Usuń szablon')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        title={t('Usunąć szablon?')}
+        description={t('Czy na pewno chcesz usunąć szablon „{name}”? Tej operacji nie można cofnąć.', {
+          name: deletingWorkout?.name ?? '',
+        })}
+        confirmLabel={isDeleting ? t('Usuwanie…') : t('Usuń szablon')}
+        busy={isDeleting}
+        onConfirm={handleConfirmDelete}
+      />
     </div>
   );
 }

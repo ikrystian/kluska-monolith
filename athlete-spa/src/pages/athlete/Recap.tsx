@@ -2,12 +2,15 @@
 
 import { useCallback, useState } from 'react';
 import useSWR from 'swr';
-import { CalendarDays, ChevronLeft, ChevronRight, Share2, TrendingDown, TrendingUp } from 'lucide-react';
+import { CalendarDays, Share2 } from 'lucide-react';
 import { ShareStoryDialog } from '@/components/shared/ShareStoryDialog';
 import { Button } from '@/components/ui/button';
 import { BigNumber, EmptyState, SectionHeader } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { StatTile, Trend } from '@/components/ui/stat';
+import { PeriodNav } from '@/components/ui/period-nav';
+import { LoadError } from '@/components/ui/states';
 import { jsonFetcher, useUser } from '@/lib/db-hooks';
 import { getExerciseName } from '@/lib/exercise-localization';
 import { haptic } from '@/lib/haptics';
@@ -21,34 +24,18 @@ import {
   type RecapPeriod,
 } from '@/lib/recap';
 import { renderRecapShareImage } from '@/lib/recap-share-image';
-import { cn } from '@/lib/utils';
 import { formatNumber, t } from '@/i18n';
 
-/** Change against the previous period; nothing to say when that one was empty. */
-function Change({ now, before }: { now: number; before: number }) {
-  if (before <= 0 || now === before) return null;
-  const percent = Math.round(((now - before) / before) * 100);
-  if (percent === 0) return null;
-  const Icon = percent > 0 ? TrendingUp : TrendingDown;
-  return (
-    <span className={cn('inline-flex items-center gap-0.5 text-xs font-semibold tabular-nums', percent > 0 ? 'text-volt' : 'text-muted-foreground')}>
-      <Icon className="h-3 w-3" aria-hidden />
-      {percent > 0 ? '+' : ''}
-      {percent}%
-    </span>
-  );
+/** Change against the previous period, in percent; nothing to say when that one was empty. */
+function change(now: number, before: number): number {
+  return before > 0 ? Math.round(((now - before) / before) * 100) : 0;
 }
 
-function Tile({ label, value, unit, now, before }: { label: string; value: string; unit?: string; now: number; before: number }) {
-  return (
-    <div className="min-w-0 rounded-2xl bg-card p-4">
-      <p className="eyebrow truncate">{label}</p>
-      <BigNumber value={value} unit={unit} className="mt-2 block truncate text-[2rem]" />
-      <div className="mt-1 h-4">
-        <Change now={now} before={before} />
-      </div>
-    </div>
-  );
+function RecapTile({ label, value, unit, now, before }: { label: string; value: string; unit?: string; now: number; before: number }) {
+  const percent = change(now, before);
+  // The blank line keeps tiles without a change as tall as their neighbours.
+  const hint = percent === 0 ? '\u00a0' : <Trend value={percent}>{Math.abs(percent)}%</Trend>;
+  return <StatTile label={label} value={value} unit={unit} hint={hint} />;
 }
 
 export default function RecapPage() {
@@ -75,7 +62,7 @@ export default function RecapPage() {
   const volume = recapVolume(totals?.volume ?? 0);
 
   return (
-    <div className="page space-y-5">
+    <div className="page space-y-6">
       <Tabs
         value={period}
         onValueChange={value => {
@@ -89,28 +76,19 @@ export default function RecapPage() {
         </TabsList>
       </Tabs>
 
-      <div className="flex items-center justify-between gap-2">
-        <Button type="button" variant="ghost" size="icon" aria-label={t('Poprzedni okres')} disabled={offset >= RECAP_MAX_OFFSET} onClick={() => move(1)}>
-          <ChevronLeft className="!size-5" />
-        </Button>
-        <h2 className="min-w-0 flex-1 text-center font-display text-2xl font-extrabold uppercase leading-none" aria-live="polite">
-          {data ? recapRangeLabel(data) : <Skeleton className="mx-auto h-6 w-40" />}
-        </h2>
-        <Button type="button" variant="ghost" size="icon" aria-label={t('Następny okres')} disabled={offset === 0} onClick={() => move(-1)}>
-          <ChevronRight className="!size-5" />
-        </Button>
-      </div>
+      <PeriodNav
+        onPrevious={() => move(1)}
+        onNext={() => move(-1)}
+        previousLabel={t('Poprzedni okres')}
+        nextLabel={t('Następny okres')}
+        previousDisabled={offset >= RECAP_MAX_OFFSET}
+        nextDisabled={offset === 0}
+      >
+        {data ? recapRangeLabel(data) : <Skeleton className="mx-auto h-6 w-40" />}
+      </PeriodNav>
 
       {error && !data ? (
-        <EmptyState
-          title={t('Błąd ładowania')}
-          description={t('Nie udało się pobrać podsumowania.')}
-          action={
-            <Button type="button" variant="outline" onClick={() => void mutate()}>
-              {t('Spróbuj ponownie')}
-            </Button>
-          }
-        />
+        <LoadError onRetry={() => void mutate()} description={t('Nie udało się pobrać podsumowania.')} />
       ) : isLoading || !data || !totals || !before ? (
         <div className="grid grid-cols-2 gap-3">
           {Array.from({ length: 6 }, (_, i) => (
@@ -125,19 +103,19 @@ export default function RecapPage() {
         />
       ) : (
         <>
-          <div className="stagger-rise grid grid-cols-2 gap-3">
-            <Tile label={t('Treningi')} value={String(totals.workouts)} now={totals.workouts} before={before.workouts} />
-            <Tile label={t('Czas')} value={recapDuration(totals.minutes)} now={totals.minutes} before={before.minutes} />
-            <Tile label={t('Tonaż')} value={volume.value} unit={volume.unit} now={totals.volume} before={before.volume} />
-            <Tile label={t('Serie')} value={String(totals.sets)} now={totals.sets} before={before.sets} />
+          <div className="stagger-rise grid grid-cols-2 gap-2.5">
+            <RecapTile label={t('Treningi')} value={String(totals.workouts)} now={totals.workouts} before={before.workouts} />
+            <RecapTile label={t('Czas')} value={recapDuration(totals.minutes)} now={totals.minutes} before={before.minutes} />
+            <RecapTile label={t('Tonaż')} value={volume.value} unit={volume.unit} now={totals.volume} before={before.volume} />
+            <RecapTile label={t('Serie')} value={String(totals.sets)} now={totals.sets} before={before.sets} />
             {(totals.runs > 0 || before.runs > 0) && (
-              <Tile label={t('Bieganie')} value={formatNumber(totals.runKm)} unit="km" now={totals.runKm} before={before.runKm} />
+              <RecapTile label={t('Bieganie')} value={formatNumber(totals.runKm)} unit="km" now={totals.runKm} before={before.runKm} />
             )}
             {(totals.rides > 0 || before.rides > 0) && (
-              <Tile label={t('Rower')} value={formatNumber(totals.rideKm)} unit="km" now={totals.rideKm} before={before.rideKm} />
+              <RecapTile label={t('Rower')} value={formatNumber(totals.rideKm)} unit="km" now={totals.rideKm} before={before.rideKm} />
             )}
-            <Tile label={t('Rekordy')} value={String(totals.records)} now={totals.records} before={before.records} />
-            <Tile label={t('Aktywne dni')} value={String(totals.activeDays)} now={totals.activeDays} before={before.activeDays} />
+            <RecapTile label={t('Rekordy')} value={String(totals.records)} now={totals.records} before={before.records} />
+            <RecapTile label={t('Aktywne dni')} value={String(totals.activeDays)} now={totals.activeDays} before={before.activeDays} />
           </div>
           <p className="text-center text-xs text-muted-foreground">
             {data.ongoing ? t('Porównanie z tą samą częścią poprzedniego okresu.') : t('Porównanie z poprzednim okresem.')}

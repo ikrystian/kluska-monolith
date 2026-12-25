@@ -1,4 +1,3 @@
-import type { ComponentType } from 'react';
 import { Link } from 'react-router-dom';
 import { Camera, ChevronRight, Coins, Flame, MapPin, Medal, Pencil } from 'lucide-react';
 import { Facebook, Instagram, Twitter } from '@/components/ui/social-icons';
@@ -8,7 +7,6 @@ import { useUserProfile } from '@/contexts/UserProfileContext';
 import { useGamificationProfile } from '@/hooks/useGamification';
 import { useUser } from '@/lib/db-hooks';
 import { resolveMediaUrl } from '@/lib/api-client';
-import { placeholderImages } from '@/lib/placeholder-images';
 import { haptic } from '@/lib/haptics';
 import { pluralForm } from '@/lib/plural';
 import { fmtNumber } from '@/components/dashboard/summary-visuals';
@@ -16,6 +14,9 @@ import { t } from '@/i18n';
 import { useSnow } from '@/hooks/useSnow';
 import { cn } from '@/lib/utils';
 import { CardFrostHighlight, SnowCap, SnowflakeMark } from '@/components/winter/WinterAccents';
+import { PhotoBackdrop } from '@/components/ui/photo-banner';
+import { Progress } from '@/components/ui/progress';
+import { StatRow } from '@/components/ui/stat';
 import { photos } from '@/lib/photos';
 
 const ROLE_LABELS: Record<string, string> = {
@@ -35,36 +36,6 @@ const getInitials = (name: string | null | undefined) =>
       .toUpperCase()
     : 'U';
 
-/** One counter under the athlete card; all three open achievements. */
-function StatTile({
-  icon: Icon,
-  color,
-  value,
-  label,
-  isLoading,
-  href,
-  snow,
-}: {
-  href: string;
-  icon: ComponentType<{ className?: string }>;
-  color: string;
-  value: number;
-  label: string;
-  isLoading: boolean;
-  snow?: boolean;
-}) {
-  return (
-    <Link to={href} onClick={() => haptic('tap')} className="row-tap relative flex min-w-0 flex-col py-3.5 pl-3 first:pl-0">
-      {snow && <CardFrostHighlight />}
-      <span className="eyebrow flex items-center gap-1.5 truncate">
-        <span style={{ color }}><Icon className="h-3.5 w-3.5" /></span>
-        <span className="truncate">{label}</span>
-      </span>
-      {isLoading ? <Skeleton className="mt-2 h-8 w-12" /> : <span className="num mt-1.5 text-[2.25rem]">{fmtNumber(value)}</span>}
-    </Link>
-  );
-}
-
 /**
  * Top of the "Ty" tab — the athlete card: photo, level with the XP bar toward
  * the next one, and tiles for streak, coins and badges that open achievements.
@@ -75,8 +46,7 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
   const { stats, isLoading: statsLoading } = useGamificationProfile();
   const snow = useSnow();
 
-  const fallbackAvatar = placeholderImages.find(img => img.id === 'avatar-male');
-  const avatarSrc = userProfile?.avatarUrl ? resolveMediaUrl(userProfile.avatarUrl) : fallbackAvatar?.imageUrl;
+  const avatarSrc = resolveMediaUrl(userProfile?.avatarUrl);
   const level = stats?.level ?? 1;
   const xpPercent = stats && stats.xpForNextLevel > 0 ? Math.min(100, (stats.currentXP / stats.xpForNextLevel) * 100) : 0;
   const xpLeft = stats ? Math.max(0, stats.xpForNextLevel - stats.currentXP) : 0;
@@ -95,14 +65,7 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
   return (
     <section>
       <div className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900">
-        <img
-          src={photos.chalkDark}
-          alt=""
-          aria-hidden
-          className="absolute inset-0 -z-10 h-full w-full object-cover"
-          style={{ objectPosition: '50% 40%' }}
-        />
-        <span aria-hidden className="photo-scrim absolute inset-0 -z-10" />
+        <PhotoBackdrop src={photos.chalkDark} eager focus="50% 40%" />
         {snow && (
           <>
             <CardFrostHighlight />
@@ -164,20 +127,21 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
                 <ChevronRight className="h-3.5 w-3.5 opacity-70" />
               </span>
             </div>
-            <div className="mt-2 h-[3px] overflow-hidden bg-white/20">
-              <div
-                className="h-full bg-lime transition-[width] duration-300 ease-out"
-                style={{ width: `${Math.max(xpPercent, xpPercent > 0 ? 3 : 0)}%` }}
-              />
-            </div>
+            <Progress size="sm" className="mt-2" indicatorClassName="bg-lime" value={Math.max(xpPercent, xpPercent > 0 ? 3 : 0)} aria-label={t('Postęp poziomu')} />
           </Link>
         </div>
       </div>
 
-      <div className="grid grid-cols-3 divide-x divide-border border-b border-border">
-        <StatTile href="/athlete/goals" icon={Flame} color="hsl(var(--primary))" value={streak} label={pluralForm(streak, 'dzień serii', 'dni serii', 'dni serii')} isLoading={statsPending} snow={snow} />
-        <StatTile href="/athlete/goals?tab=rewards" icon={Coins} color="hsl(var(--food))" value={stats?.currentFitCoins ?? 0} label="FitCoins" isLoading={statsPending} snow={snow} />
-        <StatTile href="/athlete/goals?tab=achievements" icon={Medal} color="hsl(var(--social))" value={badges} label={pluralForm(badges, 'odznaka', 'odznaki', 'odznak')} isLoading={statsPending} snow={snow} />
+      <div className="relative">
+        {snow && <CardFrostHighlight />}
+        <StatRow
+          className="border-t-0"
+          items={[
+            { to: '/athlete/goals', icon: Flame, color: 'hsl(var(--primary))', value: fmtNumber(streak), label: pluralForm(streak, 'dzień serii', 'dni serii', 'dni serii'), isLoading: statsPending },
+            { to: '/athlete/goals?tab=rewards', icon: Coins, color: 'hsl(var(--food))', value: fmtNumber(stats?.currentFitCoins ?? 0), label: 'FitCoins', isLoading: statsPending },
+            { to: '/athlete/goals?tab=achievements', icon: Medal, color: 'hsl(var(--social))', value: fmtNumber(badges), label: pluralForm(badges, 'odznaka', 'odznaki', 'odznak'), isLoading: statsPending },
+          ]}
+        />
       </div>
 
       <div className="mt-4 flex items-center gap-2">

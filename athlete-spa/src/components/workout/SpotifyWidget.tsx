@@ -126,7 +126,7 @@ export function SpotifyWidget({ className }: { className?: string }) {
   // Connected but nothing playing (204 from Spotify) — keep the bar visible so it doesn't look broken
   if (noActiveDevice || (state && !state.track)) {
     return (
-      <div className={cn('flex items-center gap-2 rounded-xl border border-dashed bg-muted/30 px-3 py-2 text-xs text-muted-foreground', className)}>
+      <div className={cn('flex items-center gap-2 rounded-2xl bg-card px-3 py-2 text-xs text-muted-foreground', className)}>
         <Music2 className="h-4 w-4 shrink-0" />
         {t('Otwórz Spotify na telefonie, aby sterować odtwarzaniem')}
       </div>
@@ -138,7 +138,7 @@ export function SpotifyWidget({ className }: { className?: string }) {
   }
 
   return (
-    <div className={cn('flex items-center gap-3 rounded-xl border bg-card px-3 py-2 toAnimate', className)}>
+    <div className={cn('flex items-center gap-3 rounded-2xl bg-card px-3 py-2', className)}>
       {isTrackLoading ? (
         <Skeleton className="h-9 w-9 shrink-0" />
       ) : state.track.albumArt ? (

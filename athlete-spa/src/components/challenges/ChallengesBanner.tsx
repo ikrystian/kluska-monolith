@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { ChevronRight, Footprints } from 'lucide-react';
 import { useUser } from '@/lib/db-hooks';
 import { SocialAvatar, socialName } from '@/components/social/SocialAvatar';
+import { RowChevron } from '@/components/ui/pill';
 import { plural, t } from '@/i18n';
 import { challengeBucket, challengeSides, useChallenges } from '@/lib/challenges';
 
@@ -57,7 +58,7 @@ export function ChallengesBanner() {
             : t('Rzuć znajomemu wyzwanie na kilometry')}
         </span>
       </span>
-      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+      <RowChevron />
     </Link>
   );
 }

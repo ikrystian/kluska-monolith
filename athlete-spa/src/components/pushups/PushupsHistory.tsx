@@ -1,24 +1,15 @@
 import { useMemo, useState } from 'react';
-import { CloudOff, Loader2, Trash2 } from 'lucide-react';
+import { CloudOff, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { GroupHeader, SectionHeader } from '@/components/ui/section';
 import { useDeleteDoc } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
 import type { PushupSession } from '@/models/types';
 import { FEEDBACK_LABELS, KIND_LABELS, formatClock, levelLabel, sessionTitle } from './pushups-format';
-import { PushupsHeading } from './pushups-ui';
 import { formatDate, pluralForm, t } from '@/i18n';
 
 const PAGE_SIZE = 20;
@@ -139,28 +130,16 @@ function SessionSheet({
         </SheetContent>
       </Sheet>
 
-      <AlertDialog open={confirm} onOpenChange={setConfirm}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('Usunąć ten wpis?')}</AlertDialogTitle>
-            <AlertDialogDescription>{t('Tej operacji nie można cofnąć.')}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={event => {
-                event.preventDefault();
-                void remove();
-              }}
-              disabled={isLoading}
-              className="bg-destructive text-destructive-foreground"
-            >
-              {isLoading && <Loader2 className="animate-spin" />}
-              {t('Usuń')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={confirm}
+        onOpenChange={setConfirm}
+        title={t('Usunąć ten wpis?')}
+        description={t('Tej operacji nie można cofnąć.')}
+        confirmLabel={t('Usuń')}
+        busy={isLoading}
+        keepOpen
+        onConfirm={() => void remove()}
+      />
     </>
   );
 }
@@ -184,11 +163,11 @@ export function PushupsHistory({ sessions, onChanged }: { sessions: PushupSessio
 
   return (
     <section>
-      <PushupsHeading kicker={t('Dziennik')} title={t('Historia')} />
+      <SectionHeader kicker={t('Dziennik')} title={t('Historia')} />
       <div className="space-y-6">
         {groups.map(group => (
           <div key={group.month}>
-            <h3 className="eyebrow mb-1">{group.month}</h3>
+            <GroupHeader className="mb-1" title={group.month} />
             <ul className="stagger-rise divide-y divide-border border-y border-border">
               {group.entries.map(session => (
                 <li key={session.id}>

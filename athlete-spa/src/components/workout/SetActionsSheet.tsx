@@ -4,7 +4,6 @@ import {
   Check,
   ChevronDown,
   ChevronLeft,
-  ChevronRight,
   Copy,
   Dumbbell,
   Flame,
@@ -19,6 +18,8 @@ import {
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { Chip, ChipRow } from '@/components/ui/filter-chips';
+import { RowChevron } from '@/components/ui/pill';
 import { SetType } from '@/lib/types';
 import { getAllSetTypes, getSetTypeConfig } from '@/lib/set-type-config';
 import { SET_NOTE_MAX_LENGTH, REST_PRESETS, formatRest } from '@/lib/set-actions';
@@ -106,7 +107,7 @@ function ActionRow({
         {sub && <span className="mt-0.5 block truncate text-xs text-muted-foreground">{sub}</span>}
       </span>
       {on && <Check className="h-5 w-5 shrink-0 text-primary" strokeWidth={3} />}
-      {nested && <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />}
+      {nested && <RowChevron />}
     </button>
   );
 }
@@ -392,22 +393,13 @@ export function SetActionsSheet({
                 <Plus className="h-5 w-5" />
               </Button>
             </div>
-            <div className="grid grid-cols-4 gap-2">
+            <ChipRow wrap className="grid grid-cols-4" label={t('Przerwa')}>
               {[0, ...REST_PRESETS].map((seconds) => (
-                <button
-                  key={seconds}
-                  type="button"
-                  aria-pressed={(restSeconds ?? 0) === seconds}
-                  onClick={() => changeRest(seconds)}
-                  className={cn(
-                    'press h-11 rounded-xl text-sm font-semibold tabular-nums ring-1 ring-border/60 transition-colors',
-                    (restSeconds ?? 0) === seconds ? 'bg-primary text-primary-foreground ring-primary' : 'bg-card active:bg-secondary'
-                  )}
-                >
+                <Chip key={seconds} className="px-2 tabular-nums" active={(restSeconds ?? 0) === seconds} onClick={() => changeRest(seconds)}>
                   {seconds === 0 ? t('Bez') : formatRest(seconds)}
-                </button>
+                </Chip>
               ))}
-            </div>
+            </ChipRow>
             <Button type="button" className="w-full" onClick={() => setOpen(false)}>
               {t('Gotowe')}
             </Button>

@@ -12,7 +12,7 @@ import {
 } from '@/components/ui/dialog';
 import { Trash2 } from 'lucide-react';
 import { SetType } from '@/lib/types';
-import { SET_TYPE_CONFIG, getSetTypeConfig, getAllSetTypes } from '@/lib/set-type-config';
+import { getSetTypeConfig, getAllSetTypes } from '@/lib/set-type-config';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
 
@@ -120,7 +120,7 @@ export function SetTypeModal({ value, onChange, disabled, compact = false, rende
             onClick={handleDelete}
             className="w-full text-destructive hover:bg-destructive/10 hover:text-destructive"
           >
-            <Trash2 className="mr-2 h-4 w-4" />
+            <Trash2 className="h-4 w-4" />
             {t('Usuń serię')}
           </Button>
         )}

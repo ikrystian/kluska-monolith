@@ -5,6 +5,7 @@ import { Capacitor } from '@capacitor/core';
 import { Browser } from '@capacitor/browser';
 import { ChevronRight, Megaphone, X } from 'lucide-react';
 import { GarmentArt } from '@/components/shop/GarmentArt';
+import { RowChevron } from '@/components/ui/pill';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { jsonFetcher, useUser } from '@/lib/db-hooks';
 import { haptic } from '@/lib/haptics';
@@ -328,7 +329,7 @@ function AnnouncementPromo({ promo, onDismiss }: { promo: DashboardPromo; onDism
         <span className="block text-[15px] font-semibold leading-tight">{promo.title}</span>
         {promo.text && <span className="mt-0.5 line-clamp-3 block text-xs text-muted-foreground">{promo.text}</span>}
       </span>
-      {promo.link && !onDismiss && <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />}
+      {promo.link && !onDismiss && <RowChevron />}
     </PromoCard>
   );
 }

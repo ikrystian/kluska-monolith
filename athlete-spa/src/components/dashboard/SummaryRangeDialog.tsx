@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Chip } from '@/components/ui/filter-chips';
 import { cn } from '@/lib/utils';
 import { formatDate, t, tc } from '@/i18n';
 
@@ -111,20 +112,14 @@ export function SummaryRangeDialog({
 
         <div className="grid grid-cols-2 gap-2">
           {PRESETS.map(p => (
-            <Button
-              key={p.id}
-              type="button"
-              variant={preset === p.id ? 'default' : 'outline'}
-              onClick={() => selectPreset(p.id)}
-              className={cn(p.id === 'all' && 'col-span-2')}
-            >
+            <Chip key={p.id} active={preset === p.id} onClick={() => selectPreset(p.id)} className={cn(p.id === 'all' && 'col-span-2')}>
               {p.label}
-            </Button>
+            </Chip>
           ))}
         </div>
 
-        <div className="space-y-3 rounded-2xl border border-border/60 p-3">
-          <p className="text-xs font-semibold text-muted-foreground">{t('Własny zakres')}</p>
+        <div className="space-y-3 border-t border-border pt-4">
+          <p className="eyebrow">{t('Własny zakres')}</p>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="summary-from">{tc('zakres dat', 'Od')}</Label>

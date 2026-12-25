@@ -22,7 +22,7 @@ import { ChallengesBanner } from '@/components/challenges/ChallengesBanner';
 import { TourAnchor } from '@/components/tour/TourAnchor';
 import { CrewWeek } from './CrewWeek';
 import { ActivityCard, GoalCard, StatusCard, activityDetailsHref } from './FeedCards';
-import { FilterChips, type FilterChip } from './FilterChips';
+import { FilterChips, type FilterChip } from '@/components/ui/filter-chips';
 import { SocialAvatar, socialName } from './SocialAvatar';
 import { SocialSection } from './SocialSection';
 import { StatusComposer } from './StatusComposer';

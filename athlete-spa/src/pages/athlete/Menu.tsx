@@ -1,18 +1,8 @@
 import { useId, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from 'next-themes';
-import { ChevronRight, LogOut, MessageSquare, Palette } from 'lucide-react';
+import { LogOut, MessageSquare, Palette } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { CARD, CELL, ICON, SectionTitle } from '@/components/search/menu-ui';
 import { useUserProfile } from '@/contexts/UserProfileContext';
 import { useDoc, useUser } from '@/lib/db-hooks';
@@ -33,11 +23,15 @@ import {
 import { resolveMediaUrl } from '@/lib/api-client';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
-import { photos, PHOTO_FOCUS } from '@/lib/photos';
+import { photos } from '@/lib/photos';
 import { AdSlot } from '@/components/ads/AdSlot';
 import { plural, t } from '@/i18n';
 import { useSnow } from '@/hooks/useSnow';
 import { SnowflakeMark } from '@/components/winter/WinterAccents';
+import { SegmentedControl } from '@/components/ui/segmented';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { PhotoBackdrop } from '@/components/ui/photo-banner';
+import { RowChevron } from '@/components/ui/pill';
 
 const APP_VERSION = __APP_VERSION__;
 
@@ -126,8 +120,7 @@ function Shortcuts({ leaves, snow }: { leaves: NavLeaf[]; snow: boolean }) {
                 onClick={() => haptic('tap')}
                 className="on-photo relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-xl bg-neutral-900 p-3 press"
               >
-                <img src={photo} alt="" loading="lazy" className="absolute inset-0 -z-10 h-full w-full object-cover" style={{ objectPosition: PHOTO_FOCUS[photo] }} />
-                <span aria-hidden className="photo-scrim-soft absolute inset-0 -z-10" />
+                <PhotoBackdrop src={photo} soft />
                 <span className="font-display line-clamp-2 text-[1.375rem] font-extrabold uppercase leading-[0.95]">{tidyLabel(leaf.label)}</span>
               </Link>
             </li>
@@ -196,7 +189,7 @@ function ProfileRow({ snow }: { snow: boolean }) {
           {facts.length > 0 ? facts.join(' · ') : t('Profil, statystyki i dane konta')}
         </span>
       </span>
-      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+      <RowChevron />
     </Link>
   );
 }
@@ -222,7 +215,7 @@ function TrainerBanner({ trainerId }: { trainerId: string }) {
               <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">{trainer.location}</span>
             )}
           </span>
-          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+          <RowChevron />
         </Link>
         <Link
           to="/athlete/chat"
@@ -246,29 +239,16 @@ function ThemeRow() {
     <div className="flex h-14 items-center gap-3 bg-card pl-3.5 pr-2.5">
       <Palette className={ICON} />
       <p className="flex-1 text-[15px] font-semibold">{t('Motyw')}</p>
-      <div role="radiogroup" aria-label={t('Motyw aplikacji')} className="flex shrink-0 gap-0.5 segmented rounded-md border border-border p-0.5">
-        {THEME_OPTIONS.map(({ id, label }) => {
-          const active = current === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              onClick={() => {
-                haptic('tap');
-                setTheme(id);
-              }}
-              className={cn(
-                'press h-8 rounded-full px-2 text-[13px] font-semibold transition-colors min-[360px]:px-3',
-                active ? 'bg-background text-foreground shadow-xs' : 'text-muted-foreground active:text-foreground'
-              )}
-            >
-              {label}
-            </button>
-          );
-        })}
-      </div>
+      <SegmentedControl
+        size="sm"
+        label={t('Motyw aplikacji')}
+        options={THEME_OPTIONS.map(({ id, label }) => ({ value: id, label }))}
+        value={current}
+        onChange={id => {
+          haptic('tap');
+          setTheme(id);
+        }}
+      />
     </div>
   );
 }
@@ -360,7 +340,7 @@ export default function MenuPage() {
               >
                 <settingsLeaf.icon className={ICON} />
                 <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{settingsLeaf.label}</span>
-                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+                <RowChevron />
               </Link>
             )}
             <ThemeRow />
@@ -391,29 +371,16 @@ export default function MenuPage() {
         <AdSlot placement="menu" />
       </div>
 
-      <AlertDialog open={logoutDialogOpen} onOpenChange={setLogoutDialogOpen}>
-        <AlertDialogContent className="max-w-sm rounded-3xl">
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {user?.isGuest ? t('Konto gościa zostanie utracone') : t('Wylogować się?')}
-            </AlertDialogTitle>
-            <AlertDialogDescription className="text-sm">
-              {user?.isGuest
-                ? t('Jesteś zalogowany jako gość na tym urządzeniu. Po wylogowaniu Twoje treningi, plany i historia zostaną bezpowrotnie usunięte.')
-                : t('Zakończysz bieżącą sesję w aplikacji na tym urządzeniu.')}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="gap-2 sm:gap-0">
-            <AlertDialogCancel className="rounded-xl">{t('Anuluj')}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleConfirmLogout}
-              className="rounded-xl bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              {user?.isGuest ? t('Usuń dane i wyloguj') : t('Wyloguj się')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={logoutDialogOpen}
+        onOpenChange={setLogoutDialogOpen}
+        title={user?.isGuest ? t('Konto gościa zostanie utracone') : t('Wylogować się?')}
+        description={user?.isGuest
+        ? t('Jesteś zalogowany jako gość na tym urządzeniu. Po wylogowaniu Twoje treningi, plany i historia zostaną bezpowrotnie usunięte.')
+        : t('Zakończysz bieżącą sesję w aplikacji na tym urządzeniu.')}
+        confirmLabel={user?.isGuest ? t('Usuń dane i wyloguj') : t('Wyloguj się')}
+        onConfirm={handleConfirmLogout}
+      />
     </div>
   );
 }

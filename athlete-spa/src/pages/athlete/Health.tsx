@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, HeartPulse, Loader2, RefreshCw, TriangleAlert, Watch } from 'lucide-react';
+import { HeartPulse, Loader2, RefreshCw, TriangleAlert, Watch } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
 import { HealthOverview } from '@/components/health/HealthOverview';
-import { tint } from '@/components/profile/profile-ui';
 import { timeAgo } from '@/components/social/social-format';
+import { RowChevron } from '@/components/ui/pill';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { hasHealthSource, useHealthStatus, useHealthSummary } from '@/hooks/useHealth';
@@ -90,7 +90,7 @@ export default function HealthPage() {
 
   if (!status && (isUserLoading || isLoading)) {
     return (
-      <div className="page space-y-4">
+      <div className="page space-y-6">
         <Skeleton className="h-10 w-full rounded-2xl" />
         <div className="grid grid-cols-2 gap-2.5">
           {Array.from({ length: 4 }).map((_, i) => (
@@ -106,7 +106,7 @@ export default function HealthPage() {
   if (!status?.available) {
     return (
       <div className="page">
-        <EmptyState icon={HeartPulse} title={t('Dane o zdrowiu są chwilowo niedostępne.')} />
+        <EmptyState icon={HeartPulse} title={t('Dane o zdrowiu są chwilowo niedostępne')} />
       </div>
     );
   }
@@ -131,7 +131,7 @@ export default function HealthPage() {
   const syncedAt = lastSyncedAt(status);
 
   return (
-    <div className="page space-y-4">
+    <div className="page space-y-6">
       <div className="flex items-center justify-between gap-3 pl-1">
         <p className="min-w-0 text-sm text-muted-foreground">
           {syncedAt ? t('Zsynchronizowano {when}', { when: timeAgo(syncedAt) }) : t('Jeszcze nie zsynchronizowano')}
@@ -159,7 +159,7 @@ export default function HealthPage() {
             <span className="block text-[15px] font-semibold leading-tight">{t('Połączenie z Google Health wygasło')}</span>
             <span className="mt-0.5 block text-xs font-semibold text-primary">{t('Połącz ponownie')}</span>
           </span>
-          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+          <RowChevron />
         </Link>
       )}
 

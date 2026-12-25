@@ -1,20 +1,19 @@
 import { Drumstick, Heart, Zap, type LucideIcon } from 'lucide-react';
 import type { PetView } from '@/models/types/pet';
 import { t, tc } from '@/i18n';
+import { Progress } from '@/components/ui/progress';
 
 function Bar({ icon: Icon, label, value, color }: { icon: LucideIcon; label: string; value: number; color: string }) {
   return (
     <div className="min-w-0 flex-1">
       <div className="mb-1.5 flex items-center justify-between gap-2">
-        <span className="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+        <span className="eyebrow stat-label stat-label-sm flex min-w-0 items-center gap-1">
           <Icon className="h-3.5 w-3.5 shrink-0" style={{ color }} />
           <span className="truncate">{label}</span>
         </span>
         <span className="text-xs font-semibold tabular-nums">{value}</span>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
-        <div className="h-full rounded-full transition-[width] duration-300" style={{ width: `${value}%`, background: color }} />
-      </div>
+      <Progress aria-label={label} color={color} value={value} />
     </div>
   );
 }

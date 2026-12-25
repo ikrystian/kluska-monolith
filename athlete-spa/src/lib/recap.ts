@@ -7,6 +7,7 @@ export type RecapPeriod = 'week' | 'month';
 export const RECAP_MAX_OFFSET = 52;
 
 export interface RecapTotals {
+  /** Strength workouts and runs together; runs alone are in `runs`. */
   workouts: number;
   minutes: number;
   volume: number;

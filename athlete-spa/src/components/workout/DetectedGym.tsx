@@ -13,7 +13,7 @@ interface DetectedGymProps {
 export function DetectedGym({ status, match, onDismiss }: DetectedGymProps) {
   if (status === 'locating') {
     return (
-      <div className="flex items-center justify-center gap-2 rounded-2xl border border-border/60 bg-secondary/40 px-4 py-3 text-sm text-muted-foreground">
+      <div className="flex items-center justify-center gap-2 rounded-2xl bg-card px-4 py-3 text-sm text-muted-foreground">
         <Loader2 className="h-4 w-4 animate-spin" /> {t('Sprawdzam, gdzie trenujesz…')}
       </div>
     );
@@ -22,12 +22,12 @@ export function DetectedGym({ status, match, onDismiss }: DetectedGymProps) {
   if (status !== 'found' || !match) return null;
 
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-primary/30 bg-primary/10 px-4 py-3 text-left">
+    <div className="flex items-center gap-3 rounded-2xl bg-card px-4 py-3 text-left">
       <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
         <MapPin className="h-4 w-4" />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-semibold text-muted-foreground">{t('Miejsce treningu')}</p>
+        <p className="eyebrow">{t('Miejsce treningu')}</p>
         <p className="truncate text-sm font-bold">{match.gym.name}</p>
       </div>
       <button

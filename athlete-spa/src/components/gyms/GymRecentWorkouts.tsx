@@ -3,6 +3,7 @@ import { Clock, Dumbbell } from 'lucide-react';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { jsonFetcher } from '@/lib/db-hooks';
 import { formatDate, t } from '@/i18n';
+import { SocialAvatar } from '@/components/social/SocialAvatar';
 
 interface GymWorkout {
   id: string;
@@ -28,11 +29,11 @@ export function GymRecentWorkouts({ gymId }: { gymId: string }) {
 
   return (
     <div>
-      <p className="mb-1.5 text-xs font-semibold text-muted-foreground">{t('Ostatnie treningi')}</p>
+      <p className="mb-1.5 eyebrow">{t('Ostatnie treningi')}</p>
       <ul className="stagger-rise space-y-2">
         {workouts.map(workout => (
-          <li key={workout.id} className="flex gap-3 rounded-xl bg-secondary/60 p-2.5">
-            <Avatar name={workout.user?.displayName} url={workout.user?.avatarUrl} />
+          <li key={workout.id} className="flex gap-3 rounded-xl bg-secondary p-2.5">
+            <SocialAvatar user={workout.user} className="h-9 w-9" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-bold">
                 {workout.user?.displayName ?? t('Sportowiec')}
@@ -68,17 +69,6 @@ export function GymRecentWorkouts({ gymId }: { gymId: string }) {
           </li>
         ))}
       </ul>
-    </div>
-  );
-}
-
-function Avatar({ name, url }: { name?: string; url?: string }) {
-  if (url) {
-    return <img src={resolveMediaUrl(url)} alt={name ?? ''} className="h-9 w-9 shrink-0 rounded-full object-cover" />;
-  }
-  return (
-    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
-      {(name ?? t('Sportowiec')).charAt(0).toUpperCase()}
     </div>
   );
 }

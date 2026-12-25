@@ -6,7 +6,6 @@ import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { MuscleGroupName, MuscleGroup } from '@/lib/types';
 import {
   Dialog,
   DialogContent,
@@ -43,7 +42,7 @@ import {
   Link,
   X,
 } from 'lucide-react';
-import { ExerciseFormData, ExerciseFormProps } from './types';
+import { ExerciseFormData } from './types';
 import { t } from '@/i18n';
 
 const exerciseSchema = z.object({
@@ -61,6 +60,13 @@ const exerciseSchema = z.object({
   type: z.enum(['weight', 'duration', 'reps'], { error: t('Typ ćwiczenia jest wymagany.') }).optional(),
   description: z.string().optional(),
 });
+
+/** How the sets of an exercise are measured. */
+const TYPE_OPTIONS = [
+  { value: 'weight', icon: Dumbbell, label: t('Na ciężar (kg)'), hint: t('Ćwiczenia z obciążeniem - np. wyciskanie sztangi, przysiady ze sztangą') },
+  { value: 'reps', icon: Repeat, label: t('Na powtórzenia'), hint: t('Ćwiczenia z masą ciała - np. podciąganie, pompki, dipy') },
+  { value: 'duration', icon: Timer, label: t('Na czas'), hint: t('Ćwiczenia czasowe - np. plank, izometria, rozciąganie') },
+] as const;
 
 interface ExerciseFormDialogProps {
   exercise: {
@@ -278,86 +284,35 @@ export function ExerciseFormDialog({
                   </FormDescription>
                   <FormControl>
                     <div className="grid grid-cols-1 gap-3">
-                      {/* Weight option */}
-                      <div
-                        onClick={() => !isSubmitting && field.onChange('weight')}
-                        className={cn(
-                          "flex items-start gap-3 p-3 rounded-lg border-2 cursor-pointer transition-all",
-                          field.value === 'weight'
-                            ? "border-primary bg-primary/5"
-                            : "border-muted hover:border-muted-foreground/50"
-                        )}
-                      >
-                        <div className={cn(
-                          "flex items-center justify-center h-10 w-10 rounded-full shrink-0",
-                          field.value === 'weight' ? "bg-primary text-primary-foreground" : "bg-muted"
-                        )}>
-                          <Dumbbell className="h-5 w-5" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between">
-                            <span className="font-medium">{t('Na ciężar (kg)')}</span>
-                            {field.value === 'weight' && <Check className="h-4 w-4 text-primary" />}
-                          </div>
-                          <p className="text-xs text-muted-foreground mt-0.5">
-                            {t('Ćwiczenia z obciążeniem - np. wyciskanie sztangi, przysiady ze sztangą')}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Reps option */}
-                      <div
-                        onClick={() => !isSubmitting && field.onChange('reps')}
-                        className={cn(
-                          "flex items-start gap-3 p-3 rounded-lg border-2 cursor-pointer transition-all",
-                          field.value === 'reps'
-                            ? "border-primary bg-primary/5"
-                            : "border-muted hover:border-muted-foreground/50"
-                        )}
-                      >
-                        <div className={cn(
-                          "flex items-center justify-center h-10 w-10 rounded-full shrink-0",
-                          field.value === 'reps' ? "bg-primary text-primary-foreground" : "bg-muted"
-                        )}>
-                          <Repeat className="h-5 w-5" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between">
-                            <span className="font-medium">{t('Na powtórzenia')}</span>
-                            {field.value === 'reps' && <Check className="h-4 w-4 text-primary" />}
-                          </div>
-                          <p className="text-xs text-muted-foreground mt-0.5">
-                            {t('Ćwiczenia z masą ciała - np. podciąganie, pompki, dipy')}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Duration option */}
-                      <div
-                        onClick={() => !isSubmitting && field.onChange('duration')}
-                        className={cn(
-                          "flex items-start gap-3 p-3 rounded-lg border-2 cursor-pointer transition-all",
-                          field.value === 'duration'
-                            ? "border-primary bg-primary/5"
-                            : "border-muted hover:border-muted-foreground/50"
-                        )}
-                      >
-                        <div className={cn(
-                          "flex items-center justify-center h-10 w-10 rounded-full shrink-0",
-                          field.value === 'duration' ? "bg-primary text-primary-foreground" : "bg-muted"
-                        )}>
-                          <Timer className="h-5 w-5" />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center justify-between">
-                            <span className="font-medium">{t('Na czas')}</span>
-                            {field.value === 'duration' && <Check className="h-4 w-4 text-primary" />}
-                          </div>
-                          <p className="text-xs text-muted-foreground mt-0.5">
-                            {t('Ćwiczenia czasowe - np. plank, izometria, rozciąganie')}
-                          </p>
-                        </div>
-                      </div>
+                      {TYPE_OPTIONS.map(({ value, icon: Icon, label, hint }) => {
+                        const selected = field.value === value;
+                        return (
+                          <button
+                            key={value}
+                            type="button"
+                            aria-pressed={selected}
+                            disabled={isSubmitting}
+                            onClick={() => field.onChange(value)}
+                            className={cn('press flex items-start gap-3 rounded-2xl border p-3 text-left', selected ? 'border-foreground' : 'border-border')}
+                          >
+                            <span
+                              className={cn(
+                                'grid h-10 w-10 shrink-0 place-items-center rounded-full',
+                                selected ? 'bg-foreground text-background' : 'bg-secondary text-muted-foreground'
+                              )}
+                            >
+                              <Icon className="h-5 w-5" />
+                            </span>
+                            <span className="min-w-0 flex-1">
+                              <span className="flex items-center justify-between gap-2 font-medium">
+                                {label}
+                                {selected && <Check className="h-4 w-4" />}
+                              </span>
+                              <span className="mt-0.5 block text-xs text-muted-foreground">{hint}</span>
+                            </span>
+                          </button>
+                        );
+                      })}
                     </div>
                   </FormControl>
                   <FormMessage />
@@ -458,12 +413,12 @@ export function ExerciseFormDialog({
                       >
                         {isGeneratingImage ? (
                           <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            <Loader2 className="h-4 w-4 animate-spin" />
                             {t('Generowanie...')}
                           </>
                         ) : (
                           <>
-                            <Sparkles className="mr-2 h-4 w-4" />
+                            <Sparkles className="h-4 w-4" />
                             {t('Wygeneruj obrazek')}
                           </>
                         )}
@@ -505,7 +460,7 @@ export function ExerciseFormDialog({
                 <Button type="button" variant="secondary" disabled={isSubmitting}>{t('Anuluj')}</Button>
               </DialogClose>
               <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 {isEditMode ? t('Zapisz zmiany') : t('Dodaj ćwiczenie')}
               </Button>
             </DialogFooter>

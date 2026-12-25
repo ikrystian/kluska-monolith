@@ -1,6 +1,6 @@
 import { useState, useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, Clock3, Layers, ListOrdered, Play, Plus, Sparkles } from 'lucide-react';
+import { ChevronRight, Clock3, Layers, ListOrdered, Play, Sparkles } from 'lucide-react';
 import type { Exercise, ExerciseSeries, Workout, WorkoutLog, WorkoutSet } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
@@ -11,15 +11,8 @@ import { useUser, useDoc } from '@/lib/db-hooks';
 import { useFavoriteExercises } from '@/hooks/useFavoriteExercises';
 import { ExerciseDetailDialog } from '@/components/shared/exercises/ExerciseDetailDialog';
 import { ProgressDialog } from '@/components/shared/exercises/ProgressDialog';
-import {
-  FOCUS_META,
-  lastSessionOf,
-  relativeDay,
-  templateAreaLabels,
-  templateCover,
-  templateFocus,
-  totalSetCount,
-} from './template-meta';
+import { StatRow } from '@/components/ui/stat';
+import { FOCUS_META, relativeDay, templateAreaLabels, templateCover, templateFocus, totalSetCount } from './template-meta';
 
 // --- EXERCISE LIST ------------------------------------------------------------
 // Short "what's inside" list shown before the athlete commits to a training,
@@ -167,15 +160,6 @@ function FocusBadge({ workout, className }: { workout: Pick<Workout, 'exerciseSe
 
 // --- PREVIEW SHEET ----------------------------------------------------------------
 
-function Stat({ icon: Icon, value, label }: { icon: typeof Clock3; value: ReactNode; label: string }) {
-  return (
-    <div className="border-l border-border pl-3 first:border-l-0 first:pl-0">
-      <p className="eyebrow flex items-center gap-1.5 truncate"><Icon className="h-3 w-3" />{label}</p>
-      <p className="num mt-1 text-[2rem]">{value}</p>
-    </div>
-  );
-}
-
 /** Full look at a template — cover, size, exercises — with the start button under the thumb. */
 export function TemplatePreviewSheet({ template, trigger, onStart, lastSession }: { template: Workout; trigger: ReactNode; onStart: () => void; lastSession?: WorkoutLog | null }) {
   const areas = templateAreaLabels(template.exerciseSeries);
@@ -193,11 +177,14 @@ export function TemplatePreviewSheet({ template, trigger, onStart, lastSession }
           <FocusBadge workout={template} />
           <SheetTitle className="font-poster mt-2 text-[2.75rem]">{template.name}</SheetTitle>
           <SheetDescription className="mt-1 line-clamp-2">{description}</SheetDescription>
-          <div className="mt-4 grid grid-cols-3 border-y border-border py-3">
-            <Stat icon={Clock3} value={template.durationMinutes || '–'} label={pluralForm(template.durationMinutes || 0, 'minuta', 'minuty', 'minut')} />
-            <Stat icon={ListOrdered} value={template.exerciseSeries?.length ?? 0} label={pluralForm(template.exerciseSeries?.length ?? 0, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')} />
-            <Stat icon={Layers} value={sets} label={pluralForm(sets, 'seria', 'serie', 'serii')} />
-          </div>
+          <StatRow
+            className="mt-4"
+            items={[
+              { icon: Clock3, value: template.durationMinutes || '–', label: pluralForm(template.durationMinutes || 0, 'minuta', 'minuty', 'minut') },
+              { icon: ListOrdered, value: template.exerciseSeries?.length ?? 0, label: pluralForm(template.exerciseSeries?.length ?? 0, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń') },
+              { icon: Layers, value: sets, label: pluralForm(sets, 'seria', 'serie', 'serii') },
+            ]}
+          />
           {lastSession && (
             <p className="mt-2.5 text-xs text-muted-foreground">
               {t('Ostatnio robiony {day}', { day: relativeDay(new Date(lastSession.endTime)) })}

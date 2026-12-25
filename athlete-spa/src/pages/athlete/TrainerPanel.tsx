@@ -4,20 +4,23 @@ import {
   buildAthleteRows,
   buildStats,
   logWindowStart,
+  runAsLog,
   upcomingSessions,
   weekStartIso,
   type PanelAthlete,
   type PanelLog,
+  type PanelRun,
   type PanelSession,
 } from '@/components/trainer-panel/panel-data';
 import { Skeleton } from '@/components/ui/skeleton';
+import { PhotoBackdrop } from '@/components/ui/photo-banner';
 import { useToast } from '@/hooks/use-toast';
 import { apiFetch } from '@/lib/api-client';
-import { useCollection, useUpdateDoc, useUser } from '@/lib/db-hooks';
+import { RUN_LIST_OMIT, useCollection, useUpdateDoc, useUser } from '@/lib/db-hooks';
 import { haptic } from '@/lib/haptics';
 import type { TrainerRequest } from '@/lib/types';
 import { t } from '@/i18n';
-import { photos, PHOTO_FOCUS } from '@/lib/photos';
+import { photos } from '@/lib/photos';
 
 interface PanelPlan {
   id: string;
@@ -51,6 +54,26 @@ export default function TrainerPanelPage() {
     { sort: { endTime: -1 }, omit: ['exercises'], limit: 1000 }
   );
 
+  const runQuery = { ownerId: { $in: athleteIds }, date: { $gte: logWindowStart(now) } };
+  const {
+    data: runs,
+    isLoading: runsLoading,
+    refetch: refetchRuns,
+  } = useCollection<PanelRun>(user && athleteIds.length > 0 ? 'runningSessions' : null, runQuery, {
+    sort: { date: -1 },
+    omit: RUN_LIST_OMIT,
+    limit: 1000,
+  });
+  const {
+    data: stravaRuns,
+    isLoading: stravaLoading,
+    refetch: refetchStravaRuns,
+  } = useCollection<PanelRun>(user && athleteIds.length > 0 ? 'stravaActivities' : null, runQuery, {
+    sort: { date: -1 },
+    omit: ['map'],
+    limit: 1000,
+  });
+
   const {
     data: requests,
     isLoading: requestsLoading,
@@ -69,12 +92,13 @@ export default function TrainerPanelPage() {
     { omit: ['stages'] }
   );
 
-  const loading = athletesLoading || logsLoading || requestsLoading || sessionsLoading || plansLoading;
+  const loading =
+    athletesLoading || logsLoading || runsLoading || stravaLoading || requestsLoading || sessionsLoading || plansLoading;
   if (loading) return <PanelSkeleton />;
 
   const pending = (requests ?? []).filter(request => request.status === 'pending');
   const sessionList = sessions ?? [];
-  const logList = logs ?? [];
+  const logList = [...(logs ?? []), ...[...(runs ?? []), ...(stravaRuns ?? [])].map(runAsLog)];
   const rows = buildAthleteRows(athletes ?? [], logList, sessionList, now);
   const stats = buildStats(
     rows,
@@ -88,6 +112,8 @@ export default function TrainerPanelPage() {
   const refetchAll = () => {
     refetchAthletes();
     refetchLogs();
+    refetchRuns();
+    refetchStravaRuns();
     refetchRequests();
   };
 
@@ -137,10 +163,9 @@ export default function TrainerPanelPage() {
   };
 
   return (
-    <div className="page space-y-7 pb-24">
+    <div className="page space-y-6 pb-24">
       <header className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900">
-        <img src={photos.boxing} alt="" aria-hidden className="absolute inset-0 -z-10 h-full w-full object-cover" style={{ objectPosition: PHOTO_FOCUS[photos.boxing] }} />
-        <span aria-hidden className="photo-scrim absolute inset-0 -z-10" />
+        <PhotoBackdrop src={photos.boxing} eager />
         <div className="flex min-h-[17rem] flex-col justify-end px-5 pb-5 pt-16">
           <p className="eyebrow">{t('Dla trenera')}</p>
           <h1 className="font-poster mt-2 text-[3.25rem]">{t('Panel trenera')}</h1>

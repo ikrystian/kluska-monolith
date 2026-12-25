@@ -4,10 +4,10 @@ import { CheckCircle2, Loader2, MessageSquare, Send } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { Chip, ChipRow } from '@/components/ui/filter-chips';
 import { useCreateDoc, useUser } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { haptic } from '@/lib/haptics';
-import { cn } from '@/lib/utils';
 import type { UserProfile } from '@/lib/types';
 import { t, tv } from '@/i18n';
 import { INQUIRY_GOALS } from './trainer-meta';
@@ -80,7 +80,7 @@ export function TrainerInquirySheet({ trainer, open, onOpenChange, topic }: Trai
             </SheetDescription>
             <Button asChild className="mt-6 h-12 w-full text-base">
               <Link to={`/athlete/chat?userId=${trainer.id}`}>
-                <MessageSquare className="mr-2 h-4 w-4" /> {t('Przejdź do czatu')}
+                <MessageSquare className="h-4 w-4" /> {t('Przejdź do czatu')}
               </Link>
             </Button>
             <Button variant="ghost" className="mt-2 w-full" onClick={() => onOpenChange(false)}>
@@ -98,29 +98,18 @@ export function TrainerInquirySheet({ trainer, open, onOpenChange, topic }: Trai
 
             <div className="space-y-5">
               <div>
-                <p className="mb-2 text-xs font-semibold text-muted-foreground">{t('Twój cel')}</p>
-                <div className="flex flex-wrap gap-2">
+                <p className="mb-2 eyebrow">{t('Twój cel')}</p>
+                <ChipRow wrap label={t('Twój cel')}>
                   {INQUIRY_GOALS.map(g => (
-                    <button
-                      key={g}
-                      type="button"
-                      aria-pressed={goal === g}
-                      onClick={() => setGoal(g)}
-                      className={cn(
-                        'rounded-full border px-4 py-2 text-sm font-semibold transition-colors press',
-                        goal === g
-                          ? 'border-primary bg-primary text-primary-foreground'
-                          : 'border-border/70 bg-card text-muted-foreground hover:text-foreground'
-                      )}
-                    >
+                    <Chip key={g} active={goal === g} onClick={() => setGoal(g)}>
                       {tv(g)}
-                    </button>
+                    </Chip>
                   ))}
-                </div>
+                </ChipRow>
               </div>
 
               <div>
-                <label htmlFor="inquiry-message" className="mb-2 block text-xs font-semibold text-muted-foreground">
+                <label htmlFor="inquiry-message" className="mb-2 block eyebrow">
                   {t('Wiadomość')}
                 </label>
                 <Textarea
@@ -137,7 +126,7 @@ export function TrainerInquirySheet({ trainer, open, onOpenChange, topic }: Trai
               </div>
 
               <Button className="h-12 w-full text-base" disabled={!canSend} onClick={submit}>
-                {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
+                {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                 {t('Wyślij zapytanie')}
               </Button>
               <p className="text-center text-xs text-muted-foreground">

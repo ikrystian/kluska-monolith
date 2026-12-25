@@ -7,17 +7,17 @@ import {
   Compass,
   Inbox,
   MessageSquare,
-  Search,
   ShieldCheck,
   Sparkles,
-  Users,
-  X,
   Zap,
+  SearchX,
 } from 'lucide-react';
 import { format, isToday, isYesterday } from 'date-fns';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { TrainerAvatar } from '@/components/trainers/TrainerAvatar';
+import { SearchField } from '@/components/ui/search-field';
+import { FilterChips } from '@/components/ui/filter-chips';
+import { EmptyState, sectionTitleClass } from '@/components/ui/section';
 import { cn } from '@/lib/utils';
 import type { Conversation, UserProfile } from '@/lib/chat/types';
 import { LEAD_TRAINER_ID } from '@/lib/chat/constants';
@@ -113,7 +113,7 @@ export function ConversationList({
       <div className="shrink-0 space-y-3 px-4 pt-3 pb-2 border-b border-border/40">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <h1 className="font-display text-2xl font-bold uppercase tracking-tight text-foreground">
+            <h1 className={sectionTitleClass}>
               {t('Wiadomości')}
             </h1>
             {totalUnread > 0 && (
@@ -128,53 +128,18 @@ export function ConversationList({
         {/* Search & Filter pills when conversations exist */}
         {conversations && conversations.length > 0 && (
           <div className="space-y-2">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={search}
-                onChange={e => setSearch(e.target.value)}
-                placeholder={t('Szukaj w rozmowach…')}
-                className="h-9 rounded-xl pl-8 pr-7 text-xs bg-card/70 border-border/60"
-              />
-              {search && (
-                <button
-                  type="button"
-                  onClick={() => setSearch('')}
-                  aria-label={t('Wyczyść')}
-                  className="press absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              )}
-            </div>
+            <SearchField value={search} onChange={setSearch} placeholder={t('Szukaj w rozmowach…')} />
 
             {totalUnread > 0 && (
-              <div className="flex gap-1.5 pt-0.5">
-                <button
-                  type="button"
-                  onClick={() => setFilter('all')}
-                  className={cn(
-                    'press rounded-full px-3 py-1 text-[11px] font-semibold transition-colors',
-                    filter === 'all'
-                      ? 'bg-foreground text-background'
-                      : 'bg-secondary text-muted-foreground hover:text-foreground'
-                  )}
-                >
-                  {t('Wszystkie ({count})', { count: conversations.length })}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFilter('unread')}
-                  className={cn(
-                    'press rounded-full px-3 py-1 text-[11px] font-semibold transition-colors',
-                    filter === 'unread'
-                      ? 'bg-primary text-primary-foreground font-bold'
-                      : 'bg-secondary text-muted-foreground hover:text-foreground'
-                  )}
-                >
-                  {t('Nieprzeczytane ({count})', { count: totalUnread })}
-                </button>
-              </div>
+              <FilterChips
+                label={t('Filtruj rozmowy')}
+                chips={[
+                  { id: 'all', label: t('Wszystkie'), count: conversations.length },
+                  { id: 'unread', label: t('Nieprzeczytane'), count: totalUnread },
+                ]}
+                value={filter}
+                onChange={setFilter}
+              />
             )}
           </div>
         )}
@@ -211,7 +176,7 @@ export function ConversationList({
                 className={cn(
                   'flex w-full items-center gap-3.5 rounded-2xl border p-3 text-left transition-all press-card',
                   hasUnread
-                    ? 'border-primary/30 bg-card shadow-sm'
+                    ? 'border-primary/30 bg-card'
                     : 'border-transparent bg-card/60 active:bg-secondary/70'
                 )}
               >
@@ -267,21 +232,22 @@ export function ConversationList({
 
           {/* No conversations, and you are the head coach (or the offer is off): plain inbox state */}
           {!isLoading && conversations.length === 0 && !showLeadTrainerOffer && (
-            <div className="space-y-2 py-16 text-center text-xs text-muted-foreground">
-              <Inbox className="mx-auto h-9 w-9 text-muted-foreground/60" />
-              <p className="font-semibold text-foreground">{t('Brak rozmów')}</p>
-              <p className="mx-auto max-w-[16rem]">{t('Gdy ktoś do Ciebie napisze albo zaczniesz nową rozmowę, pojawi się tutaj.')}</p>
-            </div>
+            <EmptyState
+              className="border-t-0"
+              icon={Inbox}
+              title={t('Brak rozmów')}
+              description={t('Gdy ktoś do Ciebie napisze albo zaczniesz nową rozmowę, pojawi się tutaj.')}
+            />
           )}
 
           {/* Empty State when 0 conversations exist: PROPOSE LEAD TRAINER 6a5cf516f9fe894c859bb9af */}
           {!isLoading && conversations.length === 0 && showLeadTrainerOffer && (
             <div className="py-2 space-y-4">
               {/* Proposal Hero Card */}
-              <div className="relative overflow-hidden rounded-3xl border border-primary/40 bg-gradient-to-br from-primary/10 via-card to-background/90 p-5 shadow-sm space-y-4">
+              <div className="relative overflow-hidden rounded-2xl bg-card p-4 space-y-4">
                 {/* Header badge */}
                 <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary-foreground shadow-sm">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">
                     <Sparkles className="h-3.5 w-3.5" /> {t('Polecany Trener Główny')}
                   </span>
                   <span className="inline-flex items-center gap-1.5 text-xs font-bold text-volt">
@@ -298,7 +264,7 @@ export function ConversationList({
                         name: leadTrainer?.name || 'Krystian',
                         avatarUrl: leadTrainer?.avatarUrl || '/upload-data/757dc5e5-731e-4b89-b4b7-f546f9bdd290.jpg',
                       }}
-                      className="h-16 w-16 text-2xl ring-2 ring-primary/40 shadow-sm"
+                      className="h-16 w-16 text-2xl"
                     />
                     <span className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full bg-volt text-[10px] font-black text-background ring-2 ring-card">
                       ✓
@@ -306,7 +272,7 @@ export function ConversationList({
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <h2 className="font-display text-2xl font-bold uppercase leading-tight text-foreground">
+                      <h2 className="font-display text-2xl font-extrabold uppercase leading-none">
                         {/* i18n-ignore */}
                         {leadTrainer?.name || 'Krystian'}
                       </h2>
@@ -327,7 +293,7 @@ export function ConversationList({
                 </p>
 
                 {/* Value perks strip */}
-                <div className="grid grid-cols-3 gap-2 rounded-2xl bg-secondary/60 p-2.5 text-center text-[11px]">
+                <div className="grid grid-cols-3 gap-2 rounded-xl bg-secondary p-2.5 text-center text-[11px]">
                   <div className="flex flex-col items-center">
                     <Zap className="h-3.5 w-3.5 text-primary mb-0.5" />
                     <span className="font-bold text-foreground">{t('Szybka odp.')}</span>
@@ -347,7 +313,7 @@ export function ConversationList({
 
                 {/* Icebreakers / quick questions */}
                 <div className="space-y-1.5 pt-1">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <p className="eyebrow">
                     {t('Zadaj pierwsze pytanie:')}
                   </p>
                   <div className="space-y-1.5">
@@ -357,7 +323,7 @@ export function ConversationList({
                         type="button"
                         disabled={isStartingLead}
                         onClick={() => handleStartLead(text)}
-                        className="w-full text-left rounded-xl bg-card border border-border/70 p-2.5 text-xs text-foreground/90 transition-all hover:border-primary/40 hover:bg-primary/5 press-card flex items-center justify-between gap-2"
+                        className="press-card flex min-h-11 w-full items-center justify-between gap-2 rounded-xl bg-secondary px-3 py-2 text-left text-[13px]"
                       >
                         <span className="line-clamp-1">{text}</span>
                         <ArrowRight className="h-3.5 w-3.5 shrink-0 text-primary" />
@@ -369,12 +335,11 @@ export function ConversationList({
                 {/* Main Action Button */}
                 <div className="space-y-2 pt-2">
                   <Button
-                    size="lg"
                     disabled={isStartingLead}
                     onClick={() => handleStartLead()}
-                    className="w-full rounded-2xl h-11 font-bold text-sm shadow-md"
+                    className="w-full"
                   >
-                    <MessageSquare className="mr-2 h-4 w-4" />
+                    <MessageSquare />
                     {t('Rozpocznij czat z Krystianem')}
                   </Button>
 
@@ -386,7 +351,7 @@ export function ConversationList({
                     </Button>
                     <Button asChild variant="ghost" size="sm" className="h-8 text-xs text-primary font-semibold">
                       <Link to="/athlete/trainers" onClick={() => haptic('tap')}>
-                        <Compass className="mr-1 h-3.5 w-3.5" /> {t('Wszyscy trenerzy')}
+                        <Compass className="h-3.5 w-3.5" /> {t('Wszyscy trenerzy')}
                       </Link>
                     </Button>
                   </div>
@@ -397,22 +362,24 @@ export function ConversationList({
 
           {/* If there are conversations, but search yielded 0 */}
           {!isLoading && conversations.length > 0 && filteredConversations.length === 0 && (
-            <div className="py-12 text-center text-xs text-muted-foreground space-y-2">
-              <Users className="mx-auto h-8 w-8 text-muted-foreground/60" />
-              <p className="font-semibold text-foreground">{t('Nie znaleziono rozmów')}</p>
-              <p>{t('Zmień zapytanie w wyszukiwarce lub filtrach.')}</p>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setSearch('');
-                  setFilter('all');
-                }}
-                className="rounded-xl mt-1 text-xs"
-              >
-                {t('Wyczyść wyszukiwanie')}
-              </Button>
-            </div>
+            <EmptyState
+              className="border-t-0"
+              icon={SearchX}
+              title={t('Nie znaleziono rozmów')}
+              description={t('Zmień zapytanie w wyszukiwarce lub filtrach.')}
+              action={
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setSearch('');
+                    setFilter('all');
+                  }}
+                >
+                  {t('Wyczyść wyszukiwanie')}
+                </Button>
+              }
+            />
           )}
         </div>
       </div>

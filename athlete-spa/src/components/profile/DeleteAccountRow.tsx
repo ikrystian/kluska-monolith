@@ -127,7 +127,7 @@ export function DeleteAccountRow({
               trailing={hasPassword ? <PasswordToggle visible={visible} onToggle={() => setVisible(shown => !shown)} /> : undefined}
             />
             <Button type="submit" variant="destructive" className="h-12 w-full text-base" disabled={busy}>
-              {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
               {t('Usuń konto na stałe')}
             </Button>
           </form>

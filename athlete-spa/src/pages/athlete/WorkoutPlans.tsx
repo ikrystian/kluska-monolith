@@ -16,17 +16,6 @@ import {
   Trash2,
   Users,
 } from 'lucide-react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { EmptyState } from '@/components/ui/section';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -39,10 +28,13 @@ import { useToast } from '@/hooks/use-toast';
 import { supersetLabels } from '@/lib/superset';
 import { SupersetBadge } from '@/components/workout/SupersetMarks';
 import { cn } from '@/lib/utils';
-import { tint } from '@/components/profile/profile-ui';
 import { TrainerAvatar } from '@/components/trainers/TrainerAvatar';
 import { PlanImageBanner, PlanImageThumb } from '@/components/workout/PlanImage';
 import { exerciseCount, levelColor, levelLabel, seriesTarget, topWeight } from '@/components/workouts/workout-format';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { StatRow } from '@/components/ui/stat';
+import { Progress } from '@/components/ui/progress';
+import { Pill } from '@/components/ui/pill';
 import { formatDate, pluralForm, t, tc } from '@/i18n';
 
 const DAY_LABELS = [t('Pn'), t('Wt'), t('Śr'), t('Cz'), t('Pt'), t('So'), t('Nd')];
@@ -76,20 +68,13 @@ function collectCompletedDays(planLogs: WorkoutLog[] | null, planIds: string[]):
   return completed;
 }
 
-function Pill({ children, className }: { children: React.ReactNode; className?: string }) {
-  return (
-    <span className={cn('rounded-full px-2.5 py-1 text-xs font-semibold', className)}>
-      {children}
-    </span>
-  );
-}
 
 function TrainerStrip({ trainer }: { trainer: UserProfile }) {
   return (
     <section className="flex items-center gap-3 rounded-2xl bg-card p-4">
       <TrainerAvatar trainer={trainer} className="h-14 w-14 text-lg" />
       <div className="min-w-0 flex-1">
-        <p className="text-xs font-semibold text-muted-foreground">{t('Twój trener')}</p>
+        <p className="eyebrow">{t('Twój trener')}</p>
         <p className="truncate font-headline text-lg font-bold">{trainer.name}</p>
         {trainer.location && <p className="truncate text-xs text-muted-foreground">{trainer.location}</p>}
       </div>
@@ -154,11 +139,11 @@ function PlanDayDialog({
             <Button className="mt-2 h-11 w-full" onClick={startWorkout}>
               {selected?.archived ? (
                 <>
-                  <RotateCcw className="mr-2 h-4 w-4" /> {t('Powtórz trening')}
+                  <RotateCcw className="h-4 w-4" /> {t('Powtórz trening')}
                 </>
               ) : (
                 <>
-                  <Play className="mr-2 h-4 w-4 fill-current" /> {t('Rozpocznij trening')}
+                  <Play className="h-4 w-4 fill-current" /> {t('Rozpocznij trening')}
                 </>
               )}
             </Button>
@@ -186,7 +171,7 @@ function StageBlock({
 }) {
   const [open, setOpen] = useState(defaultOpen);
   return (
-    <div className="overflow-hidden rounded-2xl border border-border/60 bg-background/60">
+    <div className="overflow-hidden rounded-xl bg-secondary">
       <button
         type="button"
         onClick={() => setOpen(o => !o)}
@@ -210,7 +195,7 @@ function StageBlock({
         <div className="space-y-2 border-t border-border/60 p-3">
           {stage.weeks.map((week, wi) => (
             <div key={wi}>
-              <p className="mb-1.5 text-xs font-semibold text-muted-foreground">{t('Tydzień {n}', { n: wi + 1 })}</p>
+              <p className="mb-1.5 eyebrow">{t('Tydzień {n}', { n: wi + 1 })}</p>
               <div className="grid grid-cols-7 gap-1">
                 {week.days.map((day, di) => {
                   const workout = isWorkout(day) ? day : null;
@@ -280,19 +265,14 @@ function StageBlock({
 function PlanStatsStrip({ plan }: { plan: TrainingPlan }) {
   const { stages, weeks, workouts } = planStats(plan);
   return (
-    <div className="grid grid-cols-3 divide-x divide-border/60 border-b border-border/60 py-3 text-center">
-      {[
+    <StatRow
+      className="mx-4 border-t-0"
+      items={[
         { icon: Layers, value: stages, label: pluralForm(stages, 'Etap', 'Etapy', 'Etapów') },
         { icon: Calendar, value: weeks, label: pluralForm(weeks, 'Tydzień', 'Tygodnie', 'Tygodni') },
         { icon: Dumbbell, value: workouts, label: pluralForm(workouts, 'Trening', 'Treningi', 'Treningów') },
-      ].map(({ icon: Icon, value, label }) => (
-        <div key={label} className="flex flex-col items-center gap-0.5">
-          <Icon className="h-4 w-4 text-primary" />
-          <p className="font-display text-3xl font-bold tabular-nums leading-none">{value}</p>
-          <p className="text-xs font-semibold text-muted-foreground">{label}</p>
-        </div>
-      ))}
-    </div>
+      ]}
+    />
   );
 }
 
@@ -309,27 +289,21 @@ function EndPlanButton({
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger asChild>
+    <ConfirmDialog
+      open={open}
+      onOpenChange={setOpen}
+      trigger={
         <Button type="button" variant="ghost" size="sm" className={cn('text-destructive', className)} disabled={busy}>
           {t('Zakończ plan')}
         </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t('Zakończyć plan?')}</AlertDialogTitle>
-          <AlertDialogDescription>
-            {t('Plan „{name}” trafi do archiwum w zakładce „Mój program” i zniknie ze strony głównej oraz ekranu treningu. Wykonane treningi zostaną w historii.', {
-              name: planName,
-            })}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
-          <AlertDialogAction onClick={() => void onConfirm()}>{t('Zakończ plan')}</AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+      }
+      title={t('Zakończyć plan?')}
+      description={t('Plan „{name}” trafi do archiwum w zakładce „Mój program” i zniknie ze strony głównej oraz ekranu treningu. Wykonane treningi zostaną w historii.', {
+        name: planName,
+      })}
+      confirmLabel={t('Zakończ plan')}
+      onConfirm={() => void onConfirm()}
+    />
   );
 }
 
@@ -359,9 +333,7 @@ function PlanCard({
           {plan.description && <p className="mt-1 line-clamp-2 text-sm text-primary-foreground/80">{plan.description}</p>}
           {progress.total > 0 && (
             <div className="mt-3">
-              <div className="h-2 overflow-hidden rounded-full bg-primary-foreground/25">
-                <div className="h-full rounded-full bg-primary-foreground transition-all" style={{ width: `${percent}%` }} />
-              </div>
+              <Progress aria-hidden className="bg-primary-foreground/25" indicatorClassName="bg-primary-foreground" value={percent} />
               <p className="mt-1.5 text-xs font-semibold opacity-90">
                 {t('Wykonano {done} z {total} treningów', { done: progress.done, total: progress.total })}
               </p>
@@ -418,7 +390,7 @@ function ActivePublicPlanCard({
           }
         />
         <span className="min-w-0 flex-1">
-          <span className="block text-xs font-semibold text-muted-foreground">{t('Twój aktywny plan')}</span>
+          <span className="block eyebrow">{t('Twój aktywny plan')}</span>
           <span className="block truncate text-[15px] font-semibold leading-tight">{plan.name}</span>
           <span className="block truncate text-xs text-muted-foreground">
             {t('Wykonano {done} z {total} treningów', { done: progress.done, total: progress.total })}
@@ -460,10 +432,10 @@ function ArchivedPlanCard({
       <PlanImageBanner imageUrl={plan.imageUrl} planName={plan.name} />
       <header className="p-4">
         <div className="flex flex-wrap items-center gap-2">
-          <Pill className="bg-secondary text-foreground">
+          <Pill>
             {plan.assignedFromTrainerId ? t('Plan od trenera') : t('Plan publiczny')}
           </Pill>
-          <Pill className="bg-secondary/70 text-muted-foreground">{levelLabel(plan.level)}</Pill>
+          <Pill className="text-muted-foreground">{levelLabel(plan.level)}</Pill>
         </div>
 
         <h2 className="mt-2.5 font-display text-3xl font-bold uppercase leading-tight">{plan.name}</h2>
@@ -478,9 +450,7 @@ function ArchivedPlanCard({
         )}
 
         <div className="mt-3">
-          <div className="h-2 overflow-hidden rounded-full bg-secondary">
-            <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${percent}%` }} />
-          </div>
+          <Progress aria-hidden value={percent} />
           <p className="mt-1.5 text-xs font-semibold text-muted-foreground">
             {t('Ukończono {done} z {total} treningów ({percent}%)', {
               done: progress.done,
@@ -524,27 +494,21 @@ function ArchivedPlanCard({
           </div>
         )}
 
-        <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-          <AlertDialogTrigger asChild>
+        <ConfirmDialog
+          open={deleteOpen}
+          onOpenChange={setDeleteOpen}
+          trigger={
             <Button type="button" variant="ghost" size="sm" className="w-full text-destructive" disabled={deleting}>
-              <Trash2 className="mr-1.5 h-4 w-4" /> {t('Usuń z archiwum')}
+              <Trash2 className="h-4 w-4" /> {t('Usuń z archiwum')}
             </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>{t('Usunąć plan z archiwum?')}</AlertDialogTitle>
-              <AlertDialogDescription>
-                {t('Plan „{name}” zniknie z archiwum. Historia wykonanych treningów zostanie zachowana.', {
-                  name: plan.name,
-                })}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
-              <AlertDialogAction onClick={() => void onDelete()}>{t('Usuń')}</AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+          }
+          title={t('Usunąć plan z archiwum?')}
+          description={t('Plan „{name}” zniknie z archiwum. Historia wykonanych treningów zostanie zachowana.', {
+            name: plan.name,
+          })}
+          confirmLabel={t('Usuń')}
+          onConfirm={() => void onDelete()}
+        />
       </div>
 
       <PlanDayDialog selected={openWorkout} onClose={() => setOpenWorkout(null)} />
@@ -730,7 +694,7 @@ export default function AthleteWorkoutPlansPage() {
                   </p>
                   <Button asChild className="mt-5 h-11 bg-primary-foreground px-6 font-bold text-primary hover:bg-white/90">
                     <Link to="/athlete/trainers">
-                      <Users className="mr-2 h-4 w-4" /> {t('Znajdź trenera')}
+                      <Users className="h-4 w-4" /> {t('Znajdź trenera')}
                     </Link>
                   </Button>
                 </div>
@@ -752,33 +716,31 @@ export default function AthleteWorkoutPlansPage() {
             <>
               <TrainerStrip trainer={trainer} />
               {activePublicCard}
-              <div className="rounded-2xl border-2 border-dashed border-border/70 px-6 py-14 text-center">
-                <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-secondary">
-                  <Clock className="h-6 w-6 text-muted-foreground" />
-                </span>
-                <h2 className="mt-4 font-headline text-lg font-bold">
-                  {archivedPlans.length > 0 ? t('Brak aktywnego programu') : t('Trener przygotowuje Twój plan')}
-                </h2>
-                <p className="mx-auto mt-1 max-w-xs text-sm text-muted-foreground">
-                  {archivedPlans.length > 0
+              <EmptyState
+                icon={Clock}
+                title={archivedPlans.length > 0 ? t('Brak aktywnego programu') : t('Trener przygotowuje Twój plan')}
+                description={
+                  archivedPlans.length > 0
                     ? t('Poprzednie programy znajdziesz w zakładce „Archiwalne programy”. Gdy {name} przypisze kolejny plan, pojawi się tutaj.', {
                         name: trainer.name,
                       })
                     : t('Gdy {name} przypisze Ci program, zobaczysz tu etapy, tygodnie i poszczególne treningi.', {
                         name: trainer.name,
-                      })}
-                </p>
-                <div className="mt-5 flex flex-wrap justify-center gap-2">
-                  <Button asChild>
-                    <Link to="/athlete/chat">{t('Napisz do trenera')}</Link>
-                  </Button>
-                  {archivedPlans.length > 0 && (
-                    <Button type="button" variant="secondary" onClick={() => setTab('archived')}>
-                      {t('Zobacz archiwum')}
+                      })
+                }
+                action={
+                  <div className="flex flex-wrap gap-2">
+                    <Button asChild size="sm">
+                      <Link to="/athlete/chat">{t('Napisz do trenera')}</Link>
                     </Button>
-                  )}
-                </div>
-              </div>
+                    {archivedPlans.length > 0 && (
+                      <Button type="button" size="sm" variant="outline" onClick={() => setTab('archived')}>
+                        {t('Zobacz archiwum')}
+                      </Button>
+                    )}
+                  </div>
+                }
+              />
             </>
           ) : (
             <>

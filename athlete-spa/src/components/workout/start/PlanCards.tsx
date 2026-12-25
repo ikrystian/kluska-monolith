@@ -1,20 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, CheckCircle2, ChevronRight, Play } from 'lucide-react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { PlanCover, PlanImageBanner } from '@/components/workout/PlanImage';
 import { QuickCompleteDialog, ReorderPlanDaysSheet, WEEKDAY_LABELS } from '@/components/workout/PublicPlans';
+import { Chip, ChipRow } from '@/components/ui/filter-chips';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { RowChevron } from '@/components/ui/pill';
+import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import { useCreateDoc, useDeleteDoc, useUpdateDoc, useUser } from '@/lib/db-hooks';
 import { exercisesLabel } from '@/lib/plural';
@@ -176,37 +169,30 @@ function PlanCard({ plan, label, completedDays, quickLogs, canEdit, reorder, onS
         <SheetTitle className="font-display text-[2rem] font-extrabold uppercase leading-none">{plan.name}</SheetTitle>
         <SheetDescription>{progressText}</SheetDescription>
       </SheetHeader>
-      <div className="h-1.5 shrink-0 overflow-hidden rounded-full bg-secondary">
-        <div className="h-full rounded-full bg-volt transition-[width]" style={{ width: `${percent}%` }} />
-      </div>
+      <Progress className="shrink-0" value={percent} aria-label={progressText} />
 
       <div className="no-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto pt-3">
         {weeks.length > 1 && (
-          <div className="no-scrollbar flex gap-1.5 overflow-x-auto" role="tablist" aria-label={t('Tygodnie planu')}>
+          <ChipRow className="-mx-5 px-5" label={t('Tygodnie planu')}>
             {weeks.map((entry, index) => {
               const weekDone = entry.days.every((day, d) => !isTrainingDay(day) || completedDays.has(planDayKey(entry.stage, entry.week, d)));
               return (
-                <button
+                <Chip
                   key={`${entry.stage}-${entry.week}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={selectedWeek === index}
+                  icon={weekDone ? Check : undefined}
+                  active={selectedWeek === index}
+                  revealWhenActive
                   onClick={() => setSelectedWeek(index)}
-                  className={cn(
-                    'press inline-flex h-10 shrink-0 items-center gap-1 rounded-full px-3.5 text-sm font-semibold transition-colors',
-                    selectedWeek === index ? 'bg-foreground text-background' : 'bg-secondary text-muted-foreground',
-                    index === current && selectedWeek !== index && 'ring-1 ring-inset ring-primary'
-                  )}
+                  className={cn(index === current && selectedWeek !== index && 'ring-1 ring-inset ring-primary')}
                 >
-                  {weekDone && <Check className="h-3.5 w-3.5" />}
                   {t('Tydzień {number}', { number: index + 1 })}
-                </button>
+                </Chip>
               );
             })}
-          </div>
+          </ChipRow>
         )}
 
-        {plan.stages.length > 1 && selected && <p className="text-xs font-semibold text-muted-foreground">{selected.stageName}</p>}
+        {plan.stages.length > 1 && selected && <p className="eyebrow">{selected.stageName}</p>}
 
         {selected && (
           <PlanWeekDays
@@ -232,21 +218,17 @@ function PlanCard({ plan, label, completedDays, quickLogs, canEdit, reorder, onS
         <Button variant="secondary" onClick={() => setReorderOpen(true)} disabled={!canEdit || !reorderTarget}>
           {t('Zmień kolejność dni')}
         </Button>
-        <AlertDialog open={endOpen} onOpenChange={setEndOpen}>
-          <AlertDialogTrigger asChild>
+        <ConfirmDialog
+          open={endOpen}
+          onOpenChange={setEndOpen}
+          trigger={
             <Button variant="ghost" className="text-destructive" disabled={!canEdit}>{t('Zakończ plan')}</Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>{t('Zakończyć plan?')}</AlertDialogTitle>
-              <AlertDialogDescription>{t('Plan trafi do archiwum w zakładce „Mój program” i zniknie ze strony głównej oraz ekranu treningu. Wykonane treningi zostaną w historii.')}</AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
-              <AlertDialogAction onClick={handleEnd}>{t('Zakończ plan')}</AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+          }
+          title={t('Zakończyć plan?')}
+          description={t('Plan trafi do archiwum w zakładce „Mój program” i zniknie ze strony głównej oraz ekranu treningu. Wykonane treningi zostaną w historii.')}
+          confirmLabel={t('Zakończ plan')}
+          onConfirm={handleEnd}
+        />
       </div>
     </SheetContent>
   );
@@ -266,9 +248,7 @@ function PlanCard({ plan, label, completedDays, quickLogs, canEdit, reorder, onS
             <span className="block w-full">
               <span className="font-poster line-clamp-3 pt-[0.15em] text-[3rem]">{plan.name}</span>
               <span className="mt-3 block text-[13px] font-semibold text-foreground/85">{progressText}</span>
-              <span aria-hidden className="mt-2 block h-1 overflow-hidden rounded-full bg-white/25">
-                <span className="block h-full rounded-full bg-lime transition-[width] duration-300" style={{ width: `${percent}%` }} />
-              </span>
+              <Progress aria-hidden size="sm" className="mt-2" indicatorClassName="bg-lime" value={percent} />
               {currentEntry && (
                 <span className="mt-5 block">
                   <WeekStrip entry={currentEntry} completedDays={completedDays} nextKey={nextKey} />
@@ -296,7 +276,7 @@ function PlanCard({ plan, label, completedDays, quickLogs, canEdit, reorder, onS
                   <span className="mt-1 line-clamp-2 text-[17px] font-semibold leading-tight">{workout.name}</span>
                   <span className="mt-1 block truncate text-[13px] text-muted-foreground">{`${when} · ${facts}`}</span>
                 </span>
-                <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
+                <RowChevron />
               </button>
             }
           />

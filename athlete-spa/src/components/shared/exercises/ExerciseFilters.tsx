@@ -1,7 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { Input } from '@/components/ui/input';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -17,8 +16,9 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { cn } from '@/lib/utils';
-import { ArrowUpDown, Search, SlidersHorizontal, X } from 'lucide-react';
+import { Chip, ChipRow } from '@/components/ui/filter-chips';
+import { SearchField } from '@/components/ui/search-field';
+import { ArrowUpDown, SlidersHorizontal, X } from 'lucide-react';
 import {
   EMPTY_EXERCISE_FILTERS,
   ExerciseLibraryFilters,
@@ -75,45 +75,6 @@ const SHEET_GROUPS: SheetGroup[] = [
   },
 ];
 
-function Chip({
-  active,
-  onClick,
-  children,
-  revealWhenActive = false,
-  className,
-}: {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-  /** W przewijanym rzędzie: aktywny chip (np. wybrany z zewnątrz) ma być widoczny. */
-  revealWhenActive?: boolean;
-  className?: string;
-}) {
-  const ref = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (active && revealWhenActive) ref.current?.scrollIntoView({ inline: 'center', block: 'nearest' });
-  }, [active, revealWhenActive]);
-
-  return (
-    <button
-      ref={ref}
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        'inline-flex h-8 flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-medium transition-[transform,colors] press',
-        active
-          ? 'border-foreground/20 bg-secondary text-foreground font-semibold'
-          : 'border-border bg-card text-muted-foreground hover:border-foreground/20 hover:text-foreground',
-        className,
-      )}
-    >
-      {children}
-    </button>
-  );
-}
-
 export function ExerciseFilters({
   filters,
   onChange,
@@ -146,89 +107,50 @@ export function ExerciseFilters({
     <div className="flex w-full flex-col gap-2.5">
       {/* Pasek wyszukiwania (z licznikiem wyników i przyciskiem wyczyść) + opcjonalny przełącznik widoku */}
       <div className="flex items-center gap-2">
-        <div className="relative min-w-0 flex-1">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            type="text"
-            inputMode="search"
-            aria-label={t('Szukaj ćwiczeń…')}
-            placeholder={
-              countInPlaceholder && resultCount !== undefined
-                ? t('Szukaj ({count})…', { count: resultCount })
-                : t('Szukaj ćwiczeń…')
-            }
-            className={cn(
-              'h-11 rounded-full bg-card pl-10',
-              showCount && hasSearch ? 'pr-24' : showCount ? 'pr-16' : hasSearch ? 'pr-10' : 'pr-4',
-            )}
-            value={filters.search}
-            onChange={(e) => set({ search: e.target.value })}
-          />
-          {showCount && (
-            <span
-              role="status"
-              aria-label={plural(resultCount, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}
-              className={cn(
-                'pointer-events-none absolute top-1/2 -translate-y-1/2 select-none rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold tabular-nums text-muted-foreground',
-                hasSearch ? 'right-10' : 'right-2.5',
-              )}
-            >
-              {resultCount}
-            </span>
-          )}
-          {hasSearch && (
-            <button
-              type="button"
-              onClick={() => set({ search: '' })}
-              className="press absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-            >
-              <X className="h-4 w-4" />
-              <span className="sr-only">{t('Wyczyść wyszukiwanie')}</span>
-            </button>
-          )}
-        </div>
+        <SearchField
+          className="min-w-0 flex-1"
+          value={filters.search}
+          onChange={(search) => set({ search })}
+          aria-label={t('Szukaj ćwiczeń…')}
+          placeholder={
+            countInPlaceholder && resultCount !== undefined
+              ? t('Szukaj ({count})…', { count: resultCount })
+              : t('Szukaj ćwiczeń…')
+          }
+          trailing={
+            showCount && (
+              <span
+                role="status"
+                aria-label={plural(resultCount, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń')}
+                className="pointer-events-none select-none px-2 text-xs font-semibold tabular-nums text-muted-foreground"
+              >
+                {resultCount}
+              </span>
+            )
+          }
+        />
         {trailing}
       </div>
 
       {/* Jedna przewijana linia chipów jak w openGym: Filtry -> Sortowanie -> aktywne filtry -> partie mięśniowe */}
-      <div className="no-scrollbar -mx-1 flex items-center gap-1.5 overflow-x-auto px-1 pb-0.5">
-        <button
-          type="button"
+      <ChipRow label={t('Filtry')}>
+        <Chip
+          icon={SlidersHorizontal}
+          active={extraCount > 0 || undefined}
+          count={extraCount || undefined}
           onClick={() => setSheetOpen(true)}
           aria-haspopup="dialog"
           aria-label={extraCount > 0 ? t('Filtry (aktywne: {count})', { count: extraCount }) : t('Filtry')}
-          className={cn(
-            'inline-flex h-8 flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-medium transition-[transform,colors] press',
-            extraCount > 0
-              ? 'border-foreground/20 bg-secondary font-semibold text-foreground'
-              : 'border-border bg-card text-foreground hover:border-foreground/20',
-          )}
         >
-          <SlidersHorizontal className="h-3.5 w-3.5" strokeWidth={2.2} />
           {t('Filtry')}
-          {extraCount > 0 && (
-            <span className="inline-grid h-[18px] min-w-[18px] place-items-center rounded-full bg-foreground px-1 text-[11px] font-semibold tabular-nums text-background">
-              {extraCount}
-            </span>
-          )}
-        </button>
+        </Chip>
 
         {sort && onSortChange && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                aria-label={t('Sortuj')}
-                className={cn(
-                  'inline-flex h-8 flex-shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-medium transition-[transform,colors] press',
-                  sort !== 'popularity'
-                    ? 'border-foreground/20 bg-secondary font-semibold text-foreground'
-                    : 'border-border bg-card text-muted-foreground hover:border-foreground/20 hover:text-foreground',
-                )}
-              >
-                <ArrowUpDown className="h-3.5 w-3.5" />
+              <Chip icon={ArrowUpDown} active={sort !== 'popularity' || undefined} aria-label={t('Sortuj')}>
                 {sort === 'popularity' ? t('Sortuj') : currentSortMeta?.shortLabel}
-              </button>
+              </Chip>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
               <DropdownMenuRadioGroup value={sort} onValueChange={(val) => onSortChange(val as ExerciseSort)}>
@@ -249,7 +171,7 @@ export function ExerciseFilters({
             onClick={() => set({ [key]: filters[key].filter((item) => item !== value) })}
           >
             {label}
-            <X className="h-3.5 w-3.5 text-muted-foreground" />
+            <X className="h-3.5 w-3.5 opacity-70" />
           </Chip>
         ))}
 
@@ -263,11 +185,11 @@ export function ExerciseFilters({
               onClick={() => set({ muscleGroup: active ? 'all' : option.value })}
             >
               {option.label}
-              {active && <X className="h-3.5 w-3.5 text-muted-foreground" />}
+              {active && <X className="h-3.5 w-3.5 opacity-70" />}
             </Chip>
           );
         })}
-      </div>
+      </ChipRow>
 
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
         <SheetContent
@@ -284,8 +206,8 @@ export function ExerciseFilters({
               const selected = filters[key];
               return (
                 <section key={key} className="space-y-2">
-                  <h3 className="text-xs font-semibold text-muted-foreground">{label}</h3>
-                  <div className="flex flex-wrap gap-2">
+                  <h3 className="eyebrow">{label}</h3>
+                  <ChipRow wrap label={label}>
                     <Chip active={selected.length === 0} onClick={() => set({ [key]: [] })}>
                       {anyLabel}
                     </Chip>
@@ -298,7 +220,7 @@ export function ExerciseFilters({
                         {option.label}
                       </Chip>
                     ))}
-                  </div>
+                  </ChipRow>
                 </section>
               );
             })}

@@ -8,6 +8,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { SegmentedControl } from '@/components/ui/segmented';
+import { CardHeading } from '@/components/ui/section';
 import { formatDate, formatDecimal, plural, t } from '@/i18n';
 import {
   DEFAULT_TARGETS,
@@ -42,7 +44,6 @@ import {
   anchorsByWorkout,
   fatigueOf,
   fatigueRecoveryMs,
-  fatigueStateOf,
   fmtReadyAt,
   fmtRecoveryIn,
   fmtRecoveryShort,
@@ -80,37 +81,6 @@ function useNow(dep: unknown): number {
 function fmtNum(n: number): string {
   const rounded = Math.round(n * 10) / 10;
   return formatDecimal(rounded, Number.isInteger(rounded) ? 0 : 1);
-}
-
-function SegmentedControl<T extends string | number>({
-  label,
-  value,
-  options,
-  onChange,
-  className,
-}: {
-  label: string;
-  value: T;
-  options: Array<{ value: T; label: string }>;
-  onChange: (value: T) => void;
-  className?: string;
-}) {
-  return (
-    <div className={cn('og-seg', className)} role="tablist" aria-label={label}>
-      {options.map((opt) => (
-        <button
-          key={String(opt.value)}
-          type="button"
-          role="tab"
-          aria-selected={value === opt.value}
-          className={value === opt.value ? 'on' : undefined}
-          onClick={() => onChange(opt.value)}
-        >
-          <span>{opt.label}</span>
-        </button>
-      ))}
-    </div>
-  );
 }
 
 export function MusclesSection({
@@ -270,7 +240,7 @@ export function MusclesSection({
 
   return (
     <section className="og-card rounded-2xl bg-card p-4">
-      <h2 className="mb-3 text-[15px] font-semibold tracking-tight">{t('Mięśnie')}</h2>
+      <CardHeading className="mb-3" title={t('Mięśnie')} />
 
       <SegmentedControl
         label={t('Mięśnie')}
@@ -552,7 +522,7 @@ export function MusclesSection({
 
           {sel ? (
             <div className="mt-3">
-              <h4 className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <h4 className="mb-1.5 eyebrow">
                 {t('Ćwiczenia')} · {MUSCLE_NAME[sel]}
               </h4>
               {muscleExercises.length > 0 ? (
@@ -690,13 +660,11 @@ export function EffortSection({
 
   return (
     <section className="og-card rounded-2xl bg-card p-4">
-      <h2 className="mb-3 text-[15px] font-semibold tracking-tight">
-        {t('Wysiłek')}{' '}
-        <span className="font-normal text-muted-foreground">
-          · {t('jak blisko upadku')}
-          {estimated ? ` · ${t('szacowany')}` : ''}
-        </span>
-      </h2>
+      <CardHeading
+        className="mb-3"
+        title={t('Wysiłek')}
+        note={`${t('jak blisko upadku')}${estimated ? ` · ${t('szacowany')}` : ''}`}
+      />
 
       <SegmentedControl
         className="mb-3"
@@ -757,7 +725,7 @@ export function EffortSection({
 
           {pts.length > 1 && (
             <>
-              <h4 className="mb-1.5 mt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <h4 className="mb-1.5 mt-4 eyebrow">
                 {t('Tydzień po tygodniu')}
               </h4>
               <EffortLineChart
@@ -773,7 +741,7 @@ export function EffortSection({
             </>
           )}
 
-          <h4 className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <h4 className="mb-2 mt-4 eyebrow">
             {t('Rozkład serii')}
           </h4>
           <StackBar

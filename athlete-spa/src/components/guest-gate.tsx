@@ -1,9 +1,10 @@
 import { Link, Outlet } from 'react-router-dom';
 import { UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { photos, PHOTO_FOCUS } from '@/lib/photos';
-import { useCollection, useUser } from '@/lib/db-hooks';
-import type { WorkoutLog } from '@/lib/types';
+import { PhotoBackdrop } from '@/components/ui/photo-banner';
+import { photos } from '@/lib/photos';
+import { RUN_LIST_OMIT, useCollection, useUser } from '@/lib/db-hooks';
+import type { RunningSession, WorkoutLog } from '@/lib/types';
 import { plural, t, tx } from '@/i18n';
 
 /**
@@ -24,17 +25,22 @@ export function RequireFullAccount() {
     { limit: 50 }
   );
 
+  const { data: runs } = useCollection<RunningSession>(
+    isGuest && user?.uid ? 'runningSessions' : null,
+    isGuest && user?.uid ? { ownerId: user.uid } : undefined,
+    { limit: 50, omit: RUN_LIST_OMIT }
+  );
+
   if (!user?.isGuest) {
     return <Outlet />;
   }
 
-  const workoutCount = workoutLogs?.length ?? 0;
+  const workoutCount = (workoutLogs?.length ?? 0) + (runs?.length ?? 0);
   const hasProgress = workoutCount > 0;
 
   return (
     <div className="on-photo relative isolate flex h-full min-h-[calc(100dvh-var(--app-top)-var(--app-bottom))] flex-col justify-end gap-4 overflow-hidden bg-neutral-900 px-5 pb-8 pt-24">
-      <img src={photos.crewCheer} alt="" aria-hidden className="absolute inset-0 -z-10 h-full w-full object-cover" style={{ objectPosition: PHOTO_FOCUS[photos.crewCheer] }} />
-      <span aria-hidden className="photo-scrim absolute inset-0 -z-10" />
+      <PhotoBackdrop src={photos.crewCheer} eager />
       <p className="eyebrow flex items-center gap-1.5">
         <UserPlus className="h-3.5 w-3.5" /> {t('Załóż konto')}
       </p>

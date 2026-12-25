@@ -2,8 +2,10 @@ import { Link } from 'react-router-dom';
 import { Play, Target } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { PhotoBackdrop } from '@/components/ui/photo-banner';
+import { Progress } from '@/components/ui/progress';
 import { haptic } from '@/lib/haptics';
-import { photos, PHOTO_FOCUS } from '@/lib/photos';
+import { photos } from '@/lib/photos';
 import { DAYS_PER_LEVEL, PUSHUP_GOAL, estimateMinutes, type PushupDayPlan, type PushupPlanState } from '@/lib/pushups/plan';
 import { levelLabel, pushupsCount } from './pushups-format';
 import { SetStrip } from './pushups-ui';
@@ -35,14 +37,7 @@ export function PushupsHero({ state, today, rest, bestTest, kcal, hint, isLoadin
 
   return (
     <section className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900">
-      <img
-        src={photos.startDark}
-        alt=""
-        aria-hidden
-        className="absolute inset-0 -z-10 h-full w-full object-cover"
-        style={{ objectPosition: PHOTO_FOCUS[photos.startDark] }}
-      />
-      <span aria-hidden className="photo-scrim absolute inset-0 -z-10" />
+      <PhotoBackdrop src={photos.startDark} eager />
 
       <div className="flex min-h-[24rem] flex-col justify-end px-5 pb-5 pt-16">
         {!state.started ? (
@@ -89,16 +84,7 @@ export function PushupsHero({ state, today, rest, bestTest, kcal, hint, isLoadin
               </p>
             </div>
 
-            <div
-              className="mt-3 h-1 bg-white/20"
-              role="progressbar"
-              aria-label={t('Droga do {goal}', { goal: PUSHUP_GOAL })}
-              aria-valuenow={Math.round(goal)}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div className="h-full bg-lime transition-[width] duration-300" style={{ width: `${goal}%` }} />
-            </div>
+            <Progress size="sm" className="mt-3" indicatorClassName="bg-lime" value={goal} aria-label={t('Droga do {goal}', { goal: PUSHUP_GOAL })} />
 
             {state.needsTest ? (
               <p className="font-deck mt-4 max-w-[22rem] text-[1.0625rem] leading-snug text-foreground/85">

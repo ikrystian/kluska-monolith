@@ -23,19 +23,9 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { Label } from '@/components/ui/label';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { formatDate, t } from '@/i18n';
 
 export interface TrainingSessionData {
@@ -320,7 +310,7 @@ export function SessionDetailsDialog({
                                 {t('Anuluj')}
                             </Button>
                             <Button onClick={handleSaveEdit} disabled={isLoading}>
-                                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
                                 {t('Zapisz')}
                             </Button>
                         </>
@@ -328,38 +318,28 @@ export function SessionDetailsDialog({
                         <>
                             {isTrainer ? (
                                 <>
-                                    <AlertDialog>
-                                        <AlertDialogTrigger asChild>
+                                    <ConfirmDialog
+                                        trigger={
                                             <Button variant="destructive" size="sm" disabled={isLoading}>
-                                                <Trash2 className="mr-2 h-4 w-4" />
+                                                <Trash2 className="h-4 w-4" />
                                                 {t('Usuń')}
                                             </Button>
-                                        </AlertDialogTrigger>
-                                        <AlertDialogContent>
-                                            <AlertDialogHeader>
-                                                <AlertDialogTitle>{t('Czy na pewno chcesz usunąć sesję?')}</AlertDialogTitle>
-                                                <AlertDialogDescription>
-                                                    {t('Ta operacja jest nieodwracalna. Sesja zostanie trwale usunięta.')}
-                                                </AlertDialogDescription>
-                                            </AlertDialogHeader>
-                                            <AlertDialogFooter>
-                                                <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
-                                                <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
-                                                    {t('Usuń')}
-                                                </AlertDialogAction>
-                                            </AlertDialogFooter>
-                                        </AlertDialogContent>
-                                    </AlertDialog>
+                                        }
+                                        title={t('Czy na pewno chcesz usunąć sesję?')}
+                                        description={t('Ta operacja jest nieodwracalna. Sesja zostanie trwale usunięta.')}
+                                        confirmLabel={t('Usuń')}
+                                        onConfirm={handleDelete}
+                                    />
                                     <Button variant="outline" size="sm" onClick={handleStartEdit} disabled={isLoading}>
-                                        <Edit className="mr-2 h-4 w-4" />
+                                        <Edit className="h-4 w-4" />
                                         {t('Edytuj')}
                                     </Button>
                                 </>
                             ) : (
                                 session.status === 'scheduled' && (
                                     <Button onClick={handleConfirm} disabled={isLoading}>
-                                        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                                        <CheckCircle className="mr-2 h-4 w-4" />
+                                        {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+                                        <CheckCircle className="h-4 w-4" />
                                         {t('Potwierdź udział')}
                                     </Button>
                                 )

@@ -3,6 +3,41 @@ import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 import { PHOTO_FOCUS } from '@/lib/photos';
 
+/**
+ * Samo tło okładki: zdjęcie w dobrym kadrze i przyciemnienie. Rodzic dostaje
+ * klasy `on-photo relative isolate overflow-hidden bg-neutral-900`.
+ */
+export function PhotoBackdrop({
+  src,
+  soft,
+  eager,
+  focus,
+  className,
+}: {
+  src: string;
+  soft?: boolean;
+  /** Zdjęcie widoczne od razu po wejściu na ekran. */
+  eager?: boolean;
+  /** Kadr inny niż domyślny dla zdjęcia (`object-position`). */
+  focus?: string;
+  className?: string;
+}) {
+  return (
+    <>
+      <img
+        src={src}
+        alt=""
+        aria-hidden
+        loading={eager ? undefined : 'lazy'}
+        decoding="async"
+        className={cn('absolute inset-0 -z-10 h-full w-full object-cover', className)}
+        style={{ objectPosition: focus ?? PHOTO_FOCUS[src] ?? '50% 50%' }}
+      />
+      <span aria-hidden className={cn('absolute inset-0 -z-10', soft ? 'photo-scrim-soft' : 'photo-scrim')} />
+    </>
+  );
+}
+
 interface PhotoBannerProps {
   src: string;
   /** Mała, szeroka etykieta nad tytułem: data, dział, licznik. */
@@ -45,16 +80,7 @@ export function PhotoBanner({
 }: PhotoBannerProps) {
   const body = (
     <>
-      <img
-        src={src}
-        alt=""
-        aria-hidden
-        loading="lazy"
-        decoding="async"
-        className="absolute inset-0 h-full w-full object-cover"
-        style={{ objectPosition: PHOTO_FOCUS[src] ?? '50% 50%' }}
-      />
-      <span aria-hidden className={cn('absolute inset-0', soft ? 'photo-scrim-soft' : 'photo-scrim')} />
+      <PhotoBackdrop src={src} soft={soft} />
       {corner && <div className="absolute right-3 top-3 z-10">{corner}</div>}
       <div className={cn('relative flex h-full flex-col justify-end', bleed ? 'px-5 pb-5 pt-16' : 'p-4 pt-12')}>
         {eyebrow && <p className="eyebrow">{eyebrow}</p>}

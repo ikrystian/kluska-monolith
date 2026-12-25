@@ -1,35 +1,14 @@
 import { Link } from 'react-router-dom';
-import { ChevronRight, Coins, Flame, Medal } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
+import { Coins, Flame, Medal } from 'lucide-react';
 import { pluralForm } from '@/lib/plural';
-import { photos, PHOTO_FOCUS } from '@/lib/photos';
+import { photos } from '@/lib/photos';
 import { t } from '@/i18n';
 import type { RewardsOverview } from '@/hooks/useRewards';
 import { formatNumber, formatVolume } from './reward-meta';
-
-function Counter({ icon: Icon, color, value, label }: { icon: LucideIcon; color: string; value: string; label: string }) {
-  return (
-    <div className="min-w-0 px-3 py-3 first:pl-0 last:pr-0">
-      <p className="eyebrow flex items-center gap-1.5 truncate">
-        <Icon className="h-3 w-3 shrink-0" style={{ color }} />
-        <span className="truncate">{label}</span>
-      </p>
-      <p className="num mt-1 truncate text-[1.75rem]">{value}</p>
-    </div>
-  );
-}
-
-function Lifetime({ value, unit, label }: { value: string; unit?: string; label: string }) {
-  return (
-    <div className="min-w-0">
-      <p className="num text-[1.5rem]">
-        {value}
-        {unit && <span className="ml-1 font-body text-xs font-semibold text-muted-foreground">{unit}</span>}
-      </p>
-      <p className="mt-1 truncate text-xs text-muted-foreground">{label}</p>
-    </div>
-  );
-}
+import { Stat, StatRow } from '@/components/ui/stat';
+import { PhotoBackdrop } from '@/components/ui/photo-banner';
+import { RowChevron } from '@/components/ui/pill';
+import { Progress } from '@/components/ui/progress';
 
 /**
  * Poziom, seria i dorobek „od początku” — to, za co aplikacja nagradza.
@@ -44,14 +23,7 @@ export function RewardsHero({ overview }: { overview: RewardsOverview }) {
   return (
     <section>
       <div className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900">
-        <img
-          src={photos.restTrack}
-          alt=""
-          aria-hidden
-          className="absolute inset-0 -z-10 h-full w-full object-cover"
-          style={{ objectPosition: PHOTO_FOCUS[photos.restTrack] }}
-        />
-        <span aria-hidden className="photo-scrim absolute inset-0 -z-10" />
+        <PhotoBackdrop src={photos.restTrack} eager />
 
         <div className="flex min-h-[17rem] flex-col justify-end px-5 pb-5 pt-14">
           <p className="eyebrow">{t('Cele i nagrody')}</p>
@@ -68,44 +40,38 @@ export function RewardsHero({ overview }: { overview: RewardsOverview }) {
               XP
             </p>
           </div>
-          <div
-            className="mt-3 h-1 bg-white/20"
-            role="progressbar"
-            aria-label={t('Postęp poziomu')}
-            aria-valuenow={Math.round(xpPercent)}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          >
-            <div className="h-full bg-primary transition-[width] duration-300" style={{ width: `${xpPercent}%` }} />
-          </div>
+          <Progress size="sm" className="mt-3" indicatorClassName="bg-lime" value={xpPercent} aria-label={t('Postęp poziomu')} />
           <p className="font-deck mt-2 text-[1rem] text-foreground/80">
             {t('{xp} XP do poziomu {level}', { xp: formatNumber(xpLeft, 0), level: profile.level + 1 })}
           </p>
         </div>
       </div>
 
-      <div className="grid grid-cols-3 divide-x divide-border border-b border-border">
-        <Counter
-          icon={Flame}
-          color="hsl(var(--primary))"
-          value={String(profile.streakDays)}
-          label={t('{days} serii', { days: pluralForm(profile.streakDays, 'dzień', 'dni', 'dni') })}
-        />
-        <Counter
-          icon={Medal}
-          color="hsl(var(--social))"
-          value={`${profile.achievementCount}/${profile.achievementTotal}`}
-          label={t('Osiągnięcia')}
-        />
-        <Counter icon={Coins} color="hsl(var(--food))" value={formatNumber(profile.currentFitCoins, 0)} label="FitCoins" />
-      </div>
+      <StatRow
+        className="border-t-0"
+        items={[
+          {
+            icon: Flame,
+            color: 'hsl(var(--primary))',
+            value: profile.streakDays,
+            label: t('{days} serii', { days: pluralForm(profile.streakDays, 'dzień', 'dni', 'dni') }),
+          },
+          {
+            icon: Medal,
+            color: 'hsl(var(--social))',
+            value: `${profile.achievementCount}/${profile.achievementTotal}`,
+            label: t('Osiągnięcia'),
+          },
+          { icon: Coins, color: 'hsl(var(--food))', value: formatNumber(profile.currentFitCoins, 0), label: 'FitCoins' },
+        ]}
+      />
 
       <div className="pt-3.5">
         <p className="eyebrow">{t('Twój dorobek')}</p>
         <div className="mt-2 grid grid-cols-3 gap-3">
-          <Lifetime value={volume.value} unit={volume.unit} label={t('Podniesione')} />
-          <Lifetime value={formatNumber(stats.workoutCount, 0)} label={t('Treningi')} />
-          <Lifetime value={formatNumber(stats.prCount, 0)} label={t('Rekordy')} />
+          <Stat size="sm" value={volume.value} unit={volume.unit} label={t('Podniesione')} />
+          <Stat size="sm" value={formatNumber(stats.trainingCount ?? stats.workoutCount + stats.runCount, 0)} label={t('Treningi')} />
+          <Stat size="sm" value={formatNumber(stats.prCount, 0)} label={t('Rekordy')} />
         </div>
       </div>
 
@@ -115,7 +81,7 @@ export function RewardsHero({ overview }: { overview: RewardsOverview }) {
         className="row-tap mt-3 flex items-center justify-between border-y border-border py-3 text-sm font-semibold"
       >
         {t('Wymień FitCoins na nagrody i zobacz ranking')}
-        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+        <RowChevron />
       </Link>
     </section>
   );

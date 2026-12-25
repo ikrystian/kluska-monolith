@@ -14,16 +14,6 @@ import {
   TriangleAlert,
   X,
 } from 'lucide-react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useRunTracker, type TrackPoint } from '@/hooks/useRunTracker';
@@ -40,6 +30,8 @@ import { purgePersistedEntries } from '@/lib/swr-cache';
 import { LiveRouteMap } from '@/components/running/LiveRouteMap';
 import { CoachBanner } from '@/components/running/CoachBanner';
 import { CoachTestButton } from '@/components/running/CoachTestButton';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { Progress } from '@/components/ui/progress';
 import {
   ADVANCED_GOAL_PARAM,
   clearActiveGoal,
@@ -422,7 +414,7 @@ export default function RunRecordPage() {
                 tracker.start(recorderCues, coach.coachConfig);
               }}
             >
-              <Play className="mr-2 h-6 w-6 fill-current" /> {t('Start')}
+              <Play className="h-6 w-6 fill-current" /> {t('Start')}
             </Button>
           </div>
         )}
@@ -444,15 +436,7 @@ export default function RunRecordPage() {
 
             {goalProgress && (
               <div className="space-y-1.5">
-                <div className="h-2 w-full overflow-hidden rounded-full bg-white/15">
-                  <div
-                    className={cn(
-                      'h-full rounded-full transition-all',
-                      goalProgress.fraction >= 1 ? 'bg-volt' : 'bg-primary'
-                    )}
-                    style={{ width: `${Math.min(goalProgress.fraction * 100, 100)}%` }}
-                  />
-                </div>
+                <Progress aria-hidden size="lg" className="bg-white/20" indicatorClassName={goalProgress.fraction >= 1 ? 'bg-volt' : 'bg-primary'} value={goalProgress.fraction * 100} />
                 <p className="flex items-center justify-center gap-1.5 text-center text-xs font-semibold text-white/60">
                   {goalProgress.fraction >= 1 ? (
                     <>
@@ -493,7 +477,7 @@ export default function RunRecordPage() {
                     tracker.finish();
                   }}
                 >
-                  <Square className="mr-2 h-4 w-4 fill-current" /> {t('Zakończ')}
+                  <Square className="h-4 w-4 fill-current" /> {t('Zakończ')}
                 </Button>
                 <button
                   type="button"
@@ -547,20 +531,14 @@ export default function RunRecordPage() {
         )}
       </div>
 
-      <AlertDialog open={discardOpen} onOpenChange={setDiscardOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('Odrzucić bieg?')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('Nagrana trasa i czas zostaną bezpowrotnie utracone.')}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDiscard}>{tc('odrzucenie biegu', 'Odrzuć')}</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={discardOpen}
+        onOpenChange={setDiscardOpen}
+        title={t('Odrzucić bieg?')}
+        description={t('Nagrana trasa i czas zostaną bezpowrotnie utracone.')}
+        confirmLabel={tc('odrzucenie biegu', 'Odrzuć')}
+        onConfirm={handleDiscard}
+      />
     </div>
   );
 }

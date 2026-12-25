@@ -6,9 +6,11 @@ import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { SectionHeader } from '@/components/ui/section';
 import { CountUp, EquatorCard, fmtNumber } from '@/components/dashboard/summary-visuals';
-import { tint } from '@/components/profile/profile-ui';
 import { rewardIcon } from '@/components/rewards/reward-meta';
 import { ImageLightbox } from '@/components/shared/ImageLightbox';
+import { Progress } from '@/components/ui/progress';
+import { ChartTooltipBox } from '@/components/ui/chart-tooltip';
+import { StatTile } from '@/components/ui/stat';
 import { PostMedia, PostThumbnail } from './PostMedia';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { resolveStoredImageUrl } from '@/lib/upload';
@@ -97,12 +99,7 @@ export function LevelCard({ gamification }: { gamification: AthleteProfileData['
       </p>
       {known && (
         <>
-          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-foreground/10">
-            <div
-              className="h-full rounded-full bg-lime transition-[width] duration-300 ease-out"
-              style={{ width: `${Math.max(percent, percent > 0 ? 3 : 0)}%` }}
-            />
-          </div>
+          <Progress className="mt-3" size="lg" value={Math.max(percent, percent > 0 ? 3 : 0)} aria-label={t('Postęp poziomu')} />
           <div className="mt-2 flex items-center justify-between gap-3 text-xs tabular-nums">
             <span className="text-muted-foreground">{`${fmtNumber(xp)} / ${fmtNumber(needed)} XP`}</span>
             <span className="font-semibold">{t('{xp} XP do poziomu {level}', { xp: fmtNumber(needed - xp), level: level + 1 })}</span>
@@ -140,22 +137,11 @@ export function StatsGrid({ data }: { data: AthleteProfileData }) {
 
   return (
     <Section title={t('Statystyki')}>
-      <dl className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        {items.map(({ icon: Icon, color, value, digits, unit, label }, i) => (
-          <div key={i} className="flex min-w-0 flex-col rounded-2xl bg-card p-3.5">
-            <dt className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-              <span className="grid h-7 w-7 shrink-0 place-items-center" style={{ color }}>
-                <Icon className="h-4 w-4" />
-              </span>
-              <span className="truncate">{label}</span>
-            </dt>
-            <dd className="num mt-3 truncate text-[1.75rem]">
-              <CountUp value={value} digits={digits} />
-              {unit && <span className="ml-1 text-sm font-bold text-muted-foreground">{unit}</span>}
-            </dd>
-          </div>
+      <div className="grid grid-cols-2 gap-2.5">
+        {items.map(({ value, digits, ...stat }, i) => (
+          <StatTile key={i} {...stat} value={<CountUp value={value} digits={digits} />} />
         ))}
-      </dl>
+      </div>
     </Section>
   );
 }
@@ -164,10 +150,7 @@ export function RunningSection({ km }: { km: number }) {
   if (km <= 0) return null;
   return (
     <Section title={t('Bieganie')}>
-      <p className="num mb-2.5 rounded-2xl bg-card p-4 text-[2.5rem]">
-        <CountUp value={km} digits={1} />
-        <span className="ml-1 text-sm font-bold text-muted-foreground">km</span>
-      </p>
+      <StatTile className="mb-2.5" label={t('Łącznie')} value={<CountUp value={km} digits={1} />} unit="km" />
       <EquatorCard km={km} isLoading={false} />
     </Section>
   );
@@ -219,12 +202,12 @@ function VolumeTip({ active, payload }: { active?: boolean; payload?: { payload:
   if (!active || !payload?.length) return null;
   const { date, volume } = payload[0].payload;
   return (
-    <div className="rounded-xl border border-border/60 bg-popover px-3 py-2">
-      <p className="text-xs text-muted-foreground">{formatDate(dayDate(date), 'd MMMM yyyy')}</p>
-      <p className="font-display text-xl font-bold tabular-nums">
-        {fmtNumber(volume)} <span className="text-xs font-medium text-muted-foreground">kg</span>
+    <ChartTooltipBox>
+      <p className="font-semibold first-letter:uppercase">{formatDate(dayDate(date), 'd MMMM yyyy')}</p>
+      <p className="mt-0.5 tabular-nums text-muted-foreground">
+        {fmtNumber(volume)} kg
       </p>
-    </div>
+    </ChartTooltipBox>
   );
 }
 
@@ -344,9 +327,7 @@ export function TopExercisesSection({ exercises }: { exercises: AthleteProfileDa
                 <p className="truncate text-sm font-semibold">{exercise.name}</p>
                 <span className="shrink-0 text-xs font-semibold tabular-nums text-muted-foreground">{`${fmtNumber(exercise.volume / 1000, 1)} t`}</span>
               </div>
-              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-foreground/10">
-                <div className="h-full rounded-full bg-primary" style={{ width: `${(exercise.volume / max) * 100}%` }} />
-              </div>
+              <Progress aria-hidden className="mt-1.5" size="sm" color="hsl(var(--primary))" value={(exercise.volume / max) * 100} />
             </div>
           </li>
         ))}

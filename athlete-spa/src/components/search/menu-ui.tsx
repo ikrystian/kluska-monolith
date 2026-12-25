@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react';
+import { sectionTitleClass } from '@/components/ui/section';
+import { cn } from '@/lib/utils';
 
 /**
  * Pieces shared by the menu directory and the app search, so a destination
@@ -14,7 +16,7 @@ export const ICON = 'h-5 w-5 shrink-0 text-muted-foreground';
 /** Section heading in the header's condensed face, so groups read as landmarks while scrolling. */
 export function SectionTitle({ id, children }: { id?: string; children: ReactNode }) {
   return (
-    <h2 id={id} className="mb-3 font-display text-[1.375rem] font-extrabold uppercase leading-none">
+    <h2 id={id} className={cn(sectionTitleClass, 'mb-3')}>
       {children}
     </h2>
   );

@@ -1,18 +1,5 @@
-import { type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Clock,
-  Dumbbell,
-  Layers,
-  MoreVertical,
-  Play,
-  Calendar,
-  Edit,
-  Copy,
-  Trash2,
-  ChevronRight,
-  Sparkles,
-} from 'lucide-react';
+import { Clock, Layers, MoreVertical, Play, Calendar, Edit, Copy, Trash2 } from 'lucide-react';
 import type { Workout, WorkoutLog } from '@/lib/types';
 import { exerciseCount, levelColor, levelLabel, totalSets } from './workout-format';
 import {
@@ -31,6 +18,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { RowChevron } from '@/components/ui/pill';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
 import { plural, t } from '@/i18n';
@@ -113,7 +101,7 @@ export function WorkoutActionMenu({
           )}
           <DropdownMenuItem asChild>
             <Link to={`/athlete/workouts/${workout.id}`} className="flex items-center gap-2">
-              <ChevronRight className="h-4 w-4 text-muted-foreground" />
+              <RowChevron />
               {t('Pełne szczegóły')}
             </Link>
           </DropdownMenuItem>
@@ -192,7 +180,7 @@ export function WorkoutGridCard({
       role="button"
       tabIndex={0}
       className={cn(
-        'group relative flex flex-col overflow-hidden rounded-2xl bg-card text-left transition-all duration-200 hover:border-border hover:shadow-lg press-card',
+        'group relative flex flex-col overflow-hidden rounded-2xl bg-card text-left press-card',
         className
       )}
     >
@@ -345,7 +333,7 @@ export function WorkoutListRow({
       role="button"
       tabIndex={0}
       className={cn(
-        'group relative flex items-center gap-3.5 rounded-2xl border border-border/40 bg-card p-3 text-left transition-colors hover:border-border hover:bg-secondary/40 active:bg-secondary/60',
+        'group relative flex items-center gap-3.5 rounded-2xl bg-card p-3 text-left transition-colors active:bg-secondary/60',
         className
       )}
     >

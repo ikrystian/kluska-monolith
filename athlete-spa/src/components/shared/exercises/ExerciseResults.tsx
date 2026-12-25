@@ -2,12 +2,11 @@
 
 import { Fragment, forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState, type ReactNode } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { Dumbbell, LayoutGrid, List, LoaderCircle } from 'lucide-react';
+import { LayoutGrid, List, LoaderCircle } from 'lucide-react';
 import { Exercise } from '@/lib/types';
-import { cn } from '@/lib/utils';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { SegmentedControl } from '@/components/ui/segmented';
+import { LoadError } from '@/components/ui/states';
 import { ExerciseCardHorizontal } from './ExerciseCardHorizontal';
 import { ExerciseCardGrid } from './ExerciseCardGrid';
 import { ExerciseCardProps } from './types';
@@ -50,29 +49,17 @@ function getGridColumns(width: number): number {
 }
 
 export function ViewModeToggle({ value, onChange }: { value: ExerciseViewMode; onChange: (mode: ExerciseViewMode) => void }) {
-  const options: { mode: ExerciseViewMode; icon: typeof List; label: string }[] = [
-    { mode: 'list', icon: List, label: t('Widok listy') },
-    { mode: 'grid', icon: LayoutGrid, label: t('Widok siatki') },
-  ];
   return (
-    <div className="flex h-10 items-center rounded-full border bg-card p-1">
-      {options.map(({ mode, icon: Icon, label }) => (
-        <button
-          key={mode}
-          type="button"
-          aria-pressed={value === mode}
-          aria-label={label}
-          title={label}
-          onClick={() => onChange(mode)}
-          className={cn(
-            'press flex h-8 w-8 items-center justify-center rounded-full transition-colors',
-            value === mode ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground',
-          )}
-        >
-          <Icon className="h-4 w-4" />
-        </button>
-      ))}
-    </div>
+    <SegmentedControl
+      label={t('Przełącznik widoku')}
+      fill={false}
+      options={[
+        { value: 'list', label: null, icon: List, ariaLabel: t('Widok listy') },
+        { value: 'grid', label: null, icon: LayoutGrid, ariaLabel: t('Widok siatki') },
+      ]}
+      value={value}
+      onChange={onChange}
+    />
   );
 }
 
@@ -178,7 +165,7 @@ export const ExerciseResults = forwardRef<ExerciseResultsHandle, ExerciseResults
     return viewMode === 'grid' ? (
       <div className="grid min-h-0 flex-1 grid-cols-2 content-start gap-3 overflow-hidden">
         {Array.from({ length: 10 }).map((_, index) => (
-          <div key={index} className="overflow-hidden rounded-2xl border bg-card">
+          <div key={index} className="overflow-hidden rounded-2xl bg-card">
             <Skeleton className="aspect-[4/3] w-full rounded-none" />
             <div className="space-y-2 p-3">
               <Skeleton className="h-4 w-4/5" />
@@ -190,7 +177,7 @@ export const ExerciseResults = forwardRef<ExerciseResultsHandle, ExerciseResults
     ) : (
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
         {Array.from({ length: 8 }).map((_, index) => (
-          <div key={index} className="flex h-[88px] flex-shrink-0 items-center gap-3 rounded-2xl border bg-card p-2">
+          <div key={index} className="flex h-[88px] flex-shrink-0 items-center gap-3 rounded-2xl bg-card p-2">
             <Skeleton className="aspect-square h-full flex-shrink-0 rounded-xl" />
             <div className="flex-1 space-y-2">
               <Skeleton className="h-4 w-3/4" />
@@ -205,18 +192,7 @@ export const ExerciseResults = forwardRef<ExerciseResultsHandle, ExerciseResults
 
   if (error) {
     return (
-      <Card className="flex flex-col items-center justify-center rounded-2xl border-dashed py-20">
-        <CardContent className="text-center">
-          <Dumbbell className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-          <h3 className="mb-2 font-headline text-xl font-semibold">{t('Błąd ładowania')}</h3>
-          <p className="mb-4 text-muted-foreground">{error.message || t('Nie udało się pobrać ćwiczeń.')}</p>
-          {onRetry && (
-            <Button type="button" variant="outline"  onClick={onRetry}>
-              {t('Spróbuj ponownie')}
-            </Button>
-          )}
-        </CardContent>
-      </Card>
+      <LoadError title={t('Nie udało się wczytać ćwiczeń')} onRetry={() => onRetry?.()} />
     );
   }
 

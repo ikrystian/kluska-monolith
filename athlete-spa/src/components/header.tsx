@@ -1,13 +1,14 @@
 import { useRef } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronLeft, Search, Settings } from 'lucide-react';
+import { ChevronLeft, Search } from 'lucide-react';
 import { BrandTitle } from './BrandTitle';
 import { NotificationBell } from './notifications/NotificationBell';
-import { QuickChatWidget } from './chat/QuickChatWidget';
 import { AppSearchBar, AppSearchPanel, useAppSearch } from './search/AppSearch';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useHeaderTitle } from '@/contexts/HeaderTitleContext';
 import { useUserProfile } from '@/contexts/UserProfileContext';
+import { resolveMediaUrl } from '@/lib/api-client';
 import { getScreenTitle, isRootPath, keepsChromeVisible } from '@/lib/athlete-nav';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
@@ -27,7 +28,10 @@ export function AppHeader() {
   const isSettings = pathname === '/athlete/settings' || (pathname === '/athlete/you' && new URLSearchParams(search).get('tab') === 'settings');
   // Root screens are reachable from the bottom bar, so they get a big title.
   // Everywhere else the header has to say where you are and offer a way up.
-  const isRoot = isRootPath(pathname) && !isSettings;
+  // An open conversation sits above the chat tab, so it keeps its way back.
+  const isConversation = pathname === '/athlete/chat' && /[?&](conversationId|userId)=/.test(search);
+  const isRoot = isRootPath(pathname) && !isConversation;
+  const isProfile = (pathname === '/athlete/you' && !isSettings) || pathname === '/athlete/you/edit';
   const stateTitle = (state as { title?: string } | null)?.title;
   const screenTitle = customTitle ?? stateTitle ?? getScreenTitle(pathname, search, userProfile?.name);
   const isToday = pathname === '/athlete/dashboard';
@@ -85,8 +89,8 @@ export function AppHeader() {
                 <span
                   className={cn(
                     'font-poster inline-flex min-w-0 items-center gap-1.5 text-[1.875rem]',
-                    // The wordmark shrinks to fit beside the four actions on narrow phones instead of being cut.
-                    isToday && 'text-[clamp(1.125rem,calc((100vw-204px)/6.3),1.875rem)]'
+                    // The wordmark shrinks to fit beside the three actions on narrow phones instead of being cut.
+                    isToday && 'text-[clamp(1.125rem,calc((100vw-160px)/6.3),1.875rem)]'
                   )}
                 >
                   {isToday ? (
@@ -100,8 +104,6 @@ export function AppHeader() {
             </h1>
 
             <div data-tour="header-actions" className="flex shrink-0 items-center">
-              <NotificationBell />
-              <QuickChatWidget />
               <button
                 ref={searchButtonRef}
                 type="button"
@@ -116,16 +118,20 @@ export function AppHeader() {
               >
                 <Search className="h-[22px] w-[22px]" />
               </button>
+              <NotificationBell />
               <Link
-                to={isSettings ? '/athlete/you' : '/athlete/settings'}
+                to="/athlete/you"
                 onClick={() => haptic('tap')}
-                aria-label={isSettings ? t('Wróć do profilu') : t('Ustawienia')}
-                className={cn(
-                  'relative grid h-11 w-11 place-items-center rounded-full press active:bg-secondary',
-                  isSettings ? 'text-primary bg-secondary' : 'text-foreground'
-                )}
+                aria-label={t('Twój profil')}
+                aria-current={isProfile ? 'page' : undefined}
+                className="grid h-11 w-11 place-items-center rounded-full press"
               >
-                <Settings className="h-[22px] w-[22px]" />
+                <Avatar className={cn('h-[30px] w-[30px]', isProfile && 'ring-2 ring-foreground ring-offset-2 ring-offset-background')}>
+                  {userProfile?.avatarUrl && <AvatarImage src={resolveMediaUrl(userProfile.avatarUrl)} alt="" />}
+                  <AvatarFallback className="bg-secondary text-xs font-semibold">
+                    {(userProfile?.name?.trim() || t('Ty')).charAt(0).toUpperCase()}
+                  </AvatarFallback>
+                </Avatar>
               </Link>
             </div>
           </div>

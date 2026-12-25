@@ -1,22 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  Award,
-  ChevronRight,
-  Flame,
-  Globe,
-  MapPin,
-  MessageSquare,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  Users,
-  X,
-} from 'lucide-react';
+import { Award, Flame, Globe, MapPin, MessageSquare, ShieldCheck, Sparkles, Users, X } from 'lucide-react';
 import { useCollection, useDoc, useUser } from '@/lib/db-hooks';
 import type { UserProfile } from '@/lib/types';
-import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -25,6 +11,9 @@ import { useFeaturedTrainer } from '@/hooks/useFeaturedTrainer';
 import { TrainerAvatar } from '@/components/trainers/TrainerAvatar';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { AVAILABILITY, MODE_LABEL, publishedCard } from '@/components/trainers/trainer-meta';
+import { SearchField } from '@/components/ui/search-field';
+import { Chip, ChipRow } from '@/components/ui/filter-chips';
+import { EmptyState, SectionHeader } from '@/components/ui/section';
 import { localeTag, plural, t } from '@/i18n';
 
 const LEAD_TRAINER_ID = '6a5cf516f9fe894c859bb9af';
@@ -38,7 +27,7 @@ function TrainerCard({ trainer }: { trainer: UserProfile }) {
   const isLead = trainer.id === LEAD_TRAINER_ID;
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-3xl border border-border/70 bg-card/90 shadow-sm transition-all hover:border-primary/40 hover:shadow-md">
+    <article className="group relative flex flex-col overflow-hidden rounded-2xl bg-card">
       {/* Cover Banner */}
       <div className="relative aspect-16/9 w-full overflow-hidden bg-secondary">
         {cover ? (
@@ -56,7 +45,7 @@ function TrainerCard({ trainer }: { trainer: UserProfile }) {
         {/* Top Badges */}
         <div className="absolute inset-x-3 top-3 flex items-center justify-between gap-2">
           {isLead ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-primary-foreground shadow-sm">
+            <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-[11px] font-bold text-primary-foreground">
               <Sparkles className="h-3 w-3" /> {t('Polecany')}
             </span>
           ) : card?.experienceYears ? (
@@ -87,7 +76,7 @@ function TrainerCard({ trainer }: { trainer: UserProfile }) {
         {/* Avatar + Quick chat header */}
         <div className="relative -mt-9 flex items-end justify-between">
           <div className="relative">
-            <TrainerAvatar trainer={trainer} className="h-20 w-20 text-2xl ring-4 ring-card shadow-sm" />
+            <TrainerAvatar trainer={trainer} className="h-20 w-20 text-2xl ring-4 ring-card" />
             <span className="absolute bottom-0 right-0 grid h-5 w-5 place-items-center rounded-full bg-volt text-[10px] font-black text-background ring-2 ring-card">
               ✓
             </span>
@@ -97,10 +86,9 @@ function TrainerCard({ trainer }: { trainer: UserProfile }) {
             asChild
             size="sm"
             variant="outline"
-            className="h-8 border-primary/20 bg-primary/5 px-3 text-xs font-semibold text-primary hover:bg-primary hover:text-primary-foreground"
           >
             <Link to={`/athlete/chat?userId=${trainer.id}`} onClick={() => haptic('tap')}>
-              <MessageSquare className="mr-1.5 h-3.5 w-3.5" />
+              <MessageSquare />
               {t('Czat')}
             </Link>
           </Button>
@@ -112,7 +100,7 @@ function TrainerCard({ trainer }: { trainer: UserProfile }) {
             <Link
               to={`/athlete/trainers/${trainer.id}`}
               onClick={() => haptic('tap')}
-              className="line-clamp-1 font-headline text-lg font-bold text-foreground transition-colors hover:text-primary"
+              className="line-clamp-1 font-display text-2xl font-extrabold uppercase leading-none"
             >
               {trainer.name}
             </Link>
@@ -147,7 +135,7 @@ function TrainerCard({ trainer }: { trainer: UserProfile }) {
             {tags.map(t => (
               <span
                 key={t}
-                className="rounded-lg bg-secondary/80 px-2.5 py-1 text-[11px] font-semibold text-secondary-foreground"
+                className="rounded-full bg-secondary px-2.5 py-1 text-[11px] font-semibold text-secondary-foreground"
               >
                 {t}
               </span>
@@ -163,16 +151,15 @@ function TrainerCard({ trainer }: { trainer: UserProfile }) {
         )}
 
         {/* Card Actions */}
-        <div className="mt-auto pt-4 flex items-center gap-2 border-t border-border/50">
-          <Button asChild variant="outline" size="sm" className="flex-1 text-xs h-9 font-medium">
+        <div className="mt-4 flex items-center gap-2">
+          <Button asChild variant="outline" size="sm" className="flex-1">
             <Link to={`/athlete/trainers/${trainer.id}`} onClick={() => haptic('tap')}>
               {t('Profil')}
-              <ChevronRight className="ml-1 h-3.5 w-3.5" />
             </Link>
           </Button>
-          <Button asChild size="sm" className="flex-1 text-xs h-9 font-semibold">
+          <Button asChild size="sm" className="flex-1">
             <Link to={`/athlete/chat?userId=${trainer.id}`} onClick={() => haptic('tap')}>
-              <MessageSquare className="mr-1.5 h-3.5 w-3.5" />
+              <MessageSquare />
               {t('Napisz')}
             </Link>
           </Button>
@@ -250,33 +237,20 @@ export default function AthleteTrainersPage() {
   };
 
   return (
-    <div className="page space-y-6 pb-20">
+    <div className="page space-y-6">
       {/* Page Header */}
-      <header className="space-y-1">
-        <div className="flex items-center justify-between">
-          <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary">
-            <Users className="h-3.5 w-3.5" /> {t('Baza Trenerów')}
-          </div>
-          {trainers && (
-            <span className="text-xs font-semibold text-muted-foreground">
-              {plural(trainers.length, 'specjalista', 'specjalistów', 'specjalistów')}
-            </span>
-          )}
-        </div>
-
-        <p className="text-xs text-muted-foreground">
-          {t('Certyfikowani trenerzy personalni, którzy dopasują plan, dietę i technikę do Twoich celów.')}
-        </p>
-      </header>
+      <p className="font-deck text-[1.0625rem] leading-snug text-muted-foreground">
+        {t('Certyfikowani trenerzy personalni, którzy dopasują plan, dietę i technikę do Twoich celów.')}
+      </p>
 
       {/* Twój trener Spotlight */}
       {myTrainer && (
         <section aria-label={t('Twój trener')}>
-          <div className="relative overflow-hidden rounded-3xl border border-volt/30 bg-gradient-to-br from-card via-card to-background/90 p-4 shadow-sm sm:p-5">
+          <div className="relative overflow-hidden rounded-2xl bg-card p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3.5">
                 <div className="relative">
-                  <TrainerAvatar trainer={myTrainer} className="h-16 w-16 text-xl ring-3 ring-volt/40 shadow-sm" />
+                  <TrainerAvatar trainer={myTrainer} className="h-16 w-16 text-xl" />
                   <span className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full bg-volt text-[10px] font-black text-background ring-2 ring-card">
                     ✓
                   </span>
@@ -285,7 +259,7 @@ export default function AthleteTrainersPage() {
                   <span className="inline-flex items-center gap-1 rounded-full bg-volt/15 px-2.5 py-0.5 text-[11px] font-bold text-volt">
                     <ShieldCheck className="h-3 w-3" /> {t('Twój trener prowadzący')}
                   </span>
-                  <h2 className="mt-1 truncate font-display text-2xl font-bold uppercase leading-tight text-foreground">
+                  <h2 className="mt-1 truncate font-display text-2xl font-extrabold uppercase leading-none">
                     {myTrainer.name}
                   </h2>
                   {myTrainer.location && (
@@ -298,15 +272,14 @@ export default function AthleteTrainersPage() {
             </div>
 
             <div className="mt-4 flex flex-wrap gap-2">
-              <Button asChild size="sm" className="flex-1 h-10 font-semibold">
+              <Button asChild size="sm" className="flex-1">
                 <Link to={`/athlete/chat?userId=${myTrainer.id}`} onClick={() => haptic('tap')}>
-                  <MessageSquare className="mr-1.5 h-4 w-4" /> {t('Napisz na czacie')}
+                  <MessageSquare /> {t('Napisz na czacie')}
                 </Link>
               </Button>
-              <Button asChild variant="outline" size="sm" className="flex-1 h-10 font-medium">
+              <Button asChild variant="outline" size="sm" className="flex-1">
                 <Link to={`/athlete/trainers/${myTrainer.id}`} onClick={() => haptic('tap')}>
                   {t('Zobacz profil')}
-                  <ChevronRight className="ml-1 h-4 w-4" />
                 </Link>
               </Button>
             </div>
@@ -317,9 +290,9 @@ export default function AthleteTrainersPage() {
       {/* Featured Lead Coach Spotlight (switched on by an admin, for users without an assigned coach) */}
       {showFeaturedTrainer && !myTrainer && leadTrainer && !hasActiveFilters && (
         <section aria-label={t('Wyróżniony trener')}>
-          <div className="relative overflow-hidden rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/10 via-card to-background/90 p-4 shadow-sm sm:p-5">
+          <div className="relative overflow-hidden rounded-2xl bg-card p-4">
             <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary-foreground shadow-sm">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">
                 <Flame className="h-3.5 w-3.5" /> {t('Polecany Trener Główny')}
               </span>
               <span className="text-[11px] font-bold text-volt inline-flex items-center gap-1">
@@ -328,9 +301,9 @@ export default function AthleteTrainersPage() {
             </div>
 
             <div className="mt-3 flex items-center gap-3.5">
-              <TrainerAvatar trainer={leadTrainer} className="h-16 w-16 text-xl ring-2 ring-primary/40 shadow-sm" />
+              <TrainerAvatar trainer={leadTrainer} className="h-16 w-16 text-xl" />
               <div className="min-w-0">
-                <h2 className="font-display text-2xl font-bold uppercase leading-tight text-foreground">
+                <h2 className="font-display text-2xl font-extrabold uppercase leading-none">
                   {leadTrainer.name}
                 </h2>
                 <p className="line-clamp-1 text-xs text-muted-foreground">
@@ -351,15 +324,14 @@ export default function AthleteTrainersPage() {
             )}
 
             <div className="mt-4 flex gap-2">
-              <Button asChild size="sm" className="flex-1 h-10 font-semibold">
+              <Button asChild size="sm" className="flex-1">
                 <Link to={`/athlete/chat?userId=${leadTrainer.id}`} onClick={() => haptic('tap')}>
-                  <MessageSquare className="mr-1.5 h-4 w-4" /> {t('Rozpocznij czat')}
+                  <MessageSquare /> {t('Rozpocznij czat')}
                 </Link>
               </Button>
-              <Button asChild variant="outline" size="sm" className="flex-1 h-10 font-medium">
+              <Button asChild variant="outline" size="sm" className="flex-1">
                 <Link to={`/athlete/trainers/${leadTrainer.id}`} onClick={() => haptic('tap')}>
                   {t('Zobacz profil')}
-                  <ChevronRight className="ml-1 h-4 w-4" />
                 </Link>
               </Button>
             </div>
@@ -369,129 +341,72 @@ export default function AthleteTrainersPage() {
 
       {/* Search & Filter Controls */}
       <section className="space-y-3" aria-label={t('Wyszukiwanie i filtry')}>
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            type="search"
-            value={query}
-            onChange={e => setQuery(e.target.value)}
-            placeholder={t('Szukaj trenera, miasta, specjalizacji…')}
-            className="h-11 rounded-2xl border-border/70 bg-card pl-10 pr-9 text-sm focus-visible:ring-primary"
-          />
-          {query && (
-            <button
-              type="button"
-              onClick={() => setQuery('')}
-              aria-label={t('Wyczyść wyszukiwanie')}
-              className="press absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          )}
-        </div>
+        <SearchField value={query} onChange={setQuery} placeholder={t('Szukaj trenera, miasta, specjalizacji…')} />
 
         {/* Quick Filter Chips */}
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Mode pills */}
-          <button
-            type="button"
+        <ChipRow wrap label={t('Filtry')}>
+          <Chip
+            icon={Globe}
+            active={modeFilter === 'online'}
             onClick={() => {
               setModeFilter(modeFilter === 'online' ? 'all' : 'online');
               haptic('tap');
             }}
-            className={cn(
-              'press inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition-all',
-              modeFilter === 'online'
-                ? 'bg-primary text-primary-foreground shadow-sm'
-                : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
-            )}
           >
-            <Globe className="h-3 w-3" /> {t('Online')}
-          </button>
-
-          <button
-            type="button"
+            {t('Online')}
+          </Chip>
+          <Chip
+            icon={MapPin}
+            active={modeFilter === 'gym'}
             onClick={() => {
               setModeFilter(modeFilter === 'gym' ? 'all' : 'gym');
               haptic('tap');
             }}
-            className={cn(
-              'press inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition-all',
-              modeFilter === 'gym'
-                ? 'bg-primary text-primary-foreground shadow-sm'
-                : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
-            )}
           >
-            <MapPin className="h-3 w-3" /> {t('Stacjonarnie')}
-          </button>
-
-          {/* Availability pill */}
-          <button
-            type="button"
+            {t('Stacjonarnie')}
+          </Chip>
+          <Chip
+            dot="hsl(var(--volt))"
+            active={onlyOpen}
             onClick={() => {
               setOnlyOpen(!onlyOpen);
               haptic('tap');
             }}
-            className={cn(
-              'press inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all',
-              onlyOpen
-                ? 'bg-volt text-background font-bold shadow-sm'
-                : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
-            )}
           >
-            <span className={cn('h-1.5 w-1.5 rounded-full', onlyOpen ? 'bg-background' : 'bg-volt')} />
             {t('Wolne miejsca')}
-          </button>
-
-          {/* Reset button if active */}
+          </Chip>
           {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="press inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-semibold text-destructive hover:bg-destructive/20 ml-auto"
-            >
-              <X className="h-3 w-3" /> {t('Wyczyść filtry')}
-            </button>
+            <Chip icon={X} onClick={resetFilters}>
+              {t('Wyczyść filtry')}
+            </Chip>
           )}
-        </div>
+        </ChipRow>
 
         {/* City Filter Pills */}
         {cities.length > 0 && (
-          <div className="flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <button
-              type="button"
+          <ChipRow label={t('Miasto')}>
+            <Chip
+              active={city === null}
               onClick={() => {
                 setCity(null);
                 haptic('tap');
               }}
-              className={cn(
-                'press shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors',
-                city === null
-                  ? 'bg-foreground text-background'
-                  : 'bg-secondary/70 text-muted-foreground hover:text-foreground'
-              )}
             >
               {t('Wszystkie miasta')}
-            </button>
+            </Chip>
             {cities.map(c => (
-              <button
+              <Chip
                 key={c}
-                type="button"
+                active={city === c}
                 onClick={() => {
                   setCity(city === c ? null : c);
                   haptic('tap');
                 }}
-                className={cn(
-                  'press shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors',
-                  city === c
-                    ? 'bg-foreground text-background'
-                    : 'bg-secondary/70 text-muted-foreground hover:text-foreground'
-                )}
               >
                 {c}
-              </button>
+              </Chip>
             ))}
-          </div>
+          </ChipRow>
         )}
       </section>
 
@@ -499,7 +414,7 @@ export default function AthleteTrainersPage() {
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="rounded-3xl border border-border/60 bg-card p-4 space-y-3">
+            <div key={i} className="rounded-2xl bg-card p-4 space-y-3">
               <Skeleton className="h-24 w-full rounded-2xl" />
               <div className="flex items-center gap-3">
                 <Skeleton className="h-16 w-16 rounded-full" />
@@ -513,12 +428,8 @@ export default function AthleteTrainersPage() {
           ))}
         </div>
       ) : visible.length > 0 ? (
-        <section className="space-y-3" aria-label={t('Lista trenerów')}>
-          {myTrainer && (
-            <h2 className="px-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              {t('Pozostali trenerzy ({count})', { count: visible.length })}
-            </h2>
-          )}
+        <section aria-label={t('Lista trenerów')}>
+          <SectionHeader title={myTrainer ? t('Pozostali trenerzy') : t('Trenerzy')} count={visible.length} />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4">
             {visible.map(t => (
               <TrainerCard key={t.id} trainer={t} />
@@ -526,24 +437,22 @@ export default function AthleteTrainersPage() {
           </div>
         </section>
       ) : (
-        <div className="rounded-3xl border-2 border-dashed border-border/80 px-6 py-12 text-center bg-card/30">
-          <span className="mx-auto grid h-14 w-14 place-items-center text-muted-foreground">
-            <Users className="h-7 w-7" />
-          </span>
-          <h2 className="mt-4 font-headline text-lg font-bold text-foreground">
-            {hasActiveFilters ? t('Brak wyników wyszukiwania') : t('Brak dostępnych trenerów')}
-          </h2>
-          <p className="mx-auto mt-1 max-w-xs text-xs text-muted-foreground">
-            {hasActiveFilters
+        <EmptyState
+          icon={Users}
+          title={hasActiveFilters ? t('Brak wyników wyszukiwania') : t('Brak dostępnych trenerów')}
+          description={
+            hasActiveFilters
               ? t('Nie znaleziono trenera spełniającego wybrane kryteria. Spróbuj zmienić filtry lub wyszukiwaną frazę.')
-              : t('W systemie nie ma obecnie zarejestrowanych profili trenerskich.')}
-          </p>
-          {hasActiveFilters && (
-            <Button onClick={resetFilters} variant="outline" size="sm" className="mt-4">
-              {t('Zresetuj wszystkie filtry')}
-            </Button>
-          )}
-        </div>
+              : t('W systemie nie ma obecnie zarejestrowanych profili trenerskich.')
+          }
+          action={
+            hasActiveFilters && (
+              <Button onClick={resetFilters} variant="outline" size="sm">
+                {t('Zresetuj wszystkie filtry')}
+              </Button>
+            )
+          }
+        />
       )}
     </div>
   );

@@ -1,16 +1,9 @@
-import { useState, type ReactNode } from 'react';
-import {
-  AudioLines,
-  ChartNoAxesColumnIncreasing,
-  Minus,
-  MoveRight,
-  Plus,
-  Timer,
-  TrendingUp,
-  type LucideIcon,
-} from 'lucide-react';
+import { useState, type ComponentProps, type ReactNode } from 'react';
+import { AudioLines, ChartNoAxesColumnIncreasing, MoveRight, Timer, TrendingUp, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
+import { Chip, ChipRow } from '@/components/ui/filter-chips';
+import { Stepper } from '@/components/ui/stepper';
 import { cn } from '@/lib/utils';
 import {
   DEFAULT_PACE_S,
@@ -52,82 +45,39 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
 const roundTo = (value: number, step: number) => Math.round(value / step) * step;
 
 const SectionLabel = ({ children }: { children: ReactNode }) => (
-  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{children}</p>
+  <p className="eyebrow">{children}</p>
 );
 
-function ChipRow<T extends number | string>({
+function OptionChips<T extends number | string>({
   options,
   value,
   onChange,
   format,
+  label,
 }: {
   options: T[];
   value: T | null;
   onChange: (value: T) => void;
   format: (value: T) => string;
+  label: string;
 }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <ChipRow wrap label={label}>
       {options.map((option) => (
-        <button
-          key={String(option)}
-          type="button"
-          onClick={() => onChange(option)}
-          className={cn(
-            'rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors press',
-            value === option
-              ? 'border-primary bg-primary/10 text-primary'
-              : 'border-border/60 text-foreground hover:border-primary/30'
-          )}
-        >
+        <Chip key={String(option)} active={value === option} onClick={() => onChange(option)}>
           {format(option)}
-        </button>
+        </Chip>
       ))}
-    </div>
+    </ChipRow>
   );
 }
 
-function Stepper({
-  label,
-  value,
-  onDecrement,
-  onIncrement,
-  canDecrement = true,
-  canIncrement = true,
-}: {
-  label: string;
-  value: string;
-  onDecrement: () => void;
-  onIncrement: () => void;
-  canDecrement?: boolean;
-  canIncrement?: boolean;
-}) {
+/** One value of the goal: its name on the left, − value + on the right. */
+function StepperRow({ label, ...stepper }: ComponentProps<typeof Stepper>) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-2xl border border-border/60 py-2 pl-4 pr-2">
+    <div className="flex items-center justify-between gap-3 rounded-2xl bg-secondary py-2 pl-4 pr-2">
       <span className="text-sm font-medium text-muted-foreground">{label}</span>
-      <div className="flex items-center gap-1">
-        <button
-          type="button"
-          aria-label={t('{label}: mniej', { label })}
-          onClick={onDecrement}
-          disabled={!canDecrement}
-          className="grid h-9 w-9 place-items-center rounded-xl bg-secondary press disabled:opacity-40"
-        >
-          <Minus className="h-4 w-4" />
-        </button>
-        <span className="min-w-[5.25rem] text-center font-display text-2xl font-bold tabular-nums leading-none">
-          {value}
-        </span>
-        <button
-          type="button"
-          aria-label={t('{label}: więcej', { label })}
-          onClick={onIncrement}
-          disabled={!canIncrement}
-          className="grid h-9 w-9 place-items-center rounded-xl bg-secondary press disabled:opacity-40"
-        >
-          <Plus className="h-4 w-4" />
-        </button>
-      </div>
+      <Stepper label={label} className="w-44 shrink-0" {...stepper} />
     </div>
   );
 }
@@ -137,14 +87,15 @@ function DistancePicker({ value, onChange }: { value: number; onChange: (km: num
   return (
     <div className="space-y-2">
       <SectionLabel>{t('Dystans')}</SectionLabel>
-      <ChipRow options={DISTANCE_PRESETS_KM} value={value} onChange={onChange} format={(km) => `${formatGoalKm(km)} km`} />
-      <Stepper
+      <OptionChips label={t('Dystans')} options={DISTANCE_PRESETS_KM} value={value} onChange={onChange} format={(km) => `${formatGoalKm(km)} km`} />
+      <StepperRow
         label={t('Dystans (km)')}
-        value={formatGoalKm(value)}
-        onDecrement={() => onChange(clamp(roundTo(value - DISTANCE_STEP_KM, DISTANCE_STEP_KM), DISTANCE_MIN_KM, DISTANCE_MAX_KM))}
-        onIncrement={() => onChange(clamp(roundTo(value + DISTANCE_STEP_KM, DISTANCE_STEP_KM), DISTANCE_MIN_KM, DISTANCE_MAX_KM))}
-        canDecrement={value > DISTANCE_MIN_KM}
-        canIncrement={value < DISTANCE_MAX_KM}
+        value={value}
+        onChange={onChange}
+        min={DISTANCE_MIN_KM}
+        max={DISTANCE_MAX_KM}
+        step={DISTANCE_STEP_KM}
+        format={formatGoalKm}
       />
     </div>
   );
@@ -152,15 +103,7 @@ function DistancePicker({ value, onChange }: { value: number; onChange: (km: num
 
 function PaceStepper({ label, value, onChange }: { label: string; value: number; onChange: (paceS: number) => void }) {
   return (
-    <Stepper
-      label={label}
-      value={formatPaceS(value)}
-      // A pace derived from a goal time (5:03) snaps to the 5-second grid on the first tap.
-      onDecrement={() => onChange(clamp(Math.ceil(value / PACE_STEP_S) * PACE_STEP_S - PACE_STEP_S, PACE_MIN_S, PACE_MAX_S))}
-      onIncrement={() => onChange(clamp(Math.floor(value / PACE_STEP_S) * PACE_STEP_S + PACE_STEP_S, PACE_MIN_S, PACE_MAX_S))}
-      canDecrement={value > PACE_MIN_S}
-      canIncrement={value < PACE_MAX_S}
-    />
+    <StepperRow label={label} value={value} onChange={onChange} min={PACE_MIN_S} max={PACE_MAX_S} step={PACE_STEP_S} format={formatPaceS} />
   );
 }
 
@@ -183,13 +126,14 @@ function TimeAndPace({
   const pace = timeS / distanceKm;
   return (
     <div className="space-y-2">
-      <Stepper
+      <StepperRow
         label={t('Czas')}
-        value={formatDurationS(timeS)}
-        onDecrement={() => onTimeChange(clamp(roundTo(timeS - TIME_STEP_S, TIME_STEP_S), minTime, maxTime))}
-        onIncrement={() => onTimeChange(clamp(roundTo(timeS + TIME_STEP_S, TIME_STEP_S), minTime, maxTime))}
-        canDecrement={timeS > minTime}
-        canIncrement={timeS < maxTime}
+        value={timeS}
+        onChange={onTimeChange}
+        min={minTime}
+        max={maxTime}
+        step={TIME_STEP_S}
+        format={formatDurationS}
       />
       <PaceStepper
         label={t('Tempo (/km)')}
@@ -305,7 +249,8 @@ export function AdvancedGoalBuilder({ onStart }: AdvancedGoalBuilderProps) {
         <>
           <div className="space-y-2">
             <SectionLabel>{t('Czas biegu')}</SectionLabel>
-            <ChipRow
+            <OptionChips
+              label={t('Czas trwania')}
               options={DURATION_PRESETS_MIN}
               value={durationMin}
               onChange={setDurationMin}
@@ -314,7 +259,8 @@ export function AdvancedGoalBuilder({ onStart }: AdvancedGoalBuilderProps) {
           </div>
           <div className="space-y-2">
             <SectionLabel>{t('Tempo')}</SectionLabel>
-            <ChipRow
+            <OptionChips
+              label={t('Tempo')}
               options={['free', 'set']}
               value={steadyPaceS == null ? 'free' : 'set'}
               onChange={(mode) => setSteadyPaceS(mode === 'free' ? null : DEFAULT_PACE_S)}
@@ -347,7 +293,7 @@ export function AdvancedGoalBuilder({ onStart }: AdvancedGoalBuilderProps) {
           </div>
           <div className="space-y-2">
             <SectionLabel>{t('Przyspieszenie co kilometr')}</SectionLabel>
-            <ChipRow options={STEP_PRESETS_S} value={stepS} onChange={setStepS} format={(s) => `−${s} s`} />
+            <OptionChips label={t('Przyspieszenie co kilometr')} options={STEP_PRESETS_S} value={stepS} onChange={setStepS} format={(s) => `−${s} s`} />
           </div>
         </>
       )}
@@ -357,7 +303,7 @@ export function AdvancedGoalBuilder({ onStart }: AdvancedGoalBuilderProps) {
         <p className="mt-1 text-sm text-muted-foreground">{summaryDetail}</p>
       </div>
 
-      <label className="flex items-center gap-3 rounded-2xl border border-border/60 p-3.5">
+      <label className="flex items-center gap-3 rounded-2xl bg-secondary p-3.5">
         <div className="grid h-10 w-10 shrink-0 place-items-center rounded-md text-run border border-border">
           <AudioLines className="h-5 w-5" />
         </div>

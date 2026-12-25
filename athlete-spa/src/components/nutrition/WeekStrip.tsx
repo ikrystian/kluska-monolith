@@ -64,9 +64,9 @@ export function WeekStrip({ date, onChange, days, goal }: WeekStripProps) {
 
     return (
         <div data-tour="nutrition-day" className="space-y-2.5">
-            <div className="flex items-end gap-2">
+            <div className="flex items-center gap-2">
                 <div className="min-w-0 flex-1">
-                                       <p className="font-deck mt-1 truncate text-[1rem] text-muted-foreground">
+                    <p className="font-deck truncate text-[1rem] text-muted-foreground">
                         {formatDate(parsed, 'd MMMM')}
                         {average !== null && <span className="tabular-nums"> · {t('śr. tygodnia {kcal} kcal', { kcal: formatKcal(average) })}</span>}
                     </p>
@@ -80,22 +80,22 @@ export function WeekStrip({ date, onChange, days, goal }: WeekStripProps) {
                         {t('Dziś')}
                     </button>
                 )}
-                <div className="flex shrink-0 gap-1">
+                <div className="-mr-2 flex shrink-0">
                     <button
                         type="button"
                         onClick={() => go(shiftISO(date, -7))}
                         aria-label={t('Poprzedni tydzień')}
-                        className="press grid h-9 w-9 place-items-center rounded-md border border-border text-muted-foreground"
+                        className="press grid h-11 w-11 place-items-center rounded-md text-muted-foreground"
                     >
-                        <ChevronLeft className="h-[18px] w-[18px]" />
+                        <ChevronLeft className="h-5 w-5" />
                     </button>
                     <button
                         type="button"
                         onClick={() => go(shiftISO(date, 7))}
                         aria-label={t('Następny tydzień')}
-                        className="press grid h-9 w-9 place-items-center rounded-md border border-border text-muted-foreground"
+                        className="press grid h-11 w-11 place-items-center rounded-md text-muted-foreground"
                     >
-                        <ChevronRight className="h-[18px] w-[18px]" />
+                        <ChevronRight className="h-5 w-5" />
                     </button>
                 </div>
             </div>

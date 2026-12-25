@@ -28,6 +28,8 @@ import { Separator } from '@/components/ui/separator';
 import { Plus, Trash2, GripVertical, Loader2 } from 'lucide-react';
 import { noteExercises, useExercisesByIds } from '@/hooks/useExercisesByIds';
 import { AddExerciseSheet } from '@/components/workout/AddExerciseSheet';
+import { SectionHeader } from '@/components/ui/section';
+import { levelLabel } from '@/components/workouts/workout-format';
 import { cn } from '@/lib/utils';
 import { getSetTypeConfig } from '@/lib/set-type-config';
 import { t } from '@/i18n';
@@ -53,13 +55,6 @@ const workoutSchema = z.object({
 });
 
 type WorkoutFormValues = z.infer<typeof workoutSchema>;
-
-// The enum values are stored data; this is only what the user reads.
-const LEVEL_LABELS: Record<TrainingLevel, string> = {
-    [TrainingLevel.Beginner]: t('Początkujący'),
-    [TrainingLevel.Intermediate]: t('Średniozaawansowany'),
-    [TrainingLevel.Advanced]: t('Zaawansowany'),
-};
 
 interface WorkoutFormProps {
     initialData?: Workout;
@@ -171,7 +166,7 @@ export function WorkoutForm({ initialData, onSubmit, isLoading }: WorkoutFormPro
                                         </FormControl>
                                         <SelectContent>
                                             {Object.values(TrainingLevel).map((level) => (
-                                                <SelectItem key={level} value={level}>{LEVEL_LABELS[level]}</SelectItem>
+                                                <SelectItem key={level} value={level}>{levelLabel(level)}</SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
@@ -205,12 +200,14 @@ export function WorkoutForm({ initialData, onSubmit, isLoading }: WorkoutFormPro
                 </Card>
 
                 <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                        <h2 className="text-xl font-semibold">{t('Seria Ćwiczeń')}</h2>
-                        <Button type="button" onClick={() => appendSeries({ exerciseId: '', tempo: '3-0-1-0', tip: '', sets: [{ number: 1, type: SetType.WorkingSet, reps: 10, weight: 0, restTimeSeconds: 60 }] })} variant="outline">
-                            <Plus className="mr-2 h-4 w-4" /> {t('Dodaj Ćwiczenie')}
-                        </Button>
-                    </div>
+                    <SectionHeader
+                        title={t('Seria Ćwiczeń')}
+                        action={
+                            <Button type="button" size="sm" onClick={() => appendSeries({ exerciseId: '', tempo: '3-0-1-0', tip: '', sets: [{ number: 1, type: SetType.WorkingSet, reps: 10, weight: 0, restTimeSeconds: 60 }] })} variant="outline">
+                                <Plus /> {t('Dodaj Ćwiczenie')}
+                            </Button>
+                        }
+                    />
 
                     {seriesFields.map((field, index) => (
                         <ExerciseSeriesItem
@@ -227,7 +224,7 @@ export function WorkoutForm({ initialData, onSubmit, isLoading }: WorkoutFormPro
 
                 <div className="flex justify-end">
                     <Button type="submit" size="lg" disabled={isLoading}>
-                        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                        {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
                         {t('Zapisz Trening')}
                     </Button>
                 </div>
@@ -284,7 +281,7 @@ function ExerciseSeriesItem({ index, form, removeSeries, exercises, onExercisePi
                                                         ? exercises.find((exercise: Exercise) => exercise.id === field.value)?.name ?? t('Ładowanie…')
                                                         : t('Wybierz ćwiczenie')}
                                                 </span>
-                                                <GripVertical className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                                <GripVertical className="h-4 w-4 shrink-0 opacity-50" />
                                             </Button>
                                         </FormControl>
                                     }
@@ -323,7 +320,7 @@ function ExerciseSeriesItem({ index, form, removeSeries, exercises, onExercisePi
                     <div className="flex items-center justify-between">
                         <h4 className="text-sm font-medium">{t('Serie')}</h4>
                         <Button type="button" variant="outline" size="sm" onClick={() => appendSet({ number: setFields.length + 1, type: SetType.WorkingSet, reps: 10, weight: 0, restTimeSeconds: 60 })} disabled={isLoading}>
-                            <Plus className="mr-2 h-3 w-3" /> {t('Dodaj Serię')}
+                            <Plus className="h-3 w-3" /> {t('Dodaj Serię')}
                         </Button>
                     </div>
                     <div className="space-y-2">

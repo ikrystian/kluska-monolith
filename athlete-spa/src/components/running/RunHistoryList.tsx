@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
-import { ChevronRight, Heart, Mountain, ThumbsUp } from 'lucide-react';
+import { Heart, Mountain, ThumbsUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { GroupHeader } from '@/components/ui/section';
+import { RowChevron } from '@/components/ui/pill';
 import { cn } from '@/lib/utils';
 import { RouteThumbnail } from './RouteThumbnail';
 import { formatClock, formatKm, formatPace, runTitle, type RunActivity } from './running-format';
@@ -60,7 +62,7 @@ function RunRow({ run }: { run: RunActivity }) {
           )}
         </div>
       </div>
-      {run.href && <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/70" />}
+      {run.href && <RowChevron />}
     </>
   );
 
@@ -107,12 +109,7 @@ export function RunHistoryList({ runs }: { runs: RunActivity[] }) {
     <div className="space-y-5">
       {groups.map(group => (
         <section key={group.label}>
-          <div className="mb-2 flex items-baseline justify-between px-4">
-            <h3 className="text-xs font-semibold text-muted-foreground">{group.label}</h3>
-            <span className="text-xs font-semibold tabular-nums text-muted-foreground">
-              {formatKm(monthTotals.get(group.label) ?? 0, 1)} km
-            </span>
-          </div>
+          <GroupHeader title={group.label} summary={`${formatKm(monthTotals.get(group.label) ?? 0, 1)} km`} />
           <div className="stagger-rise divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
             {group.runs.map(run => (
               <RunRow key={`${run.source}-${run.id}`} run={run} />

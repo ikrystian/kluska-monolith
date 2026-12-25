@@ -8,6 +8,9 @@ import { BodyAnatomySvg, MuscleAreaIcon, getReadinessColor } from './BodyPartsSv
 import { haptic } from '@/lib/haptics';
 import { useUserProfile } from '@/contexts/UserProfileContext';
 import { dateLocale, formatDate, inSentence, t, tc, tv } from '@/i18n';
+import { SectionHeader } from '@/components/ui/section';
+import { Chip } from '@/components/ui/filter-chips';
+import { Progress } from '@/components/ui/progress';
 
 const VIEW_STORAGE_KEY = 'athlete-spa:muscle-recovery-view';
 
@@ -57,9 +60,10 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
 
   return (
     <section>
-      <div className="rule flex items-end justify-between gap-3 pt-3">
-        <div className="min-w-0 flex-1">
-          <h2 className="flex items-center gap-2 font-display text-[1.375rem] font-extrabold uppercase leading-none">
+      <SectionHeader
+        className="mb-0"
+        title={
+          <span className="flex items-center gap-2">
             {t('Regeneracja')}
             {fresh.length === areas.length && (
               <span className="font-label inline-flex items-center gap-0.5 rounded-sm bg-volt px-1 py-0.5 text-[9px] font-bold text-background">
@@ -67,26 +71,19 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
                 100%
               </span>
             )}
-          </h2>
-          <p className="font-deck mt-1 truncate text-[1rem] text-muted-foreground">
-            {fresh.length > 0
-              ? t('Gotowe: {areas}', { areas: `${fresh.slice(0, 3).join(', ')}${fresh.length > 3 ? ` +${fresh.length - 3}` : ''}` })
-              : t('Wszystko jeszcze odpoczywa')}
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleToggleBody}
-          aria-expanded={showBody}
-          className={cn(
-            'press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition-colors',
-            showBody ? 'bg-foreground text-background' : 'bg-secondary text-foreground'
-          )}
-        >
-          <PersonStanding className="h-4 w-4" /> {t('Sylwetka')}
-        </button>
-      </div>
+          </span>
+        }
+        note={
+          fresh.length > 0
+            ? t('Gotowe: {areas}', { areas: `${fresh.slice(0, 3).join(', ')}${fresh.length > 3 ? ` +${fresh.length - 3}` : ''}` })
+            : t('Wszystko jeszcze odpoczywa')
+        }
+        action={
+          <Chip active={showBody} aria-pressed={undefined} aria-expanded={showBody} icon={PersonStanding} onClick={handleToggleBody}>
+            {t('Sylwetka')}
+          </Chip>
+        }
+      />
 
       {showBody && (
         <div className="mt-4">
@@ -143,9 +140,7 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
                   </span>
                   <MuscleAreaIcon id={area.id} ready={area.ready} className="h-8 w-8 shrink-0" />
                 </span>
-                <span aria-hidden className="mt-1.5 block h-[3px] w-full bg-border">
-                  <span className="block h-full transition-[width] duration-300" style={{ width: `${Math.max(4, area.ready * 100)}%`, backgroundColor: fill }} />
-                </span>
+                <Progress aria-hidden size="sm" className="mt-1.5" color={fill} value={Math.max(4, area.ready * 100)} />
               </button>
             </li>
           );

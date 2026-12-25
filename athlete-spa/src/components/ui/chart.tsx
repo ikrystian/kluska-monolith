@@ -3,6 +3,7 @@
 import * as React from "react"
 import * as RechartsPrimitive from "recharts"
 
+import { chartTooltipClass } from "@/components/ui/chart-tooltip"
 import { cn } from "@/lib/utils"
 import { localeTag } from "@/i18n"
 
@@ -181,7 +182,8 @@ const ChartTooltipContent = React.forwardRef<
       <div
         ref={ref}
         className={cn(
-          "grid min-w-[8rem] items-start gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl",
+          chartTooltipClass,
+          "grid min-w-[8rem] items-start gap-1.5",
           className
         )}
       >

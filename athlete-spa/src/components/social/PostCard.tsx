@@ -124,12 +124,12 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
             <DropdownMenuContent align="end">
               {isAuthor && (
                 <DropdownMenuItem onClick={handleEdit}>
-                  <Edit className="mr-2 h-4 w-4" />
+                  <Edit className="h-4 w-4" />
                   {t('Edytuj')}
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem onClick={handleDelete} className="text-destructive focus:text-destructive">
-                <Trash2 className="mr-2 h-4 w-4" />
+                <Trash2 className="h-4 w-4" />
                 {t('Usuń')}
               </DropdownMenuItem>
             </DropdownMenuContent>

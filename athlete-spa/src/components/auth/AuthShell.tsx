@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { LegalFooter } from '@/components/auth/LegalFooter';
 import { PageTransition } from '@/components/motion';
+import { segmentedLinks } from '@/components/ui/segmented';
 import { cn } from '@/lib/utils';
 import { getLanguage, LANGUAGES, setLanguage, t } from '@/i18n';
 import gymPhoto from '@/assets/auth-gym.jpg';
@@ -49,17 +50,14 @@ function AuthTabs({ active }: { active: 'login' | 'register' }) {
       to={to}
       replace
       aria-current={active === key ? 'page' : undefined}
-      className={cn(
-        'flex-1 rounded-lg py-2 text-center text-sm font-semibold transition-colors',
-        active === key ? 'bg-background text-foreground' : 'text-muted-foreground',
-      )}
+      className={segmentedLinks.item}
     >
       {label}
     </Link>
   );
 
   return (
-    <nav className="flex segmented rounded-md border border-border p-0.5" aria-label={t('Logowanie lub rejestracja')}>
+    <nav className={segmentedLinks.frame} aria-label={t('Logowanie lub rejestracja')}>
       {tab('/login', 'login', t('Logowanie'))}
       {tab('/register', 'register', t('Rejestracja'))}
     </nav>

@@ -1,7 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { Check, Footprints, Loader2, MapPin, MoreHorizontal, Search, User, UserMinus, Users, X } from 'lucide-react';
+import { Check, Footprints, Loader2, MapPin, MoreHorizontal, User, UserMinus, Users, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   DropdownMenu,
@@ -9,16 +8,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import {
   useAthletes,
   useFriendActions,
@@ -29,7 +18,10 @@ import {
 } from '@/lib/friends';
 import { cn } from '@/lib/utils';
 import { ChallengeSheet } from '@/components/challenges/ChallengeSheet';
-import { FilterChips, type FilterChip } from './FilterChips';
+import { SearchField } from '@/components/ui/search-field';
+import { FilterChips, type FilterChip } from '@/components/ui/filter-chips';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { LoadError } from '@/components/ui/states';
 import { FriendButton } from './FriendButton';
 import { SocialAvatar, socialName } from './SocialAvatar';
 import { SocialSection } from './SocialSection';
@@ -92,27 +84,7 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
 
   return (
     <div className="stagger-rise space-y-6">
-      <div className="relative">
-        <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          type="text"
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          placeholder={t('Szukaj po nicku lub mieście')}
-          aria-label={t('Szukaj sportowców')}
-          className="h-12 rounded-2xl border-transparent bg-card pl-11 pr-11"
-        />
-        {search.length > 0 && (
-          <button
-            type="button"
-            onClick={() => setSearch('')}
-            aria-label={t('Wyczyść')}
-            className="press absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-muted-foreground hover:bg-secondary hover:text-foreground"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        )}
-      </div>
+      <SearchField value={search} onChange={setSearch} placeholder={t('Szukaj po nicku lub mieście')} aria-label={t('Szukaj sportowców')} />
 
       {!term && !isLoading && !athletesError && (
         <FilterChips
@@ -124,12 +96,7 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
       )}
 
       {athletesError ? (
-        <div className="rounded-2xl bg-card p-4">
-          <p className="mb-3 text-sm text-muted-foreground">{t('Nie udało się wczytać listy sportowców.')}</p>
-          <Button variant="outline" size="sm" onClick={() => refetchAthletes()}>
-            {t('Spróbuj ponownie')}
-          </Button>
-        </div>
+        <LoadError onRetry={() => refetchAthletes()} title={t('Nie udało się wczytać listy sportowców')} />
       ) : isLoading ? (
         <div className="space-y-2.5">
           {Array.from({ length: 5 }).map((_, i) => (
@@ -263,12 +230,12 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                           <DropdownMenuItem onClick={() => setChallenging(friend.user.userId)}>
-                            <Footprints className="mr-2 h-4 w-4" />
+                            <Footprints className="h-4 w-4" />
                             {t('Rzuć wyzwanie biegowe')}
                           </DropdownMenuItem>
                           {friend.user.nickname && (
                             <DropdownMenuItem onClick={() => onProfileClick(friend.user.userId)}>
-                              <User className="mr-2 h-4 w-4" />
+                              <User className="h-4 w-4" />
                               {t('Zobacz profil')}
                             </DropdownMenuItem>
                           )}
@@ -276,7 +243,7 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
                             onClick={() => setRemoving(friend)}
                             className="text-destructive focus:text-destructive"
                           >
-                            <UserMinus className="mr-2 h-4 w-4" />
+                            <UserMinus className="h-4 w-4" />
                             {t('Usuń ze znajomych')}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
@@ -338,30 +305,17 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
         friendId={challenging}
       />
 
-      <AlertDialog open={!!removing} onOpenChange={open => !open && setRemoving(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {t('Usunąć {name} ze znajomych?', { name: removing ? socialName(removing.user) : '' })}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('Przestaniecie widzieć nawzajem swoje statusy i aktywność. Możesz zaprosić tę osobę ponownie.')}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={() => {
-                if (removing) void remove(removing.friendshipId, t('Usunięto ze znajomych'));
-                setRemoving(null);
-              }}
-            >
-              {t('Usuń')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={!!removing}
+        onOpenChange={open => !open && setRemoving(null)}
+        title={t('Usunąć {name} ze znajomych?', { name: removing ? socialName(removing.user) : '' })}
+        description={t('Przestaniecie widzieć nawzajem swoje statusy i aktywność. Możesz zaprosić tę osobę ponownie.')}
+        confirmLabel={t('Usuń')}
+        onConfirm={() => {
+          if (removing) void remove(removing.friendshipId, t('Usunięto ze znajomych'));
+          setRemoving(null);
+        }}
+      />
     </div>
   );
 }

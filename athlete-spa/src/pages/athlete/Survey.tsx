@@ -1,10 +1,12 @@
 import { useMemo, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { useParams } from 'react-router-dom';
+import { CheckCircle2, Lock } from 'lucide-react';
 import { useCollection, useCreateDoc, useDoc, useUser } from '@/lib/db-hooks';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
+import { NotFound } from '@/components/ui/states';
+import { EmptyState } from '@/components/ui/section';
 import { useToast } from '@/hooks/use-toast';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
@@ -70,11 +72,12 @@ export default function AthleteSurveyPage() {
 
   if (!survey) {
     return (
-      <div className="page py-20 text-center">
-        <h2 className="font-headline text-2xl font-bold">{t('Nie znaleziono ankiety')}</h2>
-        <p className="mb-6 mt-1 text-muted-foreground">{t('Ta ankieta nie istnieje albo nie jest przypisana do Ciebie.')}</p>
-        <Button asChild><Link to="/athlete/dashboard">{t('Wróć do pulpitu')}</Link></Button>
-      </div>
+      <NotFound
+        title={t('Nie znaleziono ankiety')}
+        description={t('Ta ankieta nie istnieje albo nie jest przypisana do Ciebie.')}
+        backTo="/athlete/dashboard"
+        backLabel={t('Wróć do pulpitu')}
+      />
     );
   }
 
@@ -120,7 +123,7 @@ export default function AthleteSurveyPage() {
   };
 
   return (
-    <div className="page space-y-5">
+    <div className="page space-y-4">
 
       <header>
         <p className="text-xs font-semibold text-primary">{t('Ankieta od trenera · {name}', { name: survey.trainerName })}</p>
@@ -129,17 +132,13 @@ export default function AthleteSurveyPage() {
       </header>
 
       {done ? (
-        <div className="flex flex-col items-center rounded-2xl bg-card px-6 py-10 text-center">
-          <span className="grid h-14 w-14 place-items-center text-volt">
-            <CheckCircle2 className="h-7 w-7" />
-          </span>
-          <p className="mt-4 font-headline text-xl font-bold">{t('Dziękujemy za odpowiedzi!')}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{t('{name} dostanie Twoje odpowiedzi.', { name: survey.trainerName })}</p>
-        </div>
+        <EmptyState
+          icon={CheckCircle2}
+          title={t('Dziękujemy za odpowiedzi!')}
+          description={t('{name} dostanie Twoje odpowiedzi.', { name: survey.trainerName })}
+        />
       ) : closed ? (
-        <div className="rounded-2xl border border-dashed border-border/70 px-6 py-10 text-center text-sm text-muted-foreground">
-          {t('Ta ankieta jest już zamknięta.')}
-        </div>
+        <EmptyState icon={Lock} title={t('Ta ankieta jest już zamknięta')} />
       ) : (
         <form
           ref={formRef}

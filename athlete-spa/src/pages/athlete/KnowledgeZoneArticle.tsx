@@ -27,6 +27,8 @@ import { formatShoppingEntry, useShoppingList, type AddResult } from '@/lib/shop
 import { plural } from '@/lib/plural';
 import { formatDate, inSentence, t, tx } from '@/i18n';
 import { AdSlot } from '@/components/ads/AdSlot';
+import { SectionHeader } from '@/components/ui/section';
+import { NotFound } from '@/components/ui/states';
 
 const BASE_PATH = '/athlete/knowledge-zone';
 const RELATED_LIMIT = 3;
@@ -138,16 +140,13 @@ export default function ArticlePage() {
 
   if (!article) {
     return (
-      <div className="mx-auto flex min-h-[60svh] max-w-md flex-col items-center justify-center px-6 text-center">
-        <span className="mb-4 grid h-16 w-16 place-items-center text-primary">
-          <BookOpen className="h-8 w-8" />
-        </span>
-        <h1 className="font-headline text-2xl font-bold">{t('Nie znaleziono artykułu')}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{t('Mógł zostać usunięty lub przeniesiony do szkiców.')}</p>
-        <Button asChild className="mt-6">
-          <Link to={BASE_PATH}>{t('Wróć do Strefy Wiedzy')}</Link>
-        </Button>
-      </div>
+      <NotFound
+        icon={BookOpen}
+        title={t('Nie znaleziono artykułu')}
+        description={t('Mógł zostać usunięty lub przeniesiony do szkiców.')}
+        backTo={BASE_PATH}
+        backLabel={t('Wróć do Strefy Wiedzy')}
+      />
     );
   }
 
@@ -275,12 +274,7 @@ export default function ArticlePage() {
 
       {related.length > 0 && (
         <section className="mx-auto mt-12 max-w-4xl px-5">
-          <div className="mb-3 flex items-end justify-between px-1">
-            <h2 className="font-headline text-xl font-bold tracking-tight">{t('Czytaj dalej')}</h2>
-            <Link to={BASE_PATH} className="text-sm font-semibold text-primary hover:underline">
-              {t('Wszystkie')}
-            </Link>
-          </div>
+          <SectionHeader title={t('Czytaj dalej')} href={BASE_PATH} linkLabel={t('Wszystkie')} />
           <div className="stagger-rise grid gap-3">
             {related.map(item => (
               <ArticleRow
@@ -357,7 +351,7 @@ function RecipeCard({ article, onAdd }: { article: Article; onAdd: () => void })
       )}
 
       <Button className="mt-4 h-12 w-full text-[15px]" onClick={onAdd}>
-        <Plus className="mr-2 h-4 w-4" />
+        <Plus className="h-4 w-4" />
         {t('Dodaj do jadłospisu')}
       </Button>
       {recipe?.mealType && (
@@ -457,7 +451,7 @@ function IngredientsCard({ article }: { article: Article }) {
         onClick={() => add(missing, 'all')}
         disabled={missing.length === 0 || busy !== null}
       >
-        {busy === 'all' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShoppingCart className="mr-2 h-4 w-4" />}
+        {busy === 'all' ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />}
         {missing.length === 0 ? t('Wszystkie składniki są na liście') : t('Dodaj wszystkie do listy zakupów')}
       </Button>
     </section>

@@ -4,6 +4,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { Bike, Dumbbell, Footprints, MessageSquareText, Activity, UserPlus, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/section';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { resolveStoredImageUrl } from '@/lib/upload';
 import { useFriends, useFriendsActivity, type FriendActivityItem } from '@/lib/friends';
@@ -124,27 +125,26 @@ export function FriendsActivityFeed({ limit = 5 }: { limit?: number }) {
 
   if (!activity || activity.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-border bg-card/50 p-6 text-center">
-        <span className="mx-auto mb-3 grid h-12 w-12 place-items-center text-primary">
-          <UserPlus className="h-6 w-6" />
-        </span>
-        <p className="text-sm text-muted-foreground">
-          {hasFriends
+      <EmptyState
+        icon={UserPlus}
+        className="pt-0 border-t-0"
+        description={
+          hasFriends
             ? t('Twoi znajomi nie mieli ostatnio żadnej aktywności.')
             : pendingInvites > 0
               ? t('Masz {invites} do znajomych.', {
-                invites: plural(pendingInvites, 'zaproszenie', 'zaproszenia', 'zaproszeń'),
-              })
-              : t('Dodaj znajomych, aby widzieć tutaj ich treningi i biegi.')}
-        </p>
-        {!hasFriends && (
-          <Button variant="outline" size="sm" className="mt-3" asChild>
-            <Link to="/athlete/social?tab=people">
-              {pendingInvites > 0 ? t('Zobacz zaproszenia') : t('Znajdź znajomych')}
-            </Link>
-          </Button>
-        )}
-      </div>
+                  invites: plural(pendingInvites, 'zaproszenie', 'zaproszenia', 'zaproszeń'),
+                })
+              : t('Dodaj znajomych, aby widzieć tutaj ich treningi i biegi.')
+        }
+        action={
+          hasFriends ? undefined : (
+            <Button variant="outline" size="sm" asChild>
+              <Link to="/athlete/social?tab=people">{pendingInvites > 0 ? t('Zobacz zaproszenia') : t('Znajdź znajomych')}</Link>
+            </Button>
+          )
+        }
+      />
     );
   }
 

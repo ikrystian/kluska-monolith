@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Footprints, Route, Timer, ChevronRight, Music, Target } from 'lucide-react';
+import { Footprints, Route, Timer, Music, Target } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { RowChevron } from '@/components/ui/pill';
 import { cn } from '@/lib/utils';
 import type { RunningProgram } from '@/lib/types';
 import { ADVANCED_GOAL_PARAM, clearActiveGoal, encodeAdvancedGoal, type AdvancedGoal } from '@/lib/advanced-goal';
@@ -45,7 +46,7 @@ function AdvancedGoalEntry({ onClick }: { onClick: () => void }) {
         <p className="font-semibold">{t('Zaawansowany cel')}</p>
         <p className="text-sm text-muted-foreground">{t('Np. 10 km w 50 min, z trenerem głosowym AI')}</p>
       </div>
-      <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
+      <RowChevron />
     </button>
   );
 }
@@ -121,7 +122,7 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
                   <p className="font-semibold">{t('Szybki bieg')}</p>
                   <p className="text-sm text-muted-foreground">{t('Bez zaplanowanego treningu')}</p>
                 </div>
-                <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
+                <RowChevron />
               </button>
               <AdvancedGoalEntry onClick={() => setStep('advanced')} />
               {programs?.map((program) => (
@@ -141,7 +142,7 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
                       </p>
                     )}
                   </div>
-                  <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
+                  <RowChevron />
                 </button>
               ))}
             </div>

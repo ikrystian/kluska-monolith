@@ -139,7 +139,7 @@ export function wrapExerciseVariantCard({
   // One tile for the exercise and its variants bar: the frame and the fill belong
   // to the wrapper, so the card inside gives up its own.
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-2xl border bg-card">
+    <div className="flex h-full flex-col overflow-hidden rounded-2xl bg-card">
       <div className="min-h-0 flex-1 [&>*]:rounded-none [&>*]:border-0 [&>*]:bg-transparent [&>*]:bg-none">{card}</div>
       {toggle}
     </div>

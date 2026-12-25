@@ -14,8 +14,9 @@ import {
   subWeeks,
   subYears,
 } from 'date-fns';
-import { TrendingDown, TrendingUp } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { SegmentedControl } from '@/components/ui/segmented';
+import { Trend } from '@/components/ui/stat';
 import { cn } from '@/lib/utils';
 import { formatHours, formatKm, type RunActivity } from './running-format';
 import { formatDate, plural, t } from '@/i18n';
@@ -100,26 +101,17 @@ export function WeeklySummary({ runs, isLoading }: { runs: RunActivity[]; isLoad
 
   return (
     <section className="rounded-2xl bg-card p-5">
-      <div role="group" aria-label={t('Zakres podsumowania')} className="inline-flex segmented rounded-md border border-border p-0.5">
-        {PERIOD_OPTIONS.map(option => (
-          <button
-            key={option.id}
-            type="button"
-            aria-pressed={period === option.id}
-            onClick={() => setPeriod(option.id)}
-            className={cn(
-              'press rounded-full px-3 py-1 text-xs font-semibold transition-colors',
-              period === option.id ? 'bg-foreground text-background' : 'text-muted-foreground hover:text-foreground'
-            )}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        size="sm"
+        label={t('Zakres podsumowania')}
+        options={PERIOD_OPTIONS.map(option => ({ value: option.id, label: option.label }))}
+        value={period}
+        onChange={setPeriod}
+      />
 
       <div className="mt-4 flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold text-muted-foreground">{text.title}</p>
+          <p className="eyebrow">{text.title}</p>
           {isLoading ? (
             <Skeleton className="mt-2 h-10 w-32" />
           ) : (
@@ -134,16 +126,8 @@ export function WeeklySummary({ runs, isLoading }: { runs: RunActivity[]; isLoad
           </p>
         </div>
         {!isLoading && (summary.km > 0 || summary.prevKm > 0) && (
-          <span
-            className={cn(
-              'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold tabular-nums',
-              delta >= 0 ? 'bg-volt/15 text-volt' : 'bg-secondary text-muted-foreground'
-            )}
-            title={t('W porównaniu z: {period}', { period: text.previous })}
-          >
-            {delta >= 0 ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}
-            {delta >= 0 ? '+' : '−'}
-            {formatKm(Math.abs(delta), 1)} km
+          <span className="text-xs" title={t('W porównaniu z: {period}', { period: text.previous })}>
+            <Trend value={delta}>{formatKm(Math.abs(delta), 1)} km</Trend>
           </span>
         )}
       </div>

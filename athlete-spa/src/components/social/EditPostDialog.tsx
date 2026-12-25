@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -141,7 +141,7 @@ export function EditPostDialog({ open, onOpenChange, post, onSuccess }: EditPost
                                         type="submit"
                                         disabled={isLoading}
                                     >
-                                        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                        {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
                                         {isLoading ? t('Zapisywanie...') : t('Zapisz zmiany')}
                                     </Button>
                                 </div>

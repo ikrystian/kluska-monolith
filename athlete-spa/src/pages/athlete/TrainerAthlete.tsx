@@ -7,12 +7,13 @@ import { AthleteNutritionTab } from '@/components/trainer-panel/AthleteNutrition
 import { AthleteOverviewTab } from '@/components/trainer-panel/AthleteOverviewTab';
 import { AthleteRewardsTab } from '@/components/trainer-panel/AthleteRewardsTab';
 import { AthleteWorkoutsTab } from '@/components/trainer-panel/AthleteWorkoutsTab';
-import { LoadError } from '@/components/trainer-panel/LoadError';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { LoadError } from '@/components/ui/states';
+import { ATHLETE_LEVEL_LABEL } from '@/components/workouts/workout-format';
 import { useHeaderTitle } from '@/contexts/HeaderTitleContext';
 import { jsonFetcher, useCollection, useUser } from '@/lib/db-hooks';
 import type { UserProfile } from '@/lib/types';
@@ -24,12 +25,6 @@ const TABS = [
   { value: 'nutrition', label: t('Żywienie') },
   { value: 'rewards', label: t('Nagrody') },
 ] as const;
-
-const LEVEL_LABELS: Record<string, string> = {
-  beginner: t('Początkujący'),
-  intermediate: t('Średniozaawansowany'),
-  advanced: t('Zaawansowany'),
-};
 
 /** One of the trainer's own athletes, as the trainer sees them (read-only). */
 export default function TrainerAthletePage() {
@@ -52,7 +47,7 @@ export default function TrainerAthletePage() {
         <LoadError onRetry={athletes.refetch} />
       </div>
     ) : (
-      <div className="page space-y-4">
+      <div className="page space-y-6">
         <Skeleton className="h-20 rounded-2xl" />
         <Skeleton className="h-11 rounded-xl" />
         <Skeleton className="h-72 rounded-2xl" />
@@ -80,13 +75,13 @@ export default function TrainerAthletePage() {
   const requested = searchParams.get('tab');
   const tab = TABS.find(item => item.value === requested)?.value ?? 'overview';
   const location = profile?.user.location;
-  const levelLabel = LEVEL_LABELS[profile?.user.trainingLevel ?? ''];
+  const levelLabel = ATHLETE_LEVEL_LABEL[profile?.user.trainingLevel ?? ''];
   const bio = profile?.user.bio;
   // What the tabs that need the training profile show until it is there.
   const pending = training.error ? <LoadError onRetry={() => void training.mutate()} /> : <Skeleton className="h-72 rounded-2xl" />;
 
   return (
-    <div className="page space-y-5 pb-24">
+    <div className="page space-y-6 pb-24">
       <section>
         <div className="flex items-center gap-4">
           <SocialAvatar

@@ -147,7 +147,7 @@ export function ExerciseDetailBody({ exercise }: { exercise: Exercise }) {
                 {/* Konfiguracja (pary group/value z bazy) */}
                 {setup.length > 0 && (
                     <section>
-                        <dl className="divide-y divide-border/60 overflow-hidden rounded-2xl border bg-card">
+                        <dl className="divide-y divide-border/60 overflow-hidden rounded-2xl bg-secondary">
                             {setup.map((item, idx) => (
                                 <div key={idx} className="flex flex-col gap-0.5 px-4 py-2.5 text-sm">
                                     <dt className="font-medium text-muted-foreground">{tv(item.group)}</dt>
@@ -187,12 +187,12 @@ export function ExerciseDetailBody({ exercise }: { exercise: Exercise }) {
             </section>
 
             {/* ID — do wyszukiwania i przekazywania konkretnego ćwiczenia */}
-            <section className="flex items-center gap-2 rounded-2xl border bg-card py-1.5 pl-4 pr-1.5 text-xs">
+            <section className="flex items-center gap-2 rounded-2xl bg-secondary py-1.5 pl-4 pr-1.5 text-xs">
                 {/* i18n-ignore */}
                 <span className="font-medium text-muted-foreground">ID</span>
                 <code className="min-w-0 flex-1 select-all truncate font-mono">{exercise.id}</code>
                 <Button type="button" variant="ghost" size="sm" className="h-8" onClick={() => void copyId(exercise)}>
-                    <Copy className="mr-1.5 h-3.5 w-3.5" />
+                    <Copy className="h-3.5 w-3.5" />
                     {t('Kopiuj')}
                 </Button>
             </section>
@@ -241,13 +241,13 @@ export function ExerciseDetailDialog({
         <div className="flex shrink-0 gap-2 border-t border-border/60 bg-background/95 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3">
             {onEdit && (
                 <Button variant="outline" className="flex-1" onClick={() => onEdit(exercise)}>
-                    <Edit className="mr-2 h-4 w-4" />
+                    <Edit className="h-4 w-4" />
                     {t('Edytuj')}
                 </Button>
             )}
             {onShowProgress && (
                 <Button className="flex-1" onClick={() => onShowProgress(exercise)}>
-                    <ChartIcon className="mr-2 h-4 w-4" />
+                    <ChartIcon className="h-4 w-4" />
                     {t('Zobacz postęp')}
                 </Button>
             )}

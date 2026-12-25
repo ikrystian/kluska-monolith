@@ -1,7 +1,7 @@
 import { format } from 'date-fns';
-import { Bike, CalendarClock, CheckCircle2, ChevronRight, Dumbbell, Footprints, type LucideIcon } from 'lucide-react';
+import { Bike, CalendarClock, CheckCircle2, Dumbbell, Footprints, type LucideIcon } from 'lucide-react';
 import { rideDetails } from '@/components/cycling/cycling-format';
-import { tint } from '@/components/profile/profile-ui';
+import { RowChevron } from '@/components/ui/pill';
 import { formatDecimal, localeTag } from '@/i18n';
 import { exercisesLabel, getLoggedWorkoutStats } from './WorkoutExerciseList';
 import { KIND_COLOR, KIND_LABEL, formatRunPace, type AgendaEvent } from './agenda';
@@ -72,7 +72,7 @@ export function AgendaCard({ event, onOpen }: { event: AgendaEvent; onOpen: () =
                         {KIND_LABEL[event.kind]} · {stats.filter(Boolean).join(' · ')}
                     </span>
                 </span>
-                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+                <RowChevron />
             </button>
         </li>
     );

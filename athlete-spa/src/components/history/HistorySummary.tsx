@@ -1,12 +1,15 @@
 import { useMemo } from 'react';
 import { isSameDay, isSameMonth } from 'date-fns';
-import { CalendarDays, ChevronLeft, ChevronRight, Columns3, TrendingDown, TrendingUp } from 'lucide-react';
+import { CalendarDays, Columns3 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatKm } from '@/components/running/running-format';
 import { DayStrip } from '@/components/schedule/DayStrip';
 import { KIND_COLOR, KIND_LABEL } from '@/components/schedule/agenda';
+import { SegmentedControl } from '@/components/ui/segmented';
+import { Stat, Trend } from '@/components/ui/stat';
+import { PeriodNav } from '@/components/ui/period-nav';
 import { pluralForm } from '@/lib/plural';
 import { formatDate, localeTag, t, tc } from '@/i18n';
 import {
@@ -36,18 +39,6 @@ function dayClasses(day: CalendarDay): string {
   if (day.ride) return 'bg-ride text-white dark:text-lime-foreground';
   if (day.trainer || day.planned) return 'bg-secondary text-foreground';
   return 'bg-secondary/60 text-muted-foreground/60';
-}
-
-function Stat({ value, unit, label }: { value: string; unit?: string; label: string }) {
-  return (
-    <div className="min-w-0">
-      <p className="font-display text-[1.75rem] font-bold leading-none tabular-nums">
-        {value}
-        {unit && <span className="ml-0.5 font-body text-xs font-semibold text-muted-foreground">{unit}</span>}
-      </p>
-      <p className="mt-1 truncate text-xs font-semibold text-muted-foreground">{label}</p>
-    </div>
-  );
 }
 
 interface HistorySummaryProps {
@@ -134,38 +125,16 @@ export function HistorySummary({
       aria-label={t('Historia i kalendarz')}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div
-          role="tablist"
-          aria-label={t('Widok kalendarza')}
-          className="inline-flex items-center gap-0.5 segmented rounded-md border border-border p-0.5"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={calendarView === 'month'}
-            onClick={() => onCalendarViewChange('month')}
-            className={cn(
-              'press inline-flex h-8 items-center gap-1.5 rounded-[10px] px-2.5 text-xs font-semibold transition-colors',
-              calendarView === 'month' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'
-            )}
-          >
-            <CalendarDays className="h-3.5 w-3.5" aria-hidden />
-            {t('Miesiąc')}
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={calendarView === 'strip'}
-            onClick={() => onCalendarViewChange('strip')}
-            className={cn(
-              'press inline-flex h-8 items-center gap-1.5 rounded-[10px] px-2.5 text-xs font-semibold transition-colors',
-              calendarView === 'strip' ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'
-            )}
-          >
-            <Columns3 className="h-3.5 w-3.5" aria-hidden />
-            {t('Pasek dni')}
-          </button>
-        </div>
+        <SegmentedControl
+          size="sm"
+          label={t('Widok kalendarza')}
+          options={[
+            { value: 'month', label: t('Miesiąc'), icon: CalendarDays },
+            { value: 'strip', label: t('Pasek dni'), icon: Columns3 },
+          ]}
+          value={calendarView}
+          onChange={onCalendarViewChange}
+        />
 
         {calendarView === 'month' && showTodayButton && (
           <Button variant="secondary" size="sm" className="h-8 px-2.5 text-xs" onClick={onGoToday}>
@@ -187,49 +156,29 @@ export function HistorySummary({
       ) : (
         <>
           <div className="mt-3 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-1">
-              <button
-                type="button"
-                onClick={() => shiftMonth(-1)}
-                aria-label={t('Poprzedni miesiąc')}
-                className="press grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary active:bg-secondary"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-              <h2 className="min-w-[8.5rem] text-center text-sm font-semibold capitalize">
-                {formatDate(visibleMonth, 'LLLL yyyy')}
-              </h2>
-              <button
-                type="button"
-                onClick={() => shiftMonth(1)}
-                aria-label={t('Następny miesiąc')}
-                className="press grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-secondary active:bg-secondary"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
+            <PeriodNav
+              className="min-w-[13rem]"
+              onPrevious={() => shiftMonth(-1)}
+              onNext={() => shiftMonth(1)}
+              previousLabel={t('Poprzedni miesiąc')}
+              nextLabel={t('Następny miesiąc')}
+            >
+              {formatDate(visibleMonth, 'LLLL yyyy')}
+            </PeriodNav>
 
-            {delta !== 0 && (
-              <span
-                className={cn(
-                  'inline-flex items-center gap-1 text-xs font-semibold tabular-nums',
-                  delta > 0 ? 'text-volt' : 'text-muted-foreground'
-                )}
-              >
-                {delta > 0 ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}
-                {delta > 0 ? '+' : '−'}
-                {t('{count} vs poprzedni', { count: Math.abs(delta) })}
-              </span>
-            )}
+            <span className="text-xs">
+              <Trend value={delta}>{t('{count} vs poprzedni', { count: Math.abs(delta) })}</Trend>
+            </span>
           </div>
 
           <div className="mt-3 grid grid-cols-3 gap-3">
             <Stat
+              size="sm"
               value={String(sessions)}
               label={pluralForm(sessions, 'sesja', 'sesje', 'sesji')}
             />
-            <Stat value={Math.round(totals.volume).toLocaleString(localeTag())} unit="kg" label={t('objętość')} />
-            <Stat value={formatKm(totals.km, 1)} unit="km" label={t('biegi')} />
+            <Stat size="sm" value={Math.round(totals.volume).toLocaleString(localeTag())} unit="kg" label={t('objętość')} />
+            <Stat size="sm" value={formatKm(totals.km, 1)} unit="km" label={t('biegi')} />
           </div>
 
           <div className="mt-4 border-t border-border/60 pt-3">

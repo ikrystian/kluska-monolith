@@ -496,6 +496,7 @@
     .bg-ride,
     .bg-food,
     .bg-social,
+    .bg-foreground,
     [class^="bg-card/"],
     [class*=" bg-card/"],
     [class^="bg-popover/"],
@@ -588,6 +589,18 @@ main:has([data-immersive])>#outlet {
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: hsl(var(--muted-foreground));
+}
+
+/* Etykieta nad liczbą: ta sama, tylko ciaśniejsza, bo na telefonie ma ok. 100 px. */
+.eyebrow.stat-label {
+  font-stretch: 100%;
+  letter-spacing: 0.04em;
+  line-height: 0.875rem;
+}
+
+.eyebrow.stat-label-sm {
+  font-size: 0.625rem;
+  letter-spacing: 0.03em;
 }
 
 /*
@@ -2082,7 +2095,7 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
 .segmented > .bg-secondary,
 .segmented > .bg-foreground,
 .segmented > .shadow-sm {
-  background-color: hsl(var(--foreground));
+  background: var(--surface-shade), hsl(var(--foreground));
   color: hsl(var(--background));
   box-shadow: none;
 }

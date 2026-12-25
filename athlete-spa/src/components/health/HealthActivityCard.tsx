@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
 import { Skeleton } from '@/components/ui/skeleton';
-import { cn } from '@/lib/utils';
+import { SegmentedControl } from '@/components/ui/segmented';
 import { formatNumber, pluralForm, t } from '@/i18n';
 import type { HealthDay, Sourced } from '@/models/types';
 import {
@@ -84,22 +84,13 @@ export function HealthActivityCard({ days, state }: HealthActivityCardProps) {
   return (
     <HealthSection title={t('Aktywność')} sources={sources}>
       <div className="rounded-2xl bg-card p-4">
-        <div className="inline-flex segmented rounded-md border border-border p-0.5" role="group" aria-label={t('Miara na wykresie')}>
-          {METRIC_IDS.map(id => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={metricId === id}
-              onClick={() => setMetricId(id)}
-              className={cn(
-                'press rounded-full px-3 py-1.5 text-xs font-semibold transition-colors',
-                metricId === id ? 'bg-foreground text-background' : 'text-muted-foreground'
-              )}
-            >
-              {METRICS[id].label}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          size="sm"
+          label={t('Miara na wykresie')}
+          options={METRIC_IDS.map(id => ({ value: id, label: METRICS[id].label }))}
+          value={metricId}
+          onChange={setMetricId}
+        />
 
         <div className="mt-4">
           <CardBody state={state} isEmpty={mean === null} skeleton={<Skeleton className="h-44 w-full rounded-xl" />}>
@@ -131,7 +122,7 @@ export function HealthActivityCard({ days, state }: HealthActivityCardProps) {
 
             {mean !== null && (
               <div className="mt-3 flex items-baseline justify-between gap-3 border-t border-border/50 pt-3">
-                <p className="text-xs font-semibold text-muted-foreground">
+                <p className="eyebrow">
                   {activeOnly ? t('Średnio dziennie (kalorie aktywne)') : t('Średnio dziennie')}
                 </p>
                 <p className="font-display text-xl font-bold tabular-nums">{metric.text(mean)}</p>

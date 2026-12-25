@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { Activity, ChevronRight, HeartPulse } from 'lucide-react';
+import { Activity, HeartPulse } from 'lucide-react';
 import { SchemeDots } from '@/components/color-scheme-picker';
 import type { OnboardingState } from '@/hooks/useOnboarding';
 import { colorSchemeDef, useColorScheme } from '@/lib/color-scheme';
@@ -7,6 +7,8 @@ import { pluralForm } from '@/lib/plural';
 import { cn } from '@/lib/utils';
 import { formatDecimal, t, tc } from '@/i18n';
 import { PRESS_SCALE, springPress } from '@/components/motion';
+import { RowChevron } from '@/components/ui/pill';
+import { ATHLETE_LEVEL_LABEL } from '@/components/workouts/workout-format';
 import { CountUp, EASE, RevealText, Rise } from '../motion';
 import { ageFromIso } from './BirthDateStep';
 import { LevelBars } from './TrainingLevelStep';
@@ -17,7 +19,6 @@ interface SummaryStepProps {
 }
 
 const genderLabels = { male: t('Mężczyzna'), female: t('Kobieta'), other: t('Inna') } as const;
-const levelLabels = { beginner: t('Początkujący'), intermediate: t('Średniozaawansowany'), advanced: t('Zaawansowany') } as const;
 const levelBars = { beginner: 1, intermediate: 2, advanced: 3 } as const;
 
 /** Sparks flying out of the badge — the one loud moment of the whole flow. */
@@ -120,7 +121,7 @@ function Row({ label, value, onEdit, children }: { label: string; value: string;
       <span className="eyebrow w-14 shrink-0">{label}</span>
       <span className="min-w-0 flex-1 break-words text-[15px] font-semibold leading-tight">{value}</span>
       {children}
-      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/70" aria-hidden />
+      <RowChevron />
     </button>
   );
 }
@@ -156,7 +157,7 @@ export function SummaryStep({ data, onEdit }: SummaryStepProps) {
       <Rise className="onb-card @container mt-2.5 divide-y divide-border overflow-hidden rounded-2xl">
         <Row label={t('Imię')} value={data.name || '–'} onEdit={() => onEdit(1)} />
         <Row label={tc('krótka etykieta', 'Płeć')} value={data.gender ? genderLabels[data.gender] : '–'} onEdit={() => onEdit(2)} />
-        <Row label={t('Poziom')} value={data.trainingLevel ? levelLabels[data.trainingLevel] : '–'} onEdit={() => onEdit(6)}>
+        <Row label={t('Poziom')} value={data.trainingLevel ? ATHLETE_LEVEL_LABEL[data.trainingLevel] : '–'} onEdit={() => onEdit(6)}>
           {data.trainingLevel && <LevelBars count={levelBars[data.trainingLevel]} active className="h-5 shrink-0 @max-xs:hidden" />}
         </Row>
         <Row label={t('Barwy')} value={colorSchemeDef(scheme).label} onEdit={() => onEdit(7)}>

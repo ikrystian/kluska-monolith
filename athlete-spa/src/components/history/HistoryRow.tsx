@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
-import { Bike, CalendarClock, Check, ChevronRight, Dumbbell, Footprints, MapPin, Timer, Trash2, Trophy } from 'lucide-react';
+import { Bike, CalendarClock, Check, Dumbbell, Footprints, MapPin, Timer, Trash2, Trophy } from 'lucide-react';
 import { rideDetails, rideHeadline, rideTitle } from '@/components/cycling/cycling-format';
 import { cn } from '@/lib/utils';
 import { formatClock, formatKm, formatPace, runTitle } from '@/components/running/running-format';
 import { STRAVA_COLOR } from '@/components/running/RunHistoryList';
 import { exercisesLabel } from '@/components/schedule/WorkoutExerciseList';
 import { KIND_COLOR, KIND_LABEL } from '@/components/schedule/agenda';
+import { RowChevron } from '@/components/ui/pill';
 import { pluralForm, setsLabel } from '@/lib/plural';
 import { localeTag, t } from '@/i18n';
 import type { HistoryItem } from './history-model';
@@ -73,7 +74,7 @@ export function HistoryRow({ item, editing, deleting, onDelete, onOpenEvent }: H
         {editing ? (
           <span className="-mr-1 h-10 w-10 shrink-0" aria-hidden />
         ) : (
-          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+          <RowChevron />
         )}
       </>
     );
@@ -116,7 +117,7 @@ export function HistoryRow({ item, editing, deleting, onDelete, onOpenEvent }: H
         {editing ? (
           <span className="-mr-1 h-10 w-10 shrink-0" aria-hidden />
         ) : (
-          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+          <RowChevron />
         )}
       </>
     );

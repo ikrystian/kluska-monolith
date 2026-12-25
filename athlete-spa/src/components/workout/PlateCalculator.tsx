@@ -85,7 +85,7 @@ export function PlateCalculator({ targetWeight }: { targetWeight: number | undef
         <div className="mt-4 space-y-5">
           {/* Bar selection — remembered between sessions */}
           <div>
-            <p className="mb-2 text-xs font-semibold text-muted-foreground">{t('Gryf')}</p>
+            <p className="mb-2 eyebrow">{t('Gryf')}</p>
             <div className="grid grid-cols-2 gap-2">
               {BAR_OPTIONS.map(option => (
                 <button
@@ -107,20 +107,20 @@ export function PlateCalculator({ targetWeight }: { targetWeight: number | undef
 
           {/* Loading diagram */}
           <div>
-            <p className="mb-2 text-xs font-semibold text-muted-foreground">
+            <p className="mb-2 eyebrow">
               {t('Na jedną stronę')}
             </p>
 
             {breakdown.belowBar ? (
-              <p className="rounded-2xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
+              <p className="rounded-2xl bg-secondary p-4 text-center text-sm text-muted-foreground">
                 {t('Cel jest niższy niż sam gryf ({weight} kg).', { weight: barWeight })}
               </p>
             ) : grouped.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-border p-4 text-center text-sm text-muted-foreground">
+              <p className="rounded-2xl bg-secondary p-4 text-center text-sm text-muted-foreground">
                 {t('Sam gryf — bez talerzy.')}
               </p>
             ) : (
-              <div className="rounded-2xl border border-border/60 bg-secondary/30 p-4">
+              <div className="rounded-2xl bg-secondary p-4">
                 <div className="flex items-center justify-center gap-1">
                   {/* Sleeve, then plates from the collar outwards */}
                   <span aria-hidden className="mr-1 h-2 w-6 rounded-full bg-muted-foreground/40" />

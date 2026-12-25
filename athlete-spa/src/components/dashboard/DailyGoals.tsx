@@ -7,6 +7,8 @@ import { useColorScheme } from '@/lib/color-scheme';
 import { plural, t } from '@/i18n';
 import { useSnow } from '@/hooks/useSnow';
 import { CardFrostHighlight, SnowflakeMark } from '@/components/winter/WinterAccents';
+import { SectionHeader } from '@/components/ui/section';
+import { PhotoBackdrop } from '@/components/ui/photo-banner';
 import trainingBg from '@/assets/goals/training.webp';
 import caloriesBg from '@/assets/goals/calories.webp';
 import mealsBg from '@/assets/goals/meals.webp';
@@ -14,7 +16,7 @@ import proteinBg from '@/assets/goals/protein.webp';
 import habitsBg from '@/assets/goals/habits.webp';
 
 export type DailyGoalId = 'training' | 'calories' | 'meals' | 'protein' | 'habits';
-export type DailyGoalTone = 'primary' | 'run' | 'food' | 'volt';
+export type DailyGoalTone = 'primary' | 'protein' | 'food' | 'volt';
 
 export interface DailyGoal {
   id: DailyGoalId;
@@ -43,7 +45,8 @@ const PHOTO: Record<DailyGoalId, string> = {
 
 const FILL: Record<DailyGoalTone, string> = {
   primary: 'bg-primary',
-  run: 'bg-run',
+  // The same colour as protein in the food diary (`MACROS`).
+  protein: 'bg-[hsl(var(--chart-1))]',
   food: 'bg-food',
   volt: 'bg-volt',
 };
@@ -96,8 +99,7 @@ function GoalTile({ goal, index, wide }: { goal: DailyGoal; index: number; wide:
           wide ? 'min-h-[10rem]' : 'min-h-[12.5rem]'
         )}
       >
-        <img src={PHOTO[goal.id]} alt="" aria-hidden decoding="async" className="absolute inset-0 -z-10 h-full w-full object-cover object-right" />
-        <span aria-hidden className="photo-scrim absolute inset-0 -z-10" />
+        <PhotoBackdrop src={PHOTO[goal.id]} eager focus="100% 50%" />
         {done && <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] border-2 border-lime" />}
 
         <span className="flex h-6 items-center justify-between gap-2">
@@ -134,19 +136,23 @@ export function DailyGoals({ goals }: { goals: DailyGoal[] }) {
   return (
     <section className="relative">
       {snow && <CardFrostHighlight />}
-      <div className="rule mb-4 pt-3">
-        <h2 className="flex items-center gap-1.5 font-display text-[1.375rem] font-extrabold uppercase leading-none">
-          <span>{t('Cele dnia')}</span>
-          {snow && <SnowflakeMark className="h-3.5 w-3.5 shrink-0 text-sky-400/80 dark:text-sky-300/80" />}
-        </h2>
-        <p className={cn('font-deck mt-1 text-[1.0625rem]', left === 0 ? 'text-volt' : 'text-muted-foreground')}>
-          {left === 0
-            ? t('Komplet. Dobra robota!')
-            : left === goals.length
-              ? t('{goals} na dziś', { goals: plural(left, 'cel', 'cele', 'celów') })
-              : t('Jeszcze {goals} do zamknięcia dnia', { goals: plural(left, 'cel', 'cele', 'celów') })}
-        </p>
-      </div>
+      <SectionHeader
+        title={
+          <span className="flex items-center gap-1.5">
+            {t('Cele dnia')}
+            {snow && <SnowflakeMark className="h-3.5 w-3.5 shrink-0 text-sky-400/80 dark:text-sky-300/80" />}
+          </span>
+        }
+        note={
+          left === 0 ? (
+            <span className="text-volt">{t('Komplet. Dobra robota!')}</span>
+          ) : left === goals.length ? (
+            t('{goals} na dziś', { goals: plural(left, 'cel', 'cele', 'celów') })
+          ) : (
+            t('Jeszcze {goals} do zamknięcia dnia', { goals: plural(left, 'cel', 'cele', 'celów') })
+          )
+        }
+      />
 
       <ol className="grid grid-cols-2 gap-3" aria-label={t('Cele na dziś')}>
         {goals.map((goal, index) => (

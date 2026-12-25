@@ -1,14 +1,17 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, ChevronDown, ChevronRight, Clock, Loader2, NotebookPen, Plus } from 'lucide-react';
+import { Check, ChevronDown, Clock, Loader2, NotebookPen, Plus } from 'lucide-react';
 import { photos } from '@/lib/photos';
 
-import { MACROS, MEAL_TYPE_LABELS, formatGrams, formatKcal, type DiaryGoal, type DiaryTotals, type MealType } from '@/lib/nutrition';
+import { MACROS, MEAL_TYPE_LABELS, formatKcal, type DiaryGoal, type DiaryTotals, type MealType } from '@/lib/nutrition';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { BigNumber } from '@/components/ui/section';
 import { CalorieRing } from '@/components/nutrition/DayBalance';
 import { MealPhoto } from '@/components/nutrition/FoodParts';
+import { RowChevron } from '@/components/ui/pill';
+import { Progress } from '@/components/ui/progress';
+import { MacroLabel, MacroStats } from '@/components/nutrition/MacroStats';
 import { plural, t, tx } from '@/i18n';
 
 export interface DietIngredient {
@@ -103,17 +106,20 @@ export function DiaryStrip({ totals, goal, isLoading }: DiarySummaryProps) {
                         {target > 0 ? ` / ${formatKcal(target)} kcal` : ' kcal'}
                     </p>
                 </div>
-                <div className="mt-1.5 h-[3px] overflow-hidden bg-secondary">
-                    <div
-                        className={cn('h-full transition-[width] duration-300', over ? 'bg-destructive' : 'bg-food')}
-                        style={{ width: `${target > 0 ? percent : eaten > 0 ? 100 : 0}%` }}
-                    />
-                </div>
+                <Progress
+                    aria-hidden
+                    size="sm"
+                    className="mt-1.5"
+                    indicatorClassName={over ? 'bg-destructive' : 'bg-food'}
+                    value={target > 0 ? percent : eaten > 0 ? 100 : 0}
+                />
             </div>
-            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <RowChevron />
         </Link>
     );
 }
+
+const NO_FOOD: DiaryTotals = { calories: 0, protein: 0, carbs: 0, fat: 0 };
 
 /** Prominent calorie diary hero for the diet hub: balance, macros and straight paths into the diary. */
 export function DiaryHero({ totals, goal, entriesCount = 0, isLoading }: DiarySummaryProps & { entriesCount?: number }) {
@@ -134,7 +140,7 @@ export function DiaryHero({ totals, goal, entriesCount = 0, isLoading }: DiarySu
                         {t('Dzienniczek kalorii')}
                         {entriesCount > 0 && <span className="font-normal">· {plural(entriesCount, 'wpis', 'wpisy', 'wpisów')}</span>}
                     </p>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    <RowChevron />
                 </div>
 
                 <div className="mt-3 flex items-center gap-4">
@@ -166,47 +172,19 @@ export function DiaryHero({ totals, goal, entriesCount = 0, isLoading }: DiarySu
                     )}
                 </div>
 
-                <div className={cn('mt-4 grid grid-cols-3 gap-3', isLoading && 'opacity-50')}>
-                    {MACROS.map((macro) => {
-                        const value = totals?.[macro.key] ?? 0;
-                        const macroTarget = goal?.[macro.goalKey] ?? 0;
-                        const percent = macroTarget > 0 ? Math.min(100, (value / macroTarget) * 100) : 0;
-                        return (
-                            <div key={macro.key} className="min-w-0">
-                                <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                                    <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: macro.color }} />
-                                    <span className="truncate">{macro.label}</span>
-                                </p>
-                                <p className="mt-1 truncate text-[13px] tabular-nums text-muted-foreground">
-                                    <span className="text-[15px] font-bold text-foreground">{formatGrams(value)}</span>
-                                    {macroTarget > 0 ? ` / ${macroTarget} g` : ' g'}
-                                </p>
-                                <div className="mt-1.5 h-[3px] overflow-hidden bg-white/20">
-                                    <div
-                                        className="h-full transition-[width] duration-300"
-                                        style={{
-                                            width: `${macroTarget > 0 ? percent : value > 0 ? 100 : 0}%`,
-                                            background: macro.color,
-                                            opacity: macroTarget > 0 ? 1 : 0.45,
-                                        }}
-                                    />
-                                </div>
-                            </div>
-                        );
-                    })}
-                </div>
+                <MacroStats totals={totals ?? NO_FOOD} goal={goal} className={cn('mt-4 border-b-0', isLoading && 'opacity-50')} />
             </Link>
 
             <div className="relative mt-5 flex gap-2.5">
                 <Button asChild className="h-12 flex-1 font-semibold">
                     <Link to="/athlete/nutrition">
-                        <NotebookPen className="mr-2 h-4 w-4" />
+                        <NotebookPen className="h-4 w-4" />
                         {t('Otwórz dzienniczek')}
                     </Link>
                 </Button>
                 <Button asChild variant="ghost" className="h-12 shrink-0 border border-white/35 bg-white/10 px-4 font-semibold text-white backdrop-blur-sm active:bg-white/20 active:text-white">
                     <Link to="/athlete/nutrition?add=1">
-                        <Plus className="mr-1.5 h-4 w-4" />
+                        <Plus className="h-4 w-4" />
                         {t('Posiłek')}
                     </Link>
                 </Button>
@@ -246,11 +224,8 @@ export function DaySummary({ dayNumber, totals, mealCount, goal }: { dayNumber: 
             <div className="mt-3 grid grid-cols-3 gap-2">
                 {MACROS.map((macro, i) => (
                     <div key={macro.key} className="min-w-0">
-                        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: macro.color }} />
-                            {macro.label}
-                        </p>
-                        <p className="mt-0.5 text-[15px] font-bold tabular-nums">
+                        <MacroLabel macro={macro} />
+                        <p className="mt-1 text-[15px] font-bold tabular-nums">
                             {Math.round(totals[macro.key])} g
                             <span className="ml-1 text-xs font-medium text-muted-foreground">{sum > 0 ? Math.round((macroKcal[i] / sum) * 100) : 0}%</span>
                         </p>

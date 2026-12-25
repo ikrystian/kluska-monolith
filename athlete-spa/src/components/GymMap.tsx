@@ -5,13 +5,14 @@ import type { FeatureCollection, Point } from 'geojson';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { useTheme } from 'next-themes';
 import { Geolocation } from '@capacitor/geolocation';
-import { Globe, Loader2, LocateFixed, MapPin, MapPinOff, Navigation, Phone, Search, Star, X } from 'lucide-react';
+import { Globe, Loader2, LocateFixed, MapPin, MapPinOff, Navigation, Phone, Star, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { GymFavorites } from '@/components/gyms/GymFavorites';
 import { GymLogo } from '@/components/gyms/GymLogo';
 import { GymRecentWorkouts } from '@/components/gyms/GymRecentWorkouts';
+import { SearchField } from '@/components/ui/search-field';
+import { EmptyState, sectionTitleClass } from '@/components/ui/section';
 import { useGymPoints, type GymPoint } from '@/hooks/useGymPoints';
 import { useDoc, useUser } from '@/lib/db-hooks';
 import { gymId, type Coords } from '@/lib/gym-geo';
@@ -48,19 +49,13 @@ const distanceBetween = (a: Coords, b: Coords) => haversine({ ...a, at: 0 }, { .
 
 function NoToken() {
   return (
-    <div className="grid h-full place-items-center rounded-2xl border border-dashed border-border/80 p-8 text-center">
-      <div className="max-w-sm">
-        <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-secondary">
-          <MapPinOff className="h-6 w-6 text-muted-foreground" />
-        </span>
-        <h2 className="mt-4 font-headline text-xl font-bold">{t('Mapa nie jest skonfigurowana')}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {tx('Dodaj publiczny token Mapbox jako <code>VITE_MAPBOX_TOKEN</code> w pliku <code>athlete-spa/.env</code> i uruchom aplikację ponownie.', {
-            code: (c) => <code className="rounded bg-secondary px-1.5 py-0.5 text-xs">{c}</code>,
-          })}
-        </p>
-      </div>
-    </div>
+    <EmptyState
+      icon={MapPinOff}
+      title={t('Mapa nie jest skonfigurowana')}
+      description={tx('Dodaj publiczny token Mapbox jako <code>VITE_MAPBOX_TOKEN</code> w pliku <code>athlete-spa/.env</code> i uruchom aplikację ponownie.', {
+        code: (c) => <code className="rounded bg-secondary px-1.5 py-0.5 text-xs">{c}</code>,
+      })}
+    />
   );
 }
 
@@ -72,7 +67,7 @@ function GymCard({ gym, distance, onClose }: { gym: GymPoint; distance?: number;
       <div className="flex items-start gap-3">
         {gym.logoUrl && <GymLogo url={gym.logoUrl} className="h-12 w-12 rounded-2xl border border-border/60" />}
         <div className="min-w-0 flex-1">
-          <h2 className="font-headline text-xl font-bold leading-tight">{gym.name}</h2>
+          <h2 className={sectionTitleClass}>{gym.name}</h2>
           <p className="mt-1 flex items-start gap-1.5 text-sm text-muted-foreground">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{gym.address}</span>
@@ -135,7 +130,7 @@ function NearbyList({ items, onPick, onClose }: { items: { gym: GymPoint; distan
   return (
     <div className="max-h-[55%] overflow-y-auto rounded-2xl border border-border/60 bg-card/95 p-4 backdrop-blur-xl">
       <div className="mb-2 flex items-center justify-between">
-        <h2 className="font-headline text-lg font-bold">{t('Najbliższe siłownie')}</h2>
+        <h2 className={sectionTitleClass}>{t('Najbliższe siłownie')}</h2>
         <button
           type="button"
           onClick={onClose}
@@ -417,17 +412,12 @@ export default function GymMap() {
 
       {/* Search */}
       <div className="absolute inset-x-3 top-3 z-10">
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            type="search"
-            value={query}
-            onChange={e => setQuery(e.target.value)}
-            placeholder={isLoading ? t('Wczytuję siłownie…') : t('Szukaj wśród {gyms}', { gyms: plural(points.length, 'siłowni', 'siłowni', 'siłowni') })}
-            aria-label={t('Szukaj siłowni')}
-            className="h-11 rounded-full border-border/60 bg-card/95 pl-10 backdrop-blur-xl"
-          />
-        </div>
+        <SearchField
+          value={query}
+          onChange={setQuery}
+          placeholder={isLoading ? t('Wczytuję siłownie…') : t('Szukaj wśród {gyms}', { gyms: plural(points.length, 'siłowni', 'siłowni', 'siłowni') })}
+          aria-label={t('Szukaj siłowni')}
+        />
         {matches.length > 0 && (
           <ul className="mt-2 overflow-hidden rounded-2xl border border-border/60 bg-card/95 backdrop-blur-xl">
             {matches.map(gym => (

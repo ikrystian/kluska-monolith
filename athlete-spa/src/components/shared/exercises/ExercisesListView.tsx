@@ -12,20 +12,9 @@ import {
 import { useExerciseVariants } from '@/hooks/useExerciseVariants';
 import { useFavoriteExercises } from '@/hooks/useFavoriteExercises';
 import { createExerciseSearchMatcher, wrapExerciseVariantCard } from '@/components/workout/ExerciseVariantsToggle';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, PlusCircle, Dumbbell, Loader2, Trash2 } from 'lucide-react';
+import { Plus, PlusCircle, Dumbbell, Trash2 } from 'lucide-react';
 
 import { ExerciseFilters } from './ExerciseFilters';
 import { ExerciseFormDialog } from './ExerciseForm';
@@ -35,6 +24,8 @@ import { ExerciseResults, ViewModeToggle, useExerciseViewMode } from './Exercise
 import { ExercisesListViewProps, ExerciseFormData, roleDefaults } from './types';
 import { TourAnchor } from '@/components/tour/TourAnchor';
 import { AdSlot } from '@/components/ads/AdSlot';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { EmptyState } from '@/components/ui/section';
 import { pluralForm, t, tv, tx } from '@/i18n';
 
 export function ExercisesListView(props: ExercisesListViewProps) {
@@ -345,21 +336,19 @@ export function ExercisesListView(props: ExercisesListViewProps) {
             : undefined
         }
         empty={
-          <Card className="flex flex-col items-center justify-center rounded-2xl border-dashed py-16">
-            <CardContent className="text-center">
-              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-                <Dumbbell className="h-8 w-8 text-primary" />
-              </div>
-              <h3 className="font-headline text-xl font-semibold mb-2">{t('Brak ćwiczeń')}</h3>
-              <p className="mx-auto mb-4 max-w-sm text-sm text-muted-foreground">{emptyMessage}</p>
-              {canCreate && (
-                <Button variant="outline"  onClick={handleCreate}>
-                  <PlusCircle className="mr-2 h-4 w-4" />
+          <EmptyState
+            icon={Dumbbell}
+            title={t('Brak ćwiczeń')}
+            description={emptyMessage}
+            action={
+              canCreate && (
+                <Button variant="outline" size="sm" onClick={handleCreate}>
+                  <PlusCircle />
                   {t('Dodaj Ćwiczenie')}
                 </Button>
-              )}
-            </CardContent>
-          </Card>
+              )
+            }
+          />
         }
       />
 
@@ -399,59 +388,38 @@ export function ExercisesListView(props: ExercisesListViewProps) {
       />
 
       {/* Delete Confirmation Dialog */}
-      <AlertDialog open={isDeleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('Czy na pewno chcesz usunąć to ćwiczenie?')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {tx('Tej operacji nie można cofnąć. To spowoduje trwałe usunięcie ćwiczenia <b>"{name}"</b> z bazy danych.', {
-                name: selectedExercise?.name ?? '',
-                b: (children) => <span className="font-semibold">{children}</span>,
-              })}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => setSelectedExercise(null)} disabled={isSubmitting}>
-              {t('Anuluj')}
-            </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleDeleteConfirm}
-              disabled={isSubmitting}
-              className="bg-destructive hover:bg-destructive/90"
-            >
-              {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {t('Usuń')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={isDeleteDialogOpen}
+        onOpenChange={open => {
+          setDeleteDialogOpen(open);
+          if (!open) setSelectedExercise(null);
+        }}
+        title={t('Czy na pewno chcesz usunąć to ćwiczenie?')}
+        description={tx('Tej operacji nie można cofnąć. To spowoduje trwałe usunięcie ćwiczenia <b>"{name}"</b> z bazy danych.', {
+          name: selectedExercise?.name ?? '',
+          b: (children) => <span className="font-semibold">{children}</span>,
+        })}
+        confirmLabel={t('Usuń')}
+        keepOpen
+        busy={isSubmitting}
+        onConfirm={handleDeleteConfirm}
+      />
 
       {/* Bulk Delete Confirmation Dialog */}
-      <AlertDialog open={isBulkDeleteDialogOpen} onOpenChange={setBulkDeleteDialogOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('Czy na pewno chcesz usunąć WSZYSTKIE ćwiczenia?')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {tx('Tej operacji nie można cofnąć. To spowoduje trwałe usunięcie <b>{count} {exercises}</b> z bazy danych.', {
-                count: allExercises?.length || 0,
-                exercises: pluralForm(allExercises?.length || 0, 'ćwiczenia', 'ćwiczeń', 'ćwiczeń'),
-                b: (children) => <span className="font-semibold">{children}</span>,
-              })}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={isSubmitting}>{t('Anuluj')}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleBulkDeleteConfirm}
-              disabled={isSubmitting}
-              className="bg-destructive hover:bg-destructive/90"
-            >
-              {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {t('Usuń wszystkie')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={isBulkDeleteDialogOpen}
+        onOpenChange={setBulkDeleteDialogOpen}
+        title={t('Czy na pewno chcesz usunąć WSZYSTKIE ćwiczenia?')}
+        description={tx('Tej operacji nie można cofnąć. To spowoduje trwałe usunięcie <b>{count} {exercises}</b> z bazy danych.', {
+          count: allExercises?.length || 0,
+          exercises: pluralForm(allExercises?.length || 0, 'ćwiczenia', 'ćwiczeń', 'ćwiczeń'),
+          b: (children) => <span className="font-semibold">{children}</span>,
+        })}
+        confirmLabel={t('Usuń wszystkie')}
+        keepOpen
+        busy={isSubmitting}
+        onConfirm={handleBulkDeleteConfirm}
+      />
     </div>
   );
 }

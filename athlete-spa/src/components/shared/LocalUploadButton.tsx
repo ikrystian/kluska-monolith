@@ -55,7 +55,7 @@ export function LocalUploadButton({
         disabled={disabled || busy}
         onClick={() => inputRef.current?.click()}
       >
-        {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
+        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
         {busy ? t('Przesyłanie...') : label}
       </Button>
       <input

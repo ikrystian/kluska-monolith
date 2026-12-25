@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import { DURATION, EASE_OUT, STAGGER } from '@/components/motion';
 import { Flag, Trophy } from 'lucide-react';
@@ -200,19 +199,6 @@ export function ResultBadge({ result, className }: { result: ChallengeResult; cl
     >
       {view.icon && <Trophy className="h-3.5 w-3.5" />}
       {view.label}
-    </span>
-  );
-}
-
-export function Pill({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <span
-      className={cn(
-        'inline-flex shrink-0 items-center gap-1 rounded-full bg-secondary px-2.5 py-1 text-xs font-bold tabular-nums',
-        className
-      )}
-    >
-      {children}
     </span>
   );
 }

@@ -72,7 +72,7 @@ function ExerciseRow({
     children?: ReactNode;
 }) {
     return (
-        <li className="rounded-xl border border-border/60 bg-card/60 p-3">
+        <li className="rounded-2xl bg-card p-3">
             <div className="flex items-start gap-3">
                 <span className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md font-headline text-xs font-bold text-primary border border-border">
                     {index}
@@ -94,7 +94,7 @@ function ExerciseRow({
 
 function EmptyExercises({ text }: { text: string }) {
     return (
-        <p className="rounded-xl border border-dashed border-border bg-card/40 p-4 text-center text-xs text-muted-foreground">
+        <p className="rounded-2xl bg-card p-4 text-center text-xs text-muted-foreground">
             {text}
         </p>
     );
@@ -138,7 +138,7 @@ export function LoggedExerciseList({ exercises, scroll = true }: { exercises: Ex
                             trailing={
                                 volume > 0 ? (
                                     <>
-                                        <p className="font-mono text-sm font-bold tabular-nums">
+                                        <p className="text-sm font-bold tabular-nums">
                                             {volume.toLocaleString(localeTag())}
                                         </p>
                                         <p className="text-xs text-muted-foreground">kg</p>
@@ -157,7 +157,7 @@ export function LoggedExerciseList({ exercises, scroll = true }: { exercises: Ex
                                                 key={si}
                                                 title={cfg.name}
                                                 className={cn(
-                                                    'inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 font-mono text-xs font-semibold tabular-nums',
+                                                    'inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs font-semibold tabular-nums',
                                                     cfg.bgColorClass,
                                                     cfg.colorClass,
                                                     cfg.borderColorClass,
@@ -218,7 +218,7 @@ export function PlannedExerciseList({ exercises, scroll = true }: { exercises: P
                         meta={ex.rest ? t('Przerwa {rest}', { rest: ex.rest }) : undefined}
                         trailing={
                             primary ? (
-                                <p className="font-mono text-sm font-bold tabular-nums">{primary}</p>
+                                <p className="text-sm font-bold tabular-nums">{primary}</p>
                             ) : null
                         }
                     />

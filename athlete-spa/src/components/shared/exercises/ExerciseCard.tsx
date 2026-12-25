@@ -1,6 +1,5 @@
 'use client';
 
-import { Exercise } from '@/lib/types';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { isOfflineVideoUrl } from '@/lib/offline-media';
 import {
@@ -103,14 +102,14 @@ export function ExerciseCard({
               <DropdownMenuContent align="end">
                 {canEditThis && (
                   <DropdownMenuItem onClick={() => onEdit(exercise)}>
-                    <Edit className="mr-2 h-4 w-4" />
+                    <Edit className="h-4 w-4" />
                     <span>{t('Edytuj')}</span>
                   </DropdownMenuItem>
                 )}
                 {canDeleteThis && (
                   <AlertDialogTrigger asChild>
                     <DropdownMenuItem onSelect={(e) => e.preventDefault()} onClick={() => onDelete(exercise)}>
-                      <Trash2 className="mr-2 h-4 w-4 text-destructive" />
+                      <Trash2 className="h-4 w-4 text-destructive" />
                       <span className="text-destructive">{t('Usuń')}</span>
                     </DropdownMenuItem>
                   </AlertDialogTrigger>
@@ -147,7 +146,7 @@ export function ExerciseCard({
       {showProgress && (
         <CardFooter>
           <Button variant="ghost" className="w-full" onClick={() => onShowProgress(exercise)}>
-            <ChartIcon className="mr-2 h-4 w-4" />
+            <ChartIcon className="h-4 w-4" />
             {t('Zobacz Postęp')}
           </Button>
         </CardFooter>

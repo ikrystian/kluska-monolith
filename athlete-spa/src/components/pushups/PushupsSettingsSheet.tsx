@@ -3,6 +3,7 @@ import { Hand, Smartphone } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Switch } from '@/components/ui/switch';
 import { Input } from '@/components/ui/input';
+import { SegmentedControl } from '@/components/ui/segmented';
 import { useToast } from '@/hooks/use-toast';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
@@ -135,22 +136,15 @@ export function PushupsSettingsSheet({ open, onOpenChange }: { open: boolean; on
         </Group>
 
         <Group label={t('Przerwa między seriami')} note={t('Auto: 60 s na poziomach 1–5, 90 s na 6–10, 120 s wyżej.')}>
-          <div className="flex segmented rounded-md border border-border p-0.5" role="group" aria-label={t('Przerwa między seriami')}>
-            {REST_OPTIONS.map(option => (
-              <button
-                key={String(option)}
-                type="button"
-                aria-pressed={settings.rest === option}
-                onClick={() => {
-                  haptic('tap');
-                  update({ rest: option });
-                }}
-                className="press font-label flex-1 rounded-sm py-2 text-[11px] font-semibold tabular-nums text-muted-foreground"
-              >
-                {restLabel(option)}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            label={t('Przerwa między seriami')}
+            options={REST_OPTIONS.map(option => ({ value: option, label: restLabel(option) }))}
+            value={settings.rest}
+            onChange={rest => {
+              haptic('tap');
+              update({ rest });
+            }}
+          />
         </Group>
 
         <Group label={t('Dźwięk')}>

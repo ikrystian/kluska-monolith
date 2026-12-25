@@ -184,7 +184,7 @@ export function IntegrationsSection({
           disabled={disconnecting === provider}
           onClick={() => handleDisconnect(provider)}
         >
-          {disconnecting === provider && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
+          {disconnecting === provider && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
           {t('Odłącz')}
         </Button>
       );

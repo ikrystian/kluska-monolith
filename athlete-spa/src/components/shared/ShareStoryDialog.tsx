@@ -144,7 +144,7 @@ export function ShareStoryDialog({ open, onClose, description, name, render }: S
             {t('Anuluj')}
           </Button>
           <Button type="button" onClick={handleShare} disabled={!canShare || isSharing}>
-            {isSharing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Share2 className="mr-2 h-4 w-4" />}
+            {isSharing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Share2 className="h-4 w-4" />}
             {t('Udostępnij')}
           </Button>
         </DialogFooter>

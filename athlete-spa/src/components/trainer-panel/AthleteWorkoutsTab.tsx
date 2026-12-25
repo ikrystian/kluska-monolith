@@ -6,10 +6,10 @@ import { fromSession, fromStrava, type RunActivity } from '@/components/running/
 import { Button } from '@/components/ui/button';
 import { EmptyState, SectionHeader } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
+import { LoadError } from '@/components/ui/states';
 import { RUN_LIST_OMIT, useCollection } from '@/lib/db-hooks';
 import type { RunningSession, StravaActivity, WorkoutLog } from '@/lib/types';
 import { t } from '@/i18n';
-import { LoadError } from './LoadError';
 
 /** Records read per source: workouts, runs and Strava activities. */
 const FETCH_LIMIT = 100;

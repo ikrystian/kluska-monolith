@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import useSWR from 'swr';
 import toast from 'react-hot-toast';
-import { CalendarDays, ChevronRight, Flame, RefreshCw, UserRound, UtensilsCrossed } from 'lucide-react';
+import { CalendarDays, Flame, RefreshCw, UserRound, UtensilsCrossed } from 'lucide-react';
 
 import { apiFetch } from '@/lib/api-client';
 import { jsonFetcher, useCollection } from '@/lib/db-hooks';
@@ -15,7 +15,7 @@ import { useUserProfile } from '@/contexts/UserProfileContext';
 import { Button } from '@/components/ui/button';
 import { photos } from '@/lib/photos';
 import { Skeleton } from '@/components/ui/skeleton';
-import { SectionHeader } from '@/components/ui/section';
+import { SectionHeader, EmptyState } from '@/components/ui/section';
 import { AnimatePresence, motion } from '@/components/motion';
 import { ArticleRow } from '@/components/knowledge/ArticleCards';
 import {
@@ -39,6 +39,7 @@ import {
     type DietDayMeal,
 } from '@/components/diet/DietParts';
 import { TourAnchor } from '@/components/tour/TourAnchor';
+import { RowChevron } from '@/components/ui/pill';
 import { formatDate, formatNumber, t } from '@/i18n';
 
 const RECIPE_LIMIT = 10;
@@ -112,7 +113,7 @@ function ShoppingListCard() {
                 <p className="font-display text-[1.375rem] font-extrabold uppercase leading-none">{t('Lista zakupów')}</p>
                 <p className="truncate text-xs text-muted-foreground">{t('Składniki z przepisów i własne pozycje')}</p>
             </div>
-            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <RowChevron />
         </Link>
     );
 }
@@ -244,7 +245,7 @@ export default function AthleteDietPage() {
                             <p className="mt-0.5 truncate text-xs text-muted-foreground">{t('Sprawdź połączenie i spróbuj ponownie.')}</p>
                         </div>
                         <Button variant="secondary" size="sm" className="h-8 shrink-0 px-3 text-xs" onClick={() => void refetchDiet()}>
-                            <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+                            <RefreshCw className="h-3.5 w-3.5" />
                             {t('Odśwież')}
                         </Button>
                     </section>
@@ -326,9 +327,7 @@ export default function AthleteDietPage() {
                         })}
 
                         {meals.length === 0 && (
-                            <div className="rounded-2xl border border-dashed bg-card/50 py-10 text-center text-sm text-muted-foreground">
-                                {t('Brak posiłków zaplanowanych na ten dzień.')}
-                            </div>
+                            <EmptyState description={t('Brak posiłków zaplanowanych na ten dzień.')} />
                         )}
                     </motion.div>
                 </AnimatePresence>

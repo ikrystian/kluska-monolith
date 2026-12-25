@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import useSWR from 'swr';
-import { ChevronLeft, ChevronRight, Utensils } from 'lucide-react';
+import { Utensils } from 'lucide-react';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
-import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { EmptyState } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
+import { LoadError } from '@/components/ui/states';
+import { MacroStats } from '@/components/nutrition/MacroStats';
+import { PeriodNav } from '@/components/ui/period-nav';
 import { jsonFetcher } from '@/lib/db-hooks';
 import {
   MACROS,
@@ -23,7 +25,6 @@ import {
   type DiaryTotals,
 } from '@/lib/nutrition';
 import { formatDate, formatNumber, plural, pluralForm, t } from '@/i18n';
-import { LoadError } from './LoadError';
 
 /** Response of GET /api/trainer/athletes/:athleteId/nutrition. */
 interface AthleteDiary {
@@ -53,23 +54,15 @@ export function AthleteNutritionTab({ athleteId }: { athleteId: string }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between rounded-md border border-border p-1.5">
-        <Button variant="ghost" size="icon" aria-label={t('Poprzedni tydzień')} onClick={() => setAnchor(day => shiftISO(day, -7))}>
-          <ChevronLeft className="h-5 w-5" />
-        </Button>
-        <p className="text-sm font-semibold" aria-live="polite">
-          {`${formatDate(dayDate(week[0]), 'd MMM')} – ${formatDate(dayDate(week[6]), 'd MMM yyyy')}`}
-        </p>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={t('Następny tydzień')}
-          disabled={isCurrentWeek}
-          onClick={() => setAnchor(day => shiftISO(day, 7))}
-        >
-          <ChevronRight className="h-5 w-5" />
-        </Button>
-      </div>
+      <PeriodNav
+        previousLabel={t('Poprzedni tydzień')}
+        nextLabel={t('Następny tydzień')}
+        nextDisabled={isCurrentWeek}
+        onPrevious={() => setAnchor(day => shiftISO(day, -7))}
+        onNext={() => setAnchor(day => shiftISO(day, 7))}
+      >
+        {`${formatDate(dayDate(week[0]), 'd MMM')} – ${formatDate(dayDate(week[6]), 'd MMM yyyy')}`}
+      </PeriodNav>
 
       {data ? (
         <DiaryWeek diary={data} week={week} />
@@ -104,7 +97,7 @@ function DiaryWeek({ diary: { entries, goal }, week }: { diary: AthleteDiary; we
   return (
     <>
       <section className="rounded-2xl bg-card p-4">
-        <p className="text-xs font-semibold text-muted-foreground">
+        <p className="eyebrow">
           {t('Średnio z {days} z wpisami', { days: plural(days.length, 'dnia', 'dni', 'dni') })}
         </p>
         <p className="num mt-2 text-[2.25rem]">
@@ -113,20 +106,7 @@ function DiaryWeek({ diary: { entries, goal }, week }: { diary: AthleteDiary; we
             {goal ? `/ ${formatKcal(goal.dailyCalories)} kcal` : 'kcal'}
           </span>
         </p>
-        <dl className="mt-3 grid grid-cols-3 gap-2">
-          {MACROS.map(macro => (
-            <div key={macro.key} className="min-w-0">
-              <dt className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: macro.color }} />
-                <span className="truncate">{macro.label}</span>
-              </dt>
-              <dd className="mt-0.5 text-sm font-semibold tabular-nums">
-                {formatGrams(average[macro.key])}
-                {goal && <span className="font-medium text-muted-foreground">{` / ${formatGrams(goal[macro.goalKey])}`}</span>} g
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <MacroStats totals={average} goal={goal} className="mt-3 border-b-0" />
       </section>
 
       <Accordion key={week[0]} type="single" collapsible defaultValue={days[0].date} className="overflow-hidden rounded-2xl bg-card px-4">

@@ -10,7 +10,7 @@ import {
   type AthleteProfileData,
 } from '@/components/social/AthleteProfileSections';
 import { Progress } from '@/components/ui/progress';
-import { SectionHeader } from '@/components/ui/section';
+import { SectionHeader, EmptyState } from '@/components/ui/section';
 import { useCollection } from '@/lib/db-hooks';
 import type { BodyMeasurement, Goal } from '@/lib/types';
 import { formatDate, formatDecimal, formatNumber, t, tv } from '@/i18n';
@@ -36,15 +36,6 @@ function goalPercent({ current, target, direction, startValue = 0 }: AthleteGoal
   return Math.min(100, Math.max(0, ((current - from) / (target - from)) * 100));
 }
 
-function Empty({ icon: Icon, children }: { icon: typeof Target; children: ReactNode }) {
-  return (
-    <p className="flex items-center gap-3 rounded-2xl bg-card p-4 text-sm text-muted-foreground">
-      <Icon className="h-4 w-4 shrink-0" />
-      {children}
-    </p>
-  );
-}
-
 function GoalsSection({ athleteId }: { athleteId: string }) {
   const { data: goals } = useCollection<AthleteGoal>('goals', { ownerId: athleteId, status: 'active' }, { sort: { createdAt: -1 } });
   if (!goals) return null;
@@ -53,7 +44,7 @@ function GoalsSection({ athleteId }: { athleteId: string }) {
     <section>
       <SectionHeader title={t('Aktywne cele')} />
       {goals.length === 0 ? (
-        <Empty icon={Target}>{t('Brak aktywnych celów.')}</Empty>
+        <EmptyState icon={Target} description={t('Brak aktywnych celów.')} />
       ) : (
         <ul className="stagger-rise divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
           {goals.map(goal => (
@@ -64,7 +55,7 @@ function GoalsSection({ athleteId }: { athleteId: string }) {
                   {`${formatNumber(goal.current, { maximumFractionDigits: 1 })} / ${formatNumber(goal.target, { maximumFractionDigits: 1 })} ${tv(goal.unit)}`}
                 </span>
               </div>
-              <Progress value={goalPercent(goal)} className="mt-2 h-1.5" />
+              <Progress value={goalPercent(goal)} className="mt-2" />
               {goal.deadline && (
                 <p className="mt-1.5 text-xs text-muted-foreground">
                   {t('Termin: {date}', { date: formatDate(new Date(goal.deadline), 'd MMM yyyy') })}
@@ -91,7 +82,7 @@ function MeasurementsSection({ athleteId }: { athleteId: string }) {
     <section>
       <SectionHeader title={t('Pomiary')} />
       {entries.length === 0 ? (
-        <Empty icon={Ruler}>{t('Brak udostępnionych pomiarów.')}</Empty>
+        <EmptyState icon={Ruler} description={t('Brak udostępnionych pomiarów.')} />
       ) : (
         <ul className="stagger-rise divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
           {entries.map(entry => {

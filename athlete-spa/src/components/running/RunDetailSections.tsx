@@ -1,10 +1,11 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Heart, Mountain, Sparkles, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { PhotoBanner } from '@/components/ui/photo-banner';
+import { PhotoBanner, PhotoBackdrop } from '@/components/ui/photo-banner';
 import { SectionHeader } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatClock, formatKm } from '@/components/running/running-format';
+import { Stat, StatTile } from '@/components/ui/stat';
 import type { RunSplit } from '@/lib/geo';
 import { photos, PHOTO_FOCUS } from '@/lib/photos';
 import { fastestSplit, isFullSplit, type ElevationProfile } from '@/lib/run-insights';
@@ -64,14 +65,7 @@ export function RunHero({
   const photo = photoForHour(date.getHours());
   return (
     <section className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900">
-      <img
-        src={photo}
-        alt=""
-        aria-hidden
-        className="absolute inset-0 -z-10 h-full w-full object-cover"
-        style={{ objectPosition: PHOTO_FOCUS[photo] ?? '50% 30%' }}
-      />
-      <span aria-hidden className="photo-scrim absolute inset-0 -z-10" />
+      <PhotoBackdrop src={photo} eager focus={PHOTO_FOCUS[photo] ?? '50% 30%'} />
       <div className="flex min-h-[27rem] flex-col justify-end px-5 pb-6 pt-16">
         {badge && <div className="mb-3">{badge}</div>}
         {athleteName && <p className="mb-1.5 text-[15px] font-semibold">{athleteName}</p>}
@@ -90,19 +84,6 @@ export function RunHero({
         </dl>
       </div>
     </section>
-  );
-}
-
-function InsightTile({ label, value, unit, note, good }: { label: string; value: string; unit?: string; note: string; good?: boolean }) {
-  return (
-    <div className="rounded-2xl bg-card p-4">
-      <p className="text-xs font-semibold text-muted-foreground">{label}</p>
-      <p className={cn('num mt-3 text-[2.25rem]', good && 'text-volt')}>
-        {value}
-        {unit && <span className="font-body ml-1 text-xs font-semibold text-muted-foreground">{unit}</span>}
-      </p>
-      <p className="mt-1.5 text-[13px] leading-snug text-muted-foreground">{note}</p>
-    </div>
   );
 }
 
@@ -141,25 +122,25 @@ export function RunInsights({
   const tiles: ReactNode[] = [];
   if (fastest) {
     tiles.push(
-      <InsightTile
+      <StatTile
         key="fastest"
         label={t('Najszybszy kilometr')}
         value={formatPaceSec(fastest.avgPaceMinPerKm * 60)}
         unit="/km"
-        note={t('Kilometr {km}', { km: fastest.km })}
+        hint={t('Kilometr {km}', { km: fastest.km })}
       />
     );
   }
   if (halfDelta !== null) {
     const even = Math.abs(halfDelta) < EVEN_PACE_S;
     tiles.push(
-      <InsightTile
+      <StatTile
         key="halves"
         label={t('Druga połowa')}
         value={even ? t('Równo') : String(Math.round(Math.abs(halfDelta)))}
         unit={even ? undefined : 's/km'}
-        note={even ? t('w tym samym tempie co pierwsza') : halfDelta < 0 ? t('szybciej niż pierwsza') : t('wolniej niż pierwsza')}
-        good={!even && halfDelta < 0}
+        hint={even ? t('w tym samym tempie co pierwsza') : halfDelta < 0 ? t('szybciej niż pierwsza') : t('wolniej niż pierwsza')}
+        valueColor={!even && halfDelta < 0 ? 'hsl(var(--volt))' : undefined}
       />
     );
   }
@@ -169,21 +150,21 @@ export function RunInsights({
     const evenKm = Math.abs(km) < 0.1;
     const evenPace = Math.abs(pace) < EVEN_PACE_S;
     tiles.push(
-      <InsightTile
+      <StatTile
         key="distance"
         label={t('Dystans')}
         value={evenKm ? t('Równo') : formatKm(Math.abs(km), 1)}
         unit={evenKm ? undefined : 'km'}
-        note={evenKm ? t('tyle co zwykle') : km > 0 ? t('dłużej niż zwykle') : t('krócej niż zwykle')}
-        good={!evenKm && km > 0}
+        hint={evenKm ? t('tyle co zwykle') : km > 0 ? t('dłużej niż zwykle') : t('krócej niż zwykle')}
+        valueColor={!evenKm && km > 0 ? 'hsl(var(--volt))' : undefined}
       />,
-      <InsightTile
+      <StatTile
         key="pace"
         label={t('Tempo')}
         value={evenPace ? t('Równo') : formatPaceSec(Math.abs(pace))}
         unit={evenPace ? undefined : 'min/km'}
-        note={evenPace ? t('tyle co zwykle') : pace < 0 ? t('szybciej niż zwykle') : t('wolniej niż zwykle')}
-        good={!evenPace && pace < 0}
+        hint={evenPace ? t('tyle co zwykle') : pace < 0 ? t('szybciej niż zwykle') : t('wolniej niż zwykle')}
+        valueColor={!evenPace && pace < 0 ? 'hsl(var(--volt))' : undefined}
       />
     );
   }
@@ -192,7 +173,7 @@ export function RunInsights({
   return (
     <section>
       <SectionHeader title={t('W tym biegu')} />
-      <div className="grid grid-cols-2 gap-3">{tiles}</div>
+      <div className="grid grid-cols-2 gap-2.5">{tiles}</div>
       {usual && (
         <p className="mt-2.5 text-xs text-muted-foreground">{t('„Zwykle” to średnia z biegów zapisanych przed tym (do 10 ostatnich).')}</p>
       )}
@@ -306,16 +287,10 @@ export function RunElevation({ profile }: { profile: ElevationProfile }) {
     <section>
       <SectionHeader title={t('Profil trasy')} />
       <div className="rounded-2xl bg-card p-4">
-        <dl className="flex gap-8">
-          <div>
-            <dt className="text-xs font-semibold text-muted-foreground">{t('Najniżej')}</dt>
-            <dd className="num mt-1 text-[1.5rem]">{formatNumber(Math.round(min))} m</dd>
-          </div>
-          <div>
-            <dt className="text-xs font-semibold text-muted-foreground">{t('Najwyżej')}</dt>
-            <dd className="num mt-1 text-[1.5rem]">{formatNumber(Math.round(max))} m</dd>
-          </div>
-        </dl>
+        <div className="grid grid-cols-2 gap-4">
+          <Stat size="sm" label={t('Najniżej')} value={formatNumber(Math.round(min))} unit="m" />
+          <Stat size="sm" label={t('Najwyżej')} value={formatNumber(Math.round(max))} unit="m" />
+        </div>
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="mt-4 h-32 w-full text-run" role="img" aria-label={t('Profil trasy')}>
           <defs>
             <linearGradient id="run-elevation" x1="0" y1="0" x2="0" y2="1">
@@ -341,27 +316,21 @@ export function RunExtras({ items }: { items: { label: string; value: string; un
   return (
     <section>
       <SectionHeader title={t('Więcej danych')} />
-      <dl className="grid grid-cols-2 gap-x-6 gap-y-6">
+      <div className="grid grid-cols-2 gap-6">
         {items.map(item => (
-          <div key={item.label}>
-            <dt className="text-xs font-semibold text-muted-foreground">{item.label}</dt>
-            <dd className="num mt-1.5 text-[1.75rem]">
-              {item.value}
-              {item.unit && <span className="font-body ml-1 text-xs font-semibold text-muted-foreground">{item.unit}</span>}
-            </dd>
-          </div>
+          <Stat key={item.label} {...item} />
         ))}
-      </dl>
+      </div>
     </section>
   );
 }
 
 export function RunDetailSkeleton() {
   return (
-    <div className="page space-y-8">
+    <div className="page space-y-6">
       <Skeleton className="-mx-4 -mt-2 h-[27rem] w-auto rounded-none" />
       <Skeleton className="h-[340px] rounded-2xl" />
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-2.5">
         {Array.from({ length: 4 }).map((_, i) => (
           <Skeleton key={i} className="h-32 rounded-2xl" />
         ))}

@@ -23,7 +23,6 @@ import {
     type MealType,
 } from '@/lib/nutrition';
 import { plural, t } from '@/i18n';
-import { EmptyState } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AddFoodDialog } from '@/components/nutrition/AddFoodDialog';
 import { DayBalance } from '@/components/nutrition/DayBalance';
@@ -34,6 +33,7 @@ import { SaveMealSheet, type MealDraft } from '@/components/nutrition/SaveMealSh
 import { WeekStrip } from '@/components/nutrition/WeekStrip';
 import { cn } from '@/lib/utils';
 import { AdSlot } from '@/components/ads/AdSlot';
+import { LoadError } from '@/components/ui/states';
 
 async function diaryFetcher(url: string): Promise<DiaryResponse> {
     const response = await apiFetch(url);
@@ -223,7 +223,7 @@ export default function NutritionPage() {
                     <Skeleton className="h-[104px] w-full rounded-lg" />
                 </>
             ) : error && !diary ? (
-                <EmptyState title={t('Nie udało się pobrać dzienniczka')} description={t('Spróbuj ponownie później.')} />
+                <LoadError title={t('Nie udało się wczytać dzienniczka')} onRetry={() => void mutate()} />
             ) : (
                 <div className={cn('space-y-5 transition-opacity duration-200', showingOtherDay && 'pointer-events-none opacity-40')}>
                     <DayBalance totals={totals} goal={goal} onEditGoal={() => setGoalOpen(true)} />

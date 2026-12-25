@@ -3,7 +3,7 @@
 import { apiFetch } from '@/lib/api-client';
 import { lazy, Suspense, useState, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import { ExternalLink, MessageCircle, ThumbsUp, Users } from 'lucide-react';
+import { ExternalLink, MessageCircle, ThumbsUp, Users, CloudOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SectionHeader } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -34,6 +34,7 @@ import { useCollection, useUser } from '@/lib/db-hooks';
 import { elevationProfile, secondHalfDelta, trackFromStreams } from '@/lib/run-insights';
 import type { StravaActivity } from '@/lib/types';
 import { PaceDistribution } from '@/components/running/PaceDistribution';
+import { NotFound } from '@/components/ui/states';
 import { useHeaderTitle } from '@/contexts/HeaderTitleContext';
 import { formatNumber, plural, t } from '@/i18n';
 
@@ -204,10 +205,13 @@ export default function RunDetailStravaPage() {
 
   if (!activity) {
     return (
-      <div className="page text-center">
-        <h2 className="text-xl font-semibold">{t('Błąd podczas ładowania')}</h2>
-        {error && <p className="mt-1 text-muted-foreground">{error}</p>}
-      </div>
+      <NotFound
+        icon={CloudOff}
+        title={t('Błąd podczas ładowania')}
+        description={error ?? undefined}
+        backTo="/athlete/running"
+        backLabel={t('Wróć do biegów')}
+      />
     );
   }
 
@@ -237,7 +241,7 @@ export default function RunDetailStravaPage() {
   ];
 
   return (
-    <div className="page space-y-8">
+    <div className="page space-y-6">
       <RunHero
         run={run}
         elevationGain={activity.total_elevation_gain ?? null}

@@ -40,7 +40,7 @@ export function ExerciseCardGrid({
     <motion.div
       whileTap={{ scale: 0.98 }}
       transition={springPress}
-      className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border bg-card transition-[box-shadow,border-color] hover:border-primary/40"
+      className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl bg-card"
       onClick={() => onClick?.(exercise)}
     >
       {/* Media */}

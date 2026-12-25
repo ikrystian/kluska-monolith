@@ -12,8 +12,8 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { SegmentedControl } from '@/components/ui/segmented';
 import { useToast } from '@/hooks/use-toast';
-import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
 import type { Goal } from '@/lib/types';
 import { renderGoalShareImage } from '@/lib/goal-share-image';
@@ -122,27 +122,19 @@ export function ShareGoalDialog({ goal, onClose }: ShareGoalDialogProps) {
           <DialogDescription>{t('Wybierz, czy wrzucić go na Instagram jako relację, czy post.')}</DialogDescription>
         </DialogHeader>
 
-        <div role="radiogroup" aria-label={t('Format udostępniania')} className="grid grid-cols-2 gap-1 segmented rounded-md border border-border p-0.5">
-          {FORMAT_OPTIONS.map(({ id, label, ratio }) => {
-            const active = shareFormat === id;
-            return (
-              <button
-                key={id}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => setShareFormat(id)}
-                className={cn(
-                  'press flex h-9 items-center justify-center gap-1.5 rounded-full text-xs font-semibold transition-all',
-                  active ? 'bg-card text-foreground' : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                {label}
-                <span className="font-normal text-muted-foreground">{ratio}</span>
-              </button>
-            );
-          })}
-        </div>
+        <SegmentedControl
+          label={t('Format udostępniania')}
+          options={FORMAT_OPTIONS.map(({ id, label, ratio }) => ({
+            value: id,
+            label: (
+              <span>
+                {label} <span className="font-normal opacity-70">{ratio}</span>
+              </span>
+            ),
+          }))}
+          value={shareFormat}
+          onChange={setShareFormat}
+        />
 
         <div className="mx-auto w-full max-w-[14rem]" style={{ aspectRatio: `${width} / ${height}` }}>
           {previewUrl && !isRendering ? (
@@ -169,7 +161,7 @@ export function ShareGoalDialog({ goal, onClose }: ShareGoalDialogProps) {
             {t('Anuluj')}
           </Button>
           <Button type="button" onClick={handleShare} disabled={!canShare || isSharing}>
-            {isSharing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Share2 className="mr-2 h-4 w-4" />}
+            {isSharing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Share2 className="h-4 w-4" />}
             {t('Udostępnij')}
           </Button>
         </DialogFooter>

@@ -8,12 +8,12 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Loader2, Plus, Search, Sparkles, UserCheck } from 'lucide-react';
+import { Loader2, Plus, Sparkles } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { UserProfile } from '@/lib/chat/types';
 import { LEAD_TRAINER_ID } from '@/lib/chat/constants';
 import { TrainerAvatar } from '@/components/trainers/TrainerAvatar';
+import { SearchField } from '@/components/ui/search-field';
 import { haptic } from '@/lib/haptics';
 import { t } from '@/i18n';
 
@@ -59,13 +59,13 @@ export function NewConversationDialog({
         {trigger ? (
           trigger
         ) : (
-          <Button size="sm" className="h-9 gap-1.5 px-3.5 text-xs font-semibold shadow-sm">
+          <Button size="sm" className="gap-1.5">
             <Plus className="h-4 w-4" />
             <span>{t('Nowa rozmowa')}</span>
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-md rounded-3xl p-5 sm:p-6">
+      <DialogContent className="max-w-md">
         <DialogHeader className="text-left space-y-1">
           <DialogTitle className="font-display text-2xl font-bold uppercase tracking-tight">
             {t('Nowa wiadomość')}
@@ -77,15 +77,7 @@ export function NewConversationDialog({
 
         {/* Search */}
         {potentialContacts.length > 3 && (
-          <div className="relative mt-2">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              placeholder={t('Szukaj trenera po nazwisku…')}
-              className="h-10 rounded-xl pl-9 text-xs"
-            />
-          </div>
+          <SearchField className="mt-2" value={search} onChange={setSearch} placeholder={t('Szukaj trenera po nazwisku…')} />
         )}
 
         {/* List of Contacts */}

@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { differenceInCalendarDays, format, parseISO } from 'date-fns';
-import { Activity, CalendarDays, CalendarRange, ChevronDown, Dumbbell, Flame, Footprints, Layers, Medal, Mountain, Repeat, Scale, Timer, Trophy, type LucideIcon } from 'lucide-react';
+import { Activity, CalendarDays, CalendarRange, ChevronDown, Dumbbell, Flame, Footprints, Layers, Medal, Mountain, Repeat, Scale, Timer, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { presetRange, rangeLabel, SummaryRangeDialog, type RangePreset, type SummaryRange } from '@/components/dashboard/SummaryRangeDialog';
@@ -16,9 +16,11 @@ import {
   fmtNumber,
   type ActivityEntry,
 } from '@/components/dashboard/summary-visuals';
+import { SegmentedControl } from '@/components/ui/segmented';
+import { Stat, StatTile } from '@/components/ui/stat';
+import { EmptyState, SectionAction, SectionHeader } from '@/components/ui/section';
 import { RUN_LIST_OMIT, useCollection, useUser } from '@/lib/db-hooks';
 import { haptic } from '@/lib/haptics';
-import { cn } from '@/lib/utils';
 import { formatDecimal, plural, pluralForm, t } from '@/i18n';
 import type { BodyMeasurement, PersonalRecord, RunningSession, StravaActivity, WorkoutLog } from '@/lib/types';
 
@@ -68,86 +70,6 @@ function longestStreak(keys: Set<string>): number {
 
 /* ---------- UI pieces ---------- */
 
-/** Headline number of the period; the `lead` one is the tall tile of the bento. */
-const HeroStat = ({
-  label,
-  icon: Icon,
-  color,
-  value,
-  digits = 0,
-  unit,
-  note,
-  isLoading,
-  lead,
-}: {
-  label: string;
-  icon: LucideIcon;
-  color: string;
-  value: number;
-  digits?: number;
-  unit?: string;
-  note?: string;
-  isLoading: boolean;
-  lead?: boolean;
-}) => (
-  <div className={cn('flex min-w-0 flex-col rounded-2xl bg-card p-4', lead && 'row-span-2 justify-between')}>
-    <p className="eyebrow flex items-center gap-1.5">
-      <span className="shrink-0" style={{ color }}>
-        <Icon className="h-3.5 w-3.5" />
-      </span>
-      <span className="truncate">{label}</span>
-    </p>
-    <div className={lead ? undefined : 'mt-3'}>
-      {isLoading ? (
-        <Skeleton className={cn('w-20', lead ? 'h-16' : 'h-9')} />
-      ) : (
-        <p className={cn('num truncate', lead ? 'text-[4.5rem]' : 'text-[2.1rem]')} style={lead ? { color } : undefined}>
-          <CountUp value={value} digits={digits} />
-          {unit && <span className="ml-1 text-sm font-bold text-muted-foreground">{unit}</span>}
-        </p>
-      )}
-      {note && !isLoading && <p className="mt-1.5 truncate text-[11px] font-medium text-muted-foreground">{note}</p>}
-    </div>
-  </div>
-);
-
-/** One number inside a stat group card. */
-const StatCell = ({
-  label,
-  icon: Icon,
-  accent,
-  value,
-  unit,
-  hint,
-  isLoading,
-  className,
-}: {
-  label: string;
-  icon: LucideIcon;
-  accent: string;
-  value: string | number;
-  unit?: string;
-  hint?: ReactNode;
-  isLoading: boolean;
-  className?: string;
-}) => (
-  <div className={cn('min-w-0', className)}>
-    <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-      <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
-      <span className="truncate">{label}</span>
-    </p>
-    {isLoading ? (
-      <Skeleton className="mt-1.5 h-7 w-16" />
-    ) : (
-      <p className="mt-1 truncate font-display text-[1.6rem] font-bold leading-none tabular-nums">
-        {value}
-        {unit && <span className="ml-1 text-sm font-semibold text-muted-foreground">{unit}</span>}
-      </p>
-    )}
-    {hint && <p className="mt-1 truncate text-[11px] text-muted-foreground">{hint}</p>}
-  </div>
-);
-
 type DetailTab = 'running' | 'strength' | 'form';
 
 const DETAIL_TABS: { key: DetailTab; label: string; color: string }[] = [
@@ -167,28 +89,16 @@ const StatTabs = ({
   children: ReactNode;
 }) => (
   <section className="rounded-2xl bg-card p-4">
-    <div role="tablist" aria-label={t('Szczegóły')} className="grid grid-cols-3 gap-1 segmented rounded-md border border-border p-0.5">
-      {DETAIL_TABS.map(tab => (
-        <button
-          key={tab.key}
-          type="button"
-          role="tab"
-          aria-selected={active === tab.key}
-          onClick={() => {
-            haptic('tap');
-            onChange(tab.key);
-          }}
-          className={cn(
-            'press flex h-8 items-center justify-center gap-1.5 rounded-full text-xs font-semibold transition-colors',
-            active === tab.key ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'
-          )}
-        >
-          <span className="h-2 w-2 rounded-full" style={{ backgroundColor: tab.color }} />
-          {tab.label}
-        </button>
-      ))}
-    </div>
-    <div key={active} role="tabpanel" className="mt-4 grid animate-fade-in grid-cols-2 gap-x-4 gap-y-4">
+    <SegmentedControl
+      label={t('Szczegóły')}
+      options={DETAIL_TABS.map(tab => ({ value: tab.key, label: tab.label, dot: tab.color }))}
+      value={active}
+      onChange={tab => {
+        haptic('tap');
+        onChange(tab);
+      }}
+    />
+    <div key={active} className="mt-4 grid animate-fade-in grid-cols-2 gap-x-4 gap-y-4">
       {children}
     </div>
   </section>
@@ -370,63 +280,61 @@ export function ProfileSummary() {
 
   return (
     <div className="space-y-3">
-      <div className="rule flex items-center justify-between gap-3 pt-3">
-        <h2 className="font-display text-[1.375rem] font-extrabold uppercase leading-none">{t('Podsumowanie')}</h2>
-        <button
-          type="button"
-          onClick={() => setDialogOpen(true)}
-          aria-label={t('Zakres podsumowania: {range}. Zmień', { range: rangeLabel(range) })}
-          className="press inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-secondary pl-3 pr-2.5 text-xs font-semibold"
-        >
-          <CalendarRange className="h-3.5 w-3.5 text-primary" />
-          {rangeLabel(range)}
-          <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
-        </button>
-      </div>
+      <SectionHeader
+        title={t('Podsumowanie')}
+        action={
+          <SectionAction onClick={() => setDialogOpen(true)} aria-label={t('Zakres podsumowania: {range}. Zmień', { range: rangeLabel(range) })}>
+            <CalendarRange className="h-3.5 w-3.5 text-primary" />
+            {rangeLabel(range)}
+            <ChevronDown className="h-3.5 w-3.5" />
+          </SectionAction>
+        }
+      />
 
       {/* Headline numbers */}
-      <section className="grid grid-cols-2 grid-rows-2 gap-2.5">
-        <HeroStat
-          lead
+      <section className="grid grid-cols-2 gap-2.5">
+        <StatTile
+          size="lg"
+          className="row-span-4"
+          valueColor="hsl(var(--volt))"
           label={t('Treningi')}
           icon={Activity}
           color="hsl(var(--volt))"
-          value={summary.workoutCount + summary.runCount}
-          note={plural(summary.activeDays, 'aktywny dzień', 'aktywne dni', 'aktywnych dni')}
+          value={<CountUp value={summary.workoutCount + summary.runCount} />}
+          hint={plural(summary.activeDays, 'aktywny dzień', 'aktywne dni', 'aktywnych dni')}
           isLoading={isLoading}
         />
-        <HeroStat
+        <StatTile
           label={t('Kilometry')}
           icon={Footprints}
           color={SUMMARY_COLORS.running}
-          value={summary.runKm}
-          digits={1}
+          value={<CountUp value={summary.runKm} digits={1} />}
           unit="km"
-          note={equatorPct >= 100 ? t('{count}× równik', { count: fmtNumber(equatorPct / 100, 2) }) : t('{percent}% równika', { percent: fmtRatio(equatorPct) })}
+          hint={equatorPct >= 100 ? t('{count}× równik', { count: fmtNumber(equatorPct / 100, 2) }) : t('{percent}% równika', { percent: fmtRatio(equatorPct) })}
           isLoading={isLoading}
         />
-        <HeroStat
+        <StatTile
           label={t('Tony')}
           icon={Dumbbell}
           color={SUMMARY_COLORS.strength}
-          value={summary.tons}
-          digits={1}
+          value={<CountUp value={summary.tons} digits={1} />}
           unit="t"
-          note={`${fmtRatio(tanks)} × T-55`}
+          hint={`${fmtRatio(tanks)} × T-55`}
           isLoading={isLoading}
         />
       </section>
 
       {isEmpty ? (
-        <div className="rounded-2xl border border-dashed border-border bg-card/50 p-6 text-center">
-          <span className="mx-auto mb-3 grid h-12 w-12 place-items-center text-primary">
-            <Activity className="h-6 w-6" />
-          </span>
-          <p className="text-sm text-muted-foreground">{t('Brak aktywności w wybranym okresie.')}</p>
-          <Button variant="outline" size="sm" className="mt-3" onClick={() => setDialogOpen(true)}>
-            {t('Zmień zakres')}
-          </Button>
-        </div>
+        <EmptyState
+          icon={Activity}
+          title={t('Brak aktywności')}
+          description={t('Brak aktywności w wybranym okresie.')}
+          action={
+            <Button variant="outline" size="sm" onClick={() => setDialogOpen(true)}>
+              {t('Zmień zakres')}
+            </Button>
+          }
+        />
       ) : (
         <>
           <ActivityTrend entries={summary.entries} from={range.from} to={range.to} isLoading={isLoading} />
@@ -441,16 +349,16 @@ export function ProfileSummary() {
           <StatTabs active={detailTab} onChange={setDetailTab}>
             {detailTab === 'running' && (
               <>
-            <StatCell label={t('Biegi')} icon={Footprints} accent={SUMMARY_COLORS.running} value={summary.runCount} hint={t('{time} w biegu', { time: `${runTime.value} ${runTime.unit}` })} isLoading={isLoading} />
-            <StatCell label={t('Śr. tempo')} icon={Timer} accent={SUMMARY_COLORS.running} value={fmtPace(summary.avgPace)} unit="/km" isLoading={isLoading} />
-            <StatCell label={t('Najdłuższy bieg')} icon={Flame} accent={SUMMARY_COLORS.running} value={fmtNumber(summary.longestRunKm, 2)} unit="km" isLoading={isLoading} />
-            <StatCell label={t('Przewyższenie')} icon={Mountain} accent={SUMMARY_COLORS.running} value={fmtNumber(summary.elevation)} unit="m" hint={t('ze Stravy')} isLoading={isLoading} />
+            <Stat size="sm" label={t('Biegi')} icon={Footprints} color={SUMMARY_COLORS.running} value={summary.runCount} hint={t('{time} w biegu', { time: `${runTime.value} ${runTime.unit}` })} isLoading={isLoading} />
+            <Stat size="sm" label={t('Śr. tempo')} icon={Timer} color={SUMMARY_COLORS.running} value={fmtPace(summary.avgPace)} unit="/km" isLoading={isLoading} />
+            <Stat size="sm" label={t('Najdłuższy bieg')} icon={Flame} color={SUMMARY_COLORS.running} value={fmtNumber(summary.longestRunKm, 2)} unit="km" isLoading={isLoading} />
+            <Stat size="sm" label={t('Przewyższenie')} icon={Mountain} color={SUMMARY_COLORS.running} value={fmtNumber(summary.elevation)} unit="m" hint={t('ze Stravy')} isLoading={isLoading} />
               </>
             )}
             {detailTab === 'strength' && (
               <>
-            <StatCell label={t('Serie')} icon={Layers} accent={SUMMARY_COLORS.strength} value={fmtNumber(summary.sets)} hint={`${fmtNumber(summary.reps)} ${pluralForm(summary.reps, 'powtórzenie', 'powtórzenia', 'powtórzeń')}`} isLoading={isLoading} />
-            <StatCell label={t('Czas na siłowni')} icon={Dumbbell} accent={SUMMARY_COLORS.strength} value={strengthTime.value} unit={strengthTime.unit} hint={plural(summary.workoutCount, 'trening', 'treningi', 'treningów')} isLoading={isLoading} />
+            <Stat size="sm" label={t('Serie')} icon={Layers} color={SUMMARY_COLORS.strength} value={fmtNumber(summary.sets)} hint={`${fmtNumber(summary.reps)} ${pluralForm(summary.reps, 'powtórzenie', 'powtórzenia', 'powtórzeń')}`} isLoading={isLoading} />
+            <Stat size="sm" label={t('Czas na siłowni')} icon={Dumbbell} color={SUMMARY_COLORS.strength} value={strengthTime.value} unit={strengthTime.unit} hint={plural(summary.workoutCount, 'trening', 'treningi', 'treningów')} isLoading={isLoading} />
             <div className="col-span-2 flex items-center gap-3 rounded-xl border border-border/40 bg-secondary/60 p-3">
               <span
                 className="grid h-9 w-9 shrink-0 place-items-center"
@@ -480,26 +388,29 @@ export function ProfileSummary() {
             )}
             {detailTab === 'form' && (
               <>
-            <StatCell
+            <Stat
+              size="sm"
               label={t('Aktywne dni')}
               icon={CalendarDays}
-              accent={SUMMARY_COLORS.workouts}
+              color={SUMMARY_COLORS.workouts}
               value={summary.activeDays}
               hint={t('najdłuższa seria: {days}', { days: plural(summary.bestStreak, 'dzień', 'dni', 'dni') })}
               isLoading={isLoading}
             />
-            <StatCell
+            <Stat
+              size="sm"
               label={t('Nowe rekordy')}
               icon={Trophy}
-              accent={SUMMARY_COLORS.workouts}
+              color={SUMMARY_COLORS.workouts}
               value={personalRecords?.length ?? 0}
               hint={t('rekordy osobiste')}
               isLoading={recordsLoading}
             />
-            <StatCell
+            <Stat
+              size="sm"
               label={t('Zmiana wagi')}
               icon={Scale}
-              accent={SUMMARY_COLORS.workouts}
+              color={SUMMARY_COLORS.workouts}
               className="col-span-2"
               value={summary.weightChange === null ? '–' : `${summary.weightChange > 0 ? '+' : ''}${fmtNumber(summary.weightChange, 1)}`}
               unit={summary.weightChange === null ? undefined : 'kg'}

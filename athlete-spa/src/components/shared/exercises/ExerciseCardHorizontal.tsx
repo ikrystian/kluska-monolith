@@ -1,7 +1,6 @@
 'use client';
 
 import { Badge } from '@/components/ui/badge';
-import { ChevronRight } from 'lucide-react';
 import { motion, springPress } from '@/components/motion';
 import { ExerciseCardProps } from './types';
 import { t, tv } from '@/i18n';
@@ -42,7 +41,7 @@ export function ExerciseCardHorizontal({
     <motion.div
       whileTap={{ scale: 0.98 }}
       transition={springPress}
-      className="group flex h-[122px] cursor-pointer items-center gap-3 rounded-2xl border bg-card p-2 pr-1 transition-colors hover:border-primary/40 hover:bg-accent/40"
+      className="group flex h-[122px] cursor-pointer items-center gap-3 rounded-2xl bg-card p-2 pr-1 transition-colors active:bg-secondary"
       onClick={() => onClick?.(exercise)}
     >
       {/* Miniatura */}
@@ -52,7 +51,7 @@ export function ExerciseCardHorizontal({
 
       {/* Treść */}
       <div className="min-w-0 flex-1 py-1">
-        <h3 className=" text-sm font-semibold">{getExerciseName(exercise)}</h3>
+        <h3 className="text-sm font-semibold">{getExerciseName(exercise)}</h3>
         <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
           {muscles.length ? muscles.map((name) => tv(name)).join(' · ') : t('Brak partii')}
         </p>

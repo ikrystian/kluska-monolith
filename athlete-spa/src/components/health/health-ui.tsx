@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
 import { SectionHeader } from '@/components/ui/section';
 import { formatKm } from '@/components/running/running-format';
+import { LoadError, NoData } from '@/components/ui/states';
+import { ChartTooltipBox } from '@/components/ui/chart-tooltip';
 import { shiftDateKey } from '@/hooks/useHealth';
 import { cn } from '@/lib/utils';
-import { formatDate, formatNumber, t } from '@/i18n';
+import { formatDate, formatNumber } from '@/i18n';
 import type { HealthDay, HealthSource } from '@/models/types';
 import { SourceLabel } from './SourceLabel';
 
@@ -94,11 +96,10 @@ export function ChartTip({ active, payload, format }: ChartTipProps) {
   const point = payload?.[0]?.payload;
   if (!active || !point || point.value === null) return null;
   return (
-    // Same box as `ChartTooltipContent`, so these read like every other chart in the app.
-    <div className="rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl">
+    <ChartTooltipBox>
       <p className="font-semibold first-letter:uppercase">{point.full}</p>
       <p className="mt-0.5 tabular-nums text-muted-foreground">{format(point.value)}</p>
-    </div>
+    </ChartTooltipBox>
   );
 }
 
@@ -157,22 +158,6 @@ export interface ReadState {
   retry: () => void;
 }
 
-/** Compact inline message for a failed request. */
-export function LoadError({ onRetry, className }: { onRetry: () => void; className?: string }) {
-  return (
-    <div role="alert" className={cn('flex items-center justify-between gap-3 text-sm', className)}>
-      <span className="min-w-0 text-muted-foreground">{t('Nie udało się pobrać danych.')}</span>
-      <button type="button" onClick={onRetry} className="press -my-2 shrink-0 py-2 font-semibold text-primary active:opacity-70">
-        {t('Spróbuj ponownie')}
-      </button>
-    </div>
-  );
-}
-
-export function NoData({ className }: { className?: string }) {
-  return <p className={cn('py-6 text-center text-sm text-muted-foreground', className)}>{t('Brak danych w tym okresie')}</p>;
-}
-
 interface CardBodyProps {
   state: ReadState;
   /** Nothing to draw for the chosen range. */
@@ -188,13 +173,13 @@ interface CardBodyProps {
  */
 export function CardBody({ state, isEmpty, skeleton, children }: CardBodyProps) {
   if (isEmpty) {
-    if (state.error) return <LoadError onRetry={state.retry} />;
+    if (state.error) return <LoadError inline onRetry={state.retry} />;
     if (state.isLoading) return <>{skeleton}</>;
     return <NoData />;
   }
   return (
     <>
-      {Boolean(state.error) && <LoadError onRetry={state.retry} className="mb-3" />}
+      {Boolean(state.error) && <LoadError inline onRetry={state.retry} className="mb-3" />}
       <div className={cn('transition-opacity', state.isLoading && 'opacity-60')}>{children}</div>
     </>
   );

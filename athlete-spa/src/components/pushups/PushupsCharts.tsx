@@ -2,10 +2,11 @@ import { useMemo, useState } from 'react';
 import { LineChart as LineChartIcon } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
-import { cn } from '@/lib/utils';
+import { SegmentedControl } from '@/components/ui/segmented';
+import { SectionHeader } from '@/components/ui/section';
+import { ChartTooltipBox } from '@/components/ui/chart-tooltip';
 import type { PushupSession } from '@/models/types';
 import { PUSHUP_GOAL, dailyTotals, testHistory } from '@/lib/pushups/plan';
-import { PushupsHeading } from './pushups-ui';
 import { formatDate, pluralForm, t } from '@/i18n';
 
 type View = 'days' | 'tests';
@@ -26,12 +27,12 @@ function Tip({ active, payload }: { active?: boolean; payload?: { payload: Point
   const point = payload?.[0]?.payload;
   if (!active || !point) return null;
   return (
-    <div className="rounded-md border border-border bg-popover px-3 py-2">
-      <p className="text-xs text-muted-foreground first-letter:uppercase">{point.full}</p>
-      <p className="num text-[1.375rem]">
-        {point.value} <span className="font-body text-xs font-medium text-muted-foreground">{pluralForm(point.value, 'pompka', 'pompki', 'pompek')}</span>
+    <ChartTooltipBox>
+      <p className="font-semibold first-letter:uppercase">{point.full}</p>
+      <p className="mt-0.5 tabular-nums text-muted-foreground">
+        {point.value} {pluralForm(point.value, 'pompka', 'pompki', 'pompek')}
       </p>
-    </div>
+    </ChartTooltipBox>
   );
 }
 
@@ -68,28 +69,20 @@ export function PushupsCharts({ sessions }: { sessions: PushupSession[] }) {
 
   return (
     <section>
-      <PushupsHeading
+      <SectionHeader
         kicker={t('Trend')}
         title={view === 'days' ? t('Pompki dziennie') : t('Wyniki testów')}
         action={
-          <div className="flex segmented rounded-md border border-border p-0.5" role="group" aria-label={t('Wykres')}>
-            {(
-              [
-                ['days', t('Dni')],
-                ['tests', t('Testy')],
-              ] as const
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={view === id}
-                onClick={() => setView(id)}
-                className="press font-label rounded-sm px-2.5 py-1.5 text-[10px] font-semibold text-muted-foreground"
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            size="sm"
+            label={t('Wykres')}
+            options={[
+              { value: 'days', label: t('Dni') },
+              { value: 'tests', label: t('Testy') },
+            ]}
+            value={view}
+            onChange={setView}
+          />
         }
       />
 
@@ -102,22 +95,13 @@ export function PushupsCharts({ sessions }: { sessions: PushupSession[] }) {
                 {t('{active} dni aktywnych z {days}', { active: activeDays, days: range })}
               </span>
             </p>
-            <div className="flex gap-1" role="group" aria-label={t('Zakres')}>
-              {RANGES.map(value => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={range === value}
-                  onClick={() => setRange(value)}
-                  className={cn(
-                    'press font-label rounded-sm border px-2 py-1 text-[10px] font-semibold tabular-nums',
-                    range === value ? 'border-foreground text-foreground' : 'border-border text-muted-foreground'
-                  )}
-                >
-                  {t('{days} dni', { days: value })}
-                </button>
-              ))}
-            </div>
+            <SegmentedControl
+              size="sm"
+              label={t('Zakres')}
+              options={RANGES.map(value => ({ value, label: t('{days} dni', { days: value }) }))}
+              value={range}
+              onChange={setRange}
+            />
           </div>
           <ChartContainer config={config} className="mt-3 aspect-auto h-48 w-full">
             <BarChart data={days} margin={{ top: 4, right: 0, left: 0, bottom: 0 }} barCategoryGap={range <= 14 ? '22%' : '12%'}>

@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { PhotoBackdrop } from '@/components/ui/photo-banner';
 import { useToast } from '@/hooks/use-toast';
 import { useCreateDoc, useUser, useCollection } from '@/lib/db-hooks';
 import { useUserProfile } from '@/contexts/UserProfileContext';
@@ -108,14 +109,7 @@ export function NicknameSetup({ onComplete }: NicknameSetupProps) {
   return (
     <div className="stagger-rise space-y-6 pb-6">
       <section className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900">
-        <img
-          src={photos.crewMorning}
-          alt=""
-          aria-hidden
-          className="absolute inset-0 -z-10 h-full w-full object-cover"
-          style={{ objectPosition: '50% 45%' }}
-        />
-        <span aria-hidden className="photo-scrim absolute inset-0 -z-10" />
+        <PhotoBackdrop src={photos.crewMorning} eager focus="50% 45%" />
         <div className="flex min-h-[22rem] flex-col justify-end px-5 pb-5 pt-16">
           <p className="eyebrow flex items-center gap-1.5">
             <Users className="h-3.5 w-3.5" /> {t('Ekipa')}
@@ -218,7 +212,7 @@ export function NicknameSetup({ onComplete }: NicknameSetupProps) {
               className="h-12 w-full text-[15px] font-semibold"
               disabled={!isAvailable || isCreating}
             >
-              {isCreating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {isCreating && <Loader2 className="h-4 w-4 animate-spin" />}
               {isCreating ? t('Tworzenie profilu...') : t('Kontynuuj')}
             </Button>
           </form>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import useSWR from 'swr';
 import { Calendar, Footprints, Heart, Image as ImageIcon, MapPin, Share2, UserX } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -32,6 +32,8 @@ import { copyToClipboard } from '@/lib/clipboard';
 import { jsonFetcher, useUser } from '@/lib/db-hooks';
 import { useAthletes, type SocialUserSummary } from '@/lib/friends';
 import { fmtNumber } from '@/components/dashboard/summary-visuals';
+import { NotFound } from '@/components/ui/states';
+import { ATHLETE_LEVEL_LABEL } from '@/components/workouts/workout-format';
 import { formatDate, plural, t } from '@/i18n';
 
 interface ProfilePost {
@@ -49,12 +51,6 @@ interface SocialProfileResponse {
   records: ProfileRecord[];
   recentPosts: ProfilePost[];
 }
-
-const LEVEL_LABELS: Record<string, string> = {
-  beginner: t('Początkujący'),
-  intermediate: t('Średniozaawansowany'),
-  advanced: t('Zaawansowany'),
-};
 
 const SOCIALS = [
   { key: 'instagram', icon: Instagram, label: 'Instagram' },
@@ -103,18 +99,13 @@ export default function AthletePublicProfilePage() {
 
   if (!userId || (!socialData && !full)) {
     return (
-      <div className="page">
-        <EmptyState
-          icon={UserX}
-          title={t('Nie znaleźliśmy tego profilu')}
-          description={t('Użytkownik mógł nie założyć jeszcze profilu społecznościowego.')}
-          action={
-            <Button variant="outline" size="sm" asChild>
-              <Link to="/athlete/social?tab=people">{t('Wróć do listy')}</Link>
-            </Button>
-          }
-        />
-      </div>
+      <NotFound
+        icon={UserX}
+        title={t('Nie znaleźliśmy tego profilu')}
+        description={t('Użytkownik mógł nie założyć jeszcze profilu społecznościowego.')}
+        backTo="/athlete/social?tab=people"
+        backLabel={t('Wróć do listy')}
+      />
     );
   }
 
@@ -130,7 +121,7 @@ export default function AthletePublicProfilePage() {
   const location = summary.location ?? full?.user.location;
   const bio = socialData?.profile.bio ?? full?.user.bio;
   const joined = new Date(full?.user.memberSince ?? socialData?.profile.createdAt ?? NaN);
-  const levelLabel = LEVEL_LABELS[full?.user.trainingLevel ?? ''];
+  const levelLabel = ATHLETE_LEVEL_LABEL[full?.user.trainingLevel ?? ''];
   const links = SOCIALS.map(item => ({ ...item, href: full?.user.socialLinks?.[item.key] })).filter(item =>
     /^https?:\/\//i.test(item.href ?? '')
   );

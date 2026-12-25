@@ -2,20 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MotionConfig, animate, motion, useReducedMotion, type Variants } from 'framer-motion';
 import { EASE_OUT, STAGGER, DURATION, staggerDelay } from '@/components/motion';
-import { Check, Clock, Flag, Flame, Footprints, Loader2, Quote, RotateCcw, Trophy, X, Zap } from 'lucide-react';
+import { Check, Clock, Flag, Flame, Footprints, Loader2, Quote, RotateCcw, Trophy, X, Zap, CloudOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { EmptyState } from '@/components/ui/section';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { EmptyState, CardHeading, SectionHeader } from '@/components/ui/section';
 import { useUser } from '@/lib/db-hooks';
 import { cn } from '@/lib/utils';
 import { STRAVA_COLOR } from '@/components/running/RunHistoryList';
@@ -41,6 +31,7 @@ import {
   timeLeftLabel,
 } from '@/components/challenges/challenge-ui';
 import { ChallengeSheet } from '@/components/challenges/ChallengeSheet';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import runnersPhoto from '@/assets/challenge-runners.webp';
 import { formatDate, localeTag, plural, t, tx } from '@/i18n';
 
@@ -82,7 +73,7 @@ export default function ChallengeDetailPage() {
 
   if (isLoading && !challenge) {
     return (
-      <div className="page space-y-4">
+      <div className="page space-y-6">
         <Skeleton className="-mx-4 -mt-2 h-[25rem] w-auto rounded-b-[2rem] rounded-t-none" />
         <Skeleton className="h-28 w-full rounded-2xl" />
         <Skeleton className="h-44 w-full rounded-2xl" />
@@ -94,16 +85,16 @@ export default function ChallengeDetailPage() {
     return (
       <div className="page">
         <EmptyState
-          icon={Footprints}
+          icon={error ? CloudOff : Footprints}
           title={error ? t('Nie udało się wczytać wyzwania') : t('Nie ma takiego wyzwania')}
           action={
-            <div className="flex justify-center gap-2">
+            <div className="flex gap-2">
               {error && (
                 <Button size="sm" variant="outline" onClick={() => mutate()}>
                   {t('Spróbuj ponownie')}
                 </Button>
               )}
-              <Button asChild size="sm" variant="secondary">
+              <Button asChild size="sm" variant={error ? 'ghost' : 'outline'}>
                 <Link to="/athlete/challenges">{t('Wszystkie wyzwania')}</Link>
               </Button>
             </div>
@@ -124,7 +115,7 @@ export default function ChallengeDetailPage() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <motion.div className="page space-y-4" variants={sectionsStagger} initial="initial" animate="animate">
+      <motion.div className="page space-y-6" variants={sectionsStagger} initial="initial" animate="animate">
       <Hero
         challenge={challenge}
         sides={sides}
@@ -138,7 +129,7 @@ export default function ChallengeDetailPage() {
 
       {/* Status */}
       {bucket === 'invite' && (
-        <motion.section variants={rise} className="rounded-2xl border border-primary/30 bg-primary/5 p-4">
+        <motion.section variants={rise} className="rounded-2xl bg-card p-4">
           <p className="text-[15px] font-semibold">{t('{name} rzuca Ci wyzwanie', { name: opponentName })}</p>
           <p className="mt-1 text-sm text-muted-foreground">
             {t('Kto pierwszy przebiegnie {target} km? Po przyjęciu liczą się biegi od tej chwili — zostało {time}.', {
@@ -229,12 +220,11 @@ export default function ChallengeDetailPage() {
 
       {hasRace && (
         <motion.section variants={rise} className="rounded-2xl bg-card p-5">
-          <h2 className="mb-4 flex items-baseline justify-between text-[15px] font-semibold">
-            {t('Wyścig')}
-            <span className="text-xs font-semibold tabular-nums text-muted-foreground">
-              {t('{percent}% trasy za Tobą', { percent: Math.round(Math.min(100, (sides.me.km / challenge.targetKm) * 100)) })}
-            </span>
-          </h2>
+          <CardHeading
+            className="mb-4"
+            title={t('Wyścig')}
+            note={t('{percent}% trasy za Tobą', { percent: Math.round(Math.min(100, (sides.me.km / challenge.targetKm) * 100)) })}
+          />
           <RaceTrack sides={sides} targetKm={challenge.targetKm} live={bucket === 'active'} />
         </motion.section>
       )}
@@ -250,25 +240,15 @@ export default function ChallengeDetailPage() {
         </motion.div>
       )}
 
-      <AlertDialog open={confirmForfeit} onOpenChange={setConfirmForfeit}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('Poddać wyzwanie?')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('{name} wygra walkowerem (bez FitCoinów dla nikogo). Tego nie da się cofnąć.', { name: opponentName })}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('Walczę dalej')}</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              onClick={() => void respond(challenge.id, 'forfeit')}
-            >
-              {t('Poddaję się')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={confirmForfeit}
+        onOpenChange={setConfirmForfeit}
+        title={t('Poddać wyzwanie?')}
+        description={t('{name} wygra walkowerem (bez FitCoinów dla nikogo). Tego nie da się cofnąć.', { name: opponentName })}
+        confirmLabel={t('Poddaję się')}
+        cancelLabel={t('Walczę dalej')}
+        onConfirm={() => void respond(challenge.id, 'forfeit')}
+      />
 
       <ChallengeSheet
         open={rematchOpen}
@@ -767,7 +747,7 @@ function RunsList({ challenge, sides }: { challenge: ChallengeDetail; sides: Cha
 
   return (
     <motion.section variants={rise}>
-      <h2 className="mb-2 px-1 text-[15px] font-semibold">{t('Biegi w wyzwaniu')}</h2>
+      <SectionHeader title={t('Biegi w wyzwaniu')} />
       {challenge.runs.length === 0 ? (
         <EmptyState
           icon={Footprints}

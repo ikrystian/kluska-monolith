@@ -8,7 +8,6 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { getApiBaseUrl } from '@/lib/api-client';
 import { t, tx } from '@/i18n';
 import type { HealthSource } from '@/models/types';
-import { tint } from './profile-ui';
 
 export const HEALTH_SOURCE_LABEL: Record<HealthSource, string> = {
   'google-health': 'Google Health',
@@ -73,7 +72,7 @@ export function HealthConsentSheet({
           </SheetDescription>
         </SheetHeader>
 
-        <h3 className="mb-2 text-xs font-semibold text-muted-foreground">{t('Co odczytamy')}</h3>
+        <h3 className="mb-2 eyebrow">{t('Co odczytamy')}</h3>
         <ul className="space-y-2.5">
           {READ_ITEMS.map(({ icon: Icon, text }) => (
             <li key={text} className="flex items-center gap-3">
@@ -88,7 +87,7 @@ export function HealthConsentSheet({
           ))}
         </ul>
 
-        <h3 className="mb-2 mt-5 text-xs font-semibold text-muted-foreground">{t('Jak korzystamy z danych')}</h3>
+        <h3 className="mb-2 mt-5 eyebrow">{t('Jak korzystamy z danych')}</h3>
         <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted-foreground">
           {usage.map((text) => (
             <li key={text}>{text}</li>

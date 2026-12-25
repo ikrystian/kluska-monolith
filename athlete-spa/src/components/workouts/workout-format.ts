@@ -8,6 +8,13 @@ export const LEVEL_LABEL: Record<string, string> = {
   [TrainingLevel.Advanced]: t('Zaawansowany'),
 };
 
+/** Level of a person, spelled out as in the profile and the onboarding; a workout's level uses the short `LEVEL_LABEL`. */
+export const ATHLETE_LEVEL_LABEL: Record<string, string> = {
+  [TrainingLevel.Beginner]: t('Początkujący'),
+  [TrainingLevel.Intermediate]: t('Średniozaawansowany'),
+  [TrainingLevel.Advanced]: t('Zaawansowany'),
+};
+
 /** Accent colour per level, as an hsl/hex string usable with `tint()`. */
 export const LEVEL_COLOR: Record<string, string> = {
   [TrainingLevel.Beginner]: 'hsl(var(--volt))',

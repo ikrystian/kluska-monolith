@@ -4,18 +4,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { format, isSameDay, isSameMonth, isValid, parse, startOfMonth } from 'date-fns';
 import { CalendarDays, History as HistoryIcon, X } from 'lucide-react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { EmptyState } from '@/components/ui/section';
+import { EmptyState, GroupHeader, sectionTitleClass } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
 import { RIDE_LIST_OMIT, RUN_LIST_OMIT, useCollection, useUser, WORKOUT_LOG_LIST_OMIT } from '@/lib/db-hooks';
 import { apiFetch } from '@/lib/api-client';
@@ -48,6 +38,8 @@ import {
   type WorkoutHistoryItem,
 } from '@/components/history/history-model';
 import { AdSlot } from '@/components/ads/AdSlot';
+import { FilterChips } from '@/components/ui/filter-chips';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { formatDate, localeTag, plural, t } from '@/i18n';
 import { photos } from '@/lib/photos';
 
@@ -370,23 +362,13 @@ export default function HistoryPage() {
       <AdSlot placement="history" />
 
       <div className="flex items-center gap-2">
-        <div className="no-scrollbar -ml-0.5 flex min-w-0 flex-1 gap-1.5 overflow-x-auto pl-0.5" role="tablist" aria-label={t('Rodzaj aktywności')}>
-          {FILTERS.map(f => (
-            <button
-              key={f.value}
-              type="button"
-              role="tab"
-              aria-selected={filter === f.value}
-              onClick={() => selectFilter(f.value)}
-              className={cn(
-                'press h-9 shrink-0 rounded-full px-3.5 text-sm font-semibold transition-colors',
-                filter === f.value ? 'bg-foreground text-background' : 'bg-card text-muted-foreground'
-              )}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
+        <FilterChips
+          className="mr-0 min-w-0 flex-1 pr-0"
+          label={t('Rodzaj aktywności')}
+          chips={FILTERS.map(f => ({ id: f.value, label: f.label }))}
+          value={filter}
+          onChange={selectFilter}
+        />
         {canEdit && !isHistoryLoading && (
           <button
             type="button"
@@ -418,7 +400,7 @@ export default function HistoryPage() {
         ) : isDayAgendaMode && activeDay ? (
           <section data-tour="calendar-agenda" className="space-y-3">
             <div className="flex items-center justify-between gap-2 px-1">
-              <h2 className="text-lg font-bold first-letter:uppercase">
+              <h2 className={sectionTitleClass}>
                 {formatDate(activeDay, 'EEEE, d MMMM')}
               </h2>
               <div className="flex items-center gap-2">
@@ -517,10 +499,7 @@ export default function HistoryPage() {
 
               return (
                 <section key={group.key}>
-                  <div className="mb-2 flex items-baseline justify-between gap-3 px-1">
-                    <h2 className="text-[15px] font-semibold capitalize leading-tight">{group.label}</h2>
-                    {summary && <span className="text-xs font-semibold tabular-nums text-muted-foreground">{summary}</span>}
-                  </div>
+                  <GroupHeader title={group.label} summary={summary} />
                   <div className="stagger-rise divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
                     <AnimatePresence initial={false}>
                       {group.items.map(item => (
@@ -570,28 +549,17 @@ export default function HistoryPage() {
         isTrainer={false}
       />
 
-      <AlertDialog open={pendingDelete !== null} onOpenChange={open => !open && setPendingDelete(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('Czy na pewno chcesz usunąć ten trening?')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('Tej operacji nie można cofnąć. To spowoduje trwałe usunięcie treningu „{name}” z dnia {date}.', {
-                name: pendingDelete?.log.workoutName ?? '',
-                date: pendingDelete ? formatDate(pendingDelete.date, 'd.MM.yyyy') : '',
-              })}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => pendingDelete && handleDelete(pendingDelete)}
-              className="bg-destructive hover:bg-destructive/90"
-            >
-              {t('Usuń')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        onOpenChange={open => !open && setPendingDelete(null)}
+        title={t('Czy na pewno chcesz usunąć ten trening?')}
+        description={t('Tej operacji nie można cofnąć. To spowoduje trwałe usunięcie treningu „{name}” z dnia {date}.', {
+          name: pendingDelete?.log.workoutName ?? '',
+          date: pendingDelete ? formatDate(pendingDelete.date, 'd.MM.yyyy') : '',
+        })}
+        confirmLabel={t('Usuń')}
+        onConfirm={() => pendingDelete && handleDelete(pendingDelete)}
+      />
     </div>
   );
 }

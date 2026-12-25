@@ -15,6 +15,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { hasRecipeNutrition } from '@/components/knowledge/knowledge-utils';
+import { SegmentedControl } from '@/components/ui/segmented';
 import { GoalImpact, MacroSummary, MealTypePicker, SectionLabel, ServingsStepper, formatServings } from './FoodParts';
 
 const DAY_OPTIONS = [
@@ -142,7 +143,7 @@ export function AddRecipeSheet({ article, open, onOpenChange }: AddRecipeSheetPr
                             </Button>
                             <Button asChild className="h-12">
                                 <Link to={`/athlete/nutrition?date=${saved.date}`}>
-                                    <NotebookPen className="mr-2 h-4 w-4" />
+                                    <NotebookPen className="h-4 w-4" />
                                     {t('Dzienniczek')}
                                 </Link>
                             </Button>
@@ -161,23 +162,12 @@ export function AddRecipeSheet({ article, open, onOpenChange }: AddRecipeSheetPr
                         <div className="space-y-4">
                             <div className="space-y-2">
                                 <SectionLabel>{t('Kiedy')}</SectionLabel>
-                                <div className="grid grid-cols-3 gap-1 segmented rounded-md border border-border p-0.5" role="radiogroup" aria-label={t('Dzień')}>
-                                    {DAY_OPTIONS.map((option) => (
-                                        <button
-                                            key={option.offset}
-                                            type="button"
-                                            role="radio"
-                                            aria-checked={dayOffset === option.offset}
-                                            onClick={() => setDayOffset(option.offset)}
-                                            className={cn(
-                                                'press rounded-xl py-2 text-sm font-semibold transition-colors',
-                                                dayOffset === option.offset ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground'
-                                            )}
-                                        >
-                                            {option.label}
-                                        </button>
-                                    ))}
-                                </div>
+                                <SegmentedControl
+                                    label={t('Dzień')}
+                                    options={DAY_OPTIONS.map((option) => ({ value: option.offset, label: option.label }))}
+                                    value={dayOffset}
+                                    onChange={setDayOffset}
+                                />
                             </div>
 
                             <div className="space-y-2">
@@ -222,7 +212,7 @@ export function AddRecipeSheet({ article, open, onOpenChange }: AddRecipeSheetPr
                             <GoalImpact goal={diary?.goal} totals={diary?.totals} adding={added.calories} />
 
                             <Button className="h-12 w-full text-[15px]" onClick={handleSave} disabled={!canSave}>
-                                {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
+                                {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
                                 {perServing.calories > 0
                                     ? t('Dodaj {servings} × · {kcal} kcal', { servings: formatServings(servings), kcal: added.calories })
                                     : t('Wpisz kalorie na porcję')}

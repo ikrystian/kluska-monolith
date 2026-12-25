@@ -6,7 +6,6 @@ import {
   ArrowUpRight,
   Bike,
   Check,
-  ChevronRight,
   Circle,
   Dumbbell,
   Footprints,
@@ -29,11 +28,13 @@ import { useToast } from '@/hooks/use-toast';
 import { haptic } from '@/lib/haptics';
 import { MEAL_TYPE_LABELS, formatKcal, mealForNow, todayISO, type DiaryResponse } from '@/lib/nutrition';
 import { cn } from '@/lib/utils';
-import { photos, PHOTO_FOCUS } from '@/lib/photos';
+import { photos } from '@/lib/photos';
 import type { BodyMeasurement, RunningProgram } from '@/lib/types';
 import { formatDate, localeTag, t, tc } from '@/i18n';
 import { useSnow } from '@/hooks/useSnow';
 import { CardFrostHighlight, SnowflakeMark } from '@/components/winter/WinterAccents';
+import { PhotoBackdrop } from '@/components/ui/photo-banner';
+import { RowChevron } from '@/components/ui/pill';
 
 // This sheet sits in the tab bar, so whatever it imports loads at app start —
 // these two bring the whole form stack with them.
@@ -102,14 +103,7 @@ function PhotoTile({
         className
       )}
     >
-      <img
-        src={photo}
-        alt=""
-        aria-hidden
-        className="absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-300 group-active:scale-105"
-        style={{ objectPosition: PHOTO_FOCUS[photo] }}
-      />
-      <span aria-hidden className="photo-scrim absolute inset-0 -z-10" />
+      <PhotoBackdrop src={photo} eager className="transition-transform duration-300 group-active:scale-105" />
       <span aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-1" style={{ background: accent }} />
       {snow && (
         <>
@@ -196,7 +190,7 @@ function MealRow({ enabled, onOpen }: { enabled: boolean; onOpen: () => void }) 
           </>
         }
       />
-      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+      <RowChevron />
     </button>
   );
 }
@@ -222,7 +216,7 @@ function HabitsBlock({ onOpen }: { onOpen: () => void }) {
                   : t('{done} z {total} na dziś', { done: doneCount, total: habits.length })
           }
         />
-        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+        <RowChevron />
       </button>
 
       {habits.length > 0 && (
@@ -468,8 +462,7 @@ export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenCha
                   onClick={() => go(href)}
                   className="on-photo group relative isolate flex h-20 min-w-0 flex-col justify-end overflow-hidden rounded-md bg-neutral-900 p-2.5 text-left press"
                 >
-                  <img src={photo} alt="" aria-hidden className="absolute inset-0 -z-10 h-full w-full object-cover" style={{ objectPosition: PHOTO_FOCUS[photo] }} />
-                  <span aria-hidden className="photo-scrim-soft absolute inset-0 -z-10" />
+                  <PhotoBackdrop src={photo} soft eager />
                   <Icon className="mb-1 h-4 w-4" />
                   <span className="block w-full truncate font-display text-[1.0625rem] font-extrabold uppercase leading-none">{label}</span>
                 </button>

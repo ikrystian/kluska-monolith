@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useUser } from '@/lib/db-hooks';
 import { SectionHeader } from '@/components/ui/section';
 import { SocialAvatar, socialName } from '@/components/social/SocialAvatar';
+import { RowChevron } from '@/components/ui/pill';
 import {
   challengeBucket,
   challengeHref,
@@ -89,7 +89,7 @@ function RaceRow({ challenge, myId }: { challenge: ChallengeView; myId: string }
             <span className="block font-semibold text-foreground">{formatChallengeKm(challenge.targetKm)} km</span>
             {timeLeftLabel(challenge.endDate)}
           </span>
-          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+          <RowChevron />
         </div>
         <RaceBars sides={sides} targetKm={challenge.targetKm} className="mt-2.5" />
       </Link>

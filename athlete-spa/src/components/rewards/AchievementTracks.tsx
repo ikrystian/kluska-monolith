@@ -42,7 +42,7 @@ function TrackRow({ track }: { track: Track }) {
               {track.unlockedCount}/{track.tiers.length}
             </span>
           </span>
-          <Progress value={track.progressToNext * 100} className="mt-2 h-1.5" />
+          <Progress value={track.progressToNext * 100} className="mt-2" />
           <span className="mt-1 block truncate text-xs tabular-nums text-muted-foreground">
             {complete
               ? t('Ukończone · {value}', { value: withUnit(track.value, track.unit) })
