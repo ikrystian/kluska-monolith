@@ -214,10 +214,5 @@ export function useRewardsOverview(enabled = true) {
     []
   );
 
-  /** Po pokazaniu celebracji — żeby te same osiągnięcia nie wracały przy kolejnym wejściu. */
-  const markSeen = useCallback(async () => {
-    await send(OVERVIEW_KEY, 'POST', { action: 'seen' });
-  }, []);
-
-  return { overview: data, error, isLoading, refresh: mutate, createGoal, updateGoal, deleteGoal, completeGoal, markSeen };
+  return { overview: data, error, isLoading, refresh: mutate, createGoal, updateGoal, deleteGoal, completeGoal };
 }

@@ -4320,5 +4320,7 @@
   "Usunąć konto?": "Konto löschen?",
   "Usuniemy Twój profil, treningi, biegi, pomiary, zdjęcia, dietę, dane o zdrowiu, rozmowy i znajomych. Nie da się tego cofnąć.": "Wir löschen dein Profil, Trainings, Läufe, Messungen, Fotos, Ernährung, Gesundheitsdaten, Chats und Freunde. Das lässt sich nicht rückgängig machen.",
   "Twoi podopieczni stracą trenera oraz plany i diety, które im przygotowałeś(-aś).": "Deine Sportler verlieren ihren Trainer sowie die Pläne und Diäten, die du für sie erstellt hast.",
-  "Usuń konto na stałe": "Konto endgültig löschen"
+  "Usuń konto na stałe": "Konto endgültig löschen",
+  "Zobacz wszystkie osiągnięcia": "Alle Erfolge ansehen",
+  "…i jeszcze {count} {achievements}": "…und noch {count} {achievements}"
 }

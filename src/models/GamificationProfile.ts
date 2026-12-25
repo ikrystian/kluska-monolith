@@ -65,6 +65,8 @@ export interface IGamificationProfile extends Document {
   streaks: IStreak;
   /** Id odznak z kolekcji `achievementbadges` (panel admina). */
   achievements: string[];
+  /** Id odznak, których celebracji użytkownik jeszcze nie widział. */
+  unseenBadges?: string[];
   /** Osiągnięcia z katalogu w kodzie. */
   unlocked: IUnlockedAchievement[];
   /** Snapshot `AthleteStats` — odczyt ekranu bez pełnej agregacji. */
@@ -123,6 +125,7 @@ const GamificationProfileSchema = new Schema<IGamificationProfile>(
     experiencePoints: { type: Number, default: 0 },
     streaks: { type: StreakSchema, default: () => ({}) },
     achievements: [{ type: String }],
+    unseenBadges: [{ type: String }],
     unlocked: [
       {
         _id: false,

@@ -2,6 +2,7 @@ import type { Types } from 'mongoose';
 import { connectToDatabase } from '@/lib/mongodb';
 import { GamificationProfile, IGamificationProfile } from '@/models/GamificationProfile';
 import { AchievementBadge } from '@/models/AchievementBadge';
+import { Goal } from '@/models/Goal';
 import { WorkoutLog } from '@/models/WorkoutLog';
 import { RunningSession } from '@/models/RunningSession';
 import { createNotifications } from '@/lib/notifications';
@@ -157,7 +158,10 @@ async function unlockBadges(userId: string, stats: AthleteStats, catalog: Catalo
     if (profile.achievements.includes(id)) continue;
     if (!requirementMet(requirementValue(profile, stats, badge.requirement), badge.requirement)) continue;
 
-    const claimed = await GamificationProfile.updateOne({ userId, achievements: { $ne: id } }, { $push: { achievements: id } });
+    const claimed = await GamificationProfile.updateOne(
+      { userId, achievements: { $ne: id } },
+      { $push: { achievements: id }, $addToSet: { unseenBadges: id } }
+    );
     if (claimed.modifiedCount === 0) continue;
 
     if (badge.pointsReward > 0) {
@@ -386,10 +390,6 @@ export async function onWorkoutCompleted(
     }
   );
 
-  // Gdy trening zamknął sam użytkownik, widzi podsumowanie na ekranie, więc jego osiągnięcia
-  // nie czekają już na osobną celebrację.
-  const closedByOther = Boolean(options.actorId && options.actorId !== userId);
-  if (!closedByOther) await markAchievementsSeen(userId);
   await notifyRewards(userId, sync);
   void notifyTrainerOfRecords(userId, newRecords, options.actorId);
 
@@ -486,14 +486,30 @@ export async function onRunLogged(
   }
 }
 
-/** Lżejszy wariant dla pozostałych aktywności (pomiary, nawyki): sama synchronizacja. */
-export async function onActivityLogged(userId: string): Promise<void> {
-  try {
-    const sync = await syncProgress(userId);
-    await notifyRewards(userId, sync);
-  } catch (error) {
-    console.error('Failed to sync gamification progress:', error);
-  }
+/**
+ * Synchronizacje trwające w tle, po użytkowniku. Na `globalThis`, bo Next może
+ * załadować ten moduł osobno dla każdej trasy.
+ */
+const globalSyncs = globalThis as typeof globalThis & { __gamificationSyncs?: Map<string, Promise<void>> };
+const backgroundSyncs = (globalSyncs.__gamificationSyncs ??= new Map<string, Promise<void>>());
+
+/**
+ * Lżejszy wariant dla pozostałych aktywności (pomiary, nawyki): sama synchronizacja.
+ * Zapis na nią nie czeka; czeka dopiero odczyt celebracji (`getCelebrations`).
+ */
+export function onActivityLogged(userId: string): Promise<void> {
+  const previous = backgroundSyncs.get(userId) ?? Promise.resolve();
+  const run = previous
+    .then(async () => {
+      const sync = await syncProgress(userId);
+      await notifyRewards(userId, sync);
+    })
+    .catch(error => console.error('Failed to sync gamification progress:', error))
+    .finally(() => {
+      if (backgroundSyncs.get(userId) === run) backgroundSyncs.delete(userId);
+    });
+  backgroundSyncs.set(userId, run);
+  return run;
 }
 
 export interface GamificationOverview {
@@ -516,31 +532,21 @@ export interface GamificationOverview {
   recentPoints: { amount: number; source: string; description: string; createdAt: string }[];
 }
 
-/** Jeden odczyt dla ekranu „Cele i nagrody”. */
-export async function getOverview(userId: string): Promise<GamificationOverview> {
-  await connectToDatabase();
+/** Profil ze świeżym snapshotem statystyk; przestarzały jest najpierw przeliczany. */
+async function getFreshProfile(userId: string): Promise<{ profile: IGamificationProfile; stats: AthleteStats }> {
+  const profile = await getOrCreateGamificationProfile(userId);
+  const stats = profile.lifetimeStats as AthleteStats | undefined;
+  const fresh =
+    profile.statsUpdatedAt &&
+    Date.now() - new Date(profile.statsUpdatedAt).getTime() <= SNAPSHOT_TTL_MS &&
+    dayKey(profile.statsUpdatedAt) === dayKey(new Date());
 
-  let profile = await getOrCreateGamificationProfile(userId);
-  let stats = profile.lifetimeStats as AthleteStats | undefined;
+  return stats && fresh ? { profile, stats } : syncProgress(userId);
+}
 
-  const todayKey = dayKey(new Date());
-  const stale =
-    !stats ||
-    !profile.statsUpdatedAt ||
-    Date.now() - new Date(profile.statsUpdatedAt).getTime() > SNAPSHOT_TTL_MS ||
-    dayKey(profile.statsUpdatedAt) !== todayKey;
-
-  if (stale || !stats) {
-    const sync = await syncProgress(userId);
-    profile = sync.profile;
-    stats = sync.stats;
-  }
-
-  const levelInfo = calculateLevelFromXP(profile.experiencePoints);
-  const catalog = await getCatalog();
-  const tracks = buildTracks(catalog, stats, levelInfo.level, profile.unlocked ?? []);
-
-  const unseen = (profile.unlocked ?? [])
+/** Osiągnięcia ze ścieżek, których celebracji użytkownik jeszcze nie widział. */
+function unseenFromCatalog(profile: IGamificationProfile, catalog: Catalog): AchievementUnlock[] {
+  return (profile.unlocked ?? [])
     .filter(entry => !entry.seenAt)
     .map(entry => catalog.byKey.get(entry.key))
     .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry))
@@ -557,6 +563,79 @@ export async function getOverview(userId: string): Promise<GamificationOverview>
         badgeName: badge?.name,
       };
     });
+}
+
+export interface Celebrations {
+  achievements: AchievementUnlock[];
+  goals: GoalCompletion[];
+}
+
+/** Wszystko, co wpadło, a czego użytkownik jeszcze nie świętował — dla popupu w aplikacji. */
+export async function getCelebrations(userId: string): Promise<Celebrations> {
+  await connectToDatabase();
+  // Pomiar albo nawyk zapisany przed chwilą może być jeszcze przeliczany.
+  await backgroundSyncs.get(userId);
+
+  const { profile } = await getFreshProfile(userId);
+  const badgeIds = profile.unseenBadges ?? [];
+  const [catalog, badges, goals] = await Promise.all([
+    getCatalog(),
+    badgeIds.length > 0 ? AchievementBadge.find({ _id: { $in: badgeIds } }) : [],
+    Goal.find({ ownerId: userId, status: 'completed', celebrationPending: true })
+      .sort({ completedAt: -1 })
+      .select('title pointsAwarded')
+      .lean(),
+  ]);
+
+  return {
+    achievements: [
+      ...unseenFromCatalog(profile, catalog),
+      ...badges.map(badge => ({
+        achievementId: badge._id.toString(),
+        name: badge.name,
+        description: badge.description,
+        pointsAwarded: badge.pointsReward,
+        rarity: badge.rarity,
+        iconUrl: badge.iconUrl,
+      })),
+    ],
+    goals: goals.map(goal => ({ id: String(goal._id), title: goal.title, points: goal.pointsAwarded ?? 0 })),
+  };
+}
+
+/**
+ * Oznacza jako obejrzane tylko to, co popup faktycznie dostał — osiągnięcie
+ * odblokowane w międzyczasie nadal czeka na swoją kolej.
+ */
+export async function markCelebrationsSeen(userId: string, seen: { achievements: string[]; goals: string[] }): Promise<void> {
+  await connectToDatabase();
+  await Promise.all([
+    seen.achievements.length > 0 &&
+      GamificationProfile.updateOne(
+        { userId },
+        {
+          $set: { 'unlocked.$[entry].seenAt': new Date() },
+          $pull: { unseenBadges: { $in: seen.achievements } },
+        },
+        { arrayFilters: [{ 'entry.key': { $in: seen.achievements }, 'entry.seenAt': { $exists: false } }] }
+      ),
+    seen.goals.length > 0 &&
+      Goal.updateMany({ _id: { $in: seen.goals }, ownerId: userId }, { $unset: { celebrationPending: '' } }),
+  ]);
+}
+
+/** Jeden odczyt dla ekranu „Cele i nagrody”. */
+export async function getOverview(userId: string): Promise<GamificationOverview> {
+  await connectToDatabase();
+
+  const { profile, stats } = await getFreshProfile(userId);
+  const todayKey = dayKey(new Date());
+
+  const levelInfo = calculateLevelFromXP(profile.experiencePoints);
+  const catalog = await getCatalog();
+  const tracks = buildTracks(catalog, stats, levelInfo.level, profile.unlocked ?? []);
+
+  const unseen = unseenFromCatalog(profile, catalog);
 
   return {
     profile: {

@@ -33,7 +33,6 @@ import { RewardsHero } from '@/components/rewards/RewardsHero';
 import { photos } from '@/lib/photos';
 import { WeeklyQuests } from '@/components/rewards/WeeklyQuests';
 import { AchievementTracks } from '@/components/rewards/AchievementTracks';
-import { RewardCelebration, type Celebration } from '@/components/rewards/RewardCelebration';
 import { TourAnchor } from '@/components/tour/TourAnchor';
 
 const errorMessage = (cause: unknown, fallback: string) => (cause instanceof Error ? cause.message : fallback);
@@ -58,7 +57,7 @@ function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
 export default function GoalsAndRewardsPage() {
   const { user } = useUser();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { overview, isLoading, error, refresh, createGoal, updateGoal, deleteGoal, completeGoal, markSeen } = useRewardsOverview(
+  const { overview, isLoading, error, refresh, createGoal, updateGoal, deleteGoal, completeGoal } = useRewardsOverview(
     Boolean(user)
   );
   const { data: trophies, refetch: refetchTrophies } = useCollection<Achievement>(
@@ -74,7 +73,6 @@ export default function GoalsAndRewardsPage() {
   const [goalToShare, setGoalToShare] = useState<GoalView | null>(null);
   const [trophyOpen, setTrophyOpen] = useState(false);
   const [trophyPrefill, setTrophyPrefill] = useState<{ title: string; description?: string } | null>(null);
-  const [celebration, setCelebration] = useState<Celebration | null>(null);
   const [completingId, setCompletingId] = useState<string | null>(null);
 
   const { stats, checkin } = useGamificationProfile();
@@ -115,22 +113,6 @@ export default function GoalsAndRewardsPage() {
     setSearchParams({}, { replace: true });
   }, [searchParams, setSearchParams]);
 
-  // Osiągnięcia odblokowane poza tym ekranem (np. przez pomiar albo bieg) czekają tu na pokazanie.
-  const unseen = overview?.unseen;
-  useEffect(() => {
-    if (!unseen || unseen.length === 0) return;
-    setCelebration(current =>
-      current ?? {
-        title:
-          unseen.length === 1
-            ? t('Nowe osiągnięcie!')
-            : `${plural(unseen.length, 'nowe osiągnięcie', 'nowe osiągnięcia', 'nowych osiągnięć')}!`,
-        unlocked: unseen,
-      }
-    );
-    void markSeen().catch(() => undefined);
-  }, [unseen, markSeen]);
-
   const openCreate = () => {
     haptic('tap');
     setEditing(null);
@@ -141,20 +123,8 @@ export default function GoalsAndRewardsPage() {
     setCompletingId(goal.id);
     try {
       const result = await completeGoal(goal.id);
-      setCelebration({
-        title: t('Cel osiągnięty!'),
-        description:
-          result.points > 0
-            ? t('„{title}” — brawo! Razem +{xp} XP.', {
-                title: goal.title,
-                xp: result.points + result.newAchievements.reduce((sum, a) => sum + a.pointsAwarded, 0),
-              })
-            : t('„{title}” — brawo!', { title: goal.title }),
-        points: result.points,
-        levelUp: result.levelUp ? result.level : null,
-        unlocked: result.newAchievements,
-      });
-      if (result.newAchievements.length > 0) void markSeen().catch(() => undefined);
+      // Sam cel i nowe osiągnięcia świętuje CelebrationHost.
+      if (result.levelUp) toast.success(t('Awans na poziom {level}', { level: result.level }));
     } catch (cause) {
       toast.error(errorMessage(cause, t('Nie udało się zamknąć celu.')));
     } finally {
@@ -397,8 +367,6 @@ export default function GoalsAndRewardsPage() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-
-      <RewardCelebration celebration={celebration} onClose={() => setCelebration(null)} />
     </div>
   );
 }

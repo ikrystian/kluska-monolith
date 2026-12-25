@@ -308,6 +308,8 @@ export async function PATCH(
     } else if (collection === 'bodyMeasurements' && doc.ownerId) {
       void onActivityLogged(doc.ownerId);
       void syncProfileWeight(doc.ownerId).catch(err => console.error('Profile weight sync failed:', err));
+    } else if (collection === 'habitlogs' && doc.ownerId) {
+      void onActivityLogged(doc.ownerId);
     }
 
     return NextResponse.json({ data: doc.toJSON() });

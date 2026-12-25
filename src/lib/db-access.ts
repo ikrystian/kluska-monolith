@@ -242,6 +242,7 @@ const policies: Record<string, CollectionPolicy> = {
       'status',
       'completedAt',
       'pointsAwarded',
+      'celebrationPending',
       'basePoints',
       'difficulty',
       'trainerApproved',

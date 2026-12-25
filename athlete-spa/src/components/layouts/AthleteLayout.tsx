@@ -26,6 +26,7 @@ import { PullToRefreshIndicator } from '@/components/pull-to-refresh-indicator';
 import { OfflineBanner } from '@/components/offline-banner';
 import { TabPreloader } from '@/components/tab-preloader';
 import { TourHost } from '@/components/tour/TourHost';
+import { CelebrationHost } from '@/components/rewards/CelebrationHost';
 import { WhatsNewHost } from '@/components/whats-new/WhatsNewHost';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
@@ -163,6 +164,7 @@ function AthleteLayoutContent() {
           <PetNotificationsBridge />
           <PetWidgetBridge />
           <TourHost />
+          <CelebrationHost />
           <WhatsNewHost />
           <TabPreloader />
         </AfterFirstPaint>

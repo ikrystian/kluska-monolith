@@ -347,7 +347,7 @@ export default function AthleteWorkoutsPage() {
 
       {/* Daily Recommendation Hero */}
       {showRecommendation && recommendation && !hasFilters && (
-        <section className="relative overflow-hidden rounded-2xl bg-card">
+        <section className="relative overflow-hidden rounded-2xl bg-card hidden">
           <div className="relative aspect-[21/9] w-full overflow-hidden bg-secondary/60 sm:aspect-[24/9]">
             <img
               src={templateCover(recommendation.template)}

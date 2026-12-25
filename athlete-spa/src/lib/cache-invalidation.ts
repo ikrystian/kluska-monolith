@@ -58,6 +58,7 @@ const NEVER_STALE = [
   '/api/spotify',
   '/api/push',
   '/api/notifications',
+  '/api/gamification/celebrations',
 ];
 
 /** Chat is self-contained and polled; a workout write must not reload it (and vice versa). */

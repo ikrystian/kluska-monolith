@@ -16,10 +16,13 @@ type CacheEntry = [string, State<unknown>];
  * the device: localStorage ends up in the phone's cloud backup, and this is
  * the most sensitive thing the app reads.
  */
-const NEVER_PERSISTED_PREFIX = '/api/health';
+const HEALTH_PREFIX = '/api/health';
+/** A restored snapshot would celebrate again what was already seen, here or on another device. */
+const CELEBRATIONS_PREFIX = '/api/gamification/celebrations';
+const NEVER_PERSISTED_PREFIXES = [HEALTH_PREFIX, CELEBRATIONS_PREFIX];
 
 function isPersistable(key: string, value: State<unknown> | undefined): boolean {
-  if (key.startsWith(NEVER_PERSISTED_PREFIX)) return false;
+  if (NEVER_PERSISTED_PREFIXES.some((prefix) => key.startsWith(prefix))) return false;
   // Only successful reads are worth restoring — replaying an old error would
   // show a failure that may no longer be true.
   return Boolean(key.startsWith('/api/') && value && value.data !== undefined && !value.error);

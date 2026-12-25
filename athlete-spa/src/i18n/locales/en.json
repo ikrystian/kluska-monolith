@@ -4321,5 +4321,7 @@
   "Usunąć konto?": "Delete account?",
   "Usuniemy Twój profil, treningi, biegi, pomiary, zdjęcia, dietę, dane o zdrowiu, rozmowy i znajomych. Nie da się tego cofnąć.": "We'll delete your profile, workouts, runs, measurements, photos, diet, health data, chats and friends. This can't be undone.",
   "Twoi podopieczni stracą trenera oraz plany i diety, które im przygotowałeś(-aś).": "Your athletes will lose their trainer and the plans and diets you made for them.",
-  "Usuń konto na stałe": "Delete account permanently"
+  "Usuń konto na stałe": "Delete account permanently",
+  "Zobacz wszystkie osiągnięcia": "See all achievements",
+  "…i jeszcze {count} {achievements}": "…and {count} more {achievements}"
 }
