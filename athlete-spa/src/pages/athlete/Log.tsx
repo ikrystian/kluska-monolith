@@ -228,7 +228,8 @@ function RestCountdown({ deadline, totalDuration, children }: { deadline: number
 
   return (
     <div className="relative overflow-hidden rounded-2xl bg-primary text-primary-foreground ring-1 ring-inset ring-white/10">
-      <div className="absolute inset-y-0 left-0 bg-black/15 transition-[width] duration-1000 ease-linear" style={{ width: `${progress * 100}%` }} />
+      {/* Moves for the whole rest, so it scales (compositor only) instead of changing width (layout every frame). */}
+      <div className="absolute inset-0 origin-left bg-black/15 transition-transform duration-1000 ease-linear" style={{ transform: `scaleX(${progress})` }} />
       <div className="relative flex items-center gap-2 py-2 pl-4 pr-2">
         <span className="font-display text-[2.5rem] font-bold leading-none tabular-nums">{formatSeconds(remaining)}</span>
         {children}
