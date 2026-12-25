@@ -570,7 +570,7 @@ function ActivityCard({
   );
 
   return (
-    <li className="border-b border-border pb-1">
+    <li className="lazy-row border-b border-border pb-1 [--row-height:12rem]">
       <div className="pb-3 pt-4">
         <CardHeader
           user={item.user}
@@ -631,7 +631,7 @@ function GoalCard({ goal, onProfileClick }: { goal: FriendGoalPost; onProfileCli
   ];
 
   return (
-    <li className="border-b border-border pb-1">
+    <li className="lazy-row border-b border-border pb-1 [--row-height:12rem]">
       <div className="pb-3 pt-4">
         <CardHeader
           user={goal.author}
@@ -705,7 +705,7 @@ function StatusCard({ status, onProfileClick }: { status: FriendStatusPost; onPr
   };
 
   return (
-    <li className="border-b border-border pb-1">
+    <li className="lazy-row border-b border-border pb-1 [--row-height:12rem]">
       <div className="pb-3 pt-4">
         <CardHeader
           user={status.author}

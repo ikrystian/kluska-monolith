@@ -667,6 +667,7 @@ export default function AthleteWorkoutsPage() {
             {visible.map(w => (
               <WorkoutGridCard
                 key={w.id}
+                className="lazy-row [--row-height:22rem]"
                 workout={w}
                 to={`/athlete/workouts/${w.id}`}
                 logs={historyLogs}
@@ -683,6 +684,7 @@ export default function AthleteWorkoutsPage() {
             {visible.map(w => (
               <WorkoutListRow
                 key={w.id}
+                className="lazy-row [--row-height:5.75rem]"
                 workout={w}
                 to={`/athlete/workouts/${w.id}`}
                 logs={historyLogs}

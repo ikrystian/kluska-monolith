@@ -529,7 +529,7 @@ export default function HistoryPage() {
                           layout
                           exit={{ opacity: 0, height: 0 }}
                           transition={{ duration: 0.2, ease: 'easeOut' }}
-                          className="overflow-hidden"
+                          className="lazy-row overflow-hidden"
                         >
                           <HistoryRow
                             item={item}
