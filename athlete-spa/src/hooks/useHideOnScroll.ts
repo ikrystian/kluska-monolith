@@ -1,4 +1,4 @@
-import { useEffect, useState, type RefObject } from 'react';
+import { useEffect } from 'react';
 
 /** Distance scrolled in one direction before the chrome reacts, so jitter doesn't flicker it. */
 const THRESHOLD = 12;
@@ -11,8 +11,13 @@ const TOP_ZONE = 24;
 const SETTLE_MS = 350;
 
 /**
- * Facebook-style chrome: `true` while the user scrolls down (hide the header and
- * bottom nav), back to `false` as soon as they scroll up or reach the top.
+ * Facebook-style chrome: `root` gets `data-chrome="hidden"` while the user
+ * scrolls down (hide the header and bottom nav), and `"visible"` again as soon
+ * as they scroll up or reach the top.
+ *
+ * The attribute is written straight to the element: a `setState` would
+ * re-render the whole layout in the middle of a scroll. The layout must not
+ * render `data-chrome` itself.
  *
  * `root` is the element wrapping the screen. Scroll events don't bubble, so they
  * are caught in the capture phase — that covers the main outlet as well as pages
@@ -21,14 +26,10 @@ const SETTLE_MS = 350;
  * loading screen first).
  */
 export function useHideOnScroll(root: HTMLElement | null, resetKey: string, enabled = true) {
-  const [hidden, setHidden] = useState(false);
-
   useEffect(() => {
-    setHidden(false);
-  }, [resetKey, enabled]);
-
-  useEffect(() => {
-    if (!root || !enabled) return;
+    if (!root) return;
+    root.dataset.chrome = 'visible';
+    if (!enabled) return;
 
     const lastTops = new WeakMap<Element, number>();
     let travelled = 0;
@@ -40,7 +41,7 @@ export function useHideOnScroll(root: HTMLElement | null, resetKey: string, enab
       current = next;
       settledAt = performance.now() + SETTLE_MS;
       travelled = 0;
-      setHidden(next);
+      root.dataset.chrome = next ? 'hidden' : 'visible';
     };
 
     const onScroll = (event: Event) => {
@@ -69,6 +70,4 @@ export function useHideOnScroll(root: HTMLElement | null, resetKey: string, enab
     root.addEventListener('scroll', onScroll, { capture: true, passive: true });
     return () => root.removeEventListener('scroll', onScroll, { capture: true });
   }, [root, enabled, resetKey]);
-
-  return hidden;
 }

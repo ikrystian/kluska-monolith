@@ -84,7 +84,7 @@ function AthleteLayoutContent() {
   const { indicatorRef } = usePullToRefresh(scrollRef, refreshAllVisible, !isActiveWorkoutSession);
   // The header and tab bar tuck away while reading down, and return on scroll up.
   const [chromeRoot, setChromeRoot] = useState<HTMLElement | null>(null);
-  const chromeHidden = useHideOnScroll(chromeRoot, location.pathname + location.search, !isActiveWorkoutSession);
+  useHideOnScroll(chromeRoot, location.pathname + location.search, !isActiveWorkoutSession);
 
   // Scroll the content container back to top on route change so the
   // page transition starts from a clean position.
@@ -165,7 +165,6 @@ function AthleteLayoutContent() {
         {isTablet && <SidePane path={getSidePanePath(location.pathname)} />}
         <main
           ref={setChromeRoot}
-          data-chrome={chromeHidden ? 'hidden' : 'visible'}
           className="group/chrome app-column relative flex h-dvh flex-col overflow-hidden bg-background"
         >
           {snow && <WinterAmbientGlow />}
