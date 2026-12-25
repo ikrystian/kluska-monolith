@@ -119,6 +119,7 @@ export function ExerciseFilters({
   onChange,
   muscleGroupOptions,
   resultCount,
+  countInPlaceholder = false,
   sort,
   onSortChange,
   trailing,
@@ -127,7 +128,7 @@ export function ExerciseFilters({
   const extraCount = countExtraFilters(filters);
   const narrowed = hasActiveExerciseFilters(filters);
   const hasSearch = filters.search.length > 0;
-  const showCount = narrowed && resultCount !== undefined;
+  const showCount = narrowed && resultCount !== undefined && (hasSearch || !countInPlaceholder);
 
   const set = (patch: Partial<ExerciseLibraryFilters>) => onChange({ ...filters, ...patch });
 
@@ -150,7 +151,12 @@ export function ExerciseFilters({
           <Input
             type="text"
             inputMode="search"
-            placeholder={t('Szukaj ćwiczeń…')}
+            aria-label={t('Szukaj ćwiczeń…')}
+            placeholder={
+              countInPlaceholder && resultCount !== undefined
+                ? t('Szukaj ({count})…', { count: resultCount })
+                : t('Szukaj ćwiczeń…')
+            }
             className={cn(
               'h-11 rounded-full bg-card pl-10',
               showCount && hasSearch ? 'pr-24' : showCount ? 'pr-16' : hasSearch ? 'pr-10' : 'pr-4',

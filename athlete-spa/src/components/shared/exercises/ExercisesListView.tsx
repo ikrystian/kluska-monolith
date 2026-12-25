@@ -88,7 +88,6 @@ export function ExercisesListView(props: ExercisesListViewProps) {
     isLoadingMore,
     error,
     hasMore,
-    totalAll,
     totalFiltered,
     queryKey,
     loadMore,
@@ -268,50 +267,40 @@ export function ExercisesListView(props: ExercisesListViewProps) {
 
   const handleToggleFavorite = (exercise: Exercise) => void toggleFavorite(exercise.id);
 
-  const countLabel = isLoading
-    ? t('Ładowanie…')
-    : totalFiltered === totalAll
-      ? t('{count} {exercises} w bazie', { count: totalAll, exercises: pluralForm(totalAll, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń') })
-      : t('{count} z {total} {exercises}', {
-          count: totalFiltered,
-          total: totalAll,
-          exercises: pluralForm(totalAll, 'ćwiczenia', 'ćwiczeń', 'ćwiczeń'),
-        });
-
   return (
     <div className="page h-full flex flex-col">
       <AdSlot placement="exercises" className="mb-3 flex-shrink-0" />
-      <div className="mb-3 flex flex-shrink-0 flex-col gap-3">
-        <div className="flex items-center justify-between gap-3">
-          <p className="min-w-0 truncate text-sm text-muted-foreground">{countLabel}</p>
-          <div data-tour="exercises-tools" className="flex flex-shrink-0 items-center gap-2">
-            {showBulkDelete && allExercises && allExercises.length > 0 && (
-              <Button
-                onClick={() => setBulkDeleteDialogOpen(true)}
-                variant="destructive"
-                className="h-10 rounded-full"
-              >
-                <Trash2 className="h-4 w-4" />
-                <span className="sr-only">{t('Usuń wszystkie ({count})', { count: allExercises.length })}</span>
-              </Button>
-            )}
-            {canCreate && (
-              <Button onClick={handleCreate} className="h-10 w-10 p-0">
-                <Plus className="h-5 w-5" />
-                <span className="sr-only">{t('Dodaj ćwiczenie')}</span>
-              </Button>
-            )}
-          </div>
-        </div>
+      <div className="mb-3 flex-shrink-0">
         <TourAnchor name="exercises-filters">
           <ExerciseFilters
             filters={filters}
             onChange={setFilters}
             muscleGroupOptions={muscleGroupOptions}
             resultCount={isLoading ? undefined : totalFiltered}
+            countInPlaceholder
             sort={sort}
             onSortChange={setSort}
-            trailing={<ViewModeToggle value={viewMode} onChange={setViewMode} />}
+            trailing={
+              <div data-tour="exercises-tools" className="flex flex-shrink-0 items-center gap-2">
+                {showBulkDelete && allExercises && allExercises.length > 0 && (
+                  <Button
+                    onClick={() => setBulkDeleteDialogOpen(true)}
+                    variant="destructive"
+                    className="h-10 rounded-full"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    <span className="sr-only">{t('Usuń wszystkie ({count})', { count: allExercises.length })}</span>
+                  </Button>
+                )}
+                {canCreate && (
+                  <Button onClick={handleCreate} className="h-10 w-10 p-0">
+                    <Plus className="h-5 w-5" />
+                    <span className="sr-only">{t('Dodaj ćwiczenie')}</span>
+                  </Button>
+                )}
+                <ViewModeToggle value={viewMode} onChange={setViewMode} />
+              </div>
+            }
           />
         </TourAnchor>
       </div>

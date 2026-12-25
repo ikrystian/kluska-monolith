@@ -42,7 +42,7 @@ export function ExerciseCardHorizontal({
     <motion.div
       whileTap={{ scale: 0.98 }}
       transition={springPress}
-      className="group flex h-[88px] cursor-pointer items-center gap-3 rounded-2xl border bg-card p-2 pr-1 transition-colors hover:border-primary/40 hover:bg-accent/40"
+      className="group flex h-[122px] cursor-pointer items-center gap-3 rounded-2xl border bg-card p-2 pr-1 transition-colors hover:border-primary/40 hover:bg-accent/40"
       onClick={() => onClick?.(exercise)}
     >
       {/* Miniatura */}

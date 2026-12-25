@@ -66,10 +66,7 @@ export function WeekStrip({ date, onChange, days, goal }: WeekStripProps) {
         <div data-tour="nutrition-day" className="space-y-2.5">
             <div className="flex items-end gap-2">
                 <div className="min-w-0 flex-1">
-                    <p className="font-poster truncate text-[2.5rem]">
-                        {isToday ? t('Dzisiaj') : date === shiftISO(today, -1) ? t('Wczoraj') : date === shiftISO(today, 1) ? t('Jutro') : formatDate(parsed, 'EEEE')}
-                    </p>
-                    <p className="font-deck mt-1 truncate text-[1rem] text-muted-foreground">
+                                       <p className="font-deck mt-1 truncate text-[1rem] text-muted-foreground">
                         {formatDate(parsed, 'd MMMM')}
                         {average !== null && <span className="tabular-nums"> · {t('śr. tygodnia {kcal} kcal', { kcal: formatKcal(average) })}</span>}
                     </p>
