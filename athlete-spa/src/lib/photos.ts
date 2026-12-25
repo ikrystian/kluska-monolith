@@ -93,8 +93,10 @@ const DAY_ROTATION = [photos.liftWoman, photos.liftRed, photos.kettlebell, photo
 /** Kadry dla planów bez okładki. */
 const GYM_ROTATION = [photos.liftWoman, photos.liftRed, photos.kettlebell, photos.liftSetup, photos.plateLoad, photos.boxing, photos.chalk];
 
-export function gymPhotoFor(date: Date): string {
-  return DAY_ROTATION[date.getDay() % DAY_ROTATION.length];
+/** Wszystkie kadry sali, zaczynając od tego na dany dzień (pokaz slajdów na ekranie "Dziś"). */
+export function gymPhotosFrom(date: Date): string[] {
+  const start = date.getDay() % DAY_ROTATION.length;
+  return [...DAY_ROTATION.slice(start), ...DAY_ROTATION.slice(0, start)];
 }
 
 /** Zdjęcie planu bez własnej okładki: ten sam plan ma zawsze ten sam kadr. */

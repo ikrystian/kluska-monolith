@@ -9,7 +9,8 @@ import type { PlannedWorkout, Workout, WorkoutLog } from '@/lib/types';
 import { formatDate, localeTag, t } from '@/i18n';
 import { useSnow } from '@/hooks/useSnow';
 import { CardFrostHighlight, SnowflakeMark } from '@/components/winter/WinterAccents';
-import { gymPhotoFor, photos, PHOTO_FOCUS } from '@/lib/photos';
+import { gymPhotosFrom, photos } from '@/lib/photos';
+import { PhotoSlideshow } from '@/components/dashboard/PhotoSlideshow';
 import type { ReactNode } from 'react';
 import { resolveWorkoutImageUrl } from '@/components/workout/template-meta';
 
@@ -30,17 +31,11 @@ interface TodayHeroProps {
   lastWorkout: WorkoutLog | undefined;
 }
 
-/** Full-bleed photo with the day's headline on it; the shared frame of every hero state. */
-function HeroFrame({ photo, children, snow, href, state }: { photo: string; children: ReactNode; snow: boolean; href?: string; state?: unknown }) {
+/** Full-bleed photo (or a slow slideshow of several) with the day's headline on it; the shared frame of every hero state. */
+function HeroFrame({ photo, children, snow, href, state }: { photo: string | readonly string[]; children: ReactNode; snow: boolean; href?: string; state?: unknown }) {
   const inner = (
     <>
-      <img
-        src={photo}
-        alt=""
-        aria-hidden
-        className="absolute inset-0 h-full w-full object-cover"
-        style={{ objectPosition: PHOTO_FOCUS[photo] ?? '50% 40%' }}
-      />
+      <PhotoSlideshow photos={typeof photo === 'string' ? [photo] : photo} />
       <span aria-hidden className="photo-scrim absolute inset-0" />
       {snow && (
         <>
@@ -166,11 +161,11 @@ export function TodayHero({ active, planned, doneToday, lastWorkout }: TodayHero
   const repeatHref = lastWorkout ? repeatWorkoutPath(lastWorkout) : '/athlete/log';
   const today = new Date();
   return (
-    <HeroFrame photo={gymPhotoFor(today)} snow={snow}>
+    <HeroFrame photo={gymPhotosFrom(today)} snow={snow}>
       <Dateline withWeekday={false} />
       <h2 className={heroTitle}>{formatDate(today, 'EEEE')}</h2>
       <p className="font-deck mt-2 max-w-[19rem] text-[1.1875rem] leading-snug text-foreground/90">
-        {t('Odpocznij albo wejdź na salę. Wybór należy do Ciebie.')}
+        {t('Rusz dupę na trening albo bądź leniwą kluską. Wybór należy do Ciebie.')}
       </p>
       <div className="mt-5 flex gap-2">
         <Button asChild className={onPhotoPrimary}>

@@ -35,7 +35,7 @@ function describe(item: FriendActivityItem): { icon: LucideIcon; label: string; 
     case 'workout':
       return {
         icon: Dumbbell,
-        label: t('{title}', { title: item.title }),
+        label: item.title,
         meta: [duration, item.exerciseCount ? t('{count} ćw.', { count: item.exerciseCount }) : null].filter(Boolean) as string[],
       };
     case 'run':
