@@ -31,6 +31,8 @@ import { resolveMediaUrl } from '@/lib/api-client';
 import { WorkoutRewards } from '@/components/rewards/WorkoutRewards';
 import { IntervalLogDetail } from '@/components/intervals/IntervalLogDetail';
 import { isIntervalLog } from '@/lib/intervals/session-log';
+import { ActivityRecords } from '@/components/records/ActivityRecords';
+import { storedRecordItems, useWorkoutRecords, workoutRecordItem } from '@/components/records/activity-records';
 import { PetCheer } from '@/components/pet/PetCheer';
 import type { WorkoutLog, Workout, UserProfile } from '@/lib/types';
 import { TrainingLevel } from '@/lib/types';
@@ -96,6 +98,11 @@ export default function HistoryDetailPage() {
   const { data: athlete } = useDoc<UserProfile>('users', isOwn ? null : workoutLog?.athleteId ?? null);
 
   useHeaderTitle(workoutLog?.workoutName);
+
+  // Details come from the server; the records saved with the workout stand in until then (or when offline).
+  const { data: records } = useWorkoutRecords(workoutLog?.status === 'completed' ? workoutLog.id : null);
+  const recordItems = records ? records.map(workoutRecordItem) : storedRecordItems(workoutLog?.newRecords ?? []);
+  const recordSets = new Set((records ?? []).map(record => `${record.exerciseIndex}:${record.setIndex}`));
 
   // Derived metrics and statistics
   const stats = useMemo(() => {
@@ -518,52 +525,8 @@ export default function HistoryDetailPage() {
         />
       )}
 
-      {/* Personal Records Celebration Banner (Peak Moment) */}
-      {workoutLog.newRecords && workoutLog.newRecords.length > 0 && (
-        <section className="rounded-2xl bg-food/15 p-4">
-          <div className="flex items-center gap-2.5">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-food text-black">
-              <Trophy className="h-5 w-5" />
-            </span>
-            <div>
-              <div className="flex items-center gap-1.5">
-                <h3 className="text-[15px] font-bold">{t('Nowy rekord życiowy')}</h3>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {t('Świetna forma! W tym treningu pobiłeś {records}.', {
-                  records: plural(workoutLog.newRecords.length, 'rekord', 'rekordy', 'rekordów'),
-                })}
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-4 grid gap-2.5">
-            {workoutLog.newRecords.map((record, idx) => (
-              <div
-                key={idx}
-                className="flex items-center justify-between gap-3 rounded-xl border border-food/30 bg-background/80 p-3 shadow-xs backdrop-blur-xs"
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-foreground">{record.exerciseName}</p>
-                  <p className="text-xs text-food font-semibold">
-                    {record.type === 'max_weight' && t('Maksymalny ciężar')}
-                    {record.type === 'max_reps' && t('Maksymalna liczba powtórzeń')}
-                    {record.type === 'max_duration' && t('Czas maksymalny')}
-                  </p>
-                </div>
-                <Badge className="shrink-0 bg-food/20 text-food font-mono text-xs font-bold border-food/30">
-                  {record.type === 'max_weight' &&
-                    (record.reps === undefined
-                      ? `${record.value} kg`
-                      : t('{value} kg @ {count} powt.', { value: record.value, count: record.reps }))}
-                  {record.type === 'max_reps' && t('{count} powt.', { count: record.value })}
-                  {record.type === 'max_duration' && `${record.value} s`}
-                </Badge>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      {/* Personal records, with the result each one beat */}
+      <ActivityRecords items={recordItems} />
 
       {/* Muscle Groups Distribution */}
       {stats?.muscleGroups && stats.muscleGroups.length > 0 && (
@@ -723,6 +686,11 @@ export default function HistoryDetailPage() {
                             {setIndex + 1}
                           </span>
                           <SetTypeBadge type={set.type} showLabel={false} />
+                          {recordSets.has(`${exIndex}:${setIndex}`) && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-food/20 px-2 py-0.5 text-[11px] font-bold text-food">
+                              <Trophy className="h-3 w-3" /> {t('Rekord')}
+                            </span>
+                          )}
                         </div>
 
                         <div className="flex items-center gap-3 font-mono">

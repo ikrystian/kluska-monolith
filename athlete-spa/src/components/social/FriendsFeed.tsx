@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { useSWRConfig } from 'swr';
 import { format } from 'date-fns';
 import {
@@ -27,7 +28,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
 import { apiFetch, resolveMediaUrl } from '@/lib/api-client';
 import { resolveStoredImageUrl } from '@/lib/upload';
-import { useUser } from '@/lib/db-hooks';
+import { useCollection, useUser } from '@/lib/db-hooks';
+import type { UserProfile } from '@/lib/types';
 import { toast } from '@/hooks/use-toast';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
@@ -76,6 +78,14 @@ export function FriendsFeed({ meSummary, onProfileClick, onOpenPeople, onCreateP
   // Goals only enrich the feed, so a failed request (e.g. a backend without the endpoint yet) just leaves them out.
   const { data: goals, isLoading: goalsLoading, mutate: refetchGoals } = useFriendGoals();
   const [filter, setFilter] = useState<FeedFilter>('all');
+
+  // Friends' workouts are private to them; the API opens them only to their own trainer.
+  const { user } = useUser();
+  const { data: trainees } = useCollection<UserProfile>(user?.role === 'trainer' ? 'users' : null, {
+    role: 'athlete',
+    trainerId: user?.uid,
+  });
+  const traineeIds = useMemo(() => new Set((trainees ?? []).map(trainee => trainee.id)), [trainees]);
 
   const friends = friendsData?.friends ?? [];
   const incoming = friendsData?.incoming ?? [];
@@ -292,7 +302,14 @@ export function FriendsFeed({ meSummary, onProfileClick, onOpenPeople, onCreateP
                 {group.entries.map(entry => {
                   switch (entry.kind) {
                     case 'activity':
-                      return <ActivityCard key={entry.key} item={entry.item} onProfileClick={onProfileClick} />;
+                      return (
+                        <ActivityCard
+                          key={entry.key}
+                          item={entry.item}
+                          onProfileClick={onProfileClick}
+                          detailsHref={traineeIds.has(entry.userId) ? activityDetailsHref(entry.item) : undefined}
+                        />
+                      );
                     case 'goal':
                       return <GoalCard key={entry.key} goal={entry.goal} onProfileClick={onProfileClick} />;
                     case 'status':
@@ -418,6 +435,13 @@ const STRAVA_SPORTS: Record<string, { label: string; icon: LucideIcon }> = {
   Swim: { label: t('Pływanie'), icon: Waves },
 };
 
+/** Page with the full record of an activity; Strava details are only available to the connected account. */
+function activityDetailsHref(item: FriendActivityItem): string | undefined {
+  if (item.type === 'workout') return `/athlete/history/${item.id}`;
+  if (item.type === 'run') return `/athlete/running/${item.id}`;
+  return undefined;
+}
+
 function activityView(item: FriendActivityItem): {
   icon: LucideIcon;
   color: string;
@@ -505,10 +529,52 @@ function CardHeader({
   );
 }
 
-function ActivityCard({ item, onProfileClick }: { item: FriendActivityItem; onProfileClick: (userId: string) => void }) {
+function ActivityCard({
+  item,
+  onProfileClick,
+  detailsHref,
+}: {
+  item: FriendActivityItem;
+  onProfileClick: (userId: string) => void;
+  /** Set when the viewer may open the full record of this activity. */
+  detailsHref?: string;
+}) {
   const { icon: Icon, color, kind, title, stats } = activityView(item);
   const [photoFailed, setPhotoFailed] = useState(false);
   const photo = item.photoUrl && !photoFailed ? resolveMediaUrl(resolveStoredImageUrl(item.photoUrl)) : undefined;
+
+  const content = (
+    <>
+      <div className="mt-3">
+        <span
+          className="eyebrow inline-flex items-center gap-1"
+          style={{ color }}
+        >
+          {kind}
+        </span>
+        <h4 className="mt-1.5 font-display text-[1.625rem] font-extrabold uppercase leading-[0.95]">{title}</h4>
+      </div>
+
+      {photo && (
+        <div className="relative isolate mt-3 aspect-[4/3] w-full overflow-hidden rounded-lg bg-secondary">
+          <img
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 -z-10 h-full w-full scale-110 object-cover blur-xl"
+            src={photo}
+            alt=""
+            loading="lazy"
+          />
+          <img
+            className="m-auto max-h-full object-contain"
+            src={photo}
+            alt={t('Zdjęcie z treningu: {name}', { name: title })}
+            loading="lazy"
+            onError={() => setPhotoFailed(true)}
+          />
+        </div>
+      )}
+    </>
+  );
 
   return (
     <li className="border-b border-border pb-1">
@@ -525,33 +591,16 @@ function ActivityCard({ item, onProfileClick }: { item: FriendActivityItem; onPr
           }
         />
 
-        <div className="mt-3">
-          <span
-            className="eyebrow inline-flex items-center gap-1"
-            style={{ color }}
-          >
-            {kind}
-          </span>
-          <h4 className="mt-1.5 font-display text-[1.625rem] font-extrabold uppercase leading-[0.95]">{title}</h4>
-        </div>
-
-        {photo && (
-          <div className="relative isolate mt-3 aspect-[4/3] w-full overflow-hidden rounded-lg bg-secondary">
-            <img
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 -z-10 h-full w-full scale-110 object-cover blur-xl"
-              src={photo}
-              alt=""
-              loading="lazy"
-            />
-            <img
-              className="m-auto max-h-full object-contain"
-              src={photo}
-              alt={t('Zdjęcie z treningu: {name}', { name: title })}
-              loading="lazy"
-              onError={() => setPhotoFailed(true)}
-            />
-          </div>
+        {detailsHref ? (
+          <Link to={detailsHref} className="press-card block">
+            {content}
+            <span className="font-label mt-3 flex items-center gap-1 text-[11px] font-bold text-primary">
+              {item.type === 'run' ? t('Szczegóły biegu') : t('Szczegóły treningu')}
+              <ChevronRight className="h-3.5 w-3.5" />
+            </span>
+          </Link>
+        ) : (
+          content
         )}
       </div>
 

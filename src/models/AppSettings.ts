@@ -18,6 +18,8 @@ export interface IAppSettings extends Document {
    * (athlete SPA → Ustawienia → Typ konta). Off until an admin enables it.
    */
   trainerSignupEnabled: boolean;
+  /** Whether the athlete app's trainers screen shows the featured trainer section. */
+  featuredTrainerEnabled: boolean;
   /** Kiedy ścieżki osiągnięć zostały skopiowane z kodu do bazy (jednorazowo). */
   achievementTracksSeededAt?: Date;
   createdAt: Date;
@@ -30,6 +32,7 @@ const AppSettingsSchema = new Schema<IAppSettings>(
     halloweenEnabled: { type: Boolean, default: true },
     snowEnabled: { type: Boolean, default: false },
     trainerSignupEnabled: { type: Boolean, default: false },
+    featuredTrainerEnabled: { type: Boolean, default: false },
     achievementTracksSeededAt: { type: Date },
   },
   { timestamps: true }

@@ -10,7 +10,9 @@ import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { useDoc } from '@/lib/db-hooks';
+import { useDoc, useUser } from '@/lib/db-hooks';
+import { ActivityRecords } from '@/components/records/ActivityRecords';
+import { runRecordItem, useRunRecords } from '@/components/records/activity-records';
 import { PetCheer } from '@/components/pet/PetCheer';
 import { apiFetch } from '@/lib/api-client';
 import { computeElevationGain, computeRunSplits } from '@/lib/geo';
@@ -19,7 +21,7 @@ import { useThresholdPace } from '@/hooks/useThresholdPace';
 import { PaceDistribution } from '@/components/running/PaceDistribution';
 import { useHeaderTitle } from '@/contexts/HeaderTitleContext';
 import { getRunningSessionName } from '@/components/running/running-format';
-import type { RunningSession } from '@/lib/types';
+import type { RunningSession, UserProfile } from '@/lib/types';
 import { formatDate, formatDecimal, formatNumber, t } from '@/i18n';
 
 // Mapbox GL + its CSS only load when a run with a saved route is opened.
@@ -56,8 +58,15 @@ export default function RunDetailPage() {
 
   const { data: session, isLoading } = useDoc<RunningSession>('runningSessions', sessionId ?? null);
 
+  // A trainer opens an athlete's run from the feed or a notification: same details, minus the owner's own actions.
+  const { user } = useUser();
+  const isOwn = !session || !user || session.ownerId === user.uid;
+  const { data: athlete } = useDoc<UserProfile>('users', isOwn ? null : session.ownerId);
+
   const runName = useMemo(() => (session ? getRunningSessionName(session) : null), [session]);
   useHeaderTitle(runName);
+
+  const { data: records } = useRunRecords(session?.id ?? null);
 
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
   const [summary, setSummary] = useState<string | null>(null);
@@ -109,7 +118,8 @@ export default function RunDetailPage() {
   }, [session]);
 
   const { thresholdSecPerKm, source: thresholdSource, setThresholdPace } = useThresholdPace(
-    session?.avgPace ? (session.avgPace * 60) / 1.15 : 300
+    session?.avgPace ? (session.avgPace * 60) / 1.15 : 300,
+    session?.ownerId
   );
 
   if (isLoading) {
@@ -147,7 +157,7 @@ export default function RunDetailPage() {
 
   return (
     <div className="page space-y-4">
-      {session.rewards && (
+      {isOwn && session.rewards && (
         <PetCheer
           pet={session.rewards.pet}
           coins={session.rewards.coins}
@@ -161,14 +171,18 @@ export default function RunDetailPage() {
           }
         />
       )}
+      <ActivityRecords items={(records ?? []).map(runRecordItem)} />
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             {formatDate(new Date(session.date), 'EEEE, d MMMM yyyy, HH:mm')}
-            <Button variant="outline" size="sm" className="ml-auto" onClick={handleOpenSummary}>
-              <Sparkles className="mr-2 h-4 w-4" /> {t('Zobacz podsumowanie')}
-            </Button>
+            {isOwn && (
+              <Button variant="outline" size="sm" className="ml-auto" onClick={handleOpenSummary}>
+                <Sparkles className="mr-2 h-4 w-4" /> {t('Zobacz podsumowanie')}
+              </Button>
+            )}
           </CardTitle>
+          {!isOwn && athlete?.name && <p className="text-sm text-muted-foreground">{athlete.name}</p>}
         </CardHeader>
         <CardContent>
           <div className="space-y-6">
@@ -225,6 +239,7 @@ export default function RunDetailPage() {
                   thresholdSecPerKm={thresholdSecPerKm}
                   thresholdSource={thresholdSource}
                   onThresholdChange={setThresholdPace}
+                  isOwn={isOwn}
                 />
               </>
             )}

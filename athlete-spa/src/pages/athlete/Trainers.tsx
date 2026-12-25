@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
+import { useFeaturedTrainer } from '@/hooks/useFeaturedTrainer';
 import { TrainerAvatar } from '@/components/trainers/TrainerAvatar';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { AVAILABILITY, MODE_LABEL, publishedCard } from '@/components/trainers/trainer-meta';
@@ -183,6 +184,7 @@ function TrainerCard({ trainer }: { trainer: UserProfile }) {
 
 export default function AthleteTrainersPage() {
   const { user } = useUser();
+  const showFeaturedTrainer = useFeaturedTrainer();
   const [query, setQuery] = useState('');
   const [city, setCity] = useState<string | null>(null);
   const [modeFilter, setModeFilter] = useState<'all' | 'online' | 'gym'>('all');
@@ -312,8 +314,8 @@ export default function AthleteTrainersPage() {
         </section>
       )}
 
-      {/* Featured Lead Coach Spotlight (when user doesn't have an assigned coach) */}
-      {!myTrainer && leadTrainer && !hasActiveFilters && (
+      {/* Featured Lead Coach Spotlight (switched on by an admin, for users without an assigned coach) */}
+      {showFeaturedTrainer && !myTrainer && leadTrainer && !hasActiveFilters && (
         <section aria-label={t('Wyróżniony trener')}>
           <div className="relative overflow-hidden rounded-3xl border border-primary/30 bg-gradient-to-br from-primary/10 via-card to-background/90 p-4 shadow-sm sm:p-5">
             <div className="flex items-center justify-between">

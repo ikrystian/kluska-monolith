@@ -16,10 +16,12 @@ const MIN_PLAUSIBLE_THRESHOLD = 165;
  * fastest run of 3 km+, fetched as one document per source (sorted
  * server-side) so the GPS point arrays of the whole history never load.
  * `fallbackSecPerKm` covers athletes with no qualifying run yet.
+ * `athleteId` is whose pace it is, when a trainer views an athlete's run; defaults to the caller.
  */
-export function useThresholdPace(fallbackSecPerKm: number) {
+export function useThresholdPace(fallbackSecPerKm: number, athleteId?: string) {
   const { user } = useUser();
-  const storageKey = user?.uid ? `athlete-spa:threshold-pace:${user.uid}` : null;
+  const ownerId = athleteId ?? user?.uid;
+  const storageKey = ownerId ? `athlete-spa:threshold-pace:${ownerId}` : null;
   const [override, setOverride] = useState<number | null>(null);
 
   useEffect(() => {
@@ -34,13 +36,13 @@ export function useThresholdPace(fallbackSecPerKm: number) {
 
   const { data: fastestSession } = useCollection<RunningSession>(
     user ? 'runningSessions' : null,
-    { ownerId: user?.uid, distance: { $gte: MIN_RUN_KM }, avgPace: { $gt: 0 } },
+    { ownerId, distance: { $gte: MIN_RUN_KM }, avgPace: { $gt: 0 } },
     { sort: { avgPace: 1 }, limit: 1, omit: RUN_LIST_OMIT }
   );
 
   const { data: fastestStrava } = useCollection<StravaActivity>(
     user ? 'stravaActivities' : null,
-    { ownerId: user?.uid, distance: { $gte: MIN_RUN_KM * 1000 }, averageSpeed: { $gt: 0 } },
+    { ownerId, distance: { $gte: MIN_RUN_KM * 1000 }, averageSpeed: { $gt: 0 } },
     { sort: { averageSpeed: -1 }, limit: 1 }
   );
 

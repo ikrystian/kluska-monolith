@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Ghost, Settings, Snowflake, UserCog, type LucideIcon } from 'lucide-react';
+import { Ghost, Settings, Snowflake, Sparkles, UserCog, type LucideIcon } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -18,6 +18,7 @@ interface AppSettings {
   halloweenEnabled: boolean;
   snowEnabled: boolean;
   trainerSignupEnabled: boolean;
+  featuredTrainerEnabled: boolean;
 }
 
 interface SettingToggle {
@@ -72,11 +73,29 @@ const ACCOUNTS: SettingToggle[] = [
   },
 ];
 
+const TRAINERS: SettingToggle[] = [
+  {
+    key: 'featuredTrainerEnabled',
+    id: 'featured-trainer-enabled',
+    title: 'Sekcja wyróżnionego trenera',
+    icon: Sparkles,
+    description:
+      'Baner „Polecany Trener Główny” na górze listy trenerów w aplikacji sportowca. Widzą go tylko osoby bez przypisanego trenera. Gdy wyłączony, trener nadal jest na zwykłej liście.',
+    enabledMessage: 'Sekcja wyróżnionego trenera została włączona.',
+    disabledMessage: 'Sekcja wyróżnionego trenera została ukryta.',
+  },
+];
+
 const GROUPS: SettingGroup[] = [
   {
     title: 'Konta',
     description: 'Co użytkownicy mogą zmienić w swoim koncie.',
     toggles: ACCOUNTS,
+  },
+  {
+    title: 'Trenerzy',
+    description: 'Co sportowcy widzą na ekranie z listą trenerów.',
+    toggles: TRAINERS,
   },
   {
     title: 'Motywy sezonowe',

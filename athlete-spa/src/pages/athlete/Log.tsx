@@ -50,6 +50,7 @@ import { rpeToRir } from '@/components/workout/RpeSelector';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ExerciseHistoryBadge } from '@/components/workout/ExerciseProgressIndicator';
 import { SpotifyWidget } from '@/components/workout/SpotifyWidget';
+import { ExerciseThumb } from '@/components/shared/exercises/ExerciseCardParts';
 import { AddExerciseSheet } from '@/components/workout/AddExerciseSheet';
 import {
   AlertDialog,
@@ -364,6 +365,9 @@ function WorkoutBuilderView({ initialData, onStart, onCancel }: { initialData: L
                         <span className="w-5 shrink-0 text-center font-display text-xl font-bold tabular-nums text-muted-foreground">
                           {index + 1}
                         </span>
+                        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-secondary">
+                          {exerciseDetails && <ExerciseThumb exercise={exerciseDetails} iconClassName="h-5 w-5" />}
+                        </div>
                         <div className="min-w-0 flex-1">
                           <p className="line-clamp-2 text-[15px] font-semibold leading-tight">{exerciseDetails?.name || (isLoadingExercises ? t('Ładowanie...') : t('Nieznane ćwiczenie'))}</p>
                           <p className="truncate text-xs text-muted-foreground">

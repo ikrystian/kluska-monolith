@@ -8,6 +8,8 @@ export interface AppSettingsData {
   snowEnabled: boolean;
   /** Athletes may switch their account to a trainer account. */
   trainerSignupEnabled: boolean;
+  /** The featured trainer section on the athlete app's trainers screen. */
+  featuredTrainerEnabled: boolean;
 }
 
 const SETTINGS_TTL_MS = 5 * 60_000;
@@ -17,6 +19,7 @@ const DEFAULTS: AppSettingsData = {
   snowEnabled: false,
   // Chwilowo zablokowane; admin włącza w /admin/settings.
   trainerSignupEnabled: false,
+  featuredTrainerEnabled: false,
 };
 
 function toSettingsData(doc: Partial<AppSettingsData> | null): AppSettingsData {
@@ -24,6 +27,7 @@ function toSettingsData(doc: Partial<AppSettingsData> | null): AppSettingsData {
     halloweenEnabled: doc?.halloweenEnabled ?? DEFAULTS.halloweenEnabled,
     snowEnabled: doc?.snowEnabled ?? DEFAULTS.snowEnabled,
     trainerSignupEnabled: doc?.trainerSignupEnabled ?? DEFAULTS.trainerSignupEnabled,
+    featuredTrainerEnabled: doc?.featuredTrainerEnabled ?? DEFAULTS.featuredTrainerEnabled,
   };
 }
 

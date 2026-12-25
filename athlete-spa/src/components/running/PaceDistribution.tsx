@@ -27,10 +27,18 @@ interface PaceDistributionProps {
   thresholdSecPerKm: number;
   thresholdSource: keyof typeof SOURCE_LABEL;
   onThresholdChange: (secPerKm: number | null) => void;
+  /** False when a trainer views an athlete's run. */
+  isOwn?: boolean;
 }
 
 /** Strava-style "pace distribution": time spent in each pace zone as a bar chart. */
-export function PaceDistribution({ samples, thresholdSecPerKm, thresholdSource, onThresholdChange }: PaceDistributionProps) {
+export function PaceDistribution({
+  samples,
+  thresholdSecPerKm,
+  thresholdSource,
+  onThresholdChange,
+  isOwn = true,
+}: PaceDistributionProps) {
   const buckets = useMemo(() => paceDistribution(samples, thresholdSecPerKm), [samples, thresholdSecPerKm]);
   const maxPct = Math.max(...buckets.map(b => b.pct), 1);
 
@@ -51,7 +59,10 @@ export function PaceDistribution({ samples, thresholdSecPerKm, thresholdSource, 
           <p className="text-xs text-muted-foreground">
             {t('Tempo progowe {pace}/km · {source}', {
               pace: formatPaceSec(thresholdSecPerKm),
-              source: SOURCE_LABEL[thresholdSource],
+              source:
+                !isOwn && thresholdSource === 'estimated'
+                  ? t('szacowane z najszybszego biegu sportowca')
+                  : SOURCE_LABEL[thresholdSource],
             })}
           </p>
         </div>

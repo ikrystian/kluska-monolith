@@ -18,6 +18,8 @@ import {
   type PaceSample,
 } from '@/lib/run-pace';
 import { useThresholdPace } from '@/hooks/useThresholdPace';
+import { ActivityRecords } from '@/components/records/ActivityRecords';
+import { runRecordItem, useRunRecords } from '@/components/records/activity-records';
 import { PaceDistribution } from '@/components/running/PaceDistribution';
 import { useHeaderTitle } from '@/contexts/HeaderTitleContext';
 import { formatDate, formatDecimal, plural, t } from '@/i18n';
@@ -101,6 +103,7 @@ export default function RunDetailStravaPage() {
   const [error, setError] = useState<string | null>(null);
 
   useHeaderTitle(activity?.name);
+  const { data: records } = useRunRecords(activityId ?? null, 'strava');
 
   useEffect(() => {
     if (!activityId) return;
@@ -164,7 +167,8 @@ export default function RunDetailStravaPage() {
   );
 
   return (
-    <div className="page">
+    <div className="page space-y-4">
+      <ActivityRecords items={(records ?? []).map(runRecordItem)} />
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
