@@ -1,7 +1,7 @@
 'use client';
 
 import { apiFetch } from '@/lib/api-client';
-import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import { useState, useEffect, useMemo, useRef, useCallback, type ReactNode } from 'react';
 import { useForm, useFieldArray, FormProvider, useFormContext, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -32,7 +32,7 @@ import { useExerciseHistory } from '@/hooks/useExerciseHistory';
 import { suggestSet } from '@/lib/weight-suggestion';
 import { SetSuggestionRow } from '@/components/workout/SetSuggestionRow';
 import { noteExercises, useExercisesByIds } from '@/hooks/useExercisesByIds';
-import { useRestTimer } from '@/hooks/useRestTimer';
+import { secondsUntil, useRestTimer } from '@/hooks/useRestTimer';
 import { useWakeLock } from '@/hooks/useWakeLock';
 import { useWorkoutGym } from '@/hooks/useWorkoutGym';
 import { DetectedGym } from '@/components/workout/DetectedGym';
@@ -203,6 +203,38 @@ function ElapsedClock({ startTime }: { startTime: Date }) {
   }, []);
   const seconds = Math.max(0, Math.round((Date.now() - startTime.getTime()) / 1000));
   return <span className="font-display text-[1.875rem] font-bold leading-none tabular-nums">{formatSeconds(seconds)}</span>;
+}
+
+/**
+ * Rest countdown: elapsed share as the bar's background, seconds on top.
+ * Ticks on its own for the same reason as `ElapsedClock`; the timer itself
+ * (cue, notification, completion) lives in `useRestTimer`.
+ */
+function RestCountdown({ deadline, totalDuration, children }: { deadline: number | null; totalDuration: number; children: ReactNode }) {
+  const [remaining, setRemaining] = useState(() => (deadline === null ? 0 : secondsUntil(deadline)));
+  useEffect(() => {
+    if (deadline === null) return;
+    const sync = () => setRemaining(secondsUntil(deadline));
+    sync();
+    const id = setInterval(sync, 250);
+    // Back from the background: catch up at once instead of on the next tick.
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, [deadline]);
+  const progress = totalDuration > 0 ? (totalDuration - remaining) / totalDuration : 0;
+
+  return (
+    <div className="relative overflow-hidden rounded-2xl bg-primary text-primary-foreground ring-1 ring-inset ring-white/10">
+      <div className="absolute inset-y-0 left-0 bg-black/15 transition-[width] duration-1000 ease-linear" style={{ width: `${progress * 100}%` }} />
+      <div className="relative flex items-center gap-2 py-2 pl-4 pr-2">
+        <span className="font-display text-[2.5rem] font-bold leading-none tabular-nums">{formatSeconds(remaining)}</span>
+        {children}
+      </div>
+    </div>
+  );
 }
 
 // --- SCHEMA DEFINITIONS ---
@@ -510,7 +542,8 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
 
   // Transient rest countdown shown after checking off a set in list mode
   const [isResting, setIsResting] = useState(false);
-  const restTimer = useRestTimer(() => setIsResting(false));
+  // No ticking here: this component is the whole session screen, <RestCountdown> counts the seconds.
+  const restTimer = useRestTimer(() => setIsResting(false), { tick: false });
 
   // A set takes minutes of not touching the phone — keep the screen on until
   // the athlete reaches the summary screen.
@@ -1392,31 +1425,25 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                     exit={{ opacity: 0, y: 16 }}
                     className="app-column fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-40 px-2 pb-1.5"
                   >
-                    <div className="relative overflow-hidden rounded-2xl bg-primary text-primary-foreground ring-1 ring-inset ring-white/10">
-                      <div className="absolute inset-y-0 left-0 bg-black/15 transition-[width] duration-1000 ease-linear" style={{ width: `${restTimer.progress * 100}%` }} />
-                      <div className="relative flex items-center gap-2 py-2 pl-4 pr-2">
-                        <span className="font-display text-[2.5rem] font-bold leading-none tabular-nums">
-                          {formatSeconds(restTimer.timeRemaining)}
-                        </span>
-                        <span className="min-w-0 flex-1 truncate text-[13px] font-semibold opacity-80">{t('Przerwa')}</span>
-                        <button
-                          type="button"
-                          onClick={() => restTimer.addTime(15)}
-                          aria-label={t('Wydłuż przerwę o 15 sekund')}
-                          className="press h-10 shrink-0 rounded-xl bg-black/15 px-3 text-sm font-semibold tabular-nums active:bg-black/25"
-                        >
-                          +15 s
-                        </button>
-                        <button
-                          type="button"
-                          onClick={dismissRest}
-                          aria-label={t('Pomiń przerwę')}
-                          className="press grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-black/15 active:bg-black/25"
-                        >
-                          <X className="h-5 w-5" />
-                        </button>
-                      </div>
-                    </div>
+                    <RestCountdown deadline={restTimer.deadline} totalDuration={restTimer.totalDuration}>
+                      <span className="min-w-0 flex-1 truncate text-[13px] font-semibold opacity-80">{t('Przerwa')}</span>
+                      <button
+                        type="button"
+                        onClick={() => restTimer.addTime(15)}
+                        aria-label={t('Wydłuż przerwę o 15 sekund')}
+                        className="press h-10 shrink-0 rounded-xl bg-black/15 px-3 text-sm font-semibold tabular-nums active:bg-black/25"
+                      >
+                        +15 s
+                      </button>
+                      <button
+                        type="button"
+                        onClick={dismissRest}
+                        aria-label={t('Pomiń przerwę')}
+                        className="press grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-black/15 active:bg-black/25"
+                      >
+                        <X className="h-5 w-5" />
+                      </button>
+                    </RestCountdown>
                   </motion.div>
                 )}
               </AnimatePresence>
