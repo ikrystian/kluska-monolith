@@ -8,6 +8,7 @@ import { BottomNav } from '@/components/bottom-nav';
 import { ActiveWorkoutProvider } from '@/contexts/ActiveWorkoutContext';
 import { HeaderTitleProvider } from '@/contexts/HeaderTitleContext';
 import { ActiveWorkoutWidget } from '@/components/workout/ActiveWorkoutWidget';
+import { AfterFirstPaint } from '@/components/after-first-paint';
 import { NativeWidgetBridge } from '@/components/native-widget-bridge';
 import { HealthSyncBridge } from '@/components/health-sync-bridge';
 import { PetNotificationsBridge } from '@/components/pet/PetNotificationsBridge';
@@ -156,11 +157,13 @@ function AthleteLayoutContent() {
     <ActiveWorkoutProvider>
       <HeaderTitleProvider>
         <NativeWidgetBridge />
-        <HealthSyncBridge />
-        <PetNotificationsBridge />
-        <PetWidgetBridge />
-        <TourHost />
-        <WhatsNewHost />
+        <AfterFirstPaint>
+          <HealthSyncBridge />
+          <PetNotificationsBridge />
+          <PetWidgetBridge />
+          <TourHost />
+          <WhatsNewHost />
+        </AfterFirstPaint>
         <div className="app-shell" data-split={isTablet ? '' : undefined}>
         {isTablet && <SidePane path={getSidePanePath(location.pathname)} />}
         <main
