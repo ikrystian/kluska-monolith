@@ -1,8 +1,8 @@
 'use client';
 
 import { apiFetch } from '@/lib/api-client';
-import { useState, useEffect, useMemo, useRef, useCallback, type ReactNode } from 'react';
-import { useForm, useFieldArray, FormProvider, useFormContext, type Resolver } from 'react-hook-form';
+import { useState, useEffect, useMemo, useRef, useCallback, memo, type ReactNode } from 'react';
+import { useForm, useFieldArray, useWatch, FormProvider, useFormContext, type Control, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { PlusCircle, Trash2, Copy, Save, Loader2, Dumbbell, ArrowLeft, ArrowRight, Play, ChevronDown, LayoutList, GalleryHorizontal, Check, Timer, AlertCircle, Minus, Plus, X, Camera, Image as ImageIcon, Footprints, BookOpen, House } from 'lucide-react';
@@ -489,6 +489,119 @@ function ExerciseRail({ statuses, activeIndex, onSelect }: {
   );
 }
 
+// --- LIVE PIECES OF THE SESSION SCREEN ---
+// Each watches the form on its own. ActiveWorkoutView must not call
+// `form.watch(name)`: that re-renders the whole session on every keystroke.
+type LogControl = Control<LogFormValues>;
+
+function useLiveSeries(control: LogControl): LogFormValues['exerciseSeries'] {
+  return useWatch({ control, name: 'exerciseSeries' }) ?? [];
+}
+
+const countSets = (series: LogFormValues['exerciseSeries']) => ({
+  total: series.reduce((acc, s) => acc + (s.sets?.length ?? 0), 0),
+  completed: series.reduce((acc, s) => acc + (s.sets?.filter(set => set.completed).length ?? 0), 0),
+});
+
+function WorkoutTitle({ control }: { control: LogControl }) {
+  return <>{useWatch({ control, name: 'workoutName' }) || t('Trening')}</>;
+}
+
+function SessionCounts({ control }: { control: LogControl }) {
+  const series = useLiveSeries(control);
+  const { total, completed } = countSets(series);
+  return <>{t('{done}/{total} serii · {count} ćw.', { done: completed, total, count: series.length })}</>;
+}
+
+/** One segment per exercise, so the whole session's shape is visible at a glance. */
+function SessionSegments({ control }: { control: LogControl }) {
+  const series = useLiveSeries(control);
+  return (
+    <div className="mt-2 flex gap-1" aria-hidden>
+      {series.map((s, i) => {
+        const total = s.sets?.length ?? 0;
+        const done = s.sets?.filter(set => set.completed).length ?? 0;
+        return (
+          <span key={i} className="h-1 flex-1 overflow-hidden rounded-full bg-secondary">
+            <span
+              className={cn('block h-full rounded-full transition-[width] duration-300', total > 0 && done === total ? 'bg-volt' : 'bg-primary')}
+              style={{ width: `${total > 0 ? (done / total) * 100 : 0}%` }}
+            />
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+function LiveExerciseRail({ control, exercises, activeIndex, onSelect }: {
+  control: LogControl;
+  exercises: Exercise[] | null;
+  activeIndex: number;
+  onSelect: (index: number) => void;
+}) {
+  const statuses = useLiveSeries(control).map(s => {
+    const total = s.sets?.length ?? 0;
+    const done = s.sets?.filter(set => set.completed).length ?? 0;
+    return {
+      name: exercises?.find(ex => ex.id === s.exerciseId)?.name ?? t('Ćwiczenie'),
+      isComplete: total > 0 && done === total,
+    };
+  });
+  return <ExerciseRail statuses={statuses} activeIndex={activeIndex} onSelect={onSelect} />;
+}
+
+/**
+ * Mirrors the in-progress workout on the Android home-screen widget until the
+ * athlete reaches the summary screen. Leaving the session mid-workout keeps it
+ * there (without the set button — nothing is left to act on it). Must stay
+ * mounted on the summary screen, where it clears the widget.
+ */
+function WorkoutLiveWidget({ control, exercises, activeExerciseIndex, isFinished, notice, restEndsAt, workoutLogId, startTime }: {
+  control: LogControl;
+  exercises: Exercise[] | null;
+  activeExerciseIndex: number;
+  isFinished: boolean;
+  /** Why the widget's last "✓ Seria" did nothing; stands in for the next set. */
+  notice: string | null;
+  restEndsAt: number | null;
+  workoutLogId: string | null;
+  startTime: Date;
+}) {
+  const series = useLiveSeries(control);
+  const workoutName = useWatch({ control, name: 'workoutName' });
+  const { total, completed } = countSets(series);
+  const current = series.find(s => (s.sets?.length ?? 0) > 0 && s.sets.some(set => !set.completed)) ?? series[activeExerciseIndex];
+  const currentExercise = exercises?.find(ex => ex.id === current?.exerciseId);
+  const nextSetIndex = current?.sets?.findIndex(set => !set.completed) ?? -1;
+  const nextSet =
+    nextSetIndex >= 0
+      ? describeSetForWidget(currentExercise?.type ?? 'weight', current.sets[nextSetIndex], nextSetIndex + 1, current.sets.length)
+      : t('Wszystkie serie zrobione');
+  const workoutPath = workoutLogId ? `/athlete/log?logId=${workoutLogId}` : '/athlete';
+
+  useLiveWidget(
+    isFinished
+      ? null
+      : {
+        activity: 'workout',
+        title: workoutName || t('Trening'),
+        line1: currentExercise?.name || t('{done}/{total} serii', { done: completed, total }),
+        line2: notice ?? nextSet,
+        setsDone: completed,
+        setsTotal: total,
+        restEndsAt,
+        running: true,
+        openPath: workoutPath,
+        finishPath: workoutLogId ? `${workoutPath}&finish=true` : workoutPath,
+        interactive: true,
+      },
+    () => Date.now() - startTime.getTime(),
+    { keepOnUnmount: true }
+  );
+  return null;
+}
+
 // --- ACTIVE WORKOUT VIEW ---
 type ViewMode = 'list' | 'carousel';
 
@@ -593,33 +706,13 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
     }
   }, [fields.length, activeExerciseIndex]);
 
-  // Mirror the in-progress workout on the Android home-screen widget until
-  // the athlete reaches the summary screen. Leaving this screen mid-workout
-  // keeps it there (without the set button — nothing is left to act on it).
-  const liveSeries = form.watch('exerciseSeries');
-  // Only the exercises in this workout — never the whole library.
+  // Only the exercises in this workout — never the whole library. The ids come
+  // from `fields`, which changes when an exercise is added or removed, not on edits of its sets.
   const {
     exercises: allExercises,
     isLoading: isLoadingExercises,
     remember: rememberExercise,
-  } = useExercisesByIds(liveSeries.map(series => series.exerciseId));
-  const liveTotalSets = liveSeries.reduce((acc, s) => acc + (s.sets?.length ?? 0), 0);
-  const liveCompletedSets = liveSeries.reduce((acc, s) => acc + (s.sets?.filter(set => set.completed).length ?? 0), 0);
-  const liveCurrentSeries =
-    liveSeries.find(s => (s.sets?.length ?? 0) > 0 && s.sets.some(set => !set.completed)) ?? liveSeries[activeExerciseIndex];
-  const liveCurrentExerciseDef = allExercises?.find(ex => ex.id === liveCurrentSeries?.exerciseId);
-  const liveCurrentExercise = liveCurrentExerciseDef?.name ?? '';
-  const liveNextSetIndex = liveCurrentSeries?.sets?.findIndex(set => !set.completed) ?? -1;
-  const liveNextSet =
-    liveNextSetIndex >= 0
-      ? describeSetForWidget(
-        liveCurrentExerciseDef?.type ?? 'weight',
-        liveCurrentSeries.sets[liveNextSetIndex],
-        liveNextSetIndex + 1,
-        liveCurrentSeries.sets.length
-      )
-      : t('Wszystkie serie zrobione');
-  const liveWorkoutName = form.watch('workoutName');
+  } = useExercisesByIds(fields.map(series => series.exerciseId));
 
   // A set the widget or a watch completed in carousel mode; the carousel brings up its rest slide.
   const [carouselCompletion, setCarouselCompletion] = useState<{ exerciseIndex: number; setIndex: number; nonce: number } | null>(null);
@@ -634,26 +727,20 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
     widgetNoticeTimeoutRef.current = setTimeout(() => setWidgetNotice(null), 6000);
   };
 
-  const liveWorkoutPath = workoutLogId ? `/athlete/log?logId=${workoutLogId}` : '/athlete';
-  useLiveWidget(
-    isFinished
-      ? null
-      : {
-        activity: 'workout',
-        title: liveWorkoutName || t('Trening'),
-        line1: liveCurrentExercise || t('{done}/{total} serii', { done: liveCompletedSets, total: liveTotalSets }),
-        line2: widgetNotice ?? liveNextSet,
-        setsDone: liveCompletedSets,
-        setsTotal: liveTotalSets,
-        // Only the list view's countdown lives here; the carousel's rest slides keep their own.
-        restEndsAt: viewMode === 'list' && isResting ? restTimer.deadline : null,
-        running: true,
-        openPath: liveWorkoutPath,
-        finishPath: workoutLogId ? `${liveWorkoutPath}&finish=true` : liveWorkoutPath,
-        interactive: true,
-      },
-    () => Date.now() - startTime.getTime(),
-    { keepOnUnmount: true }
+  // Rendered first on both the session and the summary, so it survives the switch between them.
+  const liveWidget = (
+    <WorkoutLiveWidget
+      key="live-widget"
+      control={form.control}
+      exercises={allExercises}
+      activeExerciseIndex={activeExerciseIndex}
+      isFinished={isFinished}
+      notice={widgetNotice}
+      // Only the list view's countdown lives here; the carousel's rest slides keep their own.
+      restEndsAt={viewMode === 'list' && isResting ? restTimer.deadline : null}
+      workoutLogId={workoutLogId}
+      startTime={startTime}
+    />
   );
 
   // The widget's "✓ Seria": check off the set the widget is showing, under the
@@ -931,6 +1018,11 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
     }
   }
 
+  // Stable identity, so the memoized ExerciseCard is not re-rendered by it.
+  const handleRemoveExerciseRef = useRef(handleRemoveExercise);
+  handleRemoveExerciseRef.current = handleRemoveExercise;
+  const removeExerciseAt = useCallback((index: number) => handleRemoveExerciseRef.current(index), []);
+
   // Handle set completion from carousel view
   const handleSetComplete = useCallback((exerciseIndex: number, setIndex: number) => {
     form.setValue(`exerciseSeries.${exerciseIndex}.sets.${setIndex}.completed`, true);
@@ -1097,6 +1189,8 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
     );
 
     return (
+      <>
+      {liveWidget}
       <div className="no-scrollbar flex h-full flex-col overflow-y-auto">
         <div className="flex-1 space-y-3 pt-2">
           <div className="rounded-2xl bg-primary p-4 text-primary-foreground ring-1 ring-inset ring-white/10">
@@ -1182,36 +1276,23 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
           </AlertDialog>
         </div>
       </div>
+      </>
     )
   }
 
   const currentExercise = fields[activeExerciseIndex];
-  const selectedExerciseId = form.watch(`exerciseSeries.${activeExerciseIndex}.exerciseId`);
-  const exerciseDetails = allExercises?.find(ex => ex.id === selectedExerciseId);
-
-  // Live overview data for the header bar and the exercise rail
-  const watchedWorkoutName = form.watch('workoutName');
-  const watchedSeries = form.watch('exerciseSeries');
-  const totalSets = watchedSeries.reduce((acc, s) => acc + (s.sets?.length ?? 0), 0);
-  const completedSets = watchedSeries.reduce(
-    (acc, s) => acc + (s.sets?.filter(set => set.completed).length ?? 0),
-    0
-  );
-  const exerciseStatuses = watchedSeries.map(s => {
-    const total = s.sets?.length ?? 0;
-    const done = s.sets?.filter(set => set.completed).length ?? 0;
-    return {
-      name: allExercises?.find(ex => ex.id === s.exerciseId)?.name ?? t('Ćwiczenie'),
-      isComplete: total > 0 && done === total,
-    };
-  });
+  const exerciseNameAt = (index: number) =>
+    fields[index] ? (allExercises?.find(ex => ex.id === fields[index].exerciseId)?.name ?? t('Ćwiczenie')) : null;
+  const exerciseDetails = allExercises?.find(ex => ex.id === currentExercise?.exerciseId);
 
   return (
+    <>
+    {liveWidget}
     <div className="relative flex h-full min-h-0 flex-col">
       <FormProvider {...form}>
         <form onSubmit={form.handleSubmit(() => {
           // No sets were ever added: there is nothing to save, so end the session without the summary.
-          if (totalSets === 0) {
+          if (countSets(form.getValues('exerciseSeries')).total === 0) {
             handleDiscardWorkout();
             return;
           }
@@ -1239,11 +1320,11 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                 aria-label={t('Ustawienia treningu')}
               >
                 <span className="flex items-center gap-1">
-                  <span className="truncate text-[15px] font-semibold leading-tight">{watchedWorkoutName || t('Trening')}</span>
+                  <span className="truncate text-[15px] font-semibold leading-tight"><WorkoutTitle control={form.control} /></span>
                   <ChevronDown className={cn('h-4 w-4 shrink-0 text-muted-foreground transition-transform', isHeaderExpanded && 'rotate-180')} />
                 </span>
                 <span className="block text-xs tabular-nums text-muted-foreground">
-                  {t('{done}/{total} serii · {count} ćw.', { done: completedSets, total: totalSets, count: fields.length })}
+                  <SessionCounts control={form.control} />
                 </span>
               </button>
 
@@ -1280,21 +1361,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
               </Button>
             </div>
 
-            {/* One segment per exercise, so the whole session's shape is visible at a glance. */}
-            <div className="mt-2 flex gap-1" aria-hidden>
-              {watchedSeries.map((series, i) => {
-                const total = series.sets?.length ?? 0;
-                const done = series.sets?.filter(set => set.completed).length ?? 0;
-                return (
-                  <span key={i} className="h-1 flex-1 overflow-hidden rounded-full bg-secondary">
-                    <span
-                      className={cn('block h-full rounded-full transition-[width] duration-300', total > 0 && done === total ? 'bg-volt' : 'bg-primary')}
-                      style={{ width: `${total > 0 ? (done / total) * 100 : 0}%` }}
-                    />
-                  </span>
-                );
-              })}
-            </div>
+            <SessionSegments control={form.control} />
 
             {isHeaderExpanded && (
               <div className="mt-2.5 flex items-center gap-2">
@@ -1345,7 +1412,6 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                 onAddExercise={handleAddExercise}
                 onRemoveExercise={handleRemoveExercise}
                 userId={user?.uid || null}
-                workoutName={watchedWorkoutName}
                 onFinishWorkout={() => setIsFinished(true)}
                 completedElsewhere={carouselCompletion}
               />
@@ -1353,8 +1419,9 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
           ) : (
             <>
               {/* Exercise Rail - orientation + jump navigation */}
-              <ExerciseRail
-                statuses={exerciseStatuses}
+              <LiveExerciseRail
+                control={form.control}
+                exercises={allExercises}
                 activeIndex={activeExerciseIndex}
                 onSelect={setActiveExerciseIndex}
               />
@@ -1367,7 +1434,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                       key={currentExercise.id}
                       index={activeExerciseIndex}
                       exerciseDetails={exerciseDetails}
-                      onRemoveExercise={() => handleRemoveExercise(activeExerciseIndex)}
+                      onRemoveExercise={removeExerciseAt}
                       isLoadingExercises={isLoadingExercises}
                       userId={user?.uid || null}
                       onSetCompleted={handleSetCompleted}
@@ -1403,7 +1470,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                     className="h-11 min-w-0 flex-1 justify-between gap-2 px-3 text-sm"
                   >
                     <span className="truncate">
-                      {exerciseStatuses[activeExerciseIndex + 1]?.name ?? t('To ostatnie')}
+                      {exerciseNameAt(activeExerciseIndex + 1) ?? t('To ostatnie')}
                     </span>
                     <ArrowRight className="h-5 w-5 shrink-0" />
                   </Button>
@@ -1454,6 +1521,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
         </form>
       </FormProvider>
     </div>
+    </>
   )
 }
 
@@ -1902,8 +1970,8 @@ function SwipeableSetRow({
   );
 }
 
-function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExercises, userId, onSetCompleted }: { index: number, exerciseDetails: Exercise | undefined, onRemoveExercise: () => void, isLoadingExercises: boolean, userId: string | null, onSetCompleted?: (restSeconds: number) => void }) {
-  const { control, watch, setValue, getValues } = useFormContext<LogFormValues>();
+const ExerciseCard = memo(function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExercises, userId, onSetCompleted }: { index: number, exerciseDetails: Exercise | undefined, onRemoveExercise: (index: number) => void, isLoadingExercises: boolean, userId: string | null, onSetCompleted?: (restSeconds: number) => void }) {
+  const { control, setValue, getValues } = useFormContext<LogFormValues>();
   const { fields, append, insert, remove } = useFieldArray({
     control,
     name: `exerciseSeries.${index}.sets`
@@ -1917,14 +1985,14 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
 
   // The plate calculator opens on the exercise's top set — the load people
   // actually need help building.
-  const watchedSets = watch(`exerciseSeries.${index}.sets`);
+  const watchedSets = useWatch({ control, name: `exerciseSeries.${index}.sets` });
   const heaviestPlannedWeight = useMemo(
     () => (watchedSets ?? []).reduce((max, set) => Math.max(max, Number(set?.weight) || 0), 0),
     [watchedSets]
   );
 
   // Fetch exercise history for progress comparison
-  const exerciseId = watch(`exerciseSeries.${index}.exerciseId`);
+  const exerciseId = useWatch({ control, name: `exerciseSeries.${index}.exerciseId` });
   const { data: exerciseHistory, isLoading: isHistoryLoading } = useExerciseHistory(
     exerciseId || exerciseDetails?.id || null,
     userId
@@ -1933,9 +2001,9 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
   // Validation function for a set - depends on exercise type
   const validateSet = (setIndex: number): { valid: boolean; error?: string } =>
     validateSetValues(exerciseType, {
-      reps: watch(`exerciseSeries.${index}.sets.${setIndex}.reps`),
-      weight: watch(`exerciseSeries.${index}.sets.${setIndex}.weight`),
-      duration: watch(`exerciseSeries.${index}.sets.${setIndex}.duration`),
+      reps: getValues(`exerciseSeries.${index}.sets.${setIndex}.reps`),
+      weight: getValues(`exerciseSeries.${index}.sets.${setIndex}.weight`),
+      duration: getValues(`exerciseSeries.${index}.sets.${setIndex}.duration`),
     });
 
   // Handle set completion with validation; returns true if the set was marked completed
@@ -1968,7 +2036,7 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
 
     // Kick off the rest countdown when a set gets checked off
     if (!currentValue) {
-      const rest = Number(watch(`exerciseSeries.${index}.sets.${setIndex}.restTimeSeconds`)) || 0;
+      const rest = Number(getValues(`exerciseSeries.${index}.sets.${setIndex}.restTimeSeconds`)) || 0;
       onSetCompleted?.(rest);
       return true;
     }
@@ -1993,10 +2061,10 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
   const handleAddSet = () => {
     if (fields.length > 0) {
       const lastSetIndex = fields.length - 1;
-      const lastReps = watch(`exerciseSeries.${index}.sets.${lastSetIndex}.reps`);
-      const lastWeight = watch(`exerciseSeries.${index}.sets.${lastSetIndex}.weight`);
-      const lastType = watch(`exerciseSeries.${index}.sets.${lastSetIndex}.type`);
-      const lastRest = watch(`exerciseSeries.${index}.sets.${lastSetIndex}.restTimeSeconds`);
+      const lastReps = getValues(`exerciseSeries.${index}.sets.${lastSetIndex}.reps`);
+      const lastWeight = getValues(`exerciseSeries.${index}.sets.${lastSetIndex}.weight`);
+      const lastType = getValues(`exerciseSeries.${index}.sets.${lastSetIndex}.type`);
+      const lastRest = getValues(`exerciseSeries.${index}.sets.${lastSetIndex}.restTimeSeconds`);
 
       append({
         number: fields.length + 1,
@@ -2077,12 +2145,12 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
     setPendingDeleteSetIndex(null);
   };
 
-  const tempo = watch(`exerciseSeries.${index}.tempo`);
-  const tip = watch(`exerciseSeries.${index}.tip`);
+  const tempo = useWatch({ control, name: `exerciseSeries.${index}.tempo` });
+  const tip = useWatch({ control, name: `exerciseSeries.${index}.tip` });
 
   // One rest value per exercise (shown in the footer stepper); editing it
   // writes through to every set so the data model stays per-set.
-  const restSeconds = Number(watch(`exerciseSeries.${index}.sets.0.restTimeSeconds`)) || 0;
+  const restSeconds = Number(watchedSets?.[0]?.restTimeSeconds) || 0;
   const handleRestChange = (delta: number) => {
     const next = Math.min(600, Math.max(0, restSeconds + delta));
     fields.forEach((_, i) => setValue(`exerciseSeries.${index}.sets.${i}.restTimeSeconds`, next));
@@ -2184,7 +2252,7 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
             </AlertDialogHeader>
             <AlertDialogFooter>
               <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
-              <AlertDialogAction onClick={onRemoveExercise} className="bg-destructive text-destructive-foreground">
+              <AlertDialogAction onClick={() => onRemoveExercise(index)} className="bg-destructive text-destructive-foreground">
                 {t('Usuń')}
               </AlertDialogAction>
             </AlertDialogFooter>
@@ -2251,8 +2319,8 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
             .map((setField, setIndex) => ({ setField, setIndex }))
             .reverse()
             .map(({ setField, setIndex }) => {
-              const isCompleted = watch(`exerciseSeries.${index}.sets.${setIndex}.completed`);
-              const sets = watch(`exerciseSeries.${index}.sets`);
+              const isCompleted = watchedSets?.[setIndex]?.completed;
+              const sets = watchedSets;
               // Find the first uncompleted set to mark as active
               const firstUncompletedIndex = sets?.findIndex((s: any) => !s.completed);
               const isActive = firstUncompletedIndex === setIndex;
@@ -2522,7 +2590,7 @@ function ExerciseCard({ index, exerciseDetails, onRemoveExercise, isLoadingExerc
       </AlertDialog>
     </div>
   )
-}
+});
 
 // --- MAIN PAGE COMPONENT ---
 export default function LogWorkoutPage() {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { useFormContext } from 'react-hook-form';
+import { useFormContext, useWatch } from 'react-hook-form';
 import {
   Carousel,
   CarouselContent,
@@ -99,7 +99,7 @@ export function CarouselWorkoutView({
   const dotsContainerRef = useRef<HTMLDivElement>(null);
 
   // Watch exerciseSeries for reactive updates
-  const exerciseSeries = form.watch('exerciseSeries') || [];
+  const exerciseSeries = useWatch({ control: form.control, name: 'exerciseSeries' }) || [];
 
   // Generate slide data: a set-info slide and a rest-timer slide for each set
   const slides = useMemo((): SlideData[] => {
@@ -149,10 +149,12 @@ export function CarouselWorkoutView({
   // Validation function
   const validateSet = useCallback(
     (exerciseIndex: number, setIndex: number): { valid: boolean; error?: string } => {
-      const set = exerciseSeries[exerciseIndex]?.sets[setIndex];
+      // The current values, not the last render's: the check runs right after an edit.
+      const series = form.getValues(`exerciseSeries.${exerciseIndex}`);
+      const set = series?.sets[setIndex];
       if (!set) return { valid: false, error: t('Seria nie istnieje') };
 
-      const exerciseId = exerciseSeries[exerciseIndex]?.exerciseId;
+      const exerciseId = series.exerciseId;
       const exerciseDetails = allExercises?.find((ex) => ex.id === exerciseId);
       const exerciseType: ExerciseType = exerciseDetails?.type || 'weight';
 
@@ -180,7 +182,7 @@ export function CarouselWorkoutView({
 
       return { valid: true };
     },
-    [exerciseSeries, allExercises]
+    [form, allExercises]
   );
 
   // Auto-scroll the active exercise chip into view
