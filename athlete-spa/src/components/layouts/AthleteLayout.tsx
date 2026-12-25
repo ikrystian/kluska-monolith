@@ -24,6 +24,7 @@ import { useIsTablet } from '@/hooks/useIsTablet';
 import { MENU_PATH, SidePane, getSidePanePath } from '@/components/layouts/SidePane';
 import { PullToRefreshIndicator } from '@/components/pull-to-refresh-indicator';
 import { OfflineBanner } from '@/components/offline-banner';
+import { TabPreloader } from '@/components/tab-preloader';
 import { TourHost } from '@/components/tour/TourHost';
 import { WhatsNewHost } from '@/components/whats-new/WhatsNewHost';
 import { cn } from '@/lib/utils';
@@ -163,6 +164,7 @@ function AthleteLayoutContent() {
           <PetWidgetBridge />
           <TourHost />
           <WhatsNewHost />
+          <TabPreloader />
         </AfterFirstPaint>
         <div className="app-shell" data-split={isTablet ? '' : undefined}>
         {isTablet && <SidePane path={getSidePanePath(location.pathname)} />}
