@@ -12,9 +12,11 @@ import { onActivityLogged, onWorkoutCompleted } from '@/lib/gamification';
 import { maybeArchiveCompletedPublicPlan } from '@/lib/plan-completion';
 import { syncProfileWeight } from '@/lib/body-weight';
 import { removeRecipeMeal, syncRecipeMeal } from '@/lib/recipe-meal';
+import { isInvalidData } from '@/lib/repeated-create';
 import {
   AccessContext,
   AccessError,
+  presentDocument,
   sanitizeBody,
   scopeRead,
   scopeWrite,
@@ -111,13 +113,14 @@ export async function GET(
     }
 
     // A document outside the caller's scope is reported as missing.
-    const doc = await Model.findOne(await scopeRead(new AccessContext(user), collection, { _id: id })).exec();
+    const ctx = new AccessContext(user);
+    const doc = await Model.findOne(await scopeRead(ctx, collection, { _id: id })).exec();
 
     if (!doc) {
       return NextResponse.json({ error: 'Document not found' }, { status: 404 });
     }
 
-    return jsonWithEtag(request, { data: doc.toJSON() });
+    return jsonWithEtag(request, { data: presentDocument(ctx, collection, doc.toJSON()) });
   } catch (error) {
     if (error instanceof AccessError) {
       return NextResponse.json({ error: error.message }, { status: error.status });
@@ -172,18 +175,20 @@ export async function PATCH(
 
       const userId = user.id;
       const likes = post.likes || [];
-      const isLiked = likes.includes(userId);
+      // `liked` is the state the caller wants. Older apps send only the toggle,
+      // which flips back when a request is repeated.
+      const isLiked = typeof rawBody.liked === 'boolean' ? !rawBody.liked : likes.includes(userId);
 
       if (isLiked) {
         // Remove like
         post.likes = likes.filter((id: string) => id !== userId);
-      } else {
+      } else if (!likes.includes(userId)) {
         // Add like
         post.likes = [...likes, userId];
       }
 
       await post.save();
-      if (!isLiked) {
+      if (!isLiked && !likes.includes(userId)) {
         void notifyLike(
           userId,
           { ownerId: post.authorId, label: 'Twój post', link: '/athlete/social?tab=discover' },
@@ -203,9 +208,9 @@ export async function PATCH(
         return NextResponse.json({ error: 'Document not found' }, { status: 404 });
       }
       // A trainer editing someone else may only (un)assign them as their athlete.
-      body = (await trainerAssignmentUpdate(ctx, target, rawBody)) ?? (await sanitizeBody(ctx, collection, rawBody, false));
+      body = (await trainerAssignmentUpdate(ctx, target, rawBody)) ?? (await sanitizeBody(ctx, collection, rawBody, false, id));
     } else {
-      body = await sanitizeBody(ctx, collection, rawBody, false);
+      body = await sanitizeBody(ctx, collection, rawBody, false, id);
     }
 
     // Special validation for users collection - check email uniqueness
@@ -312,10 +317,13 @@ export async function PATCH(
       void onActivityLogged(doc.ownerId);
     }
 
-    return NextResponse.json({ data: doc.toJSON() });
+    return NextResponse.json({ data: presentDocument(ctx, collection, doc.toJSON()) });
   } catch (error) {
     if (error instanceof AccessError) {
       return NextResponse.json({ error: error.message }, { status: error.status });
+    }
+    if (isInvalidData(error)) {
+      return NextResponse.json({ error: 'Nieprawidłowe dane.', details: error.message }, { status: 400 });
     }
     console.error('PATCH /api/db/[collection]/[id] error:', error);
     return NextResponse.json(

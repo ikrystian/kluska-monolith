@@ -1,8 +1,10 @@
 import { Conversation } from '@/models/Conversation';
+import { Survey } from '@/models/Survey';
 import { TrainerRequest } from '@/models/TrainerRequest';
-import { User } from '@/models/User';
+import { PROFILE_VISIBILITIES, User } from '@/models/User';
 import { WorkoutPlan } from '@/models/WorkoutPlan';
 import type { RequestUser } from '@/lib/api-auth';
+import { withoutSignatures, withPhotoLinks } from '@/lib/private-uploads';
 
 /**
  * Row-level access control for the generic `/api/db/*` routes.
@@ -78,15 +80,20 @@ interface CollectionPolicy {
   read(ctx: AccessContext, clientQuery: Filter): Promise<Filter | null>;
   /** Filter of documents the caller may update or delete; `null` denies. */
   write(ctx: AccessContext): Promise<Filter | null>;
-  /** Whether a new (or updated) document's ownership fields are acceptable. */
-  validate?(ctx: AccessContext, body: Filter, isCreate: boolean): Promise<boolean>;
+  /** Whether a new (or updated, then with its id) document's ownership fields are acceptable. */
+  validate?(ctx: AccessContext, body: Filter, isCreate: boolean, docId?: string): Promise<boolean>;
   /** Fields a non-admin can never set through this API. */
   protectedFields?: string[];
+  /** Whether a non-admin may filter by `field` with this value (default: any field). Sorting asks without a value. */
+  canQuery?(ctx: AccessContext, field: string, value?: unknown): boolean;
+  /** Trims a document to what a non-admin caller may see (default: as is). */
+  present?(ctx: AccessContext, doc: Filter, clientQuery: Filter): Filter;
   /** For `public` collections: filter of documents readable without signing in (default: all). */
   anonymousRead?: Filter;
 }
 
 const ALL: Filter = {};
+const NOBODY = async () => null;
 
 const or = (...clauses: Filter[]): Filter => (clauses.length === 1 ? clauses[0] : { $or: clauses });
 
@@ -121,6 +128,27 @@ const referenceData = (isPublic = false): CollectionPolicy => ({
 /** Drops `fields` from an update body so a document can't be handed to other users. */
 function pinFields(body: Filter, fields: string[]) {
   for (const field of fields) delete body[field];
+}
+
+/**
+ * Plans and surveys reach everyone in `assignedAthleteIds`, so a caller may list only
+ * themselves and their own athletes. People already on the stored document may stay:
+ * the list has to remain editable after one of them leaves the trainer.
+ */
+async function assignsOwnAthletes(
+  ctx: AccessContext,
+  body: Filter,
+  loadStored: () => Promise<{ assignedAthleteIds?: unknown[] } | null>
+): Promise<boolean> {
+  if (Object.keys(body).some(key => key.startsWith('assignedAthleteIds.'))) return false;
+  if (!('assignedAthleteIds' in body)) return true;
+  if (!Array.isArray(body.assignedAthleteIds)) return false;
+
+  const own = new Set(await ctx.actorIds());
+  const others = body.assignedAthleteIds.map(String).filter(id => !own.has(id));
+  if (others.length === 0) return true;
+  const stored = new Set(((await loadStored())?.assignedAthleteIds ?? []).map(String));
+  return others.every(id => stored.has(id));
 }
 
 /** Documents linking two users through `fieldA`/`fieldB`; the caller must be one of them. */
@@ -172,6 +200,21 @@ const USER_PROTECTED_FIELDS = [
   'pendingEmailSentAt',
 ];
 
+/** What anyone may see about somebody else's account: exactly what the screens show. */
+const PUBLIC_USER_FIELDS = [
+  '_id',
+  'id',
+  'name',
+  'avatarUrl',
+  'role',
+  'trainerCard',
+];
+/** These come with the profile, so they are gone when the person doesn't show it to everyone. */
+const PROFILE_USER_FIELDS = ['location', 'socialLinks', 'trainingLevel'];
+
+/** Articles saved before the status existed have none; only `draft` hides one. */
+const PUBLISHED_ARTICLE: Filter = { status: { $ne: 'draft' } };
+
 const policies: Record<string, CollectionPolicy> = {
   users: {
     read: async (ctx, clientQuery) => {
@@ -197,12 +240,43 @@ const policies: Record<string, CollectionPolicy> = {
       return ctx.isTrainer ? or({ _id: me }, { role: 'athlete' }) : { _id: me };
     },
     protectedFields: USER_PROTECTED_FIELDS,
+    validate: async (_ctx, body) => {
+      if ('profileVisibility' in body && !PROFILE_VISIBILITIES.includes(body.profileVisibility)) {
+        throw new AccessError(400, 'Invalid profile visibility');
+      }
+      return true;
+    },
+    // The number of matches alone would give away a hidden value, one guess at a time.
+    canQuery: (ctx, field, value) =>
+      field === '_id' ||
+      field === 'name' ||
+      field === 'role' ||
+      (field === 'trainerId' && value === ctx.user!.id) ||
+      (field === 'email' && ctx.isTrainer && typeof value === 'string'),
+    present: (ctx, doc, clientQuery) => {
+      const me = ctx.user!.id;
+      if (String(doc.id ?? doc._id) === me) return doc;
+      if (ctx.isTrainer && doc.trainerId === me) {
+        const { pendingEmail, pendingEmailSentAt, ...athlete } = doc;
+        return athlete;
+      }
+      const showsProfile = (doc.profileVisibility ?? 'everyone') === 'everyone';
+      const visible = Object.fromEntries(
+        [...PUBLIC_USER_FIELDS, ...(showsProfile ? PROFILE_USER_FIELDS : [])]
+          .filter(field => doc[field] !== undefined)
+          .map(field => [field, doc[field]])
+      );
+      // "Add athlete" shows whom it found by the exact e-mail.
+      if (ctx.isTrainer && doc.email && doc.email === clientQuery.email) visible.email = doc.email;
+      return visible;
+    },
   },
 
   // Public content
   articles: {
     public: true,
-    read: async () => ALL,
+    anonymousRead: PUBLISHED_ARTICLE,
+    read: async ctx => (ctx.isTrainer ? or(PUBLISHED_ARTICLE, { authorId: ctx.user!.id }) : PUBLISHED_ARTICLE),
     write: async ctx => (ctx.isTrainer ? { authorId: ctx.user!.id } : null),
     validate: async (ctx, body, isCreate) => ctx.isTrainer && (await ownsField('authorId')(ctx, body, isCreate)),
   },
@@ -255,7 +329,20 @@ const policies: Record<string, CollectionPolicy> = {
     ],
   },
   plannedWorkouts: owned('ownerId'),
-  bodyMeasurements: owned('ownerId'),
+  // The trainer reads what the athlete marked as shared; only the athlete writes.
+  bodyMeasurements: {
+    read: async ctx => {
+      const own = { ownerId: ctx.user!.id };
+      const athletes = await ctx.athleteIds();
+      return athletes.length ? or(own, { ownerId: { $in: athletes }, sharedWithTrainer: true }) : own;
+    },
+    write: async ctx => ({ ownerId: ctx.user!.id }),
+    validate: async (ctx, body, isCreate) => {
+      if ('photoURLs' in body) body.photoURLs = withoutSignatures(body.photoURLs);
+      if (isCreate) body.ownerId ??= ctx.user!.id;
+      return !('ownerId' in body) || body.ownerId === ctx.user!.id;
+    },
+  },
   meals: {
     ...owned('ownerId'),
     read: async ctx => or({ ownerId: { $in: await ctx.actorIds() } }, { trainerId: ctx.user!.id }),
@@ -276,46 +363,56 @@ const policies: Record<string, CollectionPolicy> = {
     // Plany publiczne widzi każdy zalogowany — sportowiec może je rozpocząć bez trenera.
     read: async ctx =>
       or({ trainerId: { $in: await ctx.actorIds() } }, { assignedAthleteIds: ctx.user!.id }, { isPublic: true }),
-    validate: async (ctx, body, isCreate) => {
+    validate: async (ctx, body, isCreate, docId) => {
       // Publikować plany może tylko trener; kopia sportowca nigdy nie jest publiczna.
       if (body.isPublic === true && (!ctx.isTrainer || body.sourcePlanId)) return false;
+      const loadStored = async () => (docId ? WorkoutPlan.findById(docId).select('assignedAthleteIds').lean() : null);
+      if (!(await assignsOwnAthletes(ctx, body, loadStored))) return false;
       return ownsField('trainerId')(ctx, body, isCreate);
     },
   },
+  // Aktywna ankieta wysyła powiadomienie podpisane nazwą trenera, dlatego nazwa pochodzi z konta.
   surveys: {
     ...owned('trainerId'),
     read: async ctx => or({ trainerId: ctx.user!.id }, { assignedAthleteIds: ctx.user!.id }),
+    validate: async (ctx, body, isCreate, docId) => {
+      if (!ctx.isTrainer) return false;
+      if (isCreate) {
+        const me = await User.findById(ctx.user!.id).select('name').lean<{ name?: string }>();
+        body.trainerId = ctx.user!.id;
+        body.trainerName = me?.name ?? ctx.user!.name;
+      } else {
+        pinFields(body, ['trainerId', 'trainerName']);
+      }
+      return assignsOwnAthletes(ctx, body, async () =>
+        docId ? Survey.findById(docId).select('assignedAthleteIds').lean() : null
+      );
+    },
   },
 
   // Two-party documents
-  trainerRequests: between('athleteId', 'trainerId'),
-  trainingSessions: between('trainerId', 'athleteId'),
-  // Read-only here: progress, status and the winner are settled by /api/challenges
-  // (lib/challenges) — through this API a runner could hand themselves the win.
-  challenges: { ...between('challengerId', 'challengedId'), write: async () => null },
-  conversations: {
-    read: async ctx => ({ participants: ctx.user!.id }),
-    write: async ctx => ({ participants: ctx.user!.id }),
+  // Prośbę składa sportowiec we własnym imieniu, a decyzję podejmuje trener.
+  trainerRequests: {
+    ...between('athleteId', 'trainerId'),
     validate: async (ctx, body, isCreate) => {
+      const me = ctx.user!.id;
       if (!isCreate) {
-        pinFields(body, ['participants', 'trainerId', 'athleteId']);
-        return true;
+        pinFields(body, ['athleteId', 'athleteName', 'trainerId']);
+        return ctx.isTrainer || !('status' in body);
       }
-      return Array.isArray(body.participants) && body.participants.includes(ctx.user!.id);
+      if ((body.athleteId ?? me) !== me || !body.trainerId || body.trainerId === me) return false;
+      Object.assign(body, { athleteId: me, athleteName: ctx.user!.name, status: 'pending' });
+      return true;
     },
   },
-  messages: {
-    read: async ctx => ({ conversationId: { $in: await ctx.conversationIds() } }),
-    write: async ctx => ({ conversationId: { $in: await ctx.conversationIds() } }),
-    validate: async (ctx, body, isCreate) => {
-      if (!isCreate) {
-        pinFields(body, ['senderId', 'conversationId']);
-        return true;
-      }
-      body.senderId = ctx.user!.id;
-      return (await ctx.conversationIds()).includes(String(body.conversationId));
-    },
-  },
+  // Read-only here. Each of these has its own API that knows who may write what:
+  // /api/trainer/sessions, /api/conversations (lib/chat) and /api/challenges (lib/challenges).
+  // Through this one a caller could book a stranger, rewrite the other side's messages
+  // or hand themselves the win.
+  trainingSessions: { ...between('trainerId', 'athleteId'), write: NOBODY },
+  challenges: { ...between('challengerId', 'challengedId'), write: NOBODY },
+  conversations: { read: async ctx => ({ participants: ctx.user!.id }), write: NOBODY },
+  messages: { read: async ctx => ({ conversationId: { $in: await ctx.conversationIds() } }), write: NOBODY },
 };
 
 /**
@@ -356,9 +453,10 @@ export async function assertSingleActivePublicPlan(
   }
 }
 
-const FORBIDDEN_OPERATORS = new Set(['$where', '$function', '$accumulator']);
+// Server-side JavaScript, and expressions that can compare fields the caller is never shown.
+const FORBIDDEN_OPERATORS = new Set(['$where', '$function', '$accumulator', '$expr', '$jsonSchema']);
 
-/** Rejects server-side JavaScript operators anywhere in a client filter. */
+/** Rejects those operators anywhere in a client filter. */
 function assertSafeFilter(value: unknown): void {
   if (Array.isArray(value)) return value.forEach(assertSafeFilter);
   if (value && typeof value === 'object') {
@@ -366,6 +464,27 @@ function assertSafeFilter(value: unknown): void {
       if (FORBIDDEN_OPERATORS.has(key)) throw new AccessError(400, `Operator ${key} is not allowed`);
       assertSafeFilter(nested);
     }
+  }
+}
+
+/** Rejects a filter on a field the caller may not query (see `canQuery`), however deep in `$and`/`$or` it hides. */
+function assertReadableFilter(ctx: AccessContext, policy: CollectionPolicy, filter: unknown): void {
+  if (!policy.canQuery) return;
+  if (Array.isArray(filter)) return filter.forEach(part => assertReadableFilter(ctx, policy, part));
+  if (!filter || typeof filter !== 'object') return;
+  for (const [key, value] of Object.entries(filter)) {
+    if (key === '$and' || key === '$or' || key === '$nor') assertReadableFilter(ctx, policy, value);
+    else if (!policy.canQuery(ctx, key, value)) throw new AccessError(400, `Filtering by ${key} is not allowed`);
+  }
+}
+
+/** The same rule for sorting: the order of results gives a hidden value away just as well. */
+export function assertReadableSort(ctx: AccessContext, collection: string, sort: unknown): void {
+  const { canQuery } = policyFor(collection);
+  if (!canQuery || ctx.isAdmin || sort === null || sort === undefined) return;
+  if (typeof sort !== 'object' || Array.isArray(sort)) throw new AccessError(400, 'Invalid sort');
+  for (const key of Object.keys(sort)) {
+    if (!canQuery(ctx, key)) throw new AccessError(400, `Sorting by ${key} is not allowed`);
   }
 }
 
@@ -397,9 +516,18 @@ export async function scopeRead(ctx: AccessContext, collection: string, clientFi
     return policy.anonymousRead ? combine(clientFilter, policy.anonymousRead) : clientFilter;
   }
   if (ctx.isAdmin) return clientFilter;
+  assertReadableFilter(ctx, policy, clientFilter);
   const scope = await policy.read(ctx, clientFilter);
   if (!scope) throw new AccessError(403, 'Forbidden');
   return combine(clientFilter, scope);
+}
+
+/** A found document as this caller may see it. `clientFilter` is the filter it was found with. */
+export function presentDocument(ctx: AccessContext, collection: string, doc: Filter, clientFilter: Filter = {}): Filter {
+  // Whoever may read a measurement gets links that open its photos.
+  if (collection === 'bodyMeasurements') return withPhotoLinks(doc);
+  const { present } = policyFor(collection);
+  return present && ctx.user && !ctx.isAdmin ? present(ctx, doc, clientFilter) : doc;
 }
 
 /**
@@ -423,12 +551,14 @@ export async function scopeWrite(ctx: AccessContext, collection: string, clientF
 /**
  * Cleans a create/update body: rejects update operators, drops protected
  * fields for non-admins and checks ownership fields. Returns the body to save.
+ * `docId` is the document being updated.
  */
 export async function sanitizeBody(
   ctx: AccessContext,
   collection: string,
   body: unknown,
-  isCreate: boolean
+  isCreate: boolean,
+  docId?: string
 ): Promise<Filter> {
   if (!ctx.user) throw new AccessError(401, 'Unauthorized');
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw new AccessError(400, 'Invalid body');
@@ -456,7 +586,7 @@ export async function sanitizeBody(
     }
   }
 
-  if (policy.validate && !(await policy.validate(ctx, clean, isCreate))) {
+  if (policy.validate && !(await policy.validate(ctx, clean, isCreate, docId))) {
     throw new AccessError(403, 'Forbidden');
   }
   return clean;

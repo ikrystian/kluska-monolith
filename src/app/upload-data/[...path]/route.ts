@@ -3,7 +3,9 @@ import { createReadStream } from 'fs';
 import { stat } from 'fs/promises';
 import { Readable } from 'stream';
 import path from 'path';
+import { getRequestUser } from '@/lib/api-auth';
 import { etagMatches } from '@/lib/http-cache';
+import { hasValidSignature, privateUploadOwner } from '@/lib/private-uploads';
 
 export const runtime = 'nodejs';
 
@@ -25,6 +27,18 @@ const CONTENT_TYPE_BY_EXT: Record<string, string> = {
 };
 
 const IMMUTABLE = 'public, max-age=31536000, immutable';
+
+/**
+ * How a file of the `private` folder may be kept by the browser, or `null` when
+ * the caller may not have it: only with a signed link, or as its owner or an admin.
+ */
+async function privateAccess(request: Request, urlPath: string): Promise<string | null> {
+  const owner = privateUploadOwner(urlPath);
+  if (!owner) return null;
+  if (hasValidSignature(urlPath, new URL(request.url).searchParams)) return 'private, max-age=86400';
+  const user = await getRequestUser(request);
+  return user && (user.id === owner || user.role === 'admin') ? 'private, no-cache' : null;
+}
 
 /** `bytes=start-end` → inclusive offsets, or `null` when absent/unsatisfiable. */
 function parseRange(header: string | null, size: number): { start: number; end: number } | null | 'invalid' {
@@ -51,6 +65,7 @@ function parseRange(header: string | null, size: number): { start: number; end: 
  * Serves a file previously stored under `upload-data/`.
  *
  * File names are random UUIDs and never rewritten, so responses are immutable.
+ * Photos under `private/` are not public (lib/private-uploads).
  * Range requests are honoured: without them a `<video>` has to download the
  * whole clip before it can seek (and Safari refuses to play it at all).
  */
@@ -64,6 +79,13 @@ export async function GET(
 
   // Refuse anything that escapes the upload folder.
   if (filePath !== UPLOAD_DIR && !filePath.startsWith(UPLOAD_DIR + path.sep)) {
+    return new NextResponse('Not found', { status: 404 });
+  }
+
+  // Judged by the resolved path: the requested one could spell the folder in other ways.
+  const stored = path.relative(UPLOAD_DIR, filePath).split(path.sep).join('/');
+  const cacheControl = stored.split('/')[0] === 'private' ? await privateAccess(request, `/upload-data/${stored}`) : IMMUTABLE;
+  if (!cacheControl) {
     return new NextResponse('Not found', { status: 404 });
   }
 
@@ -81,7 +103,7 @@ export async function GET(
   const etag = `"${fileStat.size.toString(16)}-${Math.floor(fileStat.mtimeMs).toString(16)}"`;
   const baseHeaders = {
     'Content-Type': CONTENT_TYPE_BY_EXT[ext] ?? 'application/octet-stream',
-    'Cache-Control': IMMUTABLE,
+    'Cache-Control': cacheControl,
     'Accept-Ranges': 'bytes',
     ETag: etag,
     'Last-Modified': fileStat.mtime.toUTCString(),

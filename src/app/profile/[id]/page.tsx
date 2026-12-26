@@ -406,6 +406,8 @@ function PersonalRecordCard({
     );
 }
 
+const PRIVATE_PROFILE = 'Ten profil jest prywatny';
+
 export default function PublicProfilePage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = use(params);
     const [data, setData] = useState<PublicProfileData | null>(null);
@@ -423,6 +425,8 @@ export default function PublicProfilePage({ params }: { params: Promise<{ id: st
                 if (!response.ok) {
                     if (response.status === 404) {
                         setError('Profil nie został znaleziony');
+                    } else if (response.status === 403) {
+                        setError(PRIVATE_PROFILE);
                     } else {
                         setError('Błąd podczas ładowania profilu');
                     }
@@ -470,8 +474,10 @@ export default function PublicProfilePage({ params }: { params: Promise<{ id: st
         return (
             <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 flex items-center justify-center">
                 <Card className="p-8 text-center">
-                    <h1 className="text-2xl font-bold mb-2">😔 {error || 'Profil nie został znaleziony'}</h1>
-                    <p className="text-muted-foreground">Sprawdź czy link jest poprawny</p>
+                    <h1 className="text-2xl font-bold mb-2">{error === PRIVATE_PROFILE ? '🔒' : '😔'} {error || 'Profil nie został znaleziony'}</h1>
+                    <p className="text-muted-foreground">
+                        {error === PRIVATE_PROFILE ? 'Ta osoba nie pokazuje go wszystkim' : 'Sprawdź czy link jest poprawny'}
+                    </p>
                 </Card>
             </div>
         );

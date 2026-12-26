@@ -7,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { format, formatDistanceToNow } from 'date-fns';
 import { pl } from 'date-fns/locale';
-import Image from 'next/image';
+import Image from '@/components/ui/app-image';
 
 import {
   Card,

@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ArrowLeft, Clock, Signal, Dumbbell, Play, Calendar, ArrowRight, Repeat, Timer, Edit, Copy } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/app-image';
 import { format } from 'date-fns';
 import { pl } from 'date-fns/locale';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';

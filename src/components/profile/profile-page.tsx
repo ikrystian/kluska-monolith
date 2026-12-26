@@ -445,7 +445,7 @@ export function ProfilePage() {
                             <div>
                               <p className="font-medium">Nie połączono</p>
                               <p className="text-sm text-muted-foreground">
-                                Połącz ze Strava, aby automatycznie importować swoje biegi
+                                Połącz konto, a potem pobieraj biegi przyciskiem na ekranie Bieganie
                               </p>
                             </div>
                           </div>

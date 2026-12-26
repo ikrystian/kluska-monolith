@@ -4,6 +4,8 @@ import { getRequestUser } from '@/lib/api-auth';
 import { computeCoachMetrics } from '@/lib/run-coach-metrics';
 import { generateCoachAdvice } from '@/lib/openrouter-run-coach';
 import { isElevenLabsConfigured, synthesizeSpeech } from '@/lib/elevenlabs-tts';
+import { clientIp } from '@/lib/request-meta';
+import { refuseAiCall } from '@/lib/usage-limits';
 
 const pace = z.number().min(150).max(900);
 
@@ -93,6 +95,9 @@ export async function POST(request: NextRequest) {
                 { status: 429, headers: { 'Retry-After': String(MIN_INTERVAL_MS / 1000) } }
             );
         }
+
+        const refused = refuseAiCall(user, clientIp(request.headers));
+        if (refused) return refused;
 
         const { goal, km, distanceM, movingTimeS, splits, previousSpeech } = parsed.data;
         const metrics = computeCoachMetrics({ goal, km, distanceM, movingTimeS, splits });

@@ -1,17 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
-import crypto from 'crypto';
 import { connectToDatabase } from '@/lib/mongodb';
 import { User } from '@/models/User';
+import { guestEmail, isDeviceId, unknownPassword } from '@/lib/account';
 import { signAthleteToken } from '@/lib/jwt';
 import { clientIp } from '@/lib/request-meta';
 import { createRateLimiter, tooManyRequests } from '@/lib/rate-limit';
 
 // Per address and hour. Generous: mobile networks put many phones behind one address.
 const guestLogins = createRateLimiter({ limit: 60, windowMs: 60 * 60_000 });
-
-// Device identifiers we accept: Android ANDROID_ID (hex), iOS
-// identifierForVendor (UUID) and the SPA's web fallback (crypto.randomUUID).
-const DEVICE_ID_PATTERN = /^[A-Za-z0-9._-]{8,128}$/;
 
 /**
  * Guest login for the Capacitor SPA: exchanges a stable device identifier
@@ -29,7 +25,7 @@ export async function POST(request: NextRequest) {
 
     const { deviceId } = await request.json();
 
-    if (typeof deviceId !== 'string' || !DEVICE_ID_PATTERN.test(deviceId)) {
+    if (!isDeviceId(deviceId)) {
       return NextResponse.json(
         { error: 'Nieprawidłowy identyfikator urządzenia.' },
         { status: 400 }
@@ -44,10 +40,10 @@ export async function POST(request: NextRequest) {
       try {
         user = new User({
           name: 'GymBro',
-          email: `guest-${deviceId.toLowerCase()}@guest.local`,
+          email: guestEmail(deviceId),
           // Guests never log in with a password; random value only satisfies
           // the schema and keeps credential login impossible for this account.
-          password: crypto.randomBytes(32).toString('hex'),
+          password: unknownPassword(),
           role: 'athlete',
           isGuest: true,
           guestDeviceId: deviceId,

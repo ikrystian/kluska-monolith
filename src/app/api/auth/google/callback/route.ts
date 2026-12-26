@@ -1,8 +1,7 @@
-import crypto from 'crypto';
 import { NextRequest } from 'next/server';
 import { connectToDatabase } from '@/lib/mongodb';
 import { User, type IUser } from '@/models/User';
-import { TERMS_VERSION, markEmailVerified, sendWelcomeEmail } from '@/lib/account';
+import { TERMS_VERSION, markEmailVerified, releaseUnconfirmedEmail, sendWelcomeEmail, unknownPassword } from '@/lib/account';
 import { WELCOME_MESSAGE_DELAY_MS } from '@/lib/welcome-message';
 import { recordRegistrationConsent } from '@/lib/consent';
 import {
@@ -142,7 +141,19 @@ export async function GET(request: NextRequest) {
     }
 
     if (!user) {
-      const existing = existingByGoogle ?? existingByEmail;
+      let existing = existingByGoogle ?? existingByEmail;
+      // Nobody ever proved that this address is theirs, so whoever typed it in must not keep
+      // a way into the account: the password they chose stops working, and a guest account
+      // stays with the device it belongs to instead of becoming this person's.
+      if (existing && !existing.googleId && existing.emailVerified === false) {
+        if (existing.isGuest) {
+          releaseUnconfirmedEmail(existing);
+          await existing.save();
+          existing = null;
+        } else {
+          existing.password = unknownPassword();
+        }
+      }
       if (existing) {
         if (existing.role === 'admin') {
           return fail('admin_not_allowed');
@@ -174,7 +185,7 @@ export async function GET(request: NextRequest) {
             email: normalizedEmail,
             // Google users have no password; random value satisfies schema and
             // prevents credential login unless they set one via password reset.
-            password: crypto.randomBytes(32).toString('hex'),
+            password: unknownPassword(),
             role: 'athlete',
             googleId: profile.sub,
             emailVerified: true,

@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { Friendship, SocialProfile, User } from '@/models';
+import { Friendship, SocialProfile, User, type ProfileVisibility } from '@/models';
 import { createNotifications, type NewNotification } from '@/lib/notifications';
 import { pushToUsers } from '@/lib/push';
 
@@ -12,6 +12,7 @@ export interface SocialUserSummary {
   displayName: string;
   nickname?: string;
   avatarUrl?: string;
+  /** Only of people who show their profile to everyone. */
   location?: string;
 }
 
@@ -39,7 +40,7 @@ export async function getUserSummaries(userIds: string[]): Promise<Map<string, S
   if (ids.length === 0) return result;
 
   const [users, profiles] = await Promise.all([
-    User.find({ _id: { $in: ids } }).select('name avatarUrl location').lean(),
+    User.find({ _id: { $in: ids } }).select('name avatarUrl location profileVisibility').lean(),
     SocialProfile.find({ userId: { $in: ids } }).select('userId nickname avatarUrl').lean(),
   ]);
 
@@ -53,7 +54,7 @@ export async function getUserSummaries(userIds: string[]): Promise<Map<string, S
       displayName: profile?.nickname || user.name?.split(' ')[0] || 'Sportowiec',
       nickname: profile?.nickname,
       avatarUrl: profile?.avatarUrl || user.avatarUrl || undefined,
-      location: user.location?.trim() || undefined,
+      location: (user.profileVisibility ?? 'everyone') === 'everyone' ? user.location?.trim() || undefined : undefined,
     });
   }
 
@@ -82,17 +83,20 @@ export async function notifyUser(
  * Tells the people around `userId` about a finished activity: an in-app
  * notification plus a push to their registered devices. The athlete's trainer
  * gets it with a link straight to the activity's details (`detailsLink`);
- * friends, who can't open someone else's workout, land on the dashboard.
+ * friends, who can't open someone else's workout, land on the dashboard —
+ * unless the athlete shows their training to nobody.
  * Never throws — a failed fan-out must not fail the save that triggered it.
  */
 export async function notifyFriendsOfActivity(userId: string, message: string, detailsLink?: string) {
   try {
     const [friendIds, account] = await Promise.all([
       getFriendIds(userId),
-      User.findById(userId).select('name trainerId').lean<{ name?: string; trainerId?: string }>(),
+      User.findById(userId)
+        .select('name trainerId profileVisibility')
+        .lean<{ name?: string; trainerId?: string; profileVisibility?: ProfileVisibility }>(),
     ]);
     const trainerId = account?.trainerId;
-    const recipients = trainerId ? friendIds.filter(id => id !== trainerId) : friendIds;
+    const recipients = account?.profileVisibility === 'nobody' ? [] : friendIds.filter(id => id !== trainerId);
     if (recipients.length === 0 && !trainerId) return;
 
     const name = (await getUserSummaries([userId])).get(userId)?.displayName ?? 'Znajomy';

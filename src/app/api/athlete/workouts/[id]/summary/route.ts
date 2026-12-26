@@ -3,6 +3,8 @@ import { getRequestUser } from '@/lib/api-auth';
 import { connectToDatabase } from '@/lib/mongodb';
 import { WorkoutLog } from '@/models/WorkoutLog';
 import { generateWorkoutSummary, type WorkoutSummaryExercise } from '@/lib/openrouter-workout-summary';
+import { clientIp } from '@/lib/request-meta';
+import { refuseAiCall } from '@/lib/usage-limits';
 
 const toNumber = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : 0);
 
@@ -29,6 +31,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         if (log.aiSummary) {
             return NextResponse.json({ summary: log.aiSummary });
         }
+
+        const refused = refuseAiCall(user, clientIp(request.headers));
+        if (refused) return refused;
 
         let totalVolumeKg = 0;
         let completedSets = 0;

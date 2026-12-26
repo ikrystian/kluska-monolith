@@ -11,6 +11,20 @@ export const PRIVACY_POLICY_VERSION = '2026-10-30';
 export const MIN_PASSWORD_LENGTH = 6;
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Device identifiers we accept: Android ANDROID_ID (hex), iOS
+// identifierForVendor (UUID) and the SPA's web fallback (crypto.randomUUID).
+const DEVICE_ID_PATTERN = /^[A-Za-z0-9._-]{8,128}$/;
+
+export function isDeviceId(value: unknown): value is string {
+  return typeof value === 'string' && DEVICE_ID_PATTERN.test(value);
+}
+
+/** The placeholder address of a guest account. */
+export const guestEmail = (deviceId: string) => `guest-${deviceId.toLowerCase()}@guest.local`;
+
+/** A password nobody knows: satisfies the schema and keeps password login impossible. */
+export const unknownPassword = () => crypto.randomBytes(32).toString('hex');
+
 const VERIFICATION_TTL_HOURS = 24;
 const RESET_TTL_MINUTES = 60;
 const RESEND_COOLDOWN_MS = 60_000;
@@ -61,6 +75,19 @@ export function markEmailVerified(user: IUser) {
     user.isGuest = false;
     user.guestDeviceId = undefined;
   }
+}
+
+/**
+ * Takes an address back from a guest who typed it in but never confirmed it.
+ * The guest account stays with its device, exactly as before the attempt.
+ */
+export function releaseUnconfirmedEmail(guest: IUser) {
+  guest.email = guestEmail(guest.guestDeviceId ?? guest._id.toString());
+  guest.password = unknownPassword();
+  guest.emailVerified = undefined;
+  guest.emailVerificationTokenHash = undefined;
+  guest.emailVerificationExpires = undefined;
+  guest.emailVerificationSentAt = undefined;
 }
 
 /**

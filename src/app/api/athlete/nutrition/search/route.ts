@@ -5,6 +5,8 @@ import CustomProduct from '@/models/CustomProduct';
 import { searchFoodWithAI } from '@/lib/openrouter-food';
 import { escapeRegex } from '@/lib/food-diary';
 import { findCachedProducts } from '@/lib/food-products';
+import { clientIp } from '@/lib/request-meta';
+import { refuseAiCall } from '@/lib/usage-limits';
 
 /**
  * GET /api/athlete/nutrition/search?query=...[&mode=web]
@@ -37,6 +39,9 @@ export async function GET(request: NextRequest) {
                 return NextResponse.json({ products: localProducts, origin: 'local' });
             }
         }
+
+        const refused = refuseAiCall(user, clientIp(request.headers));
+        if (refused) return refused;
 
         const aiResults = await searchFoodWithAI(query);
 

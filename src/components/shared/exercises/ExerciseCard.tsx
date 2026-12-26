@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import Image from '@/components/ui/app-image';
 import { Exercise } from '@/lib/types';
 import {
   Card,

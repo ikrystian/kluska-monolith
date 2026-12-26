@@ -2,31 +2,31 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getRequestUser } from '@/lib/api-auth';
 import { connectToDatabase } from '@/lib/mongodb';
 import { getFriendIds, getUserSummaries } from '@/lib/friends';
+import { hiddenProfileIds } from '@/lib/profile-visibility';
 import { getLikeStates } from '@/lib/social-likes';
-import { RunningSession, SocialStatus, StravaActivity, WorkoutLog } from '@/models';
+import { RunningSession, SocialStatus, WorkoutLog } from '@/models';
 
 const DEFAULT_DAYS = 14;
 const MAX_ITEMS = 30;
 
 type ActivityItem = {
   id: string;
-  type: 'workout' | 'run' | 'strava' | 'status';
+  type: 'workout' | 'run' | 'status';
   userId: string;
   date: Date;
   title: string;
-  /** km, for runs and Strava activities */
+  /** km, for runs */
   distanceKm?: number;
   /** minutes */
   durationMin?: number;
   exerciseCount?: number;
   /** Photo attached to a finished workout */
   photoUrl?: string;
-  /** Strava sport type (Run, Ride, ...) */
-  sport?: string;
   text?: string;
 };
 
-// GET - Recent activity of the caller's accepted friends (workouts, runs, statuses)
+// GET - Recent activity of the caller's accepted friends (workouts, runs, statuses).
+// Never anything from Strava: its API terms allow showing that data only to its owner.
 export async function GET(request: NextRequest) {
   try {
     const user = await getRequestUser(request);
@@ -46,19 +46,17 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ data: [], meta: { friendsCount: 0 } });
     }
 
-    const [workouts, runs, stravaActivities, statuses, summaries] = await Promise.all([
-      WorkoutLog.find({ athleteId: { $in: friendIds }, status: 'completed', endTime: { $gte: since } })
+    const hidden = await hiddenProfileIds(user);
+    const openIds = friendIds.filter(id => !hidden.includes(id));
+
+    const [workouts, runs, statuses, summaries] = await Promise.all([
+      WorkoutLog.find({ athleteId: { $in: openIds }, status: 'completed', endTime: { $gte: since } })
         .select('athleteId workoutName endTime duration exercises.exercise.name photoURL')
         .sort({ endTime: -1 })
         .limit(limit)
         .lean(),
-      RunningSession.find({ ownerId: { $in: friendIds }, date: { $gte: since } })
+      RunningSession.find({ ownerId: { $in: openIds }, date: { $gte: since } })
         .select('ownerId date distance duration programName')
-        .sort({ date: -1 })
-        .limit(limit)
-        .lean(),
-      StravaActivity.find({ ownerId: { $in: friendIds }, date: { $gte: since } })
-        .select('ownerId name type date distance movingTime')
         .sort({ date: -1 })
         .limit(limit)
         .lean(),
@@ -89,16 +87,6 @@ export async function GET(request: NextRequest) {
         distanceKm: r.distance,
         durationMin: r.duration,
       })),
-      ...stravaActivities.map(a => ({
-        id: String(a._id),
-        type: 'strava' as const,
-        userId: a.ownerId,
-        date: a.date,
-        title: a.name,
-        sport: a.type,
-        distanceKm: a.distance / 1000,
-        durationMin: Math.round(a.movingTime / 60),
-      })),
       ...statuses.map(s => ({
         id: String(s._id),
         type: 'status' as const,
@@ -116,7 +104,7 @@ export async function GET(request: NextRequest) {
 
     const likes = new Map(
       await Promise.all(
-        (['workout', 'run', 'strava', 'status'] as const).map(
+        (['workout', 'run', 'status'] as const).map(
           async type =>
             [type, await getLikeStates(type, shown.filter(item => item.type === type).map(item => item.id), user.id)] as const
         )

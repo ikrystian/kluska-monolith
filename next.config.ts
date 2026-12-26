@@ -1,5 +1,6 @@
 import type { NextConfig } from 'next';
 import os from 'os';
+import { OPTIMIZED_IMAGE_HOSTS } from './src/lib/image-hosts';
 
 const getDevOrigins = (): string[] => {
   const baseOrigins = [
@@ -64,30 +65,12 @@ const nextConfig: NextConfig = {
   },
 
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'placehold.co',
-        port: '',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
-        port: '',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'picsum.photos',
-        port: '',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: '**',
-      },
-    ],
+    remotePatterns: OPTIMIZED_IMAGE_HOSTS.map(hostname => ({
+      protocol: 'https' as const,
+      hostname,
+      port: '',
+      pathname: '/**',
+    })),
   },
 };
 

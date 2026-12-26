@@ -32,7 +32,6 @@ async function countedRuns(challenge: IChallenge) {
     userId: run.userId,
     date: run.date,
     distanceKm: Math.round(run.distanceKm * 100) / 100,
-    source: run.source,
     title: run.title,
   }));
 }

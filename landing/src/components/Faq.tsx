@@ -15,11 +15,11 @@ const faqs = [
   },
   {
     q: 'Jak działa synchronizacja ze Stravą?',
-    a: 'Łączysz konto Strava w ustawieniach profilu jednym kliknięciem. Od tej chwili Twoje aktywności ze Stravy trafiają do aplikacji — z dystansem, tempem i trasą — i liczą się do celów oraz wyzwań biegowych.',
+    a: 'Łączysz konto Strava w ustawieniach, a potem na ekranie Bieganie pobierasz swoje aktywności jednym przyciskiem — z dystansem, tempem i trasą. Liczą się do celów i statystyk. W wyzwaniach ze znajomymi liczą się tylko biegi zapisane w aplikacji, bo Strava nie pozwala pokazywać swoich danych innym osobom.',
   },
   {
     q: 'Mogę korzystać sam, bez trenera?',
-    a: 'Jak najbardziej. Tworzysz własne plany (PPL, FBW i inne) albo bierzesz gotowe szablony, śledzisz 1RM i kalorie. Jeśli kiedyś zaczniesz współpracę z trenerem, wystarczy wpisać jego kod.',
+    a: 'Jak najbardziej. Tworzysz własne plany (PPL, FBW i inne) albo bierzesz gotowe szablony, śledzisz 1RM i kalorie. Gdy zechcesz pracować z trenerem, wybierasz go z listy w aplikacji i wysyłasz zapytanie.',
   },
   {
     q: 'Jak działa współpraca z trenerem?',

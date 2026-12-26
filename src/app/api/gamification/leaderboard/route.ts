@@ -14,7 +14,9 @@ export async function GET(request: NextRequest) {
     const limit = parseInt(searchParams.get('limit') || '10', 10);
     const trainerId = searchParams.get('trainerId') || undefined;
 
-    const leaderboard = await getLeaderboard(limit, trainerId);
+    const leaderboard = await getLeaderboard(limit, trainerId, {
+      includeHidden: user.role === 'admin' || trainerId === user.id,
+    });
 
     return NextResponse.json(leaderboard);
   } catch (error) {

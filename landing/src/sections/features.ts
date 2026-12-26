@@ -132,7 +132,7 @@ export const FEATURES: Feature[] = [
   f('bieganie', Gauge, 'Cztery tryby zaawansowanych celów', 'Dystans w czasie, równe tempo, negatywny split albo bieg progresywny z przyspieszeniem co kilometr.'),
   f('bieganie', Mic, 'Komunikaty głosowe', 'Czas i dystans słyszysz w słuchawkach, bez patrzenia w telefon.'),
   f('bieganie', ClipboardCheck, 'Programy biegowe', 'Trening od trenera z podpowiedziami, co robić w danym odcinku.'),
-  f('bieganie', Footprints, 'Synchronizacja ze Stravą', 'Łączysz konto raz, a aktywności ze Stravy trafiają do aplikacji.'),
+  f('bieganie', Footprints, 'Biegi ze Stravy', 'Łączysz konto raz, a potem pobierasz aktywności jednym przyciskiem.'),
   f('bieganie', Flag, 'Szybki bieg z celem', 'Ustawiasz dystans albo czas i ruszasz bez planu.'),
   f('bieganie', Repeat, 'Wznawianie biegu', 'Przerwany zapis czeka — kończysz go tam, gdzie stanął.'),
   f('bieganie', Watch, 'Bieg dodany ręcznie', 'Bieżnia albo zegarek? Wpisujesz dystans i czas samodzielnie.'),

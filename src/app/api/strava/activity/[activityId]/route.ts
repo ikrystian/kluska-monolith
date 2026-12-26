@@ -83,7 +83,7 @@ export async function GET(
         const { activityId } = await params;
 
         // Get user with Strava credentials
-        const user = await User.findById(authUser.id);
+        const user = await User.findById(authUser.id).select('+stravaAccessToken +stravaRefreshToken');
 
         if (!user?.stravaAccessToken || !user?.stravaRefreshToken) {
             return NextResponse.json(

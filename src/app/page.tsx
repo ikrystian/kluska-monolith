@@ -14,7 +14,7 @@ import {
   Zap,
   TrendingUp,
 } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/app-image';
 import Link from 'next/link';
 import { placeholderImages } from '@/lib/placeholder-images';
 import { useUser, useDoc } from '@/lib/db-hooks';

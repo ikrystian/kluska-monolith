@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
 
     await connectToDatabase();
 
-    const user = await User.findById(requestUser.id);
+    const user = await User.findById(requestUser.id).select('+password');
     if (!user) {
       return NextResponse.json({ error: 'Nie znaleziono konta.' }, { status: 404 });
     }

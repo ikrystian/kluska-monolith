@@ -4,6 +4,8 @@ import { connectToDatabase } from '@/lib/mongodb';
 import CustomProduct from '@/models/CustomProduct';
 import { searchFoodByBarcodeWithAI } from '@/lib/openrouter-food';
 import { lookupBarcodeInOpenFoodFacts } from '@/lib/openfoodfacts';
+import { clientIp } from '@/lib/request-meta';
+import { refuseAiCall } from '@/lib/usage-limits';
 
 /**
  * Scanners can return raw EAN/UPC digits, but QR codes on packaging often
@@ -63,6 +65,9 @@ export async function GET(request: NextRequest) {
             const product = await CustomProduct.create({ ...offResult, barcode, source: 'ai' });
             return NextResponse.json({ product, barcode, origin: 'openfoodfacts' });
         }
+
+        const refused = refuseAiCall(user, clientIp(request.headers));
+        if (refused) return refused;
 
         const aiResult = await searchFoodByBarcodeWithAI(barcode);
         if (!aiResult) {

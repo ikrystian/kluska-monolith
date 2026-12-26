@@ -2,7 +2,6 @@ import {
   Challenge,
   Friendship,
   RunningSession,
-  StravaActivity,
   friendshipPairKey,
   type ChallengeOutcome,
   type IChallenge,
@@ -16,6 +15,10 @@ import { grantPoints } from '@/lib/gamification/gamification-service';
  * if nobody gets there by the deadline, the one with more kilometres wins
  * (equal kilometres = a draw). Progress is recounted from the runs on every
  * read and after each saved run, so there is no counter to drift or forge.
+ *
+ * Only runs saved in the app count. The opponent sees the runs and the total,
+ * and Strava's API terms allow showing its data — totals made from it included —
+ * to nobody but its owner.
  */
 
 export const CHALLENGE_LIMITS = {
@@ -25,10 +28,6 @@ export const CHALLENGE_LIMITS = {
   messageMaxLength: 140,
 } as const;
 
-/** Strava sport types that count as running. */
-const STRAVA_RUN_TYPES = ['Run', 'TrailRun', 'VirtualRun'];
-/** An app run and a Strava run starting this close together are one run recorded twice. */
-const DUPLICATE_WINDOW_MS = 20 * 60 * 1000;
 /** Rounding slack so 9.999 km reads as a reached 10 km target. */
 const KM_EPSILON = 0.005;
 /** Below this gap two distances count as equal (draw, no leader). */
@@ -52,56 +51,29 @@ export interface ChallengeRun {
   userId: string;
   date: Date;
   distanceKm: number;
-  source: 'app' | 'strava';
   title?: string;
 }
 
-/** Runs of `userIds` dated within [start, end], oldest first, without Strava copies of app runs. */
+/** Runs of `userIds` dated within [start, end], oldest first. */
 export async function getChallengeRuns(userIds: string[], start: Date, end: Date): Promise<ChallengeRun[]> {
   if (end < start) return [];
-  const window = { $gte: start, $lte: end };
 
-  const [sessions, activities] = await Promise.all([
-    RunningSession.find({ ownerId: { $in: userIds }, date: window }).select('ownerId date distance programName').lean(),
-    StravaActivity.find({ ownerId: { $in: userIds }, type: { $in: STRAVA_RUN_TYPES }, date: window })
-      .select('ownerId date distance name')
-      .lean(),
-  ]);
+  const sessions = await RunningSession.find({
+    ownerId: { $in: userIds },
+    date: { $gte: start, $lte: end },
+    distance: { $gt: 0 },
+  })
+    .select('ownerId date distance programName')
+    .sort({ date: 1 })
+    .lean();
 
-  const appRuns: ChallengeRun[] = sessions
-    .filter(s => s.distance > 0)
-    .map(s => ({
-      id: String(s._id),
-      userId: s.ownerId,
-      date: new Date(s.date),
-      distanceKm: s.distance,
-      source: 'app' as const,
-      title: s.programName,
-    }));
-
-  const stravaRuns: ChallengeRun[] = activities
-    .filter(a => a.distance > 0)
-    .map(a => ({
-      id: String(a._id),
-      userId: a.ownerId,
-      date: new Date(a.date),
-      distanceKm: a.distance / 1000,
-      source: 'strava' as const,
-      title: a.name,
-    }));
-
-  // Recording a run in the app with Strava running on the watch must not count it twice.
-  const isCopyOfAppRun = (run: ChallengeRun) =>
-    appRuns.some(
-      app =>
-        app.userId === run.userId &&
-        Math.abs(app.date.getTime() - run.date.getTime()) <= DUPLICATE_WINDOW_MS &&
-        Math.abs(app.distanceKm - run.distanceKm) <= Math.max(0.5, run.distanceKm * 0.15)
-    );
-
-  return [...appRuns, ...stravaRuns.filter(run => !isCopyOfAppRun(run))].sort(
-    (a, b) => a.date.getTime() - b.date.getTime()
-  );
+  return sessions.map(s => ({
+    id: String(s._id),
+    userId: s.ownerId,
+    date: new Date(s.date),
+    distanceKm: s.distance,
+    title: s.programName,
+  }));
 }
 
 interface SideTally {
@@ -339,7 +311,7 @@ export async function refreshChallenge(challenge: IChallenge, now: Date = new Da
   return updated;
 }
 
-/** Recounts every open challenge of `userId` — called after they save or sync a run. Never throws. */
+/** Recounts every open challenge of `userId` — called after they save a run. Never throws. */
 export async function refreshUserChallenges(userId: string): Promise<void> {
   try {
     const open = await Challenge.find({

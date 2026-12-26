@@ -56,7 +56,11 @@ export async function verifyCredentials(
 
   await connectToDatabase();
 
-  const user = await User.findOne({ email });
+  // Addresses are saved in lower case; the exact spelling goes first for accounts older than that rule.
+  const address = email.trim();
+  const user =
+    (await User.findOne({ email: address }).select('+password')) ??
+    (await User.findOne({ email: address.toLowerCase() }).select('+password'));
 
   // One message for both cases, so the form doesn't reveal which e-mails have an account.
   if (!user) {

@@ -23,7 +23,7 @@ Nagłówek `x-api-key: <klucz>` albo `Authorization: Bearer <klucz>`.
 | `imageUrl` | adres `https://` zdjęcia, a przy `videoUrl` okładki filmu |
 | `videoUrl` | adres `https://` filmu |
 
-Potrzebny jest `file`, `imageUrl` albo `videoUrl`. Plik jest zapisywany na serwerze. Adres jest zapisywany bez kopiowania, więc post przestanie działać, gdy plik zniknie spod adresu.
+Potrzebny jest `file`, `imageUrl` albo `videoUrl`. Plik jest zapisywany na serwerze, bez zaszytej w nim lokalizacji, daty i modelu telefonu. Adres jest zapisywany bez kopiowania, więc post przestanie działać, gdy plik zniknie spod adresu.
 
 ```bash
 curl -X POST https://TWOJ-BACKEND/api/external/social \
@@ -47,7 +47,7 @@ curl -X POST https://TWOJ-BACKEND/api/external/social \
 | 401 | zły klucz |
 | 404 | nie ma takiego użytkownika |
 | 413 | plik za duży |
-| 415 | nieobsługiwany format |
+| 415 | nieobsługiwany format albo zdjęcie, którego nie da się odczytać |
 | 503 | na serwerze nie ustawiono klucza |
 
 ## n8n

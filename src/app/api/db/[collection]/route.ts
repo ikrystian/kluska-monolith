@@ -7,7 +7,17 @@ import { cached, cacheKeys } from '@/lib/server-cache';
 import { activityDetailsLink, describeFinishedActivity, notifyFriendsOfActivity } from '@/lib/friends';
 import { refreshUserChallenges } from '@/lib/challenges';
 import { notifyAssignedAthletes, validateSurveyAnswers } from '@/lib/surveys';
-import { AccessContext, AccessError, assertSingleActivePublicPlan, isPublicCollection, readScope, sanitizeBody, scopeRead } from '@/lib/db-access';
+import {
+  AccessContext,
+  AccessError,
+  assertReadableSort,
+  assertSingleActivePublicPlan,
+  isPublicCollection,
+  presentDocument,
+  readScope,
+  sanitizeBody,
+  scopeRead,
+} from '@/lib/db-access';
 import { linkWorkoutLogExercises } from '@/lib/workout-log-exercises';
 import { onActivityLogged, onRunLogged, onWorkoutCompleted } from '@/lib/gamification';
 import { maybeArchiveCompletedPublicPlan } from '@/lib/plan-completion';
@@ -15,6 +25,7 @@ import { syncProfileWeight } from '@/lib/body-weight';
 import { syncRecipeMeal } from '@/lib/recipe-meal';
 import { attachVariantCounts, extractMuscleGroupFilter, IS_MAIN, mainExercisesQuery } from '@/lib/exercise-variant-query';
 import { attachWorkoutUsage, getExerciseWorkoutUsage, workoutUsageScore } from '@/lib/exercise-usage';
+import { findDuplicateOwner, findEarlierCreate, isInvalidData } from '@/lib/repeated-create';
 
 import {
   User,
@@ -158,7 +169,8 @@ export async function GET(
     const omit = (searchParams.get('omit') ?? '')
       .split(',')
       .map((field) => field.trim())
-      .filter((field) => /^[A-Za-z0-9_.]+$/.test(field) && field !== '_id');
+      // `profileVisibility` decides what an account shows, so it always has to be there to check.
+      .filter((field) => /^[A-Za-z0-9_.]+$/.test(field) && field !== '_id' && field !== 'profileVisibility');
 
     // Exercises only (lib/exercise-variant-query):
     // groupVariants=1 → main exercises matching the filter themselves or through
@@ -176,7 +188,9 @@ export async function GET(
 
     // The client's filter is narrowed to the documents this user may read.
     const accessContext = new AccessContext(user);
-    const filter = await scopeRead(accessContext, collection, queryParam ? JSON.parse(queryParam) : {});
+    const clientFilter = queryParam ? JSON.parse(queryParam) : {};
+    const filter = await scopeRead(accessContext, collection, clientFilter);
+    assertReadableSort(accessContext, collection, parsedSort);
     // Exercises only: queries built from ids of found documents (main exercise, variants) keep the same scope.
     const scope = isExercises && variantCounts ? await readScope(accessContext, collection) : {};
 
@@ -282,6 +296,14 @@ export async function GET(
         return serializeJson({ data: enrichedData });
       }
 
+      // Accounts: everyone sees their own in full, somebody else's only as its public card.
+      // Measurements: the addresses of private photos become links that open them.
+      if (collection === 'users' || collection === 'bodyMeasurements') {
+        return serializeJson({
+          data: data.map((doc: any) => presentDocument(accessContext, collection, doc.toJSON(), clientFilter)),
+        });
+      }
+
       return serializeJson({ data });
     };
 
@@ -348,7 +370,12 @@ export async function POST(
       return NextResponse.json({ error: 'Collection not found' }, { status: 404 });
     }
 
-    const body = await sanitizeBody(new AccessContext(user), collection, await request.json(), true);
+    const ctx = new AccessContext(user);
+    const body = await sanitizeBody(ctx, collection, await request.json(), true);
+
+    const earlier = await findEarlierCreate(ctx, Model, collection, body._id);
+    if (earlier) return NextResponse.json({ data: presentDocument(ctx, collection, earlier.toJSON()) });
+
     if (collection === 'workoutPlans') {
       await assertSingleActivePublicPlan(String(body.trainerId ?? user.id), body);
     }
@@ -369,7 +396,12 @@ export async function POST(
       body.athleteName = user.name;
     }
     const doc = new Model(body);
-    await doc.save();
+    try {
+      await doc.save();
+    } catch (error) {
+      const existing = await findDuplicateOwner(ctx, Model, collection, error);
+      return NextResponse.json({ data: presentDocument(ctx, collection, existing.toJSON()) });
+    }
 
     if (collection === 'surveys') {
       notifyAssignedAthletes(doc.toObject());
@@ -415,10 +447,13 @@ export async function POST(
       void onActivityLogged(doc.ownerId);
     }
 
-    return NextResponse.json({ data: doc.toJSON() }, { status: 201 });
+    return NextResponse.json({ data: presentDocument(ctx, collection, doc.toJSON()) }, { status: 201 });
   } catch (error) {
     if (error instanceof AccessError) {
       return NextResponse.json({ error: error.message }, { status: error.status });
+    }
+    if (isInvalidData(error)) {
+      return NextResponse.json({ error: 'Nieprawidłowe dane.', details: error.message }, { status: 400 });
     }
     console.error('POST /api/db/[collection] error:', error);
     return NextResponse.json(

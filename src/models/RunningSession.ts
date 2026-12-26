@@ -29,6 +29,8 @@ export interface IRunningSession extends Document {
   rewardedAt?: Date;
   /** Podsumowanie nagród (`RunRewardSummary`) — tylko serwer. */
   rewards?: Record<string, any>;
+  /** The AI coach's summary, generated once (api/athlete/running/[id]/summary). */
+  aiSummary?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -57,6 +59,7 @@ const RunningSessionSchema = new Schema<IRunningSession>(
     programName: { type: String },
     rewardedAt: { type: Date },
     rewards: { type: Schema.Types.Mixed },
+    aiSummary: { type: String },
   },
   {
     timestamps: true,

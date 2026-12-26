@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import { getRequestUser } from '@/lib/api-auth';
-import { MAX_UPLOAD_SIZE, storeUpload } from '@/lib/upload-storage';
+import { UnreadableImageError, withoutHiddenData } from '@/lib/media-metadata';
+import { privateFolder } from '@/lib/private-uploads';
+import { detectMedia, MAX_UPLOAD_SIZE, storeUpload } from '@/lib/upload-storage';
+import { clientIp } from '@/lib/request-meta';
+import { MAX_FILES_PER_UPLOAD, refuseUpload } from '@/lib/usage-limits';
 
 export const runtime = 'nodejs';
 
@@ -41,10 +45,30 @@ function extensionFor(file: File): string {
 }
 
 /**
+ * The bytes to store: without the place and time a phone writes into them, or
+ * `null` for an image we can't read. That is mostly HEIC, which browsers
+ * wouldn't show anyway; BMP has nothing to hide.
+ */
+async function readUpload(file: File): Promise<Buffer | null> {
+  const buffer = Buffer.from(await file.arrayBuffer());
+  const media = detectMedia(buffer);
+  if (file.type.startsWith('image/') && file.type !== 'image/bmp' && media?.kind !== 'image') return null;
+  if (!media) return buffer;
+  try {
+    return await withoutHiddenData(buffer, media);
+  } catch (error) {
+    if (error instanceof UnreadableImageError) return null;
+    throw error;
+  }
+}
+
+/**
  * Stores uploaded images/audio/video on the local filesystem under `upload-data/` and
  * returns the public path(s) they are served from (`/upload-data/<file>`).
  *
- * Accepts a single `file` field or repeated `files` fields (multipart).
+ * Accepts a single `file` field or repeated `files` fields (multipart). With
+ * `private=1` they are photos of the caller's own body: kept in a folder that is
+ * not public (lib/private-uploads).
  * Response shape covers every existing caller:
  *   { url, files: [{ url, name, size, type }] }
  */
@@ -68,6 +92,9 @@ export async function POST(request: Request) {
   if (inputs.length === 0) {
     return NextResponse.json({ error: 'Nie przesłano żadnego pliku.' }, { status: 400 });
   }
+  if (inputs.length > MAX_FILES_PER_UPLOAD) {
+    return NextResponse.json({ error: `Wyślij najwyżej ${MAX_FILES_PER_UPLOAD} plików naraz.` }, { status: 400 });
+  }
 
   for (const file of inputs) {
     // SVG can carry scripts and would run on this domain when opened directly.
@@ -85,12 +112,29 @@ export async function POST(request: Request) {
     }
   }
 
-  const files = [] as { url: string; name: string; size: number; type: string }[];
+  const refused = refuseUpload(user, clientIp(request.headers), inputs.map(file => file.size));
+  if (refused) return refused;
+
+  // All are read before any is stored, so a refused request leaves nothing behind.
+  const contents: Buffer[] = [];
   for (const file of inputs) {
+    const content = await readUpload(file);
+    if (!content) {
+      return NextResponse.json(
+        { error: `Nie udało się odczytać zdjęcia „${file.name}”. Zapisz je jako JPG i wyślij ponownie.` },
+        { status: 415 },
+      );
+    }
+    contents.push(content);
+  }
+
+  const folder = form.get('private') === '1' ? privateFolder(user.id) : undefined;
+  const files = [] as { url: string; name: string; size: number; type: string }[];
+  for (const [index, file] of inputs.entries()) {
     files.push({
-      url: await storeUpload(Buffer.from(await file.arrayBuffer()), extensionFor(file)),
+      url: await storeUpload(contents[index], extensionFor(file), folder),
       name: file.name,
-      size: file.size,
+      size: contents[index].length,
       type: file.type,
     });
   }

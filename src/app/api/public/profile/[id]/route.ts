@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import dbConnect from '@/lib/db';
+import { getRequestUser } from '@/lib/api-auth';
+import { getUserSummaries } from '@/lib/friends';
 import { byteSize, sendSerialized, serializeJson, type SerializedJson } from '@/lib/http-cache';
+import { audienceOf, canSeeProfile, type ProfileAudience } from '@/lib/profile-visibility';
 import { cached, cacheKeys } from '@/lib/server-cache';
 import { User } from '@/models/User';
 import { WorkoutLog } from '@/models/WorkoutLog';
@@ -87,7 +90,9 @@ interface PublicProfileResponse {
             twitter?: string;
         };
         trainingLevel?: string;
+        /** Draws the right figure in the app's muscle map; not sent to visitors without an account. */
         gender?: 'male' | 'female' | 'other';
+        /** Only for the athlete and their trainer. */
         bodyweightKg?: number;
         memberSince: string;
         daysInApp: number;
@@ -173,10 +178,12 @@ async function resolveAchievements(ids: string[]): Promise<ResolvedAchievement[]
 }
 
 /**
- * The page is public and the same for every visitor, and building it walks the
- * athlete's whole training history — so one build is shared for a minute.
+ * Building a profile walks the athlete's whole training history, so one build
+ * is shared for a minute by everybody who gets the same version of it.
  */
 const PROFILE_TTL_MS = 60_000;
+
+const notFound = () => NextResponse.json({ error: 'Athlete not found' }, { status: 404 });
 
 export async function GET(
     request: NextRequest,
@@ -184,21 +191,36 @@ export async function GET(
 ) {
     try {
         const { id: athleteId } = await params;
+        if (!isValidObjectId(athleteId)) return notFound();
 
-        const profile = await cached(
-            cacheKeys.publicProfile(athleteId),
-            { ttlMs: PROFILE_TTL_MS, sizeOf: (value) => (value ? byteSize(value) : 64) },
-            () => buildProfile(athleteId)
-        );
+        await dbConnect();
 
-        if (!profile) {
+        const [viewer, account] = await Promise.all([
+            getRequestUser(request),
+            User.findById(athleteId).select('role trainerId profileVisibility').lean(),
+        ]);
+        // Only athletes have public profiles
+        if (!account || account.role !== 'athlete') return notFound();
+
+        if (!(await canSeeProfile(viewer, account))) {
+            // Members already see each other's name and photo in the community; a visitor learns nothing.
+            const user = viewer ? (await getUserSummaries([athleteId])).get(athleteId) : undefined;
             return NextResponse.json(
-                { error: 'Athlete not found' },
-                { status: 404 }
+                { error: 'Ten profil jest prywatny', visibility: account.profileVisibility, user },
+                { status: 403 }
             );
         }
 
-        return sendSerialized(request, profile, 'public, max-age=60');
+        const audience = audienceOf(viewer, account);
+        const profile = await cached(
+            `${cacheKeys.publicProfile(athleteId)}:${audience}`,
+            { ttlMs: PROFILE_TTL_MS, sizeOf: (value) => (value ? byteSize(value) : 64) },
+            () => buildProfile(athleteId, audience)
+        );
+        if (!profile) return notFound();
+
+        // The answer depends on who asks, so no shared cache may keep it.
+        return sendSerialized(request, profile);
     } catch (error) {
         console.error('Error fetching public profile:', error);
         return NextResponse.json(
@@ -208,9 +230,14 @@ export async function GET(
     }
 }
 
-/** `null` when there is no such athlete. Only the fields the page shows are loaded. */
-async function buildProfile(athleteId: string): Promise<SerializedJson | null> {
-    await dbConnect();
+/**
+ * `null` when there is no such athlete. Only the fields the page shows are loaded.
+ * What came from Strava counts only for the athlete: its API terms allow showing
+ * that data, totals included, to nobody else.
+ */
+async function buildProfile(athleteId: string, audience: ProfileAudience): Promise<SerializedJson | null> {
+    const isOwner = audience === 'owner';
+    const seesWeight = isOwner || audience === 'trainer';
 
     // Everything below keys off athleteId alone, so fetch it in one parallel
     // round trip instead of paying Atlas latency once per query.
@@ -228,7 +255,7 @@ async function buildProfile(athleteId: string): Promise<SerializedJson | null> {
         activeWorkoutPlan,
     ] = await Promise.all([
         User.findById(athleteId)
-            .select('name role avatarUrl location socialLinks trainingLevel gender weight createdAt favoriteGymIds')
+            .select('name avatarUrl location socialLinks trainingLevel gender weight createdAt favoriteGymIds')
             .lean(),
         // Social profile for bio
         SocialProfile.findOne({ userId: athleteId }).select('avatarUrl bio nickname').lean(),
@@ -262,8 +289,8 @@ async function buildProfile(athleteId: string): Promise<SerializedJson | null> {
         // Running statistics
         // Dates and distances only: a session also stores its whole GPS track.
         RunningSession.find({ ownerId: athleteId }).select('date distance').lean(),
-        StravaActivity.find({ ownerId: athleteId }).select('date distance').lean(),
-        BodyMeasurement.findOne({ ownerId: athleteId }).sort({ date: -1 }).select('weight').lean(),
+        isOwner ? StravaActivity.find({ ownerId: athleteId }).select('date distance').lean() : [],
+        seesWeight ? BodyMeasurement.findOne({ ownerId: athleteId }).sort({ date: -1 }).select('weight').lean() : null,
         WorkoutPlan.findOne({
             isDraft: { $ne: true },
             $or: [
@@ -276,10 +303,7 @@ async function buildProfile(athleteId: string): Promise<SerializedJson | null> {
             .lean(),
     ]);
 
-    // Only athletes have public profiles
-    if (!user || user.role !== 'athlete') {
-        return null;
-    }
+    if (!user) return null;
 
     // Calculate total tonnage and volume trends
     let totalTonnage = 0;
@@ -380,15 +404,10 @@ async function buildProfile(athleteId: string): Promise<SerializedJson | null> {
     const levelInfo = calculateLevelFromXP(gamificationProfile?.experiencePoints || 0);
     const achievementBadges = await resolveAchievements(gamificationProfile?.achievements || []);
 
-    let totalRunningKm = 0;
-    // Add manual running sessions
-    if (runningSessions) {
-        totalRunningKm += runningSessions.reduce((sum, session) => sum + session.distance, 0);
-    }
-    // Add Strava activities (convert meters to km)
-    if (stravaActivities) {
-        totalRunningKm += stravaActivities.reduce((sum, activity) => sum + (activity.distance / 1000), 0);
-    }
+    const totalRunningKm =
+        runningSessions.reduce((sum, session) => sum + session.distance, 0) +
+        // Strava stores meters.
+        stravaActivities.reduce((sum, activity) => sum + activity.distance / 1000, 0);
 
     const EARTH_EQUATOR_KM = 40075;
     const earthEquatorPercentage = (totalRunningKm / EARTH_EQUATOR_KM) * 100;
@@ -560,7 +579,7 @@ async function buildProfile(athleteId: string): Promise<SerializedJson | null> {
         }
     }
 
-    const bodyweightKg = latestMeasurement?.weight || user.weight || undefined;
+    const bodyweightKg = seesWeight ? latestMeasurement?.weight || user.weight || undefined : undefined;
 
     const response: PublicProfileResponse = {
         user: {
@@ -572,7 +591,7 @@ async function buildProfile(athleteId: string): Promise<SerializedJson | null> {
             nickname: socialProfile?.nickname,
             socialLinks: user.socialLinks,
             trainingLevel: user.trainingLevel,
-            ...(user.gender ? { gender: user.gender } : {}),
+            ...(user.gender && audience !== 'visitor' ? { gender: user.gender } : {}),
             ...(bodyweightKg ? { bodyweightKg } : {}),
             memberSince: user.createdAt.toISOString(),
             daysInApp,
@@ -623,8 +642,9 @@ async function buildProfile(athleteId: string): Promise<SerializedJson | null> {
             likesCount: post.likesCount,
             createdAt: post.createdAt.toISOString(),
         })),
-        workoutSessions,
-        ...(Object.keys(plannedMuscleLoad).length > 0 ? { plannedMuscleLoad } : {}),
+        // Every set of every workout, for the app's muscle map. The shared web page doesn't draw it.
+        ...(audience !== 'visitor' ? { workoutSessions } : {}),
+        ...(audience !== 'visitor' && Object.keys(plannedMuscleLoad).length > 0 ? { plannedMuscleLoad } : {}),
     };
 
     return serializeJson(response);

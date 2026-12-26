@@ -711,11 +711,12 @@ export const ADMIN_RESOURCES: AdminResource[] = [
     sort: ['date', -1],
     columns: ['ownerId', 'date', 'distance', 'duration', 'avgPace'],
     readOnly: ['rewardedAt', 'rewards'],
-    heavy: ['points', 'polyline'],
+    heavy: ['points', 'polyline', 'aiSummary'],
     fields: {
       distance: { label: 'Dystans (km)' },
       duration: { label: 'Czas (min)' },
       avgPace: { label: 'Średnie tempo (min/km)' },
+      aiSummary: { label: 'Podsumowanie AI', widget: 'textarea' },
       polyline: { label: 'Trasa (polyline)', widget: 'textarea' },
       points: { label: 'Punkty GPS' },
       notes: { widget: 'textarea' },

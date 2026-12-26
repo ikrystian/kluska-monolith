@@ -12,12 +12,13 @@ export const UPLOAD_DIR = path.join(/* turbopackIgnore: true */ process.cwd(), '
  */
 export const MAX_UPLOAD_SIZE = 128 * 1024 * 1024;
 
-/** Writes the bytes under a fresh random name and returns the public path they are served from. */
-export async function storeUpload(buffer: Buffer, extension: string): Promise<string> {
-  await mkdir(/* turbopackIgnore: true */ UPLOAD_DIR, { recursive: true });
+/** Writes the bytes under a fresh random name (in `folder`, when given) and returns the path they are served from. */
+export async function storeUpload(buffer: Buffer, extension: string, folder = ''): Promise<string> {
+  const directory = path.join(/* turbopackIgnore: true */ UPLOAD_DIR, folder);
+  await mkdir(/* turbopackIgnore: true */ directory, { recursive: true });
   const filename = `${randomUUID()}.${extension}`;
-  await writeFile(path.join(/* turbopackIgnore: true */ UPLOAD_DIR, filename), buffer);
-  return `/upload-data/${filename}`;
+  await writeFile(path.join(/* turbopackIgnore: true */ directory, filename), buffer);
+  return ['/upload-data', folder, filename].filter(Boolean).join('/');
 }
 
 export interface DetectedMedia {

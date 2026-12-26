@@ -4,6 +4,7 @@ import { connectToDatabase } from '@/lib/mongodb';
 import { SocialPost } from '@/models/SocialPost';
 import { SocialProfile } from '@/models/SocialProfile';
 import { User } from '@/models/User';
+import { UnreadableImageError, withoutHiddenData } from '@/lib/media-metadata';
 import { detectMedia, MAX_UPLOAD_SIZE, storeUpload, type DetectedMedia } from '@/lib/upload-storage';
 
 export const runtime = 'nodejs';
@@ -106,7 +107,12 @@ async function readMedia(file: File): Promise<DetectedMedia & { buffer: Buffer }
   if (!media) {
     throw new RequestError(415, 'Nieobsługiwany plik. Dozwolone: JPG, PNG, GIF, WebP, AVIF, MP4, MOV, WebM.');
   }
-  return { ...media, buffer };
+  try {
+    return { ...media, buffer: await withoutHiddenData(buffer, media) };
+  } catch (error) {
+    if (error instanceof UnreadableImageError) throw new RequestError(415, 'Nie udało się odczytać obrazu.');
+    throw error;
+  }
 }
 
 export async function POST(request: NextRequest) {

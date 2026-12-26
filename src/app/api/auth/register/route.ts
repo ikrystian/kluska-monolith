@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/mongodb';
 import { User } from '@/models/User';
 import { WELCOME_MESSAGE_DELAY_MS } from '@/lib/welcome-message';
-import { EMAIL_RE, MIN_PASSWORD_LENGTH, TERMS_VERSION, issueEmailVerification } from '@/lib/account';
+import { EMAIL_RE, MIN_PASSWORD_LENGTH, TERMS_VERSION, isDeviceId, issueEmailVerification } from '@/lib/account';
 import { recordRegistrationConsent } from '@/lib/consent';
 import { getAppSettings } from '@/lib/app-settings';
 import { clientIp } from '@/lib/request-meta';
@@ -43,6 +43,15 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // The device id takes over that device's guest account below, so it has to be
+    // the id itself: a query object such as `{"$ne": null}` would match anybody's.
+    if (guestDeviceId !== undefined && guestDeviceId !== null && !isDeviceId(guestDeviceId)) {
+      return NextResponse.json(
+        { error: 'Nieprawidłowy identyfikator urządzenia.' },
+        { status: 400 }
+      );
+    }
+
     if (acceptTerms !== true) {
       return NextResponse.json(
         { error: 'Musisz zaakceptować regulamin, aby założyć konto.' },
@@ -50,7 +59,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const normalizedEmail = String(email).toLowerCase().trim();
+    if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
+      return NextResponse.json({ error: 'Nieprawidłowe dane.' }, { status: 400 });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
     if (!EMAIL_RE.test(normalizedEmail)) {
       return NextResponse.json(
         { error: 'Podaj poprawny adres e-mail.' },

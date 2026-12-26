@@ -16,13 +16,15 @@ export interface UploadedFile {
 
 /**
  * Uploads one or more files to the local `/api/upload` endpoint.
- * Returns metadata for each stored file (in the same order).
+ * Returns metadata for each stored file (in the same order). `isPrivate` is for
+ * photos of the athlete's body: only they and their trainer can open them.
  */
-export async function uploadClientFiles(files: File[]): Promise<UploadedFile[]> {
+export async function uploadClientFiles(files: File[], { isPrivate = false } = {}): Promise<UploadedFile[]> {
   if (files.length === 0) return [];
 
   const body = new FormData();
   for (const file of files) body.append('files', file);
+  if (isPrivate) body.append('private', '1');
 
   const res = await fetch('/api/upload', { method: 'POST', body });
   if (!res.ok) {

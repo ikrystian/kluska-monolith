@@ -1,6 +1,7 @@
-import { unlink } from 'fs/promises';
+import { rm, unlink } from 'fs/promises';
 import path from 'path';
 import type { Model } from 'mongoose';
+import { privateFolder } from '@/lib/private-uploads';
 import { UPLOAD_DIR } from '@/lib/upload-storage';
 import {
   Achievement, Article, BodyMeasurement, Exercise, Gym, MuscleGroup, RunningProgram,
@@ -45,12 +46,12 @@ function uploadName(url: unknown): string | null {
   return typeof url === 'string' ? /\/upload-data\/([\w-]+\.\w+)(?:[?#].*)?$/.exec(url)?.[1] ?? null : null;
 }
 
-/** Names of the uploaded files the user's own records point at. Call before those records are deleted. */
-export async function collectUserFiles(userId: string): Promise<string[]> {
+/** Names of the uploaded files the user's own records point at (everybody's without `userId`). Call before those records are deleted. */
+export async function collectUserFiles(userId?: string): Promise<string[]> {
   const names = new Set<string>();
   await Promise.all(
     PERSONAL.map(async ({ model, owner, fields }) => {
-      const docs = await model.find({ [owner]: userId }).select(fields.join(' ')).lean();
+      const docs = await model.find(userId ? { [owner]: userId } : {}).select(fields.join(' ')).lean();
       for (const doc of docs) {
         for (const field of fields) {
           for (const url of [at(doc, field)].flat()) {
@@ -64,21 +65,29 @@ export async function collectUserFiles(userId: string): Promise<string[]> {
   return [...names];
 }
 
+/** Whether any record points at the file, leaving out what `ignore` returns for a personal collection. */
+export async function isFileUsed(name: string, ignore: (model: Model<any>, owner: string) => object | null): Promise<boolean> {
+  const pattern = new RegExp(`/upload-data/${name.replace('.', '\\.')}`);
+  const matches = (fields: string[]) => ({ $or: fields.map(field => ({ [field]: pattern })) });
+  const uses = await Promise.all([
+    ...PERSONAL.map(({ model, owner, fields }) => model.exists({ ...ignore(model, owner), ...matches(fields) })),
+    ...SHARED.map(({ model, fields }) => model.exists(matches(fields))),
+  ]);
+  return uses.some(Boolean);
+}
+
 /**
  * Deletes those files once the user's records are gone. A file someone else's
  * record still points at stays: the URL fields are free text, so a user could
- * have named a file that was never theirs.
+ * have named a file that was never theirs. The user's private folder goes whole.
  */
 export async function deleteUserFiles(userId: string, names: string[]): Promise<number> {
   let deleted = 0;
+  if (/^[a-f\d]{24}$/.test(userId)) {
+    await rm(path.join(/* turbopackIgnore: true */ UPLOAD_DIR, privateFolder(userId)), { recursive: true, force: true });
+  }
   for (const name of names) {
-    const pattern = new RegExp(`/upload-data/${name.replace('.', '\\.')}`);
-    const matches = (fields: string[]) => ({ $or: fields.map(field => ({ [field]: pattern })) });
-    const uses = await Promise.all([
-      ...PERSONAL.map(({ model, owner, fields }) => model.exists({ [owner]: { $ne: userId }, ...matches(fields) })),
-      ...SHARED.map(({ model, fields }) => model.exists(matches(fields))),
-    ]);
-    if (uses.some(Boolean)) continue;
+    if (await isFileUsed(name, (_, owner) => ({ [owner]: { $ne: userId } }))) continue;
     try {
       await unlink(path.join(/* turbopackIgnore: true */ UPLOAD_DIR, name));
       deleted += 1;

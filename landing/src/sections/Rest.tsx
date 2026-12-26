@@ -11,6 +11,8 @@ import { CATEGORIES, FEATURES, byCat, type CategoryId } from './features';
 import { Bar, Device, vars } from './ui';
 
 const APP = 'https://app.leniwakluska.pl';
+/** The backend serves the legal documents, the same ones the app links to. */
+const LEGAL = 'https://backend.leniwakluska.pl';
 
 /* ------------------------------------------------------------------ szablony: okładki z aplikacji */
 
@@ -859,9 +861,19 @@ export function SiteFooter() {
             />
           </nav>
         </div>
-        <p className="mt-12 border-t border-rule pt-6 text-sm leading-relaxed text-ink-2">
-          © {new Date().getFullYear()} Leniwa Kluska. Zrobione w Polsce. Liczby i osoby na ekranach aplikacji to dane przykładowe.
-        </p>
+        <div className="mt-12 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-3 border-t border-rule pt-6 text-sm leading-relaxed text-ink-2">
+          <p>© {new Date().getFullYear()} Leniwa Kluska. Zrobione w Polsce. Liczby i osoby na ekranach aplikacji to dane przykładowe.</p>
+          <p className="flex flex-wrap gap-x-6">
+            {[
+              ['Regulamin', '/regulamin'],
+              ['Polityka prywatności', '/polityka-prywatnosci'],
+            ].map(([label, path]) => (
+              <a key={path} href={`${LEGAL}${path}`} className="py-1.5 underline underline-offset-4 transition-colors hover:text-ink">
+                {label}
+              </a>
+            ))}
+          </p>
+        </div>
       </div>
       <p
         aria-hidden

@@ -289,7 +289,7 @@ export function CrewChapter() {
       demo={<CrewDemo />}
       photo={{ src: '/images/gym-hall.webp', alt: 'Hala siłowni z rzędami sprzętu', width: 1248, height: 832, position: '50% 55%' }}
       shots={[
-        ['social-feed', 'Tablica znajomych: bieg ze Stravy i osiągnięty cel 100 km'],
+        ['social-feed', 'Tablica znajomych: poranny bieg i osiągnięty cel 100 km'],
         ['challenge-detail', 'Wyścig biegowy do 50 km na żywo: Ty 41 km, rywalka 37 km'],
         ['challenges', 'Lista wyzwań: zaproszenie na 30 km i trwający wyścig'],
       ]}
