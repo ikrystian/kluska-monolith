@@ -33,21 +33,21 @@ export function ChallengesBanner() {
           ))}
         </div>
         <p className="min-w-0 flex-1 text-sm">
-          <span className="font-semibold text-volt">
+          <span className="font-semibold text-run">
             {plural(invites.length, 'wyzwanie biegowe', 'wyzwania biegowe', 'wyzwań biegowych')}
           </span>
           <span className="block truncate text-xs text-muted-foreground">
             {t('od {names}', { names: from.map(socialName).join(', ') })}
           </span>
         </p>
-        <ChevronRight className="h-4 w-4 shrink-0 text-volt" />
+        <ChevronRight className="h-4 w-4 shrink-0 text-run" />
       </Link>
     );
   }
 
   return (
     <Link to="/athlete/challenges" className="row-tap flex items-center gap-3 px-4 py-3">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-secondary text-volt">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-secondary text-run">
         <Footprints className="h-[18px] w-[18px]" />
       </span>
       <span className="min-w-0 flex-1">

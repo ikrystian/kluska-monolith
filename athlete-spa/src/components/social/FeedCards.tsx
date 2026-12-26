@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useSWRConfig } from 'swr';
-import { Dumbbell, Footprints, Loader2, Target, Trash2, type LucideIcon } from 'lucide-react';
+import { Dumbbell, Footprints, Loader2, MessageCircle, Target, Trash2, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { RowChevron } from '@/components/ui/pill';
@@ -53,9 +53,17 @@ function activityStats(item: FriendActivityItem): Stat[] {
   return stats;
 }
 
+/** Colour of each kind of entry, the same as on the rest of the app's screens. */
+export const FEED_COLOR = {
+  workout: 'hsl(var(--strength))',
+  run: 'hsl(var(--run))',
+  status: 'hsl(var(--social))',
+  goal: 'hsl(var(--chart-4))',
+} as const;
+
 function activityKind(item: FriendActivityItem): { icon: LucideIcon; color: string; label: string } {
-  if (item.type === 'workout') return { icon: Dumbbell, color: 'hsl(var(--primary))', label: t('Trening siłowy') };
-  return { icon: Footprints, color: 'hsl(var(--volt))', label: t('Bieg') };
+  if (item.type === 'workout') return { icon: Dumbbell, color: FEED_COLOR.workout, label: t('Trening siłowy') };
+  return { icon: Footprints, color: FEED_COLOR.run, label: t('Bieg') };
 }
 
 /** Page with the full record of an activity. */
@@ -100,7 +108,8 @@ function CardHeader({
           {kind && (
             <span className="mt-1 flex items-center gap-1.5 text-[13px] font-medium leading-tight">
               {Icon && <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: kind.color }} aria-hidden />}
-              <span className="truncate">{kind.label}</span>
+              {/* Mixed with the text colour, so the yellow of a goal stays readable on the light theme. */}
+              <span className="truncate" style={kind.color ? { color: `color-mix(in srgb, ${kind.color} 70%, hsl(var(--foreground)))` } : undefined}>{kind.label}</span>
             </span>
           )}
           <span className="mt-0.5 block truncate text-xs text-muted-foreground">
@@ -218,7 +227,7 @@ export function GoalCard({ goal, onProfileClick }: { goal: FriendGoalPost; onPro
         date={goal.createdAt}
         kind={{
           icon: Target,
-          color: completed ? 'hsl(var(--volt))' : 'hsl(var(--chart-4))',
+          color: completed ? 'hsl(var(--chart-5))' : FEED_COLOR.goal,
           label: completed ? t('Cel osiągnięty') : t('Nowy cel'),
         }}
         onProfileClick={onProfileClick}
@@ -236,6 +245,7 @@ export function GoalCard({ goal, onProfileClick }: { goal: FriendGoalPost; onPro
         <Progress
           value={progress}
           className="mt-3"
+          color={completed ? 'hsl(var(--chart-5))' : FEED_COLOR.goal}
           aria-label={t('{title}: {percent}% ukończono', { title: goal.title, percent })}
         />
         <p className="mt-2 flex justify-between gap-3 text-[13px] text-muted-foreground">
@@ -274,7 +284,7 @@ export function StatusCard({ status, onProfileClick }: { status: FriendStatusPos
       <CardHeader
         user={status.author}
         date={status.createdAt}
-        kind={isOwn ? { label: t('Ty') } : undefined}
+        kind={{ icon: MessageCircle, color: FEED_COLOR.status, label: isOwn ? t('Ty') : t('Status') }}
         onProfileClick={onProfileClick}
       >
         {canDelete && (

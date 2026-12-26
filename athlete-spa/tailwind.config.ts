@@ -67,6 +67,7 @@ export default {
           DEFAULT: 'hsl(var(--lime))',
           foreground: 'hsl(var(--lime-foreground))',
         },
+        strength: 'hsl(var(--strength))',
         run: 'hsl(var(--run))',
         ride: 'hsl(var(--ride))',
         food: 'hsl(var(--food))',

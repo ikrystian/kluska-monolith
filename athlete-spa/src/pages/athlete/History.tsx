@@ -21,7 +21,7 @@ import { HistoryRow } from '@/components/history/HistoryRow';
 import { AgendaCard } from '@/components/schedule/AgendaCard';
 import { EventSheet } from '@/components/schedule/EventSheet';
 import { SessionDetailsDialog, type TrainingSessionData } from '@/components/schedule/SessionDetailsDialog';
-import type { AgendaEvent } from '@/components/schedule/agenda';
+import { KIND_COLOR, type AgendaEvent } from '@/components/schedule/agenda';
 import {
   groupByMonth,
   matchesFilter,
@@ -46,14 +46,14 @@ import { photos } from '@/lib/photos';
 const PAGE_SIZE = 20;
 const CALENDAR_VIEW_STORAGE_KEY = 'kluska:history-calendar-view';
 
-const FILTERS: { value: HistoryFilter; label: string }[] = [
+const FILTERS: { value: HistoryFilter; label: string; dot?: string }[] = [
   { value: 'all', label: t('Wszystko') },
-  { value: 'planned', label: t('Zaplanowane') },
-  { value: 'trainer', label: t('Z trenerem') },
-  { value: 'workout', label: t('Siłownia') },
-  { value: 'interval', label: t('Interwały') },
-  { value: 'run', label: t('Biegi') },
-  { value: 'ride', label: t('Rower') },
+  { value: 'planned', label: t('Zaplanowane'), dot: KIND_COLOR.planned },
+  { value: 'trainer', label: t('Z trenerem'), dot: KIND_COLOR.trainer },
+  { value: 'workout', label: t('Siłownia'), dot: KIND_COLOR.completed },
+  { value: 'interval', label: t('Interwały'), dot: KIND_COLOR.completed },
+  { value: 'run', label: t('Biegi'), dot: KIND_COLOR.run },
+  { value: 'ride', label: t('Rower'), dot: KIND_COLOR.ride },
 ];
 
 const EMPTY_COPY: Record<HistoryFilter, { title: string; description: string }> = {
@@ -365,7 +365,7 @@ export default function HistoryPage() {
         <FilterChips
           className="mr-0 min-w-0 flex-1 pr-0"
           label={t('Rodzaj aktywności')}
-          chips={FILTERS.map(f => ({ id: f.value, label: f.label }))}
+          chips={FILTERS.map(f => ({ id: f.value, label: f.label, dot: f.dot }))}
           value={filter}
           onChange={selectFilter}
         />

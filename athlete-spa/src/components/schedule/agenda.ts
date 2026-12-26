@@ -22,9 +22,10 @@ export type AgendaEvent =
     | { kind: 'run'; id: string; date: Date; run: AgendaRun }
     | { kind: 'ride'; id: string; date: Date; ride: RideActivity & { title: string } };
 
+/** `planned` shares its hue with the gym in some schemes, so on calendars it is drawn hollow. */
 export const KIND_COLOR: Record<AgendaEvent['kind'], string> = {
     trainer: 'hsl(var(--social))',
-    completed: 'hsl(var(--volt))',
+    completed: 'hsl(var(--strength))',
     planned: 'hsl(var(--primary))',
     run: 'hsl(var(--run))',
     ride: 'hsl(var(--ride))',

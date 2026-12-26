@@ -186,7 +186,7 @@
  *       ember (--primary) — akcje: CTA, przycisk dodawania, rzeczy zaplanowane;
  *       wynik (--lime wypełnienie / --volt tekst i kreska) — postęp, zrobione,
  *         rekordy, Ty w rywalizacji.
- * Kolory dziedzin (bieg niebieski, jedzenie żółty, ekipa fiolet) zostają do
+ * Kolory dziedzin (siłownia pomarańcz, bieg niebieski, jedzenie żółty, ekipa fiolet) zostają do
  * małych ikon i serii na wykresach, nie do dużych powierzchni. Oba akcenty
  * użytkownik może podmienić schematem kolorów (bloki data-accent niżej) — role
  * zostają te same, zmienia się tylko barwa. Wszystkie wartości w HSL (bez
@@ -215,6 +215,7 @@
     --border: 34.6 27.1% 81.2%;
     --input: 35.2 19.5% 70.8%;
     --radius: 0.5rem;
+    --strength: 17.2 86.8% 38.6%;
     --run: 215 76% 50%;
     --ride: 172 70% 32%;
     --food: 36 92% 38%;
@@ -257,6 +258,7 @@
     --destructive-foreground: 222 20.8% 9.4%;
     --border: 216 11.1% 26.5%;
     --input: 212 9.3% 31.6%;
+    --strength: 16.2 92.5% 58.4%;
     --run: 212 82% 66%;
     --ride: 168 58% 52%;
     --food: 36 86% 62%;
@@ -492,6 +494,7 @@
     .bg-destructive,
     .bg-lime,
     .bg-volt,
+    .bg-strength,
     .bg-run,
     .bg-ride,
     .bg-food,

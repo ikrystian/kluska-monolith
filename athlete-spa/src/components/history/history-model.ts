@@ -332,7 +332,8 @@ export function toCalendarEvents(items: HistoryItem[]): CalendarEvent[] {
           title: item.plan.workoutName,
           start: item.date,
           allDay: true,
-          backgroundColor: KIND_COLOR.planned,
+          // Hollow dot: not done yet.
+          backgroundColor: 'transparent',
           borderColor: KIND_COLOR.planned,
         };
       case 'run':

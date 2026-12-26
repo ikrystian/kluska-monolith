@@ -91,7 +91,7 @@ export function StatusComposer({ meSummary, onCreatePost }: { meSummary?: Social
             type="button"
             onClick={onCreatePost}
             aria-label={t('Dodaj zdjęcie lub film')}
-            className="press grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary text-foreground"
+            className="press grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary text-social"
           >
             <Camera className="h-[18px] w-[18px]" />
           </button>

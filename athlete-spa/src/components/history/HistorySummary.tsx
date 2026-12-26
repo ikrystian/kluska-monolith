@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { isSameDay, isSameMonth } from 'date-fns';
-import { CalendarDays, Columns3 } from 'lucide-react';
+import { CalendarDays, Columns3, Dumbbell, Footprints, Layers } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -32,13 +32,14 @@ const WEEKDAYS = [
   tc('niedziela', 'N'),
 ];
 
-/** Lime for a gym day, blue for a run, teal for a ride, subtle tint for scheduled-only days. */
+/** Orange for a gym day, blue for a run, teal for a ride, an outline for days that are only scheduled. */
 function dayClasses(day: CalendarDay): string {
-  if (day.workout) return 'bg-lime text-lime-foreground';
+  if (day.workout) return 'bg-strength text-white dark:text-lime-foreground';
   if (day.run) return 'bg-run text-white dark:text-lime-foreground';
   if (day.ride) return 'bg-ride text-white dark:text-lime-foreground';
-  if (day.trainer || day.planned) return 'bg-secondary text-foreground';
-  return 'bg-secondary/60 text-muted-foreground/60';
+  if (day.trainer) return 'border-[1.5px] border-social text-foreground';
+  if (day.planned) return 'border-[1.5px] border-dashed border-primary text-foreground';
+  return 'bg-secondary/50 text-muted-foreground';
 }
 
 interface HistorySummaryProps {
@@ -174,11 +175,12 @@ export function HistorySummary({
           <div className="mt-3 grid grid-cols-3 gap-3">
             <Stat
               size="sm"
+              icon={Layers}
               value={String(sessions)}
               label={pluralForm(sessions, 'sesja', 'sesje', 'sesji')}
             />
-            <Stat size="sm" value={Math.round(totals.volume).toLocaleString(localeTag())} unit="kg" label={t('objętość')} />
-            <Stat size="sm" value={formatKm(totals.km, 1)} unit="km" label={t('biegi')} />
+            <Stat size="sm" icon={Dumbbell} color={KIND_COLOR.completed} value={Math.round(totals.volume).toLocaleString(localeTag())} unit="kg" label={t('objętość')} />
+            <Stat size="sm" icon={Footprints} color={KIND_COLOR.run} value={formatKm(totals.km, 1)} unit="km" label={t('biegi')} />
           </div>
 
           <div className="mt-4 border-t border-border/60 pt-3">
@@ -193,7 +195,11 @@ export function HistorySummary({
                 const showRunDot = day.workout && day.run;
                 // A ride on a day already coloured by a workout or a run gets its own dot.
                 const showRideDot = day.ride && (day.workout || day.run);
-                const hasDots = showRunDot || showRideDot || day.planned || day.trainer;
+                const isDone = day.workout || day.run || day.ride;
+                // A day that is only scheduled already shows it with its outline.
+                const showPlannedDot = day.planned && (isDone || day.trainer);
+                const showTrainerDot = day.trainer && isDone;
+                const hasDots = showRunDot || showRideDot || showPlannedDot || showTrainerDot;
 
                 return (
                   <button
@@ -213,15 +219,15 @@ export function HistorySummary({
                     <span className={cn(hasDots && '-translate-y-0.5')}>{day.date.getDate()}</span>
                     {hasDots && (
                       <span className="absolute bottom-1 flex items-center gap-0.5">
-                        {showRunDot && <span className="h-1.5 w-1.5 rounded-full bg-run ring-1 ring-lime" />}
+                        {showRunDot && <span className="h-1.5 w-1.5 rounded-full bg-run ring-1 ring-card" />}
                         {showRideDot && <span className="h-1.5 w-1.5 rounded-full bg-ride ring-1 ring-card" />}
-                        {day.planned && (
+                        {showPlannedDot && (
                           <span
-                            className="h-1.5 w-1.5 rounded-full ring-1 ring-card"
-                            style={{ backgroundColor: KIND_COLOR.planned }}
+                            className="h-1.5 w-1.5 rounded-full border-[1.5px] bg-card ring-1 ring-card"
+                            style={{ borderColor: KIND_COLOR.planned }}
                           />
                         )}
-                        {day.trainer && (
+                        {showTrainerDot && (
                           <span
                             className="h-1.5 w-1.5 rounded-full ring-1 ring-card"
                             style={{ backgroundColor: KIND_COLOR.trainer }}
@@ -239,7 +245,7 @@ export function HistorySummary({
 
       <div className="no-scrollbar mt-3 flex gap-x-4 gap-y-1 overflow-x-auto border-t border-border/60 pt-3 text-xs font-medium text-muted-foreground">
         <span className="inline-flex shrink-0 items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-sm bg-lime" />
+          <span className="h-2.5 w-2.5 rounded-sm bg-strength" />
           {t('Siłownia')}
         </span>
         <span className="inline-flex shrink-0 items-center gap-1.5">
@@ -251,11 +257,11 @@ export function HistorySummary({
           {KIND_LABEL.ride}
         </span>
         <span className="inline-flex shrink-0 items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: KIND_COLOR.planned }} />
+          <span className="h-2.5 w-2.5 rounded-sm border-[1.5px] border-dashed" style={{ borderColor: KIND_COLOR.planned }} />
           {KIND_LABEL.planned}
         </span>
         <span className="inline-flex shrink-0 items-center gap-1.5">
-          <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: KIND_COLOR.trainer }} />
+          <span className="h-2.5 w-2.5 rounded-sm border-[1.5px]" style={{ borderColor: KIND_COLOR.trainer }} />
           {KIND_LABEL.trainer}
         </span>
       </div>

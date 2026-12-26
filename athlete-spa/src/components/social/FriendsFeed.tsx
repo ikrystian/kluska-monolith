@@ -21,7 +21,7 @@ import {
 import { ChallengesBanner } from '@/components/challenges/ChallengesBanner';
 import { TourAnchor } from '@/components/tour/TourAnchor';
 import { CrewWeek } from './CrewWeek';
-import { ActivityCard, GoalCard, StatusCard, activityDetailsHref } from './FeedCards';
+import { ActivityCard, FEED_COLOR, GoalCard, StatusCard, activityDetailsHref } from './FeedCards';
 import { FilterChips, type FilterChip } from '@/components/ui/filter-chips';
 import { SocialAvatar, socialName } from './SocialAvatar';
 import { SocialSection } from './SocialSection';
@@ -124,9 +124,9 @@ export function FriendsFeed({ meSummary, onProfileClick, onOpenPeople, onCreateP
 
   const allFilterChips: (FilterChip<FeedFilter> & { count: number })[] = [
     { id: 'all', label: t('Wszystko'), count: counts.all },
-    { id: 'activity', label: t('Treningi'), count: counts.activity },
-    { id: 'status', label: t('Statusy'), count: counts.status },
-    { id: 'goal', label: t('Cele'), count: counts.goal },
+    { id: 'activity', label: t('Treningi'), count: counts.activity, dot: FEED_COLOR.workout },
+    { id: 'status', label: t('Statusy'), count: counts.status, dot: FEED_COLOR.status },
+    { id: 'goal', label: t('Cele'), count: counts.goal, dot: FEED_COLOR.goal },
   ];
   const filterChips = allFilterChips.filter(c => c.id === 'all' || c.count > 0);
 
@@ -324,7 +324,7 @@ function FriendsStrip({
                   <span
                     className={cn(
                       'rounded-full p-[3px]',
-                      activeIds.has(friend.userId) ? 'bg-gradient-to-tr from-primary to-lime' : 'bg-border'
+                      activeIds.has(friend.userId) ? 'bg-gradient-to-tr from-primary to-social' : 'bg-border'
                     )}
                   >
                     <SocialAvatar user={friend} className="h-[3.625rem] w-[3.625rem] border-[3px] border-background" />

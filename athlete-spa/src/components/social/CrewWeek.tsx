@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { addDays, format, startOfDay } from 'date-fns';
+import { Clock, Dumbbell, Footprints } from 'lucide-react';
 import type { FriendActivityItem, SocialUserSummary } from '@/lib/friends';
 import { cn } from '@/lib/utils';
 import { formatDate, formatDecimal, pluralForm, t } from '@/i18n';
@@ -40,9 +41,9 @@ export function CrewWeek({ activity }: { activity: FriendActivityItem[] }) {
 
   const more = week.partial ? '+' : '';
   const totals = [
-    { value: `${week.count}${more}`, label: pluralForm(week.count, 'trening', 'treningi', 'treningów') },
-    ...(week.km > 0 ? [{ value: `${formatDecimal(week.km)}${more}`, label: 'km' }] : []),
-    ...(week.minutes >= 60 ? [{ value: `${Math.round(week.minutes / 60)}${more}`, label: 'h' }] : []),
+    { value: `${week.count}${more}`, label: pluralForm(week.count, 'trening', 'treningi', 'treningów'), icon: Dumbbell, color: 'hsl(var(--strength))' },
+    ...(week.km > 0 ? [{ value: `${formatDecimal(week.km)}${more}`, label: 'km', icon: Footprints, color: 'hsl(var(--run))' }] : []),
+    ...(week.minutes >= 60 ? [{ value: `${Math.round(week.minutes / 60)}${more}`, label: 'h', icon: Clock, color: 'hsl(var(--muted-foreground))' }] : []),
   ];
 
   return (
@@ -52,6 +53,7 @@ export function CrewWeek({ activity }: { activity: FriendActivityItem[] }) {
       <p className="mt-3 flex flex-wrap items-baseline gap-x-5 gap-y-1">
         {totals.map(total => (
           <span key={total.label} className="flex items-baseline gap-1.5">
+            <total.icon aria-hidden className="h-4 w-4 shrink-0" style={{ color: total.color }} />
             <span className="num text-[2.5rem]">{total.value}</span>
             <span className="text-[13px] font-medium text-muted-foreground">{total.label}</span>
           </span>
