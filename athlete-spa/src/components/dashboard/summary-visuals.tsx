@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   differenceInCalendarDays,
   differenceInCalendarMonths,
@@ -25,8 +25,6 @@ import { formatDate, localeTag, pluralForm, t } from '@/i18n';
 
 /** Equatorial circumference of the Earth. */
 export const EQUATOR_KM = 40_075;
-/** Combat weight of a T-55 main battle tank. */
-export const T55_TONS = 36;
 
 /** Each activity keeps one colour everywhere in the summary. */
 export const SUMMARY_COLORS = {
@@ -150,82 +148,6 @@ export function EquatorCard({ km, isLoading }: { km: number; isLoading: boolean 
             : t('zostało {km} km do pełnego okrążenia', { km: fmtNumber(Math.max(0, EQUATOR_KM - km), 0) })}
         </p>
       </div>
-    </div>
-  );
-}
-
-/* ---------- T-55 tanks ---------- */
-
-/** Side silhouette of a T-55: tracks with road wheels, hull, dome turret, long gun. */
-function TankShape({ className }: { className?: string }) {
-  return (
-    <g className={className}>
-      <rect x="3" y="21" width="46" height="9" rx="4.5" />
-      <path d="M2 21 L8 15 H47 L52 21 Z" />
-      <path d="M17 15 C18 8.5 23 7 29 7 C35 7 38.5 9 39.5 15 Z" />
-      <rect x="37" y="9.3" width="25" height="2.4" rx="1" />
-    </g>
-  );
-}
-
-function TankIcon({ fill }: { fill: number }) {
-  const clipId = useId();
-  return (
-    <svg viewBox="0 0 64 32" className="h-6 w-12" aria-hidden>
-      <defs>
-        <clipPath id={clipId}>
-          <rect x="0" y="0" width={64 * fill} height="32" />
-        </clipPath>
-      </defs>
-      <TankShape className="fill-foreground/10" />
-      <g clipPath={`url(#${clipId})`} style={{ fill: SUMMARY_COLORS.strength }}>
-        <TankShape />
-      </g>
-      {/* road wheels */}
-      {[10, 18, 26, 34, 42].map(cx => (
-        <circle key={cx} cx={cx} cy="25.5" r="2.6" className="fill-card" />
-      ))}
-    </svg>
-  );
-}
-
-const MAX_TANK_ICONS = 10;
-
-export function TankCard({ tons, isLoading }: { tons: number; isLoading: boolean }) {
-  const count = tons / T55_TONS;
-  const shown = count >= 10 ? Math.round(count) : Math.round(count * 10) / 10;
-  const isTiny = count > 0 && shown === 0;
-  const full = Math.floor(count);
-  const partial = count - full;
-  const iconFills = [
-    ...Array.from({ length: Math.min(full, MAX_TANK_ICONS) }, () => 1),
-    ...(full < MAX_TANK_ICONS ? [partial] : []),
-  ];
-  const overflow = full - MAX_TANK_ICONS;
-
-  return (
-    <div className="rounded-2xl bg-card p-4">
-      <p className="eyebrow">{t('Ciężka artyleria')}</p>
-      {isLoading ? (
-        <Skeleton className="mt-2 h-7 w-40" />
-      ) : (
-        <p className="mt-1.5 font-headline text-xl font-bold leading-tight tracking-tight">
-          {isTiny || !Number.isInteger(shown)
-            ? t('{count} czołgu T-55', { count: isTiny ? `< ${fmtNumber(0.1, 1)}` : fmtNumber(shown, 1) })
-            : `${fmtNumber(shown, 1)} ${pluralForm(shown, 'czołg T-55', 'czołgi T-55', 'czołgów T-55')}`}
-        </p>
-      )}
-      <div className="mt-3 flex flex-wrap items-center gap-x-1 gap-y-1.5" role="img" aria-label={t('{count} czołgu T-55', { count: fmtNumber(count, 1) })}>
-        {iconFills.map((f, i) => (
-          <TankIcon key={i} fill={f} />
-        ))}
-        {overflow > 0 && (
-          <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-bold tabular-nums">+{fmtNumber(overflow)}</span>
-        )}
-      </div>
-      <p className="mt-2 text-xs text-muted-foreground">
-        {t('{tons} t podniesione · 1 T-55 waży ok. {weight} t', { tons: fmtNumber(tons, 1), weight: T55_TONS })}
-      </p>
     </div>
   );
 }

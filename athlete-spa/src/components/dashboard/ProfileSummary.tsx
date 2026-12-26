@@ -10,12 +10,11 @@ import {
   EQUATOR_KM,
   EquatorCard,
   SUMMARY_COLORS,
-  T55_TONS,
-  TankCard,
   TimeSplit,
   fmtNumber,
   type ActivityEntry,
 } from '@/components/dashboard/summary-visuals';
+import { TankCard, tonsToTanks } from '@/components/dashboard/TankCard';
 import { SegmentedControl } from '@/components/ui/segmented';
 import { Stat, StatTile } from '@/components/ui/stat';
 import { EmptyState, SectionAction, SectionHeader } from '@/components/ui/section';
@@ -276,7 +275,6 @@ export function ProfileSummary() {
   const isEmpty = !isLoading && summary.workoutCount === 0 && summary.runCount === 0;
 
   const equatorPct = (summary.runKm / EQUATOR_KM) * 100;
-  const tanks = summary.tons / T55_TONS;
 
   return (
     <div className="space-y-3">
@@ -319,7 +317,7 @@ export function ProfileSummary() {
           color={SUMMARY_COLORS.strength}
           value={<CountUp value={summary.tons} digits={1} />}
           unit="t"
-          hint={`${fmtRatio(tanks)} × T-55`}
+          hint={`${fmtRatio(tonsToTanks(summary.tons))} × T-55`}
           isLoading={isLoading}
         />
       </section>

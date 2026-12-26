@@ -8,6 +8,7 @@ import { AppSearchBar, AppSearchPanel, useAppSearch } from './search/AppSearch';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useHeaderTitle } from '@/contexts/HeaderTitleContext';
 import { useUserProfile } from '@/contexts/UserProfileContext';
+import { useGamificationProfile } from '@/hooks/useGamification';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { getScreenTitle, isRootPath, keepsChromeVisible } from '@/lib/athlete-nav';
 import { haptic } from '@/lib/haptics';
@@ -21,6 +22,7 @@ export function AppHeader() {
   const navigate = useNavigate();
   const { customTitle } = useHeaderTitle();
   const { userProfile } = useUserProfile();
+  const level = useGamificationProfile().stats?.level;
   const snow = useSnow();
   const appSearch = useAppSearch();
   const searchButtonRef = useRef<HTMLButtonElement>(null);
@@ -122,16 +124,23 @@ export function AppHeader() {
               <Link
                 to="/athlete/you"
                 onClick={() => haptic('tap')}
-                aria-label={t('Twój profil')}
+                aria-label={level ? `${t('Twój profil')}, ${t('Poziom {level}', { level })}` : t('Twój profil')}
                 aria-current={isProfile ? 'page' : undefined}
                 className="grid h-11 w-11 place-items-center rounded-full press"
               >
-                <Avatar className={cn('h-[30px] w-[30px]', isProfile && 'ring-2 ring-foreground ring-offset-2 ring-offset-background')}>
-                  {userProfile?.avatarUrl && <AvatarImage src={resolveMediaUrl(userProfile.avatarUrl)} alt="" />}
-                  <AvatarFallback className="bg-secondary text-xs font-semibold">
-                    {(userProfile?.name?.trim() || t('Ty')).charAt(0).toUpperCase()}
-                  </AvatarFallback>
-                </Avatar>
+                <span className="relative">
+                  <Avatar className={cn('h-[30px] w-[30px]', isProfile && 'ring-2 ring-foreground ring-offset-2 ring-offset-background')}>
+                    {userProfile?.avatarUrl && <AvatarImage src={resolveMediaUrl(userProfile.avatarUrl)} alt="" />}
+                    <AvatarFallback className="bg-secondary text-xs font-semibold">
+                      {(userProfile?.name?.trim() || t('Ty')).charAt(0).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                  {level ? (
+                    <span className="absolute -bottom-1 -right-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-lime px-1 text-[10px] font-bold leading-none tabular-nums text-lime-foreground ring-2 ring-background">
+                      {level}
+                    </span>
+                  ) : null}
+                </span>
               </Link>
             </div>
           </div>
