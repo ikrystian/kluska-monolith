@@ -3,7 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
 import { Camera as CameraPlugin } from '@capacitor/camera';
 import { useTheme } from 'next-themes';
-import { BarChart3, Bell, CalendarClock, Camera, Languages, Lightbulb, Mail, MapPin, Monitor, Moon, Palette, RotateCcw, Smartphone, Sun, SwatchBook, TimerOff, TrendingUp, Vibrate, Volume2, VolumeX, Watch, type LucideIcon } from 'lucide-react';
+import { BarChart3, Bell, CalendarClock, Camera, Eye, Globe, Languages, Lightbulb, Lock, Mail, MapPin, Monitor, Moon, Palette, RotateCcw, Smartphone, Sun, SwatchBook, TimerOff, TrendingUp, Users, Vibrate, Volume2, VolumeX, Watch, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { ColorSchemePicker } from '@/components/color-scheme-picker';
@@ -42,9 +42,9 @@ import {
   setWorkoutNotificationEnabled,
 } from '@/lib/workout-notification';
 import { useDoc, useUser } from '@/lib/db-hooks';
-import type { UserProfile } from '@/models/types';
+import type { ProfileVisibility, UserProfile } from '@/models/types';
 import { areToursEnabled, saveTourPrefs } from '@/lib/tours/storage';
-import { saveProfileFields } from '@/lib/profile-fields';
+import { saveProfileFields, saveProfileFieldsNow } from '@/lib/profile-fields';
 import { getLanguage, LANGUAGES, setLanguage, t, tc, type Language } from '@/i18n';
 import { SettingsGroup, SettingsRow } from './profile-ui';
 
@@ -66,6 +66,7 @@ const C = {
   notify: 'hsl(var(--chart-5))',
   tours: 'hsl(var(--volt))',
   analytics: 'hsl(var(--chart-2))',
+  visibility: 'hsl(var(--primary))',
 };
 
 /** Icon, title and description of a settings row whose control sits underneath. */
@@ -176,6 +177,52 @@ function ColorSchemeRow() {
   );
 }
 
+const VISIBILITY_OPTIONS = [
+  { id: 'everyone', label: tc('kto widzi profil', 'Wszyscy'), icon: Globe },
+  { id: 'friends', label: t('Znajomi'), icon: Users },
+  { id: 'nobody', label: tc('kto widzi profil', 'Nikt'), icon: Lock },
+] as const satisfies readonly { id: ProfileVisibility; label: string; icon: LucideIcon }[];
+
+const VISIBILITY_HINT: Record<ProfileVisibility, string> = {
+  everyone: t('Treningi, rekordy i statystyki zobaczy każdy, kto ma link do profilu, także bez konta.'),
+  friends: t('Treningi, rekordy i statystyki zobaczą tylko znajomi. Nie ma Cię też w rankingu.'),
+  nobody: t('Treningów, rekordów i statystyk nie zobaczą nawet znajomi. Nie ma Cię też w rankingu.'),
+};
+
+/** Who sees the athlete's training. A failed save goes back to the old choice and says so. */
+function ProfileVisibilityPicker({ uid, value }: { uid: string; value: ProfileVisibility }) {
+  const { toast } = useToast();
+  const [saving, setSaving] = useState<ProfileVisibility | null>(null);
+  const shown = saving ?? value;
+
+  const change = async (next: ProfileVisibility) => {
+    if (saving || next === value) return;
+    haptic('tap');
+    setSaving(next);
+    const saved = await saveProfileFieldsNow(uid, { profileVisibility: next });
+    setSaving(null);
+    if (saved) return;
+    toast({
+      title: t('Nie udało się zmienić ustawienia'),
+      description: t('Profil widzą te same osoby co dotąd. Sprawdź połączenie i spróbuj ponownie.'),
+      variant: 'destructive',
+    });
+  };
+
+  return (
+    <ChoicePicker<ProfileVisibility>
+      icon={Eye}
+      color={C.visibility}
+      title={t('Kto widzi Twój profil')}
+      description={VISIBILITY_HINT[shown]}
+      ariaLabel={t('Kto widzi Twój profil')}
+      options={VISIBILITY_OPTIONS}
+      value={shown}
+      onChange={change}
+    />
+  );
+}
+
 const REST_CUE_OPTIONS = [
   { id: 'sound', label: t('Dźwięk'), icon: Volume2 },
   { id: 'vibration', label: t('Wibracje'), icon: Vibrate },
@@ -197,6 +244,7 @@ export function AppSettingsSections() {
   // On unless switched off; guests have no address to write to.
   const emailUpdatesOn = profile?.emailProductUpdates !== false;
   const canGetEmail = Boolean(uid) && !account?.isGuest;
+  const hasPublicProfile = profile?.role === 'athlete';
   const [restCue, setRestCueState] = useState<RestCue>(() => getRestCue());
   // Natively the rest-over vibration doesn't go through navigator.vibrate.
   const restVibrationSupported = useMemo(() => hapticsSupported || isNativeCueAudioAvailable(), [hapticsSupported]);
@@ -645,22 +693,32 @@ export function AppSettingsSections() {
         />
       </SettingsGroup>
 
-      {isAnalyticsAvailable && (
-        <SettingsGroup title={t('Prywatność')}>
-          <SettingsRow
-            icon={BarChart3}
-            color={C.analytics}
-            htmlFor="analytics-consent"
-            title={t('Statystyki odwiedzin')}
-            description={t('Pliki cookie Google Analytics. Pokazują nam, które ekrany są używane.')}
-            control={
-              <Switch
-                id="analytics-consent"
-                checked={analyticsConsent === 'granted'}
-                onCheckedChange={(checked) => setAnalyticsConsent(checked ? 'granted' : 'denied')}
-              />
-            }
-          />
+      {(hasPublicProfile || isAnalyticsAvailable) && (
+        <SettingsGroup
+          title={t('Prywatność')}
+          footer={
+            hasPublicProfile
+              ? t('Trener zawsze widzi Twoje treningi. Wagę widzicie tylko Ty i trener. Nick, zdjęcie i posty widzą wszyscy.')
+              : undefined
+          }
+        >
+          {uid && hasPublicProfile && <ProfileVisibilityPicker uid={uid} value={profile.profileVisibility ?? 'everyone'} />}
+          {isAnalyticsAvailable && (
+            <SettingsRow
+              icon={BarChart3}
+              color={C.analytics}
+              htmlFor="analytics-consent"
+              title={t('Statystyki odwiedzin')}
+              description={t('Pliki cookie Google Analytics. Pokazują nam, które ekrany są używane.')}
+              control={
+                <Switch
+                  id="analytics-consent"
+                  checked={analyticsConsent === 'granted'}
+                  onCheckedChange={(checked) => setAnalyticsConsent(checked ? 'granted' : 'denied')}
+                />
+              }
+            />
+          )}
         </SettingsGroup>
       )}
     </>

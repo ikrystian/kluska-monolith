@@ -38,7 +38,6 @@ export function LikeButton({ liked, count, disabled, onClick }: LikeButtonProps)
 const LIST_KEYS: Record<LikeTargetType, string> = {
   workout: SOCIAL_KEYS.activity,
   run: SOCIAL_KEYS.activity,
-  strava: SOCIAL_KEYS.activity,
   status: SOCIAL_KEYS.statuses,
   goal: SOCIAL_KEYS.goals,
 };
@@ -62,7 +61,7 @@ export function FeedLikeButton({ type, item, className }: { type: LikeTargetType
   const patch = (state: { likesCount: number; likedByMe: boolean }) =>
     mutate<Likeable[]>(
       LIST_KEYS[type],
-      // Workouts, runs and Strava activities share one list, so the id alone isn't enough there.
+      // Workouts and runs share one list, so the id alone isn't enough there.
       list => list?.map(entry => (entry.id === item.id && (!entry.type || entry.type === type) ? { ...entry, ...state } : entry)),
       { revalidate: false }
     );

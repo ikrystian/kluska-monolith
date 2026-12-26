@@ -121,6 +121,21 @@ export async function updateCached<T>(key: string, update: (current: T | undefin
 }
 
 /**
+ * A document from any list read earlier — for opening something without a
+ * network when only its list has been seen on this phone.
+ */
+export function findCachedDoc<T>(collection: string, id: string | null): T | null {
+  if (!binding || !id) return null;
+  for (const key of binding.cache.keys()) {
+    if (!key.startsWith(`/api/db/${collection}?`)) continue;
+    const rows = binding.cache.get(key)?.data;
+    const found = Array.isArray(rows) ? rows.find((row) => (row?.id ?? row?._id) === id) : undefined;
+    if (found) return found as T;
+  }
+  return null;
+}
+
+/**
  * Re-reads the matching reads a mounted screen is showing, but only the ones
  * no longer fresh — for "make sure this is current" moments that need no
  * network when the data was fetched a moment ago.

@@ -205,7 +205,7 @@ export function IntegrationsSection({
   return (
     <SettingsGroup
       title={t('Integracje')}
-      footer={t('Strava importuje Twoje biegi automatycznie, a Spotify pozwala sterować muzyką podczas treningu.')}
+      footer={t('Biegi ze Stravy pobierasz przyciskiem na ekranie Bieganie. Spotify pozwala sterować muzyką podczas treningu.')}
     >
       <SettingsRow
         icon={Activity}
@@ -214,7 +214,7 @@ export function IntegrationsSection({
         description={
           <ConnectionStatus
             connected={isStravaConnected}
-            text={isStravaConnected ? t('Połączono · biegi są synchronizowane') : t('Nie połączono')}
+            text={isStravaConnected ? t('Połączono · biegi pobierasz przyciskiem') : t('Nie połączono')}
           />
         }
         control={renderControl('strava', isStravaConnected, isProfileLoading, STRAVA_COLOR)}

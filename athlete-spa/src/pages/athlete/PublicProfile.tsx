@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import useSWR from 'swr';
-import { Calendar, Footprints, Heart, Image as ImageIcon, MapPin, Share2, UserX } from 'lucide-react';
+import { Calendar, Footprints, Heart, Image as ImageIcon, Lock, MapPin, Share2, UserX } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -20,7 +20,6 @@ import {
   StatsGrid,
   TopExercisesSection,
   VolumeSection,
-  type AthleteProfileData,
   type ProfileRecord,
 } from '@/components/social/AthleteProfileSections';
 import { FriendButton } from '@/components/social/FriendButton';
@@ -28,6 +27,7 @@ import { EffortSection, MusclesSection } from '@/components/social/OpenGymStatsS
 import { SocialAvatar } from '@/components/social/SocialAvatar';
 import { toast } from '@/hooks/use-toast';
 import { getApiBaseUrl } from '@/lib/api-client';
+import { useAthleteProfile } from '@/lib/athlete-profile';
 import { copyToClipboard } from '@/lib/clipboard';
 import { jsonFetcher, useUser } from '@/lib/db-hooks';
 import { useAthletes, type SocialUserSummary } from '@/lib/friends';
@@ -87,17 +87,16 @@ export default function AthletePublicProfilePage() {
 
   // Either half may be missing: no social profile yet, or no training profile (e.g. a trainer).
   const social = useSWR<SocialProfileResponse>(userId ? `/api/social/profile/${userId}` : null, jsonFetcher);
-  const training = useSWR<AthleteProfileData>(userId ? `/api/public/profile/${userId}` : null, jsonFetcher);
+  const { profile: full, hidden, isLoading: trainingLoading } = useAthleteProfile(userId);
   // The athlete list already knows our relation to this person (friends / invited / none).
   const { data: athletes } = useAthletes(!isMe);
   const athlete = useMemo(() => athletes?.find(a => a.userId === userId), [athletes, userId]);
 
   const socialData = social.data;
-  const full = training.data;
 
-  if ((social.isLoading && !socialData) || (training.isLoading && !full)) return <ProfileSkeleton />;
+  if ((social.isLoading && !socialData) || (trainingLoading && !full && !hidden)) return <ProfileSkeleton />;
 
-  if (!userId || (!socialData && !full)) {
+  if (!userId || (!socialData && !full && !hidden)) {
     return (
       <NotFound
         icon={UserX}
@@ -110,9 +109,9 @@ export default function AthletePublicProfilePage() {
   }
 
   const nickname = socialData?.profile.nickname ?? full?.user.nickname;
-  const name = full?.user.name ?? socialData?.user?.displayName;
+  const name = full?.user.name ?? socialData?.user?.displayName ?? hidden?.user?.displayName;
   const title = nickname ? `@${nickname}` : name ?? t('Zawodnik');
-  const summary: SocialUserSummary = socialData?.user ?? {
+  const summary: SocialUserSummary = socialData?.user ?? hidden?.user ?? {
     userId,
     displayName: name ?? title,
     nickname,
@@ -221,7 +220,19 @@ export default function AthletePublicProfilePage() {
         </>
       )}
 
-      <RecordsSection records={full?.personalRecords ?? socialData?.records ?? []} />
+      {hidden ? (
+        <EmptyState
+          icon={Lock}
+          title={hidden.hiddenBy === 'friends' ? t('Tylko dla znajomych') : t('Profil prywatny')}
+          description={
+            hidden.hiddenBy === 'friends'
+              ? t('Treningi, rekordy i statystyki tej osoby widzą tylko jej znajomi.')
+              : t('Ta osoba nie pokazuje swoich treningów, rekordów ani statystyk.')
+          }
+        />
+      ) : (
+        <RecordsSection records={full?.personalRecords ?? socialData?.records ?? []} />
+      )}
 
       {full && (
         <>

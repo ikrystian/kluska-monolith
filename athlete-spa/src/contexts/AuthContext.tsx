@@ -15,8 +15,10 @@ import {
 } from '@/lib/api-client';
 import { getDeviceId } from '@/lib/device-id';
 import { clearPersistedCache } from '@/lib/swr-cache';
+import { forgetLocalWorkout } from '@/lib/active-workout';
 import { clearMemoryCache, invalidateAfterMutation, invalidateMatching } from '@/lib/cache-invalidation';
-import { clearOfflineQueue } from '@/lib/offline-queue';
+import { OFFLINE_QUEUE_STORAGE_KEY, resumeOfflineQueue } from '@/lib/offline-queue';
+import { decodeToken } from '@/lib/auth-token';
 import { clearOfflineExerciseData } from '@/lib/offline-exercises';
 import { clearPetWidget } from '@/lib/pet-widget';
 import { unsubscribeFromNativePush } from '@/lib/push';
@@ -54,25 +56,6 @@ export interface AuthUser {
   name: string;
   role: 'athlete' | 'trainer' | 'admin';
   isGuest?: boolean;
-}
-
-interface TokenPayload {
-  sub: string;
-  email: string;
-  name: string;
-  role: 'athlete' | 'trainer' | 'admin';
-  isGuest?: boolean;
-  exp: number;
-}
-
-function decodeToken(token: string): TokenPayload | null {
-  try {
-    const payload = token.split('.')[1];
-    const base64 = payload.replace(/-/g, '+').replace(/_/g, '/');
-    return JSON.parse(atob(base64));
-  } catch {
-    return null;
-  }
 }
 
 function userFromToken(token: string): AuthUser | null {
@@ -199,6 +182,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => setUnauthorizedHandler(null);
   }, []);
 
+  // At start and after every sign-in: send what this account left unsent on this phone.
+  useEffect(() => resumeOfflineQueue(), [user?.uid]);
+
   const login = async (email: string, password: string, rememberMe = false): Promise<AuthUser> => {
     const response = await apiFetch('/api/auth/token', {
       method: 'POST',
@@ -282,7 +268,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (wasGuest && !upgradedGuest) {
       clearPersistedCache();
       clearMemoryCache();
-      clearOfflineQueue();
+      forgetLocalWorkout();
       clearOfflineExerciseData();
       localStorage.removeItem(ONBOARDING_PENDING_KEY);
       localStorage.removeItem(ONBOARDING_SKIPPED_KEY);
@@ -343,11 +329,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // (Capacitor caches it here; losing it would re-generate a new UUID
       // which could diverge from the native platform identifier).
       const deviceId = localStorage.getItem('athlete-spa:device-id');
+      const unsent = localStorage.getItem(OFFLINE_QUEUE_STORAGE_KEY);
       const rememberMe = getRememberMePreference();
       localStorage.clear();
       if (deviceId) {
         localStorage.setItem('athlete-spa:device-id', deviceId);
       }
+      if (unsent) localStorage.setItem(OFFLINE_QUEUE_STORAGE_KEY, unsent);
       setRememberMePreference(rememberMe);
       clearStoredToken();
     } else {
@@ -362,9 +350,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // first fetch lands.
     clearPersistedCache();
     clearMemoryCache();
-    // Pending writes belong to the account that made them; replaying them
-    // under whoever signs in next would attribute data to the wrong athlete.
-    clearOfflineQueue();
+    forgetLocalWorkout();
+    // Unsent writes stay on the phone: each one belongs to the account that made
+    // it and goes out when that account signs in again, never under another one.
     // The offline exercise pack holds this account's private/trainer exercises.
     clearOfflineExerciseData();
     // This phone must not go on uploading Health Connect data for whoever signs in next.

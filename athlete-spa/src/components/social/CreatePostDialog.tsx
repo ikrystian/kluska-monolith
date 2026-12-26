@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { uploadClientFiles } from '@/lib/upload';
+import { UnreadablePhotoError, uploadClientFiles } from '@/lib/upload';
 import { createVideoPoster, UnplayableVideoError } from '@/lib/video-poster';
 import { useCreateDoc, useUser } from '@/lib/db-hooks';
 import { useUserProfile } from '@/contexts/UserProfileContext';
@@ -137,7 +137,9 @@ export function CreatePostDialog({ open, onOpenChange, authorNickname, onSuccess
         description:
           error instanceof UnplayableVideoError
             ? t('Nie można odtworzyć tego filmu. Zapisz go jako MP4 (H.264) i spróbuj ponownie.')
-            : t('Nie udało się utworzyć posta. Spróbuj ponownie.'),
+            : error instanceof UnreadablePhotoError
+              ? error.message
+              : t('Nie udało się utworzyć posta. Spróbuj ponownie.'),
         variant: 'destructive',
       });
     } finally {

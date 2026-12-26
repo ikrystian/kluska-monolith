@@ -18,7 +18,7 @@ import { cn } from '@/lib/utils';
 import { formatDate, formatDecimal, plural, pluralForm, t, tv } from '@/i18n';
 import type { ProfileWorkoutSession } from '@/lib/opengym-stats/types';
 
-/** Response of GET /api/public/profile/:id — the same data as the public web page /profile/:id. */
+/** Response of GET /api/public/profile/:id (loaded through `useAthleteProfile`). */
 export interface AthleteProfileData {
   user: {
     id: string;

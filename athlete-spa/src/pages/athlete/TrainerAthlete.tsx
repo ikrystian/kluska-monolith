@@ -1,8 +1,6 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import useSWR from 'swr';
 import { MapPin, MessageSquare, UserX } from 'lucide-react';
 import { SocialAvatar } from '@/components/social/SocialAvatar';
-import type { AthleteProfileData } from '@/components/social/AthleteProfileSections';
 import { AthleteNutritionTab } from '@/components/trainer-panel/AthleteNutritionTab';
 import { AthleteOverviewTab } from '@/components/trainer-panel/AthleteOverviewTab';
 import { AthleteRewardsTab } from '@/components/trainer-panel/AthleteRewardsTab';
@@ -15,7 +13,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { LoadError } from '@/components/ui/states';
 import { ATHLETE_LEVEL_LABEL } from '@/components/workouts/workout-format';
 import { useHeaderTitle } from '@/contexts/HeaderTitleContext';
-import { jsonFetcher, useCollection, useUser } from '@/lib/db-hooks';
+import { useAthleteProfile } from '@/lib/athlete-profile';
+import { useCollection, useUser } from '@/lib/db-hooks';
 import type { UserProfile } from '@/lib/types';
 import { formatDate, t } from '@/i18n';
 
@@ -36,8 +35,7 @@ export default function TrainerAthletePage() {
   // check that this athlete is really assigned to the trainer.
   const athletes = useCollection<UserProfile>(user ? 'users' : null, { role: 'athlete', trainerId: user?.uid });
   const athlete = athletes.data?.find(item => item.id === athleteId);
-  const training = useSWR<AthleteProfileData>(athlete ? `/api/public/profile/${athlete.id}` : null, jsonFetcher);
-  const profile = training.data;
+  const { profile, error: profileError, retry: retryProfile } = useAthleteProfile(athlete?.id);
 
   useHeaderTitle(athlete?.name);
 
@@ -78,7 +76,7 @@ export default function TrainerAthletePage() {
   const levelLabel = ATHLETE_LEVEL_LABEL[profile?.user.trainingLevel ?? ''];
   const bio = profile?.user.bio;
   // What the tabs that need the training profile show until it is there.
-  const pending = training.error ? <LoadError onRetry={() => void training.mutate()} /> : <Skeleton className="h-72 rounded-2xl" />;
+  const pending = profileError ? <LoadError onRetry={retryProfile} /> : <Skeleton className="h-72 rounded-2xl" />;
 
   return (
     <div className="page space-y-6 pb-24">

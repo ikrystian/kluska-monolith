@@ -3,6 +3,7 @@ import { TrainingPlan, Workout } from './workout';
 
 export type Gender = 'male' | 'female' | 'other';
 export type TrainingLevelType = 'beginner' | 'intermediate' | 'advanced';
+export type ProfileVisibility = 'everyone' | 'friends' | 'nobody';
 
 export interface TrainerCard {
   published?: boolean;
@@ -51,6 +52,8 @@ export interface UserProfile {
     twitter?: string;
   };
   trainerId?: string;
+  /** Who sees the athlete's training; absent means everyone. */
+  profileVisibility?: ProfileVisibility;
   favoriteGymIds?: string[];
   /** Exercises the athlete starred; listed first in the exercise library and picker. */
   favoriteExerciseIds?: string[];

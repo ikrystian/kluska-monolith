@@ -8,7 +8,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, CardHeading, SectionHeader } from '@/components/ui/section';
 import { useUser } from '@/lib/db-hooks';
 import { cn } from '@/lib/utils';
-import { STRAVA_COLOR } from '@/components/running/RunHistoryList';
 import { SocialAvatar, socialName } from '@/components/social/SocialAvatar';
 import {
   CLOSED_LABELS,
@@ -752,7 +751,7 @@ function RunsList({ challenge, sides }: { challenge: ChallengeDetail; sides: Cha
         <EmptyState
           icon={Footprints}
           title={t('Jeszcze nikt nie pobiegł')}
-          description={t('Nagraj bieg w aplikacji albo zsynchronizuj Stravę — kilometry doliczą się same.')}
+          description={t('Nagraj bieg w aplikacji albo dodaj go ręcznie. Kilometry doliczą się same.')}
           action={
             <Button asChild size="sm">
               <Link to="/athlete/running">{t('Biegnij')}</Link>
@@ -766,7 +765,7 @@ function RunsList({ challenge, sides }: { challenge: ChallengeDetail; sides: Cha
             const side = isMine ? sides.me : sides.opponent;
             return (
               <motion.li
-                key={`${run.source}-${run.id}`}
+                key={run.id}
                 className="flex items-center gap-3 px-3.5 py-3"
                 initial={{ opacity: 0, x: isMine ? -28 : 28 }}
                 whileInView={{ opacity: 1, x: 0 }}
@@ -785,12 +784,6 @@ function RunsList({ challenge, sides }: { challenge: ChallengeDetail; sides: Cha
                     <span className="inline-block first-letter:uppercase">
                       {formatDate(new Date(run.date), 'EEEE, d MMM · HH:mm')}
                     </span>
-                    {run.source === 'strava' && (
-                      <span className="font-semibold" style={{ color: STRAVA_COLOR }}>
-                        {' '}
-                        · Strava
-                      </span>
-                    )}
                   </span>
                 </span>
                 <span className="shrink-0 font-display text-2xl font-bold tabular-nums">

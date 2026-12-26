@@ -140,7 +140,7 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
             {t('Rzuć wyzwanie')}
           </SheetTitle>
           <SheetDescription>
-            {t('Wyścig do celu: wygrywa ten, kto pierwszy przebiegnie zadany dystans. Liczą się biegi z aplikacji i ze Stravy.')}
+            {t('Wyścig do celu: wygrywa ten, kto pierwszy przebiegnie zadany dystans. Liczą się biegi zapisane w aplikacji.')}
           </SheetDescription>
         </SheetHeader>
 

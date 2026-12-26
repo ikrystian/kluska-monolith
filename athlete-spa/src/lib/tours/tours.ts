@@ -138,7 +138,7 @@ export const TOURS: TourDef[] = [
       {
         target: 'nutrition-meal',
         title: t('Posiłki'),
-        body: t('Plus otwiera wyszukiwarkę, skaner kodów i szybki wpis samych kalorii — dodasz kilka rzeczy pod rząd. Dotknij wpisu, żeby zmienić ilość, przenieść go albo usunąć. Pusty posiłek skopiujesz z poprzedniego dnia.'),
+        body: t('Plus otwiera wyszukiwarkę, kalorie ze zdjęcia, skaner kodów i szybki wpis samych kalorii — dodasz kilka rzeczy pod rząd. Dotknij wpisu, żeby zmienić ilość, przenieść go albo usunąć. Pusty posiłek skopiujesz z poprzedniego dnia.'),
       },
     ],
   },
@@ -383,7 +383,7 @@ export const TOURS: TourDef[] = [
       {
         target: 'challenges-new',
         title: t('Wyzwij znajomego'),
-        body: t('Wybierz osobę, dystans i termin. Wygrywa ten, kto pierwszy przebiegnie dystans. Liczą się biegi z aplikacji i ze Stravy.'),
+        body: t('Wybierz osobę, dystans i termin. Wygrywa ten, kto pierwszy przebiegnie dystans. Liczą się biegi zapisane w aplikacji.'),
       },
       {
         target: 'challenges-record',

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import useSWR from 'swr';
-import { Apple, BookOpen, Check, ChefHat, ChevronDown, ChevronRight, Globe, History, Loader2, PencilLine, Plus, ScanBarcode, Sparkles, Zap } from 'lucide-react';
+import { Apple, BookOpen, Camera, Check, ChefHat, ChevronDown, ChevronRight, Globe, History, Loader2, PencilLine, Plus, ScanBarcode, Sparkles, Zap } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 import { apiFetch } from '@/lib/api-client';
@@ -26,6 +26,7 @@ import {
     type RecentFood,
 } from '@/lib/nutrition';
 import { formatNumber, plural, pluralForm, t } from '@/i18n';
+import { FoodPhotoView } from '@/components/nutrition/FoodPhotoView';
 import { ReadyMealCarousel, ReadyMealDetail, ReadyMealList, ReadyMealRow, useDebounced, useMyMeals, useReadyMeals } from '@/components/nutrition/ReadyMeals';
 import {
     BudgetLine,
@@ -70,7 +71,7 @@ interface AddFoodDialogProps {
 }
 
 /** Full-sheet steps reached from the list; picking a product or a dish opens its portion view on top of any of them. */
-type View = 'home' | 'dishes' | 'scan' | 'manual';
+type View = 'home' | 'photo' | 'dishes' | 'scan' | 'manual';
 type SelectedProduct = FoodProduct & {
     entrySource: 'search' | 'barcode' | 'manual';
     /** Grams of the logged portion a product opened from history starts with. */
@@ -81,13 +82,15 @@ type SelectedProduct = FoodProduct & {
 
 const VIEW_TITLES: Record<View, string> = {
     home: t('Dodaj jedzenie'),
+    photo: t('Kalorie ze zdjęcia'),
     dishes: t('Gotowe dania'),
     scan: t('Skanuj kod kreskowy'),
     manual: t('Szybki wpis'),
 };
 
-/** The three other ways in, shown as one row of equal tiles under the search field. */
+/** The other ways in, shown as a grid of equal tiles under the search field. */
 const SHORTCUTS = [
+    { view: 'photo', icon: Camera, label: t('Ze zdjęcia'), photo: photos.chickenPlate },
     { view: 'scan', icon: ScanBarcode, label: t('Skanuj kod'), photo: photos.grocery },
     { view: 'dishes', icon: ChefHat, label: t('Gotowe dania'), photo: photos.bowlDark },
     { view: 'manual', icon: Zap, label: t('Szybki wpis'), photo: photos.mealPrep },
@@ -420,6 +423,8 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
                             onError={(message) => toast.error(message)}
                             onDeleted={() => setSelectedMeal(null)}
                         />
+                    ) : view === 'photo' ? (
+                        <FoodPhotoView date={date} mealType={mealType} onPreview={setPending} onSaved={(entry) => afterAdd(entry, true)} onManual={() => setView('manual')} />
                     ) : view === 'scan' ? (
                         <ScanView onFound={(product) => selectProduct(product, 'barcode')} />
                     ) : view === 'manual' ? (
@@ -435,7 +440,7 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
                                 {searchField}
 
                                 {!searching && (
-                                    <div className="grid grid-cols-3 gap-2">
+                                    <div className="grid grid-cols-2 gap-2">
                                         {SHORTCUTS.map(({ view: target, icon: Icon, label, photo }) => (
                                             <button
                                                 key={target}

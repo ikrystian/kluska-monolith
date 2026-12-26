@@ -1,190 +1,182 @@
-import { apiFetch } from '@/lib/api-client';
-import { subscribeToNetworkStatus, getNetworkStatusSnapshot } from '@/lib/network-status';
-
-const STORAGE_KEY = 'athlete-spa:offline-queue';
-/** Prefix that marks an id the server has never seen. */
-const TEMP_ID_PREFIX = 'offline-';
-
-export type QueuedMethod = 'POST' | 'PATCH' | 'DELETE';
-
-export interface QueuedMutation {
-  /** Queue entry id, distinct from the document id. */
-  id: string;
-  method: QueuedMethod;
-  collection: string;
-  /** Target document. For POST this is the temp id handed back to the caller. */
-  docId: string;
-  body?: unknown;
-  createdAt: number;
-}
-
-type Listener = () => void;
-
-const listeners = new Set<Listener>();
-let queue: QueuedMutation[] = [];
-let flushing = false;
-
-export function isTempId(id: string | undefined | null): boolean {
-  return typeof id === 'string' && id.startsWith(TEMP_ID_PREFIX);
-}
-
-function createTempId(): string {
-  return `${TEMP_ID_PREFIX}${crypto.randomUUID()}`;
-}
-
-function persist() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(queue));
-  } catch {
-    // Storage full — the in-memory queue still drains this session.
-  }
-}
-
-function emit() {
-  for (const listener of listeners) listener();
-}
-
-function load() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    queue = Array.isArray(parsed) ? parsed : [];
-  } catch {
-    queue = [];
-  }
-}
-
-load();
-
-export function subscribeToOfflineQueue(listener: Listener): () => void {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-
-export function getPendingCount(): number {
-  return queue.length;
-}
-
-/** Drops everything pending; used on logout so writes don't replay as the next user. */
-export function clearOfflineQueue(): void {
-  queue = [];
-  persist();
-  emit();
-}
+import { apiFetch, getStoredToken } from '@/lib/api-client';
+import { decodeToken } from '@/lib/auth-token';
+import { MutationQueue, type QueuedMutation, type QueuedMethod, type SendOutcome } from '@/lib/mutation-queue';
+import { getNetworkStatusSnapshot, subscribeToNetworkStatus } from '@/lib/network-status';
+import { clearPersistedCache } from '@/lib/swr-cache';
 
 /**
- * Records a write that could not reach the server.
- *
- * Returns the document id the caller should use straight away — the real one
- * for updates and deletes, a temp id for creates. Temp ids are rewritten to
- * the server's id when the queue drains, so a create followed by edits (the
- * shape of logging a workout: POST the log, then PATCH it after every set)
- * replays as one coherent sequence rather than a create plus orphaned updates.
+ * The app's queue of unsent writes (rules: lib/mutation-queue), kept in
+ * localStorage and sent when the app starts, comes back to the foreground,
+ * regains the network or somebody signs in — and on a timer in between.
  */
-export function enqueueMutation(input: {
-  method: QueuedMethod;
-  collection: string;
-  docId?: string;
-  body?: unknown;
-}): string {
-  const docId = input.method === 'POST' ? createTempId() : input.docId ?? '';
 
-  queue.push({
-    id: crypto.randomUUID(),
-    method: input.method,
-    collection: input.collection,
-    docId,
-    body: input.body,
-    createdAt: Date.now(),
-  });
+/** Unlike the rest of the storage, this survives signing out: see AuthContext. */
+export const OFFLINE_QUEUE_STORAGE_KEY = 'athlete-spa:offline-queue';
+const LOCK_NAME = 'athlete-spa:offline-queue';
 
-  persist();
-  emit();
-  return docId;
+const MIN_TIMEOUT_MS = 30_000;
+/** 4 kB/s: a large run on a weak mobile network must not be cut off half way. */
+const SLOWEST_BYTES_PER_MS = 4;
+
+/** Statuses that say "not now", whatever the write is. */
+const BUSY_STATUSES = [408, 425, 429, 502, 503, 504];
+
+let tokenOwner: { token: string | null; userId: string | null } = { token: null, userId: null };
+
+/** The account the stored session belongs to. Unlike React state, right at any moment. */
+function getSignedInUserId(): string | null {
+  const token = getStoredToken();
+  if (token !== tokenOwner.token) tokenOwner = { token, userId: token ? decodeToken(token)?.sub ?? null : null };
+  return tokenOwner.userId;
 }
 
-/** Rewrites every queued reference to `tempId` once the server has assigned a real one. */
-function remapTempId(tempId: string, realId: string) {
-  for (const entry of queue) {
-    if (entry.docId === tempId) entry.docId = realId;
-  }
+/** The autosave of a workout in progress changes nothing but its log; no need to refetch the whole app. */
+function isWorkoutDraft({ collection, method, body = {} }: Pick<QueuedMutation, 'collection' | 'method' | 'body'>): boolean {
+  if (collection !== 'workoutLogs') return false;
+  return method === 'POST' ? body.status === 'in-progress' : method === 'PATCH' && Object.keys(body).every((key) => key === 'exercises');
 }
 
-async function send(entry: QueuedMutation): Promise<string | undefined> {
-  const base = `/api/db/${entry.collection}`;
-  const jsonHeaders = { 'Content-Type': 'application/json' };
+export type Write = Pick<QueuedMutation, 'method' | 'collection' | 'docId' | 'body'>;
 
-  if (entry.method === 'POST') {
-    const response = await apiFetch(base, {
-      method: 'POST',
-      headers: jsonHeaders,
-      body: JSON.stringify(entry.body),
-    });
-    if (!response.ok) throw new Error(`Replay failed: ${response.status}`);
-    const result = await response.json();
-    return result?.data?.id ?? result?.data?._id;
-  }
-
-  const response = await apiFetch(`${base}/${entry.docId}`, {
-    method: entry.method,
-    ...(entry.method === 'PATCH'
-      ? { headers: jsonHeaders, body: JSON.stringify(entry.body) }
-      : {}),
-  });
-  if (!response.ok) throw new Error(`Replay failed: ${response.status}`);
-  return undefined;
-}
-
-/**
- * Replays pending writes oldest-first.
- *
- * Order matters — an edit must not overtake the create it depends on — so
- * entries go one at a time and a failure stops the drain, leaving the rest
- * queued for the next attempt.
- */
-export async function flushOfflineQueue(): Promise<void> {
-  if (flushing || queue.length === 0 || !getNetworkStatusSnapshot()) return;
-  flushing = true;
+/** One attempt at one write, with every way it can end told apart. */
+async function sendWrite(write: Write): Promise<SendOutcome> {
+  const { method, collection, docId } = write;
+  const body = method === 'DELETE' ? undefined : JSON.stringify(write.body ?? {});
+  // Without a limit a request on a dead connection hangs for minutes and holds up the queue.
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), MIN_TIMEOUT_MS + (body?.length ?? 0) / SLOWEST_BYTES_PER_MS);
 
   try {
-    while (queue.length > 0 && getNetworkStatusSnapshot()) {
-      const entry = queue[0];
+    const response = await apiFetch(
+      method === 'POST' ? `/api/db/${collection}` : `/api/db/${collection}/${docId}`,
+      { method, signal: abort.signal, ...(body ? { headers: { 'Content-Type': 'application/json' }, body } : {}) },
+      isWorkoutDraft(write) ? { affects: (key) => key.startsWith('/api/db/workoutLogs') } : {}
+    );
+    const answer = await response.json().catch(() => null);
 
-      // A create that never made it to the server can't be edited or deleted
-      // by id; those entries are only meaningful once the create replays.
-      if (entry.method !== 'POST' && isTempId(entry.docId)) {
-        queue.shift();
-        persist();
-        emit();
-        continue;
-      }
-
-      try {
-        const realId = await send(entry);
-        if (entry.method === 'POST' && realId) remapTempId(entry.docId, realId);
-      } catch (error) {
-        // A rejected write (validation, conflict) would block the queue
-        // forever, so only a genuine network failure is worth retrying.
-        if (getNetworkStatusSnapshot()) {
-          console.warn('Dropping unreplayable offline mutation', entry, error);
-          queue.shift();
-          persist();
-          emit();
-          continue;
-        }
-        break;
-      }
-
-      queue.shift();
-      persist();
-      emit();
+    if (response.ok) return { state: 'sent', data: answer?.data };
+    // Deleted already, perhaps by this very request a moment ago.
+    if (method === 'DELETE' && response.status === 404) return { state: 'sent' };
+    if (response.status === 401) return { state: 'signed-out' };
+    if (BUSY_STATUSES.includes(response.status)) {
+      const seconds = Number(response.headers.get('Retry-After'));
+      return { state: 'busy', ...(seconds > 0 ? { retryAfterMs: seconds * 1000 } : {}) };
     }
+    return {
+      state: response.status >= 500 ? 'failed' : 'refused',
+      status: response.status,
+      message: typeof answer?.error === 'string' ? answer.error : response.statusText || undefined,
+    };
+  } catch {
+    // fetch rejects only when no answer arrived.
+    return { state: 'offline' };
   } finally {
-    flushing = false;
+    clearTimeout(timer);
   }
 }
 
-// Drain as soon as the app can reach the backend again.
+type SentListener = (write: QueuedMutation, data: any) => void;
+const sentListeners = new Set<SentListener>();
+
+/** Calls `listener` for every write from the queue the server accepts, also one left by an earlier run of the app. */
+export function onQueuedWriteSent(listener: SentListener): () => void {
+  sentListeners.add(listener);
+  return () => sentListeners.delete(listener);
+}
+
+export const offlineQueue = new MutationQueue({
+  userId: getSignedInUserId,
+  send: sendWrite,
+  onSent: (write, data) => {
+    for (const listener of sentListeners) listener(write, data);
+  },
+  read: () => {
+    try {
+      return localStorage.getItem(OFFLINE_QUEUE_STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  },
+  write: (serialised) => {
+    try {
+      localStorage.setItem(OFFLINE_QUEUE_STORAGE_KEY, serialised);
+    } catch {
+      // Full. The copy of what the server already has matters less than what it hasn't got yet.
+      clearPersistedCache();
+      localStorage.setItem(OFFLINE_QUEUE_STORAGE_KEY, serialised);
+    }
+  },
+  schedule: (run, delayMs) => {
+    const timer = setTimeout(run, delayMs);
+    return () => clearTimeout(timer);
+  },
+  ...(typeof navigator !== 'undefined' && navigator.locks
+    ? {
+        exclusive: (job: () => Promise<void>) =>
+          navigator.locks.request(LOCK_NAME, { ifAvailable: true }, async (lock) => {
+            if (!lock) return false;
+            await job();
+            return true;
+          }),
+      }
+    : {}),
+});
+
+/** Sends what is waiting. Does nothing while the phone itself says there is no network. */
+export function flushOfflineQueue(): Promise<void> {
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return Promise.resolve();
+  return offlineQueue.flush();
+}
+
+/** To be called at start and after every sign-in: the queue belongs to the account now signed in. */
+export function resumeOfflineQueue(): void {
+  offlineQueue.adoptOldEntries();
+  offlineQueue.refresh();
+  void flushOfflineQueue();
+}
+
+/** Forgets the signed-in account's unsent writes; for when the account itself is deleted. */
+export function clearOfflineQueue(): void {
+  const userId = getSignedInUserId();
+  if (userId) offlineQueue.clear(userId);
+}
+
+/**
+ * Sends a write now, or leaves it in the queue when that is impossible at the
+ * moment. Throws only when the server looked at the write and said no.
+ */
+export async function sendOrQueue(write: Write): Promise<{ queued: boolean; data?: any }> {
+  // Read before the request: an expired session is forgotten as soon as it is answered.
+  const userId = getSignedInUserId() ?? undefined;
+
+  // Something about this document is still waiting, and this write must not overtake it.
+  if (offlineQueue.hasWrites(write.collection, write.docId)) {
+    offlineQueue.add(write);
+    void flushOfflineQueue();
+    return { queued: true };
+  }
+
+  const outcome = await sendWrite(write);
+  if (outcome.state === 'sent') return { queued: false, data: outcome.data };
+  if (outcome.state === 'refused' || outcome.state === 'failed') {
+    throw new Error(`${outcome.message ?? 'Request failed'} (HTTP ${outcome.status})`);
+  }
+  offlineQueue.add({ ...write, userId, tried: true });
+  return { queued: true };
+}
+
 subscribeToNetworkStatus(() => {
   if (getNetworkStatusSnapshot()) void flushOfflineQueue();
 });
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (event) => {
+    if (event.key === OFFLINE_QUEUE_STORAGE_KEY) offlineQueue.refresh();
+  });
+  // Timers stand still while the phone is locked, so a planned retry may be long overdue.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') void flushOfflineQueue();
+  });
+}
+
+export type { QueuedMethod, QueuedMutation };

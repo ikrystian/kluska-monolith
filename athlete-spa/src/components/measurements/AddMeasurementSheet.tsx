@@ -5,7 +5,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
-import { uploadClientFiles } from '@/lib/upload';
+import { UnreadablePhotoError, uploadClientFiles } from '@/lib/upload';
 import { useCreateDoc } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { haptic } from '@/lib/haptics';
@@ -128,7 +128,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
 
     setSaving(true);
     try {
-      const photoURLs = photos.length ? (await uploadClientFiles(photos.map(p => p.file))).map(r => r.url) : [];
+      const photoURLs = (await uploadClientFiles(photos.map(p => p.file), { isPrivate: true })).map(r => r.url);
       // Today keeps the real time of day; a backfilled date lands at noon so it can't slip a day across time zones.
       const when = date === todayValue() ? new Date() : new Date(`${date}T12:00:00`);
 
@@ -145,8 +145,12 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
       toast({ title: t('Pomiar zapisany'), description: t('Dodano go do historii i wykresów.') });
       onSaved();
       onOpenChange(false);
-    } catch {
-      toast({ title: t('Nie udało się zapisać pomiaru'), description: t('Sprawdź połączenie i spróbuj ponownie.'), variant: 'destructive' });
+    } catch (error) {
+      toast({
+        title: t('Nie udało się zapisać pomiaru'),
+        description: error instanceof UnreadablePhotoError ? error.message : t('Sprawdź połączenie i spróbuj ponownie.'),
+        variant: 'destructive',
+      });
     } finally {
       setSaving(false);
     }

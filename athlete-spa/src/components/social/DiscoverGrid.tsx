@@ -69,7 +69,9 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
   const handleLike = async (postId: string) => {
     if (!user) return;
     haptic('tap');
-    await updateDoc('socialPosts', postId, { toggleLike: true, userId: user.uid });
+    // `liked` names the wanted state, so a request sent twice doesn't take the like back.
+    const liked = !posts?.find(p => p.id === postId)?.likes?.includes(user.uid);
+    await updateDoc('socialPosts', postId, { toggleLike: true, liked, userId: user.uid });
     refetch();
   };
 

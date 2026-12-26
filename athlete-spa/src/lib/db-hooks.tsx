@@ -2,16 +2,11 @@ import { useState, useCallback, useMemo } from 'react';
 import useSWR from 'swr';
 import { apiFetch } from '@/lib/api-client';
 import { expireFreshness } from '@/lib/cache-freshness';
-import { enqueueMutation } from '@/lib/offline-queue';
+import { isObjectId, newObjectId } from '@/lib/object-id';
+import { sendOrQueue } from '@/lib/offline-queue';
+import { overlayDoc, overlayList } from '@/lib/unsent-overlay';
+import { useUnsentWrites } from '@/hooks/usePendingMutations';
 import { useFrozenDuringTransition } from '@/lib/page-transition';
-
-/**
- * A rejected fetch means the request never reached the server, which is the
- * only failure worth queueing — an HTTP error is a decision the server made.
- */
-function isNetworkError(error: unknown): boolean {
-  return error instanceof TypeError;
-}
 
 export { useUser } from '@/contexts/AuthContext';
 
@@ -86,6 +81,9 @@ export async function jsonFetcher<T = unknown>(url: string): Promise<T> {
  * skeletons on every navigation. During a route transition animation the
  * returned snapshot is frozen so data never pops in mid-slide.
  *
+ * The athlete's own unsent changes are already applied (lib/unsent-overlay):
+ * what was logged without a network is on the list, marked `__offline`.
+ *
  * @param collection - Collection name or null to skip fetching
  * @param query - MongoDB query filter (optional)
  * @param options - Sort, limit and omitted fields (optional)
@@ -115,6 +113,7 @@ export function useCollection<T>(
   }, [collection, queryString, sortString, limitString, omitString]);
 
   const { data, error, isLoading, mutate } = useSWR<T[]>(key, swrFetcher);
+  const unsent = useUnsentWrites(collection);
 
   // An explicit refetch means "from the server", even if the key is still fresh.
   const refetch = useCallback(() => {
@@ -124,11 +123,12 @@ export function useCollection<T>(
 
   const snapshot = useMemo(
     () => ({
-      data: data ?? null,
+      data: overlayList(data ?? null, unsent, query, options),
       isLoading,
       error: error instanceof Error ? error : error ? new Error('Unknown error') : null,
     }),
-    [data, isLoading, error]
+    // `query` and `options` are new objects on every render; their texts are not.
+    [data, unsent, queryString, sortString, limitString, isLoading, error]
   );
 
   return { ...useFrozenDuringTransition(snapshot), refetch };
@@ -144,139 +144,90 @@ export function useDoc<T>(
   const key = collection && id ? `/api/db/${collection}/${id}` : null;
 
   const { data, error, isLoading, mutate } = useSWR<T>(key, swrFetcher);
+  const unsent = useUnsentWrites(key ? collection : null);
 
   const refetch = useCallback(() => {
     if (key) expireFreshness(key);
     void mutate();
   }, [mutate, key]);
 
-  const snapshot = useMemo(
-    () => ({
-      data: data ?? null,
-      isLoading,
+  const snapshot = useMemo(() => {
+    const doc = id ? overlayDoc(data ?? null, id, unsent) : null;
+    return {
+      data: doc,
+      // Something saved here a moment ago is known in full before the server has it.
+      isLoading: isLoading && !doc,
       error: error instanceof Error ? error : error ? new Error('Unknown error') : null,
-    }),
-    [data, isLoading, error]
-  );
+    };
+  }, [data, id, unsent, isLoading, error]);
 
   return { ...useFrozenDuringTransition(snapshot), refetch };
+}
+
+/**
+ * Hooks that change documents. When there is no network, the server is down or
+ * the session has expired, the write is kept on the phone and sent later
+ * (lib/offline-queue); the result then carries `__offline: true`. They throw
+ * only when the server refused the write.
+ */
+function useWrite<Args extends unknown[], Result>(run: (...args: Args) => Promise<Result>, failure: string) {
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
+
+  const execute = async (...args: Args): Promise<Result> => {
+    setIsLoading(true);
+    setError(null);
+    try {
+      return await run(...args);
+    } catch (err) {
+      const error = new Error(`${failure}: ${err instanceof Error ? err.message : 'Unknown error'}`);
+      setError(error);
+      throw error;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return { execute, isLoading, error };
+}
+
+async function createDocument(collection: string, data: any): Promise<any> {
+  // The final id, given here, so a create repeated after a lost answer is recognised by the server.
+  const id = isObjectId(data?._id) ? data._id : newObjectId();
+  const { queued, data: saved } = await sendOrQueue({ method: 'POST', collection, docId: id, body: { ...data, _id: id } });
+  return queued ? { ...data, id, _id: id, __offline: true } : saved;
+}
+
+async function updateDocument(collection: string, id: string, data: any): Promise<any> {
+  const { queued, data: saved } = await sendOrQueue({ method: 'PATCH', collection, docId: id, body: data });
+  return queued ? { ...data, id, __offline: true } : saved;
+}
+
+async function deleteDocument(collection: string, id: string): Promise<true> {
+  await sendOrQueue({ method: 'DELETE', collection, docId: id });
+  return true;
 }
 
 /**
  * Hook to create a document
  */
 export function useCreateDoc() {
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
-
-  const createDoc = async (collection: string, data: any) => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const response = await apiFetch(`/api/db/${collection}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-
-      if (!response.ok) {
-        throw new Error(`Failed to create document: ${response.statusText}`);
-      }
-
-      const result = await response.json();
-      return result.data;
-    } catch (err) {
-      // Offline: hand back a document carrying a temp id so the caller can
-      // keep working. The queue swaps in the server's id when it replays.
-      if (isNetworkError(err)) {
-        const tempId = enqueueMutation({ method: 'POST', collection, body: data });
-        return { ...data, id: tempId, _id: tempId, __offline: true };
-      }
-      const error = err instanceof Error ? err : new Error('Unknown error');
-      setError(error);
-      throw error;
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  return { createDoc, isLoading, error };
+  const { execute, ...state } = useWrite(createDocument, 'Failed to create document');
+  return { createDoc: execute, ...state };
 }
 
 /**
  * Hook to update a document
  */
 export function useUpdateDoc() {
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
-
-  const updateDoc = async (collection: string, id: string, data: any) => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const response = await apiFetch(`/api/db/${collection}/${id}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data),
-      });
-
-      if (!response.ok) {
-        throw new Error(`Failed to update document: ${response.statusText}`);
-      }
-
-      const result = await response.json();
-      return result.data;
-    } catch (err) {
-      if (isNetworkError(err)) {
-        enqueueMutation({ method: 'PATCH', collection, docId: id, body: data });
-        return { ...data, id, __offline: true };
-      }
-      const error = err instanceof Error ? err : new Error('Unknown error');
-      setError(error);
-      throw error;
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  return { updateDoc, isLoading, error };
+  const { execute, ...state } = useWrite(updateDocument, 'Failed to update document');
+  return { updateDoc: execute, ...state };
 }
 
 /**
  * Hook to delete a document
  */
 export function useDeleteDoc() {
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<Error | null>(null);
-
-  const deleteDoc = async (collection: string, id: string) => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const response = await apiFetch(`/api/db/${collection}/${id}`, {
-        method: 'DELETE',
-      });
-
-      if (!response.ok) {
-        throw new Error(`Failed to delete document: ${response.statusText}`);
-      }
-
-      return true;
-    } catch (err) {
-      if (isNetworkError(err)) {
-        enqueueMutation({ method: 'DELETE', collection, docId: id });
-        return true;
-      }
-      const error = err instanceof Error ? err : new Error('Unknown error');
-      setError(error);
-      throw error;
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  return { deleteDoc, isLoading, error };
+  const { execute, ...state } = useWrite(deleteDocument, 'Failed to delete document');
+  return { deleteDoc: execute, ...state };
 }

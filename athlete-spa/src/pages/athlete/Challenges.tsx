@@ -172,7 +172,7 @@ export default function ChallengesPage() {
       <section className="rounded-2xl bg-card/60 p-4 text-xs leading-relaxed text-muted-foreground">
         <p className="mb-1 text-sm font-semibold text-foreground">{t('Zasady')}</p>
         {t(
-          'Wyścig startuje, gdy znajomy przyjmie wyzwanie. Liczą się biegi zapisane w aplikacji i zsynchronizowane ze Stravy (ten sam bieg z obu źródeł liczy się raz). Wygrywa ten, kto pierwszy przebiegnie zadany dystans. Jeśli do terminu nikt nie dobiegnie do celu, wygrywa ten, kto przebiegł więcej. Zwycięzca dostaje FitCoiny.'
+          'Wyścig startuje, gdy znajomy przyjmie wyzwanie. Liczą się biegi zapisane w aplikacji. Biegów ze Stravy nie doliczamy, bo jej zasady nie pozwalają pokazywać ich innym osobom. Wygrywa ten, kto pierwszy przebiegnie zadany dystans. Jeśli do terminu nikt nie dobiegnie do celu, wygrywa ten, kto przebiegł więcej. Zwycięzca dostaje FitCoiny.'
         )}
       </section>
 

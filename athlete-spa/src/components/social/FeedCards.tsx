@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useSWRConfig } from 'swr';
-import { Activity, Bike, Dumbbell, Footprints, Loader2, Target, Trash2, Waves, type LucideIcon } from 'lucide-react';
+import { Dumbbell, Footprints, Loader2, Target, Trash2, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { RowChevron } from '@/components/ui/pill';
@@ -21,18 +21,6 @@ import { FeedLikeButton } from './LikeButton';
 import { SocialAvatar, socialName } from './SocialAvatar';
 import { timeAgo } from './social-format';
 import { formatDate, formatNumber, t } from '@/i18n';
-
-const STRAVA_COLOR = '#FC4C02';
-
-const STRAVA_SPORTS: Record<string, { label: string; icon: LucideIcon }> = {
-  Run: { label: t('Bieg'), icon: Footprints },
-  TrailRun: { label: t('Bieg terenowy'), icon: Footprints },
-  Walk: { label: t('Spacer'), icon: Footprints },
-  Hike: { label: t('Wędrówka'), icon: Footprints },
-  Ride: { label: t('Rower'), icon: Bike },
-  VirtualRide: { label: t('Rower'), icon: Bike },
-  Swim: { label: t('Pływanie'), icon: Waves },
-};
 
 /** A value split into number and unit pairs, so units can be set smaller: "1 h 12 min". */
 interface Stat {
@@ -67,12 +55,10 @@ function activityStats(item: FriendActivityItem): Stat[] {
 
 function activityKind(item: FriendActivityItem): { icon: LucideIcon; color: string; label: string } {
   if (item.type === 'workout') return { icon: Dumbbell, color: 'hsl(var(--primary))', label: t('Trening siłowy') };
-  if (item.type === 'run') return { icon: Footprints, color: 'hsl(var(--volt))', label: t('Bieg') };
-  const sport = (item.sport && STRAVA_SPORTS[item.sport]) || { label: item.sport || t('Aktywność'), icon: Activity };
-  return { icon: sport.icon, color: STRAVA_COLOR, label: `${sport.label} · Strava` };
+  return { icon: Footprints, color: 'hsl(var(--volt))', label: t('Bieg') };
 }
 
-/** Page with the full record of an activity; Strava details are only available to the connected account. */
+/** Page with the full record of an activity. */
 export function activityDetailsHref(item: FriendActivityItem): string | undefined {
   if (item.type === 'workout') return `/athlete/history/${item.id}`;
   if (item.type === 'run') return `/athlete/running/${item.id}`;

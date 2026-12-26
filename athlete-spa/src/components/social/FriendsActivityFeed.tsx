@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
-import { Bike, Dumbbell, Footprints, MessageSquareText, Activity, UserPlus, type LucideIcon } from 'lucide-react';
+import { Dumbbell, Footprints, MessageSquareText, UserPlus, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/section';
@@ -10,16 +10,6 @@ import { resolveStoredImageUrl } from '@/lib/upload';
 import { useFriends, useFriendsActivity, type FriendActivityItem } from '@/lib/friends';
 import { SocialAvatar, socialName } from './SocialAvatar';
 import { dateLocale, formatDecimal, plural, t } from '@/i18n';
-
-const STRAVA_SPORTS: Record<string, { label: string; icon: LucideIcon }> = {
-  Run: { label: t('Bieg'), icon: Footprints },
-  TrailRun: { label: t('Bieg terenowy'), icon: Footprints },
-  Walk: { label: t('Spacer'), icon: Footprints },
-  Hike: { label: t('Wędrówka'), icon: Footprints },
-  Ride: { label: t('Jazda na rowerze'), icon: Bike },
-  VirtualRide: { label: t('Jazda na rowerze'), icon: Bike },
-  Swim: { label: t('Pływanie'), icon: Activity },
-};
 
 function formatDuration(minutes?: number): string | null {
   if (!minutes) return null;
@@ -45,14 +35,6 @@ function describe(item: FriendActivityItem): { icon: LucideIcon; label: string; 
         label: item.title === 'Bieg' ? t('Bieg') : t('Bieg: {title}', { title: item.title }),
         meta: [distance, duration].filter(Boolean) as string[],
       };
-    case 'strava': {
-      const sport = (item.sport && STRAVA_SPORTS[item.sport]) || { label: item.sport || t('Aktywność'), icon: Activity };
-      return {
-        icon: sport.icon,
-        label: t('{sport}: {title}', { sport: sport.label, title: item.title }),
-        meta: [distance, duration, 'Strava'].filter(Boolean) as string[],
-      };
-    }
     case 'status':
       return { icon: MessageSquareText, label: t('„{text}”', { text: item.text ?? '' }), meta: [] };
   }

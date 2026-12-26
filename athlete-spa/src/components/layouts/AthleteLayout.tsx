@@ -28,6 +28,8 @@ import { TabPreloader } from '@/components/tab-preloader';
 import { TourHost } from '@/components/tour/TourHost';
 import { CelebrationHost } from '@/components/rewards/CelebrationHost';
 import { WhatsNewHost } from '@/components/whats-new/WhatsNewHost';
+import { keepAppForOffline } from '@/lib/app-cache';
+import { whenIdle } from '@/lib/idle';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
 import { useSnow } from '@/hooks/useSnow';
@@ -88,6 +90,9 @@ function AthleteLayoutContent() {
   // The header and tab bar tuck away while reading down, and return on scroll up.
   const [chromeRoot, setChromeRoot] = useState<HTMLElement | null>(null);
   useHideOnScroll(chromeRoot, location.pathname + location.search, !isActiveWorkoutSession);
+
+  // Well after the first screen: it downloads all the other ones.
+  useEffect(() => whenIdle(keepAppForOffline, 5000), []);
 
   // Scroll the content container back to top on route change so the
   // page transition starts from a clean position.

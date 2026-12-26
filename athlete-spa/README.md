@@ -143,7 +143,10 @@ Każdy ekran to osobny chunk (`React.lazy`); eager ładuje się tylko ekran „D
 ### Offline
 
 - `src/lib/swr-cache.ts` zapisuje udane odpowiedzi `/api/*` w `localStorage` (limit ~1,5 MB) i przywraca je przy starcie. Cache jest czyszczony przy wylogowaniu.
-- `src/lib/offline-queue.ts` kolejkuje mutacje (`POST`, `PATCH`, `DELETE`), gdy nie ma sieci, i wysyła je po jej powrocie. Obiekty utworzone offline dostają tymczasowe id z prefiksem `offline-`.
+- `src/lib/offline-queue.ts` (zasady w `src/lib/mutation-queue.ts`) kolejkuje mutacje (`POST`, `PATCH`, `DELETE`), gdy nie ma sieci albo serwer chwilowo nie odpowiada, i wysyła je po powrocie sieci, przy starcie aplikacji i po zalogowaniu. Odpowiedzi 5xx, 429 i 401 oznaczają „spróbuj później”; zmiany odrzucone na stałe zostają widoczne w `offline-banner`, żeby nie znikały po cichu. Wpisy należą do konta, które je zapisało.
+- Id nowego dokumentu nadaje telefon (`src/lib/object-id.ts`), a serwer przy powtórce zwraca istniejący wpis, więc zgubiona odpowiedź nie tworzy duplikatu. Niewysłane zmiany widać od razu na listach (`src/lib/unsent-overlay.ts`).
+- Trwający trening siłowy ma lokalną kopię (`src/lib/active-workout.ts`), więc przeżywa zamknięcie aplikacji bez sieci.
+- W przeglądarce `public/sw.js` trzyma pliki aplikacji, żeby otwierała się bez sieci. W aplikacji na Androida pliki są w paczce.
 - `src/lib/network-status.ts` wykrywa brak sieci także wtedy, gdy `navigator.onLine` kłamie (np. portal przechwytujący). Stan pokazuje `offline-banner`.
 
 ### Natywne mosty (Android)

@@ -73,37 +73,34 @@ import { getSetTypeConfig, type ExerciseType } from '@/lib/set-type-config';
 import { useMotionValue, useTransform, type PanInfo } from 'framer-motion';
 import { AnimatePresence, motion, listItemMotion } from '@/components/motion';
 import { cn } from '@/lib/utils';
-import { useSWRConfig } from 'swr';
-import { purgePersistedEntries } from '@/lib/swr-cache';
+import { adoptWorkout, discardWorkout, finishWorkout, isWorkoutClosed, saveWorkout, startWorkout } from '@/lib/active-workout';
+import { findCachedDoc } from '@/lib/cache-invalidation';
+import { uploadClientFiles } from '@/lib/upload';
 import { ImageCropDialog, STORY_ASPECT } from '@/components/shared/ImageCropDialog';
 import { SegmentedControl } from '@/components/ui/segmented';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { StatRow } from '@/components/ui/stat';
 import { Progress } from '@/components/ui/progress';
 
-/**
- * Every locally-held `workoutLogs` list read (the active-workout lookup, the
- * history list). The `/api/db/workoutLogs/:id` detail read is deliberately not
- * matched — the history screen we navigate to right after saving needs it.
- */
-const isWorkoutLogsListKey = (key: unknown): key is string =>
-  typeof key === 'string' && key.includes('/api/db/workoutLogs?');
+/** The photo is an extra: past this the workout is saved without it. */
+const PHOTO_TIMEOUT_MS = 45_000;
 
-/** Every cached read of workout logs: the lists and the single documents. */
-const isWorkoutLogKey = (key: string) => key.startsWith('/api/db/workoutLogs');
-
-/**
- * Wipes those reads from local storage — both the in-memory SWR entry and the
- * localStorage snapshot it gets serialised into — so an app that is killed
- * before it next backgrounds can't restore a saved/discarded session as a
- * phantom "in-progress" workout. Pass SWR's scoped `mutate` (from
- * `useSWRConfig`); the module-level `mutate` import is bound to a different
- * cache than the app's provider and would be a no-op here.
- */
-const clearWorkoutLogsCache = (mutate: ReturnType<typeof useSWRConfig>['mutate']) => {
-  purgePersistedEntries(isWorkoutLogsListKey);
-  void mutate(isWorkoutLogsListKey, undefined, { revalidate: true });
-};
+/** The exercises as a workout log keeps them: the sets plus a copy of each exercise. */
+const toLogExercises = (series: LogFormValues['exerciseSeries'], known: Exercise[] | null): WorkoutLog['exercises'] =>
+  series.map(item => ({
+    exerciseId: item.exerciseId,
+    exercise: known?.find(ex => ex.id === item.exerciseId) ?? {
+      id: item.exerciseId,
+      name: 'Unknown Exercise', // i18n-ignore — snapshot name saved with the log, not a UI label
+      mainMuscleGroups: [],
+      secondaryMuscleGroups: [],
+      type: 'weight',
+    },
+    sets: (item.sets || []) as WorkoutSet[],
+    tempo: item.tempo,
+    tip: item.tip,
+    supersetId: item.supersetId,
+  }));
 
 /**
  * What a set needs before it can be checked off, by exercise type. Shared by
@@ -659,8 +656,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const { user } = useUser();
-  const { refetch: refetchActiveWorkout } = useActiveWorkout();
-  const { mutate: swrMutate } = useSWRConfig();
+  const userId = user?.uid;
 
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -830,88 +826,37 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
     }
   }, [searchParams]);
 
-  // Effect to create the workout document on start (only if not resuming)
+  // Starts the workout (only if not resuming). It is on the phone at once; the network can wait.
   useEffect(() => {
-    if (!user || workoutLogId || isCreatingWorkoutRef.current) return;
+    if (!userId || workoutLogId || isCreatingWorkoutRef.current) return;
 
-    const createInitialWorkoutLog = async () => {
-      isCreatingWorkoutRef.current = true;
+    // Validate that all exercises have valid IDs before creating the log
+    const invalidExercises = initialWorkout.exerciseSeries.filter(
+      series => !series.exerciseId || series.exerciseId === '' || series.exerciseId.startsWith('temp-')
+    );
 
-      // Validate that all exercises have valid IDs before creating the log
-      const invalidExercises = initialWorkout.exerciseSeries.filter(
-        series => !series.exerciseId || series.exerciseId === '' || series.exerciseId.startsWith('temp-')
-      );
-
-      if (invalidExercises.length > 0) {
-        console.error('Invalid exercises found (missing exerciseId):', invalidExercises);
-        toast({
-          title: t('Błąd'),
-          description: t('Niektóre ćwiczenia nie mają prawidłowych identyfikatorów. Spróbuj dodać je ponownie.'),
-          variant: 'destructive',
-        });
-        isCreatingWorkoutRef.current = false;
-        onFinishWorkout();
-        return;
-      }
-
-      // Map form data to WorkoutLog structure
-      const exercisesWithNames = initialWorkout.exerciseSeries.map(series => {
-        const exerciseDetails = allExercises?.find(ex => ex.id === series.exerciseId);
-
-        const exerciseSnapshot: Exercise = exerciseDetails || {
-          id: series.exerciseId,
-          name: 'Unknown Exercise', // i18n-ignore — snapshot name saved with the log, not a UI label
-          mainMuscleGroups: [],
-          secondaryMuscleGroups: [],
-          type: 'weight' // Default
-        };
-
-        return {
-          exerciseId: series.exerciseId,
-          exercise: exerciseSnapshot,
-          sets: series.sets || [],
-          tempo: series.tempo,
-          tip: series.tip,
-          supersetId: series.supersetId
-        };
+    if (invalidExercises.length > 0) {
+      console.error('Invalid exercises found (missing exerciseId):', invalidExercises);
+      toast({
+        title: t('Błąd'),
+        description: t('Niektóre ćwiczenia nie mają prawidłowych identyfikatorów. Spróbuj dodać je ponownie.'),
+        variant: 'destructive',
       });
+      onFinishWorkout();
+      return;
+    }
 
-      const initialLogData = {
-        workoutName: initialWorkout.workoutName,
-        exercises: exercisesWithNames,
-        status: 'in-progress',
-        startTime: startTime,
-        athleteId: user.uid,
-        ...(sourceWorkoutId && { sourceWorkoutId }), // Track the original workout template
-        ...(planDay && { planDay }), // Dzień planu, żeby po zakończeniu oznaczyć go jako wykonany
-      };
-
-      try {
-        const response = await apiFetch('/api/db/workoutLogs', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(initialLogData),
-        });
-
-        if (!response.ok) {
-          throw new Error('Failed to create workout log');
-        }
-
-        const result = await response.json();
-        setWorkoutLogId(result.data.id);
-
-        // Notify the ActiveWorkoutContext that a workout has started
-        refetchActiveWorkout();
-      } catch (error) {
-        isCreatingWorkoutRef.current = false;
-        console.error('Error creating workout log:', error);
-        toast({ title: t('Błąd'), description: t('Nie udało się rozpocząć sesji treningowej.'), variant: 'destructive' });
-        onFinishWorkout();
-      }
-    };
-
-    createInitialWorkoutLog();
-  }, [user, initialWorkout, onFinishWorkout, workoutLogId, startTime, toast, allExercises, planDay]);
+    isCreatingWorkoutRef.current = true;
+    setWorkoutLogId(startWorkout({
+      workoutName: initialWorkout.workoutName,
+      exercises: toLogExercises(initialWorkout.exerciseSeries, allExercises),
+      status: 'in-progress',
+      startTime: startTime.toISOString(),
+      athleteId: userId,
+      ...(sourceWorkoutId && { sourceWorkoutId }), // Track the original workout template
+      ...(planDay && { planDay }), // Dzień planu, żeby po zakończeniu oznaczyć go jako wykonany
+    }));
+  }, [userId, initialWorkout, onFinishWorkout, workoutLogId, startTime, toast, allExercises, sourceWorkoutId, planDay]);
 
   // Effect to update URL with logId
   useEffect(() => {
@@ -944,7 +889,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
   }, [pendingExerciseId, setSearchParams]);
 
   // Auto-save: 2 s after the last change to the form, and only when what would
-  // be sent differs from what the server already has.
+  // be saved differs from what already is.
   //
   // The effect used to depend on `form.watch()`, a new object on every render,
   // so any re-render re-armed the timer. Each save refreshed the cached log,
@@ -952,51 +897,18 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
   // refetch of every visible read) every 2 s for the whole workout.
   const lastAutoSavedRef = useRef<string | null>(null);
   useEffect(() => {
-    if (!workoutLogId || !user || isFinished) return;
+    if (!workoutLogId || !userId || isFinished) return;
 
     let saveTimeout: ReturnType<typeof setTimeout> | undefined;
 
-    const save = async () => {
-      const currentData = form.getValues();
-      const exercisesWithNames = currentData.exerciseSeries.map(series => {
-        const exerciseDetails = allExercises?.find(ex => ex.id === series.exerciseId);
-        const exerciseSnapshot: Exercise = exerciseDetails || {
-          id: series.exerciseId,
-          name: 'Unknown Exercise', // i18n-ignore — snapshot name saved with the log, not a UI label
-          mainMuscleGroups: [],
-          secondaryMuscleGroups: [],
-          type: 'weight'
-        };
-        return {
-          exerciseId: series.exerciseId,
-          exercise: exerciseSnapshot,
-          sets: series.sets || [],
-          tempo: series.tempo,
-          tip: series.tip,
-          supersetId: series.supersetId
-        };
-      });
-
-      const updateData = {
-        exercises: exercisesWithNames,
-        // Don't update status or endTime here
-      };
-
-      const body = JSON.stringify(updateData);
-      if (body === lastAutoSavedRef.current) return;
-
-      try {
-        const response = await apiFetch(
-          `/api/db/workoutLogs/${workoutLogId}`,
-          { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body },
-          // A draft of the workout in progress changes nothing but the log
-          // itself — no need to refetch the dashboard, goals, exercises….
-          { affects: isWorkoutLogKey }
-        );
-        if (response.ok) lastAutoSavedRef.current = body;
-      } catch (error) {
-        console.error('Error auto-saving workout:', error);
-      }
+    const save = () => {
+      clearTimeout(saveTimeout);
+      saveTimeout = undefined;
+      const exercises = toLogExercises(form.getValues('exerciseSeries'), allExercises);
+      const serialised = JSON.stringify(exercises);
+      if (serialised === lastAutoSavedRef.current) return;
+      lastAutoSavedRef.current = serialised;
+      saveWorkout(workoutLogId, { exercises }, userId);
     };
 
     const schedule = () => {
@@ -1004,16 +916,26 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
       saveTimeout = setTimeout(save, 2000); // Debounce for 2 seconds
     };
 
+    // The phone put away or the screen left within those 2 seconds must not cost the last set.
+    const saveNow = () => {
+      if (saveTimeout) save();
+    };
+    const saveWhenHidden = () => {
+      if (document.visibilityState === 'hidden') saveNow();
+    };
+
     // Once when the session opens (or the exercise library arrives, which
     // completes the snapshots saved with each exercise), then on every edit.
     schedule();
     const subscription = form.watch(schedule);
+    document.addEventListener('visibilitychange', saveWhenHidden);
 
     return () => {
       subscription.unsubscribe();
-      clearTimeout(saveTimeout);
+      document.removeEventListener('visibilitychange', saveWhenHidden);
+      saveNow();
     };
-  }, [form, workoutLogId, user, allExercises, isFinished]);
+  }, [form, workoutLogId, userId, allExercises, isFinished]);
 
 
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1077,26 +999,15 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
 
 
   const handleSaveWorkout = async (data: LogFormValues) => {
-    if (!user || !workoutLogId) return;
+    if (!userId || !workoutLogId) return;
 
     setIsSaving(true);
 
     let photoURL: string | undefined = undefined;
     if (photoFile) {
       try {
-        const formData = new FormData();
-        formData.append('file', photoFile);
-        formData.append('userId', user.uid);
-
-        const uploadResponse = await apiFetch('/api/upload', {
-          method: 'POST',
-          body: formData,
-        });
-
-        if (uploadResponse.ok) {
-          const uploadResult = await uploadResponse.json();
-          photoURL = uploadResult.url;
-        }
+        const [uploaded] = await uploadClientFiles([photoFile], { timeoutMs: PHOTO_TIMEOUT_MS });
+        photoURL = uploaded?.url;
       } catch (error) {
         console.error("Error uploading photo: ", error);
         toast({
@@ -1113,112 +1024,57 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
     // Never blocks saving: resolves to null when there's no fix or no gym nearby.
     const gymMatch = await workoutGym.resolve();
 
-    const exercisesWithNames = data.exerciseSeries.map(series => {
-      const exerciseDetails = allExercises?.find(ex => ex.id === series.exerciseId);
-      const exerciseSnapshot: Exercise = exerciseDetails || {
-        id: series.exerciseId,
-        name: 'Unknown Exercise', // i18n-ignore — snapshot name saved with the log, not a UI label
-        mainMuscleGroups: [],
-        secondaryMuscleGroups: [],
-        type: 'weight'
-      };
-      return {
-        exerciseId: series.exerciseId,
-        exercise: exerciseSnapshot,
-        sets: series.sets || [],
-        tempo: series.tempo,
-        tip: series.tip,
-        supersetId: series.supersetId
-      };
-    });
-
-    const finalLogData = {
+    const saved = await finishWorkout(workoutLogId, {
       workoutName: data.workoutName,
-      exercises: exercisesWithNames,
+      exercises: toLogExercises(data.exerciseSeries, allExercises),
       duration: duration,
-      endTime: endTime,
+      endTime: endTime.toISOString(),
       status: 'completed',
       ...(photoURL && { photoURL }),
       ...(gymMatch && { gymId: gymMatch.gym.id ?? (gymMatch.gym as { _id?: string })._id, gymName: gymMatch.gym.name }),
-    };
+    }, userId);
+    setIsSaving(false);
 
-    try {
-      const response = await apiFetch(`/api/db/workoutLogs/${workoutLogId}`, {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(finalLogData),
-      });
-
-      if (!response.ok) {
-        throw new Error('Failed to save workout');
-      }
-
-      const saved = await response.json().catch(() => null);
-      const archivedPlan = saved?.data?.archivedPlan as { name?: string } | undefined;
-
-      toast({
-        title: archivedPlan ? t('Plan ukończony!') : t('Trening Zapisany!'),
-        description: archivedPlan
-          ? t('Plan „{name}” trafił do archiwum w zakładce „Mój program”.', { name: archivedPlan.name ?? '' })
-          : t('{name} został zapisany w Twojej historii.', { name: data.workoutName }),
-      });
-
-      // Notify the ActiveWorkoutContext that the workout has been completed
-      // and drop the now-finished session from local storage right away.
-      clearWorkoutLogsCache(swrMutate);
-      refetchActiveWorkout();
-
-      navigate(`/athlete/history/${workoutLogId}?summary=1`, { state: { title: data.workoutName } });
-    } catch (error) {
-      console.error('Error saving workout:', error);
+    if (saved.state === 'refused') {
+      console.error('Error saving workout:', saved.status, saved.message);
       toast({
         title: t('Błąd'),
         description: t('Nie udało się zapisać treningu.'),
         variant: 'destructive',
       });
-    } finally {
-      setIsSaving(false);
-    }
-  };
-
-  const handleDiscardWorkout = async () => {
-    // Nothing was persisted yet (no log was created), so there is nothing to delete.
-    if (!workoutLogId) {
-      clearWorkoutLogsCache(swrMutate);
-      refetchActiveWorkout();
-      navigate('/athlete/dashboard');
       return;
     }
 
-    setIsSaving(true);
-    try {
-      const response = await apiFetch(`/api/db/workoutLogs/${workoutLogId}`, {
-        method: 'DELETE',
+    if (saved.state === 'waiting') {
+      toast({
+        title: t('Zapisano offline'),
+        description: t('Trening jest w telefonie i sam trafi na serwer. Punkty i rekordy pojawią się po wysłaniu.'),
       });
+      // No coach's summary yet: it is written by the server.
+      navigate(`/athlete/history/${workoutLogId}`, { state: { title: data.workoutName } });
+      return;
+    }
 
-      if (!response.ok) {
-        throw new Error('Failed to delete workout');
-      }
+    const archivedPlan = (saved.data as { archivedPlan?: { name?: string } } | undefined)?.archivedPlan;
+    toast({
+      title: archivedPlan ? t('Plan ukończony!') : t('Trening Zapisany!'),
+      description: archivedPlan
+        ? t('Plan „{name}” trafił do archiwum w zakładce „Mój program”.', { name: archivedPlan.name ?? '' })
+        : t('{name} został zapisany w Twojej historii.', { name: data.workoutName }),
+    });
+    navigate(`/athlete/history/${workoutLogId}?summary=1`, { state: { title: data.workoutName } });
+  };
 
+  const handleDiscardWorkout = () => {
+    // No log yet means nothing was saved, so there is nothing to delete.
+    if (workoutLogId && userId) {
+      discardWorkout(workoutLogId, userId);
       toast({
         title: t('Trening odrzucony'),
         description: t('Twój trening został usunięty.'),
       });
-
-      // Wipe the discarded session from local storage before leaving the page.
-      clearWorkoutLogsCache(swrMutate);
-      refetchActiveWorkout();
-      navigate('/athlete/dashboard');
-    } catch (error) {
-      console.error('Error discarding workout:', error);
-      toast({
-        title: t('Błąd'),
-        description: t('Nie udało się odrzucić treningu.'),
-        variant: 'destructive',
-      });
-    } finally {
-      setIsSaving(false);
     }
+    navigate('/athlete/dashboard');
   };
 
   if (isFinished) {
@@ -2599,11 +2455,7 @@ export default function LogWorkoutPage() {
   const [builderData, setBuilderData] = useState<LogFormValues | null>(null);
   const [activeLogId, setActiveLogId] = useState<string | null>(null);
   const { user } = useUser();
-  // Check for active workout
-  const { data: activeWorkouts, isLoading: isLoadingActive } = useCollection<WorkoutLog>(
-    user?.uid ? 'workoutLogs' : null,
-    user?.uid ? { athleteId: user.uid, status: 'in-progress' } : undefined
-  );
+  const { activeWorkouts, isLoading: isLoadingActive } = useActiveWorkout();
 
   const [searchParams, setSearchParams] = useSearchParams();
   const workoutId = searchParams.get('workoutId');
@@ -2622,9 +2474,18 @@ export default function LogWorkoutPage() {
   const handOverPlanDay = handOver?.planDay;
   // Dzień planu, z którego rozpoczęto bieżący trening.
   const [planDay, setPlanDay] = useState<PlanDayRef | null>(null);
-  const { data: preselectedWorkout, isLoading: isLoadingPreselected } = useDoc<Workout>('workouts', workoutId);
+  const { data: fetchedWorkout, error: workoutError } = useDoc<Workout>('workouts', workoutId);
   const { data: specificWorkoutLog } = useDoc<WorkoutLog>('workoutLogs', logId);
-  const { data: repeatedLog, error: repeatedLogError } = useDoc<WorkoutLog>('workoutLogs', historyId);
+  const { data: fetchedLog, error: repeatedLogError } = useDoc<WorkoutLog>('workoutLogs', historyId);
+  // Without a network the template or workout is taken from the list it was opened from.
+  const preselectedWorkout = useMemo(
+    () => fetchedWorkout ?? (workoutError ? findCachedDoc<Workout>('workouts', workoutId) : null),
+    [fetchedWorkout, workoutError, workoutId]
+  );
+  const repeatedLog = useMemo(
+    () => fetchedLog ?? (repeatedLogError ? findCachedDoc<WorkoutLog>('workoutLogs', historyId) : null),
+    [fetchedLog, repeatedLogError, historyId]
+  );
 
   // Older templates may hold an exercise by name only. Those few names are
   // looked up directly; each view loads the exercises it shows by id.
@@ -2643,13 +2504,15 @@ export default function LogWorkoutPage() {
 
   // Handle Active Workout Resume
   useEffect(() => {
-    const activeLog = (logId && specificWorkoutLog)
-      ? specificWorkoutLog
-      : (activeWorkouts && activeWorkouts.length > 0
-        ? (logId ? activeWorkouts.find(l => l.id === logId) || activeWorkouts[0] : activeWorkouts[0])
-        : null);
+    // The list comes first: it holds the copy from this phone, ahead of what the server has.
+    const isOpenElsewhere =
+      specificWorkoutLog?.status === 'in-progress' && specificWorkoutLog.athleteId === user?.uid && !isWorkoutClosed(specificWorkoutLog.id);
+    const activeLog = activeWorkouts.find(l => l.id === logId) ?? (isOpenElsewhere ? specificWorkoutLog : activeWorkouts[0]);
+    // Every autosave makes a new copy of the log, but the session on screen is where it comes from.
+    const isOnScreen = view === 'active' && activeLogId === activeLog?.id;
 
-    if (activeLog) {
+    if (activeLog && !isOnScreen) {
+      adoptWorkout(activeLog);
       // The log carries a copy of each exercise: usable at once, and offline.
       noteExercises(activeLog.exercises.map(ex => ex.exercise));
 
@@ -2695,11 +2558,17 @@ export default function LogWorkoutPage() {
       setBuilderData({ ...resumedData, startTime: activeLog.startTime } as any); // Type assertion if we don't update schema yet
       setView('active');
     }
-  }, [activeWorkouts, specificWorkoutLog, logId, workoutId, historyId, view]);
+  }, [activeWorkouts, specificWorkoutLog, user?.uid, logId, activeLogId, workoutId, historyId, view]);
+
+  // A link to a workout finished in the meantime (an old widget, another device): show how it went.
+  useEffect(() => {
+    if (view !== 'selection' || activeWorkouts.length > 0 || specificWorkoutLog?.status !== 'completed') return;
+    navigate(`/athlete/history/${specificWorkoutLog.id}`, { replace: true });
+  }, [view, activeWorkouts, specificWorkoutLog, navigate]);
 
   // Auto-start builder if workoutId is present and workout is loaded AND NO ACTIVE WORKOUT
   useEffect(() => {
-    if (activeWorkouts && activeWorkouts.length > 0) return; // Don't auto-start if active exists
+    if (activeWorkouts.length > 0) return; // Don't auto-start if active exists
 
     // The builder starts once; wait for the name lookup rather than start with gaps.
     if (namesWithoutId.length > 0 && isLoadingByName) return;
@@ -2746,7 +2615,7 @@ export default function LogWorkoutPage() {
 
   // Brak trwającego treningu: przygotuj nowy trening z ćwiczeniem z kodu QR.
   useEffect(() => {
-    if (isLoadingActive || (activeWorkouts && activeWorkouts.length > 0)) return;
+    if (isLoadingActive || activeWorkouts.length > 0) return;
     if (!pendingExerciseId || workoutId || builderData || view !== 'selection') return;
 
     handleStartBuilder({
@@ -2776,14 +2645,14 @@ export default function LogWorkoutPage() {
     if (!planWorkout || isLoadingActive) return;
     // Konsumujemy przekazanie raz: odświeżenie strony nie może uruchomić treningu ponownie.
     navigate({ pathname: location.pathname, search: location.search }, { replace: true, state: null });
-    if (activeWorkouts && activeWorkouts.length > 0) return; // jedna sesja naraz
+    if (activeWorkouts.length > 0) return; // jedna sesja naraz
     noteExercises(planWorkout.exerciseSeries.map(series => series.exercise));
     handleStartBuilder(workoutToLogValues(planWorkout), handOverPlanDay);
   }, [planWorkout, handOverPlanDay, isLoadingActive, activeWorkouts]);
 
   // Powtórka startuje od razu do sesji, bez ekranu edycji ćwiczeń.
   useEffect(() => {
-    if (!historyId || !repeatedLog || !activeWorkouts || view !== 'selection') return;
+    if (!historyId || !repeatedLog || isLoadingActive || view !== 'selection') return;
     // Parametr działa raz: po nieudanym starcie nie może uruchamiać treningu w kółko.
     setSearchParams(prev => {
       const next = new URLSearchParams(prev);
@@ -2801,7 +2670,7 @@ export default function LogWorkoutPage() {
     setBuilderData(logToLogValues(repeatedLog));
     setPlanDay(null);
     setView('active');
-  }, [historyId, repeatedLog, activeWorkouts, view, setSearchParams]);
+  }, [historyId, repeatedLog, isLoadingActive, activeWorkouts, view, setSearchParams]);
 
   const handleStartBuilder = (data: LogFormValues, startedFromPlanDay?: PlanDayRef) => {
     setRepeatedSourceId(null);

@@ -1,8 +1,9 @@
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 /**
  * Pin a handful of heavy libraries to dedicated chunks so they:
@@ -88,13 +89,50 @@ const vendorGroups = [
   ...LAZY_CHUNKS.map((name) => ({ name, priority: 10, test: (id: string) => vendorChunk(id) === name })),
 ];
 
+/** Of no use without a network, and a third of all the code. Kept from the first time they are used. */
+const ONLINE_ONLY_CHUNKS = /^assets\/vendor-(mapbox|scanner)-/;
+
+/**
+ * Writes the list of the build's files into the service worker (public/sw.js),
+ * which saves them in the browser so that the app opens without a network.
+ */
+function offlineAppFiles(): Plugin {
+  let outDir = '';
+  return {
+    name: 'offline-app-files',
+    apply: 'build',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    writeBundle(_options, bundle) {
+      const files = Object.keys(bundle)
+        .filter((name) => /\.(js|css|woff2)$/.test(name) && !ONLINE_ONLY_CHUNKS.test(name))
+        .map((name) => `/${name}`)
+        .sort();
+      // The page belongs to the version too: it can change while all the files stay the same.
+      const build = createHash('sha256').update(files.join()).update(readFileSync(path.join(outDir, 'index.html'))).digest('hex').slice(0, 12);
+
+      const worker = path.join(outDir, 'sw.js');
+      let source = readFileSync(worker, 'utf8');
+      for (const [placeholder, value] of [
+        [`const BUILD = 'dev';`, `const BUILD = '${build}';`],
+        ['const APP_FILES = [];', `const APP_FILES = ${JSON.stringify(files)};`],
+      ]) {
+        if (!source.includes(placeholder)) throw new Error(`public/sw.js: missing "${placeholder}"`);
+        source = source.replace(placeholder, value);
+      }
+      writeFileSync(worker, source);
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   // Open Graph needs absolute URLs; index.html reads this via %VITE_SITE_URL%.
   const env = loadEnv(mode, __dirname, '');
   process.env.VITE_SITE_URL = (env.VITE_SITE_URL || 'https://spa.sandbox-ai.pl').replace(/\/$/, '');
 
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), offlineAppFiles()],
     define: {
       // The build's own version (package.json), shown in the menu and compared with an announcement's required version.
       __APP_VERSION__: JSON.stringify(JSON.parse(readFileSync(path.resolve(__dirname, 'package.json'), 'utf8')).version),

@@ -18,7 +18,6 @@ import { format } from 'date-fns';
 import { t } from '@/i18n';
 import { exercisesLabel, pluralForm, workoutsLabel } from '@/lib/plural';
 import { cn } from '@/lib/utils';
-import { apiFetch } from '@/lib/api-client';
 import { SetType, type DayPlan, type PlanDayRef, type TrainingPlan, type Workout } from '@/lib/types';
 import { PlanImageBanner } from '@/components/workout/PlanImage';
 import {
@@ -282,6 +281,7 @@ export function QuickCompleteDialog({ workout, planDay, open, onOpenChange, onDo
 }) {
   const { user } = useUser();
   const { toast } = useToast();
+  const { createDoc } = useCreateDoc();
   const [date, setDate] = useState(() => toDateInput(new Date()));
   const [duration, setDuration] = useState(60);
   const [saving, setSaving] = useState(false);
@@ -306,39 +306,33 @@ export function QuickCompleteDialog({ workout, planDay, open, onOpenChange, onDo
       // Dziś: trening kończy się teraz. Inny dzień: umownie o 18:00.
       const endTime = date === today ? new Date() : new Date(`${date}T18:00:00`);
       const startTime = new Date(endTime.getTime() - minutes * 60_000);
-      const response = await apiFetch('/api/db/workoutLogs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          workoutName: workout.name,
-          exercises: series.map(item => ({
-            exerciseId: exerciseIdOf(item.exercise),
-            exercise: item.exercise,
-            tempo: item.tempo || '2-0-2-0',
-            tip: item.tip,
-            supersetId: item.supersetId,
-            sets: item.sets.map((set, index) => ({
-              number: index + 1,
-              type: set.type || SetType.WorkingSet,
-              reps: set.reps || 0,
-              weight: set.weight || 0,
-              restTimeSeconds: set.restTimeSeconds ?? 60,
-              completed: true,
-            })),
+      const saved = await createDoc('workoutLogs', {
+        workoutName: workout.name,
+        exercises: series.map(item => ({
+          exerciseId: exerciseIdOf(item.exercise),
+          exercise: item.exercise,
+          tempo: item.tempo || '2-0-2-0',
+          tip: item.tip,
+          supersetId: item.supersetId,
+          sets: item.sets.map((set, index) => ({
+            number: index + 1,
+            type: set.type || SetType.WorkingSet,
+            reps: set.reps || 0,
+            weight: set.weight || 0,
+            restTimeSeconds: set.restTimeSeconds ?? 60,
+            completed: true,
           })),
-          status: 'completed',
-          entryType: 'quick',
-          startTime: startTime.toISOString(),
-          endTime: endTime.toISOString(),
-          duration: minutes,
-          athleteId: user.uid,
-          planDay,
-          ...(workout.id && !workout.id.startsWith('plan-day-') && { sourceWorkoutId: workout.id }),
-        }),
+        })),
+        status: 'completed',
+        entryType: 'quick',
+        startTime: startTime.toISOString(),
+        endTime: endTime.toISOString(),
+        duration: minutes,
+        athleteId: user.uid,
+        planDay,
+        ...(workout.id && !workout.id.startsWith('plan-day-') && { sourceWorkoutId: workout.id }),
       });
-      if (!response.ok) throw new Error(`Failed to mark plan day: ${response.status}`);
-      const saved = await response.json().catch(() => null);
-      const archivedPlan = saved?.data?.archivedPlan as { name?: string } | undefined;
+      const archivedPlan = saved?.archivedPlan as { name?: string } | undefined;
       toast({
         title: archivedPlan ? t('Plan ukończony!') : t('Oznaczono jako wykonany'),
         description: archivedPlan

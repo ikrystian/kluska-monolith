@@ -174,7 +174,7 @@ export const athleteNavItems: NavEntry[] = [
     color: 'hsl(var(--primary))',
     items: [
       { href: '/athlete/you', label: t('Profil'), icon: IdCard, color: 'hsl(var(--primary))', description: t('Podsumowanie, poziom, dane profilu'), keywords: [t('podsumowanie'), t('wizytówka'), t('statystyki'), t('kilometry'), t('tony'), t('czołgi'), t('równik'), t('konto'), t('awatar'), t('zdjęcie'), t('imię'), t('email'), t('siłownie'), t('poziom'), 'xp'] },
-      { href: '/athlete/settings', label: t('Ustawienia'), icon: SlidersHorizontal, color: 'hsl(var(--primary))', description: t('Motyw, powiadomienia, integracje'), keywords: [t('motyw'), t('ciemny'), t('jasny'), t('powiadomienia'), t('push'), 'strava', 'spotify', t('integracje'), t('wibracje'), t('przerwa'), 'gps', t('lokalizacja'), t('aparat'), t('offline'), t('wyloguj')] },
+      { href: '/athlete/settings', label: t('Ustawienia'), icon: SlidersHorizontal, color: 'hsl(var(--primary))', description: t('Motyw, powiadomienia, integracje'), keywords: [t('motyw'), t('prywatność'), t('ciemny'), t('jasny'), t('powiadomienia'), t('push'), 'strava', 'spotify', t('integracje'), t('wibracje'), t('przerwa'), 'gps', t('lokalizacja'), t('aparat'), t('offline'), t('wyloguj')] },
     ],
   },
 ];

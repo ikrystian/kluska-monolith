@@ -7,6 +7,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
 import { apiFetch } from '@/lib/api-client';
+import { clearOfflineQueue } from '@/lib/offline-queue';
 import { haptic } from '@/lib/haptics';
 import { t } from '@/i18n';
 import { SettingsLinkRow } from './profile-ui';
@@ -62,6 +63,7 @@ export function DeleteAccountRow({
         return;
       }
       haptic('success');
+      clearOfflineQueue();
       logout();
       navigate('/login');
       toast({ title: t('Konto zostało usunięte') });
