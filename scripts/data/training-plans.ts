@@ -57,19 +57,19 @@ export interface PlanSeed {
   days: (TemplateSeed | typeof REST_DAY)[];
 }
 
-const EMPTY_BAR = 'Sama sztanga';
-const HALF = 'Około połowy ciężaru roboczego';
-const SIXTY = 'Około 60% ciężaru roboczego';
-const EIGHTY = 'Około 80% ciężaru roboczego';
+export const EMPTY_BAR = 'Sama sztanga';
+export const HALF = 'Około połowy ciężaru roboczego';
+export const SIXTY = 'Około 60% ciężaru roboczego';
+export const EIGHTY = 'Około 80% ciężaru roboczego';
 
-const warmUp = (reps: number, note: string, restTimeSeconds = 60): SetSeed => ({
+export const warmUp = (reps: number, note: string, restTimeSeconds = 60): SetSeed => ({
   type: SetType.WarmUpSet,
   reps,
   restTimeSeconds,
   note,
 });
 
-const work = (count: number, reps: number, restTimeSeconds: number): SetSeed[] =>
+export const work = (count: number, reps: number, restTimeSeconds: number): SetSeed[] =>
   Array.from({ length: count }, () => ({ type: SetType.WorkingSet, reps, restTimeSeconds }));
 
 const toFailure = (reps: number, restTimeSeconds: number): SetSeed => ({
@@ -78,7 +78,7 @@ const toFailure = (reps: number, restTimeSeconds: number): SetSeed => ({
   restTimeSeconds,
 });
 
-const hold = (count: number, duration: number, restTimeSeconds: number): SetSeed[] =>
+export const hold = (count: number, duration: number, restTimeSeconds: number): SetSeed[] =>
   Array.from({ length: count }, () => ({ type: SetType.WorkingSet, reps: 0, duration, restTimeSeconds }));
 
 // ============================================================

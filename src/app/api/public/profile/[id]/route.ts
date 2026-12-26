@@ -260,9 +260,9 @@ async function buildProfile(athleteId: string): Promise<SerializedJson | null> {
             .limit(12)
             .lean(),
         // Running statistics
-        // Distances only: a session also stores its whole GPS track.
-        RunningSession.find({ ownerId: athleteId }).select('distance').lean(),
-        StravaActivity.find({ ownerId: athleteId }).select('distance').lean(),
+        // Dates and distances only: a session also stores its whole GPS track.
+        RunningSession.find({ ownerId: athleteId }).select('date distance').lean(),
+        StravaActivity.find({ ownerId: athleteId }).select('date distance').lean(),
         BodyMeasurement.findOne({ ownerId: athleteId }).sort({ date: -1 }).select('weight').lean(),
         WorkoutPlan.findOne({
             isDraft: { $ne: true },
@@ -320,10 +320,17 @@ async function buildProfile(athleteId: string): Promise<SerializedJson | null> {
         }
     }
 
+    // Runs count as workouts too. Only runs are imported from Strava.
+    const runs = [...runningSessions, ...stravaActivities];
+    for (const run of runs) {
+        activityDates.add(formatDate(new Date(run.date)));
+    }
+    const totalWorkouts = workoutLogs.length + runs.length;
+
     // Calculate avg workouts per week
     const daysInApp = calculateDaysInApp(new Date(user.createdAt));
     const weeksInApp = Math.max(1, daysInApp / 7);
-    const avgWorkoutsPerWeek = Math.round((workoutLogs.length / weeksInApp) * 10) / 10;
+    const avgWorkoutsPerWeek = Math.round((totalWorkouts / weeksInApp) * 10) / 10;
 
     // Get last 90 days of volume trends (extended from 30)
     const ninetyDaysAgo = new Date();
@@ -571,7 +578,7 @@ async function buildProfile(athleteId: string): Promise<SerializedJson | null> {
             daysInApp,
         },
         stats: {
-            totalWorkouts: workoutLogs.length,
+            totalWorkouts,
             totalTonnage: Math.round(totalTonnage),
             currentStreak: gamificationProfile?.streaks?.workout || 0,
             personalRecordsCount,

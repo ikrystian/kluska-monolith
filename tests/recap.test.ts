@@ -64,6 +64,24 @@ test('sums only finished sets and ranks exercises by volume', () => {
   assert.deepEqual(recapTopExercises(input, range).map(row => [row.name, row.volume]), [['squat', 1500], ['curl', 200]]);
 });
 
+test('a run counts as a workout and stays visible on its own', () => {
+  const range = { start: '2026-12-21', end: '2026-12-27' };
+  const totals = recapTotals(
+    {
+      ...empty,
+      workouts: [{ endTime: '2026-12-22T18:00:00Z', duration: 60, exercises: [] }],
+      runs: [
+        { date: '2026-12-22T07:00:00Z', distance: 5, duration: 30 },
+        { date: '2026-12-23T07:00:00Z', distance: 7.5, duration: 45 },
+        { date: '2026-12-28T07:00:00Z', distance: 10, duration: 60 },
+      ],
+      rides: [{ date: '2026-12-24T07:00:00Z', distance: 20, duration: 60 }],
+    },
+    range
+  );
+  assert.deepEqual([totals.workouts, totals.runs, totals.runKm, totals.activeDays], [3, 2, 12.5, 3]);
+});
+
 test('an empty period is all zeros', () => {
   const totals = recapTotals(empty, { start: '2026-12-21', end: '2026-12-27' });
   assert.ok(Object.values(totals).every(value => value === 0));

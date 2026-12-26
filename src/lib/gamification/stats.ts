@@ -8,6 +8,13 @@ import { HabitLog } from '@/models/HabitLog';
 import { BodyMeasurement } from '@/models/BodyMeasurement';
 import { computeStreaks, computeWeeklyStreak, dayKey, localClock, shiftDayKey, weekStartKey } from './streaks';
 
+/**
+ * Od tego dnia (poniedziałek, bo wyzwania są tygodniowe) bieg liczy się do
+ * nagród także jako trening. Wcześniejsze biegi nie: policzone wstecz od razu
+ * odblokowałyby osiągnięcia i zamknęły cele. Zostają w `trainingCount`.
+ */
+export const RUNS_AS_WORKOUTS_FROM = '2026-12-28';
+
 /** Statystyki tygodnia (pon–ndz) — napędzają wyzwania tygodnia. */
 export interface WeekStats {
   weekKey: string;
@@ -25,7 +32,10 @@ export interface AthleteStats {
   /** Suma ciężar × powtórzenia z ukończonych serii ćwiczeń siłowych. */
   totalVolumeKg: number;
   bestWorkoutVolumeKg: number;
+  /** Treningi liczone do nagród: siłowe i biegi od `RUNS_AS_WORKOUTS_FROM`. */
   workoutCount: number;
+  /** Wszystkie treningi i biegi, także dawne — tylko do pokazania. */
+  trainingCount: number;
   totalSets: number;
   totalReps: number;
   totalMinutes: number;
@@ -50,7 +60,7 @@ export interface AthleteStats {
   baseline: { workoutsPerWeek: number; volumePerWeekKg: number };
 }
 
-export type StatMetric = Exclude<keyof AthleteStats, 'week' | 'baseline' | 'lastActiveDay'>;
+export type StatMetric = Exclude<keyof AthleteStats, 'week' | 'baseline' | 'lastActiveDay' | 'trainingCount'>;
 
 export interface LogLike {
   endTime?: Date | string | null;
@@ -146,13 +156,25 @@ export function summarizeActivity(input: ActivityInput, now: Date = new Date()):
 
   let runKm = 0;
   let weekRunKm = 0;
+  let runWorkouts = 0;
   for (const run of input.runs) {
     const key = dayKey(run.date);
+    const isWorkout = key >= RUNS_AS_WORKOUTS_FROM;
     runKm += run.km;
     activeDays.add(key);
+    if (isWorkout) {
+      runWorkouts += 1;
+      const clock = localClock(run.date);
+      if (clock.hour < 7) earlyWorkouts += 1;
+      if (clock.weekend) weekendWorkouts += 1;
+    }
     if (key >= weekKey) {
       weekRunKm += run.km;
       weekDays.add(key);
+      if (isWorkout) weekWorkouts += 1;
+    } else if (key >= baselineStart && weekKey >= RUNS_AS_WORKOUTS_FROM) {
+      // Skoro biegi zaliczają wyzwanie, dawne też podnoszą jego poprzeczkę.
+      baselineWorkouts += 1;
     }
   }
 
@@ -167,7 +189,8 @@ export function summarizeActivity(input: ActivityInput, now: Date = new Date()):
   return {
     totalVolumeKg: Math.round(totalVolumeKg),
     bestWorkoutVolumeKg: Math.round(bestWorkoutVolumeKg),
-    workoutCount: input.logs.length,
+    workoutCount: input.logs.length + runWorkouts,
+    trainingCount: input.logs.length + input.runs.length,
     totalSets,
     totalReps,
     totalMinutes: Math.round(totalMinutes),

@@ -3,6 +3,8 @@ import { getRequestUser } from '@/lib/api-auth';
 import dbConnect from '@/lib/db';
 import { WorkoutLog } from '@/models/WorkoutLog';
 import { BodyMeasurement } from '@/models/BodyMeasurement';
+import { RunningSession } from '@/models/RunningSession';
+import { StravaActivity } from '@/models/StravaActivity';
 import { findBest1RM } from '@/lib/one-rm';
 
 interface VolumeTrend {
@@ -107,6 +109,14 @@ export async function GET(request: NextRequest) {
             date: { $gte: startDate, $lte: endDate },
         }).sort({ date: 1 }).lean();
 
+        // Runs count as workouts too. Only runs are imported from Strava.
+        const runFilter = { ownerId: athleteId, date: { $gte: startDate, $lte: endDate } };
+        const [appRuns, stravaRuns] = await Promise.all([
+            RunningSession.find(runFilter).select('date').lean(),
+            StravaActivity.find(runFilter).select('date').lean(),
+        ]);
+        const runs = [...appRuns, ...stravaRuns];
+
         // Calculate volume trends (grouped by date)
         const volumeByDate: Record<string, { volume: number; workoutCount: number }> = {};
         const exerciseOneRM: Record<string, OneRMTrend[]> = {};
@@ -168,6 +178,13 @@ export async function GET(request: NextRequest) {
             }
         }
 
+        // A run lifts nothing, so it only joins days already on the volume chart:
+        // a day of its own would pull the line down to zero.
+        for (const run of runs) {
+            const day = volumeByDate[formatDate(new Date(run.date))];
+            if (day) day.workoutCount++;
+        }
+
         // Convert volume by date to array
         const volumeTrends: VolumeTrend[] = Object.entries(volumeByDate)
             .map(([date, data]) => ({
@@ -213,7 +230,7 @@ export async function GET(request: NextRequest) {
             summary: {
                 totalVolume,
                 volumeChange,
-                workoutCount: workoutLogs.length,
+                workoutCount: workoutLogs.length + runs.length,
                 topExercises,
             },
         };

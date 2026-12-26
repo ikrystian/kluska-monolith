@@ -6,6 +6,7 @@ import { RECAP_MAX_OFFSET, recapRanges, recapTopExercises, recapTotals, type Rec
 import { CyclingSession } from '@/models/CyclingSession';
 import { PersonalRecord } from '@/models/PersonalRecord';
 import { RunningSession } from '@/models/RunningSession';
+import { StravaActivity } from '@/models/StravaActivity';
 import { WorkoutLog } from '@/models/WorkoutLog';
 
 /** Only what the sums need: the snapshots carry full exercise descriptions. */
@@ -45,12 +46,18 @@ export async function GET(request: NextRequest) {
     };
 
     await connectToDatabase();
-    const [workouts, runs, rides, records] = await Promise.all([
+    const [workouts, appRuns, stravaRuns, rides, records] = await Promise.all([
       WorkoutLog.find({ athleteId: user.id, status: 'completed', endTime: between }).select(WORKOUT_FIELDS).lean(),
       RunningSession.find({ ownerId: user.id, date: between }).select('date distance duration').lean(),
+      // Only runs are imported from Strava.
+      StravaActivity.find({ ownerId: user.id, date: between }).select('date distance movingTime').lean(),
       CyclingSession.find({ ownerId: user.id, date: between }).select('date distance duration').lean(),
       PersonalRecord.find({ athleteId: user.id, achievedAt: between }).select('achievedAt').lean(),
     ]);
+    const runs = [
+      ...appRuns,
+      ...stravaRuns.map(run => ({ date: run.date, distance: run.distance / 1000, duration: run.movingTime / 60 })),
+    ];
     const input = { workouts, runs, rides, records } as unknown as RecapInput;
 
     return NextResponse.json({

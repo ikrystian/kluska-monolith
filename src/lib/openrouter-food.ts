@@ -41,7 +41,7 @@ async function askFoodModel(systemPrompt: string, userContent: string, webSearch
             'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-            model: 'deepseek/deepseek-v4.1-flash',
+            model: 'deepseek/deepseek-v4.1-flash-1214',
             ...(webSearch ? { tools: [{ type: 'openrouter:web_search', parameters: { search_context_size: 'medium' } }] } : {}),
             messages: [
                 { role: 'system', content: systemPrompt },

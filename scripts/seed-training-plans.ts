@@ -1,6 +1,6 @@
 /**
  * Dodaje publiczne plany treningowe i ich szablony do ISTNIEJĄCEJ bazy danych.
- * Treść planów: scripts/data/training-plans.ts.
+ * Treść planów: scripts/data/training-plans.ts i training-plans-more.ts.
  *
  * Skrypt niczego nie usuwa. Szablony (po nazwie, wśród publicznych) i plany
  * (po nazwie, u danego trenera) dokłada albo aktualizuje, więc można go
@@ -12,6 +12,7 @@
  * Użycie:
  *   npm run db:seed:plans -- --dry-run        (kontrola danych i podgląd zmian)
  *   npm run db:seed:plans
+ *   npm run db:seed:plans -- --only-new       (dokłada brakujące, istniejących nie zmienia)
  *   npm run db:seed:plans -- --trainer <id>   (gdy trenerów jest więcej niż jeden)
  */
 import dotenv from 'dotenv';
@@ -25,17 +26,22 @@ import { User } from '../src/models/User';
 import { Workout, type IWorkout } from '../src/models/Workout';
 import { WorkoutPlan, type IWorkoutPlan } from '../src/models/WorkoutPlan';
 import { TrainingLevel } from '../src/models/types/enums';
-import { REST_DAY, TRAINING_PLANS, type TemplateSeed } from './data/training-plans';
+import { REST_DAY, TRAINING_PLANS as BASE_PLANS, type TemplateSeed } from './data/training-plans';
+import { MORE_TRAINING_PLANS } from './data/training-plans-more';
 
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 
 const { values: args } = parseArgs({
   options: {
     'dry-run': { type: 'boolean', default: false },
+    'only-new': { type: 'boolean', default: false },
     trainer: { type: 'string' },
   },
 });
 const DRY_RUN = args['dry-run'];
+const ONLY_NEW = args['only-new'];
+
+const TRAINING_PLANS = [...BASE_PLANS, ...MORE_TRAINING_PLANS];
 
 const toJson = <T>(value: T): T => JSON.parse(JSON.stringify(value));
 
@@ -147,14 +153,21 @@ const templatePayload = (template: TemplateSeed, level: TrainingLevel, exercises
   })),
 });
 
-/** Uzupełnia dokument i zapisuje go; na sucho kończy na walidacji. */
+/** Uzupełnia dokument i zapisuje go; na sucho kończy na walidacji. Z --only-new istniejący zostaje bez zmian. */
 async function store(doc: IWorkout | IWorkoutPlan, payload: object, label: string) {
+  if (ONLY_NEW && !doc.isNew) {
+    console.log(`   = ${label} (${doc._id}) bez zmian`);
+    return;
+  }
+  written += 1;
   const mark = doc.isNew ? '+' : '↻';
   doc.set(payload);
   await doc.validate();
   if (!DRY_RUN) await doc.save();
   console.log(`   ${mark} ${label} (${doc._id})`);
 }
+
+let written = 0;
 
 async function seedTrainingPlans() {
   const uri = process.env.MONGO_DB_URI;
@@ -209,7 +222,7 @@ async function seedTrainingPlans() {
     console.log(
       DRY_RUN
         ? 'ℹ️ DRY RUN - nic nie zostało zapisane. Uruchom bez --dry-run, aby zapisać.'
-        : `✅ Zapisano: ${templates.length} szablonów i ${TRAINING_PLANS.length} planów.`,
+        : `✅ Zapisano dokumentów: ${written} (szablony i plany).`,
     );
   } finally {
     await mongoose.disconnect();

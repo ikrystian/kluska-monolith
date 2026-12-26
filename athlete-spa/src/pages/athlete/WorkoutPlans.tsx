@@ -17,10 +17,12 @@ import {
   Users,
 } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { EmptyState } from '@/components/ui/section';
+import { EmptyState, SectionHeader } from '@/components/ui/section';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useCollection, useCreateDoc, useDeleteDoc, useDoc, useUpdateDoc, useUser } from '@/lib/db-hooks';
-import { buildTrainerPlanCopy, planDayKey, planProgress } from '@/lib/public-plan';
+import { gymPhotoForName } from '@/lib/photos';
+import { workoutsLabel } from '@/lib/plural';
+import { buildTrainerPlanCopy, planDayKey, planProgress, publicPlanWeek } from '@/lib/public-plan';
 import type { PlanDayRef, TrainingPlan, UserProfile, Workout, WorkoutLog } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -30,6 +32,8 @@ import { SupersetBadge } from '@/components/workout/SupersetMarks';
 import { cn } from '@/lib/utils';
 import { TrainerAvatar } from '@/components/trainers/TrainerAvatar';
 import { PlanImageBanner, PlanImageThumb } from '@/components/workout/PlanImage';
+import { StartPublicPlanSheet, trainingDaysCount } from '@/components/workout/PublicPlans';
+import { RowButton, RowList } from '@/components/workout/start/TrainingRow';
 import { exerciseCount, levelColor, levelLabel, seriesTarget, topWeight } from '@/components/workouts/workout-format';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { StatRow } from '@/components/ui/stat';
@@ -516,6 +520,39 @@ function ArchivedPlanCard({
   );
 }
 
+/** Every public plan, offered when the athlete has no plan of their own under way. */
+function PublicPlansSection({ plans, onSelect }: { plans: TrainingPlan[]; onSelect: (plan: TrainingPlan) => void }) {
+  return (
+    <section>
+      <SectionHeader title={t('Plany publiczne')} count={plans.length} />
+      <RowList>
+        {plans.map(plan => (
+          <li key={plan.id} className="flex items-center">
+            <RowButton
+              leading={
+                <PlanImageThumb
+                  imageUrl={plan.imageUrl}
+                  className="h-16 w-16"
+                  playGifOnce
+                  fallback={
+                    <img src={gymPhotoForName(plan.name)} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-xl object-cover" />
+                  }
+                />
+              }
+              name={plan.name}
+              meta={[
+                plan.level && levelLabel(plan.level),
+                t('{workouts} w tygodniu', { workouts: workoutsLabel(trainingDaysCount(publicPlanWeek(plan)?.days)) }),
+              ].filter(Boolean).join(' · ')}
+              onClick={() => onSelect(plan)}
+            />
+          </li>
+        ))}
+      </RowList>
+    </section>
+  );
+}
+
 const SHELL = 'page space-y-6';
 
 export default function AthleteWorkoutPlansPage() {
@@ -526,6 +563,7 @@ export default function AthleteWorkoutPlansPage() {
   const { deleteDoc } = useDeleteDoc();
   const [searchParams, setSearchParams] = useSearchParams();
   const [busyPlanId, setBusyPlanId] = useState<string | null>(null);
+  const [planToStart, setPlanToStart] = useState<TrainingPlan | null>(null);
 
   const tab = searchParams.get('tab') === 'archived' ? 'archived' : 'active';
   const setTab = (next: string) => {
@@ -583,6 +621,15 @@ export default function AthleteWorkoutPlansPage() {
         };
       });
   }, [plans, copiesLoading, myPlanCopies, trainerCopyBySource]);
+
+  const ownPlansLoading =
+    profileLoading || (!!userProfile?.trainerId && trainerLoading) || plansLoading || copiesLoading;
+  // Plany od trenera widać tylko u sportowca z trenerem, więc tylko wtedy liczą się jako jego plan.
+  const hasActivePlan = !!activePublicPlan || (!!trainer && activeAssignedPlans.length > 0);
+  const { data: publicPlans, isLoading: publicPlansLoading } = useCollection<TrainingPlan>(
+    user?.uid && !ownPlansLoading && !hasActivePlan ? 'workoutPlans' : null,
+    { isPublic: true }
+  );
 
   const archivedPlans = useMemo(
     () =>
@@ -650,7 +697,7 @@ export default function AthleteWorkoutPlansPage() {
     }
   };
 
-  if (profileLoading || (userProfile?.trainerId && trainerLoading) || plansLoading || copiesLoading) {
+  if (ownPlansLoading) {
     return (
       <div className={SHELL}>
         <Skeleton className="h-11 rounded-xl" />
@@ -669,6 +716,12 @@ export default function AthleteWorkoutPlansPage() {
     />
   ) : null;
 
+  const publicPlansSection = hasActivePlan ? null : publicPlansLoading && !publicPlans ? (
+    <Skeleton className="h-72 rounded-2xl" />
+  ) : publicPlans && publicPlans.length > 0 ? (
+    <PublicPlansSection plans={publicPlans} onSelect={setPlanToStart} />
+  ) : null;
+
   return (
     <div className={SHELL}>
       <Tabs value={tab} onValueChange={setTab} className="space-y-5">
@@ -685,6 +738,7 @@ export default function AthleteWorkoutPlansPage() {
           {!userProfile?.trainerId || !trainer ? (
             <>
               {activePublicCard}
+              {publicPlansSection}
               <section className="relative overflow-hidden rounded-2xl bg-primary p-6 text-primary-foreground ring-1 ring-inset ring-white/10">
                 <div className="relative">
                   <p className="text-xs font-semibold text-primary-foreground/75">{t('Profesjonalne wsparcie')}</p>
@@ -741,6 +795,7 @@ export default function AthleteWorkoutPlansPage() {
                   </div>
                 }
               />
+              {publicPlansSection}
             </>
           ) : (
             <>
@@ -781,6 +836,14 @@ export default function AthleteWorkoutPlansPage() {
           )}
         </TabsContent>
       </Tabs>
+
+      <StartPublicPlanSheet
+        plan={planToStart}
+        activePlan={activePublicPlan}
+        open={!!planToStart}
+        onOpenChange={open => { if (!open) setPlanToStart(null); }}
+        playGifOnce
+      />
     </div>
   );
 }

@@ -64,6 +64,7 @@ export interface RecapInput {
 }
 
 export interface RecapTotals {
+  /** Treningi siłowe i biegi razem; same biegi są w `runs`. */
   workouts: number;
   /** Czas treningów, biegów i jazd razem, w minutach. */
   minutes: number;
@@ -109,7 +110,7 @@ export function recapTotals(input: RecapInput, range: DayRange): RecapTotals {
   }
 
   return {
-    workouts: workouts.length,
+    workouts: workouts.length + runs.length,
     minutes: Math.round(sum(workouts, w => w.duration) + sum(runs, r => r.duration) + sum(rides, r => r.duration)),
     volume: Math.round(volume),
     sets,
