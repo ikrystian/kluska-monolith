@@ -1121,12 +1121,15 @@ export function PetRoom({
   children,
   overlay,
   className,
+  anchor = 'middle',
 }: {
   background: string;
   furniture: string[];
   children: ReactNode;
   overlay?: ReactNode;
   className?: string;
+  /** Co zostaje, gdy ramka jest niższa od sceny: środek albo podłoga z całym zwierzakiem. */
+  anchor?: 'middle' | 'floor';
 }) {
   const uid = `room${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const snow = useSnow();
@@ -1140,7 +1143,11 @@ export function PetRoom({
       )}
       style={{ aspectRatio: '320 / 220' }}
     >
-      <svg viewBox="0 0 320 220" className="pet-room absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice">
+      <svg
+        viewBox="0 0 320 220"
+        className="pet-room absolute inset-0 h-full w-full"
+        preserveAspectRatio={anchor === 'floor' ? 'xMidYMax slice' : 'xMidYMid slice'}
+      >
         <Background bg={background} id={uid} />
         {ordered.map(item => (
           <Furniture key={item} item={item} bg={background} />

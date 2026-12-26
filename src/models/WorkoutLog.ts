@@ -85,6 +85,12 @@ export interface IWorkoutLog extends Document {
   sourceWorkoutId?: string;
   /** Sesja stopera interwałowego (wtedy `exercises` jest puste). */
   interval?: IIntervalLogData;
+  /** Do kiedy trening może trwać, gdy sportowiec po 4 godzinach wybrał „Trenuję dalej”. */
+  autoFinishAt?: Date;
+  /** Kiedy aplikacja ostatnio pytała sportowca o zakończenie (lib/workout-time-limit). */
+  appSeenAt?: Date;
+  /** Zamknięty przez serwer, bo trwał za długo i nikt nie korzystał z aplikacji. */
+  autoFinished?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -176,6 +182,9 @@ const WorkoutLogSchema = new Schema<IWorkoutLog>(
     },
     entryType: { type: String, enum: ['session', 'quick'], default: 'session' },
     sourceWorkoutId: { type: String },
+    autoFinishAt: { type: Date },
+    appSeenAt: { type: Date },
+    autoFinished: { type: Boolean },
     interval: {
       type: new Schema(
         {

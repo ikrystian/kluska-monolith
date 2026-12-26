@@ -88,7 +88,7 @@ export interface WorkoutLog {
   gymId?: string;
   gymName?: string;
   athleteId: string;
-  status?: 'in-progress' | 'completed';
+  status?: 'in-progress' | 'completed' | 'cancelled';
   startTime?: string;
   feedback?: string;
   newRecords?: PersonalRecord[];

@@ -288,9 +288,9 @@ export function isRootPath(pathname: string): boolean {
   return ROOT_PATHS.includes(pathname);
 }
 
-/** Screens where the header and bottom nav stay pinned while scrolling (infinite exercise list). */
+/** Screens where the header and bottom nav stay pinned while scrolling (infinite exercise list, the pet under its sticky room). */
 export function keepsChromeVisible(pathname: string): boolean {
-  return /^\/athlete\/exercises/.test(pathname);
+  return /^\/athlete\/(exercises|pet$)/.test(pathname);
 }
 
 /** Titles for screens that aren't nav destinations (details, editors). */

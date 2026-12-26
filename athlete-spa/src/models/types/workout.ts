@@ -91,8 +91,13 @@ export interface WorkoutLog {
   gymId?: string;
   gymName?: string;
   athleteId: string;
-  status?: 'in-progress' | 'completed';
+  /** `cancelled` — closed by the server without a single set done. */
+  status?: 'in-progress' | 'completed' | 'cancelled';
   startTime?: string;
+  /** How long it may run, once the athlete chose to go on past the limit (lib/workout-time-limit). */
+  autoFinishAt?: string;
+  /** Closed by the server: it ran past the limit with nobody in the app. */
+  autoFinished?: boolean;
   feedback?: string;
   /** AI coach summary, generated once on demand and reused afterwards. */
   aiSummary?: string;

@@ -73,6 +73,7 @@ import { getSetTypeConfig, type ExerciseType } from '@/lib/set-type-config';
 import { useMotionValue, useTransform, type PanInfo } from 'framer-motion';
 import { AnimatePresence, motion, listItemMotion } from '@/components/motion';
 import { cn } from '@/lib/utils';
+import { workoutEnd } from '@/lib/workout-time-limit';
 import { adoptWorkout, discardWorkout, finishWorkout, isWorkoutClosed, saveWorkout, startWorkout } from '@/lib/active-workout';
 import { findCachedDoc } from '@/lib/cache-invalidation';
 import { uploadClientFiles } from '@/lib/upload';
@@ -657,6 +658,9 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
   const { toast } = useToast();
   const { user } = useUser();
   const userId = user?.uid;
+  const { activeWorkouts } = useActiveWorkout();
+  /** Now, or the moment the workout ran out if the athlete comes back to it later than that. */
+  const getEndTime = () => workoutEnd(startTime, activeWorkouts.find((log) => log.id === workoutLogId)?.autoFinishAt, Date.now());
 
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -1018,7 +1022,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
       }
     }
 
-    const endTime = new Date();
+    const endTime = getEndTime();
     const duration = Math.round((endTime.getTime() - startTime.getTime()) / (1000 * 60));
 
     // Never blocks saving: resolves to null when there's no fix or no gym nearby.
@@ -1065,6 +1069,16 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
     navigate(`/athlete/history/${workoutLogId}?summary=1`, { state: { title: data.workoutName } });
   };
 
+  const handleBackToWorkout = () => {
+    setIsFinished(false);
+    // Left in the address, it would stop the next "finish" link from doing anything.
+    setSearchParams(prev => {
+      const next = new URLSearchParams(prev);
+      next.delete('finish');
+      return next;
+    }, { replace: true });
+  };
+
   const handleDiscardWorkout = () => {
     // No log yet means nothing was saved, so there is nothing to delete.
     if (workoutLogId && userId) {
@@ -1083,7 +1097,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
       (acc, series) => acc + (series.sets?.filter((set) => set.completed).length ?? 0),
       0
     );
-    const elapsedMinutes = Math.round((new Date().getTime() - startTime.getTime()) / (1000 * 60));
+    const elapsedMinutes = Math.round((getEndTime().getTime() - startTime.getTime()) / (1000 * 60));
 
     const finishedVolume = finishedSeries.reduce(
       (acc, series) =>
@@ -1144,7 +1158,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
             {isSaving ? <Loader2 className="animate-spin" /> : <Save />}
             {t('Zapisz trening')}
           </Button>
-          <Button onClick={() => setIsFinished(false)} variant="ghost" className="w-full">{t('Wróć do treningu')}</Button>
+          <Button onClick={handleBackToWorkout} variant="ghost" className="w-full">{t('Wróć do treningu')}</Button>
 
           <ConfirmDialog
             trigger={

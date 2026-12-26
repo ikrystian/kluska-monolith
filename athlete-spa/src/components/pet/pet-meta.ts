@@ -1,20 +1,12 @@
 import { CircleDot, Drumstick, Dumbbell, type LucideIcon } from 'lucide-react';
-import type { PetItemCategory, PetMood, PetSlot, PetStage, PetThought, PetView } from '@/models/types/pet';
+import type { PetItemCategory, PetMood, PetStage, PetThought, PetView } from '@/models/types/pet';
 import { t, tc } from '@/i18n';
 
 export const CATEGORY_META: Record<PetItemCategory, { label: string; color: string }> = {
   food: { label: tc('zwierzak', 'Jedzenie'), color: 'hsl(var(--food))' },
-  toy: { label: t('Zabawki'), color: 'hsl(var(--run))' },
+  toy: { label: t('Zabawa'), color: 'hsl(var(--run))' },
   clothes: { label: t('Ubranka'), color: 'hsl(var(--social))' },
-  decor: { label: t('Wystrój'), color: 'hsl(var(--volt))' },
-};
-
-export const SLOT_LABEL: Record<PetSlot, string> = {
-  head: t('Głowa'),
-  eyes: t('Oczy'),
-  back: t('Plecy'),
-  wrists: t('Łapki'),
-  feet: t('Stopy'),
+  decor: { label: t('Pokój'), color: 'hsl(var(--volt))' },
 };
 
 export const STAGE_LABEL: Record<PetStage, string> = {

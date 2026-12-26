@@ -16,4 +16,7 @@ export async function register() {
 
   const { startTrainerAlertsScheduler } = await import('@/lib/trainer-alerts');
   startTrainerAlertsScheduler();
+
+  const { startWorkoutLimitScheduler } = await import('@/lib/workout-time-limit');
+  startWorkoutLimitScheduler();
 }

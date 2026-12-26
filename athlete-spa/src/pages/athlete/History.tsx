@@ -188,7 +188,7 @@ export default function HistoryPage() {
   const allItems = useMemo(() => {
     const items: HistoryItem[] = [];
     workoutLogs?.forEach(log => {
-      if (log.status === 'in-progress' || removedIds.has(log.id)) return;
+      if (log.status === 'in-progress' || log.status === 'cancelled' || removedIds.has(log.id)) return;
       items.push(workoutItem(log));
     });
     runningSessions?.forEach(session => items.push(runItem(fromSession(session))));

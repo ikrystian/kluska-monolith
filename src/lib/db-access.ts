@@ -325,7 +325,7 @@ const policies: Record<string, CollectionPolicy> = {
   // Pola nagród ustawia wyłącznie serwer (lib/gamification) — inaczej dałoby się je sfałszować.
   workoutLogs: {
     ...owned('athleteId'),
-    protectedFields: ['rewardedAt', 'rewards', 'newRecords'],
+    protectedFields: ['rewardedAt', 'rewards', 'newRecords', 'appSeenAt', 'autoFinished'],
     validate: async (ctx, body, isCreate) => {
       // Rodzaj wpisu ustala się raz, przy zapisie — sesji nie da się potem przerobić na „szybkie” oznaczenie i odwrotnie.
       if (!isCreate) pinFields(body, ['entryType']);

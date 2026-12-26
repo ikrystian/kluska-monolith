@@ -147,6 +147,7 @@ npm run db:seed:plans -- --dry-run     # kontrola danych i podgląd zmian bez za
 | `WELCOME_MESSAGE_ADMIN_EMAIL`, `WELCOME_MESSAGE_SCHEDULER` | nie | Wiadomość powitalna na czacie godzinę po rejestracji: e-mail admina-nadawcy (domyślnie najstarsze konto admina) oraz włącznik zadania (`1`/`0`; domyślnie działa tylko w produkcji) |
 | `PRODUCT_UPDATES_SCHEDULER` | nie | Włącznik zadania w tle dla Nowości: publikuje zaplanowane wpisy i dokańcza rozsyłkę po restarcie (`1`/`0`; domyślnie działa tylko w produkcji). Publikacja „od razu” rozsyła wpisy i e-maile niezależnie od tej zmiennej |
 | `TRAINER_ALERTS_SCHEDULER` | nie | Włącznik cogodzinnego sprawdzania, czy podopieczni nie przestali trenować (powiadomienie dla trenera po 7 dniach przerwy, `1`/`0`; domyślnie działa tylko w produkcji) |
+| `WORKOUT_LIMIT_SCHEDULER` | nie | Włącznik zadania, które co 5 minut kończy treningi trwające ponad 4 godziny, gdy nikt nie korzysta z aplikacji (`1`/`0`; domyślnie działa tylko w produkcji) |
 | `EXTERNAL_POSTS_API_KEY` | dla automatyzacji | Własny klucz do `POST /api/external/posts` (n8n, skrypty publikujące). Bez niego endpoint odpowiada 503 |
 | `ATHLETE_APP_URL` | nie | Adres aplikacji `athlete-spa`, na który prowadzą przyciski w e-mailach o nowościach (domyślnie adres tej aplikacji, `APP_URL`/`NEXTAUTH_URL`) |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | nie | Web Push dla PWA (publiczny klucz trafia też do `athlete-spa` jako `VITE_VAPID_PUBLIC_KEY`) |

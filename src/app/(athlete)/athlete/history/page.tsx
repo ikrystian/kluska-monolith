@@ -151,7 +151,7 @@ export default function HistoryPage() {
                 ))
               ) : logsToDisplay && logsToDisplay.length > 0 ? (
                 logsToDisplay.map((log) => {
-                  if (log.status === 'in-progress') return null;
+                  if (log.status === 'in-progress' || log.status === 'cancelled') return null;
 
                 const totalVolume = log.exercises.reduce((acc, ex) => {
                   if (ex.exercise?.type !== 'weight') return acc;

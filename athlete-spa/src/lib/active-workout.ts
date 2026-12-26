@@ -148,9 +148,15 @@ export function discardWorkout(id: string, userId: string): void {
 /** Finished or discarded on this phone, whatever an older read says. */
 export const isWorkoutClosed = (id: string): boolean => closed.has(id);
 
-/** Removes the local copy; for signing out, or when the workout was closed somewhere else. */
-export function forgetLocalWorkout(id?: string): void {
-  if (!id || load()?.log.id === id) store(null);
+/** Removes the local copy, for signing out. */
+export function forgetLocalWorkout(): void {
+  store(null);
+}
+
+/** The workout was closed somewhere else: another device, the web panel, or the server after the time limit. */
+export function leaveClosedWorkout(id: string): void {
+  purgePersistedEntries((key) => key.startsWith(`/api/db/${COLLECTION}?`));
+  close(id);
 }
 
 /** Whether the phone still holds something about this workout that the server lacks. */

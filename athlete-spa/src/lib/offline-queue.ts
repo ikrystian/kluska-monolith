@@ -30,10 +30,12 @@ function getSignedInUserId(): string | null {
   return tokenOwner.userId;
 }
 
-/** The autosave of a workout in progress changes nothing but its log. */
+/** What a workout in progress saves by itself changes nothing but its log. */
+const DRAFT_FIELDS = ['exercises', 'autoFinishAt'];
+
 function isWorkoutDraft({ collection, method, body = {} }: Pick<QueuedMutation, 'collection' | 'method' | 'body'>): boolean {
   if (collection !== 'workoutLogs') return false;
-  return method === 'POST' ? body.status === 'in-progress' : method === 'PATCH' && Object.keys(body).every((key) => key === 'exercises');
+  return method === 'POST' ? body.status === 'in-progress' : method === 'PATCH' && Object.keys(body).every((key) => DRAFT_FIELDS.includes(key));
 }
 
 /** Writes repeated many times a day that feed only a few reads; no need to refetch the whole app after them. */

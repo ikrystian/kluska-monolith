@@ -8,6 +8,7 @@ import { BottomNav } from '@/components/bottom-nav';
 import { ActiveWorkoutProvider } from '@/contexts/ActiveWorkoutContext';
 import { HeaderTitleProvider } from '@/contexts/HeaderTitleContext';
 import { ActiveWorkoutWidget } from '@/components/workout/ActiveWorkoutWidget';
+import { WorkoutTimeLimitPrompt } from '@/components/workout/WorkoutTimeLimitPrompt';
 import { AfterFirstPaint } from '@/components/after-first-paint';
 import { NativeWidgetBridge } from '@/components/native-widget-bridge';
 import { HealthSyncBridge } from '@/components/health-sync-bridge';
@@ -170,6 +171,7 @@ function AthleteLayoutContent() {
           <PetNotificationsBridge />
           <PetWidgetBridge />
           <HydrationReminders />
+          <WorkoutTimeLimitPrompt />
           <TourHost />
           <CelebrationHost />
           <WhatsNewHost />
