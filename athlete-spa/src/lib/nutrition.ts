@@ -1,5 +1,7 @@
 import { formatNumber, t, tc } from '@/i18n';
 
+export { shiftISO, todayISO, weekOf } from '@/lib/iso-day';
+
 export type MealType = 'Breakfast' | 'Lunch' | 'Dinner' | 'Snack';
 
 export const MEAL_TYPES: MealType[] = ['Breakfast', 'Lunch', 'Dinner', 'Snack'];
@@ -121,28 +123,6 @@ export interface DiaryResponse {
 
 export function productId(product: FoodProduct): string | undefined {
     return product._id ?? product.id;
-}
-
-/** A date in the device's local timezone as YYYY-MM-DD (today by default). */
-export function todayISO(offsetDays = 0): string {
-    const now = new Date();
-    now.setDate(now.getDate() + offsetDays);
-    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-}
-
-const toISO = (date: Date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-
-/** `date` (YYYY-MM-DD) moved by a number of days. */
-export function shiftISO(date: string, days: number): string {
-    const [year, month, day] = date.split('-').map(Number);
-    return toISO(new Date(year, month - 1, day + days));
-}
-
-/** The Monday-to-Sunday week containing `date`, as seven YYYY-MM-DD strings. */
-export function weekOf(date: string): string[] {
-    const [year, month, day] = date.split('-').map(Number);
-    const weekday = (new Date(year, month - 1, day).getDay() + 6) % 7; // Monday = 0
-    return Array.from({ length: 7 }, (_, index) => shiftISO(date, index - weekday));
 }
 
 /** The meal that makes sense to log right now. */

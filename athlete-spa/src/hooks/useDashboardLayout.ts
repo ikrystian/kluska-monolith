@@ -16,6 +16,7 @@ export const DASHBOARD_SECTION_IDS = [
   'pet',
   'habits',
   'nutrition',
+  'hydration',
   'upcoming',
   'knowledge',
   'week-stats',

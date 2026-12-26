@@ -221,3 +221,34 @@ test('drafts of articles are visible only to their author', async () => {
   assert.deepEqual(await scopeRead(await contextOf('athlete'), 'articles', {}), published);
   assert.deepEqual(await scopeRead(await contextOf('trainer'), 'articles', {}), { $or: [published, { authorId: ME }] });
 });
+
+test('drinks: written only by the athlete, read by their trainer, always a sane volume and a real day', async () => {
+  const { sanitizeBody, scopeRead, scopeWrite } = await load();
+  const athlete = await contextOf('athlete');
+  const trainer = await contextOf('trainer');
+  const drink = { date: '2026-12-26', at: '2026-12-26T08:00:00.000Z', amountMl: 250, drink: 'water', goalMl: 2500 };
+
+  assert.equal((await sanitizeBody(athlete, 'waterEntries', { ...drink }, true)).ownerId, ME);
+  await assert.rejects(sanitizeBody(athlete, 'waterEntries', { ...drink, ownerId: STRANGER }, true), refusedWith(403));
+  await assert.rejects(sanitizeBody(trainer, 'waterEntries', { ...drink, ownerId: MY_ATHLETE }, true), refusedWith(403));
+  for (const wrong of [{ amountMl: -250 }, { amountMl: 5000 }, { amountMl: '250' }, { amountMl: 0.5 }, { date: '2026-02-31' }, { goalMl: 1 }, { drink: 'beer' }, { at: null }]) {
+    await assert.rejects(sanitizeBody(athlete, 'waterEntries', { ...drink, ...wrong }, true), refusedWith(400), JSON.stringify(wrong));
+    await assert.rejects(sanitizeBody(athlete, 'waterEntries', wrong, false, PLAN), refusedWith(400), JSON.stringify(wrong));
+  }
+  assert.deepEqual(await sanitizeBody(athlete, 'waterEntries', { amountMl: 330 }, false, PLAN), { amountMl: 330 });
+
+  assert.deepEqual(await scopeRead(trainer, 'waterEntries'), { ownerId: { $in: [ME, MY_ATHLETE] } });
+  assert.deepEqual(await scopeRead(athlete, 'waterEntries'), { ownerId: { $in: [ME] } });
+  assert.deepEqual(await scopeWrite(trainer, 'waterEntries', {}), { ownerId: ME });
+});
+
+test('hydration settings on the account hold only possible volumes', async () => {
+  const { sanitizeBody } = await load();
+  const athlete = await contextOf('athlete');
+  const good = { hydration: { goalMl: 2500, portionsMl: [250, 500, 750] } };
+  assert.deepEqual(await sanitizeBody(athlete, 'users', good, false, ME), good);
+  assert.deepEqual(await sanitizeBody(athlete, 'users', { hydration: {} }, false, ME), { hydration: {} });
+  for (const hydration of [null, [], { goalMl: 100 }, { goalMl: 'x' }, { portionsMl: [] }, { portionsMl: [1] }, { portionsMl: [250, 250, 250, 250] }]) {
+    await assert.rejects(sanitizeBody(athlete, 'users', { hydration }, false, ME), refusedWith(400), JSON.stringify(hydration));
+  }
+});

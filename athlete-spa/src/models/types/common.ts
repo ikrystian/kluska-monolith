@@ -176,6 +176,29 @@ export interface PushupSession {
   __offline?: boolean;
 }
 
+export type DrinkKind = 'water' | 'tea' | 'coffee' | 'isotonic' | 'juice' | 'milk' | 'other';
+
+/** One drink — see lib/hydration.ts and the backend model. */
+export interface WaterEntry {
+  id: string;
+  ownerId: string;
+  /** Local day as YYYY-MM-DD. */
+  date: string;
+  at: string;
+  amountMl: number;
+  drink: DrinkKind;
+  /** The daily goal at the moment of logging. */
+  goalMl?: number;
+  /** Set on a document created offline, until the queue replays it. */
+  __offline?: boolean;
+}
+
+/** `UserProfile.hydration`. Without `goalMl` the athlete follows the suggested goal. */
+export interface HydrationSettings {
+  goalMl?: number;
+  portionsMl?: number[];
+}
+
 /** Interval timer — see lib/intervals/ and the backend model. */
 export type IntervalStepKind = 'work' | 'rest';
 

@@ -39,6 +39,7 @@ import { RunningProgram } from '@/models/RunningProgram';
 import { CyclingSession } from '@/models/CyclingSession';
 import { PushupSession } from '@/models/PushupSession';
 import { IntervalTimer } from '@/models/IntervalTimer';
+import { WaterEntry } from '@/models/WaterEntry';
 import { Goal } from '@/models/Goal';
 import { MuscleGroup } from '@/models/MuscleGroup';
 import { Gym } from '@/models/Gym';
@@ -78,6 +79,7 @@ const modelMap: Record<string, any> = {
   cyclingSessions: CyclingSession,
   pushupSessions: PushupSession,
   intervalTimers: IntervalTimer,
+  waterEntries: WaterEntry,
   achievements: Achievement,
   gyms: Gym,
   workouts: Workout,

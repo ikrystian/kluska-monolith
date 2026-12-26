@@ -2,8 +2,10 @@ import { Conversation } from '@/models/Conversation';
 import { Survey } from '@/models/Survey';
 import { TrainerRequest } from '@/models/TrainerRequest';
 import { PROFILE_VISIBILITIES, User } from '@/models/User';
+import { DRINK_KINDS, WATER_AMOUNT_ML, WATER_GOAL_ML } from '@/models/WaterEntry';
 import { WorkoutPlan } from '@/models/WorkoutPlan';
 import type { RequestUser } from '@/lib/api-auth';
+import { isDiaryDate } from '@/lib/food-diary';
 import { withoutSignatures, withPhotoLinks } from '@/lib/private-uploads';
 
 /**
@@ -212,6 +214,25 @@ const PUBLIC_USER_FIELDS = [
 /** These come with the profile, so they are gone when the person doesn't show it to everyone. */
 const PROFILE_USER_FIELDS = ['location', 'socialLinks', 'trainingLevel'];
 
+/** Updates skip the schema's own limits, so the numbers a day is summed from are checked here. */
+function assertMillilitres(value: unknown, { min, max }: { min: number; max: number }): void {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < min || value > max) {
+    throw new AccessError(400, `Volume must be a whole number of ml between ${min} and ${max}`);
+  }
+}
+
+/** `User.hydration`: the athlete's own daily goal (absent — the suggested one) and quick portions. */
+function assertHydrationSettings(value: unknown): void {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new AccessError(400, 'Invalid hydration settings');
+  const { goalMl, portionsMl } = value as Filter;
+  if (goalMl !== undefined) assertMillilitres(goalMl, WATER_GOAL_ML);
+  if (portionsMl === undefined) return;
+  if (!Array.isArray(portionsMl) || portionsMl.length === 0 || portionsMl.length > 3) {
+    throw new AccessError(400, 'Invalid hydration portions');
+  }
+  portionsMl.forEach(portion => assertMillilitres(portion, WATER_AMOUNT_ML));
+}
+
 /** Articles saved before the status existed have none; only `draft` hides one. */
 const PUBLISHED_ARTICLE: Filter = { status: { $ne: 'draft' } };
 
@@ -244,6 +265,7 @@ const policies: Record<string, CollectionPolicy> = {
       if ('profileVisibility' in body && !PROFILE_VISIBILITIES.includes(body.profileVisibility)) {
         throw new AccessError(400, 'Invalid profile visibility');
       }
+      if ('hydration' in body) assertHydrationSettings(body.hydration);
       return true;
     },
     // The number of matches alone would give away a hidden value, one guess at a time.
@@ -351,6 +373,24 @@ const policies: Record<string, CollectionPolicy> = {
   cyclingSessions: owned('ownerId'),
   pushupSessions: owned('ownerId'),
   intervalTimers: owned('ownerId'),
+  // The trainer reads how much their athlete drinks; only the athlete writes it.
+  waterEntries: {
+    read: owned('ownerId').read,
+    write: async ctx => ({ ownerId: ctx.user!.id }),
+    validate: async (ctx, body, isCreate) => {
+      if (isCreate) body.ownerId ??= ctx.user!.id;
+      if (isCreate || 'date' in body) {
+        if (!isDiaryDate(body.date)) throw new AccessError(400, 'Valid date (YYYY-MM-DD) is required');
+      }
+      if (isCreate || 'at' in body) {
+        if (typeof body.at !== 'string' || Number.isNaN(Date.parse(body.at))) throw new AccessError(400, 'Valid time is required');
+      }
+      if ('drink' in body && !(DRINK_KINDS as readonly unknown[]).includes(body.drink)) throw new AccessError(400, 'Unknown drink');
+      if (isCreate || 'amountMl' in body) assertMillilitres(body.amountMl, WATER_AMOUNT_ML);
+      if ('goalMl' in body) assertMillilitres(body.goalMl, WATER_GOAL_ML);
+      return !('ownerId' in body) || body.ownerId === ctx.user!.id;
+    },
+  },
   achievements: owned('ownerId'),
   habits: owned('ownerId'),
   habitlogs: owned('ownerId'),

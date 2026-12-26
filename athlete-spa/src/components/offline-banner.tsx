@@ -94,6 +94,7 @@ const CHANGE_LABELS: Record<string, string> = {
   runningSessions: t('Bieg'),
   cyclingSessions: t('Przejażdżka'),
   pushupSessions: t('Pompki'),
+  waterEntries: t('Napój'),
   bodyMeasurements: t('Pomiar'),
   habits: t('Nawyk'),
   habitlogs: t('Nawyk'),

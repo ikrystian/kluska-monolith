@@ -14,6 +14,7 @@ import {
   ClipboardListIcon,
   ClockIcon,
   CompassIcon,
+  DropletsIcon,
   DumbbellIcon,
   EyeIcon,
   EyeOffIcon,
@@ -152,6 +153,7 @@ export const ClipboardList = animated(ClipboardListIcon, 'ClipboardList');
 export const Clock = animated(ClockIcon, 'Clock');
 export const Compass = animated(CompassIcon, 'Compass');
 export const Sparkles = animated(SparklesIcon, 'Sparkles');
+export const Droplets = animated(DropletsIcon, 'Droplets');
 export const Dumbbell = animated(DumbbellIcon, 'Dumbbell');
 export const Eye = animated(EyeIcon, 'Eye');
 export const EyeOff = animated(EyeOffIcon, 'EyeOff');

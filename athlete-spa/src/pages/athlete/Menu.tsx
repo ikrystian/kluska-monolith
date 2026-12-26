@@ -118,7 +118,7 @@ function Shortcuts({ leaves, snow }: { leaves: NavLeaf[]; snow: boolean }) {
               <Link
                 to={leaf.href}
                 onClick={() => haptic('tap')}
-                className="on-photo relative isolate flex aspect-[3/4] flex-col justify-end overflow-hidden rounded-xl bg-neutral-900 p-3 press"
+                className="on-photo relative isolate flex aspect-[3/2] flex-col justify-end overflow-hidden rounded-xl bg-neutral-900 p-3 press"
               >
                 <PhotoBackdrop src={photo} soft />
                 <span className="font-display line-clamp-2 text-[1.375rem] font-extrabold uppercase leading-[0.95]">{tidyLabel(leaf.label)}</span>
@@ -145,6 +145,7 @@ function shortcutPhoto(href: string): string {
     ['cycling', photos.ride],
     ['pushups', photos.chalkGreen],
     ['habits', photos.stretchSun],
+    ['hydration', photos.locker],
     ['social', photos.crewCheer],
     ['challenges', photos.race],
     ['goals', photos.startDark],

@@ -42,6 +42,7 @@ import {
   CyclingSession,
   PushupSession,
   IntervalTimer,
+  WaterEntry,
   SavedMeal,
   ShoppingItem,
   SocialLike,
@@ -212,6 +213,7 @@ export const SERVER_RESOURCES: Record<string, ServerResource> = {
   shoppingItems: { model: ShoppingItem },
   customProducts: { model: CustomProduct },
   nutritionGoals: { model: NutritionGoal },
+  waterEntries: { model: WaterEntry },
 
   goals: { model: Goal },
   habits: {

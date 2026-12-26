@@ -981,6 +981,28 @@ export const ADMIN_RESOURCES: AdminResource[] = [
     columns: ['ownerId', 'dailyCalories', 'dailyProtein', 'isActive', 'startDate'],
     fields: { notes: { widget: 'textarea' }, trainerId: { label: 'Ustawił trener' } },
   },
+  {
+    key: 'waterEntries',
+    label: 'Nawodnienie',
+    singular: 'Napój',
+    group: 'nutrition',
+    icon: 'Droplets',
+    description: 'Wypite napoje zapisane w module „Nawodnienie”.',
+    title: ['date'],
+    search: ['date'],
+    sort: ['at', -1],
+    columns: ['ownerId', 'date', 'at', 'drink', 'amountMl', 'goalMl'],
+    fields: {
+      date: { label: 'Dzień (RRRR-MM-DD)' },
+      at: { label: 'Godzina' },
+      amountMl: { label: 'Ilość (ml)' },
+      goalMl: { label: 'Cel dnia (ml)' },
+      drink: {
+        label: 'Napój',
+        optionLabels: { water: 'Woda', tea: 'Herbata', coffee: 'Kawa', isotonic: 'Izotonik', juice: 'Sok', milk: 'Mleko', other: 'Inne' },
+      },
+    },
+  },
 
   // ───────────────────────── Postępy
   {

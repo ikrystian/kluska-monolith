@@ -7,6 +7,7 @@ import {
   Bike,
   Check,
   Circle,
+  Droplets,
   Dumbbell,
   Footprints,
   Loader2,
@@ -22,9 +23,12 @@ import {
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
+import { useHydration } from '@/hooks/useHydration';
 import { useTodayHabits } from '@/hooks/useTodayHabits';
 import { jsonFetcher, useCollection, useCreateDoc, useUser } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
+import { useQuickDrink } from '@/components/hydration/useQuickDrink';
+import { formatVolume } from '@/components/hydration/hydration-format';
 import { haptic } from '@/lib/haptics';
 import { MEAL_TYPE_LABELS, formatKcal, mealForNow, todayISO, type DiaryResponse } from '@/lib/nutrition';
 import { cn } from '@/lib/utils';
@@ -192,6 +196,39 @@ function MealRow({ enabled, onOpen }: { enabled: boolean; onOpen: () => void }) 
       />
       <RowChevron />
     </button>
+  );
+}
+
+/** Water logged in place, one tap a portion; the header row leads to the full screen. */
+function WaterBlock({ onOpen }: { onOpen: () => void }) {
+  const hydration = useHydration();
+  const drink = useQuickDrink(hydration);
+  const { totalMl, goalMl, portions, isLoading } = hydration;
+
+  return (
+    <div>
+      <button type="button" onClick={onOpen} className="row-tap flex w-full items-center gap-3 py-3 text-left">
+        <RowIcon icon={Droplets} className="text-run" />
+        <RowText
+          title={t('Woda')}
+          detail={isLoading ? t('Wczytuję…') : t('{amount} z {goal}', { amount: formatVolume(totalMl), goal: formatVolume(goalMl) })}
+        />
+        <RowChevron />
+      </button>
+      <div className="flex gap-1.5 pb-3 pl-[3.25rem]">
+        {portions.map((ml, index) => (
+          <button
+            key={index}
+            type="button"
+            onClick={() => drink(ml)}
+            aria-label={t('Dodaj {amount} wody', { amount: formatVolume(ml) })}
+            className="press h-9 min-w-0 flex-1 rounded-md border border-border text-[13px] font-semibold tabular-nums"
+          >
+            +{formatVolume(ml)}
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -447,6 +484,7 @@ export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenCha
             <SectionLabel>{t('Dziennik dnia')}</SectionLabel>
             <div className="divide-y divide-border">
               <MealRow enabled={mounted} onOpen={() => go('/athlete/nutrition?add=1')} />
+              {mounted && <WaterBlock onOpen={() => go('/athlete/hydration')} />}
               {mounted && <HabitsBlock onOpen={() => go('/athlete/habits')} />}
               {mounted && <WeightBlock />}
             </div>

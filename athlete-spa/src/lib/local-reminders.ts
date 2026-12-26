@@ -1,6 +1,8 @@
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { isWeeklySummaryEnabled, isWorkoutRemindersEnabled } from '@/lib/app-permissions';
+import { planWaterReminders } from '@/lib/hydration';
+import { getWaterReminderSettings } from '@/lib/hydration-reminders';
 import { getPushupSettings } from '@/lib/pushups/settings';
 import { localeTag, t } from '@/i18n';
 
@@ -16,6 +18,11 @@ const WORKOUT_IDS = [7201, 7202, 7203, 7204, 7205];
 const WEEKLY_SUMMARY_ID = 7301;
 /** Trener pompek: jedno powtarzalne przypomnienie na każdy wybrany dzień tygodnia (pn = 7401 … nd = 7407). */
 const PUSHUP_IDS = [7401, 7402, 7403, 7404, 7405, 7406, 7407];
+/**
+ * Nawodnienie: konkretne terminy na kilka dni w przód (7501…7560), a nie powtarzalne
+ * co dzień — inaczej nie dałoby się ich pominąć w dniu, w którym cel jest już osiągnięty.
+ */
+const WATER_IDS = Array.from({ length: 60 }, (_, index) => 7501 + index);
 const CHANNEL_ID = 'reminders';
 const HOUR_MS = 3_600_000;
 
@@ -169,6 +176,50 @@ export async function syncPushupReminders(): Promise<boolean> {
   }
 }
 
+let waterSync: Promise<unknown> = Promise.resolve();
+
+/**
+ * Nawodnienie: planuje przypomnienia od nowa po każdym napoju, zmianie ustawień
+ * i otwarciu aplikacji. Wywołania czekają na siebie, żeby kasowanie jednego nie
+ * trafiło w środek planowania drugiego.
+ */
+export function syncWaterReminders(today: { goalMet: boolean; lastDrinkAt?: string }): Promise<boolean> {
+  const run = async (): Promise<boolean> => {
+    if (!isLocalRemindersSupported()) return false;
+    try {
+      await cancel(WATER_IDS);
+      const settings = getWaterReminderSettings();
+      if (!settings.enabled) return true;
+      if (!(await ensureReady())) return false;
+
+      const bodies = [
+        t('Czas na kilka łyków wody.'),
+        t('Szklanka wody i dalej do przodu.'),
+        t('Masz wodę pod ręką? To dobry moment.'),
+      ];
+      const plan = planWaterReminders(settings, today, WATER_IDS.length);
+      if (plan.length === 0) return true;
+      await LocalNotifications.schedule({
+        notifications: plan.map((at, index) => ({
+          id: WATER_IDS[index],
+          title: t('Nawodnienie'),
+          body: bodies[index % bodies.length],
+          channelId: CHANNEL_ID,
+          schedule: { at, allowWhileIdle: true },
+          extra: { url: '/athlete/hydration' },
+        })),
+      });
+      return true;
+    } catch (error) {
+      console.warn('Hydration reminders unavailable:', error);
+      return false;
+    }
+  };
+  const result = waterSync.then(run);
+  waterSync = result;
+  return result;
+}
+
 /** Po zmianie przełączników w ustawieniach. */
 export function resyncLocalReminders(): void {
   void scheduleWorkoutReminders(lastWorkouts);
@@ -180,7 +231,7 @@ export async function cancelLocalReminders(): Promise<void> {
   lastWorkouts = [];
   if (!isLocalRemindersSupported()) return;
   try {
-    await cancel([...WORKOUT_IDS, WEEKLY_SUMMARY_ID, ...PUSHUP_IDS]);
+    await cancel([...WORKOUT_IDS, WEEKLY_SUMMARY_ID, ...PUSHUP_IDS, ...WATER_IDS]);
   } catch (error) {
     console.warn('Cancelling reminders failed:', error);
   }

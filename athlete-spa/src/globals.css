@@ -2174,3 +2174,29 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+
+/* Nawodnienie: woda w karcie dnia. Fala ma ten sam kolor co góra wypełnienia, więc nie widać styku. */
+.water-fill {
+  background: linear-gradient(to bottom, hsl(var(--run) / 0.26), hsl(var(--run) / 0.42));
+}
+
+.water-wave {
+  fill: hsl(var(--run) / 0.26);
+  animation: water-drift 9s linear infinite;
+}
+
+@keyframes water-drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .water-fill {
+    transition: none;
+  }
+
+  .water-wave {
+    animation: none;
+  }
+}

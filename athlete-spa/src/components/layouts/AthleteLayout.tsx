@@ -12,6 +12,7 @@ import { AfterFirstPaint } from '@/components/after-first-paint';
 import { NativeWidgetBridge } from '@/components/native-widget-bridge';
 import { HealthSyncBridge } from '@/components/health-sync-bridge';
 import { PetNotificationsBridge } from '@/components/pet/PetNotificationsBridge';
+import { HydrationReminders } from '@/components/hydration/HydrationReminders';
 import { PetWidgetBridge } from '@/components/pet/PetWidgetBridge';
 import { UserProfileProvider, useUserProfile } from '@/contexts/UserProfileContext';
 import { useAuth, ONBOARDING_PENDING_KEY, ONBOARDING_SKIPPED_KEY } from '@/contexts/AuthContext';
@@ -168,6 +169,7 @@ function AthleteLayoutContent() {
           <HealthSyncBridge />
           <PetNotificationsBridge />
           <PetWidgetBridge />
+          <HydrationReminders />
           <TourHost />
           <CelebrationHost />
           <WhatsNewHost />

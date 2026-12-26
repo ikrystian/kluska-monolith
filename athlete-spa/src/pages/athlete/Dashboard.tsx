@@ -12,7 +12,7 @@ import { BigNumber, SectionHeader } from '@/components/ui/section';
 import { cn } from '@/lib/utils';
 import { RUN_LIST_OMIT, jsonFetcher, useCollection, useDoc, useUser } from '@/lib/db-hooks';
 import type { WorkoutLog, Goal, BodyMeasurement, RunningSession, StravaActivity, PlannedWorkout, UserProfile, TrainingPlan } from '@/lib/types';
-import { Target, Calendar as CalendarIcon, Award, CheckSquare, Check, GripVertical, Eye, EyeOff, RotateCcw, LayoutGrid, Trophy, SlidersHorizontal, Users, Activity, UtensilsCrossed, BookOpen, PawPrint, type AnimatedIcon } from '@/components/animated-icons';
+import { Target, Droplets, Calendar as CalendarIcon, Award, CheckSquare, Check, GripVertical, Eye, EyeOff, RotateCcw, LayoutGrid, Trophy, SlidersHorizontal, Users, Activity, UtensilsCrossed, BookOpen, PawPrint, type AnimatedIcon } from '@/components/animated-icons';
 import type { TrainingSessionData } from '@/components/schedule/SessionDetailsDialog';
 import { ActiveChallenges } from '@/components/challenges/ActiveChallenges';
 import { FriendsActivityFeed } from '@/components/social/FriendsActivityFeed';
@@ -27,6 +27,7 @@ import { TodayHero } from '@/components/dashboard/TodayHero';
 import { CompleteProfileCard } from '@/components/dashboard/CompleteProfileCard';
 import { PendingSurveys } from '@/components/dashboard/PendingSurveys';
 import { HabitsToday } from '@/components/dashboard/HabitsToday';
+import { HydrationToday } from '@/components/dashboard/HydrationToday';
 import { NutritionToday } from '@/components/dashboard/NutritionToday';
 import { PetCard } from '@/components/pet/PetCard';
 import { KnowledgeSlider } from '@/components/dashboard/KnowledgeSlider';
@@ -43,6 +44,7 @@ const SECTION_META: Record<DashboardSectionId, { title: string; icon: AnimatedIc
   pet: { title: t('Zwierzak'), icon: PawPrint },
   habits: { title: t('Nawyki'), icon: CheckSquare },
   nutrition: { title: t('Jedzenie'), icon: UtensilsCrossed },
+  hydration: { title: t('Nawodnienie'), icon: Droplets },
   upcoming: { title: t('Nadchodzące'), icon: CalendarIcon },
   knowledge: { title: t('Baza wiedzy'), icon: BookOpen },
   'week-stats': { title: t('Ten tydzień'), icon: Activity },
@@ -432,6 +434,8 @@ export default function AthleteDashboardPage() {
     ) : null,
 
     nutrition: <NutritionToday totals={diary?.totals ?? { calories: 0, protein: 0, carbs: 0, fat: 0 }} goal={diary?.goal ?? null} />,
+
+    hydration: <HydrationToday />,
 
     upcoming: upcoming.length > 0 ? (
       <section>

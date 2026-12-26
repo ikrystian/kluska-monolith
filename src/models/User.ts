@@ -91,6 +91,8 @@ export interface IUser extends Document {
   dateOfBirth?: Date;
   height?: number; // w cm
   weight?: number; // w kg
+  /** „Nawodnienie”: the athlete's own daily goal (absent — the one suggested by the app) and quick portions. */
+  hydration?: { goalMl?: number; portionsMl?: number[] };
   trainingLevel?: TrainingLevelType;
   // Strava integration
   stravaAccessToken?: string;
@@ -187,6 +189,10 @@ const UserSchema = new Schema<IUser>(
     dateOfBirth: { type: Date },
     height: { type: Number }, // w cm
     weight: { type: Number }, // w kg
+    hydration: {
+      type: new Schema({ goalMl: { type: Number }, portionsMl: { type: [Number], default: undefined } }, { _id: false }),
+      default: undefined,
+    },
     trainingLevel: { type: String, enum: ['beginner', 'intermediate', 'advanced'] },
     // Strava integration
     stravaAccessToken: { type: String, select: false },

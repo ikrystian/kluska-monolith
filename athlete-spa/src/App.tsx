@@ -47,6 +47,7 @@ const ChatPage = lazy(() => import('@/pages/athlete/Chat'));
 const ExercisesPage = lazy(() => import('@/pages/athlete/Exercises'));
 const ExerciseQuickViewPage = lazy(() => import('@/pages/athlete/ExerciseQuickView'));
 const GoalsPage = lazy(() => import('@/pages/athlete/Goals'));
+const HydrationPage = lazy(() => import('@/pages/athlete/Hydration'));
 const HabitsPage = lazy(() => import('@/pages/athlete/Habits'));
 const HealthPage = lazy(() => import('@/pages/athlete/Health'));
 const HistoryPage = lazy(() => import('@/pages/athlete/History'));
@@ -225,6 +226,7 @@ export default function App() {
                 <Route path="exercise/:exerciseId" element={<ExerciseQuickViewPage />} />
                 <Route path="gamification" element={<Navigate to="/athlete/goals?tab=rewards" replace />} />
                 <Route path="goals" element={<GoalsPage />} />
+                <Route path="hydration" element={<HydrationPage />} />
                 <Route path="habits" element={<HabitsPage />} />
                 <Route path="history" element={<HistoryPage />} />
                 <Route path="history/:sessionId" element={<HistoryDetailPage />} />

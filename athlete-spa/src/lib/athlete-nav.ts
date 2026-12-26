@@ -10,6 +10,7 @@ import {
   ClipboardList,
   Compass,
   Images,
+  Droplets,
   Dumbbell,
   Flag,
   Footprints,
@@ -115,6 +116,7 @@ export const athleteNavItems: NavEntry[] = [
     color: 'hsl(var(--volt))',
     items: [
       { href: '/athlete/nutrition', label: t('Kalorie'), icon: NotebookPen, color: 'hsl(var(--food))', description: t('Dziennik posiłków i makro'), keywords: [t('jedzenie'), t('posiłki'), t('makro'), 'kcal', t('białko'), t('dieta')] },
+      { href: '/athlete/hydration', label: t('Nawodnienie'), icon: Droplets, color: 'hsl(var(--run))', description: t('Woda i inne napoje na dziś'), keywords: [t('woda'), t('picie'), t('napoje'), t('szklanka'), t('przypomnienia'), t('kawa'), t('herbata')] },
       { href: '/athlete/shopping-list', label: t('Lista zakupów'), icon: ShoppingCart, color: 'hsl(var(--food))', description: t('Składniki z przepisów i własne pozycje'), keywords: [t('zakupy'), t('sklep'), t('składniki'), t('przepisy'), t('produkty'), t('lista')] },
       { href: '/athlete/habits', label: t('Nawyki'), icon: CheckSquare, description: t('Codzienne nawyki i serie'), keywords: [t('rutyna'), t('woda'), t('sen'), t('codziennie')] },
       { href: '/athlete/diet', label: t('Plan diety'), icon: UtensilsCrossed, color: 'hsl(var(--food))', description: t('Jadłospis od trenera'), keywords: [t('jadłospis'), t('przepisy'), t('menu'), t('dieta')] },

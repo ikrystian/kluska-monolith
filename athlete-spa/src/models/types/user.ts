@@ -1,5 +1,6 @@
 // User-related types
 import { TrainingPlan, Workout } from './workout';
+import type { HydrationSettings } from './common';
 
 export type Gender = 'male' | 'female' | 'other';
 export type TrainingLevelType = 'beginner' | 'intermediate' | 'advanced';
@@ -72,6 +73,8 @@ export interface UserProfile {
   dateOfBirth?: string;
   height?: number;
   weight?: number;
+  /** Daily goal and quick portions of „Nawodnienie” (lib/hydration.ts). */
+  hydration?: HydrationSettings;
   trainingLevel?: TrainingLevelType;
   // Strava integration
   /** Set by the API in place of the Strava tokens, which never leave the server. */

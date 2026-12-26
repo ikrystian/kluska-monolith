@@ -6,6 +6,7 @@ import { Progress } from '@/components/ui/progress';
 import { EmptyState } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
 import { LoadError } from '@/components/ui/states';
+import { AthleteHydrationWeek } from '@/components/trainer-panel/AthleteHydrationWeek';
 import { MacroStats } from '@/components/nutrition/MacroStats';
 import { PeriodNav } from '@/components/ui/period-nav';
 import { jsonFetcher } from '@/lib/db-hooks';
@@ -71,6 +72,8 @@ export function AthleteNutritionTab({ athleteId }: { athleteId: string }) {
       ) : (
         <Skeleton className="h-64 rounded-2xl" />
       )}
+
+      <AthleteHydrationWeek athleteId={athleteId} week={week} />
     </div>
   );
 }

@@ -30,10 +30,17 @@ function getSignedInUserId(): string | null {
   return tokenOwner.userId;
 }
 
-/** The autosave of a workout in progress changes nothing but its log; no need to refetch the whole app. */
+/** The autosave of a workout in progress changes nothing but its log. */
 function isWorkoutDraft({ collection, method, body = {} }: Pick<QueuedMutation, 'collection' | 'method' | 'body'>): boolean {
   if (collection !== 'workoutLogs') return false;
   return method === 'POST' ? body.status === 'in-progress' : method === 'PATCH' && Object.keys(body).every((key) => key === 'exercises');
+}
+
+/** Writes repeated many times a day that feed only a few reads; no need to refetch the whole app after them. */
+function readsAffectedBy(write: Pick<QueuedMutation, 'collection' | 'method' | 'body'>): ((key: string) => boolean) | undefined {
+  if (isWorkoutDraft(write)) return (key) => key.startsWith('/api/db/workoutLogs');
+  if (write.collection === 'waterEntries') return (key) => key.startsWith('/api/db/waterEntries') || key.startsWith('/api/athlete/hydration');
+  return undefined;
 }
 
 export type Write = Pick<QueuedMutation, 'method' | 'collection' | 'docId' | 'body'>;
@@ -50,7 +57,7 @@ async function sendWrite(write: Write): Promise<SendOutcome> {
     const response = await apiFetch(
       method === 'POST' ? `/api/db/${collection}` : `/api/db/${collection}/${docId}`,
       { method, signal: abort.signal, ...(body ? { headers: { 'Content-Type': 'application/json' }, body } : {}) },
-      isWorkoutDraft(write) ? { affects: (key) => key.startsWith('/api/db/workoutLogs') } : {}
+      { affects: readsAffectedBy(write) }
     );
     const answer = await response.json().catch(() => null);
 
