@@ -726,6 +726,41 @@ main:has([data-immersive])>#outlet {
   }
 }
 
+/*
+ * Błysk na kaflu: miękka smuga światła przechodzi po zdjęciu, a kolejne kafle
+ * (--shine-i) łapią ją chwilę po sobie, więc fala idzie przez całą siatkę.
+ * Pętla tła: ruch zajmuje początek cyklu, reszta to przerwa. Kafel musi mieć
+ * overflow: hidden, a tekst leżeć nad smugą.
+ */
+@keyframes tile-shine {
+  0% {
+    transform: translateX(-200%) skewX(-18deg);
+    animation-timing-function: ease-in-out;
+  }
+
+  16%,
+  100% {
+    transform: translateX(260%) skewX(-18deg);
+  }
+}
+
+.tile-shine {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 55%;
+  pointer-events: none;
+  background: linear-gradient(to right, transparent, hsl(40 40% 96% / 0.26) 50%, transparent);
+  animation: tile-shine 8s linear infinite backwards;
+  animation-delay: calc(1s + var(--shine-i, 0) * 180ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile-shine {
+    display: none;
+  }
+}
+
 /* Custom animations */
 @keyframes shake {
 

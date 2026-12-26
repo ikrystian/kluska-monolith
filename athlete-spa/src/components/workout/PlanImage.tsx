@@ -54,9 +54,10 @@ export function PlanImageThumb({
 /**
  * The plan's picture filling its whole parent (which must be `relative`), with
  * the scrim that keeps text on it readable. A plan without a picture, or with a
- * broken one, gets a gym photo, so a cover is never an empty box.
+ * broken one, gets a gym photo, so a cover is never an empty box. `focus` is
+ * the `object-position` for a picture without its own focus point.
  */
-export function PlanCover({ imageUrl, planName }: { imageUrl?: string | null; planName: string }) {
+export function PlanCover({ imageUrl, planName, focus = '50% 50%' }: { imageUrl?: string | null; planName: string; focus?: string }) {
   const [broken, setBroken] = useState(false);
 
   useEffect(() => {
@@ -80,7 +81,7 @@ export function PlanCover({ imageUrl, planName }: { imageUrl?: string | null; pl
           decoding="async"
           onError={() => own && setBroken(true)}
           className="absolute inset-0 h-full w-full object-cover"
-          style={{ objectPosition: PHOTO_FOCUS[src] ?? '50% 50%' }}
+          style={{ objectPosition: PHOTO_FOCUS[src] ?? focus }}
         />
       )}
       <span aria-hidden className="photo-scrim absolute inset-0" />

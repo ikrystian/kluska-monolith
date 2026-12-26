@@ -60,6 +60,7 @@ const MeasurementsPage = lazy(() => import('@/pages/athlete/Measurements'));
 const MenuPage = lazy(() => import('@/pages/athlete/Menu'));
 const NutritionPage = lazy(() => import('@/pages/athlete/Nutrition'));
 const OnboardingPage = lazy(() => import('@/pages/athlete/Onboarding'));
+const PlansPage = lazy(() => import('@/pages/athlete/Plans'));
 const PetPage = lazy(() => import('@/pages/athlete/Pet'));
 const RecapPage = lazy(() => import('@/pages/athlete/Recap'));
 const ProgressPage = lazy(() => import('@/pages/athlete/Progress'));
@@ -242,6 +243,7 @@ export default function App() {
                 {/* Profile and settings moved into the "Ty" tab; old links keep working. */}
                 <Route path="profile" element={<LegacyProfileRedirect />} />
                 <Route path="pet" element={<PetPage />} />
+                <Route path="plans" element={<PlansPage />} />
                 <Route path="progress" element={<ProgressPage />} />
                 <Route path="recap" element={<RecapPage />} />
                 <Route path="running" element={<RunningPage />} />

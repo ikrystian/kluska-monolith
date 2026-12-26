@@ -100,6 +100,7 @@ export const athleteNavItems: NavEntry[] = [
     items: [
       { href: '/athlete/log', label: t('Trenuj teraz'), icon: Play, description: t('Rozpocznij sesję treningową'), keywords: [t('start'), t('sesja'), t('siłownia'), t('trening')] },
       { href: '/athlete/workouts', label: t('Szablony'), icon: ClipboardList, description: t('Twoje zapisane treningi'), keywords: [t('treningi'), t('workout'), t('rutyna')] },
+      { href: '/athlete/plans', label: t('Plany'), icon: LayoutGrid, description: t('Plany publiczne na cały tydzień'), keywords: [t('plan'), t('trening'), 'fbw', 'push pull legs', 'ppl'] },
       { href: '/athlete/workouts/create', label: t('Nowy trening'), icon: SquarePlus, description: t('Stwórz własny szablon'), keywords: [t('kreator'), t('nowy'), t('stwórz'), t('szablon'), t('plan')] },
       { href: '/athlete/exercises', label: t('Ćwiczenia'), icon: Dumbbell, description: t('Baza z instrukcjami'), keywords: [t('atlas'), t('technika'), t('mięśnie'), t('baza')] },
       { href: '/athlete/running', label: t('Bieganie'), icon: Footprints, color: 'hsl(var(--run))', description: t('Biegi z GPS i Stravy'), keywords: [t('bieg'), 'strava', 'gps', t('trasa'), t('wyzwania')] },

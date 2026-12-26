@@ -20,9 +20,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { EmptyState, SectionHeader } from '@/components/ui/section';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useCollection, useCreateDoc, useDeleteDoc, useDoc, useUpdateDoc, useUser } from '@/lib/db-hooks';
-import { gymPhotoForName } from '@/lib/photos';
-import { workoutsLabel } from '@/lib/plural';
-import { buildTrainerPlanCopy, planDayKey, planProgress, publicPlanWeek } from '@/lib/public-plan';
+import { buildTrainerPlanCopy, findActivePublicPlan, planDayKey, planProgress } from '@/lib/public-plan';
 import type { PlanDayRef, TrainingPlan, UserProfile, Workout, WorkoutLog } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -32,8 +30,8 @@ import { SupersetBadge } from '@/components/workout/SupersetMarks';
 import { cn } from '@/lib/utils';
 import { TrainerAvatar } from '@/components/trainers/TrainerAvatar';
 import { PlanImageBanner, PlanImageThumb } from '@/components/workout/PlanImage';
-import { StartPublicPlanSheet, trainingDaysCount } from '@/components/workout/PublicPlans';
-import { RowButton, RowList } from '@/components/workout/start/TrainingRow';
+import { StartPublicPlanSheet } from '@/components/workout/PublicPlans';
+import { PlanBento } from '@/components/workout/start/PlanBento';
 import { exerciseCount, levelColor, levelLabel, seriesTarget, topWeight } from '@/components/workouts/workout-format';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { StatRow } from '@/components/ui/stat';
@@ -525,30 +523,7 @@ function PublicPlansSection({ plans, onSelect }: { plans: TrainingPlan[]; onSele
   return (
     <section>
       <SectionHeader title={t('Plany publiczne')} count={plans.length} />
-      <RowList>
-        {plans.map(plan => (
-          <li key={plan.id} className="flex items-center">
-            <RowButton
-              leading={
-                <PlanImageThumb
-                  imageUrl={plan.imageUrl}
-                  className="h-16 w-16"
-                  playGifOnce
-                  fallback={
-                    <img src={gymPhotoForName(plan.name)} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-xl object-cover" />
-                  }
-                />
-              }
-              name={plan.name}
-              meta={[
-                plan.level && levelLabel(plan.level),
-                t('{workouts} w tygodniu', { workouts: workoutsLabel(trainingDaysCount(publicPlanWeek(plan)?.days)) }),
-              ].filter(Boolean).join(' · ')}
-              onClick={() => onSelect(plan)}
-            />
-          </li>
-        ))}
-      </RowList>
+      <PlanBento plans={plans} onSelect={onSelect} />
     </section>
   );
 }
@@ -589,13 +564,7 @@ export default function AthleteWorkoutPlansPage() {
     { omit: ['exercises', 'aiSummary'] }
   );
 
-  const activePublicPlan = useMemo(
-    () =>
-      (myPlanCopies ?? [])
-        .filter(plan => !plan.assignedFromTrainerId && plan.isActive === true)
-        .sort((a, b) => new Date(b.startedAt ?? 0).getTime() - new Date(a.startedAt ?? 0).getTime())[0] ?? null,
-    [myPlanCopies]
-  );
+  const activePublicPlan = useMemo(() => findActivePublicPlan(myPlanCopies), [myPlanCopies]);
 
   const trainerCopyBySource = useMemo(() => {
     const map = new Map<string, TrainingPlan>();

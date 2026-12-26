@@ -83,6 +83,15 @@ export function currentWeekIndex(plan: TrainingPlan, now = new Date()): number {
   return Math.min(weekCount - 1, Math.max(0, elapsed));
 }
 
+/** Kopia planu publicznego, którą sportowiec teraz prowadzi: ostatnio rozpoczęta z aktywnych (kopie od trenera się nie liczą). */
+export function findActivePublicPlan(copies: readonly TrainingPlan[] | null): TrainingPlan | null {
+  return (
+    (copies ?? [])
+      .filter(plan => !plan.assignedFromTrainerId && plan.isActive === true)
+      .sort((a, b) => new Date(b.startedAt ?? 0).getTime() - new Date(a.startedAt ?? 0).getTime())[0] ?? null
+  );
+}
+
 /** Ile dni treningowych planu jest, a ile z nich wykonano. */
 export function planProgress(plan: TrainingPlan, completedDays?: Set<string>) {
   let total = 0;

@@ -149,6 +149,7 @@ function shortcutPhoto(href: string): string {
     ['challenges', photos.race],
     ['goals', photos.startDark],
     ['workouts', photos.liftSetup],
+    ['/plans', photos.plateLoad],
     ['log', photos.liftWoman],
     ['knowledge', photos.gymBench],
     ['trainers', photos.boxing],
