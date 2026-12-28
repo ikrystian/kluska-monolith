@@ -59,6 +59,8 @@ export interface RunningSession {
   polyline?: string;
   /** Raw per-second GPS samples backing `polyline`. */
   points?: RunningTrackPoint[];
+  /** When the app corrected the route against the map. */
+  routeMatchedAt?: string;
   /** Training selected for this run, if any. */
   programId?: string;
   /** Snapshot of the program's name at run time. */

@@ -5,7 +5,7 @@ import { useParams } from 'react-router-dom';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { RUN_LIST_OMIT, useCollection, useDoc, useUser } from '@/lib/db-hooks';
+import { RUN_LIST_OMIT, useCollection, useDoc, useUpdateDoc, useUser } from '@/lib/db-hooks';
 import { ActivityRecords } from '@/components/records/ActivityRecords';
 import { runRecordItem, useRunRecords } from '@/components/records/activity-records';
 import { PetCheer } from '@/components/pet/PetCheer';
@@ -20,10 +20,12 @@ import { useHeaderTitle } from '@/contexts/HeaderTitleContext';
 import { CoachSummaryBanner, RunDetailSkeleton, RunElevation, RunHero, RunInsights, RunSplits, type RunOverview } from '@/components/running/RunDetailSections';
 import { getRunningSessionName } from '@/components/running/running-format';
 import { NotFound } from '@/components/ui/states';
-import { Download, Footprints, Loader2 } from 'lucide-react';
+import { Check, Download, Footprints, Loader2, Route } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useSaveFile } from '@/hooks/useSaveFile';
+import { useToast } from '@/hooks/use-toast';
 import { buildGpx } from '@/lib/gpx';
+import { canCorrectRoutes, correctRunRoute, useIsCorrectingRoute, type CorrectionOutcome } from '@/lib/run-route-correction';
 import type { RunningSession, UserProfile } from '@/lib/types';
 import { formatNumber, t } from '@/i18n';
 
@@ -62,6 +64,26 @@ export default function RunDetailPage() {
   useHeaderTitle(runName);
 
   const { save: saveFile, isSaving: isExporting } = useSaveFile();
+
+  const { toast } = useToast();
+  const { updateDoc } = useUpdateDoc();
+  const isCorrecting = useIsCorrectingRoute(session?.id);
+
+  const handleCorrectRoute = async (run: RunningSession) => {
+    const messages: Record<CorrectionOutcome, string> = {
+      corrected: t('Trasa dopasowana do mapy'),
+      unchanged: t('Trasa już zgadza się z mapą'),
+      'off-path': t('W pobliżu trasy nie ma ścieżek z mapy, więc zostaje bez zmian.'),
+      failed: t('Nie udało się dopasować trasy. Sprawdź internet i spróbuj ponownie.'),
+    };
+    try {
+      // The save refreshes this screen, map included.
+      const outcome = await correctRunRoute(run, updateDoc);
+      toast({ title: messages[outcome], variant: outcome === 'failed' ? 'destructive' : 'default' });
+    } catch {
+      toast({ title: t('Nie udało się zapisać dopasowanej trasy.'), variant: 'destructive' });
+    }
+  };
 
   const { data: records } = useRunRecords(session?.id ?? null);
 
@@ -173,28 +195,51 @@ export default function RunDetailPage() {
           <SectionHeader title={t('Trasa')} />
           <div className="-mx-4 overflow-hidden">
             <Suspense fallback={<Skeleton className="h-[340px] w-full rounded-none" />}>
-              <RouteMap polyline={session.polyline} segments={kmSegments} className="h-[340px]" />
+              <RouteMap polyline={session.polyline} segments={kmSegments} lanes3d className="h-[340px]" />
             </Suspense>
           </div>
           {isOwn && session.points && session.points.length > 1 && (
-            <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              className="mt-3"
-              disabled={isExporting}
-              onClick={() => {
-                const points = session.points ?? [];
-                void saveFile(async () => ({
-                  name: `bieg-${session.date.slice(0, 10)}.gpx`,
-                  text: buildGpx(points, runName ?? t('Bieg')),
-                  type: 'application/gpx+xml',
-                }));
-              }}
-            >
-              {isExporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
-              {t('Eksportuj GPX')}
-            </Button>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {canCorrectRoutes && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  disabled={isCorrecting || Boolean(session.routeMatchedAt)}
+                  onClick={() => void handleCorrectRoute(session)}
+                >
+                  {isCorrecting ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : session.routeMatchedAt ? (
+                    <Check className="h-4 w-4" />
+                  ) : (
+                    <Route className="h-4 w-4" />
+                  )}
+                  {isCorrecting
+                    ? t('Dopasowuję trasę…')
+                    : session.routeMatchedAt
+                      ? t('Trasa dopasowana do mapy')
+                      : t('Dopasuj trasę do mapy')}
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                disabled={isExporting}
+                onClick={() => {
+                  const points = session.points ?? [];
+                  void saveFile(async () => ({
+                    name: `bieg-${session.date.slice(0, 10)}.gpx`,
+                    text: buildGpx(points, runName ?? t('Bieg')),
+                    type: 'application/gpx+xml',
+                  }));
+                }}
+              >
+                {isExporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+                {t('Eksportuj GPX')}
+              </Button>
+            </div>
           )}
         </section>
       )}

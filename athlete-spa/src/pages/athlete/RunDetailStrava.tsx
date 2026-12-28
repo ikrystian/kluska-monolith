@@ -262,7 +262,7 @@ export default function RunDetailStravaPage() {
           <SectionHeader title={t('Trasa')} />
           <div className="-mx-4 overflow-hidden">
             <Suspense fallback={<Skeleton className="h-[340px] w-full rounded-none" />}>
-              <RouteMap polyline={routePolyline} segments={kmSegments} className="h-[340px]" />
+              <RouteMap polyline={routePolyline} segments={kmSegments} lanes3d className="h-[340px]" />
             </Suspense>
           </div>
         </section>

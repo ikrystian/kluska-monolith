@@ -92,8 +92,10 @@ export interface RunningSession {
   ownerId: string;
   /** Encoded route from the in-app GPS tracker; absent for manually entered runs. */
   polyline?: string;
-  /** Raw per-second GPS samples backing `polyline`. */
+  /** GPS samples backing `polyline`, moved onto the map's paths once `routeMatchedAt` is set. */
   points?: RunningTrackPoint[];
+  /** When the route was corrected against the map (lib/run-route-correction). */
+  routeMatchedAt?: string;
   /** Training selected for this run, if any. */
   programId?: string;
   /** Snapshot of the program's name at run time. */

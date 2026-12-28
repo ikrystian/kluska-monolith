@@ -35,14 +35,12 @@ export default function LandingPage() {
 
   useEffect(() => {
     if (!isLoading) {
-      if (user && userProfile) {
-        if (userProfile.role === 'admin') {
-          router.push('/admin/dashboard');
-        } else if (userProfile.role === 'trainer') {
-          router.push('/trainer/dashboard');
-        } else {
-          router.push('/athlete/dashboard');
-        }
+      if (!user) {
+        router.replace('/login');
+      } else if (userProfile?.role === 'admin') {
+        router.push('/admin/dashboard');
+      } else if (userProfile?.role === 'trainer') {
+        router.push('/trainer/dashboard');
       } else {
         router.push('/athlete/dashboard');
       }

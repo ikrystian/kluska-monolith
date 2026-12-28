@@ -1,15 +1,15 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import MapGL, { Layer, Marker, NavigationControl, Source, type LayerProps } from 'react-map-gl/mapbox';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import MapGL, { Layer, Marker, NavigationControl, Source, type LayerProps, type MapRef } from 'react-map-gl/mapbox';
 import type { ExpressionSpecification } from 'mapbox-gl';
 import type { FeatureCollection, LineString } from 'geojson';
 import * as polyline from 'polyline-encoded';
-import { RotateCcw } from 'lucide-react';
+import { Plane, RotateCcw, X } from 'lucide-react';
 import { useTheme } from 'next-themes';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { MapUnavailable } from '@/components/running/MapUnavailable';
-import { MAPBOX_TOKEN, MAP_STYLE, prefersReducedMotion } from '@/lib/mapbox';
+import { LIGHT_PRESET, MAPBOX_TOKEN, MAP_STYLE, MAP_STYLE_STANDARD, lanes3dConfig, prefersReducedMotion } from '@/lib/mapbox';
 import { useAccentHex } from '@/lib/color-scheme';
 import { cumulativeDistances, formatPaceSec, paceColor, type KmSegment, type LatLngTuple } from '@/lib/run-pace';
 import { cn } from '@/lib/utils';
@@ -19,8 +19,13 @@ interface RouteMapProps {
     polyline: string;
     /** Per-kilometre pieces coloured by pace; without them the route is drawn in one colour. */
     segments?: KmSegment[];
+    /** Mapbox Standard with 3D Lanes, plus a street-level flight along the route that brings them into view. */
+    lanes3d?: boolean;
     className?: string;
 }
+
+/** `draw`: the line draws itself in the overview; `fly`: the camera follows it at street level; `idle`: all drawn. */
+type PlayMode = 'draw' | 'fly' | 'idle';
 
 type LngLat = [number, number];
 
@@ -31,6 +36,20 @@ const easeInOutQuad = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 
 
 /** Longer runs take longer to draw, within bounds that keep it from dragging. */
 const drawDuration = (totalMeters: number) => Math.min(7000, Math.max(3500, totalMeters * 0.5));
+
+/** Close enough for lane markings, which Mapbox draws from zoom 17. */
+const FLIGHT_CAMERA = { zoom: 17.2, pitch: 60 };
+
+/** Slow enough for tiles to keep up on a short run, without a long one taking minutes. */
+const flightDuration = (totalMeters: number) => Math.min(90_000, Math.max(15_000, totalMeters * 16));
+
+/** How far ahead the flight looks for its heading, so GPS jitter doesn't shake the camera. */
+const LOOK_AHEAD_M = 80;
+
+/** Time constant of the camera's turns. */
+const TURN_MS = 900;
+
+const OVERVIEW_FIT = { padding: 40, maxZoom: 17 };
 
 const toLngLat = ([lat, lng]: LatLngTuple): LngLat => [lng, lat];
 
@@ -51,6 +70,12 @@ function pointAt(route: LngLat[], fractions: number[], progress: number): LngLat
     return [route[lo][0] + (route[hi][0] - route[lo][0]) * f, route[lo][1] + (route[hi][1] - route[lo][1]) * f];
 }
 
+/** Compass heading from one point to another, in degrees. */
+function headingBetween([lng1, lat1]: LngLat, [lng2, lat2]: LngLat): number {
+    const east = (lng2 - lng1) * Math.cos((lat1 * Math.PI) / 180);
+    return (Math.atan2(east, lat2 - lat1) * 180) / Math.PI;
+}
+
 /** `line-gradient` that steps through the kilometre colours along the line. */
 function paceGradient(segments: KmSegment[], ends: number[]): ExpressionSpecification {
     const expression: (string | number | ExpressionSpecification)[] = ['step', ['line-progress'], segments[0].color];
@@ -63,6 +88,8 @@ function paceGradient(segments: KmSegment[], ends: number[]): ExpressionSpecific
         expression.push(start, segment.color);
         last = start;
     });
+    // `step` needs at least one stop, which a run under a kilometre doesn't have.
+    if (last === 0) expression.push(1, segments[0].color);
     return expression as ExpressionSpecification;
 }
 
@@ -74,14 +101,15 @@ function paceGradient(segments: KmSegment[], ends: number[]): ExpressionSpecific
  *
  * The live counterpart while recording is LiveRouteMap.tsx.
  */
-export function RouteMap({ polyline: encodedPolyline, segments, className = '' }: RouteMapProps) {
+export function RouteMap({ polyline: encodedPolyline, segments, lanes3d = false, className = '' }: RouteMapProps) {
+    const mapRef = useRef<MapRef>(null);
     const { resolvedTheme } = useTheme();
     const theme = resolvedTheme === 'light' ? 'light' : 'dark';
     // Mapbox paint can't read CSS variables, so the route takes --primary as hex.
     const routeColor = useAccentHex(theme).primary;
 
     const [loads, setLoads] = useState(0);
-    const [plays, setPlays] = useState(0);
+    const [play, setPlay] = useState<{ mode: PlayMode }>({ mode: 'draw' });
     // 0–1 share of the route drawn so far.
     const [progress, setProgress] = useState(0);
 
@@ -125,15 +153,47 @@ export function RouteMap({ polyline: encodedPolyline, segments, className = '' }
 
     useEffect(() => {
         if (loads === 0 || !canDraw) return;
-        if (prefersReducedMotion()) {
+        if (play.mode === 'idle' || prefersReducedMotion()) {
             setProgress(1);
             return;
         }
 
         setProgress(0);
-        const duration = drawDuration(route.totalMeters);
         let start: number | null = null;
         let frame = 0;
+
+        if (play.mode === 'fly') {
+            const duration = flightDuration(route.totalMeters);
+            const lookAhead = LOOK_AHEAD_M / Math.max(route.totalMeters, LOOK_AHEAD_M);
+            const headingAt = (p: number) => {
+                // Near the finish there is nothing ahead, so keep the last stretch's heading.
+                const from = Math.min(p, 1 - lookAhead);
+                return headingBetween(
+                    pointAt(route.coords, route.fractions, from),
+                    pointAt(route.coords, route.fractions, from + lookAhead)
+                );
+            };
+            let bearing = headingAt(0);
+            let last = 0;
+            const fly = (now: number) => {
+                start ??= now;
+                const p = Math.min(1, Math.max(0, (now - start - START_DELAY_MS) / duration));
+                const turn = ((((headingAt(p) - bearing) % 360) + 540) % 360) - 180;
+                bearing += turn * (1 - Math.exp(-(last ? now - last : 0) / TURN_MS));
+                last = now;
+                mapRef.current?.jumpTo({ ...FLIGHT_CAMERA, center: pointAt(route.coords, route.fractions, p), bearing });
+                setProgress(p);
+                if (p < 1) frame = requestAnimationFrame(fly);
+                else {
+                    setPlay({ mode: 'idle' });
+                    mapRef.current?.fitBounds(bounds, { ...OVERVIEW_FIT, pitch: 0, bearing: 0, duration: 2000 });
+                }
+            };
+            frame = requestAnimationFrame(fly);
+            return () => cancelAnimationFrame(frame);
+        }
+
+        const duration = drawDuration(route.totalMeters);
         const tick = (now: number) => {
             start ??= now;
             const t = Math.min(1, Math.max(0, (now - start - START_DELAY_MS) / duration));
@@ -142,17 +202,38 @@ export function RouteMap({ polyline: encodedPolyline, segments, className = '' }
         };
         frame = requestAnimationFrame(tick);
         return () => cancelAnimationFrame(frame);
-    }, [loads, plays, canDraw, route.totalMeters]);
+    }, [loads, play, canDraw, route, bounds]);
+
+    // Mapbox Standard keeps one style for both themes; only its light changes.
+    useEffect(() => {
+        if (!lanes3d || loads === 0) return;
+        mapRef.current?.getMap().setConfigProperty('basemap', 'lightPreset', LIGHT_PRESET[theme]);
+    }, [lanes3d, loads, theme]);
+
+    const showOverview = (mode: PlayMode) => {
+        setPlay({ mode });
+        if (lanes3d) mapRef.current?.fitBounds(bounds, { ...OVERVIEW_FIT, pitch: 0, bearing: 0, duration: 800 });
+    };
+
+    /** Dragging or zooming takes the camera over: the flight ends and the map stays where it is. */
+    const handleUserMove = (event: { originalEvent?: unknown }) => {
+        if (event.originalEvent && play.mode === 'fly') setPlay({ mode: 'idle' });
+    };
 
     const layers = useMemo(() => {
         // Trims the not-yet-drawn tail; an empty range at the end shows the whole line.
         const trim: [number, number] = progress >= 1 ? [0, 0] : [progress, 1];
         const color = routeColor;
+        // In Mapbox Standard: above the roads, below buildings and labels, and not dimmed by the night light.
+        const slot = lanes3d ? { slot: 'middle' } : {};
+        const glow = lanes3d ? { 'line-emissive-strength': 1 } : {};
         const casing: LayerProps = {
             id: 'route-casing',
             type: 'line',
+            ...slot,
             layout: { 'line-cap': 'round', 'line-join': 'round' },
             paint: {
+                ...glow,
                 'line-color': '#ffffff',
                 'line-width': 9,
                 'line-opacity': theme === 'dark' ? 0.55 : 0.9,
@@ -162,15 +243,17 @@ export function RouteMap({ polyline: encodedPolyline, segments, className = '' }
         const line: LayerProps = {
             id: 'route-line',
             type: 'line',
+            ...slot,
             layout: { 'line-cap': 'round', 'line-join': 'round' },
             paint: {
+                ...glow,
                 ...(pace ? { 'line-gradient': pace.gradient } : { 'line-color': color }),
                 'line-width': 5,
                 'line-trim-offset': trim,
             },
         };
         return { casing, line };
-    }, [progress, pace, theme, routeColor]);
+    }, [progress, pace, theme, routeColor, lanes3d]);
 
     const geojson = useMemo<FeatureCollection<LineString>>(
         () => ({
@@ -194,13 +277,18 @@ export function RouteMap({ polyline: encodedPolyline, segments, className = '' }
                 <MapGL
                     // A different route needs its own framing, not a camera move.
                     key={encodedPolyline}
+                    ref={mapRef}
                     mapboxAccessToken={MAPBOX_TOKEN}
-                    mapStyle={MAP_STYLE[theme]}
-                    initialViewState={{ bounds, fitBoundsOptions: { padding: 40, maxZoom: 17 } }}
+                    mapStyle={lanes3d ? MAP_STYLE_STANDARD : MAP_STYLE[theme]}
+                    // Read once, when the map is created; later theme changes go through setConfigProperty.
+                    config={lanes3d ? lanes3dConfig(theme) : undefined}
+                    initialViewState={{ bounds, fitBoundsOptions: OVERVIEW_FIT }}
                     style={{ position: 'absolute', inset: 0 }}
                     // The page scrolls past the map; the wheel shouldn't get trapped in it.
                     scrollZoom={false}
                     onLoad={() => setLoads(n => n + 1)}
+                    onDragStart={handleUserMove}
+                    onZoomStart={handleUserMove}
                 >
                     <NavigationControl showCompass={false} position="top-right" />
 
@@ -255,14 +343,25 @@ export function RouteMap({ polyline: encodedPolyline, segments, className = '' }
                     )}
                 </MapGL>
 
-                {canDraw && progress >= 1 && (
-                    <button
-                        type="button"
-                        onClick={() => setPlays(n => n + 1)}
-                        className="absolute left-3 top-3 z-10 inline-flex h-9 items-center gap-1.5 rounded-full bg-background/90 px-3 text-xs font-semibold backdrop-blur press"
-                    >
-                        <RotateCcw className="h-3.5 w-3.5" /> {t('Odtwórz trasę')}
-                    </button>
+                {canDraw && (progress >= 1 || play.mode === 'fly') && (
+                    <div className="absolute left-3 top-3 z-10 flex gap-2">
+                        {play.mode === 'fly' ? (
+                            <button type="button" onClick={() => showOverview('idle')} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-background/90 px-3 text-xs font-semibold backdrop-blur press">
+                                <X className="h-3.5 w-3.5" /> {t('Zakończ przelot')}
+                            </button>
+                        ) : (
+                            <>
+                                <button type="button" onClick={() => showOverview('draw')} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-background/90 px-3 text-xs font-semibold backdrop-blur press">
+                                    <RotateCcw className="h-3.5 w-3.5" /> {t('Odtwórz trasę')}
+                                </button>
+                                {lanes3d && !prefersReducedMotion() && (
+                                    <button type="button" onClick={() => setPlay({ mode: 'fly' })} className="inline-flex h-9 items-center gap-1.5 rounded-full bg-background/90 px-3 text-xs font-semibold backdrop-blur press">
+                                        <Plane className="h-3.5 w-3.5" /> {t('Przelot 3D')}
+                                    </button>
+                                )}
+                            </>
+                        )}
+                    </div>
                 )}
             </div>
             {paces.length > 1 && (

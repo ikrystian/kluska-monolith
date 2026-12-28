@@ -24,8 +24,9 @@ import { useLiveWidget } from '@/hooks/useLiveWidget';
 import { RECORD_PATH } from '@/components/native-run-bridge';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
-import { useCollection, useCreateDoc, useUser } from '@/lib/db-hooks';
+import { useCollection, useCreateDoc, useUpdateDoc, useUser } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
+import { canCorrectRoutes, correctRunRoute } from '@/lib/run-route-correction';
 import { purgePersistedEntries } from '@/lib/swr-cache';
 import { LiveRouteMap } from '@/components/running/LiveRouteMap';
 import { CoachBanner } from '@/components/running/CoachBanner';
@@ -90,6 +91,7 @@ export default function RunRecordPage() {
   const { user } = useUser();
   const { toast } = useToast();
   const { createDoc, isLoading: isSaving } = useCreateDoc();
+  const { updateDoc } = useUpdateDoc();
   const { mutate: swrMutate } = useSWRConfig();
 
   const { data: programs, isLoading: programsLoading } = useCollection<RunningProgram>('runningPrograms', {
@@ -255,17 +257,31 @@ export default function RunRecordPage() {
     goBackToRunningList();
   };
 
+  /** The run is safe by now, so this goes on in the background; without an answer it keeps the recorded route. */
+  const correctRoute = async (run: Parameters<typeof correctRunRoute>[0]) => {
+    try {
+      if ((await correctRunRoute(run, updateDoc)) !== 'corrected') return;
+      purgePersistedEntries(isRunningSessionsListKey);
+      toast({ title: t('Trasa dopasowana do mapy') });
+    } catch (error) {
+      console.error('Error correcting the route:', error);
+    }
+  };
+
   const handleSave = async () => {
     if (!user) return;
     haptic('celebrate');
     try {
-      const saved = await createDoc('runningSessions', {
-        date: new Date().toISOString(),
+      const recorded = {
         distance: Math.round(km * 100) / 100,
         duration: Math.round((tracker.duration / 60) * 100) / 100,
+        points: tracker.points,
+      };
+      const saved = await createDoc('runningSessions', {
+        ...recorded,
+        date: new Date().toISOString(),
         avgPace: Math.round(tracker.pace * 100) / 100,
         polyline: encodedRoute,
-        points: tracker.points,
         notes: notes.trim() || undefined,
         ownerId: user.uid,
         programId: selectedProgram?.id,
@@ -282,6 +298,7 @@ export default function RunRecordPage() {
         }),
       });
       tracker.reset();
+      if (canCorrectRoutes && saved?.id && !saved.__offline) void correctRoute({ id: saved.id, ...recorded });
       // Zapis online: od razu podsumowanie biegu z nagrodami. Offline bieg czeka w kolejce bez id z serwera.
       if (saved?.id && !saved.__offline) navigate(`/athlete/running/${saved.id}`, { replace: true });
       else goBackToRunningList();
