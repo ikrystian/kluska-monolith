@@ -159,6 +159,7 @@ Własne wtyczki Capacitora są w `android/app/src/main/java/com/athlete/spa/` i 
 | `CueAudio` | `src/lib/cue-audio.ts` | Sygnały dźwiękowe (koniec przerwy, interwał) słyszalne w tle, z przyciszeniem muzyki zamiast jej pauzowania |
 | `InstagramShare` | `src/lib/instagram-share.ts` | Udostępnianie obrazka do Story lub posta. Tylko Android |
 | widżet (`SessionWidgetProvider`) | `src/lib/live-widget.ts` | Widżet ekranu głównego: aktywny trening lub bieg, statystyki tygodnia, najbliższe treningi |
+| `StatsWidget` (`StatsWidgetProvider`) | `src/lib/stats-widget.ts` | Widżet „Motywacja”: seria dni, wyzwania tygodnia, poziom i hasło na dziś. Hasło wybiera sam widżet (`Motivation.java`), więc zmienia się z kalendarzem także przy zamkniętej aplikacji |
 
 Poza Androidem te moduły mają zamienniki w przeglądarce (np. `HTMLAudioElement` zamiast `CueAudio`) albo są wyłączone.
 

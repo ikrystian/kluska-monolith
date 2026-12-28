@@ -14,6 +14,8 @@
     <string name="widget_description">Trening lub bieg w toku z odliczaniem przerwy, a poza nim ostatnie 7 dni, seria dni i najbliższy zaplanowany trening.</string>
     <string name="pet_widget_label">Zwierzak</string>
     <string name="pet_widget_description">Twój zwierzak na ekranie głównym: nastrój, sytość, radość i forma. Pogłaszcz go bez otwierania aplikacji.</string>
+    <string name="stats_widget_label">Motywacja</string>
+    <string name="stats_widget_description">Twoja seria dni, wyzwania tygodnia i poziom, a do tego hasło na dziś.</string>
 
     <!-- Session widget -->
     <string name="widget_workout">Trening</string>
@@ -92,6 +94,49 @@
     <string name="pet_action_workout">Zacznij trening</string>
     <string name="pet_action_play">Pobaw się</string>
     <string name="pet_action_visit">Odwiedź pokój</string>
+
+    <!-- Stats widget (Motivation) -->
+    <string name="stats_preview_caption">dni z rzędu</string>
+    <plurals name="stats_streak_caption">
+        <item quantity="one">dzień z rzędu</item>
+        <item quantity="few">dni z rzędu</item>
+        <item quantity="many">dni z rzędu</item>
+        <item quantity="other">dnia z rzędu</item>
+    </plurals>
+    <plurals name="stats_trainings_caption">
+        <item quantity="one">trening za Tobą</item>
+        <item quantity="few">treningi za Tobą</item>
+        <item quantity="many">treningów za Tobą</item>
+        <item quantity="other">treningu za Tobą</item>
+    </plurals>
+    <string name="stats_level">Poziom %1$d · %2$d XP do awansu</string>
+    <string name="stats_quest_workouts">Treningi</string>
+    <string name="stats_quest_volume">Tony</string>
+    <string name="stats_quest_days">Aktywne dni</string>
+    <string name="stats_action_goals">Zobacz wyzwania</string>
+    <string name="stats_action_workout">Zacznij trening</string>
+    <string name="stats_line_first">Najważniejszy jest pierwszy trening. Zaczynamy?</string>
+    <string name="stats_line_today_record">To Twoja najdłuższa seria. Brawo!</string>
+    <string name="stats_line_today_all_quests">Wyzwania tygodnia zaliczone. Świetna robota!</string>
+    <plurals name="stats_line_today_workouts_left">
+        <item quantity="one">Zaliczone! Jeszcze %1$d trening do celu tygodnia.</item>
+        <item quantity="few">Zaliczone! Jeszcze %1$d treningi do celu tygodnia.</item>
+        <item quantity="many">Zaliczone! Jeszcze %1$d treningów do celu tygodnia.</item>
+        <item quantity="other">Zaliczone! Jeszcze %1$d treningu do celu tygodnia.</item>
+    </plurals>
+    <string name="stats_line_today_done">Dziś zaliczone. Dobra robota!</string>
+    <string name="stats_line_beat_record">Dzisiejszy trening to nowy rekord serii!</string>
+    <string name="stats_line_keep_streak">Rusz się dziś, a seria urośnie do %1$d dni.</string>
+    <string name="stats_line_second_day">Wczoraj się udało. Dołóż dziś drugi dzień!</string>
+    <string name="stats_line_new_week">Nowy tydzień, nowe wyzwania. Ruszamy?</string>
+    <plurals name="stats_line_workouts_left">
+        <item quantity="one">Jeszcze %1$d trening i cel tygodnia zaliczony.</item>
+        <item quantity="few">Jeszcze %1$d treningi i cel tygodnia zaliczony.</item>
+        <item quantity="many">Jeszcze %1$d treningów i cel tygodnia zaliczony.</item>
+        <item quantity="other">Jeszcze %1$d treningu i cel tygodnia zaliczony.</item>
+    </plurals>
+    <string name="stats_line_new_streak">Dziś dobry dzień na początek nowej serii.</string>
+    <string name="stats_line_comeback">Dobrze Cię widzieć! Wystarczy krótki trening.</string>
 
     <!-- Pause and resume a run: the widget's button and the notification's action -->
     <string name="run_pause">Pauza</string>

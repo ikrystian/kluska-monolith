@@ -15,6 +15,7 @@ import { HealthSyncBridge } from '@/components/health-sync-bridge';
 import { PetNotificationsBridge } from '@/components/pet/PetNotificationsBridge';
 import { HydrationReminders } from '@/components/hydration/HydrationReminders';
 import { PetWidgetBridge } from '@/components/pet/PetWidgetBridge';
+import { StatsWidgetBridge } from '@/components/rewards/StatsWidgetBridge';
 import { UserProfileProvider, useUserProfile } from '@/contexts/UserProfileContext';
 import { useAuth, ONBOARDING_PENDING_KEY, ONBOARDING_SKIPPED_KEY } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -170,6 +171,7 @@ function AthleteLayoutContent() {
           <HealthSyncBridge />
           <PetNotificationsBridge />
           <PetWidgetBridge />
+          <StatsWidgetBridge />
           <HydrationReminders />
           <WorkoutTimeLimitPrompt />
           <TourHost />

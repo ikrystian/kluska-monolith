@@ -21,6 +21,7 @@ import { OFFLINE_QUEUE_STORAGE_KEY, resumeOfflineQueue } from '@/lib/offline-que
 import { decodeToken } from '@/lib/auth-token';
 import { clearOfflineExerciseData } from '@/lib/offline-exercises';
 import { clearPetWidget } from '@/lib/pet-widget';
+import { publishStatsWidget } from '@/lib/stats-widget';
 import { unsubscribeFromNativePush } from '@/lib/push';
 import { cancelLocalReminders } from '@/lib/local-reminders';
 import { cancelPetNotifications } from '@/lib/pet-notifications';
@@ -316,8 +317,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = () => {
     const wasGuest = !!localStorage.getItem(GUEST_MODE_KEY);
-    // The home-screen widget must not keep showing this account's pet.
+    // The home-screen widgets must not keep showing this account's pet and stats.
     void clearPetWidget();
+    void publishStatsWidget(null);
     // This device must stop receiving the account's pushes and reminders.
     // First, while the auth token is still there for the backend call.
     void unsubscribeFromNativePush();

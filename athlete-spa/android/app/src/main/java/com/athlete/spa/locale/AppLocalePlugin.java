@@ -4,6 +4,7 @@ import android.content.Context;
 
 import com.athlete.spa.widget.PetWidgetProvider;
 import com.athlete.spa.widget.SessionWidgetProvider;
+import com.athlete.spa.widget.StatsWidgetProvider;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
@@ -31,6 +32,7 @@ public class AppLocalePlugin extends Plugin {
             getBridge().executeOnMainThread(() -> {
                 SessionWidgetProvider.refresh(context);
                 PetWidgetProvider.refresh(context);
+                StatsWidgetProvider.refresh(context);
             });
         }
         call.resolve();

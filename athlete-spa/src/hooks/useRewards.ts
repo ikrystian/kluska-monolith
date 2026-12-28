@@ -113,6 +113,8 @@ export interface AthleteStats {
   activeDays: number;
   currentStreakDays: number;
   longestStreakDays: number;
+  /** `YYYY-MM-DD`; null before the first active day. */
+  lastActiveDay?: string | null;
   runKm: number;
   runCount: number;
   prCount: number;
