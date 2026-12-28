@@ -1,4 +1,5 @@
 import { sanitizeServings, type FoodServing } from '@/lib/food-servings';
+import { parsePackageSize, type PackageSize } from '@/lib/package-size';
 
 export interface AIFoodResult {
     name: string;
@@ -12,6 +13,8 @@ export interface AIFoodResult {
     imageUrl?: string;
     /** Household portions with their weight in grams, so the athlete can log "1 sztuka" instead of weighing. */
     servings?: FoodServing[];
+    /** Net content of the package; only known for products found by barcode. */
+    packageSize?: PackageSize | null;
 }
 
 const JSON_FORMAT_RULES = `Zwróć WYŁĄCZNIE poprawny JSON (bez markdown, bez komentarzy) w formacie:
@@ -28,7 +31,7 @@ Zasady:
 - pomiń produkty, dla których nie znalazłeś wiarygodnych danych; jeśli brak jakichkolwiek, zwróć {"products":[]}`;
 
 /** Raw text answer of the food model; the web search tool is optional (it is slower and billed per search). */
-async function askFoodModel(systemPrompt: string, userContent: string, webSearch = true): Promise<string> {
+async function askFoodModel(systemPrompt: string, userContent: string, webSearch = true, signal?: AbortSignal): Promise<string> {
     const apiKey = process.env.OPEN_ROUTER_API_KEY;
     if (!apiKey) {
         throw new Error('Missing OPEN_ROUTER_API_KEY in environment variables.');
@@ -49,6 +52,7 @@ async function askFoodModel(systemPrompt: string, userContent: string, webSearch
             ],
         }),
         cache: 'no-store',
+        signal,
     });
 
     if (!response.ok) {
@@ -86,6 +90,7 @@ async function runFoodPrompt(systemPrompt: string, userContent: string): Promise
                 fat: Number(p.fat) || 0,
                 unit: typeof p.unit === 'string' ? p.unit : 'g',
                 servings: sanitizeServings(p.servings),
+                packageSize: parsePackageSize(p.package?.amount, p.package?.unit),
             }))
             // Sanity check: plausible values per 100g only, so bad AI data never lands in the DB
             .filter((p: AIFoodResult) =>
@@ -123,11 +128,40 @@ export async function searchFoodByBarcodeWithAI(barcode: string): Promise<AIFood
 ${JSON_FORMAT_RULES}
 - zwróć dokładnie JEDEN produkt, który najlepiej pasuje do tego kodu kreskowego
 - w polu "name" podaj pełną nazwę produktu wraz z marką
+- dodaj do produktu pole "package" z zawartością netto JEDNEGO opakowania z tym kodem, np. butelka soku 250 ml to "package":{"amount":250,"unit":"ml"}, baton 75 g to "package":{"amount":75,"unit":"g"}; dla wielopaku podaj zawartość jednej sztuki
+- "unit" w "package" to "g" albo "ml"; jeśli nie znalazłeś wiarygodnej gramatury, zwróć "package":null
 - jeśli nie potrafisz wiarygodnie zidentyfikować produktu po tym kodzie, zwróć {"products":[]}`,
         `Kod kreskowy: ${barcode}`
     );
 
     return results[0] ?? null;
+}
+
+/**
+ * Net content of a product that is already identified but has no package size
+ * in Open Food Facts. `null` when the model can't find it; throws when the
+ * model can't be reached or takes too long, as the athlete is waiting.
+ */
+export async function findPackageSizeWithAI(barcode: string, name: string, brand?: string): Promise<PackageSize | null> {
+    const content = await askFoodModel(
+        `Użytkownik poda kod kreskowy i nazwę produktu spożywczego. Wyszukaj w internecie zawartość netto JEDNEGO opakowania z tym kodem (dla wielopaku: jednej sztuki).
+Zwróć WYŁĄCZNIE poprawny JSON (bez markdown, bez komentarzy), np. {"amount":250,"unit":"ml"} dla butelki soku 250 ml albo {"amount":75,"unit":"g"} dla batona 75 g.
+Zasady:
+- "unit" to "g" albo "ml"; "amount" to number
+- nie zgaduj; jeśli nie znalazłeś wiarygodnej gramatury, zwróć {"amount":null,"unit":null}`,
+        `Kod kreskowy: ${barcode}\nProdukt: ${[brand, name].filter(Boolean).join(' ')}`,
+        true,
+        AbortSignal.timeout(15_000)
+    );
+
+    const jsonMatch = content.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) return null;
+    try {
+        const parsed = JSON.parse(jsonMatch[0]);
+        return parsePackageSize(parsed.amount, parsed.unit);
+    } catch {
+        return null;
+    }
 }
 
 const SERVING_RULES = `- "servings" to typowe miary domowe produktu, od 1 do 5 pozycji, najczęściej używana pierwsza; "grams" to waga JEDNEJ takiej miary w gramach

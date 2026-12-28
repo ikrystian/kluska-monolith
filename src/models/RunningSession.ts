@@ -25,6 +25,8 @@ export interface IRunningSession extends Document {
   programId?: string;
   /** Snapshot of the program's name at run time, so history survives edits/deletion. */
   programName?: string;
+  /** Skąd bieg pochodzi, gdy nie z aplikacji; ustawia tylko serwer. */
+  source?: 'gpx';
   /** Ustawiane atomowo przy przyznaniu nagród — bieg nagradzamy raz. */
   rewardedAt?: Date;
   /** Podsumowanie nagród (`RunRewardSummary`) — tylko serwer. */
@@ -57,6 +59,7 @@ const RunningSessionSchema = new Schema<IRunningSession>(
     points: { type: [RunningTrackPointSchema], default: undefined },
     programId: { type: String },
     programName: { type: String },
+    source: { type: String, enum: ['gpx'] },
     rewardedAt: { type: Date },
     rewards: { type: Schema.Types.Mixed },
     aiSummary: { type: String },

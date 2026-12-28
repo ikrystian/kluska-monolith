@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isGoalDirection } from '@/lib/adaptive-calories';
 import { getRequestUser } from '@/lib/api-auth';
 import { connectToDatabase } from '@/lib/mongodb';
 import { NutritionGoal } from '@/models/NutritionGoal';
 
 // PUT /api/athlete/nutrition/goal
-// Body: { dailyCalories, dailyProtein, dailyCarbs, dailyFat } — the athlete
+// Body: { dailyCalories, dailyProtein, dailyCarbs, dailyFat, direction? } — the athlete
 // sets their own daily target. The previous active goal (their own or one set
 // by a trainer) is closed rather than overwritten, so the history stays.
 export async function PUT(request: NextRequest) {
@@ -30,19 +31,27 @@ export async function PUT(request: NextRequest) {
             return NextResponse.json({ error: 'Invalid macro targets' }, { status: 400 });
         }
 
+        if (body.direction != null && !isGoalDirection(body.direction)) {
+            return NextResponse.json({ error: 'Invalid goal direction' }, { status: 400 });
+        }
+        const direction = body.direction ?? undefined;
+
         await connectToDatabase();
 
         const now = new Date();
-        await NutritionGoal.updateMany({ ownerId: user.id, isActive: true }, { $set: { isActive: false, endDate: now } });
-        const goal = await NutritionGoal.create({
-            ownerId: user.id,
-            dailyCalories,
-            dailyProtein,
-            dailyCarbs,
-            dailyFat,
-            startDate: now,
-            isActive: true,
-        });
+        const targets = { dailyCalories, dailyProtein, dailyCarbs, dailyFat };
+        // Same targets, only the direction named: still the same goal, so its age is kept.
+        let goal = direction
+            ? await NutritionGoal.findOneAndUpdate(
+                  { ownerId: user.id, isActive: true, trainerId: null, ...targets },
+                  { $set: { direction } },
+                  { returnDocument: 'after', sort: { startDate: -1 } }
+              )
+            : null;
+        if (!goal) {
+            await NutritionGoal.updateMany({ ownerId: user.id, isActive: true }, { $set: { isActive: false, endDate: now } });
+            goal = await NutritionGoal.create({ ownerId: user.id, ...targets, direction, startDate: now, isActive: true });
+        }
 
         return NextResponse.json({
             goal: {
@@ -50,6 +59,7 @@ export async function PUT(request: NextRequest) {
                 dailyProtein: goal.dailyProtein,
                 dailyCarbs: goal.dailyCarbs,
                 dailyFat: goal.dailyFat,
+                direction: goal.direction,
                 setByTrainer: false,
             },
         });

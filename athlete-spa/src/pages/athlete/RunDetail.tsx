@@ -20,7 +20,10 @@ import { useHeaderTitle } from '@/contexts/HeaderTitleContext';
 import { CoachSummaryBanner, RunDetailSkeleton, RunElevation, RunHero, RunInsights, RunSplits, type RunOverview } from '@/components/running/RunDetailSections';
 import { getRunningSessionName } from '@/components/running/running-format';
 import { NotFound } from '@/components/ui/states';
-import { Footprints } from 'lucide-react';
+import { Download, Footprints, Loader2 } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useSaveFile } from '@/hooks/useSaveFile';
+import { buildGpx } from '@/lib/gpx';
 import type { RunningSession, UserProfile } from '@/lib/types';
 import { formatNumber, t } from '@/i18n';
 
@@ -57,6 +60,8 @@ export default function RunDetailPage() {
 
   const runName = useMemo(() => (session ? getRunningSessionName(session) : null), [session]);
   useHeaderTitle(runName);
+
+  const { save: saveFile, isSaving: isExporting } = useSaveFile();
 
   const { data: records } = useRunRecords(session?.id ?? null);
 
@@ -171,6 +176,26 @@ export default function RunDetailPage() {
               <RouteMap polyline={session.polyline} segments={kmSegments} className="h-[340px]" />
             </Suspense>
           </div>
+          {isOwn && session.points && session.points.length > 1 && (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              className="mt-3"
+              disabled={isExporting}
+              onClick={() => {
+                const points = session.points ?? [];
+                void saveFile(async () => ({
+                  name: `bieg-${session.date.slice(0, 10)}.gpx`,
+                  text: buildGpx(points, runName ?? t('Bieg')),
+                  type: 'application/gpx+xml',
+                }));
+              }}
+            >
+              {isExporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+              {t('Eksportuj GPX')}
+            </Button>
+          )}
         </section>
       )}
 

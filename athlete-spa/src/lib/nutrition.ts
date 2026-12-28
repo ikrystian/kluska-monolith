@@ -76,6 +76,8 @@ export interface DiaryGoal {
     dailyProtein: number;
     dailyCarbs: number;
     dailyFat: number;
+    /** Missing on goals set before the app asked for it. */
+    direction?: 'cut' | 'keep' | 'bulk';
     /** The active goal was set by the athlete's trainer rather than by the athlete. */
     setByTrainer?: boolean;
 }
@@ -293,6 +295,14 @@ export function matchSplit(calories: number, targets: MacroTargets): MacroSplitI
         }
     }
     return null;
+}
+
+/** Macros of a goal moved to a new calorie target: a preset stays that preset, hand-typed grams scale. */
+export function macrosForCalories(goal: DiaryGoal, calories: number): MacroTargets {
+    const split = matchSplit(goal.dailyCalories, goal);
+    if (split) return macrosForSplit(calories, split);
+    const scale = (grams: number) => Math.round((grams * calories) / Math.max(1, goal.dailyCalories));
+    return { dailyProtein: scale(goal.dailyProtein), dailyCarbs: scale(goal.dailyCarbs), dailyFat: scale(goal.dailyFat) };
 }
 
 export const macroCalories = (targets: MacroTargets) => targets.dailyProtein * 4 + targets.dailyCarbs * 4 + targets.dailyFat * 9;

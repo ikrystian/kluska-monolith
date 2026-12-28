@@ -1,20 +1,20 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Activity, Bike, Clock, Flame, Gauge, HeartPulse, Mountain, Route, SlidersHorizontal, Trash2, Zap, type LucideIcon } from 'lucide-react';
+import { Activity, Bike, Flame, Gauge, HeartPulse, Mountain, SlidersHorizontal, Trash2, Zap, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDeleteDoc, useDoc } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { haptic } from '@/lib/haptics';
 import { useHeaderTitle } from '@/contexts/HeaderTitleContext';
-import { tint } from '@/components/profile/profile-ui';
 import type { CyclingSession } from '@/lib/types';
-import { RIDE_COLOR, RIDE_TYPE_LABEL, formatRideClock, rideSpeed, speedValue } from '@/components/cycling/cycling-format';
+import { RideHero } from '@/components/cycling/RideHero';
+import { RIDE_COLOR, RIDE_TYPE_LABEL, speedValue } from '@/components/cycling/cycling-format';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { StatTile } from '@/components/ui/stat';
 import { SectionHeader } from '@/components/ui/section';
 import { NotFound } from '@/components/ui/states';
-import { formatDate, formatDecimal, formatNumber, t } from '@/i18n';
+import { formatNumber, t } from '@/i18n';
 
 /** One ride: every metric that was entered, nothing more. Outdoor rides will add the route map here. */
 export default function CyclingDetailPage() {
@@ -31,7 +31,7 @@ export default function CyclingDetailPage() {
   if (isLoading) {
     return (
       <div className="page space-y-6">
-        <Skeleton className="h-28 w-full rounded-2xl" />
+        <Skeleton className="-mx-4 -mt-2 h-[27rem] w-auto rounded-none" />
         <div className="grid grid-cols-2 gap-3">
           {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-24 rounded-2xl" />
@@ -53,11 +53,8 @@ export default function CyclingDetailPage() {
     );
   }
 
-  const speed = rideSpeed(session);
+  // Distance, time and average speed are in the hero.
   const stats: { icon: LucideIcon; label: string; value: string; unit?: string }[] = [
-    { icon: Clock, label: t('Czas'), value: formatRideClock(session.duration) },
-    ...(session.distance ? [{ icon: Route, label: t('Dystans'), value: formatDecimal(session.distance, 2), unit: 'km' }] : []),
-    ...(speed ? [{ icon: Gauge, label: t('Śr. prędkość'), value: speedValue(speed), unit: 'km/h' }] : []),
     ...(session.maxSpeed ? [{ icon: Gauge, label: t('Maks. prędkość'), value: speedValue(session.maxSpeed), unit: 'km/h' }] : []),
     ...(session.avgPower ? [{ icon: Zap, label: t('Śr. moc'), value: String(Math.round(session.avgPower)), unit: 'W' }] : []),
     ...(session.maxPower ? [{ icon: Zap, label: t('Maks. moc'), value: String(Math.round(session.maxPower)), unit: 'W' }] : []),
@@ -84,25 +81,15 @@ export default function CyclingDetailPage() {
 
   return (
     <div className="page space-y-6">
-      <section className="flex items-center gap-3 rounded-2xl p-4" style={{ backgroundColor: tint(RIDE_COLOR, 12) }}>
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-white" style={{ backgroundColor: RIDE_COLOR }}>
-          <Bike className="h-6 w-6" />
-        </span>
-        <div className="min-w-0">
-          <p className="text-xs font-semibold" style={{ color: RIDE_COLOR }}>
-            {RIDE_TYPE_LABEL[session.rideType ?? 'stationary']}
-          </p>
-          <p className="truncate text-[15px] font-semibold first-letter:uppercase">
-            {formatDate(new Date(session.date), 'EEEE, d MMMM yyyy, HH:mm')}
-          </p>
-        </div>
-      </section>
+      <RideHero session={session} />
 
-      <div className="grid grid-cols-2 gap-2.5">
-        {stats.map(stat => (
-          <StatTile key={stat.label} color={RIDE_COLOR} {...stat} />
-        ))}
-      </div>
+      {stats.length > 0 && (
+        <div className="grid grid-cols-2 gap-2.5">
+          {stats.map(stat => (
+            <StatTile key={stat.label} color={RIDE_COLOR} {...stat} />
+          ))}
+        </div>
+      )}
 
       {session.notes && (
         <section>

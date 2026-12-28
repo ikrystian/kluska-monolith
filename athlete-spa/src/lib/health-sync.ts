@@ -2,7 +2,7 @@ import { Capacitor } from '@capacitor/core';
 import { Browser } from '@capacitor/browser';
 import { apiFetchRemote, getApiBaseUrl, getStoredToken } from '@/lib/api-client';
 import { invalidateMatching } from '@/lib/cache-invalidation';
-import { copyToClipboard } from '@/lib/clipboard';
+import { deliverTextFile, type FileDelivery } from '@/lib/file-export';
 import { getDeviceId } from '@/lib/device-id';
 import {
   getGrantedHealthPermissions,
@@ -590,43 +590,10 @@ export async function deleteAllHealthData(): Promise<void> {
   invalidateHealthReads();
 }
 
-/** How the export reached the user; `cancelled` when they closed the share sheet. */
-export type HealthExportDelivery = 'file' | 'shared' | 'clipboard' | 'cancelled';
-
-/**
- * Hands the user their own synced data as a JSON file. A browser downloads it.
- * The Android WebView can neither download a file nor (usually) share one, so
- * there the JSON goes to the share sheet when it exists and to the clipboard
- * otherwise.
- */
-export async function downloadHealthExport(): Promise<HealthExportDelivery> {
+/** Hands the user their own synced data as a JSON file. */
+export async function downloadHealthExport(): Promise<FileDelivery> {
   const data = await healthRequest<unknown>(`${HEALTH_API_PREFIX}/export`);
-  const json = JSON.stringify(data, null, 2);
-  const fileName = `dane-o-zdrowiu-${localDateKey()}.json`;
-
-  if (!Capacitor.isNativePlatform()) {
-    const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = fileName;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    return 'file';
-  }
-
-  try {
-    const file = new File([json], fileName, { type: 'application/json' });
-    if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
-      await navigator.share({ files: [file], title: fileName });
-      return 'shared';
-    }
-  } catch (error) {
-    if ((error as { name?: string } | null)?.name === 'AbortError') return 'cancelled';
-    // Sharing failed for another reason: fall back to the clipboard.
-  }
-
-  if (await copyToClipboard(json)) return 'clipboard';
-  throw new HealthRequestError('export_failed');
+  const delivery = await deliverTextFile(`dane-o-zdrowiu-${localDateKey()}.json`, JSON.stringify(data, null, 2), 'application/json');
+  if (!delivery) throw new HealthRequestError('export_failed');
+  return delivery;
 }

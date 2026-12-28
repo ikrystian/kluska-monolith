@@ -95,11 +95,8 @@ export function AppHeader() {
                     isToday && 'text-[clamp(1.125rem,calc((100vw-160px)/6.3),1.875rem)]'
                   )}
                 >
-                  {isToday ? (
-                    <BrandTitle text={screenTitle} />
-                  ) : (
-                    <span className="truncate"><span className="mr-0.5 text-primary">#</span>{screenTitle}</span>
-                  )}
+                  {/* Keyed so a new screen always opens on its title, never mid-logo. */}
+                  <BrandTitle key={`${pathname}:${screenTitle}`} text={screenTitle} />
                   {snow && <FrostSparkle className="h-3.5 w-3.5 shrink-0 text-sky-400/80 dark:text-sky-200/80" />}
                 </span>
               )}

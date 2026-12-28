@@ -19,6 +19,8 @@ export interface ICustomProduct extends Document {
     imageUrl?: string;
     /** Household portions ("1 sztuka", "1 szklanka") with their weight in grams. */
     servings?: IProductServing[];
+    /** When the package size was looked up (found or not), so a scan doesn't ask for it again. */
+    packageCheckedAt?: Date;
     trainerId?: string;
     source: 'manual' | 'ai';
     createdAt: Date;
@@ -40,6 +42,7 @@ const CustomProductSchema: Schema = new Schema(
             type: [new Schema({ label: { type: String, required: true }, grams: { type: Number, required: true } }, { _id: false })],
             default: undefined,
         },
+        packageCheckedAt: { type: Date },
         // AI-sourced products are global (no trainerId) so every trainer can reuse them
         trainerId: { type: String, index: true },
         source: { type: String, enum: ['manual', 'ai'], default: 'manual' },

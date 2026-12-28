@@ -464,35 +464,35 @@ function ExerciseRail({ statuses, activeIndex, onSelect }: {
         const isActive = i === activeIndex;
         return (
           <Fragment key={i}>
-          <button
-            ref={el => { chipRefs.current[i] = el; }}
-            type="button"
-            onClick={() => onSelect(i)}
-            aria-label={t('Ćwiczenie {number}: {name}', { number: i + 1, name: status.name })}
-            aria-current={isActive}
-            className={cn(
-              'flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full font-display text-lg font-bold tabular-nums transition-colors press',
-              isActive
-                ? 'bg-foreground px-3.5 text-background'
-                : status.isComplete
-                  ? 'w-9 bg-volt/15 text-volt'
-                  : 'w-9 bg-card text-muted-foreground'
-            )}
-          >
-            {isActive ? (
-              <>
-                {status.label ?? i + 1}
-                <span className="max-w-[9rem] truncate font-body text-[13px] font-semibold">
-                  {status.name}
-                </span>
-              </>
-            ) : status.isComplete ? (
-              <Check className="h-4 w-4" />
-            ) : (
-              status.label ?? i + 1
-            )}
-          </button>
-          {status.linkedWithNext && <span aria-hidden className="-mx-1.5 h-0.5 w-1.5 shrink-0 self-center bg-primary" />}
+            <button
+              ref={el => { chipRefs.current[i] = el; }}
+              type="button"
+              onClick={() => onSelect(i)}
+              aria-label={t('Ćwiczenie {number}: {name}', { number: i + 1, name: status.name })}
+              aria-current={isActive}
+              className={cn(
+                'flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full font-display text-lg font-bold tabular-nums transition-colors press',
+                isActive
+                  ? 'bg-foreground px-3.5 text-background'
+                  : status.isComplete
+                    ? 'w-9 bg-volt/15 text-volt'
+                    : 'w-9 bg-card text-muted-foreground'
+              )}
+            >
+              {isActive ? (
+                <>
+                  {status.label ?? i + 1}
+                  <span className="max-w-[9rem] truncate font-body text-[13px] font-semibold">
+                    {status.name}
+                  </span>
+                </>
+              ) : status.isComplete ? (
+                <Check className="h-4 w-4" />
+              ) : (
+                status.label ?? i + 1
+              )}
+            </button>
+            {status.linkedWithNext && <span aria-hidden className="-mx-1.5 h-0.5 w-1.5 shrink-0 self-center bg-primary" />}
           </Fragment>
         );
       })}
@@ -1107,76 +1107,76 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
 
     return (
       <>
-      {liveWidget}
-      <div className="no-scrollbar flex h-full flex-col overflow-y-auto">
-        <div className="flex-1 space-y-3 pt-2">
-          <div className="rounded-2xl bg-primary p-4 text-primary-foreground ring-1 ring-inset ring-white/10">
-            <p className="text-[13px] font-semibold opacity-80">{t('Dobra robota!')}</p>
-            <h2 className="mt-1 line-clamp-2 font-display text-[3rem] font-bold uppercase leading-[0.95]">{form.getValues('workoutName')}</h2>
-          </div>
-
-          <StatRow
-            items={[
-              { value: elapsedMinutes, label: pluralForm(elapsedMinutes, 'minuta', 'minuty', 'minut') },
-              { value: loggedSetsCount, label: pluralForm(loggedSetsCount, 'seria', 'serie', 'serii') },
-              { value: Math.round(finishedVolume).toLocaleString(localeTag()), label: t('kg objętości') },
-            ]}
-          />
-
-          <DetectedGym status={workoutGym.status} match={workoutGym.match} onDismiss={workoutGym.dismiss} />
-
-          {photoPreview && (
-            // 9:16 frame, sized by height so it stays fully visible on phones.
-            <div className="relative mx-auto h-[min(60svh,28rem)] aspect-[9/16] overflow-hidden rounded-2xl bg-muted">
-              <img src={photoPreview} alt={t('Podgląd zdjęcia')} className="absolute inset-0 h-full w-full object-cover" />
+        {liveWidget}
+        <div className="no-scrollbar flex h-full flex-col overflow-y-auto">
+          <div className="flex-1 space-y-3 pt-2">
+            <div className="rounded-2xl bg-primary p-4 text-primary-foreground ring-1 ring-inset ring-white/10">
+              <p className="text-[13px] font-semibold opacity-80">{t('Dobra robota!')}</p>
+              <h2 className="mt-1 line-clamp-2 font-display text-[3rem] font-bold uppercase leading-[0.95]">{form.getValues('workoutName')}</h2>
             </div>
-          )}
-          <div className="grid grid-cols-2 gap-2">
-            <Button variant="secondary" className="w-full" onClick={() => cameraInputRef.current?.click()}>
-              <Camera /> {photoFile ? t('Zrób nowe') : t('Zrób zdjęcie')}
-            </Button>
-            <Button variant="secondary" className="w-full" onClick={() => photoInputRef.current?.click()}>
-              <ImageIcon /> {photoFile ? t('Wybierz inne') : t('Z galerii')}
-            </Button>
-          </div>
-          {/* `capture` opens the phone camera straight away; the plain input lets
+
+            <StatRow
+              items={[
+                { value: elapsedMinutes, label: pluralForm(elapsedMinutes, 'minuta', 'minuty', 'minut') },
+                { value: loggedSetsCount, label: pluralForm(loggedSetsCount, 'seria', 'serie', 'serii') },
+                { value: Math.round(finishedVolume).toLocaleString(localeTag()), label: t('kg objętości') },
+              ]}
+            />
+
+            <DetectedGym status={workoutGym.status} match={workoutGym.match} onDismiss={workoutGym.dismiss} />
+
+            {photoPreview && (
+              // 9:16 frame, sized by height so it stays fully visible on phones.
+              <div className="relative mx-auto h-[min(60svh,28rem)] aspect-[9/16] overflow-hidden rounded-2xl bg-muted">
+                <img src={photoPreview} alt={t('Podgląd zdjęcia')} className="absolute inset-0 h-full w-full object-cover" />
+              </div>
+            )}
+            <div className="grid grid-cols-2 gap-2">
+              <Button variant="secondary" className="w-full" onClick={() => cameraInputRef.current?.click()}>
+                <Camera /> {photoFile ? t('Zrób nowe') : t('Zrób zdjęcie')}
+              </Button>
+              <Button variant="secondary" className="w-full" onClick={() => photoInputRef.current?.click()}>
+                <ImageIcon /> {photoFile ? t('Wybierz inne') : t('Z galerii')}
+              </Button>
+            </div>
+            {/* `capture` opens the phone camera straight away; the plain input lets
               the athlete pick an existing shot from the gallery. */}
-          <input type="file" ref={cameraInputRef} accept="image/*" capture="environment" onChange={handlePhotoChange} className="hidden" />
-          <input type="file" ref={photoInputRef} accept="image/*" onChange={handlePhotoChange} className="hidden" />
-          <ImageCropDialog
-            file={photoToCrop}
-            aspect={STORY_ASPECT}
-            title={t('Przytnij zdjęcie')}
-            description={t('Ustaw ramkę w proporcjach 9:16, aby kadr pasował do relacji na telefonie.')}
-            onCancel={() => setPhotoToCrop(null)}
-            onConfirm={handleCroppedPhoto}
-          />
-        </div>
+            <input type="file" ref={cameraInputRef} accept="image/*" capture="environment" onChange={handlePhotoChange} className="hidden" />
+            <input type="file" ref={photoInputRef} accept="image/*" onChange={handlePhotoChange} className="hidden" />
+            <ImageCropDialog
+              file={photoToCrop}
+              aspect={STORY_ASPECT}
+              title={t('Przytnij zdjęcie')}
+              description={t('Ustaw ramkę w proporcjach 9:16, aby kadr pasował do relacji na telefonie.')}
+              onCancel={() => setPhotoToCrop(null)}
+              onConfirm={handleCroppedPhoto}
+            />
+          </div>
 
-        <div className="space-y-1 pb-2 pt-4">
-          <Button onClick={form.handleSubmit(handleSaveWorkout)} className="w-full" size="lg" disabled={isSaving}>
-            {isSaving ? <Loader2 className="animate-spin" /> : <Save />}
-            {t('Zapisz trening')}
-          </Button>
-          <Button onClick={handleBackToWorkout} variant="ghost" className="w-full">{t('Wróć do treningu')}</Button>
+          <div className="space-y-1 pb-2 pt-4">
+            <Button onClick={form.handleSubmit(handleSaveWorkout)} className="w-full" size="lg" disabled={isSaving}>
+              {isSaving ? <Loader2 className="animate-spin" /> : <Save />}
+              {t('Zapisz trening')}
+            </Button>
+            <Button onClick={handleBackToWorkout} variant="ghost" className="w-full">{t('Wróć do treningu')}</Button>
 
-          <ConfirmDialog
-            trigger={
-              <Button variant="ghost" className="w-full text-destructive active:text-destructive">{t('Odrzuć bez zapisywania')}</Button>
-            }
-            title={t('Odrzucić trening?')}
-            description={loggedSetsCount > 0
-            ? t('Stracisz bezpowrotnie {sets} i {minutes} pracy. Tego nie da się cofnąć.', {
-              sets: setsLabel(loggedSetsCount),
-              minutes: plural(elapsedMinutes, 'minuta', 'minuty', 'minut'),
-            })
-            : t('Sesja zostanie usunięta bez zapisu. Tego nie da się cofnąć.')}
-            confirmLabel={loggedSetsCount > 0 ? t('Zaryzykuję, odrzuć') : t('Odrzuć')}
-            cancelLabel={t('Wróć do treningu')}
-            onConfirm={handleDiscardWorkout}
-          />
+            <ConfirmDialog
+              trigger={
+                <Button variant="ghost" className="w-full text-destructive active:text-destructive">{t('Odrzuć bez zapisywania')}</Button>
+              }
+              title={t('Odrzucić trening?')}
+              description={loggedSetsCount > 0
+                ? t('Stracisz bezpowrotnie {sets} i {minutes} pracy. Tego nie da się cofnąć.', {
+                  sets: setsLabel(loggedSetsCount),
+                  minutes: plural(elapsedMinutes, 'minuta', 'minuty', 'minut'),
+                })
+                : t('Sesja zostanie usunięta bez zapisu. Tego nie da się cofnąć.')}
+              confirmLabel={loggedSetsCount > 0 ? t('Zaryzykuję, odrzuć') : t('Odrzuć')}
+              cancelLabel={t('Wróć do treningu')}
+              onConfirm={handleDiscardWorkout}
+            />
+          </div>
         </div>
-      </div>
       </>
     )
   }
@@ -1188,207 +1188,207 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
 
   return (
     <>
-    {liveWidget}
-    <div className="relative flex h-full min-h-0 flex-col">
-      <FormProvider {...form}>
-        <form onSubmit={form.handleSubmit(() => {
-          // No sets were ever added: there is nothing to save, so end the session without the summary.
-          if (countSets(form.getValues('exerciseSeries')).total === 0) {
-            handleDiscardWorkout();
-            return;
-          }
-          setIsFinished(true);
-        }, (errors) => {
-          console.error("Validation errors:", errors);
-          toast({
-            title: t('Błąd walidacji'),
-            description: t('Sprawdź czy wszystkie wymagane pola są wypełnione poprawnie.'),
-            variant: "destructive",
-          });
-        })} className="flex flex-col h-full">
+      {liveWidget}
+      <div className="relative flex h-full min-h-0 flex-col">
+        <FormProvider {...form}>
+          <form onSubmit={form.handleSubmit(() => {
+            // No sets were ever added: there is nothing to save, so end the session without the summary.
+            if (countSets(form.getValues('exerciseSeries')).total === 0) {
+              handleDiscardWorkout();
+              return;
+            }
+            setIsFinished(true);
+          }, (errors) => {
+            console.error("Validation errors:", errors);
+            toast({
+              title: t('Błąd walidacji'),
+              description: t('Sprawdź czy wszystkie wymagane pola są wypełnione poprawnie.'),
+              variant: "destructive",
+            });
+          })} className="flex flex-col h-full">
 
-          {/* Session bar: what, how far, how long, and the way out */}
-          <div className="mb-2 shrink-0 pt-2">
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  haptic('tap');
-                  setIsHeaderExpanded(expanded => !expanded);
-                }}
-                className="min-w-0 flex-1 text-left active:opacity-70"
-                aria-expanded={isHeaderExpanded}
-                aria-label={t('Ustawienia treningu')}
-              >
-                <span className="flex items-center gap-1">
-                  <span className="truncate text-[15px] font-semibold leading-tight"><WorkoutTitle control={form.control} /></span>
-                  <ChevronDown className={cn('h-4 w-4 shrink-0 text-muted-foreground transition-transform', isHeaderExpanded && 'rotate-180')} />
-                </span>
-                <span className="block text-xs tabular-nums text-muted-foreground">
-                  <SessionCounts control={form.control} />
-                </span>
-              </button>
+            {/* Session bar: what, how far, how long, and the way out */}
+            <div className="mb-2 shrink-0 pt-2">
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    haptic('tap');
+                    setIsHeaderExpanded(expanded => !expanded);
+                  }}
+                  className="min-w-0 flex-1 text-left active:opacity-70"
+                  aria-expanded={isHeaderExpanded}
+                  aria-label={t('Ustawienia treningu')}
+                >
+                  <span className="flex items-center gap-1">
+                    <span className="truncate text-[15px] font-semibold leading-tight"><WorkoutTitle control={form.control} /></span>
+                    <ChevronDown className={cn('h-4 w-4 shrink-0 text-muted-foreground transition-transform', isHeaderExpanded && 'rotate-180')} />
+                  </span>
+                  <span className="block text-xs tabular-nums text-muted-foreground">
+                    <SessionCounts control={form.control} />
+                  </span>
+                </button>
 
-              <SegmentedControl
-                size="sm"
-                label={t('Przełącznik widoku')}
-                options={[
-                  { value: 'list', label: null, icon: LayoutList, ariaLabel: t('Widok listy') },
-                  { value: 'carousel', label: null, icon: GalleryHorizontal, ariaLabel: t('Widok karuzeli') },
-                ]}
-                value={viewMode}
-                onChange={handleViewModeChange}
-              />
+                <SegmentedControl
+                  size="sm"
+                  label={t('Przełącznik widoku')}
+                  options={[
+                    { value: 'list', label: null, icon: LayoutList, ariaLabel: t('Widok listy') },
+                    { value: 'carousel', label: null, icon: GalleryHorizontal, ariaLabel: t('Widok karuzeli') },
+                  ]}
+                  value={viewMode}
+                  onChange={handleViewModeChange}
+                />
 
-              <ElapsedClock startTime={startTime} />
-              <Button type="submit" size="sm" variant="volt">
-                {t('Zakończ')}
-              </Button>
+                <ElapsedClock startTime={startTime} />
+                <Button type="submit" size="sm" variant="volt">
+                  {t('Zakończ')}
+                </Button>
+              </div>
+
+              <SessionSegments control={form.control} />
+
+              {isHeaderExpanded && (
+                <div className="mt-2.5 flex items-center gap-2">
+                  <FormField
+                    control={form.control}
+                    name="workoutName"
+                    render={({ field }) => (
+                      <FormItem className="min-w-0 flex-1 space-y-0">
+                        <FormControl>
+                          <Input {...field} aria-label={t('Nazwa treningu')} className="h-10 text-[15px] font-semibold" />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              )}
+
+              {spotifyWidgetVisible && <SpotifyWidget className="mt-2.5" />}
             </div>
 
-            <SessionSegments control={form.control} />
-
-            {isHeaderExpanded && (
-              <div className="mt-2.5 flex items-center gap-2">
-                <FormField
-                  control={form.control}
-                  name="workoutName"
-                  render={({ field }) => (
-                    <FormItem className="min-w-0 flex-1 space-y-0">
-                      <FormControl>
-                        <Input {...field} aria-label={t('Nazwa treningu')} className="h-10 text-[15px] font-semibold" />
-                      </FormControl>
-                    </FormItem>
-                  )}
+            {/* Main Content - Conditional based on view mode */}
+            {viewMode === 'carousel' ? (
+              <div className="flex-1 min-h-0 overflow-hidden pb-1">
+                <CarouselWorkoutView
+                  allExercises={allExercises}
+                  isLoadingExercises={isLoadingExercises}
+                  onSetComplete={handleSetComplete}
+                  onAddExercise={handleAddExercise}
+                  onRemoveExercise={handleRemoveExercise}
+                  onToggleSuperset={handleToggleSuperset}
+                  userId={user?.uid || null}
+                  onFinishWorkout={() => setIsFinished(true)}
+                  completedElsewhere={carouselCompletion}
                 />
               </div>
+            ) : (
+              <>
+                {/* Exercise Rail - orientation + jump navigation */}
+                <LiveExerciseRail
+                  control={form.control}
+                  exercises={allExercises}
+                  activeIndex={activeExerciseIndex}
+                  onSelect={setActiveExerciseIndex}
+                />
+
+                {/* List View - Scrollable */}
+                <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto pb-24">
+                  {currentExercise ? (
+                    <div className={newExerciseId === currentExercise.exerciseId ? 'animate-slide-in-up' : ''}>
+                      <LiveSupersetInfo control={form.control} exercises={allExercises} index={activeExerciseIndex} />
+                      <ExerciseCard
+                        key={currentExercise.id}
+                        index={activeExerciseIndex}
+                        exerciseDetails={exerciseDetails}
+                        onRemoveExercise={removeExerciseAt}
+                        isLoadingExercises={isLoadingExercises}
+                        userId={user?.uid || null}
+                        onSetCompleted={handleSetCompleted}
+                      />
+                      <LiveSupersetLink control={form.control} index={activeExerciseIndex} onToggle={handleToggleSuperset} />
+                    </div>
+                  ) : (
+                    <EmptyState icon={Dumbbell} title={t('Pusty trening')} description={t('Dodaj pierwsze ćwiczenie, aby zacząć.')} className="mt-4" />
+                  )}
+                </div>
+
+                {/* Docked controls: thumb reach, always in the same place. */}
+                <div id="docker-control" className="app-column fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/95 px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2">
+                  <div className="flex items-center gap-2">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="icon"
+                      aria-label={t('Poprzednie ćwiczenie')}
+                      disabled={activeExerciseIndex === 0 || fields.length === 0}
+                      onClick={() => setActiveExerciseIndex(prev => prev - 1)}
+                    >
+                      <ArrowLeft className="h-5 w-5" />
+                    </Button>
+
+                    <AddExerciseSheet onAddExercise={handleAddExercise} />
+
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      aria-label={t('Następne ćwiczenie')}
+                      disabled={activeExerciseIndex === fields.length - 1 || fields.length === 0}
+                      onClick={() => setActiveExerciseIndex(prev => prev + 1)}
+                      className="h-11 min-w-0 flex-1 justify-between gap-2 px-3 text-sm"
+                    >
+                      <span className="truncate">
+                        {exerciseNameAt(activeExerciseIndex + 1) ?? t('To ostatnie')}
+                      </span>
+                      <ArrowRight className="h-5 w-5 shrink-0" />
+                    </Button>
+
+                    {/* Leaves the view only — the workout stays active and can be resumed. */}
+                    <Button asChild variant="secondary" size="icon" aria-label={t('Panel główny')}>
+                      <Link to="/athlete/dashboard">
+                        <House className="h-5 w-5" />
+                      </Link>
+                    </Button>
+                  </div>
+                </div>
+
+                {/* Rest countdown: big enough to read from the bench */}
+                <AnimatePresence>
+                  {isResting && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 16 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 16 }}
+                      className="app-column fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-40 px-2 pb-1.5"
+                    >
+                      <RestCountdown deadline={restTimer.deadline} totalDuration={restTimer.totalDuration}>
+                        <span className="min-w-0 flex-1 truncate text-[13px] font-semibold opacity-80">{t('Przerwa')}</span>
+                        <button
+                          type="button"
+                          onClick={() => restTimer.addTime(15)}
+                          aria-label={t('Wydłuż przerwę o 15 sekund')}
+                          className="press h-10 shrink-0 rounded-xl bg-black/15 px-3 text-sm font-semibold tabular-nums active:bg-black/25"
+                        >
+                          +15 s
+                        </button>
+                        <button
+                          type="button"
+                          onClick={dismissRest}
+                          aria-label={t('Pomiń przerwę')}
+                          className="press grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-black/15 active:bg-black/25"
+                        >
+                          <X className="h-5 w-5" />
+                        </button>
+                      </RestCountdown>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </>
             )}
 
-            {spotifyWidgetVisible && <SpotifyWidget className="mt-2.5" />}
-          </div>
-
-          {/* Main Content - Conditional based on view mode */}
-          {viewMode === 'carousel' ? (
-            <div className="flex-1 min-h-0 overflow-hidden pb-1">
-              <CarouselWorkoutView
-                allExercises={allExercises}
-                isLoadingExercises={isLoadingExercises}
-                onSetComplete={handleSetComplete}
-                onAddExercise={handleAddExercise}
-                onRemoveExercise={handleRemoveExercise}
-                onToggleSuperset={handleToggleSuperset}
-                userId={user?.uid || null}
-                onFinishWorkout={() => setIsFinished(true)}
-                completedElsewhere={carouselCompletion}
-              />
-            </div>
-          ) : (
-            <>
-              {/* Exercise Rail - orientation + jump navigation */}
-              <LiveExerciseRail
-                control={form.control}
-                exercises={allExercises}
-                activeIndex={activeExerciseIndex}
-                onSelect={setActiveExerciseIndex}
-              />
-
-              {/* List View - Scrollable */}
-              <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto pb-24">
-                {currentExercise ? (
-                  <div className={newExerciseId === currentExercise.exerciseId ? 'animate-slide-in-up' : ''}>
-                    <LiveSupersetInfo control={form.control} exercises={allExercises} index={activeExerciseIndex} />
-                    <ExerciseCard
-                      key={currentExercise.id}
-                      index={activeExerciseIndex}
-                      exerciseDetails={exerciseDetails}
-                      onRemoveExercise={removeExerciseAt}
-                      isLoadingExercises={isLoadingExercises}
-                      userId={user?.uid || null}
-                      onSetCompleted={handleSetCompleted}
-                    />
-                    <LiveSupersetLink control={form.control} index={activeExerciseIndex} onToggle={handleToggleSuperset} />
-                  </div>
-                ) : (
-                  <EmptyState icon={Dumbbell} title={t('Pusty trening')} description={t('Dodaj pierwsze ćwiczenie, aby zacząć.')} className="mt-4" />
-                )}
-              </div>
-
-              {/* Docked controls: thumb reach, always in the same place. */}
-              <div id="docker-control" className="app-column fixed inset-x-0 bottom-0 z-40 border-t border-border/70 bg-background/95 px-3 pb-[calc(0.5rem+env(safe-area-inset-bottom))] pt-2">
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    size="icon"
-                    aria-label={t('Poprzednie ćwiczenie')}
-                    disabled={activeExerciseIndex === 0 || fields.length === 0}
-                    onClick={() => setActiveExerciseIndex(prev => prev - 1)}
-                  >
-                    <ArrowLeft className="h-5 w-5" />
-                  </Button>
-
-                  <AddExerciseSheet onAddExercise={handleAddExercise} />
-
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    aria-label={t('Następne ćwiczenie')}
-                    disabled={activeExerciseIndex === fields.length - 1 || fields.length === 0}
-                    onClick={() => setActiveExerciseIndex(prev => prev + 1)}
-                    className="h-11 min-w-0 flex-1 justify-between gap-2 px-3 text-sm"
-                  >
-                    <span className="truncate">
-                      {exerciseNameAt(activeExerciseIndex + 1) ?? t('To ostatnie')}
-                    </span>
-                    <ArrowRight className="h-5 w-5 shrink-0" />
-                  </Button>
-
-                  {/* Leaves the view only — the workout stays active and can be resumed. */}
-                  <Button asChild variant="secondary" size="icon" aria-label={t('Panel główny')}>
-                    <Link to="/athlete/dashboard">
-                      <House className="h-5 w-5" />
-                    </Link>
-                  </Button>
-                </div>
-              </div>
-
-              {/* Rest countdown: big enough to read from the bench */}
-              <AnimatePresence>
-                {isResting && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 16 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: 16 }}
-                    className="app-column fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-40 px-2 pb-1.5"
-                  >
-                    <RestCountdown deadline={restTimer.deadline} totalDuration={restTimer.totalDuration}>
-                      <span className="min-w-0 flex-1 truncate text-[13px] font-semibold opacity-80">{t('Przerwa')}</span>
-                      <button
-                        type="button"
-                        onClick={() => restTimer.addTime(15)}
-                        aria-label={t('Wydłuż przerwę o 15 sekund')}
-                        className="press h-10 shrink-0 rounded-xl bg-black/15 px-3 text-sm font-semibold tabular-nums active:bg-black/25"
-                      >
-                        +15 s
-                      </button>
-                      <button
-                        type="button"
-                        onClick={dismissRest}
-                        aria-label={t('Pomiń przerwę')}
-                        className="press grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-black/15 active:bg-black/25"
-                      >
-                        <X className="h-5 w-5" />
-                      </button>
-                    </RestCountdown>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </>
-          )}
-
-        </form>
-      </FormProvider>
-    </div>
+          </form>
+        </FormProvider>
+      </div>
     </>
   )
 }
@@ -1647,7 +1647,10 @@ function RirButton({
   );
 }
 
-/** Numeric set input flanked by `-` and `+` stepper buttons. */
+/**
+ * Numeric set input flanked by `-` and `+` stepper buttons. The number keeps
+ * room for its digits; the buttons take the rest, up to 36px for the finger.
+ */
 function SetStepperInput({
   value,
   onChange,
@@ -1690,7 +1693,10 @@ function SetStepperInput({
   return (
     <div
       className={cn(
-        'flex h-11 min-w-0 items-center overflow-hidden rounded-xl transition-colors',
+        'grid h-11 min-w-0 items-center overflow-hidden rounded-xl transition-colors',
+        inputMode === 'decimal'
+          ? 'grid-cols-[minmax(1.25rem,2.25rem)_minmax(2.5rem,1fr)_minmax(1.25rem,2.25rem)]'
+          : 'grid-cols-[minmax(1.25rem,2.25rem)_minmax(1.5rem,1fr)_minmax(1.25rem,2.25rem)] max-[350px]:grid-cols-[1.25rem_minmax(0,1fr)_1.25rem]',
         isCompleted
           ? 'bg-transparent'
           : isActive
@@ -1703,9 +1709,9 @@ function SetStepperInput({
         type="button"
         onClick={() => adjust(-stepDelta)}
         aria-label={decreaseLabel}
-        className="grid h-full w-5 shrink-0 place-items-center text-muted-foreground transition-colors press active:bg-foreground/10 active:text-foreground sm:w-5"
+        className="grid h-full w-full place-items-center text-muted-foreground transition-colors press active:bg-foreground/10 active:text-foreground"
       >
-        <Minus className="h-3 w-3 sm:h-3.5 sm:w-3.5" strokeWidth={2.5} />
+        <Minus className="h-3.5 w-3.5" strokeWidth={2.5} />
       </button>
       <Input
         type="number"
@@ -1722,15 +1728,15 @@ function SetStepperInput({
           onChange(e);
           onStep();
         }}
-        className="h-full min-w-0 flex-1 rounded-none border-0 bg-transparent px-0 text-center font-display text-[1.125rem] font-bold leading-none tabular-nums focus-visible:border-0 sm:text-[1.375rem] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        className="h-full w-full min-w-0 rounded-none border-0 bg-transparent px-0 text-center font-display text-[1.125rem] font-bold leading-none tabular-nums focus-visible:border-0 sm:text-[1.375rem] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
       <button
         type="button"
         onClick={() => adjust(stepDelta)}
         aria-label={increaseLabel}
-        className="grid h-full w-5 shrink-0 place-items-center text-muted-foreground transition-colors press active:bg-foreground/10 active:text-foreground sm:w-5"
+        className="grid h-full w-full place-items-center text-muted-foreground transition-colors press active:bg-foreground/10 active:text-foreground"
       >
-        <Plus className="h-3 w-3 sm:h-3.5 sm:w-3.5" strokeWidth={2.5} />
+        <Plus className="h-3.5 w-3.5" strokeWidth={2.5} />
       </button>
     </div>
   );
@@ -2035,6 +2041,7 @@ const ExerciseCard = memo(function ExerciseCard({ index, exerciseDetails, onRemo
   };
 
   // Label + input columns differ by exercise type; rows and their heading share one template.
+  // The kg and reps inputs are capped, so spare width goes to "Ostatnio"; the last column fits the 44px button.
   const gridColumns =
     exerciseType === 'weight'
       ? 'grid-cols-[44px_minmax(2rem,0.42fr)_minmax(0,1.12fr)_minmax(0,1fr)_44px_44px]'
@@ -2067,12 +2074,12 @@ const ExerciseCard = memo(function ExerciseCard({ index, exerciseDetails, onRemo
   const suggestion =
     exerciseHistory && nextSetIndex >= 0
       ? suggestSet({
-          exerciseType,
-          setTypes: watchedSets.map(set => set?.type),
-          setIndex: nextSetIndex,
-          previousSets: exerciseHistory.sets,
-          previousDate: exerciseHistory.lastWorkoutDate,
-        })
+        exerciseType,
+        setTypes: watchedSets.map(set => set?.type),
+        setIndex: nextSetIndex,
+        previousSets: exerciseHistory.sets,
+        previousDate: exerciseHistory.lastWorkoutDate,
+      })
       : null;
 
   const applySuggestion = () => {

@@ -168,7 +168,7 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
     const [height, setHeight] = useState(profileHeight);
     const [weight, setWeight] = useState(profileWeight);
     const [activity, setActivity] = useState<EnergyProfile['activity']>('medium');
-    const [direction, setDirection] = useState<EnergyProfile['direction']>('keep');
+    const [direction, setDirection] = useState<EnergyProfile['direction'] | null>(goal ? (goal.direction ?? null) : 'keep');
 
     // Sync profile, measurements and health weight if they arrive or refresh after mount.
     useEffect(() => {
@@ -202,7 +202,7 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
     };
 
     const estimate = useMemo(
-        () => (gender ? estimateDailyCalories({ gender, age: toNumber(age), heightCm: toNumber(height), weightKg: toNumber(weight), activity, direction }) : null),
+        () => (gender ? estimateDailyCalories({ gender, age: toNumber(age), heightCm: toNumber(height), weightKg: toNumber(weight), activity, direction: direction ?? 'keep' }) : null),
         [gender, age, height, weight, activity, direction]
     );
 
@@ -215,13 +215,13 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
             const response = await apiFetch('/api/athlete/nutrition/goal', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ dailyCalories: calories, ...macros }),
+                body: JSON.stringify({ dailyCalories: calories, ...macros, direction: direction ?? undefined }),
             });
             if (!response.ok) throw new Error('Request failed');
             const data = await response.json();
             haptic('success');
             toast.success(t('Cel dzienny zapisany.'));
-            onSaved(data.goal ?? { dailyCalories: calories, ...macros, setByTrainer: false });
+            onSaved(data.goal ?? { dailyCalories: calories, ...macros, direction: direction ?? undefined, setByTrainer: false });
             onClose();
         } catch {
             toast.error(t('Nie udało się zapisać celu. Spróbuj ponownie.'));
@@ -269,6 +269,17 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
                     </Button>
                 </div>
             </div>
+
+            <section className="space-y-2.5">
+                <SectionLabel>{t('Kierunek')}</SectionLabel>
+                <div className="grid grid-cols-3 gap-2">
+                    {GOAL_DIRECTIONS.map((option) => (
+                        <Chip key={option.id} active={direction === option.id} onClick={() => setDirection(option.id)}>
+                            <ChipLabel title={option.label} hint={option.hint} active={direction === option.id} />
+                        </Chip>
+                    ))}
+                </div>
+            </section>
 
             <section className="space-y-2.5">
                 <SectionLabel>{t('Podział makro · białko / węgle / tłuszcz')}</SectionLabel>
@@ -387,16 +398,6 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
                                 {ACTIVITY_LEVELS.map((level) => (
                                     <Chip key={level.id} active={activity === level.id} onClick={() => setActivity(level.id)} inset>
                                         <ChipLabel title={level.label} hint={level.hint} active={activity === level.id} />
-                                    </Chip>
-                                ))}
-                            </div>
-                        </div>
-                        <div>
-                            <p className="eyebrow mb-1.5">{t('Kierunek')}</p>
-                            <div className="grid grid-cols-3 gap-2">
-                                {GOAL_DIRECTIONS.map((option) => (
-                                    <Chip key={option.id} active={direction === option.id} onClick={() => setDirection(option.id)} inset>
-                                        <ChipLabel title={option.label} hint={option.hint} active={direction === option.id} />
                                     </Chip>
                                 ))}
                             </div>

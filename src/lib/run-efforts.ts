@@ -4,11 +4,11 @@ import type { IRunningTrackPoint } from '@/models/RunningSession';
 export const EFFORT_DISTANCES_KM = [1, 5, 10, 21.0975, 42.195] as const;
 
 /** A step faster than this (m/s) is a GPS jump, not running. */
-const MAX_STEP_SPEED = 10;
+export const MAX_STEP_SPEED = 10;
 /** Anything quicker than this pace (s/km) is a GPS glitch. */
-const MIN_PLAUSIBLE_PACE = 130;
+export const MIN_PLAUSIBLE_PACE = 130;
 
-function distanceM(a: IRunningTrackPoint, b: IRunningTrackPoint): number {
+export function distanceM(a: IRunningTrackPoint, b: IRunningTrackPoint): number {
   const toRad = (deg: number) => (deg * Math.PI) / 180;
   const h =
     Math.sin(toRad(b.lat - a.lat) / 2) ** 2 +

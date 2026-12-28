@@ -1,4 +1,5 @@
 import mongoose, { Schema, Model } from 'mongoose';
+import { DIRECTIONS, type GoalDirection } from '../lib/adaptive-calories';
 
 export interface INutritionGoal {
   _id: string;
@@ -8,6 +9,8 @@ export interface INutritionGoal {
   dailyProtein: number;
   dailyCarbs: number;
   dailyFat: number;
+  /** Lose, keep or gain weight; missing on goals set before the app asked. */
+  direction?: GoalDirection;
   startDate: Date;
   endDate?: Date;
   isActive: boolean;
@@ -24,6 +27,7 @@ const NutritionGoalSchema = new Schema<INutritionGoal>(
     dailyProtein: { type: Number, required: true },
     dailyCarbs: { type: Number, required: true },
     dailyFat: { type: Number, required: true },
+    direction: { type: String, enum: DIRECTIONS },
     startDate: { type: Date, required: true },
     endDate: { type: Date },
     isActive: { type: Boolean, default: true },

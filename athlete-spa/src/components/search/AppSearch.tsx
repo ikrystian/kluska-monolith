@@ -12,7 +12,7 @@ import { findNavGroup, isLeafVisible, navLeavesForRole, searchNavLeaves, type Na
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
 import { plural, t } from '@/i18n';
-import { CARD, CELL, ICON, SectionTitle } from './menu-ui';
+import { CARD, CELL, LeafIcon, SectionTitle } from './menu-ui';
 
 const SEARCH_HINTS = [t('trening'), t('waga'), t('makro'), t('czat'), t('kalendarz'), 'strava', t('powiadomienia'), t('motyw')];
 
@@ -190,11 +190,10 @@ export function AppSearchBar({ search, onCancel }: { search: AppSearchState; onC
 
 /** A full-width row with a second line: search results and the recent list. */
 function DetailRow({ leaf, description = leaf.description }: { leaf: NavLeaf; description?: ReactNode }) {
-  const Icon = leaf.icon;
   return (
     <li>
       <Link to={leaf.href} onClick={() => haptic('tap')} className={cn(CELL, 'flex items-center gap-3 px-3.5 py-3')}>
-        <Icon className={ICON} />
+        <LeafIcon leaf={leaf} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[15px] font-semibold leading-snug">{leaf.label}</span>
           {description && <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">{description}</span>}

@@ -13,6 +13,7 @@ import { IntegrationsSection } from './IntegrationsSection';
 import { HealthIntegrationsSection } from './HealthIntegrationsSection';
 import { AppSettingsSections } from './AppSettingsSections';
 import { OfflineDataSection } from './OfflineDataSection';
+import { ExportDataSection } from './ExportDataSection';
 
 const APP_VERSION = __APP_VERSION__;
 
@@ -138,6 +139,8 @@ export function SettingsTab({ onLogout }: { onLogout: () => void }) {
         <AppSettingsSections />
 
         <OfflineDataSection />
+
+        <ExportDataSection />
       </div>
 
       <footer className="rule pt-3">

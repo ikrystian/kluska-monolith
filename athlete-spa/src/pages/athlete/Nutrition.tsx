@@ -28,6 +28,7 @@ import { AddFoodDialog } from '@/components/nutrition/AddFoodDialog';
 import { DayBalance } from '@/components/nutrition/DayBalance';
 import { EntrySheet } from '@/components/nutrition/EntrySheet';
 import { GoalSheet } from '@/components/nutrition/GoalSheet';
+import { GoalSuggestion } from '@/components/nutrition/GoalSuggestion';
 import { MealSection } from '@/components/nutrition/MealSection';
 import { SaveMealSheet, type MealDraft } from '@/components/nutrition/SaveMealSheet';
 import { WeekStrip } from '@/components/nutrition/WeekStrip';
@@ -124,6 +125,8 @@ export default function NutritionPage() {
         const others = (weekDays ?? []).filter((day) => day.date !== date);
         return diary && !showingOtherDay && diary.entries.length > 0 ? [...others, { date, ...diary.totals, entries: diary.entries.length }] : others;
     }, [weekDays, diary, date, showingOtherDay]);
+
+    const showGoal = (saved: DiaryGoal) => void mutate((current) => (current ? { ...current, goal: saved } : current), { revalidate: false });
 
     const openAddDialog = (mealType: MealType) => {
         setDialogMealType(mealType);
@@ -227,6 +230,7 @@ export default function NutritionPage() {
             ) : (
                 <div className={cn('space-y-5 transition-opacity duration-200', showingOtherDay && 'pointer-events-none opacity-40')}>
                     <DayBalance totals={totals} goal={goal} onEditGoal={() => setGoalOpen(true)} />
+                    {isToday && !showingOtherDay && <GoalSuggestion goal={goal} onSaved={showGoal} />}
 
                     {dayIsEmpty && previousEntries.length > 1 && !showingOtherDay && (
                         <button
@@ -295,7 +299,7 @@ export default function NutritionPage() {
                 open={goalOpen}
                 onOpenChange={setGoalOpen}
                 goal={goal}
-                onSaved={(saved: DiaryGoal) => void mutate((current) => (current ? { ...current, goal: saved } : current), { revalidate: false })}
+                onSaved={showGoal}
             />
         </div>
     );

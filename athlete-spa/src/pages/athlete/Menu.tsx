@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from 'next-themes';
 import { LogOut, MessageSquare, Palette } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { CARD, CELL, ICON, SectionTitle } from '@/components/search/menu-ui';
+import { CARD, CELL, IconTile, LeafIcon, SectionTitle } from '@/components/search/menu-ui';
 import { useUserProfile } from '@/contexts/UserProfileContext';
 import { useDoc, useUser } from '@/lib/db-hooks';
 import type { UserProfile } from '@/lib/types';
@@ -16,6 +16,7 @@ import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import {
   isLeafVisible,
   isNavGroup,
+  navLeafColor,
   navItemsForRole,
   navLeavesForRole,
   type NavLeaf,
@@ -64,11 +65,10 @@ function tidyLabel(label: string) {
 
 /** One destination of the directory: icon and name, two to a row. */
 function DirectoryCell({ leaf, wide, badge }: { leaf: NavLeaf; wide?: boolean; badge?: number }) {
-  const Icon = leaf.icon;
   return (
     <li className={cn('min-w-0', wide && 'xl:col-span-2')}>
-      <Link to={leaf.href} onClick={() => haptic('tap')} className={cn(CELL, 'flex h-14 items-center gap-3 px-3.5')}>
-        <Icon className={ICON} />
+      <Link to={leaf.href} onClick={() => haptic('tap')} className={cn(CELL, 'flex h-14 items-center gap-2.5 px-3')}>
+        <LeafIcon leaf={leaf} />
         <span className="line-clamp-2 min-w-0 flex-1 text-[15px] font-semibold leading-[1.2]">{tidyLabel(leaf.label)}</span>
         {badge ? (
           <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-bold leading-none tabular-nums text-primary-foreground">
@@ -82,12 +82,12 @@ function DirectoryCell({ leaf, wide, badge }: { leaf: NavLeaf; wide?: boolean; b
 }
 
 /** A nav group as a titled card of destinations. An odd last one takes the full row. */
-function DirectorySection({ title, leaves }: { title: string; leaves: NavLeaf[] }) {
+function DirectorySection({ title, color, leaves }: { title: string; color: string; leaves: NavLeaf[] }) {
   const id = useId();
   const { unreadCount: unreadUpdates } = useProductUpdates();
   return (
     <section data-tour="menu-directory" aria-labelledby={id}>
-      <SectionTitle id={id}>{title}</SectionTitle>
+      <SectionTitle id={id} color={color}>{title}</SectionTitle>
       <ul className={cn(CARD, 'grid grid-cols-2 sm:grid-cols-1 lg:grid-cols-2 [&>li:nth-child(odd)>a]:border-r sm:[&>li:nth-child(odd)>a]:border-r-0 lg:[&>li:nth-child(odd)>a]:border-r')}>
         {leaves.map((leaf, index) => (
           <DirectoryCell
@@ -109,7 +109,7 @@ function DirectorySection({ title, leaves }: { title: string; leaves: NavLeaf[] 
 function Shortcuts({ leaves, snow }: { leaves: NavLeaf[]; snow: boolean }) {
   return (
     <section data-tour="menu-shortcuts" aria-labelledby="menu-shortcuts">
-      <SectionTitle id="menu-shortcuts">{t('Szybki dostęp')}</SectionTitle>
+      <SectionTitle id="menu-shortcuts" color="hsl(var(--primary))">{t('Szybki dostęp')}</SectionTitle>
       <ul className={cn('no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto scroll-px-4 px-4', snow && 'pb-1')}>
         {leaves.map(leaf => {
           const photo = shortcutPhoto(leaf.href);
@@ -121,6 +121,7 @@ function Shortcuts({ leaves, snow }: { leaves: NavLeaf[]; snow: boolean }) {
                 className="on-photo relative isolate flex aspect-[3/2] flex-col justify-end overflow-hidden rounded-xl bg-neutral-900 p-3 press"
               >
                 <PhotoBackdrop src={photo} soft />
+                <span aria-hidden className="absolute inset-x-0 bottom-0 h-1" style={{ backgroundColor: navLeafColor(leaf) }} />
                 <span className="font-display line-clamp-2 text-[1.375rem] font-extrabold uppercase leading-[0.95]">{tidyLabel(leaf.label)}</span>
               </Link>
             </li>
@@ -203,7 +204,7 @@ function TrainerBanner({ trainerId }: { trainerId: string }) {
 
   return (
     <section aria-labelledby="menu-trainer">
-      <SectionTitle id="menu-trainer">{t('Twój trener')}</SectionTitle>
+      <SectionTitle id="menu-trainer" color="hsl(var(--social))">{t('Twój trener')}</SectionTitle>
       <div className={cn(CARD, 'grid grid-cols-[1fr_auto]')}>
         <Link
           to={`/athlete/trainers/${trainer.id}`}
@@ -239,7 +240,7 @@ function ThemeRow() {
 
   return (
     <div className="flex h-14 items-center gap-3 bg-card pl-3.5 pr-2.5">
-      <Palette className={ICON} />
+      <IconTile icon={Palette} color="hsl(var(--social))" />
       <p className="flex-1 text-[15px] font-semibold">{t('Motyw')}</p>
       <SegmentedControl
         size="sm"
@@ -261,7 +262,7 @@ function ThemeRow() {
  * Top to bottom: four shortcuts, then the nav groups in their fixed
  * order as a two-column directory, and the account — profile, settings, theme,
  * logout. A workout left running is the layout's mini-player, not a row here.
- * Icons stay one quiet colour so the names do the talking; the search in the
+ * Icons wear the colour of the screen behind them (`navLeafColor`); the search in the
  * header keeps the one-line hints the directory drops. Groups come from `athlete-nav`, so a
  * new screen added there shows up here and in search without touching this file.
  */
@@ -327,11 +328,11 @@ export default function MenuPage() {
         {trainerId && <TrainerBanner trainerId={trainerId} />}
 
         {groups.map(group => (
-          <DirectorySection key={group.label} title={group.label} leaves={group.items} />
+          <DirectorySection key={group.label} title={group.label} color={group.color} leaves={group.items} />
         ))}
 
         <section aria-labelledby="menu-account">
-          <SectionTitle id="menu-account">{t('Konto')}</SectionTitle>
+          <SectionTitle id="menu-account" color="hsl(var(--primary))">{t('Konto')}</SectionTitle>
           <div className={cn(CARD, 'grid grid-cols-1')}>
             <ProfileRow snow={snow} />
             {settingsLeaf && (
@@ -340,7 +341,7 @@ export default function MenuPage() {
                 onClick={() => haptic('tap')}
                 className={cn(CELL, 'flex h-14 items-center gap-3 px-3.5')}
               >
-                <settingsLeaf.icon className={ICON} />
+                <LeafIcon leaf={settingsLeaf} />
                 <span className="min-w-0 flex-1 truncate text-[15px] font-semibold">{settingsLeaf.label}</span>
                 <RowChevron />
               </Link>
@@ -354,7 +355,7 @@ export default function MenuPage() {
               }}
               className={cn(CELL, 'flex h-14 w-full items-center gap-3 px-3.5 text-left text-destructive')}
             >
-              <LogOut className="h-5 w-5 shrink-0" />
+              <IconTile icon={LogOut} color="hsl(var(--destructive))" />
               <span className="text-[15px] font-semibold">{t('Wyloguj się')}</span>
             </button>
           </div>

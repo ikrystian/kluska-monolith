@@ -42,8 +42,8 @@ Aplikacja webowa woła API tą samą domeną i korzysta z ciasteczka sesji NextA
 - Dziennik treningowy: szablony, serie z progresją, rekordy życiowe, historia, kalendarz zaplanowanych treningów
 - Biblioteka ćwiczeń (PL) z animacjami, instrukcjami i grupami mięśniowymi
 - Pompki (w aplikacji `athlete-spa`): plan od zera do 100 pompek z testem, poziomami i licznikiem powtórzeń; dane w kolekcji `pushupSessions`
-- Bieganie: nagrywanie trasy GPS, programy na 5 km / 10 km / półmaraton / maraton, import ze Stravy, podsumowanie sesji generowane przez AI
-- Dieta i makro: dziennik posiłków, baza produktów (FatSecret, Open Food Facts), własne produkty, zapisane posiłki
+- Bieganie: nagrywanie trasy GPS, programy na 5 km / 10 km / półmaraton / maraton, import ze Stravy, podsumowanie sesji generowane przez AI; import i eksport biegu jako GPX
+- Dieta i makro: dziennik posiłków, baza produktów (FatSecret, Open Food Facts), własne produkty, zapisane posiłki; propozycja celu kcal z dziennika i wagi (`src/lib/adaptive-calories.ts`)
 - Pomiary ciała, cele, nawyki, cotygodniowe check-iny
 - Grywalizacja: poziomy, odznaki, wyzwania, nagrody, ranking
 - Społeczność: znajomi, statusy, feed celów, czat

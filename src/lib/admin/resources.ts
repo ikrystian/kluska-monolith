@@ -243,6 +243,7 @@ export const FIELD_LABELS: Record<string, string> = {
   reps: 'Powtórzenia',
   amount: 'Ilość',
   barcode: 'Kod kreskowy',
+  packageCheckedAt: 'Sprawdzono gramaturę',
   brand: 'Marka',
   source: 'Źródło',
   nickname: 'Pseudonim',

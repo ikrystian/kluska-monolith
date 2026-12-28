@@ -1,18 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import logoMark from '@/assets/logo-mark.webp';
 import { cn } from '@/lib/utils';
 
-/** How long the wordmark rests before it dissolves into the logo. */
+/** How long the title rests before it dissolves into the logo. */
 const TEXT_HOLD_MS = 8000;
 /** How long the logo stays once it has fully appeared. */
 const LOGO_HOLD_MS = 3000;
 const LETTER_STAGGER_MS = 55;
+/** Long titles stagger faster, so none takes much longer than the wordmark. */
+const MAX_STAGGER_TOTAL_MS = 700;
 const LETTER_MS = 220;
 const LOGO_MS = 400;
 
+/** Splits by visible character, so emoji in user-given names stay whole. */
+function splitLetters(text: string): string[] {
+  if (typeof Intl === 'undefined' || !('Segmenter' in Intl)) return [...text];
+  return Array.from(new Intl.Segmenter().segment(text), part => part.segment);
+}
+
 /**
- * "#leniwakluska" that periodically vanishes letter by letter from the end,
+ * The "#title" of a screen, which periodically vanishes letter by letter from the end,
  * gives way to the logo for a few seconds, then types itself back in.
  */
 export function BrandTitle({ text }: { text: string }) {
@@ -20,8 +28,9 @@ export function BrandTitle({ text }: { text: string }) {
   const [logoPhase, setLogoPhase] = useState(false);
   const showLogo = logoPhase && !reduceMotion;
 
-  const letters = ['#', ...text];
-  const lettersMs = (letters.length - 1) * LETTER_STAGGER_MS + LETTER_MS;
+  const letters = useMemo(() => ['#', ...splitLetters(text)], [text]);
+  const staggerMs = Math.min(LETTER_STAGGER_MS, MAX_STAGGER_TOTAL_MS / Math.max(1, letters.length - 1));
+  const lettersMs = (letters.length - 1) * staggerMs + LETTER_MS;
 
   useEffect(() => {
     if (reduceMotion) return;
@@ -34,19 +43,24 @@ export function BrandTitle({ text }: { text: string }) {
   return (
     <span className="relative inline-flex min-w-0 items-center">
       <span className="sr-only">#{text}</span>
-      <span aria-hidden className="truncate">
+      {/* The ellipsis of a cut title takes this element's color, so it leaves and returns with the letters. */}
+      <span
+        aria-hidden
+        className={cn('truncate transition-colors', showLogo && 'text-transparent')}
+        style={{ transitionDuration: `${LETTER_MS}ms`, transitionDelay: showLogo ? '0ms' : `${LOGO_MS + lettersMs - LETTER_MS}ms` }}
+      >
         {letters.map((letter, i) => (
           <span
             key={i}
             className={cn(
-              'inline-block transition-[opacity,translate,scale] ease-out',
-              i === 0 && 'mr-0.5 text-primary',
+              'inline-block whitespace-pre transition-[opacity,translate,scale] ease-out',
+              i === 0 ? 'mr-0.5 text-primary' : 'text-foreground',
               showLogo && 'translate-y-1 scale-75 opacity-0'
             )}
             style={{
               transitionDuration: `${LETTER_MS}ms`,
               // Out: last letter first. In: first letter first, after the logo has left.
-              transitionDelay: `${showLogo ? (letters.length - 1 - i) * LETTER_STAGGER_MS : LOGO_MS + i * LETTER_STAGGER_MS}ms`,
+              transitionDelay: `${showLogo ? (letters.length - 1 - i) * staggerMs : LOGO_MS + i * staggerMs}ms`,
             }}
           >
             {letter}

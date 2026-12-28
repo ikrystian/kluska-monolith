@@ -4,6 +4,7 @@ import { apiFetch } from '@/lib/api-client';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
+  FileUp,
   Footprints,
   Gauge,
   Loader2,
@@ -27,6 +28,7 @@ import { RUN_LIST_OMIT, useCollection, useUser, useDoc } from '@/lib/db-hooks';
 import type { RunningProgram, RunningSession, StravaActivity, UserProfile } from '@/lib/types';
 import { tint } from '@/components/profile/profile-ui';
 import { StartRunDialog } from '@/components/running/StartRunDialog';
+import { ImportRunSheet } from '@/components/running/ImportRunSheet';
 import { ManualRunSheet } from '@/components/running/ManualRunSheet';
 import { WeeklySummary } from '@/components/running/WeeklySummary';
 import { RunHistoryList, STRAVA_COLOR } from '@/components/running/RunHistoryList';
@@ -94,6 +96,7 @@ export default function RunningPage() {
   const { user } = useUser();
   const { toast } = useToast();
   const [manualOpen, setManualOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [isSyncing, setIsSyncing] = useState(false);
   const [quickRunDialogOpen, setQuickRunDialogOpen] = useState(false);
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
@@ -206,8 +209,8 @@ export default function RunningPage() {
               {supportsGeolocation ? <Play className="h-6 w-6 fill-current" /> : <Plus className="h-6 w-6" />}
             </span>
           </button>
-          {(supportsGeolocation || isStravaConnected) && (
-            <div className="mt-4 flex gap-2 border-t border-white/25 pt-4">
+          {user && (
+            <div className="mt-4 flex flex-wrap gap-2 border-t border-white/25 pt-4">
               {supportsGeolocation && (
                 <button
                   type="button"
@@ -217,6 +220,13 @@ export default function RunningPage() {
                   <Plus className="h-4 w-4" /> {t('Dodaj bieg ręcznie')}
                 </button>
               )}
+              <button
+                type="button"
+                onClick={() => setImportOpen(true)}
+                className="press inline-flex h-10 items-center gap-1.5 rounded-md border border-white/35 bg-white/10 px-3 text-sm font-semibold backdrop-blur-sm active:bg-white/20"
+              >
+                <FileUp className="h-4 w-4" /> {t('Importuj GPX')}
+              </button>
               {isStravaConnected && (
                 <button
                   type="button"
@@ -376,6 +386,7 @@ export default function RunningPage() {
 
       <StartRunDialog open={quickRunDialogOpen} onOpenChange={setQuickRunDialogOpen} />
       <ManualRunSheet open={manualOpen} onOpenChange={setManualOpen} onSaved={refetchManual} />
+      <ImportRunSheet open={importOpen} onOpenChange={setImportOpen} onSaved={refetchManual} />
     </div>
   );
 }
