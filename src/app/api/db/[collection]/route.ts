@@ -23,7 +23,7 @@ import { onActivityLogged, onRunLogged, onWorkoutCompleted } from '@/lib/gamific
 import { maybeArchiveCompletedPublicPlan } from '@/lib/plan-completion';
 import { syncProfileWeight } from '@/lib/body-weight';
 import { syncRecipeMeal } from '@/lib/recipe-meal';
-import { attachVariantCounts, extractMuscleGroupFilter, IS_MAIN, mainExercisesQuery } from '@/lib/exercise-variant-query';
+import { attachVariantCounts, extractStrictFilter, IS_MAIN, mainExercisesQuery } from '@/lib/exercise-variant-query';
 import { attachWorkoutUsage, getExerciseWorkoutUsage, workoutUsageScore } from '@/lib/exercise-usage';
 import { findDuplicateOwner, findEarlierCreate, isInvalidData } from '@/lib/repeated-create';
 
@@ -197,8 +197,8 @@ export async function GET(
     const scope = isExercises && variantCounts ? await readScope(accessContext, collection) : {};
 
     const load = async (): Promise<SerializedJson> => {
-      const muscleFilter = isExercises ? extractMuscleGroupFilter(filter) : null;
-      const grouped = groupVariants ? await mainExercisesQuery(Model, filter, muscleFilter, scope) : null;
+      const strictFilter = isExercises ? extractStrictFilter(filter) : null;
+      const grouped = groupVariants ? await mainExercisesQuery(Model, filter, strictFilter, scope) : null;
       const effectiveFilter = grouped?.filter ?? filter;
 
       // count=1 → return only the number of documents matching the filter.
@@ -244,7 +244,7 @@ export async function GET(
         const byId = new Map(rawDocs.map((doc: any) => [String(doc._id), shape(doc, omit)]));
         const docs = pageIds.map((id: string) => byId.get(id)).filter(Boolean);
         const withVariants = variantCounts
-          ? await attachVariantCounts(Model, docs, grouped?.matchingVariants, muscleFilter, scope)
+          ? await attachVariantCounts(Model, docs, grouped?.matchingVariants, strictFilter, scope)
           : docs;
         return serializeJson({ data: attachWorkoutUsage(withVariants, usage, groupVariants) });
       }
@@ -270,7 +270,7 @@ export async function GET(
       if (shape) {
         const docs = (await query.lean().exec()).map((doc: any) => shape(doc, omit));
         const withVariants = variantCounts
-          ? await attachVariantCounts(Model, docs, grouped?.matchingVariants, muscleFilter, scope)
+          ? await attachVariantCounts(Model, docs, grouped?.matchingVariants, strictFilter, scope)
           : docs;
         const data = usageCounts
           ? attachWorkoutUsage(withVariants, await getExerciseWorkoutUsage(), groupVariants)

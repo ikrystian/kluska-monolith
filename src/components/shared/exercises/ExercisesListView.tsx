@@ -592,6 +592,8 @@ export function ExercisesListView(props: ExercisesListViewProps) {
                       }
                       searchTerm={debouncedSearch}
                       muscleGroup={filters.muscleGroup}
+                      onlyIncomplete={filters.onlyIncomplete}
+                      onlyComplete={filters.onlyComplete}
                       sort={sort}
                       showUsageCount={showUsageCount || sort === 'workoutUsage'}
                       expanded={expandedMainIds.has(exercise.id)}
@@ -632,6 +634,8 @@ export function ExercisesListView(props: ExercisesListViewProps) {
         muscleGroupOptions={muscleGroupOptions}
         showImageUpload={canCreate || role === 'admin'}
         showAiAnimation={role === 'admin'}
+        adminImageGeneration={role === 'admin'}
+        onImageSaved={() => void refetchExercises()}
         showVariantRelations={role === 'admin'}
         showPublished={role === 'admin'}
       />

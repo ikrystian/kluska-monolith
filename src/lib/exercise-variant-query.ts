@@ -24,19 +24,27 @@ function isMuscleGroupLeaf(cond: unknown): boolean {
   return typeof cond[key] === 'string';
 }
 
+/** Warunek „Kompletne” (`true`) albo „Niekompletne” (`{ $ne: true }`) z `buildExerciseFilter`. */
+function isCompletedLeaf(cond: Filter): boolean {
+  if (Object.keys(cond).length !== 1 || !('completed' in cond)) return false;
+  const value = cond.completed;
+  return value === true || (isPlainObject(value) && Object.keys(value).length === 1 && value.$ne === true);
+}
+
 /**
- * Wyciąga z filtra warunek wybranej partii mięśniowej (dokładne dopasowanie,
- * z pominięciem `$regex` z wyszukiwarki tekstowej).
+ * Wyciąga z filtra warunki, które musi spełniać każda pokazana pozycja z osobna
+ * (ćwiczenie główne i warianty): wybraną partię mięśniową (dokładne dopasowanie,
+ * z pominięciem `$regex` z wyszukiwarki tekstowej) oraz oznaczenie kompletne/niekompletne.
  */
-export function extractMuscleGroupFilter(filter: Filter): Filter | null {
+export function extractStrictFilter(filter: Filter): Filter | null {
   if (!isPlainObject(filter)) return null;
-  if (isMuscleGroupLeaf(filter)) return filter;
+  if (isMuscleGroupLeaf(filter) || isCompletedLeaf(filter)) return filter;
   if (Array.isArray(filter.$or) && filter.$or.length > 0 && filter.$or.every(isMuscleGroupLeaf)) {
     return { $or: filter.$or };
   }
   if (Array.isArray(filter.$and)) {
     const found = filter.$and
-      .map((part) => (isPlainObject(part) ? extractMuscleGroupFilter(part) : null))
+      .map((part) => (isPlainObject(part) ? extractStrictFilter(part) : null))
       .filter((part): part is Filter => part !== null);
     if (found.length === 1) return found[0];
     if (found.length > 1) return { $and: found };
@@ -56,14 +64,14 @@ export interface MainExercisesQuery {
  * jest wariant klęcząc). `filter` musi już być zawężony do tego, co
  * użytkownik może czytać.
  *
- * Gdy w filtrze wybrano konkretną partię mięśniową (`muscleFilter`),
- * ćwiczenie główne z inną partią nie jest wciągane na listę przez swoje
- * warianty — zamiast tego pasujące warianty trafiają na listę bezpośrednio.
+ * Gdy w filtrze wybrano partię mięśniową albo kompletne/niekompletne
+ * (`strictFilter`), ćwiczenie główne, które tego nie spełnia, nie jest wciągane
+ * na listę przez swoje warianty — zamiast tego pasujące warianty trafiają na listę bezpośrednio.
  */
 export async function mainExercisesQuery(
   model: Model<any>,
   filter: Filter,
-  muscleFilter: Filter | null = extractMuscleGroupFilter(filter),
+  strictFilter: Filter | null = extractStrictFilter(filter),
   scope: Filter = {}
 ): Promise<MainExercisesQuery> {
   // Ćwiczenia główne dociągane po id wariantów też muszą być dla użytkownika widoczne.
@@ -83,11 +91,11 @@ export async function mainExercisesQuery(
     ),
   ];
 
-  const allowedParents = muscleFilter
+  const allowedParents = strictFilter
     ? new Set(
         (
           await (parentIds.length
-            ? model.find({ $and: [{ _id: { $in: parentIds } }, IS_MAIN, muscleFilter, scope] }).select('_id').lean()
+            ? model.find({ $and: [{ _id: { $in: parentIds } }, IS_MAIN, strictFilter, scope] }).select('_id').lean()
             : Promise.resolve([]))
         ).map((doc: { _id: unknown }) => String(doc._id))
       )
@@ -129,14 +137,14 @@ export async function attachVariantCounts<T extends { id: string; variantOf?: st
   model: Model<any>,
   docs: T[],
   matchingVariants?: Map<string, number>,
-  muscleFilter?: Filter | null,
+  strictFilter?: Filter | null,
   scope: Filter = {}
 ): Promise<(T & { variantCount?: number; matchingVariantCount?: number })[]> {
   const ids = docs.filter((doc) => !doc.variantOf).map((doc) => doc.id);
   if (ids.length === 0) return docs;
   // Liczymy tylko warianty widoczne dla użytkownika (np. opublikowane).
   const conds: Filter[] = [{ variantOf: { $in: ids } }];
-  if (muscleFilter) conds.push(muscleFilter);
+  if (strictFilter) conds.push(strictFilter);
   if (Object.keys(scope).length) conds.push(scope);
   const matchStage: Filter = conds.length === 1 ? conds[0] : { $and: conds };
   const counts: { _id: string; n: number }[] = await model.aggregate([

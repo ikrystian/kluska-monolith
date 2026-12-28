@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Exercise, MuscleGroupName, MuscleGroup } from '@/lib/types';
-import { useCollection } from '@/lib/db-hooks';
+import { useCollection, useUpdateDoc } from '@/lib/db-hooks';
 import {
   Dialog,
   DialogContent,
@@ -135,6 +135,10 @@ interface ExerciseFormDialogProps {
   showImageUpload?: boolean;
   /** Generowanie animacji AI (płatne, tylko admin). */
   showAiAnimation?: boolean;
+  /** Obrazek AI modelem z panelu admina, od razu zapisywany w edytowanym ćwiczeniu. */
+  adminImageGeneration?: boolean;
+  /** Wywoływane po zapisaniu wygenerowanego obrazka w ćwiczeniu (odświeża listę). */
+  onImageSaved?: () => void;
   /** Powiązanie z wariantami i ćwiczeniem głównym (panel admina). */
   showVariantRelations?: boolean;
   /** Przełączniki „Opublikowane” i „Kompletne” (panel admina). */
@@ -150,10 +154,13 @@ export function ExerciseFormDialog({
   muscleGroupOptions,
   showImageUpload = true,
   showAiAnimation = false,
+  adminImageGeneration = false,
+  onImageSaved,
   showVariantRelations = false,
   showPublished = false,
 }: ExerciseFormDialogProps) {
   const { toast } = useToast();
+  const { updateDoc } = useUpdateDoc();
   const [uploadedImageUrl, setUploadedImageUrl] = useState<string>(
     exercise?.mediaUrl || exercise?.image || ''
   );
@@ -256,7 +263,11 @@ export function ExerciseFormDialog({
       const res = await fetch('/api/generate-image', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ exerciseName, description, currentImageUrl }),
+        body: JSON.stringify(
+          adminImageGeneration
+            ? { exerciseName, description, preset: 'admin' }
+            : { exerciseName, description, currentImageUrl }
+        ),
       });
       const data = await res.json().catch(() => null);
       if (!res.ok || !data?.imageUrl) {
@@ -291,7 +302,22 @@ export function ExerciseFormDialog({
         setUploadedImageUrl(imageUrl);
         form.setValue('mediaUrl', imageUrl, { shouldDirty: true, shouldValidate: true });
       }
-      toast({ title: "Sukces!", description: "Obrazek został wygenerowany." });
+      // Zapis od razu, żeby opłacony obrazek nie przepadł po zamknięciu formularza.
+      const saveNow = adminImageGeneration && Boolean(exercise?.id);
+      if (saveNow && exercise) {
+        try {
+          await updateDoc('exercises', exercise.id, { mediaUrl: imageUrl, image: imageUrl });
+          onImageSaved?.();
+        } catch {
+          throw new Error('Obrazek został wygenerowany, ale nie udało się go zapisać. Zapisz formularz, aby spróbować ponownie.');
+        }
+      }
+      toast({
+        title: "Sukces!",
+        description: saveNow
+          ? "Obrazek został wygenerowany i ustawiony jako obrazek ćwiczenia."
+          : "Obrazek został wygenerowany.",
+      });
     } catch (error) {
       toast({
         title: "Błąd",
@@ -808,7 +834,9 @@ export function ExerciseFormDialog({
                     <TabsContent value="ai" className="mt-3">
                       <div className="space-y-2">
                         <p className="text-xs text-muted-foreground">
-                          Wygeneruj miniaturkę AI na podstawie obecnego zdjęcia, nazwy i opisu ćwiczenia.
+                          {adminImageGeneration
+                            ? 'Wygeneruj miniaturkę AI na podstawie nazwy i opisu ćwiczenia. W zapisanym ćwiczeniu od razu zastąpi obecny obrazek.'
+                            : 'Wygeneruj miniaturkę AI na podstawie obecnego zdjęcia, nazwy i opisu ćwiczenia.'}
                         </p>
                         <Button
                           type="button"
