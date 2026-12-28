@@ -1,8 +1,9 @@
-import { defineConfig, loadEnv } from 'vite';
+import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 /**
  * Pin a handful of heavy libraries to dedicated chunks so they:
@@ -65,6 +66,14 @@ function vendorChunk(id: string): string | undefined {
   if (id.includes('html5-qrcode')) {
     return 'vendor-scanner';
   }
+  // pdf.js — only the document preview in the chat.
+  if (id.includes('pdfjs-dist')) {
+    return 'vendor-pdf';
+  }
+  // mammoth — only Word documents in the same preview.
+  if (id.includes('/mammoth/')) {
+    return 'vendor-word';
+  }
   // form stack — every create/edit form, but never the initial dashboard.
   if (id.includes('react-hook-form') || id.includes('@hookform') || id.includes('/zod/')) {
     return 'vendor-forms';
@@ -81,12 +90,49 @@ function vendorChunk(id: string): string | undefined {
  * chunks claim their modules first, and the lazy ones only get what is left.
  */
 const STARTUP_CHUNKS = ['vendor-react', 'vendor-utils', 'vendor-motion', 'vendor-radix', 'vendor-date'];
-const LAZY_CHUNKS = ['vendor-charts', 'vendor-maps', 'vendor-mapbox', 'vendor-scanner', 'vendor-forms'];
+const LAZY_CHUNKS = ['vendor-charts', 'vendor-maps', 'vendor-mapbox', 'vendor-scanner', 'vendor-pdf', 'vendor-word', 'vendor-forms'];
 
 const vendorGroups = [
   ...STARTUP_CHUNKS.map((name) => ({ name, priority: 20, test: (id: string) => vendorChunk(id) === name })),
   ...LAZY_CHUNKS.map((name) => ({ name, priority: 10, test: (id: string) => vendorChunk(id) === name })),
 ];
+
+/** Of no use without a network, and a large part of all the code. Kept from the first time they are used. */
+const ONLINE_ONLY_CHUNKS = /^assets\/(vendor-(mapbox|scanner|pdf|word)|pdf\.worker\.min)-/;
+
+/**
+ * Writes the list of the build's files into the service worker (public/sw.js),
+ * which saves them in the browser so that the app opens without a network.
+ */
+function offlineAppFiles(): Plugin {
+  let outDir = '';
+  return {
+    name: 'offline-app-files',
+    apply: 'build',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    writeBundle(_options, bundle) {
+      const files = Object.keys(bundle)
+        .filter((name) => /\.(js|css|woff2)$/.test(name) && !ONLINE_ONLY_CHUNKS.test(name))
+        .map((name) => `/${name}`)
+        .sort();
+      // The page belongs to the version too: it can change while all the files stay the same.
+      const build = createHash('sha256').update(files.join()).update(readFileSync(path.join(outDir, 'index.html'))).digest('hex').slice(0, 12);
+
+      const worker = path.join(outDir, 'sw.js');
+      let source = readFileSync(worker, 'utf8');
+      for (const [placeholder, value] of [
+        [`const BUILD = 'dev';`, `const BUILD = '${build}';`],
+        ['const APP_FILES = [];', `const APP_FILES = ${JSON.stringify(files)};`],
+      ]) {
+        if (!source.includes(placeholder)) throw new Error(`public/sw.js: missing "${placeholder}"`);
+        source = source.replace(placeholder, value);
+      }
+      writeFileSync(worker, source);
+    },
+  };
+}
 
 export default defineConfig(({ mode }) => {
   // Open Graph needs absolute URLs; index.html reads this via %VITE_SITE_URL%.
@@ -94,7 +140,7 @@ export default defineConfig(({ mode }) => {
   process.env.VITE_SITE_URL = (env.VITE_SITE_URL || 'https://spa.sandbox-ai.pl').replace(/\/$/, '');
 
   return {
-    plugins: [react(), tailwindcss()],
+    plugins: [react(), tailwindcss(), offlineAppFiles()],
     define: {
       // The build's own version (package.json), shown in the menu and compared with an announcement's required version.
       __APP_VERSION__: JSON.stringify(JSON.parse(readFileSync(path.resolve(__dirname, 'package.json'), 'utf8')).version),

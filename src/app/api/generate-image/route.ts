@@ -4,12 +4,17 @@ import { mkdir, readFile, writeFile } from 'fs/promises';
 import net from 'net';
 import path from 'path';
 import mongoose from 'mongoose';
+import { getRequestUser } from '@/lib/api-auth';
+import { createRateLimiter, tooManyRequests } from '@/lib/rate-limit';
 
 export const runtime = 'nodejs';
 
 const OPENROUTER_IMAGES_URL = 'https://openrouter.ai/api/v1/images';
 const IMAGE_MODEL = 'black-forest-labs/flux-3-1-image';
 const PERSON_IMAGE_URL = 'https://bpcoders.pl/20261020_065019.jpg';
+/** Panel admina (`preset: 'admin'`): inny model i jedno zdjęcie źródłowe. */
+const ADMIN_IMAGE_MODEL = 'meta/muse-image';
+const ADMIN_SOURCE_IMAGE_URL = 'https://bpcoders.pl/image.jpg';
 
 const UPLOAD_DIR = path.join(/* turbopackIgnore: true */ process.cwd(), 'upload-data');
 const PUBLIC_DIR = path.join(/* turbopackIgnore: true */ process.cwd(), 'public');
@@ -32,6 +37,9 @@ const EXT_BY_MIME: Record<string, string> = {
   'image/webp': 'webp',
   'image/gif': 'gif',
 };
+
+/** Every image is paid for: per user and hour. */
+const generations = createRateLimiter({ limit: 30, windowMs: 60 * 60_000 });
 
 class ImageInputError extends Error {
   status: number;
@@ -375,10 +383,22 @@ async function persistGeneratedImage(image: ExtractedImage): Promise<string> {
  * Expects JSON body: { exerciseName?: string, description?: string, currentImageUrl?: string, prompt?: string }
  * Returns: { imageUrl: string }
  * Uses OpenRouter Images API (`black-forest-labs/flux-3-1-image`) with reference images.
+ * `preset: 'admin'` (admins only) uses `meta/muse-image` with ADMIN_SOURCE_IMAGE_URL as the
+ * only source image; `currentImageUrl` is ignored then.
  */
 export async function POST(request: Request) {
   try {
+    const user = await getRequestUser(request);
+    if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    if (user.isGuest) {
+      return NextResponse.json({ error: 'Generowanie obrazków wymaga konta.' }, { status: 403 });
+    }
+
     const body = await request.json().catch(() => null);
+    const isAdminPreset = body?.preset === 'admin';
+    if (isAdminPreset && user.role !== 'admin') {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+    }
     const exerciseName = (
       typeof body?.exerciseName === 'string'
         ? body.exerciseName
@@ -389,7 +409,7 @@ export async function POST(request: Request) {
     const description =
       typeof body?.description === 'string' ? body.description.trim() : '';
     const currentImageUrl =
-      typeof body?.currentImageUrl === 'string' ? body.currentImageUrl.trim() : '';
+      !isAdminPreset && typeof body?.currentImageUrl === 'string' ? body.currentImageUrl.trim() : '';
 
     if (!exerciseName && !description) {
       return NextResponse.json(
@@ -403,11 +423,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Missing OPEN_ROUTER_API_KEY' }, { status: 500 });
     }
 
+    const wait = generations.take(user.id);
+    if (wait > 0) return tooManyRequests(wait, 'Osiągnięto limit generowania obrazków. Spróbuj ponownie później.');
+
     const [currentImageDataUrl, personImageDataUrl] = await Promise.all([
       currentImageUrl
         ? loadImageAsDataUrl(currentImageUrl, request, 'Obecny obrazek ćwiczenia')
         : Promise.resolve(null),
-      loadImageAsDataUrl(PERSON_IMAGE_URL, request, 'Zdjęcie osoby'),
+      loadImageAsDataUrl(isAdminPreset ? ADMIN_SOURCE_IMAGE_URL : PERSON_IMAGE_URL, request, 'Zdjęcie osoby'),
     ]);
 
     const exerciseDetails = [
@@ -434,11 +457,12 @@ export async function POST(request: Request) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: IMAGE_MODEL,
+        model: isAdminPreset ? ADMIN_IMAGE_MODEL : IMAGE_MODEL,
         prompt: promptText,
         n: 1,
         aspect_ratio: '1:1',
-        resolution: '1K',
+        // muse-image nie obsługuje `resolution`.
+        ...(isAdminPreset ? {} : { resolution: '1K' }),
         response_format: 'b64_json',
         input_references: inputReferences,
       }),

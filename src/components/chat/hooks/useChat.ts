@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useUser } from '@/lib/db-hooks';
+import { attachmentSummary } from '@/lib/chat/attachments';
 import { useConversations } from './useConversations';
 import { useMessages } from './useMessages';
 
@@ -42,15 +43,15 @@ export function useChat(selectedId: string | null) {
     }, [openId, messages, lastIncomingId, unread, markRead]);
 
     const sendMessage = useCallback(
-        async (text: string) => {
+        async (text: string, files?: File[]) => {
             if (!openId || !me) throw new Error('Brak rozmowy');
-            const saved = await send(text, me);
+            const saved = await send(text, me, files);
             await patchList(items =>
                 items.map(c =>
                     c.id === openId
                         ? {
                               ...c,
-                              lastMessage: { text: saved.text, senderId: me, createdAt: saved.createdAt },
+                              lastMessage: { text: saved.text || attachmentSummary(saved.attachments), senderId: me, createdAt: saved.createdAt },
                               updatedAt: saved.createdAt,
                               unread: 0,
                               unreadByContact: c.unreadByContact + 1,

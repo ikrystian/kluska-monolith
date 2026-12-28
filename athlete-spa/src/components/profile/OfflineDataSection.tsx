@@ -125,11 +125,11 @@ export function OfflineDataSection() {
       />
 
       {progress && (
-        <div className="space-y-2 px-4 py-3.5">
+        <div className="space-y-2 py-3.5">
           <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
             <span className="tabular-nums">{progressLabel}</span>
             {progress.phase !== 'saving' && (
-              <button type="button" className="font-semibold text-foreground" onClick={cancelOfflineDownload}>
+              <button type="button" className="press font-semibold text-foreground" onClick={cancelOfflineDownload}>
                 {t('Anuluj')}
               </button>
             )}

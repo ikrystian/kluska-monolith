@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import useSWR from 'swr';
-import { Calendar, Footprints, Heart, Image as ImageIcon, MapPin, Share2, UserX } from 'lucide-react';
+import { Calendar, Footprints, Heart, Image as ImageIcon, Lock, MapPin, Share2, UserX } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -20,7 +20,6 @@ import {
   StatsGrid,
   TopExercisesSection,
   VolumeSection,
-  type AthleteProfileData,
   type ProfileRecord,
 } from '@/components/social/AthleteProfileSections';
 import { FriendButton } from '@/components/social/FriendButton';
@@ -28,15 +27,19 @@ import { EffortSection, MusclesSection } from '@/components/social/OpenGymStatsS
 import { SocialAvatar } from '@/components/social/SocialAvatar';
 import { toast } from '@/hooks/use-toast';
 import { getApiBaseUrl } from '@/lib/api-client';
+import { useAthleteProfile } from '@/lib/athlete-profile';
 import { copyToClipboard } from '@/lib/clipboard';
 import { jsonFetcher, useUser } from '@/lib/db-hooks';
 import { useAthletes, type SocialUserSummary } from '@/lib/friends';
 import { fmtNumber } from '@/components/dashboard/summary-visuals';
+import { NotFound } from '@/components/ui/states';
+import { ATHLETE_LEVEL_LABEL } from '@/components/workouts/workout-format';
 import { formatDate, plural, t } from '@/i18n';
 
 interface ProfilePost {
   id: string;
-  imageUrl: string;
+  imageUrl?: string;
+  videoUrl?: string;
   likesCount?: number;
 }
 
@@ -48,12 +51,6 @@ interface SocialProfileResponse {
   records: ProfileRecord[];
   recentPosts: ProfilePost[];
 }
-
-const LEVEL_LABELS: Record<string, string> = {
-  beginner: t('Początkujący'),
-  intermediate: t('Średniozaawansowany'),
-  advanced: t('Zaawansowany'),
-};
 
 const SOCIALS = [
   { key: 'instagram', icon: Instagram, label: 'Instagram' },
@@ -90,37 +87,31 @@ export default function AthletePublicProfilePage() {
 
   // Either half may be missing: no social profile yet, or no training profile (e.g. a trainer).
   const social = useSWR<SocialProfileResponse>(userId ? `/api/social/profile/${userId}` : null, jsonFetcher);
-  const training = useSWR<AthleteProfileData>(userId ? `/api/public/profile/${userId}` : null, jsonFetcher);
+  const { profile: full, hidden, isLoading: trainingLoading } = useAthleteProfile(userId);
   // The athlete list already knows our relation to this person (friends / invited / none).
   const { data: athletes } = useAthletes(!isMe);
   const athlete = useMemo(() => athletes?.find(a => a.userId === userId), [athletes, userId]);
 
   const socialData = social.data;
-  const full = training.data;
 
-  if ((social.isLoading && !socialData) || (training.isLoading && !full)) return <ProfileSkeleton />;
+  if ((social.isLoading && !socialData) || (trainingLoading && !full && !hidden)) return <ProfileSkeleton />;
 
-  if (!userId || (!socialData && !full)) {
+  if (!userId || (!socialData && !full && !hidden)) {
     return (
-      <div className="page">
-        <EmptyState
-          icon={UserX}
-          title={t('Nie znaleźliśmy tego profilu')}
-          description={t('Użytkownik mógł nie założyć jeszcze profilu społecznościowego.')}
-          action={
-            <Button variant="outline" size="sm" asChild>
-              <Link to="/athlete/social?tab=people">{t('Wróć do listy')}</Link>
-            </Button>
-          }
-        />
-      </div>
+      <NotFound
+        icon={UserX}
+        title={t('Nie znaleźliśmy tego profilu')}
+        description={t('Użytkownik mógł nie założyć jeszcze profilu społecznościowego.')}
+        backTo="/athlete/social?tab=people"
+        backLabel={t('Wróć do listy')}
+      />
     );
   }
 
   const nickname = socialData?.profile.nickname ?? full?.user.nickname;
-  const name = full?.user.name ?? socialData?.user?.displayName;
+  const name = full?.user.name ?? socialData?.user?.displayName ?? hidden?.user?.displayName;
   const title = nickname ? `@${nickname}` : name ?? t('Zawodnik');
-  const summary: SocialUserSummary = socialData?.user ?? {
+  const summary: SocialUserSummary = socialData?.user ?? hidden?.user ?? {
     userId,
     displayName: name ?? title,
     nickname,
@@ -129,7 +120,7 @@ export default function AthletePublicProfilePage() {
   const location = summary.location ?? full?.user.location;
   const bio = socialData?.profile.bio ?? full?.user.bio;
   const joined = new Date(full?.user.memberSince ?? socialData?.profile.createdAt ?? NaN);
-  const levelLabel = LEVEL_LABELS[full?.user.trainingLevel ?? ''];
+  const levelLabel = ATHLETE_LEVEL_LABEL[full?.user.trainingLevel ?? ''];
   const links = SOCIALS.map(item => ({ ...item, href: full?.user.socialLinks?.[item.key] })).filter(item =>
     /^https?:\/\//i.test(item.href ?? '')
   );
@@ -183,12 +174,12 @@ export default function AthletePublicProfilePage() {
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           {!isMe && athlete && <FriendButton athlete={athlete} />}
           {!isMe && athlete?.relation === 'friends' && (
-            <Button size="sm" className="h-9 gap-1.5 rounded-full" onClick={() => setChallengeOpen(true)}>
+            <Button size="sm" className="h-9 gap-1.5" onClick={() => setChallengeOpen(true)}>
               <Footprints className="h-4 w-4" />
               {t('Wyzwij')}
             </Button>
           )}
-          <Button size="sm" variant="outline" className="h-9 gap-1.5 rounded-full" onClick={handleShare}>
+          <Button size="sm" variant="outline" className="h-9 gap-1.5" onClick={handleShare}>
             <Share2 className="h-4 w-4" />
             {t('Udostępnij')}
           </Button>
@@ -199,7 +190,7 @@ export default function AthletePublicProfilePage() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={label}
-              className="pressable grid h-9 w-9 place-items-center rounded-full bg-secondary"
+              className="press grid h-9 w-9 place-items-center rounded-full bg-secondary"
             >
               <Icon className="h-4 w-4" />
             </a>
@@ -229,7 +220,19 @@ export default function AthletePublicProfilePage() {
         </>
       )}
 
-      <RecordsSection records={full?.personalRecords ?? socialData?.records ?? []} />
+      {hidden ? (
+        <EmptyState
+          icon={Lock}
+          title={hidden.hiddenBy === 'friends' ? t('Tylko dla znajomych') : t('Profil prywatny')}
+          description={
+            hidden.hiddenBy === 'friends'
+              ? t('Treningi, rekordy i statystyki tej osoby widzą tylko jej znajomi.')
+              : t('Ta osoba nie pokazuje swoich treningów, rekordów ani statystyk.')
+          }
+        />
+      ) : (
+        <RecordsSection records={full?.personalRecords ?? socialData?.records ?? []} />
+      )}
 
       {full && (
         <>

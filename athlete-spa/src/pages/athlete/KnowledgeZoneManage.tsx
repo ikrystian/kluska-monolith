@@ -3,10 +3,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { Article, ArticleCategory } from '@/lib/types';
+import { useUserProfile } from '@/contexts/UserProfileContext';
+import { useCollection, useCreateDoc, useDeleteDoc, useUpdateDoc, useUser } from '@/lib/db-hooks';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { PlusCircle, Loader2, Edit, Trash2, Library, Eye, BookOpen } from 'lucide-react';
+import { PlusCircle, Loader2, Edit, Trash2, Library, Eye } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -24,7 +24,10 @@ import { z } from 'zod';
 import { useToast } from '@/hooks/use-toast';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { formatDate, msg, t, tv } from '@/i18n';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { EmptyState, SectionHeader } from '@/components/ui/section';
+import { Skeleton } from '@/components/ui/skeleton';
+import { formatDate, t, tv } from '@/i18n';
 
 const articleSchema = z.object({
   title: z.string().min(1, t('Tytuł jest wymagany.')),
@@ -35,40 +38,23 @@ const articleSchema = z.object({
 
 type ArticleFormValues = z.infer<typeof articleSchema>;
 
-const sampleArticle: Article = {
-  id: "sample-id",
-  // Sample content stands in for an article from the server, which is never translated.
-  title: "Wprowadzenie do Diety Ketogenicznej", // i18n-ignore
-  content: "<h1>Czym jest dieta ketogeniczna?</h1><p>Dieta ketogeniczna, zwana inaczej dietą keto, to plan żywieniowy o bardzo niskiej zawartości węglowodanów i wysokiej zawartości tłuszczów, który zmusza organizm do spalania tłuszczu jako głównego źródła energii.</p><h2>Jak to działa?</h2><p>Poprzez drastyczne ograniczenie spożycia węglowodanów (zwykle poniżej 50 gramów dziennie), doprowadzasz organizm do stanu metabolicznego zwanego ketozą. W ketozie organizm staje się niezwykle wydajny w spalaniu tłuszczu na energię. W wątrobie tłuszcze są przekształcane w ketony, które mogą dostarczać energię dla mózgu.</p>", // i18n-ignore
-  authorId: "admin-user-id",
-  authorName: "Admin",
-  category: msg('Odżywianie'),
-  createdAt: { toDate: () => new Date() } as any,
-  status: "published",
-  coverImageUrl: "https://images.unsplash.com/photo-1540420773420-3366772f4999?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHxhdm9jYWRvfGVufDB8fHx8MTc2MDk2MjY3NHww&ixlib=rb-4.1.0&q=80&w=1080",
-  imageHint: "avocado keto" // i18n-ignore
-};
-
-const sampleCategories = [
-  { id: 'odzywianie', name: msg('Odżywianie') },
-  { id: 'trening-silowy', name: msg('Trening Siłowy') },
-  { id: 'regeneracja', name: msg('Regeneracja') },
-  { id: 'suplementacja', name: msg('Suplementacja') },
-];
-
 export default function ManageArticlesPage() {
-  // Mock user
-  const user = { uid: 'admin-user-id', displayName: 'Admin' };
-
+  const { user } = useUser();
+  const { userProfile } = useUserProfile();
   const { toast } = useToast();
+  const { createDoc } = useCreateDoc();
+  const { updateDoc } = useUpdateDoc();
+  const { deleteDoc } = useDeleteDoc();
   const [isDialogOpen, setDialogOpen] = useState(false);
   const [editingArticle, setEditingArticle] = useState<Article | null>(null);
+  const [deletingArticle, setDeletingArticle] = useState<Article | null>(null);
 
-  // Mock data state
-  const [articles, setArticles] = useState<Article[]>([sampleArticle]);
-  const [categories] = useState<ArticleCategory[]>(sampleCategories as any);
-  const isLoading = false;
-  const categoriesLoading = false;
+  const { data: articles, isLoading, refetch } = useCollection<Article>(
+    user ? 'articles' : null,
+    { authorId: user?.uid },
+    { sort: { createdAt: -1 } }
+  );
+  const { data: categories, isLoading: categoriesLoading } = useCollection<ArticleCategory>('articleCategories');
 
   const form = useForm<ArticleFormValues>({
     resolver: zodResolver(articleSchema),
@@ -97,31 +83,21 @@ export default function ManageArticlesPage() {
 
   const onSubmit = async (data: ArticleFormValues) => {
     if (!user) return;
-
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 500));
-
     try {
       if (editingArticle) {
-        // Update mock
-        setArticles(prev => prev.map(a => a.id === editingArticle.id ? { ...a, ...data } : a));
+        await updateDoc('articles', editingArticle.id, data);
         toast({ title: t('Sukces!'), description: t('Artykuł został zaktualizowany.') });
       } else {
-        // Create mock
-        const newArticle: Article = {
-          id: Math.random().toString(36).substr(2, 9),
+        await createDoc('articles', {
           ...data,
           authorId: user.uid,
-          authorName: user.displayName || 'Anonimowy autor',
-          createdAt: { toDate: () => new Date() } as any,
-          coverImageUrl: `https://picsum.photos/seed/${new Date().getTime()}/800/600`,
-          imageHint: data.title.split(' ').slice(0, 2).join(' '),
-        };
-        setArticles(prev => [...prev, newArticle]);
+          authorName: userProfile?.name || user.name || t('Anonimowy autor'),
+        });
         toast({ title: t('Sukces!'), description: t('Artykuł został utworzony.') });
       }
       setDialogOpen(false);
       setEditingArticle(null);
+      await refetch();
     } catch (e) {
       console.error(e);
       toast({ title: t('Błąd'), description: t('Wystąpił błąd podczas zapisywania.'), variant: 'destructive' });
@@ -130,87 +106,79 @@ export default function ManageArticlesPage() {
 
   const handleDelete = async (articleId: string) => {
     try {
-      setArticles(prev => prev.filter(a => a.id !== articleId));
-      toast({ title: t('Usunięto!'), description: t('Artykuł został usunięty.'), variant: 'destructive' });
+      await deleteDoc('articles', articleId);
+      toast({ title: t('Usunięto!'), description: t('Artykuł został usunięty.') });
+      await refetch();
     } catch (e) {
+      console.error(e);
       toast({ title: t('Błąd'), description: t('Nie udało się usunąć artykułu.'), variant: 'destructive' });
     }
-  }
+  };
 
   return (
-    <div className="page">
-      <div className="mb-6 flex items-center gap-3">
-        <BookOpen className="h-8 w-8 text-primary" />
-        <h2 className="text-lg font-bold">{t('Strefa wiedzy')}</h2>
-      </div>
-      <Card>
-        <CardHeader className="flex-row items-center justify-between">
-          <div>
-            <CardTitle className="font-headline">{t('Zarządzaj Artykułami')}</CardTitle>
-            <CardDescription>{t('Twórz, edytuj i publikuj swoje artykuły dla społeczności.')}</CardDescription>
-          </div>
-          <Button onClick={() => openDialog(null)}>
-            <PlusCircle className="mr-2 h-4 w-4" />
-            {t('Napisz Artykuł')}
-          </Button>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t('Tytuł')}</TableHead>
-                <TableHead>{t('Kategoria')}</TableHead>
-                <TableHead>{t('Status')}</TableHead>
-                <TableHead>{t('Data Utworzenia')}</TableHead>
-                <TableHead className="text-right">{t('Akcje')}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {isLoading ? (
-                <TableRow><TableCell colSpan={5} className="text-center">{t('Ładowanie...')}</TableCell></TableRow>
-              ) : articles && articles.length > 0 ? (
-                articles.map(article => (
-                  <TableRow key={article.id}>
-                    <TableCell className="font-medium">{article.title}</TableCell>
-                    <TableCell>{tv(article.category)}</TableCell>
-                    <TableCell>
-                      <Badge variant={article.status === 'published' ? 'default' : 'secondary'}>
-                        {article.status === 'published' ? t('Opublikowany') : t('Szkic')}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>{formatDate(article.createdAt.toDate(), 'd MMM yyyy')}</TableCell>
-                    <TableCell className="text-right space-x-2">
-                      {article.status === 'published' && (
-                        <Button asChild variant="ghost" size="icon">
-                          <Link to={`/knowledge-zone/${article.id}`} target="_blank"><Eye className="h-4 w-4" /></Link>
-                        </Button>
-                      )}
-                      <Button variant="outline" size="icon" onClick={() => openDialog(article)}>
-                        <Edit className="h-4 w-4" />
-                      </Button>
-                      <Button variant="destructive" size="icon" onClick={() => handleDelete(article.id)}>
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={5} className="text-center text-muted-foreground py-12">
-                    <Library className="h-12 w-12 mx-auto mb-4" />
-                    <p>{t('Nie masz jeszcze żadnych artykułów.')}</p>
-                  </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+    <div className="page space-y-6">
+      <Button className="w-full" onClick={() => openDialog(null)}>
+        <PlusCircle />
+        {t('Napisz Artykuł')}
+      </Button>
+
+      {isLoading ? (
+        <div className="space-y-2.5">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-20 w-full rounded-2xl" />
+          ))}
+        </div>
+      ) : articles && articles.length > 0 ? (
+        <section>
+          <SectionHeader title={t('Twoje artykuły')} count={articles.length} />
+          <ul className="divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
+            {articles.map(article => (
+              <li key={article.id} className="flex items-center gap-1 py-3 pl-4 pr-2">
+                <div className="min-w-0 flex-1">
+                  <p className="line-clamp-2 text-[15px] font-semibold leading-snug">{article.title}</p>
+                  <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                    <Badge variant={article.status === 'published' ? 'default' : 'secondary'}>
+                      {article.status === 'published' ? t('Opublikowany') : t('Szkic')}
+                    </Badge>
+                    {tv(article.category)} · {formatDate(article.createdAt, 'd MMM yyyy')}
+                  </p>
+                </div>
+                {article.status === 'published' && (
+                  <Button asChild variant="ghost" size="icon">
+                    <Link to={`/athlete/knowledge-zone/${article.id}`} aria-label={t('Podgląd')}><Eye /></Link>
+                  </Button>
+                )}
+                <Button variant="ghost" size="icon" onClick={() => openDialog(article)} aria-label={t('Edytuj')}>
+                  <Edit />
+                </Button>
+                <Button variant="ghost" size="icon" className="text-destructive" onClick={() => setDeletingArticle(article)} aria-label={t('Usuń')}>
+                  <Trash2 />
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : (
+        <EmptyState
+          icon={Library}
+          title={t('Brak artykułów')}
+          description={t('Nie masz jeszcze żadnych artykułów.')}
+        />
+      )}
+
+      <ConfirmDialog
+        open={deletingArticle !== null}
+        onOpenChange={(open) => !open && setDeletingArticle(null)}
+        title={t('Usunąć artykuł?')}
+        description={t('Artykuł „{title}” zniknie na stałe.', { title: deletingArticle?.title ?? '' })}
+        confirmLabel={t('Usuń')}
+        onConfirm={() => deletingArticle && void handleDelete(deletingArticle.id)}
+      />
 
       <Dialog open={isDialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent >
+        <DialogContent>
           <DialogHeader>
-            <DialogTitle className="font-headline">{editingArticle ? t('Edytuj Artykuł') : t('Napisz Nowy Artykuł')}</DialogTitle>
+            <DialogTitle>{editingArticle ? t('Edytuj Artykuł') : t('Napisz Nowy Artykuł')}</DialogTitle>
           </DialogHeader>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -284,7 +252,7 @@ export default function ManageArticlesPage() {
                   <Button type="button" variant="secondary" disabled={form.formState.isSubmitting}>{t('Anuluj')}</Button>
                 </DialogClose>
                 <Button type="submit" disabled={form.formState.isSubmitting}>
-                  {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {form.formState.isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                   {t('Zapisz')}
                 </Button>
               </DialogFooter>

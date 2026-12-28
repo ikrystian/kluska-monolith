@@ -3,7 +3,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, Info } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { t, tx } from '@/i18n';
-import { EASE, RevealText, Rise, RollingNumber } from './motion';
+import { PRESS_SCALE, springPress } from '@/components/motion';
+import { EASE, RevealText, Rise, RollingNumber, STAGGER } from './motion';
 
 interface SegmentedProgressProps {
   /** 1-based index of the current data step; `total + 1` means all done. */
@@ -44,7 +45,7 @@ export function SegmentedProgress({ step, total }: SegmentedProgressProps) {
               className="absolute inset-0 rounded-full bg-lime"
               initial={false}
               animate={{ opacity: complete ? 1 : 0 }}
-              transition={{ duration: 0.45, delay: complete ? i * 0.06 : 0 }}
+              transition={{ duration: 0.3, ease: EASE, delay: complete ? i * STAGGER : 0 }}
             />
           </span>
         );
@@ -99,7 +100,8 @@ export function OnboardingShell({
             type="button"
             onClick={onBack}
             aria-label={t('Wstecz')}
-            whileTap={{ scale: 0.86, x: -3 }}
+            whileTap={{ scale: PRESS_SCALE, x: -3 }}
+            transition={springPress}
             className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-foreground active:bg-secondary"
           >
             <ChevronLeft className="h-6 w-6" />
@@ -109,7 +111,7 @@ export function OnboardingShell({
             <button
               type="button"
               onClick={onSkip}
-              className="h-11 shrink-0 rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors active:bg-secondary active:text-foreground"
+              className="press h-11 shrink-0 rounded-full px-3 text-sm font-semibold text-muted-foreground transition-colors active:bg-secondary active:text-foreground"
             >
               {t('Pomiń')}
             </button>
@@ -135,7 +137,7 @@ export function OnboardingShell({
                 initial="enter"
                 animate="center"
                 exit="exit"
-                transition={{ duration: 0.7, ease: EASE }}
+                transition={{ duration: 0.3, ease: EASE }}
                 className="onb-ghost absolute -right-2 -top-5"
               >
                 {String(step).padStart(2, '0')}

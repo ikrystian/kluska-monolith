@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { PlusCircle, Dumbbell, Clock, Signal, Search, Plus, Edit, Trash2, BarChart } from 'lucide-react';
 import Link from 'next/link';
-import Image from 'next/image';
+import Image from '@/components/ui/app-image';
 import { useToast } from '@/hooks/use-toast';
 import {
     AlertDialog,

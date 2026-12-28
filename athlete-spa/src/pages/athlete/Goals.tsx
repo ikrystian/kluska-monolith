@@ -6,16 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { EmptyState, SectionHeader } from '@/components/ui/section';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { useCollection, useUser } from '@/lib/db-hooks';
 import { haptic } from '@/lib/haptics';
 import { formatNumber, plural, t, tv, tx } from '@/i18n';
@@ -30,10 +20,12 @@ import { CompletedGoals } from '@/components/goals/CompletedGoals';
 import { AddTrophySheet, TrophyGallery } from '@/components/goals/TrophyGallery';
 import { ShareGoalDialog } from '@/components/goals/ShareGoalDialog';
 import { RewardsHero } from '@/components/rewards/RewardsHero';
+import { photos } from '@/lib/photos';
 import { WeeklyQuests } from '@/components/rewards/WeeklyQuests';
 import { AchievementTracks } from '@/components/rewards/AchievementTracks';
-import { RewardCelebration, type Celebration } from '@/components/rewards/RewardCelebration';
 import { TourAnchor } from '@/components/tour/TourAnchor';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { LoadError } from '@/components/ui/states';
 
 const errorMessage = (cause: unknown, fallback: string) => (cause instanceof Error ? cause.message : fallback);
 
@@ -47,7 +39,7 @@ function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="-my-2 flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold text-primary active:opacity-70"
+      className="press -my-2 flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold text-primary active:opacity-70"
     >
       <Plus className="h-4 w-4" /> {label}
     </button>
@@ -57,7 +49,7 @@ function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
 export default function GoalsAndRewardsPage() {
   const { user } = useUser();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { overview, isLoading, error, refresh, createGoal, updateGoal, deleteGoal, completeGoal, markSeen } = useRewardsOverview(
+  const { overview, isLoading, error, refresh, createGoal, updateGoal, deleteGoal, completeGoal } = useRewardsOverview(
     Boolean(user)
   );
   const { data: trophies, refetch: refetchTrophies } = useCollection<Achievement>(
@@ -73,7 +65,6 @@ export default function GoalsAndRewardsPage() {
   const [goalToShare, setGoalToShare] = useState<GoalView | null>(null);
   const [trophyOpen, setTrophyOpen] = useState(false);
   const [trophyPrefill, setTrophyPrefill] = useState<{ title: string; description?: string } | null>(null);
-  const [celebration, setCelebration] = useState<Celebration | null>(null);
   const [completingId, setCompletingId] = useState<string | null>(null);
 
   const { stats, checkin } = useGamificationProfile();
@@ -114,22 +105,6 @@ export default function GoalsAndRewardsPage() {
     setSearchParams({}, { replace: true });
   }, [searchParams, setSearchParams]);
 
-  // Osiągnięcia odblokowane poza tym ekranem (np. przez pomiar albo bieg) czekają tu na pokazanie.
-  const unseen = overview?.unseen;
-  useEffect(() => {
-    if (!unseen || unseen.length === 0) return;
-    setCelebration(current =>
-      current ?? {
-        title:
-          unseen.length === 1
-            ? t('Nowe osiągnięcie!')
-            : `${plural(unseen.length, 'nowe osiągnięcie', 'nowe osiągnięcia', 'nowych osiągnięć')}!`,
-        unlocked: unseen,
-      }
-    );
-    void markSeen().catch(() => undefined);
-  }, [unseen, markSeen]);
-
   const openCreate = () => {
     haptic('tap');
     setEditing(null);
@@ -140,20 +115,8 @@ export default function GoalsAndRewardsPage() {
     setCompletingId(goal.id);
     try {
       const result = await completeGoal(goal.id);
-      setCelebration({
-        title: t('Cel osiągnięty!'),
-        description:
-          result.points > 0
-            ? t('„{title}” — brawo! Razem +{xp} XP.', {
-                title: goal.title,
-                xp: result.points + result.newAchievements.reduce((sum, a) => sum + a.pointsAwarded, 0),
-              })
-            : t('„{title}” — brawo!', { title: goal.title }),
-        points: result.points,
-        levelUp: result.levelUp ? result.level : null,
-        unlocked: result.newAchievements,
-      });
-      if (result.newAchievements.length > 0) void markSeen().catch(() => undefined);
+      // Sam cel i nowe osiągnięcia świętuje CelebrationHost.
+      if (result.levelUp) toast.success(t('Awans na poziom {level}', { level: result.level }));
     } catch (cause) {
       toast.error(errorMessage(cause, t('Nie udało się zamknąć celu.')));
     } finally {
@@ -177,11 +140,10 @@ export default function GoalsAndRewardsPage() {
   if (error && !overview) {
     return (
       <div className="page">
-        <EmptyState
-          icon={Target}
+        <LoadError
+          onRetry={() => void refresh()}
           title={t('Nie udało się wczytać celów')}
           description={t('Sprawdź połączenie i spróbuj ponownie.')}
-          action={<Button onClick={() => void refresh()}>{t('Spróbuj ponownie')}</Button>}
         />
       </div>
     );
@@ -189,8 +151,8 @@ export default function GoalsAndRewardsPage() {
 
   if (isLoading && !overview) {
     return (
-      <div className="page space-y-5" aria-busy="true">
-        <Skeleton className="h-64 w-full rounded-2xl" />
+      <div className="page space-y-6" aria-busy="true">
+        <Skeleton className="-mx-4 -mt-2 h-[17rem] rounded-none" />
         <Skeleton className="h-32 w-full rounded-2xl" />
         <Skeleton className="h-48 w-full rounded-2xl" />
       </div>
@@ -208,7 +170,7 @@ export default function GoalsAndRewardsPage() {
       </TourAnchor>
 
       <Button variant="outline" className="w-full" data-tour="goals-checkin" onClick={() => void handleCheckin()}>
-        <CalendarCheck className="mr-2 h-4 w-4" />
+        <CalendarCheck className="h-4 w-4" />
         {t('Dzienny Check-in')}
       </Button>
 
@@ -226,6 +188,7 @@ export default function GoalsAndRewardsPage() {
             {active.length === 0 ? (
               <EmptyState
                 icon={Target}
+                photo={photos.ridePov}
                 title={t('Nie masz jeszcze celu')}
                 description={t('Ustaw cel, a postęp policzy się sam z Twoich treningów.')}
                 action={<Button onClick={openCreate}>{t('Ustaw pierwszy cel')}</Button>}
@@ -381,22 +344,14 @@ export default function GoalsAndRewardsPage() {
         onClose={() => setGoalToShare(null)}
       />
 
-      <AlertDialog open={goalToDelete !== null} onOpenChange={open => !open && setGoalToDelete(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('Usunąć ten cel?')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('„{title}” zniknie razem z historią postępu. Tego nie da się cofnąć.', { title: goalToDelete?.title ?? '' })}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
-            <AlertDialogAction onClick={() => void handleDelete()}>{t('Usuń cel')}</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-
-      <RewardCelebration celebration={celebration} onClose={() => setCelebration(null)} />
+      <ConfirmDialog
+        open={goalToDelete !== null}
+        onOpenChange={open => !open && setGoalToDelete(null)}
+        title={t('Usunąć ten cel?')}
+        description={t('„{title}” zniknie razem z historią postępu. Tego nie da się cofnąć.', { title: goalToDelete?.title ?? '' })}
+        confirmLabel={t('Usuń cel')}
+        onConfirm={() => void handleDelete()}
+      />
     </div>
   );
 }

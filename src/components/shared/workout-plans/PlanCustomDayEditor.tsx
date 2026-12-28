@@ -31,6 +31,7 @@ const seriesSchema = z.object({
     exercise: z.any().refine(value => !!value, { message: 'Wybierz ćwiczenie z listy.' }),
     tempo: z.string().min(1, 'Tempo jest wymagane (np. 3-0-1-0).'),
     tip: z.string().optional(),
+    supersetId: z.string().optional(),
     sets: z.array(setSchema).min(1, 'Przynajmniej jedna seria jest wymagana.'),
 });
 

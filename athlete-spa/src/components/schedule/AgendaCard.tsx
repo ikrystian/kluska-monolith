@@ -1,6 +1,7 @@
 import { format } from 'date-fns';
-import { CalendarClock, CheckCircle2, ChevronRight, Dumbbell, Footprints, type LucideIcon } from 'lucide-react';
-import { tint } from '@/components/profile/profile-ui';
+import { Bike, CalendarClock, CheckCircle2, Dumbbell, Footprints, type LucideIcon } from 'lucide-react';
+import { rideDetails } from '@/components/cycling/cycling-format';
+import { RowChevron } from '@/components/ui/pill';
 import { formatDecimal, localeTag } from '@/i18n';
 import { exercisesLabel, getLoggedWorkoutStats } from './WorkoutExerciseList';
 import { KIND_COLOR, KIND_LABEL, formatRunPace, type AgendaEvent } from './agenda';
@@ -10,6 +11,7 @@ const KIND_ICON: Record<AgendaEvent['kind'], LucideIcon> = {
     completed: CheckCircle2,
     planned: CalendarClock,
     run: Footprints,
+    ride: Bike,
 };
 
 function describe(event: AgendaEvent): { title: string; stats: string[] } {
@@ -39,6 +41,11 @@ function describe(event: AgendaEvent): { title: string; stats: string[] } {
                 title: event.run.title,
                 stats: [`${formatDecimal(event.run.distanceKm, 2)} km`, `${event.run.durationMin.toFixed(0)} min`, formatRunPace(event.run.avgPace)],
             };
+        case 'ride':
+            return {
+                title: event.ride.title,
+                stats: [event.ride.distanceKm ? `${formatDecimal(event.ride.distanceKm, 1)} km` : '', rideDetails(event.ride)],
+            };
     }
 }
 
@@ -56,7 +63,7 @@ export function AgendaCard({ event, onOpen }: { event: AgendaEvent; onOpen: () =
                 className="row-tap flex w-full min-w-0 items-center gap-3 rounded-2xl bg-card px-3.5 py-3 text-left"
             >
                 <span className="w-11 shrink-0 font-display text-[1.375rem] font-bold leading-none tabular-nums">{format(event.date, 'HH:mm')}</span>
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl" style={{ backgroundColor: tint(color, 15), color }}>
+                <span className="grid h-9 w-9 shrink-0 place-items-center" style={{ color }}>
                     <Icon className="h-[18px] w-[18px]" />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -65,7 +72,7 @@ export function AgendaCard({ event, onOpen }: { event: AgendaEvent; onOpen: () =
                         {KIND_LABEL[event.kind]} · {stats.filter(Boolean).join(' · ')}
                     </span>
                 </span>
-                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+                <RowChevron />
             </button>
         </li>
     );

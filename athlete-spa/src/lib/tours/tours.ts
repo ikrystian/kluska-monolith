@@ -36,12 +36,12 @@ export const TOURS: TourDef[] = [
       {
         target: 'dashboard-daily-goals',
         title: t('Cele dnia'),
-        body: t('Trening, jedzenie i nawyki w jednym miejscu. Pierścienie wypełniają się w ciągu dnia, a dotknięcie wiersza przenosi do szczegółów.'),
+        body: t('Trening, jedzenie i nawyki w jednym miejscu. Paski wypełniają się w ciągu dnia, a dotknięcie kafla przenosi do szczegółów.'),
       },
       {
         target: 'tab-bar',
         title: t('Główne zakładki'),
-        body: t('Dziś, Trening, Dieta, Ekipa i Twój profil są zawsze pod kciukiem. Wszystkie pozostałe ekrany i wyszukiwarkę znajdziesz w <strong>Menu</strong>.'),
+        body: t('Dziś, Trening, Dieta, Ekipa i Czat są zawsze pod kciukiem. Wszystkie pozostałe ekrany znajdziesz w <strong>Menu</strong>.'),
       },
       {
         target: 'quick-add',
@@ -50,8 +50,8 @@ export const TOURS: TourDef[] = [
       },
       {
         target: 'header-actions',
-        title: t('Powiadomienia, czat, ustawienia'),
-        body: t('Dzwonek zbiera nowości, dymek otwiera rozmowy, a zębatka prowadzi do ustawień aplikacji.'),
+        title: t('Wyszukiwarka, powiadomienia, profil'),
+        body: t('Lupa znajduje ekrany i ustawienia, dzwonek zbiera nowości, a Twoje zdjęcie otwiera profil. Ustawienia aplikacji są w profilu i w Menu.'),
       },
       {
         target: 'dashboard-customize',
@@ -72,24 +72,24 @@ export const TOURS: TourDef[] = [
         body: t('Pusty trening budujesz w trakcie, dodając ćwiczenia po kolei. Bieg uruchamia zapis trasy z GPS.'),
       },
       {
-        target: 'log-recovery',
-        title: t('Regeneracja mięśni'),
-        body: t('Mapa liczona z Twoich ostatnich treningów: pokazuje, które partie jeszcze odpoczywają, a które są gotowe na kolejny bodziec.'),
+        target: 'log-plans',
+        title: t('Plany treningowe'),
+        body: t('Programy rozpisane na tygodnie, także te od trenera. Otwórz plan, aby zobaczyć kolejne treningi.'),
       },
       {
         target: 'log-recent',
         title: t('Powtórz trening'),
-        body: t('Dotknij karty, aby podejrzeć ćwiczenia z poprzedniej sesji i uruchomić ją jeszcze raz.'),
+        body: t('Dotknij treningu, aby podejrzeć ćwiczenia z poprzedniej sesji, albo strzałki, aby go powtórzyć.'),
       },
       {
         target: 'log-templates',
         title: t('Szablony'),
-        body: t('Gotowe treningi do uruchomienia jednym dotknięciem. Własne stworzysz i poprawisz w <strong>Zarządzaj</strong>.'),
+        body: t('Przycisk obok nazwy zaczyna trening, a dotknięcie nazwy pokazuje ćwiczenia. Całą listę otworzysz odnośnikiem nad szablonami.'),
       },
       {
-        target: 'log-plans',
-        title: t('Plany'),
-        body: t('Programy rozpisane na tygodnie, także te od trenera. Otwórz plan, aby zobaczyć kolejne treningi.'),
+        target: 'log-recovery',
+        title: t('Regeneracja mięśni'),
+        body: t('Mapa liczona z Twoich ostatnich treningów: pokazuje, które partie jeszcze odpoczywają, a które są gotowe na kolejny bodziec.'),
       },
     ],
   },
@@ -138,7 +138,7 @@ export const TOURS: TourDef[] = [
       {
         target: 'nutrition-meal',
         title: t('Posiłki'),
-        body: t('Plus otwiera wyszukiwarkę, skaner kodów i szybki wpis samych kalorii — dodasz kilka rzeczy pod rząd. Dotknij wpisu, żeby zmienić ilość, przenieść go albo usunąć. Pusty posiłek skopiujesz z poprzedniego dnia.'),
+        body: t('Plus otwiera wyszukiwarkę, kalorie ze zdjęcia, skaner kodów i szybki wpis samych kalorii — dodasz kilka rzeczy pod rząd. Dotknij wpisu, żeby zmienić ilość, przenieść go albo usunąć. Pusty posiłek skopiujesz z poprzedniego dnia.'),
       },
     ],
   },
@@ -167,7 +167,7 @@ export const TOURS: TourDef[] = [
       {
         target: 'menu-search',
         title: t('Szukaj zamiast przewijać'),
-        body: t('Wpisz nazwę ekranu albo to, co chcesz zrobić, np. „waga”, „strava” czy „motyw”, a przejdziesz tam od razu.'),
+        body: t('Dotknij lupy na dowolnym ekranie i wpisz nazwę miejsca albo to, co chcesz zrobić, np. „waga”, „strava” czy „motyw”, a przejdziesz tam od razu.'),
       },
       {
         target: 'menu-shortcuts',
@@ -383,7 +383,7 @@ export const TOURS: TourDef[] = [
       {
         target: 'challenges-new',
         title: t('Wyzwij znajomego'),
-        body: t('Wybierz osobę, dystans i termin. Wygrywa ten, kto pierwszy przebiegnie dystans. Liczą się biegi z aplikacji i ze Stravy.'),
+        body: t('Wybierz osobę, dystans i termin. Wygrywa ten, kto pierwszy przebiegnie dystans. Liczą się biegi zapisane w aplikacji.'),
       },
       {
         target: 'challenges-record',

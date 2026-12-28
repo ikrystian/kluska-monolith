@@ -1,5 +1,5 @@
 import './onboarding.css';
-import logoMark from '@/assets/logo-mark.png';
+import logoMark from '@/assets/logo-mark.webp';
 import { t } from '@/i18n';
 
 /** Where the ember glow sits for each step (welcome → summary), in % of its own size. */

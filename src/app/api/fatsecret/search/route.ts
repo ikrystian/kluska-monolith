@@ -1,14 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { searchFatSecretFood, getFatSecretFoodDetails } from '@/lib/fatsecret';
-import { getServerSession } from 'next-auth';
-import { authOptions } from '@/lib/auth'; // Assuming authOptions is exported from here, need to verify
+import { getRequestUser } from '@/lib/api-auth';
 
 export async function GET(req: NextRequest) {
-    // TODO: Add authentication check if needed, though search might be public for authenticated users
-    // const session = await getServerSession(authOptions);
-    // if (!session) {
-    //   return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    // }
+    if (!(await getRequestUser(req))) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
 
     const searchParams = req.nextUrl.searchParams;
     const query = searchParams.get('query');

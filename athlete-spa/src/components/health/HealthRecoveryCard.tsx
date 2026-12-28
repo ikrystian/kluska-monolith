@@ -43,7 +43,7 @@ function RecoveryMetric({ label, unit, color, points }: { label: string; unit: s
   return (
     <div className="py-4 first:pt-0 last:pb-0">
       <div className="flex items-baseline justify-between gap-3">
-        <p className="text-xs font-semibold text-muted-foreground">{label}</p>
+        <p className="eyebrow">{label}</p>
         {latest && <p className="shrink-0 text-xs text-muted-foreground">{relativeDays(daysSince(dateFromKey(latest.key)))}</p>}
       </div>
       <p className="mt-1.5 font-display text-3xl font-bold leading-none tabular-nums">

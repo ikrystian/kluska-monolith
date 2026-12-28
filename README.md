@@ -1,6 +1,6 @@
 # Leniwa Kluska
 
-![Next.js](https://img.shields.io/badge/Next.js-16.1-black?style=flat-square&logo=next.js)
+![Next.js](https://img.shields.io/badge/Next.js-16.5-black?style=flat-square&logo=next.js)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.1-38B2AC?style=flat-square&logo=tailwind-css&logoColor=white)
@@ -30,7 +30,7 @@ To repozytorium zawiera **backend + aplikację webową** (Next.js) oraz dwie do�
  └───────────────┬───────────────────────────┬───────────────┘
                  ▼                           ▼
           MongoDB (Mongoose)      zewnętrzne usługi: Strava, Spotify,
-                                  FatSecret, OpenRouter, Gemini, SMTP,
+                                  FatSecret, OpenRouter, SMTP,
                                   Web Push / FCM
 ```
 
@@ -41,8 +41,9 @@ Aplikacja webowa woła API tą samą domeną i korzysta z ciasteczka sesji NextA
 **Sportowiec** (`/athlete/*`)
 - Dziennik treningowy: szablony, serie z progresją, rekordy życiowe, historia, kalendarz zaplanowanych treningów
 - Biblioteka ćwiczeń (PL) z animacjami, instrukcjami i grupami mięśniowymi
-- Bieganie: nagrywanie trasy GPS, programy na 5 km / 10 km / półmaraton / maraton, import ze Stravy, podsumowanie sesji generowane przez AI
-- Dieta i makro: dziennik posiłków, baza produktów (FatSecret, Open Food Facts), własne produkty, zapisane posiłki
+- Pompki (w aplikacji `athlete-spa`): plan od zera do 100 pompek z testem, poziomami i licznikiem powtórzeń; dane w kolekcji `pushupSessions`
+- Bieganie: nagrywanie trasy GPS, programy na 5 km / 10 km / półmaraton / maraton, import ze Stravy, podsumowanie sesji generowane przez AI; import i eksport biegu jako GPX
+- Dieta i makro: dziennik posiłków, baza produktów (FatSecret, Open Food Facts), własne produkty, zapisane posiłki; propozycja celu kcal z dziennika i wagi (`src/lib/adaptive-calories.ts`)
 - Pomiary ciała, cele, nawyki, cotygodniowe check-iny
 - Grywalizacja: poziomy, odznaki, wyzwania, nagrody, ranking
 - Społeczność: znajomi, statusy, feed celów, czat
@@ -60,7 +61,7 @@ Aplikacja webowa woła API tą samą domeną i korzysta z ciasteczka sesji NextA
 - **Dane:** MongoDB + Mongoose 9 (modele w `src/models`)
 - **Auth:** NextAuth 4 (credentials) + własne JWT dla klientów mobilnych (`src/lib/jwt.ts`)
 - **Formularze:** React Hook Form + Zod
-- **AI:** Google Genkit (Gemini) i OpenRouter (podsumowania biegów, rozpoznawanie posiłków, tłumaczenia)
+- **AI:** OpenRouter (podsumowania biegów, rozpoznawanie posiłków, tłumaczenia)
 - **Powiadomienia:** Web Push (VAPID), Firebase Admin (FCM), Nodemailer (e-mail)
 - **PWA:** `@ducanh2912/next-pwa`
 
@@ -113,7 +114,11 @@ i w `.env`: `SMTP_HOST=localhost`, `SMTP_PORT=1025`, `SMTP_SECURE=false`, `SMTP_
 npm run db:seed          # UWAGA: najpierw CZYŚCI kolekcje (users, exercises, workouts, gyms, ...)
 npm run db:seed:running  # bezpieczny: tylko dokłada/aktualizuje ćwiczenia i szablony biegowe
 npm run db:seed:running -- --dry-run   # podgląd zmian bez zapisu
+npm run db:seed:plans    # bezpieczny: tylko dokłada/aktualizuje publiczne plany treningowe i ich szablony
+npm run db:seed:plans -- --dry-run     # kontrola danych i podgląd zmian bez zapisu
 ```
+
+`db:seed:plans` wymaga opublikowanych ćwiczeń i grafik w `upload-data` (katalog jest poza gitem, więc na każdy serwer trzeba je skopiować osobno). Treść planów jest w `scripts/data/training-plans.ts`.
 
 `db:seed` wywołuje `deleteMany({})` na kolekcjach bazy wskazanej w `MONGO_DB_URI` (a gdy zmienna nie jest ustawiona, łączy się z `mongodb://localhost:27017/kluska-monolith`). Nie uruchamiaj go na bazie z prawdziwymi danymi.
 
@@ -139,9 +144,11 @@ npm run db:seed:running -- --dry-run   # podgląd zmian bez zapisu
 | `GOOGLE_HEALTH_OAUTH_BASE_URL`, `GOOGLE_HEALTH_API_BASE_URL` | nie | Tylko do prac: kierują na lokalne fałszywe API (`scripts/fake-google-health.ts`). W produkcji ignorowane |
 | `FATSECRET_CLIENT_ID`, `FATSECRET_CLIENT_SECRET` | nie | Wyszukiwarka produktów FatSecret |
 | `OPEN_ROUTER_API_KEY` | nie | AI przez OpenRouter (podsumowania biegów, posiłki) |
-| `GEMINI_API_KEY` | nie | Genkit / Gemini |
 | `WELCOME_MESSAGE_ADMIN_EMAIL`, `WELCOME_MESSAGE_SCHEDULER` | nie | Wiadomość powitalna na czacie godzinę po rejestracji: e-mail admina-nadawcy (domyślnie najstarsze konto admina) oraz włącznik zadania (`1`/`0`; domyślnie działa tylko w produkcji) |
 | `PRODUCT_UPDATES_SCHEDULER` | nie | Włącznik zadania w tle dla Nowości: publikuje zaplanowane wpisy i dokańcza rozsyłkę po restarcie (`1`/`0`; domyślnie działa tylko w produkcji). Publikacja „od razu” rozsyła wpisy i e-maile niezależnie od tej zmiennej |
+| `TRAINER_ALERTS_SCHEDULER` | nie | Włącznik cogodzinnego sprawdzania, czy podopieczni nie przestali trenować (powiadomienie dla trenera po 7 dniach przerwy, `1`/`0`; domyślnie działa tylko w produkcji) |
+| `WORKOUT_LIMIT_SCHEDULER` | nie | Włącznik zadania, które co 5 minut kończy treningi trwające ponad 4 godziny, gdy nikt nie korzysta z aplikacji (`1`/`0`; domyślnie działa tylko w produkcji) |
+| `EXTERNAL_POSTS_API_KEY` | dla automatyzacji | Własny klucz do `POST /api/external/posts` (n8n, skrypty publikujące). Bez niego endpoint odpowiada 503 |
 | `ATHLETE_APP_URL` | nie | Adres aplikacji `athlete-spa`, na który prowadzą przyciski w e-mailach o nowościach (domyślnie adres tej aplikacji, `APP_URL`/`NEXTAUTH_URL`) |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | nie | Web Push dla PWA (publiczny klucz trafia też do `athlete-spa` jako `VITE_VAPID_PUBLIC_KEY`) |
 | `FIREBASE_SERVICE_ACCOUNT_KEY` lub `FIREBASE_PROJECT_ID` + `FIREBASE_CLIENT_EMAIL` + `FIREBASE_PRIVATE_KEY` (albo `GOOGLE_APPLICATION_CREDENTIALS`) | nie | Firebase Admin (powiadomienia push FCM na Androida) |
@@ -161,6 +168,7 @@ Funkcje zależne od brakującej integracji po prostu nie będą działać; reszt
 | `npm run typecheck` | `tsc --noEmit` (patrz uwaga niżej) |
 | `npm run db:seed` | Seed bazy, **czyści dane** (patrz wyżej) |
 | `npm run db:seed:running` | Dokłada programy i ćwiczenia biegowe |
+| `npm run db:seed:plans` | Dokłada publiczne plany treningowe i ich szablony |
 | `npm run landing:dev` / `landing:build` | Strona produktowa (`landing`) |
 
 **Stan jakości kodu**
@@ -182,7 +190,6 @@ src/
 ├── components/              komponenty UI (admin, trainer, workout, running, social, ui/ ...)
 ├── models/                  modele Mongoose (User, Workout, WorkoutLog, RunningSession, ...)
 ├── lib/                     auth, jwt, mongodb, e-mail, web-push, integracje, gamifikacja
-├── ai/                      konfiguracja Genkit
 ├── contexts/  hooks/  types/
 └── middleware.ts            CORS dla /api/*
 athlete-spa/                 panel sportowca: SPA + Android (osobny package.json)
@@ -193,6 +200,17 @@ docker-compose.yml           Mailpit do testowania e-maili
 ```
 
 Każda aplikacja (`/`, `athlete-spa`, `landing`) ma własny `package.json` i własne `node_modules`; zależności instaluje się osobno w każdym katalogu.
+
+### Pliki użytkowników
+
+Wgrane pliki leżą w `upload-data/` (poza gitem, osobno na każdym serwerze). Serwer usuwa ze zdjęć i filmów lokalizację, datę i model telefonu, a zdjęcia sylwetki trzyma w `upload-data/private/<id sportowca>/`: widzi je tylko właściciel i trener, któremu udostępnił pomiar. Jeśli `/upload-data` podaje bezpośrednio serwer WWW (np. nginx), wyklucz z tego `private/`, bo ominąłby sprawdzanie uprawnień.
+
+Pliki wgrane, zanim to działało, porządkuje skrypt. Uruchamia się go na serwerze, w katalogu aplikacji, po wdrożeniu i po zrobieniu kopii bazy oraz `upload-data/`:
+
+```bash
+npm run uploads:secure -- --dry-run   # podgląd bez zapisu
+npm run uploads:secure                # można powtarzać; warto po kilku tygodniach, bo starsze wersje aplikacji nadal wysyłają zdjęcia sylwetki do folderu publicznego
+```
 
 ## Uwierzytelnianie
 
@@ -207,6 +225,7 @@ Katalog `scripts/`:
 - `seed.ts`, `seed-running.ts`: seedy opisane wyżej; dane w `scripts/data` (programy biegowe, `opengym-exercises-pl.json`).
 - `translate_exercises.py` (+ `run_translation.sh`): tłumaczy ćwiczenia w kolekcji `exercises` na polski przez OpenRouter, rekord po rekordzie, oznaczając je `translated: true`. Wymaga `OPEN_ROUTER_API_KEY` i `MONGO_DB_URI` w `.env`.
 - `exercise.py`: wyciąga ćwiczenia ze zrzutów ekranu (`scripts/screens`, przetworzone trafiają do `scripts/old`) modelem wizyjnym przez OpenRouter.
+- `secure-uploads.ts`: porządkuje wgrane wcześniej zdjęcia i filmy (opis w „Pliki użytkowników”).
 - `import-deltoides-gifs.py`: jednorazowy import paczki GIF-ów jako publicznych ćwiczeń (pliki trafiają do GridFS).
 
 ```bash

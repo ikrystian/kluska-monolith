@@ -47,6 +47,10 @@ export interface Exercise {
   type?: 'weight' | 'duration' | 'reps';
   /** 1–100, wyżej = popularniejsze; biblioteka sortuje po tym malejąco. */
   popularity?: number;
+  /** Widoczne dla użytkowników w API (ustawia admin). */
+  published?: boolean;
+  /** Admin oznaczył ćwiczenie jako kompletne (sprawdzone). */
+  completed?: boolean;
   /** ID ćwiczenia głównego, gdy to ćwiczenie jest jego wariantem (patrz `lib/exercise-variants`). */
   variantOf?: string | null;
   /** Liczba wariantów ćwiczenia głównego — tylko z API z `groupVariants=1` / `variantCounts=1`. */
@@ -88,11 +92,15 @@ export interface WorkoutSet {
   duration?: number;
   restTimeSeconds: number;
   completed?: boolean;
+  /** Notatka do serii (menu serii, maks. 200 znaków). */
+  note?: string;
 }
 
 export interface ExerciseSeries {
   exercise: Exercise;
   tempo: string;
   tip?: string;
+  /** Neighbouring exercises with the same id are done as a superset. */
+  supersetId?: string;
   sets: WorkoutSet[];
 }

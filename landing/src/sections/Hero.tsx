@@ -20,17 +20,28 @@ export function Hero() {
         <img
           src="/images/hero-press.webp"
           alt=""
-          width={2400}
-          height={1602}
+          width={1248}
+          height={832}
           fetchPriority="high"
           className="hero-photo size-full object-cover object-[30%_22%] opacity-70 lg:object-[18%_28%]"
         />
         <div className="absolute inset-0 bg-linear-to-t from-paper via-paper/70 to-paper/25" />
         <div className="absolute inset-0 hidden bg-linear-to-l from-paper/85 via-paper/30 to-transparent lg:block" />
+        <div className="hero-floor absolute inset-0" />
       </div>
 
       <div className="shell grid grid-cols-[minmax(0,1fr)] items-center gap-12 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:gap-8">
         <div>
+          <div className="hero-late mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.1] pb-3.5 text-[0.75rem] font-semibold uppercase tracking-[0.12em] text-ink-2">
+            <span className="inline-flex items-center gap-2">
+              <span className="live-dot size-2 rounded-full bg-volt shadow-[0_0_10px_var(--color-volt)]" />
+              <span className="text-ink">Edycja 2026</span>
+              <span className="text-ink-3">/</span>
+              <span>Web &amp; Android</span>
+            </span>
+            <span className="num text-ink-3">00 — Przegląd</span>
+          </div>
+
           <Countdown season={season} className="hero-late" />
 
           <h1 id="hero-title" className="display mt-5 text-[clamp(3.25rem,14.5vw,6rem)] lg:text-[clamp(4.5rem,8.2vw,8.75rem)]">
@@ -98,7 +109,7 @@ export function Ticker() {
   const ref = useScrub<HTMLDivElement>();
 
   return (
-    <div ref={ref} aria-hidden className="overflow-clip border-y border-rule py-5 sm:py-7">
+    <div ref={ref} aria-hidden className="ticker-mask overflow-clip border-y border-rule py-5 sm:py-7">
       {[ROW_A, ROW_B].map((row, r) => (
         <div
           key={r}
@@ -108,7 +119,7 @@ export function Ticker() {
           {[...row, ...row].map((w, n) => (
             <span key={n} className="flex items-center gap-x-6 sm:gap-x-9">
               <span className={(n + r) % 3 === 0 ? 'text-ink' : 'outline-type'}>{w}</span>
-              <span className={`size-2.5 rounded-full ${(n + r) % 2 ? 'bg-accent' : 'bg-volt'}`} />
+              <span className={`h-5 w-2 -skew-x-12 rounded-[2px] sm:h-7 sm:w-2.5 ${(n + r) % 2 ? 'bg-accent' : 'bg-volt'}`} />
             </span>
           ))}
         </div>

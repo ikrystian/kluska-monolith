@@ -66,7 +66,7 @@ export function WelcomeStep({ name, onNext, onSkip, totalQuestions, compact }: W
       className="flex h-full min-h-0 flex-col"
       initial="enter"
       animate="center"
-      variants={{ enter: {}, center: { transition: { staggerChildren: 0.08, delayChildren: 0.1 } } }}
+      variants={{ enter: {}, center: { transition: { staggerChildren: 0.04, delayChildren: 0.1 } } }}
     >
       <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
         {compact ? (
@@ -98,7 +98,7 @@ export function WelcomeStep({ name, onNext, onSkip, totalQuestions, compact }: W
             </div>
             <motion.div
               className="relative -mt-5"
-              variants={{ enter: { opacity: 0, x: -60 }, center: { opacity: 1, x: 0, transition: { duration: 0.7, ease: EASE } } }}
+              variants={{ enter: { opacity: 0, x: -60 }, center: { opacity: 1, x: 0, transition: { duration: 0.3, ease: EASE } } }}
             >
               <Ticker />
             </motion.div>
@@ -114,7 +114,7 @@ export function WelcomeStep({ name, onNext, onSkip, totalQuestions, compact }: W
             {benefits.map(({ icon: Icon, title, text, tint }) => (
               <motion.li key={title} variants={fadeUp} className="onb-card flex items-center gap-3.5 rounded-2xl p-3.5">
                 <motion.span
-                  variants={{ enter: { scale: 0.4, rotate: -20 }, center: { scale: 1, rotate: 0, transition: { type: 'spring', stiffness: 380, damping: 16 } } }}
+                  variants={{ enter: { scale: 0.4, rotate: -20 }, center: { scale: 1, rotate: 0, transition: { type: 'spring', duration: 0.3, bounce: 0.4 } } }}
                   className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${tint}`}
                 >
                   <Icon className="h-5 w-5" />
@@ -136,14 +136,14 @@ export function WelcomeStep({ name, onNext, onSkip, totalQuestions, compact }: W
             questions: plural(totalQuestions, 'krótkie pytanie', 'krótkie pytania', 'krótkich pytań'),
           })}
         </p>
-        <Button onClick={onNext} size="lg" className="onb-cta h-14 w-full rounded-2xl text-base">
+        <Button onClick={onNext} size="lg" className="onb-cta h-14 w-full text-base">
           {t('Zaczynamy')}
           <ArrowRight className="onb-cta__arrow" />
         </Button>
         <button
           type="button"
           onClick={onSkip}
-          className="mt-1.5 h-11 w-full rounded-2xl text-sm font-semibold text-muted-foreground transition-colors active:bg-secondary"
+          className="press mt-1.5 h-11 w-full rounded-2xl text-sm font-semibold text-muted-foreground transition-colors active:bg-secondary"
         >
           {t('Pomiń na razie')}
         </button>

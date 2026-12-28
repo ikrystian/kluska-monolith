@@ -4,6 +4,7 @@ import { SchemeArt, SchemeDotsChip } from '@/components/color-scheme-picker';
 import { COLOR_SCHEMES, useColorScheme } from '@/lib/color-scheme';
 import { haptic } from '@/lib/haptics';
 import { t } from '@/i18n';
+import { PRESS_SCALE, springPress } from '@/components/motion';
 import { Rise } from '../motion';
 
 /**
@@ -29,8 +30,8 @@ export function ColorSchemeStep() {
                 haptic('tap');
                 setScheme(id);
               }}
-              whileTap={{ scale: 0.96 }}
-              transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+              whileTap={{ scale: PRESS_SCALE }}
+              transition={springPress}
               className="onb-card relative flex h-[7.5rem] w-full flex-col items-start justify-between overflow-hidden rounded-3xl p-3 text-left text-white"
             >
               <SchemeArt id={id} />

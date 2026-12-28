@@ -1,9 +1,10 @@
 import { Link } from 'react-router-dom';
-import { ChevronRight, Gift } from 'lucide-react';
+import { Gift } from 'lucide-react';
 import type { PetWorkoutGain } from '@/models/types/pet';
 import { formatNumber, t, tx } from '@/i18n';
 import { PetAvatar } from './PetAvatar';
 import { STAGE_LABEL } from './pet-meta';
+import { RowChevron } from '@/components/ui/pill';
 
 export interface PetCheerProps {
   pet: PetWorkoutGain | null;
@@ -60,7 +61,7 @@ export function PetCheer({ pet, coins, multiplier = 1, weekStreak = 0, chest, ef
         )}
         {!pet && <span className="mt-1 block text-xs font-semibold text-primary">{t('Adoptuj zwierzaka')}</span>}
       </span>
-      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+      <RowChevron />
     </Link>
   );
 }

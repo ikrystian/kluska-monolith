@@ -8,6 +8,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { SegmentedControl } from '@/components/ui/segmented';
+import { CardHeading } from '@/components/ui/section';
 import { formatDate, formatDecimal, plural, t } from '@/i18n';
 import {
   DEFAULT_TARGETS,
@@ -42,7 +44,6 @@ import {
   anchorsByWorkout,
   fatigueOf,
   fatigueRecoveryMs,
-  fatigueStateOf,
   fmtReadyAt,
   fmtRecoveryIn,
   fmtRecoveryShort,
@@ -80,37 +81,6 @@ function useNow(dep: unknown): number {
 function fmtNum(n: number): string {
   const rounded = Math.round(n * 10) / 10;
   return formatDecimal(rounded, Number.isInteger(rounded) ? 0 : 1);
-}
-
-function SegmentedControl<T extends string | number>({
-  label,
-  value,
-  options,
-  onChange,
-  className,
-}: {
-  label: string;
-  value: T;
-  options: Array<{ value: T; label: string }>;
-  onChange: (value: T) => void;
-  className?: string;
-}) {
-  return (
-    <div className={cn('og-seg', className)} role="tablist" aria-label={label}>
-      {options.map((opt) => (
-        <button
-          key={String(opt.value)}
-          type="button"
-          role="tab"
-          aria-selected={value === opt.value}
-          className={value === opt.value ? 'on' : undefined}
-          onClick={() => onChange(opt.value)}
-        >
-          <span>{opt.label}</span>
-        </button>
-      ))}
-    </div>
-  );
 }
 
 export function MusclesSection({
@@ -270,7 +240,7 @@ export function MusclesSection({
 
   return (
     <section className="og-card rounded-2xl bg-card p-4">
-      <h2 className="mb-3 text-[15px] font-semibold tracking-tight">{t('Mięśnie')}</h2>
+      <CardHeading className="mb-3" title={t('Mięśnie')} />
 
       <SegmentedControl
         label={t('Mięśnie')}
@@ -308,7 +278,7 @@ export function MusclesSection({
                   <button
                     type="button"
                     aria-label={t('Okres')}
-                    className="ml-auto inline-flex h-9 items-center gap-1 rounded-xl bg-secondary px-3 text-xs font-semibold text-foreground transition active:scale-95"
+                    className="ml-auto inline-flex h-9 items-center gap-1 rounded-xl bg-secondary px-3 text-xs font-semibold text-foreground transition press"
                   >
                     <span>{currentPeriodLabel}</span>
                     <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
@@ -346,7 +316,7 @@ export function MusclesSection({
                   setWeekOffset((o) => o - 1);
                   reset();
                 }}
-                className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+                className="press grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition hover:bg-secondary hover:text-foreground"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -361,7 +331,7 @@ export function MusclesSection({
                   setWeekOffset((o) => Math.min(0, o + 1));
                   reset();
                 }}
-                className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition hover:bg-secondary hover:text-foreground disabled:opacity-30"
+                className="press grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition hover:bg-secondary hover:text-foreground disabled:opacity-30"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -380,7 +350,7 @@ export function MusclesSection({
                     setSel(null);
                   }}
                   className={cn(
-                    'inline-flex h-7 items-center gap-1 rounded-lg bg-secondary px-2.5 text-xs font-semibold transition',
+                    'press inline-flex h-7 items-center gap-1 rounded-lg bg-secondary px-2.5 text-xs font-semibold transition',
                     on ? 'text-food' : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
@@ -414,7 +384,7 @@ export function MusclesSection({
                   type="button"
                   aria-expanded={more}
                   onClick={() => setMore((v) => !v)}
-                  className="mt-1.5 inline-flex w-full items-center justify-center gap-1 rounded-xl bg-secondary/60 py-2 text-xs font-semibold text-foreground transition hover:bg-secondary"
+                  className="press mt-1.5 inline-flex w-full items-center justify-center gap-1 rounded-xl bg-secondary/60 py-2 text-xs font-semibold text-foreground transition hover:bg-secondary"
                 >
                   <span>{more ? t('Pokaż mniej') : t('Pokaż więcej')}</span>
                   {more ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
@@ -552,7 +522,7 @@ export function MusclesSection({
 
           {sel ? (
             <div className="mt-3">
-              <h4 className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <h4 className="mb-1.5 eyebrow">
                 {t('Ćwiczenia')} · {MUSCLE_NAME[sel]}
               </h4>
               {muscleExercises.length > 0 ? (
@@ -690,13 +660,11 @@ export function EffortSection({
 
   return (
     <section className="og-card rounded-2xl bg-card p-4">
-      <h2 className="mb-3 text-[15px] font-semibold tracking-tight">
-        {t('Wysiłek')}{' '}
-        <span className="font-normal text-muted-foreground">
-          · {t('jak blisko upadku')}
-          {estimated ? ` · ${t('szacowany')}` : ''}
-        </span>
-      </h2>
+      <CardHeading
+        className="mb-3"
+        title={t('Wysiłek')}
+        note={`${t('jak blisko upadku')}${estimated ? ` · ${t('szacowany')}` : ''}`}
+      />
 
       <SegmentedControl
         className="mb-3"
@@ -757,7 +725,7 @@ export function EffortSection({
 
           {pts.length > 1 && (
             <>
-              <h4 className="mb-1.5 mt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <h4 className="mb-1.5 mt-4 eyebrow">
                 {t('Tydzień po tygodniu')}
               </h4>
               <EffortLineChart
@@ -773,7 +741,7 @@ export function EffortSection({
             </>
           )}
 
-          <h4 className="mb-2 mt-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <h4 className="mb-2 mt-4 eyebrow">
             {t('Rozkład serii')}
           </h4>
           <StackBar

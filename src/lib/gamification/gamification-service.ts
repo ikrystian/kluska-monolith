@@ -339,17 +339,23 @@ export async function getAvailableRewards(userId: string): Promise<IReward[]> {
  */
 export async function getLeaderboard(
   limit: number = 10,
-  trainerId?: string
+  trainerId?: string,
+  /** The athletes' own trainer (or an admin) also sees those who don't show their profile to everyone. */
+  { includeHidden = false } = {}
 ): Promise<LeaderboardEntry[]> {
   const safeLimit = Math.max(1, Math.min(Number.isFinite(limit) ? limit : 10, 100));
 
   // Ranking jest taki sam dla wszystkich i wymaga przejrzenia wszystkich kont,
   // więc liczymy go najwyżej raz na minutę zamiast przy każdym wejściu na ekran.
-  return cached(`${cacheKeys.leaderboard}${trainerId ?? ''}:${safeLimit}`, { ttlMs: LEADERBOARD_TTL_MS }, async () => {
+  return cached(`${cacheKeys.leaderboard}${trainerId ?? ''}:${safeLimit}:${includeHidden}`, { ttlMs: LEADERBOARD_TTL_MS }, async () => {
     await connectToDatabase();
 
     // Konta gości nie trafiają do rankingu; opcjonalnie tylko podopieczni trenera.
-    const eligible = await User.find({ isGuest: { $ne: true }, ...(trainerId ? { trainerId } : {}) })
+    const eligible = await User.find({
+      isGuest: { $ne: true },
+      ...(trainerId ? { trainerId } : {}),
+      ...(includeHidden ? {} : { profileVisibility: { $nin: ['friends', 'nobody'] } }),
+    })
       .select('_id name avatarUrl')
       .lean();
     const usersById = new Map(eligible.map(u => [String(u._id), u]));

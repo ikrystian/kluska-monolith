@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getRequestUser } from '@/lib/api-auth';
 import { connectToDatabase } from '@/lib/mongodb';
 import { Exercise } from '@/models';
 
@@ -42,9 +43,13 @@ interface ExercisePayload {
     type?: 'weight' | 'duration' | 'reps';
 }
 
-// POST - Create exercise (public endpoint - owner is admin)
+// POST - Create an exercise in the shared library (admins only)
 export async function POST(request: NextRequest) {
     try {
+        const user = await getRequestUser(request);
+        if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        if (user.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
+
         await connectToDatabase();
 
         const body: ExercisePayload = await request.json();

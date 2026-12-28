@@ -22,7 +22,7 @@ function RecipeTile({ article, onQuickAdd }: { article: Article; onQuickAdd: (ar
         <li className="relative w-[11.5rem] shrink-0 snap-start">
             <Link
                 to={`/athlete/knowledge-zone/${article.id}`}
-                className="pressable-sm block h-full overflow-hidden rounded-2xl bg-card"
+                className="press-card block h-full overflow-hidden rounded-2xl bg-card"
             >
                 <div className="relative aspect-[4/3] overflow-hidden bg-secondary">
                     <img src={articleCoverUrl(article, '480/360')} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
@@ -47,7 +47,7 @@ function RecipeTile({ article, onQuickAdd }: { article: Article; onQuickAdd: (ar
                     haptic('tap');
                     onQuickAdd(article);
                 }}
-                className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full bg-background/85 text-foreground shadow-sm backdrop-blur-md transition-transform active:scale-90"
+                className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full bg-background/85 text-foreground shadow-sm backdrop-blur-md press"
                 aria-label={t('Dodaj „{title}” do jadłospisu', { title: article.title })}
             >
                 <Plus className="h-4 w-4" />
@@ -79,7 +79,7 @@ export function RecipeShelf({ recipes, isLoading, onQuickAdd, showEmpty }: Recip
                 </div>
             ) : recipes.length === 0 ? (
                 <div className="flex items-center gap-3 rounded-2xl bg-card p-4">
-                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-food/15 text-accent">
+                    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-md text-accent border border-border">
                         <ChefHat className="h-5 w-5" />
                     </span>
                     <div className="min-w-0">

@@ -81,6 +81,8 @@ export interface ExerciseFiltersProps {
   muscleGroupOptions: { label: string; value: string }[];
   /** Liczba wyników dla bieżących filtrów (pokazywana w pasku szukania i na przycisku arkusza). */
   resultCount?: number;
+  /** Pokazuje liczbę wyników w placeholderze; plakietka w polu zostaje wtedy tylko przy wpisanej frazie. */
+  countInPlaceholder?: boolean;
   /** Aktywne sortowanie listy (opcjonalne — gdy podane, w pasku pojawia się chip sortowania). */
   sort?: ExerciseSort;
   onSortChange?: (sort: ExerciseSort) => void;

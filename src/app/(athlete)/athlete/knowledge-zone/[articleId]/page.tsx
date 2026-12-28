@@ -6,7 +6,7 @@ import type { Article } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/app-image';
 import { format } from 'date-fns';
 import { pl } from 'date-fns/locale';
 

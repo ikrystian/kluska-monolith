@@ -4,6 +4,7 @@ import dbConnect from '@/lib/db';
 import { Notification } from '@/models';
 import { jsonWithEtag } from '@/lib/http-cache';
 import { getUserSummaries } from '@/lib/friends';
+import { createNotifications } from '@/lib/notifications';
 
 export async function GET(req: NextRequest) {
     try {
@@ -112,14 +113,14 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
         }
 
-        const notification = await Notification.create({
+        const [notification] = await createNotifications([{
             userId: body.userId,
             type: body.type || 'info',
             title: body.title,
             message: body.message,
             link: body.link,
             metadata: body.metadata,
-        });
+        }]);
 
         return NextResponse.json({ data: notification }, { status: 201 });
     } catch (error) {

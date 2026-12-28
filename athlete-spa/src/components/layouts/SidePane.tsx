@@ -14,6 +14,7 @@ const MenuPage = lazy(() => import('@/pages/athlete/Menu'));
 const WorkoutsPage = lazy(() => import('@/pages/athlete/Workouts'));
 const HistoryPage = lazy(() => import('@/pages/athlete/History'));
 const RunningPage = lazy(() => import('@/pages/athlete/Running'));
+const CyclingPage = lazy(() => import('@/pages/athlete/Cycling'));
 const TrainersPage = lazy(() => import('@/pages/athlete/Trainers'));
 const TrainerPanelPage = lazy(() => import('@/pages/athlete/TrainerPanel'));
 const ChallengesPage = lazy(() => import('@/pages/athlete/Challenges'));
@@ -28,6 +29,7 @@ const LIST_OF_DETAIL: { match: RegExp; list: string }[] = [
   { match: /^\/athlete\/workouts\/(?!create$)[^/]+$/, list: '/athlete/workouts' },
   { match: /^\/athlete\/history\/[^/]+$/, list: '/athlete/history' },
   { match: /^\/athlete\/running\/(?!record$)(strava\/)?[^/]+$/, list: '/athlete/running' },
+  { match: /^\/athlete\/cycling\/[^/]+$/, list: '/athlete/cycling' },
   { match: /^\/athlete\/trainers\/[^/]+$/, list: '/athlete/trainers' },
   { match: /^\/athlete\/trainer-panel\/[^/]+$/, list: '/athlete/trainer-panel' },
   { match: /^\/athlete\/challenges\/[^/]+$/, list: '/athlete/challenges' },
@@ -89,6 +91,7 @@ export function SidePane({ path }: { path: string }) {
                 <Route path="workouts" element={<WorkoutsPage />} />
                 <Route path="history" element={<HistoryPage />} />
                 <Route path="running" element={<RunningPage />} />
+                <Route path="cycling" element={<CyclingPage />} />
                 <Route path="trainers" element={<TrainersPage />} />
                 <Route path="knowledge-zone" element={<KnowledgeZonePage />} />
                 <Route path="exercises" element={<ExercisesPage />} />

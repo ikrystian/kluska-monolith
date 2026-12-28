@@ -16,6 +16,7 @@ export const DASHBOARD_SECTION_IDS = [
   'pet',
   'habits',
   'nutrition',
+  'hydration',
   'upcoming',
   'knowledge',
   'week-stats',
@@ -32,9 +33,12 @@ export interface DashboardSectionState {
   visible: boolean;
 }
 
+/** Sections hidden until the user switches them on in the dashboard editor. */
+const HIDDEN_BY_DEFAULT: ReadonlySet<DashboardSectionId> = new Set<DashboardSectionId>(['pet']);
+
 const DEFAULT_LAYOUT: DashboardSectionState[] = DASHBOARD_SECTION_IDS.map(id => ({
   id,
-  visible: true,
+  visible: !HIDDEN_BY_DEFAULT.has(id),
 }));
 
 /** Sections renamed over time; a stored layout keeps its slot under the new id. */

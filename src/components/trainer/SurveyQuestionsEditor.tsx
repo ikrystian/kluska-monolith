@@ -1,6 +1,7 @@
 'use client';
 
-import { PlusCircle, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, PlusCircle, Trash2 } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,6 +14,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 
 export interface SurveyQuestionDraft {
     id: string;
@@ -50,13 +52,29 @@ export function toSurveyQuestionPayload(questions: SurveyQuestionDraft[]) {
 interface SurveyQuestionsEditorProps {
     questions: SurveyQuestionDraft[];
     onChange: (questions: SurveyQuestionDraft[]) => void;
+    /** Pytania, które mają już treść, są na starcie zwinięte do jednego wiersza. */
+    collapsible?: boolean;
 }
 
-export function SurveyQuestionsEditor({ questions, onChange }: SurveyQuestionsEditorProps) {
+export function SurveyQuestionsEditor({ questions, onChange, collapsible = false }: SurveyQuestionsEditorProps) {
+    const [collapsedIds, setCollapsedIds] = useState<string[]>(() =>
+        collapsible ? questions.filter(q => q.text.trim()).map(q => q.id) : []
+    );
+    const allCollapsed = questions.every(q => collapsedIds.includes(q.id));
+
+    const toggleQuestion = (id: string) =>
+        setCollapsedIds(ids => (ids.includes(id) ? ids.filter(other => other !== id) : [...ids, id]));
+
     const addQuestion = () => onChange([...questions, createEmptyQuestion()]);
 
     const removeQuestion = (id: string) => {
         if (questions.length > 1) onChange(questions.filter(q => q.id !== id));
+    };
+
+    const moveQuestion = (index: number, offset: -1 | 1) => {
+        const next = [...questions];
+        [next[index], next[index + offset]] = [next[index + offset], next[index]];
+        onChange(next);
     };
 
     const updateQuestion = (id: string, updates: Partial<SurveyQuestionDraft>) => {
@@ -86,11 +104,50 @@ export function SurveyQuestionsEditor({ questions, onChange }: SurveyQuestionsEd
     };
 
     return (
-        <div className="space-y-4">
-            {questions.map((question, qIndex) => (
-                <div key={question.id} className="p-4 rounded-lg border space-y-4">
-                    <div className="flex items-start gap-4">
-                        <div className="flex-1 space-y-4">
+        <div className={collapsible ? 'space-y-2' : 'space-y-4'}>
+            {collapsible && questions.length > 1 && (
+                <div className="flex justify-end">
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setCollapsedIds(allCollapsed ? [] : questions.map(q => q.id))}
+                    >
+                        {allCollapsed ? 'Rozwiń wszystkie' : 'Zwiń wszystkie'}
+                    </Button>
+                </div>
+            )}
+            {questions.map((question, qIndex) => {
+                const collapsed = collapsible && collapsedIds.includes(question.id);
+                return (
+                <div key={question.id} className={cn('rounded-lg border space-y-4', collapsed ? 'px-4 py-1' : 'p-4')}>
+                    <div className={cn('flex gap-4', collapsed ? 'items-center' : 'items-start')}>
+                        <div className="min-w-0 flex-1 space-y-4">
+                            {collapsible && (
+                                <button
+                                    type="button"
+                                    aria-expanded={!collapsed}
+                                    onClick={() => toggleQuestion(question.id)}
+                                    className="flex w-full items-center gap-2 py-2 text-left text-sm"
+                                >
+                                    {collapsed
+                                        ? <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                                        : <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />}
+                                    <span className="min-w-0 flex-1 truncate font-medium">
+                                        {qIndex + 1}. {question.text.trim() || 'Pytanie bez treści'}
+                                    </span>
+                                    {collapsed && (validateSurveyQuestions([question]) ? (
+                                        <span className="shrink-0 text-xs font-medium text-destructive">Do uzupełnienia</span>
+                                    ) : (
+                                        <span className="shrink-0 text-xs text-muted-foreground">
+                                            {question.type === 'closed' ? 'Zamknięte' : 'Otwarte'}
+                                            {question.required && ' · wymagane'}
+                                        </span>
+                                    ))}
+                                </button>
+                            )}
+
+                            {!collapsed && (<>
                             <div className="flex items-center gap-2">
                                 <span className="text-sm font-medium text-muted-foreground">
                                     Pytanie {qIndex + 1}
@@ -157,16 +214,43 @@ export function SurveyQuestionsEditor({ questions, onChange }: SurveyQuestionsEd
                                     Wymagane
                                 </Label>
                             </div>
+                            </>)}
                         </div>
 
                         {questions.length > 1 && (
-                            <Button variant="ghost" size="icon" onClick={() => removeQuestion(question.id)}>
-                                <Trash2 className="h-4 w-4 text-destructive" />
-                            </Button>
+                            <div className={cn('flex', !collapsed && 'flex-col')}>
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label={`Przesuń pytanie ${qIndex + 1} wyżej`}
+                                    disabled={qIndex === 0}
+                                    onClick={() => moveQuestion(qIndex, -1)}
+                                >
+                                    <ArrowUp className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label={`Przesuń pytanie ${qIndex + 1} niżej`}
+                                    disabled={qIndex === questions.length - 1}
+                                    onClick={() => moveQuestion(qIndex, 1)}
+                                >
+                                    <ArrowDown className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    aria-label={`Usuń pytanie ${qIndex + 1}`}
+                                    onClick={() => removeQuestion(question.id)}
+                                >
+                                    <Trash2 className="h-4 w-4 text-destructive" />
+                                </Button>
+                            </div>
                         )}
                     </div>
                 </div>
-            ))}
+                );
+            })}
 
             <Button variant="outline" onClick={addQuestion} className="w-full">
                 <PlusCircle className="mr-2 h-4 w-4" />

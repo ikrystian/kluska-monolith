@@ -92,6 +92,8 @@ export async function completeGoal(goalId: string, userId: string): Promise<Goal
   if (!goal) return null;
 
   const { points } = await awardGoalCompletionPoints(goalId, userId);
+  // Dopiero po punktach — celebracja pokazuje, ile ich wpadło.
+  await Goal.updateOne({ _id: goal._id }, { $set: { celebrationPending: true } });
   return { id: String(goal._id), title: goal.title, points };
 }
 

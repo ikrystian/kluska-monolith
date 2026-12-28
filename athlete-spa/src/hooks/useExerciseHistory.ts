@@ -9,6 +9,8 @@ export interface PreviousSetData {
     reps: number;
     duration?: number;
     type?: string;
+    rpe?: number;
+    completed?: boolean;
 }
 
 export interface ExerciseHistoryData {
@@ -72,6 +74,8 @@ export function useExerciseHistory(
                         reps: set.reps || 0,
                         duration: set.duration,
                         type: set.type,
+                        rpe: set.rpe,
+                        completed: set.completed,
                     })),
                 };
             }

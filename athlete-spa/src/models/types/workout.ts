@@ -65,8 +65,8 @@ export interface TrainingPlan {
   updatedAt?: string;
 }
 
-// Updated to match ExerciseSeries structure
-export type WorkoutExerciseLog = ExerciseSeries;
+/** Same structure as ExerciseSeries; older logs may carry the id next to the exercise snapshot. */
+export type WorkoutExerciseLog = ExerciseSeries & { exerciseId?: string };
 
 export interface PersonalRecord {
   id: string;
@@ -91,8 +91,13 @@ export interface WorkoutLog {
   gymId?: string;
   gymName?: string;
   athleteId: string;
-  status?: 'in-progress' | 'completed';
+  /** `cancelled` — closed by the server without a single set done. */
+  status?: 'in-progress' | 'completed' | 'cancelled';
   startTime?: string;
+  /** How long it may run, once the athlete chose to go on past the limit (lib/workout-time-limit). */
+  autoFinishAt?: string;
+  /** Closed by the server: it ran past the limit with nobody in the app. */
+  autoFinished?: boolean;
   feedback?: string;
   /** AI coach summary, generated once on demand and reused afterwards. */
   aiSummary?: string;
@@ -104,6 +109,8 @@ export interface WorkoutLog {
   planDay?: PlanDayRef;
   /** `quick` — dzień planu oznaczony jako wykonany bez prowadzenia sesji. */
   entryType?: 'session' | 'quick';
+  /** Sesja stopera interwałowego (wtedy `exercises` jest puste). */
+  interval?: import('./common').IntervalLogData;
 }
 
 export interface WorkoutDayExercise {

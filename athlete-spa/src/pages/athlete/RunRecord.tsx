@@ -14,16 +14,6 @@ import {
   TriangleAlert,
   X,
 } from 'lucide-react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { useRunTracker, type TrackPoint } from '@/hooks/useRunTracker';
@@ -34,12 +24,15 @@ import { useLiveWidget } from '@/hooks/useLiveWidget';
 import { RECORD_PATH } from '@/components/native-run-bridge';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
-import { useCollection, useCreateDoc, useUser } from '@/lib/db-hooks';
+import { useCollection, useCreateDoc, useUpdateDoc, useUser } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
+import { canCorrectRoutes, correctRunRoute } from '@/lib/run-route-correction';
 import { purgePersistedEntries } from '@/lib/swr-cache';
 import { LiveRouteMap } from '@/components/running/LiveRouteMap';
 import { CoachBanner } from '@/components/running/CoachBanner';
 import { CoachTestButton } from '@/components/running/CoachTestButton';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { Progress } from '@/components/ui/progress';
 import {
   ADVANCED_GOAL_PARAM,
   clearActiveGoal,
@@ -98,6 +91,7 @@ export default function RunRecordPage() {
   const { user } = useUser();
   const { toast } = useToast();
   const { createDoc, isLoading: isSaving } = useCreateDoc();
+  const { updateDoc } = useUpdateDoc();
   const { mutate: swrMutate } = useSWRConfig();
 
   const { data: programs, isLoading: programsLoading } = useCollection<RunningProgram>('runningPrograms', {
@@ -263,17 +257,31 @@ export default function RunRecordPage() {
     goBackToRunningList();
   };
 
+  /** The run is safe by now, so this goes on in the background; without an answer it keeps the recorded route. */
+  const correctRoute = async (run: Parameters<typeof correctRunRoute>[0]) => {
+    try {
+      if ((await correctRunRoute(run, updateDoc)) !== 'corrected') return;
+      purgePersistedEntries(isRunningSessionsListKey);
+      toast({ title: t('Trasa dopasowana do mapy') });
+    } catch (error) {
+      console.error('Error correcting the route:', error);
+    }
+  };
+
   const handleSave = async () => {
     if (!user) return;
     haptic('celebrate');
     try {
-      const saved = await createDoc('runningSessions', {
-        date: new Date().toISOString(),
+      const recorded = {
         distance: Math.round(km * 100) / 100,
         duration: Math.round((tracker.duration / 60) * 100) / 100,
+        points: tracker.points,
+      };
+      const saved = await createDoc('runningSessions', {
+        ...recorded,
+        date: new Date().toISOString(),
         avgPace: Math.round(tracker.pace * 100) / 100,
         polyline: encodedRoute,
-        points: tracker.points,
         notes: notes.trim() || undefined,
         ownerId: user.uid,
         programId: selectedProgram?.id,
@@ -290,6 +298,7 @@ export default function RunRecordPage() {
         }),
       });
       tracker.reset();
+      if (canCorrectRoutes && saved?.id && !saved.__offline) void correctRoute({ id: saved.id, ...recorded });
       // Zapis online: od razu podsumowanie biegu z nagrodami. Offline bieg czeka w kolejce bez id z serwera.
       if (saved?.id && !saved.__offline) navigate(`/athlete/running/${saved.id}`, { replace: true });
       else goBackToRunningList();
@@ -316,7 +325,7 @@ export default function RunRecordPage() {
           type="button"
           onClick={requestClose}
           aria-label={t('Zamknij')}
-          className="grid h-10 w-10 place-items-center rounded-full bg-black/40 text-white backdrop-blur-md active:scale-90"
+          className="grid h-10 w-10 place-items-center rounded-full bg-black/40 text-white backdrop-blur-md press"
         >
           <X className="h-5 w-5" />
         </button>
@@ -412,7 +421,7 @@ export default function RunRecordPage() {
             </div>
             <Button
               size="lg"
-              className="h-16 w-full rounded-full text-base font-bold"
+              className="h-16 w-full text-base font-bold"
               // The native recorder takes the training's cues when the run starts.
               disabled={Boolean(programId) && programsLoading}
               onClick={() => {
@@ -422,7 +431,7 @@ export default function RunRecordPage() {
                 tracker.start(recorderCues, coach.coachConfig);
               }}
             >
-              <Play className="mr-2 h-6 w-6 fill-current" /> {t('Start')}
+              <Play className="h-6 w-6 fill-current" /> {t('Start')}
             </Button>
           </div>
         )}
@@ -444,15 +453,7 @@ export default function RunRecordPage() {
 
             {goalProgress && (
               <div className="space-y-1.5">
-                <div className="h-2 w-full overflow-hidden rounded-full bg-white/15">
-                  <div
-                    className={cn(
-                      'h-full rounded-full transition-all',
-                      goalProgress.fraction >= 1 ? 'bg-volt' : 'bg-primary'
-                    )}
-                    style={{ width: `${Math.min(goalProgress.fraction * 100, 100)}%` }}
-                  />
-                </div>
+                <Progress aria-hidden size="lg" className="bg-white/20" indicatorClassName={goalProgress.fraction >= 1 ? 'bg-volt' : 'bg-primary'} value={goalProgress.fraction * 100} />
                 <p className="flex items-center justify-center gap-1.5 text-center text-xs font-semibold text-white/60">
                   {goalProgress.fraction >= 1 ? (
                     <>
@@ -475,7 +476,7 @@ export default function RunRecordPage() {
                     haptic('impact');
                     tracker.pause();
                   }}
-                  className="grid h-20 w-20 place-items-center rounded-full bg-white text-background active:scale-95"
+                  className="grid h-20 w-20 place-items-center rounded-full bg-white text-background press"
                 >
                   <Pause className="h-8 w-8 fill-current" />
                 </button>
@@ -487,13 +488,13 @@ export default function RunRecordPage() {
                 <Button
                   size="lg"
                   variant="outline"
-                  className="h-14 flex-1 rounded-2xl border-white/30 text-white hover:bg-white/10 hover:text-white"
+                  className="h-14 flex-1 border-white/30 text-white hover:bg-white/10 hover:text-white"
                   onClick={() => {
                     haptic('impact');
                     tracker.finish();
                   }}
                 >
-                  <Square className="mr-2 h-4 w-4 fill-current" /> {t('Zakończ')}
+                  <Square className="h-4 w-4 fill-current" /> {t('Zakończ')}
                 </Button>
                 <button
                   type="button"
@@ -502,7 +503,7 @@ export default function RunRecordPage() {
                     haptic('impact');
                     tracker.resume(recorderCues, coach.coachConfig);
                   }}
-                  className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground active:scale-95"
+                  className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground press"
                 >
                   <Play className="h-8 w-8 fill-current" />
                 </button>
@@ -529,14 +530,14 @@ export default function RunRecordPage() {
               <Button
                 size="lg"
                 variant="outline"
-                className="h-14 flex-1 rounded-2xl border-white/30 text-white hover:bg-white/10 hover:text-white"
+                className="h-14 flex-1 border-white/30 text-white hover:bg-white/10 hover:text-white"
                 onClick={() => setDiscardOpen(true)}
               >
                 {tc('odrzucenie biegu', 'Odrzuć')}
               </Button>
               <Button
                 size="lg"
-                className="h-14 flex-[2] rounded-2xl font-bold"
+                className="h-14 flex-[2] font-bold"
                 onClick={handleSave}
                 disabled={isSaving || km <= 0}
               >
@@ -547,20 +548,14 @@ export default function RunRecordPage() {
         )}
       </div>
 
-      <AlertDialog open={discardOpen} onOpenChange={setDiscardOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('Odrzucić bieg?')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('Nagrana trasa i czas zostaną bezpowrotnie utracone.')}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
-            <AlertDialogAction onClick={handleDiscard}>{tc('odrzucenie biegu', 'Odrzuć')}</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={discardOpen}
+        onOpenChange={setDiscardOpen}
+        title={t('Odrzucić bieg?')}
+        description={t('Nagrana trasa i czas zostaną bezpowrotnie utracone.')}
+        confirmLabel={tc('odrzucenie biegu', 'Odrzuć')}
+        onConfirm={handleDiscard}
+      />
     </div>
   );
 }

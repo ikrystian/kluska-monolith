@@ -134,7 +134,11 @@ export function useLookupSearch(resource: string | null, q: string, valueField?:
   return { items: data?.items ?? [], isLoading };
 }
 
-/** Re-reads every cached list, record and lookup of a resource after a change. */
+/**
+ * Re-reads every cached list, record and lookup of a resource after a change.
+ * No data argument on purpose: passing `undefined` would empty the cache first, and for users that
+ * includes the signed-in admin's profile, so the layout would unmount the whole screen.
+ */
 export function refreshResource(resource: string) {
   const prefix = base(resource);
   return globalMutate(
@@ -146,9 +150,7 @@ export function refreshResource(resource: string) {
         key === '/api/admin/resources' ||
         key === '/api/admin/stats' ||
         // The older screens read the same collections through /api/db.
-        key.startsWith(`/api/db/${resource}`)),
-    undefined,
-    { revalidate: true }
+        key.startsWith(`/api/db/${resource}`))
   );
 }
 

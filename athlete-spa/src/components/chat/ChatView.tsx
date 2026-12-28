@@ -11,17 +11,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { TrainerAvatar } from '@/components/trainers/TrainerAvatar';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { haptic } from '@/lib/haptics';
 import { t, tx } from '@/i18n';
 
@@ -32,8 +23,8 @@ interface ChatViewProps {
   currentUserId: string;
   unreadByContact: number;
   isLoadingMessages: boolean;
-  /** Rejects when the message could not be sent (the input gets its text back). */
-  onSendMessage: (text: string) => Promise<void>;
+  /** Rejects when the message could not be sent (the input gets its text and files back). */
+  onSendMessage: (text: string, files?: File[]) => Promise<void>;
   onBack: () => void;
   /** Omitted for a draft that does not exist on the server yet. */
   onDelete?: () => Promise<void>;
@@ -59,12 +50,12 @@ export function ChatView({
 
   return (
     <div data-immersive className="flex h-full flex-col bg-background">
-      <header className="flex shrink-0 items-center justify-between gap-1 border-b border-border/60 bg-background/95 px-2 py-2.5 backdrop-blur-md">
+      <header className="flex shrink-0 items-center justify-between gap-1 border-b border-border/60 bg-background/95 px-2 py-2.5">
         <div className="flex min-w-0 items-center gap-2">
           <Button
             variant="ghost"
             size="icon"
-            className="h-10 w-10 shrink-0 rounded-full active:scale-90"
+            className="h-10 w-10 shrink-0 rounded-full press"
             onClick={handleBack}
             aria-label={t('Wróć do listy rozmów')}
           >
@@ -90,7 +81,7 @@ export function ChatView({
               asChild
               variant="ghost"
               size="sm"
-              className="h-9 gap-1.5 rounded-full px-3 text-xs font-semibold text-muted-foreground active:scale-95"
+              className="h-9 gap-1.5 px-3 text-xs font-semibold text-muted-foreground press"
             >
               <Link to={`/athlete/trainers/${contact.id}`} onClick={() => haptic('tap')}>
                 <User className="h-3.5 w-3.5 text-primary" />
@@ -111,7 +102,7 @@ export function ChatView({
                   className="text-destructive focus:text-destructive"
                   onSelect={() => setConfirmDelete(true)}
                 >
-                  <Trash2 className="mr-2 h-4 w-4" /> {t('Usuń rozmowę')}
+                  <Trash2 className="h-4 w-4" /> {t('Usuń rozmowę')}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -131,28 +122,17 @@ export function ChatView({
       <MessageInput onSendMessage={onSendMessage} />
 
       {onDelete && (
-        <AlertDialog open={confirmDelete} onOpenChange={setConfirmDelete}>
-          <AlertDialogContent className="rounded-3xl p-6">
-            <AlertDialogHeader>
-              <AlertDialogTitle className="font-display text-xl font-bold uppercase">{t('Usunąć tę rozmowę?')}</AlertDialogTitle>
-              <AlertDialogDescription className="text-xs text-muted-foreground">
-                {tx('Wszystkie wiadomości z <b>{name}</b> zostaną trwale usunięte — także po drugiej stronie.', {
-                  name: contact.name,
-                  b: children => <span className="font-bold text-foreground">{children}</span>,
-                })}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter className="mt-4">
-              <AlertDialogCancel className="rounded-xl">{t('Anuluj')}</AlertDialogCancel>
-              <AlertDialogAction
-                className="rounded-xl bg-destructive text-destructive-foreground"
-                onClick={() => void onDelete()}
-              >
-                {t('Usuń rozmowę')}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <ConfirmDialog
+          open={confirmDelete}
+          onOpenChange={setConfirmDelete}
+          title={t('Usunąć tę rozmowę?')}
+          description={tx('Wszystkie wiadomości z <b>{name}</b> zostaną trwale usunięte — także po drugiej stronie.', {
+            name: contact.name,
+            b: children => <span className="font-bold text-foreground">{children}</span>,
+          })}
+          confirmLabel={t('Usuń rozmowę')}
+          onConfirm={() => void onDelete()}
+        />
       )}
     </div>
   );

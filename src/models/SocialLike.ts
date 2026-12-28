@@ -1,7 +1,7 @@
 import mongoose, { Schema, Model } from 'mongoose';
 
 /** What can be liked in the friends feed; photo posts keep their likes on the post itself. */
-export const LIKE_TARGET_TYPES = ['workout', 'run', 'strava', 'status', 'goal'] as const;
+export const LIKE_TARGET_TYPES = ['workout', 'run', 'status', 'goal'] as const;
 export type LikeTargetType = (typeof LIKE_TARGET_TYPES)[number];
 
 export interface ISocialLike {

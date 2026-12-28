@@ -8,11 +8,20 @@ export interface PanelAthlete {
   avatarUrl?: string;
 }
 
-/** Trening z `workoutLogs` — tylko pola potrzebne do listy (bez ćwiczeń). */
+/** Ukończony trening: wpis z `workoutLogs` (bez ćwiczeń) albo bieg, zob. `runAsLog`. */
 export interface PanelLog {
   athleteId: string;
   endTime?: string;
 }
+
+/** Bieg z `runningSessions` albo `stravaActivities`. */
+export interface PanelRun {
+  ownerId: string;
+  date: string;
+}
+
+/** W panelu bieg liczy się tak samo jak trening siłowy. */
+export const runAsLog = (run: PanelRun): PanelLog => ({ athleteId: run.ownerId, endTime: run.date });
 
 /** Sesja z harmonogramu trenera (`trainingSessions`). */
 export interface PanelSession {

@@ -95,6 +95,7 @@ function computeWeeklyStats(
     return true;
   };
 
+  // Strength workouts and runs together.
   let workoutCount = 0;
   let volumeKg = 0;
   let distanceKm = 0;
@@ -111,11 +112,13 @@ function computeWeeklyStats(
   }
   for (const run of runs) {
     if (!log(run.date)) continue;
+    workoutCount += 1;
     distanceKm += run.distance;
     activeMinutes += run.duration;
   }
   for (const activity of stravaActivities) {
     if (!log(activity.date)) continue;
+    workoutCount += 1;
     distanceKm += activity.distance / 1000;
     activeMinutes += activity.movingTime / 60;
   }

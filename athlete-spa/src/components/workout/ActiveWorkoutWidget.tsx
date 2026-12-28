@@ -75,7 +75,7 @@ export function ActiveWorkoutWidget() {
       id="mini-player"
       className="app-column fixed inset-x-0 bottom-[var(--app-bottom)] z-40 animate-in slide-in-from-bottom-4 fade-in duration-300"
     >
-      <div className={cn('relative mx-2 mb-2 overflow-hidden rounded-2xl bg-primary text-primary-foreground', snow && 'ring-1 ring-inset ring-sky-200/40')}>
+      <div className={cn('relative mx-2 mb-2 overflow-hidden rounded-2xl bg-primary text-primary-foreground shadow-lifted ring-1 ring-inset ring-white/10', snow && 'ring-sky-200/40')}>
         {snow && (
           <>
             <CardFrostHighlight />
@@ -115,7 +115,7 @@ export function ActiveWorkoutWidget() {
         {/* Progress rail — flush to the bottom edge, like a player's scrubber */}
         <div className="absolute inset-x-0 bottom-0 h-0.5 bg-primary-foreground/20">
           <div
-            className="h-full bg-primary-foreground transition-[width] duration-500 ease-out"
+            className="h-full bg-primary-foreground transition-[width] duration-300 ease-out"
             style={{ width: `${progress.ratio * 100}%` }}
           />
         </div>

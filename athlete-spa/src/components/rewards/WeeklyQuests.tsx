@@ -13,7 +13,7 @@ export function WeeklyQuests({ quests }: { quests: Quest[] }) {
   if (quests.length === 0) return null;
 
   return (
-    <ul className="divide-y divide-border/60 rounded-2xl bg-card">
+    <ul className="stagger-rise divide-y divide-border/60 rounded-2xl bg-card">
       {quests.map(quest => (
         <li key={quest.id} className="flex items-center gap-3 p-3.5">
           <span
@@ -29,7 +29,7 @@ export function WeeklyQuests({ quests }: { quests: Quest[] }) {
               <p className={cn('truncate text-sm font-semibold', quest.completed && 'text-muted-foreground')}>{quest.title}</p>
               <p className="shrink-0 text-xs font-semibold tabular-nums text-volt">+{quest.xp} XP</p>
             </div>
-            <Progress value={(quest.progress / quest.target) * 100} className="mt-2 h-1.5" />
+            <Progress value={(quest.progress / quest.target) * 100} className="mt-2" />
             <p className="mt-1 text-xs tabular-nums text-muted-foreground">
               {questValue(quest, quest.progress)} / {questValue(quest, quest.target)}
             </p>

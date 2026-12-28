@@ -6,7 +6,7 @@ import { formatDate, t, tv } from '@/i18n';
 /** Historia osiągniętych celów; każdy można upamiętnić trofeum ze zdjęciem. */
 export function CompletedGoals({ goals, onMakeTrophy }: { goals: GoalView[]; onMakeTrophy: (goal: GoalView) => void }) {
   return (
-    <ul className="divide-y divide-border/60 rounded-2xl bg-card">
+    <ul className="stagger-rise divide-y divide-border/60 rounded-2xl bg-card">
       {goals.map(goal => (
         <li key={goal.id} className="flex items-center gap-3 p-3.5">
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-volt text-volt-foreground">
@@ -24,7 +24,7 @@ export function CompletedGoals({ goals, onMakeTrophy }: { goals: GoalView[]; onM
             type="button"
             onClick={() => onMakeTrophy(goal)}
             aria-label={t('Zamień cel {title} w trofeum', { title: goal.title })}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-food active:bg-secondary"
+            className="press grid h-11 w-11 shrink-0 place-items-center rounded-full text-food active:bg-secondary"
           >
             <Trophy className="h-[18px] w-[18px]" />
           </button>

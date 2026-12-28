@@ -46,7 +46,7 @@ export function NameStep({ value, onChange, onSubmit }: NameStepProps) {
           <span className="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-foreground/15" aria-hidden />
           <span
             aria-hidden
-            className="absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 rounded-full bg-primary transition-transform duration-500 ease-out peer-focus:scale-x-100"
+            className="absolute inset-x-0 bottom-0 h-[3px] origin-left scale-x-0 rounded-full bg-primary transition-transform duration-300 ease-out peer-focus:scale-x-100"
           />
           <motion.span
             aria-hidden

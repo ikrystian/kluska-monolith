@@ -2214,7 +2214,7 @@ check('the guard itself catches every way of reaching health code', () => {
   assert.ok(reaches('src/app/api/social/feed/route.ts', "import { User, HealthWorkout } from '@/models';"));
   assert.ok(reaches('src/app/api/public/profile/route.ts', "const { x } = await import('../../../../lib/health/store');"));
   assert.ok(reaches('src/lib/openrouter-food.ts', "const m = require('./health/resolve');"));
-  assert.ok(reaches('src/ai/dev.ts', "import '@/models/health-sharing-hook';"));
+  assert.ok(reaches('src/lib/openrouter-run-coach.ts', "import '@/models/health-sharing-hook';"));
   assert.ok(!reaches('src/lib/gamification/stats.ts', "import { dayKey } from './streaks';\nimport { User } from '@/models';"));
   assert.ok(!reaches('src/lib/openrouter-food.ts', "import { healthyMeals } from '@/lib/meal-catalog';"));
 });
@@ -2237,7 +2237,6 @@ check('social, public, db, ads and admin code, gamification and AI code do not i
     'src/app/api/admin',
     'src/lib/admin',
     'src/lib/gamification',
-    'src/ai',
   ];
   const files = [
     ...directories.flatMap(directory => {

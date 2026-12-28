@@ -5,7 +5,11 @@ import { localeTag } from '@/i18n';
 
 export const EASE = [0.22, 1, 0.36, 1] as const;
 
-export const SPRING = { type: 'spring', stiffness: 320, damping: 30, mass: 0.9 } as const;
+// Zasady ruchu (globals.css, "Ruch"): ease-out, 200–300 ms, listy co 40 ms.
+export const SPRING = { type: 'spring', duration: 0.3, bounce: 0.15 } as const;
+
+/** Delay between staggered elements of a step, in seconds. */
+export const STAGGER = 0.04;
 
 /** 1 = forward, -1 = back. Read by every `Rise` so a whole step leans the same way. */
 const DirectionContext = createContext(1);
@@ -17,12 +21,12 @@ export const StepDirection = DirectionContext.Provider;
  */
 export const stepVariants: Variants = {
   enter: {},
-  center: { transition: { staggerChildren: 0.06, delayChildren: 0.03 } },
+  center: { transition: { staggerChildren: STAGGER, delayChildren: 0.03 } },
   exit: (dir: number) => ({
     opacity: 0,
     x: dir * -44,
     scale: 0.985,
-    transition: { duration: 0.17, ease: 'easeIn' },
+    transition: { duration: 0.2, ease: EASE },
   }),
 };
 
@@ -43,7 +47,7 @@ export function Rise({ className, children, ...props }: HTMLMotionProps<'div'>) 
 
 const wordVariants: Variants = {
   enter: { y: '115%' },
-  center: { y: 0, transition: { duration: 0.6, ease: EASE } },
+  center: { y: 0, transition: { duration: 0.3, ease: EASE } },
 };
 
 /**
@@ -54,7 +58,7 @@ export function RevealText({ text, className, delay = 0 }: { text: string; class
   return (
     <motion.span
       className={cn('block', className)}
-      variants={{ enter: {}, center: { transition: { staggerChildren: 0.07, delayChildren: delay } } }}
+      variants={{ enter: {}, center: { transition: { staggerChildren: STAGGER, delayChildren: delay } } }}
       aria-label={text}
     >
       {text.split(' ').map((word, i) => (
@@ -137,7 +141,7 @@ export function CountUp({
       return;
     }
     const controls = animate(value * 0.6, value, {
-      duration: 0.9,
+      duration: 0.3,
       delay,
       ease: EASE,
       onUpdate: (v) => {
@@ -164,7 +168,7 @@ export function Swap({ id, children, className }: { id: string; children: ReactN
         initial={{ opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -4 }}
-        transition={{ duration: 0.18, ease: 'easeOut' }}
+        transition={{ duration: 0.2, ease: EASE }}
         className={className}
       >
         {children}

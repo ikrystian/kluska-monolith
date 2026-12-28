@@ -93,11 +93,11 @@ export function ChatScreen({ basePath, contacts, contactsLoading, profileHrefFor
 
     const starting = useRef(false);
     const sendFirstMessage = useCallback(
-        async (userId: string, text: string) => {
+        async (userId: string, text: string, files?: File[]) => {
             if (starting.current) return;
             starting.current = true;
             try {
-                const conversation = await startConversation(userId, text);
+                const conversation = await startConversation(userId, text, files);
                 openConversation(conversation.id);
             } finally {
                 starting.current = false;
@@ -170,7 +170,7 @@ export function ChatScreen({ basePath, contacts, contactsLoading, profileHrefFor
                     currentUserId={me}
                     unreadByContact={0}
                     isLoadingMessages={false}
-                    onSendMessage={text => sendFirstMessage(draftContact.id, text)}
+                    onSendMessage={(text, files) => sendFirstMessage(draftContact.id, text, files)}
                     onBack={backToList}
                     profileHref={profileHrefFor?.(draftContact)}
                 />

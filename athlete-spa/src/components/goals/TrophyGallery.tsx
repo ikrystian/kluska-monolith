@@ -125,7 +125,7 @@ export function AddTrophySheet({ open, onOpenChange, ownerId, prefill, onSaved }
                         URL.revokeObjectURL(photo.url);
                         setPhotos(previous => previous.filter(item => item.url !== photo.url));
                       }}
-                      className="absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-black/60 text-white"
+                      className="press absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-black/60 text-white"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -135,7 +135,7 @@ export function AddTrophySheet({ open, onOpenChange, ownerId, prefill, onSaved }
                   <button
                     type="button"
                     onClick={() => fileInput.current?.click()}
-                    className="pressable grid aspect-[9/16] place-items-center rounded-xl border border-dashed border-border text-muted-foreground"
+                    className="press grid aspect-[9/16] place-items-center rounded-xl border border-dashed border-border text-muted-foreground"
                   >
                     <ImagePlus className="h-5 w-5" />
                     <span className="sr-only">{t('Dodaj zdjęcie')}</span>
@@ -163,7 +163,7 @@ export function AddTrophySheet({ open, onOpenChange, ownerId, prefill, onSaved }
               </p>
             )}
             <Button type="submit" className="w-full" disabled={saving}>
-              {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {saving && <Loader2 className="h-4 w-4 animate-spin" />}
               {t('Dodaj trofeum')}
             </Button>
           </form>
@@ -189,7 +189,7 @@ export function TrophyGallery({ achievements }: { achievements: Achievement[] })
 
   return (
     <>
-      <ul className="grid grid-cols-2 gap-2.5">
+      <ul className="stagger-rise grid grid-cols-2 gap-2.5">
         {achievements.map(achievement => {
           const cover = achievement.photoURLs?.[0];
           return (
@@ -197,7 +197,7 @@ export function TrophyGallery({ achievements }: { achievements: Achievement[] })
               <button
                 type="button"
                 onClick={() => setOpened(achievement)}
-                className="pressable relative block aspect-[3/4] w-full overflow-hidden rounded-2xl bg-card text-left"
+                className="press-card relative block aspect-[3/4] w-full overflow-hidden rounded-2xl bg-card text-left"
               >
                 {cover ? (
                   <img src={resolveMediaUrl(cover)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />

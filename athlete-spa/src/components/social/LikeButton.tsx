@@ -25,12 +25,12 @@ export function LikeButton({ liked, count, disabled, onClick }: LikeButtonProps)
       aria-pressed={liked}
       aria-label={`${liked ? t('Cofnij polubienie') : t('Polub')} · ${plural(count, 'osoba lubi to', 'osoby lubią to', 'osób lubi to')}`}
       className={cn(
-        'flex h-10 items-center gap-2 rounded-full px-3.5 text-sm font-semibold transition-all active:scale-90 disabled:opacity-60',
-        liked ? 'bg-primary/12 text-primary' : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
+        'press flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full px-2.5 text-sm font-semibold disabled:opacity-60',
+        liked ? 'text-primary' : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
       )}
     >
       <Heart className={cn('h-5 w-5 transition-transform', liked && 'fill-current')} />
-      <span className="tabular-nums">{count}</span>
+      {count > 0 && <span className="tabular-nums">{count}</span>}
     </button>
   );
 }
@@ -38,7 +38,6 @@ export function LikeButton({ liked, count, disabled, onClick }: LikeButtonProps)
 const LIST_KEYS: Record<LikeTargetType, string> = {
   workout: SOCIAL_KEYS.activity,
   run: SOCIAL_KEYS.activity,
-  strava: SOCIAL_KEYS.activity,
   status: SOCIAL_KEYS.statuses,
   goal: SOCIAL_KEYS.goals,
 };
@@ -62,7 +61,7 @@ export function FeedLikeButton({ type, item, className }: { type: LikeTargetType
   const patch = (state: { likesCount: number; likedByMe: boolean }) =>
     mutate<Likeable[]>(
       LIST_KEYS[type],
-      // Workouts, runs and Strava activities share one list, so the id alone isn't enough there.
+      // Workouts and runs share one list, so the id alone isn't enough there.
       list => list?.map(entry => (entry.id === item.id && (!entry.type || entry.type === type) ? { ...entry, ...state } : entry)),
       { revalidate: false }
     );

@@ -34,7 +34,7 @@ const MIN_CLIMB_M = 0.3;
  * without the latter, unlike thresholding each raw consecutive delta, which
  * would also throw away a genuine climb spread thinly across many fixes.
  */
-function smoothAltitudes(points: GeoPoint[]): (number | null)[] {
+export function smoothAltitudes(points: GeoPoint[]): (number | null)[] {
   return points.map((_, i) => {
     const windowStart = Math.max(0, i - ALTITUDE_SMOOTHING_WINDOW + 1);
     const samples = points

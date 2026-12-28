@@ -3,7 +3,7 @@
 import { useMemo, type ReactNode } from 'react';
 import { useCollection } from '@/lib/db-hooks';
 import { Exercise } from '@/lib/types';
-import type { ExerciseSort } from '@/hooks/useExerciseLibrary';
+import { buildExerciseFilter, EMPTY_EXERCISE_FILTERS, type ExerciseSort } from '@/lib/exercise-filters';
 import { ExerciseVariantsToggle } from '@/components/workout/ExerciseVariantsToggle';
 
 interface ExerciseVariantGroupProps {
@@ -17,6 +17,10 @@ interface ExerciseVariantGroupProps {
   searchTerm: string;
   /** Wybrana partia mięśniowa (jeśli inna niż `'all'`, pokazuje tylko warianty z tą partią jako główną). */
   muscleGroup?: string;
+  /** Pokazuje tylko warianty nieoznaczone jako kompletne. */
+  onlyIncomplete?: boolean;
+  /** Pokazuje tylko warianty oznaczone jako kompletne. */
+  onlyComplete?: boolean;
   /** Kolejność wariantów zgodna z listą główną. */
   sort?: ExerciseSort;
   /** Czy pobierać też liczniki użyć w treningach dla rozwiniętych wariantów. */
@@ -48,6 +52,8 @@ export function ExerciseVariantGroup({
   matchingCount,
   searchTerm,
   muscleGroup,
+  onlyIncomplete,
+  onlyComplete,
   sort = 'name',
   showUsageCount = false,
   expanded,
@@ -55,10 +61,18 @@ export function ExerciseVariantGroup({
   renderCard,
 }: ExerciseVariantGroupProps) {
   const shouldFetch = expanded && variantCount > 0;
-  const activeMuscle = muscleGroup && muscleGroup !== 'all' ? muscleGroup : undefined;
-  const variantQuery = activeMuscle
-    ? { $and: [{ variantOf: exercise.id }, { $or: [{ 'mainMuscleGroups.name': activeMuscle }, { muscleGroup: activeMuscle }] }] }
-    : { variantOf: exercise.id };
+  // Te same warunki co `extractStrictFilter` na serwerze, żeby lista zgadzała się z `variantCount`.
+  const variantQuery = {
+    $and: [
+      { variantOf: exercise.id },
+      buildExerciseFilter({
+        ...EMPTY_EXERCISE_FILTERS,
+        muscleGroup: muscleGroup ?? 'all',
+        onlyIncomplete,
+        onlyComplete,
+      }),
+    ],
+  };
   const variantSort: Record<string, 1 | -1> =
     sort === 'updatedAt'
       ? { updatedAt: -1, _id: -1 }

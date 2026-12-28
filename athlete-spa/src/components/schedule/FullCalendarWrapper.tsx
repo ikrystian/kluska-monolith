@@ -1,12 +1,11 @@
 'use client';
 
 import { useRef } from 'react';
-import FullCalendar from '@fullcalendar/react';
-import dayGridPlugin from '@fullcalendar/daygrid';
-import timeGridPlugin from '@fullcalendar/timegrid';
-import interactionPlugin from '@fullcalendar/interaction';
-import listPlugin from '@fullcalendar/list';
-import type { EventInput } from '@fullcalendar/core';
+import FullCalendar, { type CalendarRef, type EventInput } from '@fullcalendar/react';
+import dayGridPlugin from '@fullcalendar/react/daygrid';
+import timeGridPlugin from '@fullcalendar/react/timegrid';
+import interactionPlugin from '@fullcalendar/react/interaction';
+import listPlugin from '@fullcalendar/react/list';
 import plLocale from '@fullcalendar/react/locales/pl';
 import deLocale from '@fullcalendar/react/locales/de';
 import enGbLocale from '@fullcalendar/react/locales/en-gb';
@@ -46,7 +45,7 @@ export function FullCalendarWrapper({
     height = 'auto',
     className = '',
 }: FullCalendarWrapperProps) {
-    const calendarRef = useRef<FullCalendar>(null);
+    const calendarRef = useRef<CalendarRef>(null);
 
     const handleEventClick = (clickInfo: any) => {
         if (onEventClick) {
@@ -92,13 +91,11 @@ export function FullCalendarWrapper({
                     center: 'title',
                     right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'
                 } : false}
-                buttonText={{
-                    today: t('Dziś'),
-                    month: t('Miesiąc'),
-                    week: t('Tydzień'),
-                    day: t('Dzień'),
-                    list: t('Lista')
-                }}
+                todayText={t('Dziś')}
+                monthText={t('Miesiąc')}
+                weekTextLong={t('Tydzień')}
+                dayText={t('Dzień')}
+                listText={t('Lista')}
                 height={height}
                 eventDisplay="block"
                 dayMaxEvents={3}

@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   differenceInCalendarDays,
   differenceInCalendarMonths,
@@ -17,15 +17,14 @@ import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
 import { Globe2 } from 'lucide-react';
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
 import { Skeleton } from '@/components/ui/skeleton';
-import { cn } from '@/lib/utils';
+import { SegmentedControl } from '@/components/ui/segmented';
+import { NoData } from '@/components/ui/states';
 import { formatDate, localeTag, pluralForm, t } from '@/i18n';
 
 /* ---------- Constants & colour identity ---------- */
 
 /** Equatorial circumference of the Earth. */
 export const EQUATOR_KM = 40_075;
-/** Combat weight of a T-55 main battle tank. */
-export const T55_TONS = 36;
 
 /** Each activity keeps one colour everywhere in the summary. */
 export const SUMMARY_COLORS = {
@@ -55,7 +54,7 @@ function prefersReducedMotion() {
 }
 
 /** Animates from the previously shown value to `target` with an ease-out curve. */
-export function useCountUp(target: number, durationMs = 900): number {
+export function useCountUp(target: number, durationMs = 300): number {
   const [value, setValue] = useState(target);
   const fromRef = useRef(0);
 
@@ -114,7 +113,7 @@ function EquatorGlobe({ fraction }: { fraction: number }) {
         pathLength={100}
         strokeDasharray={`${Math.max(progress * 100, progress > 0 ? 1.5 : 0)} 100`}
         transform="rotate(180 60 60)"
-        className="transition-[stroke-dasharray] duration-1000 ease-out"
+        className="transition-[stroke-dasharray] duration-300 ease-out"
       />
     </svg>
   );
@@ -136,7 +135,7 @@ export function EquatorCard({ km, isLoading }: { km: number; isLoading: boolean 
     <div className="flex items-center gap-4 rounded-2xl bg-card p-4">
       <EquatorGlobe fraction={fraction} />
       <div className="min-w-0">
-        <p className="text-xs font-semibold text-muted-foreground">{t('Dookoła świata')}</p>
+        <p className="eyebrow">{t('Dookoła świata')}</p>
         {isLoading ? (
           <Skeleton className="mt-2 h-7 w-40" />
         ) : (
@@ -149,82 +148,6 @@ export function EquatorCard({ km, isLoading }: { km: number; isLoading: boolean 
             : t('zostało {km} km do pełnego okrążenia', { km: fmtNumber(Math.max(0, EQUATOR_KM - km), 0) })}
         </p>
       </div>
-    </div>
-  );
-}
-
-/* ---------- T-55 tanks ---------- */
-
-/** Side silhouette of a T-55: tracks with road wheels, hull, dome turret, long gun. */
-function TankShape({ className }: { className?: string }) {
-  return (
-    <g className={className}>
-      <rect x="3" y="21" width="46" height="9" rx="4.5" />
-      <path d="M2 21 L8 15 H47 L52 21 Z" />
-      <path d="M17 15 C18 8.5 23 7 29 7 C35 7 38.5 9 39.5 15 Z" />
-      <rect x="37" y="9.3" width="25" height="2.4" rx="1" />
-    </g>
-  );
-}
-
-function TankIcon({ fill }: { fill: number }) {
-  const clipId = useId();
-  return (
-    <svg viewBox="0 0 64 32" className="h-6 w-12" aria-hidden>
-      <defs>
-        <clipPath id={clipId}>
-          <rect x="0" y="0" width={64 * fill} height="32" />
-        </clipPath>
-      </defs>
-      <TankShape className="fill-foreground/10" />
-      <g clipPath={`url(#${clipId})`} style={{ fill: SUMMARY_COLORS.strength }}>
-        <TankShape />
-      </g>
-      {/* road wheels */}
-      {[10, 18, 26, 34, 42].map(cx => (
-        <circle key={cx} cx={cx} cy="25.5" r="2.6" className="fill-card" />
-      ))}
-    </svg>
-  );
-}
-
-const MAX_TANK_ICONS = 10;
-
-export function TankCard({ tons, isLoading }: { tons: number; isLoading: boolean }) {
-  const count = tons / T55_TONS;
-  const shown = count >= 10 ? Math.round(count) : Math.round(count * 10) / 10;
-  const isTiny = count > 0 && shown === 0;
-  const full = Math.floor(count);
-  const partial = count - full;
-  const iconFills = [
-    ...Array.from({ length: Math.min(full, MAX_TANK_ICONS) }, () => 1),
-    ...(full < MAX_TANK_ICONS ? [partial] : []),
-  ];
-  const overflow = full - MAX_TANK_ICONS;
-
-  return (
-    <div className="rounded-2xl bg-card p-4">
-      <p className="text-xs font-semibold text-muted-foreground">{t('Ciężka artyleria')}</p>
-      {isLoading ? (
-        <Skeleton className="mt-2 h-7 w-40" />
-      ) : (
-        <p className="mt-1.5 font-headline text-xl font-bold leading-tight tracking-tight">
-          {isTiny || !Number.isInteger(shown)
-            ? t('{count} czołgu T-55', { count: isTiny ? `< ${fmtNumber(0.1, 1)}` : fmtNumber(shown, 1) })
-            : `${fmtNumber(shown, 1)} ${pluralForm(shown, 'czołg T-55', 'czołgi T-55', 'czołgów T-55')}`}
-        </p>
-      )}
-      <div className="mt-3 flex flex-wrap items-center gap-x-1 gap-y-1.5" role="img" aria-label={t('{count} czołgu T-55', { count: fmtNumber(count, 1) })}>
-        {iconFills.map((f, i) => (
-          <TankIcon key={i} fill={f} />
-        ))}
-        {overflow > 0 && (
-          <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-bold tabular-nums">+{fmtNumber(overflow)}</span>
-        )}
-      </div>
-      <p className="mt-2 text-xs text-muted-foreground">
-        {t('{tons} t podniesione · 1 T-55 waży ok. {weight} t', { tons: fmtNumber(tons, 1), weight: T55_TONS })}
-      </p>
     </div>
   );
 }
@@ -250,7 +173,7 @@ export function TimeSplit({
   return (
     <div className="rounded-2xl bg-card p-4">
       <div className="flex items-baseline justify-between gap-2">
-        <p className="text-xs font-semibold text-muted-foreground">{t('Czas aktywności')}</p>
+        <p className="eyebrow">{t('Czas aktywności')}</p>
         <p className="font-display text-2xl font-bold tabular-nums">{formatMinutes(total)}</p>
       </div>
       <div className="mt-3 flex h-3 gap-0.5 overflow-hidden rounded-full">
@@ -407,34 +330,22 @@ export function ActivityTrend({
     <div className="rounded-2xl bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-xs font-semibold text-muted-foreground">{t('Aktywność w czasie')}</p>
+          <p className="eyebrow">{t('Aktywność w czasie')}</p>
           <p className="text-xs text-muted-foreground">{t('{metric} na {period}', { metric: m.label, period: GRANULARITY[granularity].noun })}</p>
         </div>
-        <div className="flex rounded-full bg-muted p-1" role="tablist" aria-label={t('Miara na wykresie')}>
-          {(Object.keys(METRICS) as MetricId[]).map(id => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={metric === id}
-              onClick={() => setMetric(id)}
-              className={cn(
-                'rounded-full px-3 py-1 text-xs font-semibold text-muted-foreground transition-all active:scale-[0.96]',
-                metric === id && 'bg-background text-foreground'
-              )}
-            >
-              {METRICS[id].label}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          size="sm"
+          label={t('Miara na wykresie')}
+          options={(Object.keys(METRICS) as MetricId[]).map(id => ({ value: id, label: METRICS[id].label }))}
+          value={metric}
+          onChange={setMetric}
+        />
       </div>
 
       {isLoading ? (
         <Skeleton className="mt-4 h-48 w-full rounded-2xl" />
       ) : !hasData ? (
-        <div className="mt-4 grid h-48 place-items-center rounded-2xl border border-dashed border-border text-sm text-muted-foreground">
-          {t('Brak danych w tym okresie')}
-        </div>
+        <NoData className="h-48" />
       ) : (
         <ChartContainer config={config} className="mt-4 aspect-auto h-48 w-full">
           <BarChart data={buckets} margin={{ top: 4, right: 4, left: -16, bottom: 0 }} barCategoryGap={2}>

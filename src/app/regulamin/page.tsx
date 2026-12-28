@@ -100,7 +100,11 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white mt-8 mb-4">8. Usunięcie Konta</h2>
             <p>
-              Użytkownik może w każdej chwili zrezygnować z korzystania z Serwisu i zażądać usunięcia Konta. Usługodawca może zablokować lub usunąć Konto Użytkownika rażąco naruszającego Regulamin.
+              Użytkownik może w każdej chwili zrezygnować z korzystania z Serwisu i usunąć Konto w ustawieniach aplikacji lub na stronie{' '}
+              <Link href="/usun-konto" className="text-primary underline-offset-4 hover:underline">
+                Usuń konto
+              </Link>
+              . Usługodawca może zablokować lub usunąć Konto Użytkownika rażąco naruszającego Regulamin.
             </p>
           </section>
 

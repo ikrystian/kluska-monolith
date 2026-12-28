@@ -20,8 +20,27 @@ import {
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FoodList, FoodRow, MacroSummary, SectionLabel, ServingsStepper } from '@/components/nutrition/FoodParts';
+import { Chip, ChipRow } from '@/components/ui/filter-chips';
 import { formatNumber, plural, pluralForm, t } from '@/i18n';
-import { cn } from '@/lib/utils';
+import { photos, PHOTO_FOCUS } from '@/lib/photos';
+
+/**
+ * A photo that sets the mood for a dish category. It shows the kind of food,
+ * not the dish itself, so it stays in the card's corner and never claims to be
+ * the exact recipe.
+ */
+const DISH_PHOTO: Partial<Record<DishCategory, string>> = {
+    breakfast: photos.mealBreakfast,
+    meat: photos.chickenPlate,
+    polish: photos.chickenPlate,
+    fish: photos.mealDinner,
+    pasta: photos.mealPrep,
+    salad: photos.bowlBlack,
+    vegetarian: photos.bowlBlack,
+    snack: photos.mealSnack,
+    dessert: photos.mealSnack,
+};
+export const dishPhoto = (category: DishCategory | undefined) => (category && DISH_PHOTO[category]) || photos.bowlDark;
 
 export const DISH_CATEGORY_LABEL = Object.fromEntries(DISH_CATEGORIES.map((c) => [c.value, c.label])) as Record<DishCategory, string>;
 
@@ -116,15 +135,24 @@ export function ReadyMealCarousel({ meals, onSelect }: { meals: ReadyMeal[]; onS
                         key={meal.id}
                         type="button"
                         onClick={() => onSelect(meal)}
-                        className="pressable-sm flex w-[9.5rem] shrink-0 snap-start flex-col justify-between rounded-2xl bg-secondary/40 p-3 text-left"
+                        className="press flex w-[9.5rem] shrink-0 snap-start flex-col text-left"
                     >
-                        <span className="truncate text-[11px] font-semibold text-food">
-                            {meal.fromTrainer ? t('Od trenera') : DISH_CATEGORY_LABEL[meal.dishCategory] ?? t('Inne')}
+                        <span className="relative block h-[5.5rem] w-full overflow-hidden rounded-md bg-neutral-900">
+                            <img
+                                src={dishPhoto(meal.dishCategory)}
+                                alt=""
+                                aria-hidden
+                                loading="lazy"
+                                className="h-full w-full object-cover"
+                                style={{ objectPosition: PHOTO_FOCUS[dishPhoto(meal.dishCategory)] }}
+                            />
+                            <span className="font-label absolute left-1.5 top-1.5 max-w-[calc(100%-0.75rem)] truncate rounded-sm bg-black/60 px-1.5 py-0.5 text-[9px] font-bold text-white backdrop-blur-sm">
+                                {meal.fromTrainer ? t('Od trenera') : DISH_CATEGORY_LABEL[meal.dishCategory] ?? t('Inne')}
+                            </span>
                         </span>
-                        <span className="mt-1 line-clamp-2 h-10 overflow-hidden text-sm font-medium leading-5">{meal.name}</span>
-                        <span className="mt-2 font-display text-xl font-bold leading-none tabular-nums">
-                            {Math.round(meal.calories)}
-                            <span className="ml-1 font-sans text-[11px] font-medium text-muted-foreground">kcal</span>
+                        <span className="mt-2 line-clamp-2 h-10 overflow-hidden text-sm font-semibold leading-5">{meal.name}</span>
+                        <span className="mt-1 text-[11px] text-muted-foreground">
+                            <span className="num text-[1.375rem] text-foreground">{Math.round(meal.calories)}</span> kcal
                         </span>
                     </button>
                 ))}
@@ -161,25 +189,17 @@ export function ReadyMealList({
     return (
         <div className="space-y-3">
             <div className="-mx-5">
-                <div className="no-scrollbar flex w-0 min-w-full gap-1.5 overflow-x-auto px-5 pb-0.5">
+                <ChipRow className="mx-0 w-0 min-w-full px-5" label={t('Kategoria')}>
                     {[
                         { value: null, label: t('Wszystkie') } as const,
                         ...(category === 'mine' || (myMeals && myMeals.length > 0) ? [{ value: 'mine', label: t('Moje') } as const] : []),
                         ...DISH_CATEGORIES.filter((c) => c.value !== 'other'),
                     ].map((option) => (
-                        <button
-                            key={option.value ?? 'all'}
-                            type="button"
-                            onClick={() => setCategory(option.value)}
-                            className={cn(
-                                'pressable-sm shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors',
-                                category === option.value ? 'bg-foreground text-background' : 'bg-secondary/60 text-muted-foreground'
-                            )}
-                        >
+                        <Chip key={option.value ?? 'all'} active={category === option.value} onClick={() => setCategory(option.value)}>
                             {option.label}
-                        </button>
+                        </Chip>
                     ))}
-                </div>
+                </ChipRow>
             </div>
 
             {isLoading && !meals ? (
@@ -281,7 +301,7 @@ export function ReadyMealDetail({ meal, date, mealType, onPreview, onSaved, onEr
     return (
         <div className="flex min-h-full flex-col gap-4">
             <div className="flex items-start gap-3">
-                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-food/15 text-food">
+                <span className="grid h-14 w-14 shrink-0 place-items-center text-food">
                     <ChefHat className="h-6 w-6" />
                 </span>
                 <div className="min-w-0 pt-0.5">
@@ -325,26 +345,26 @@ export function ReadyMealDetail({ meal, date, mealType, onPreview, onSaved, onEr
                 <Button
                     type="button"
                     variant="secondary"
-                    className="h-11 w-full rounded-2xl text-destructive"
+                    className="h-11 w-full text-destructive"
                     onClick={handleDelete}
                     disabled={isSaving || isDeleting}
                 >
-                    {isDeleting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />}
+                    {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
                     {confirmDelete ? t('Na pewno usunąć posiłek?') : t('Usuń z moich posiłków')}
                 </Button>
             )}
 
             <div className="mt-auto space-y-2 pt-1">
                 {recipe && (
-                    <Button asChild variant="secondary" className="h-12 w-full rounded-2xl text-[15px]">
+                    <Button asChild variant="secondary" className="h-12 w-full text-[15px]">
                         <Link to={recipe}>
-                            <BookOpen className="mr-2 h-4 w-4" />
+                            <BookOpen className="h-4 w-4" />
                             {t('Przejdź do przepisu')}
                         </Link>
                     </Button>
                 )}
-                <Button className="h-12 w-full rounded-2xl text-[15px]" onClick={handleSave} disabled={isSaving || isDeleting}>
-                    {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
+                <Button className="h-12 w-full text-[15px]" onClick={handleSave} disabled={isSaving || isDeleting}>
+                    {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
                     {t('Dodaj · {kcal} kcal', { kcal: added.calories })}
                 </Button>
             </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { TOO_MANY_ATTEMPTS } from '@/lib/rate-limit';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
@@ -73,7 +74,7 @@ export default function LoginPage() {
       } else if (result?.error) {
         toast({
           title: 'Błąd logowania',
-          description: 'Nieprawidłowy adres e-mail lub hasło.',
+          description: result.error === TOO_MANY_ATTEMPTS ? TOO_MANY_ATTEMPTS : 'Nieprawidłowy adres e-mail lub hasło.',
           variant: 'destructive',
         });
       }

@@ -55,6 +55,7 @@ export async function GET(request: NextRequest) {
                       dailyProtein: goal.dailyProtein,
                       dailyCarbs: goal.dailyCarbs,
                       dailyFat: goal.dailyFat,
+                      direction: goal.direction,
                       setByTrainer: Boolean(goal.trainerId),
                   }
                 : null,

@@ -4,6 +4,17 @@ import { useState, useEffect, useCallback, useRef, useId } from 'react';
 import { haptic } from '@/lib/haptics';
 import { cancelCue, playCue, playVibrationCue, preloadCue, scheduleCue, scheduleVibrationCue } from '@/lib/cue-audio';
 import { getRestCue } from '@/lib/app-permissions';
+import { cancelRestOverNotice, scheduleRestOverNotice } from '@/lib/workout-notification';
+
+interface UseRestTimerOptions {
+  /**
+   * `false`: the hook does not re-render its component every second, so
+   * `timeRemaining` and `progress` stand still while running. For large
+   * screens, which leave the ticking to a small component of their own fed
+   * with `deadline` and `totalDuration`.
+   */
+  tick?: boolean;
+}
 
 interface UseRestTimerReturn {
   timeRemaining: number;
@@ -12,6 +23,8 @@ interface UseRestTimerReturn {
   progress: number; // 0 to 1
   /** Epoch ms the running countdown ends; null while paused or idle. */
   deadline: number | null;
+  /** Length of the current countdown in seconds, added time included. */
+  totalDuration: number;
   start: (duration: number) => void;
   pause: () => void;
   resume: () => void;
@@ -34,7 +47,7 @@ const COMPLETION_SOUND = '/ronnie_lightweight-baby.mp3';
 const IDLE: TimerState = { deadline: null, pausedRemaining: null, totalDuration: 0, isComplete: false };
 
 /** Remaining whole seconds until `deadline`, never negative. */
-function secondsUntil(deadline: number): number {
+export function secondsUntil(deadline: number): number {
   return Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
 }
 
@@ -52,9 +65,13 @@ function secondsUntil(deadline: number): number {
  * for the deadline (lib/cue-audio.ts), so it plays — over Spotify, ducking it —
  * with the app minimised, instead of when the athlete next opens the app.
  * The athlete can pick a vibration instead of the sound (getRestCue), which is
- * scheduled the same way.
+ * scheduled the same way. So is the moment the workout notification, and the
+ * watch that mirrors it, announces the end of the rest (workout-notification.ts).
  */
-export function useRestTimer(onComplete?: () => void): UseRestTimerReturn {
+export function useRestTimer(
+  onComplete?: () => void,
+  { tick = true }: UseRestTimerOptions = {}
+): UseRestTimerReturn {
   const [state, setState] = useState<TimerState>(IDLE);
   const [timeRemaining, setTimeRemaining] = useState(0);
 
@@ -166,12 +183,25 @@ export function useRestTimer(onComplete?: () => void): UseRestTimerReturn {
     };
   }, [deadline, instanceId]);
 
+  // The workout notification turns to "rest over" at the deadline, posted
+  // afresh so a paired watch buzzes — unless the athlete wants no signal at
+  // all. Native for the same reason as the cue; skipping cancels it, as the
+  // athlete already knows.
+  useEffect(() => {
+    if (deadline === null) return;
+    const id = `rest-over-${instanceId}-${deadline}`;
+    if (!scheduleRestOverNotice(id, deadline, getRestCue() !== 'none')) return;
+    return () => {
+      if (Date.now() < deadline) cancelRestOverNotice(id);
+    };
+  }, [deadline, instanceId]);
+
   useEffect(() => {
     if (deadline === null) return;
 
     const sync = () => {
       const remaining = secondsUntil(deadline);
-      setTimeRemaining(remaining);
+      if (tick) setTimeRemaining(remaining);
       if (remaining === 0) complete();
     };
 
@@ -189,7 +219,7 @@ export function useRestTimer(onComplete?: () => void): UseRestTimerReturn {
       clearInterval(interval);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [deadline, complete]);
+  }, [deadline, complete, tick]);
 
   const isRunning = deadline !== null;
   const progress =
@@ -197,6 +227,7 @@ export function useRestTimer(onComplete?: () => void): UseRestTimerReturn {
 
   return {
     timeRemaining,
+    totalDuration: state.totalDuration,
     isRunning,
     isComplete: state.isComplete,
     progress,

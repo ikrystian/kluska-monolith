@@ -31,6 +31,10 @@ export function Pricing() {
   return (
     <section id="cennik" aria-labelledby="pricing-title" className="sheet grain">
       <div className="shell py-20 sm:py-28">
+        <div aria-hidden className="mb-6 flex items-center justify-between gap-4 border-b border-sheet-rule pb-3 text-[0.75rem] font-bold uppercase tracking-[0.12em] text-sheet-ink-2">
+          <span>Edycja bez limitów</span>
+          <span className="num">0 zł · Bez karty · Na zawsze</span>
+        </div>
         <h2 id="pricing-title" className="h-section">
           Jeden plan. Cała aplikacja.
         </h2>

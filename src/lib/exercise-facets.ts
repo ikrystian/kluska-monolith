@@ -159,6 +159,9 @@ export function getNonVariantExerciseFacets(filters: ExerciseLibraryFilters): Pr
     type: [...filters.type].sort(),
     equipment: [...filters.equipment].sort(),
     category: [...filters.category].sort(),
+    onlyIncomplete: Boolean(filters.onlyIncomplete),
+    onlyComplete: Boolean(filters.onlyComplete),
+    onlyPublished: Boolean(filters.onlyPublished),
   };
   return cached(
     `${cacheKeys.collection('exercises')}facets:${JSON.stringify(normalized)}`,

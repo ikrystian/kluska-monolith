@@ -4,6 +4,8 @@ import { attachHealthSharingReset } from './health-sharing-hook';
 
 export type Gender = 'male' | 'female' | 'other';
 export type TrainingLevelType = 'beginner' | 'intermediate' | 'advanced';
+export const PROFILE_VISIBILITIES = ['everyone', 'friends', 'nobody'] as const;
+export type ProfileVisibility = (typeof PROFILE_VISIBILITIES)[number];
 
 export interface ITrainerCard {
   published?: boolean;
@@ -57,6 +59,8 @@ export interface IUser extends Document {
   // after registration, then replaced by the time it was actually sent.
   welcomeMessageDueAt?: Date;
   welcomeMessageSentAt?: Date;
+  /** Last activity of the break the trainer was already alerted about (lib/trainer-alerts). */
+  idleAlertedFor?: Date;
   avatarUrl?: string;
   location?: string;
   socialLinks?: {
@@ -65,6 +69,8 @@ export interface IUser extends Document {
     twitter?: string;
   };
   trainerId?: string;
+  /** Who sees the athlete's training (lib/profile-visibility); absent means everyone. */
+  profileVisibility?: ProfileVisibility;
   favoriteGymIds?: string[];
   /** Exercises the athlete starred; listed first in the exercise library and picker. */
   favoriteExerciseIds?: string[];
@@ -85,6 +91,8 @@ export interface IUser extends Document {
   dateOfBirth?: Date;
   height?: number; // w cm
   weight?: number; // w kg
+  /** „Nawodnienie”: the athlete's own daily goal (absent — the one suggested by the app) and quick portions. */
+  hydration?: { goalMl?: number; portionsMl?: number[] };
   trainingLevel?: TrainingLevelType;
   // Strava integration
   stravaAccessToken?: string;
@@ -96,11 +104,12 @@ export interface IUser extends Document {
   comparePassword(candidatePassword: string): Promise<boolean>;
 }
 
+// `select: false` — credentials are loaded only by code that asks for them by name (`+password`).
 const UserSchema = new Schema<IUser>(
   {
     name: { type: String, required: true },
     email: { type: String, required: true, unique: true },
-    password: { type: String, required: true },
+    password: { type: String, required: true, select: false },
     role: { type: String, enum: ['athlete', 'trainer', 'admin'], required: true },
     isGuest: { type: Boolean, default: false },
     guestDeviceId: { type: String, unique: true, sparse: true },
@@ -109,20 +118,21 @@ const UserSchema = new Schema<IUser>(
     // on read and lock every legacy account out.
     emailVerified: { type: Boolean },
     emailVerifiedAt: { type: Date },
-    emailVerificationTokenHash: { type: String, index: { sparse: true } },
+    emailVerificationTokenHash: { type: String, index: { sparse: true }, select: false },
     emailVerificationExpires: { type: Date },
     emailVerificationSentAt: { type: Date },
-    passwordResetTokenHash: { type: String, index: { sparse: true } },
+    passwordResetTokenHash: { type: String, index: { sparse: true }, select: false },
     passwordResetExpires: { type: Date },
     passwordResetSentAt: { type: Date },
     pendingEmail: { type: String },
-    pendingEmailTokenHash: { type: String, index: { sparse: true } },
+    pendingEmailTokenHash: { type: String, index: { sparse: true }, select: false },
     pendingEmailExpires: { type: Date },
     pendingEmailSentAt: { type: Date },
     termsAcceptedAt: { type: Date },
     termsVersion: { type: String },
     welcomeMessageDueAt: { type: Date },
     welcomeMessageSentAt: { type: Date },
+    idleAlertedFor: { type: Date },
     avatarUrl: { type: String },
     location: { type: String },
     socialLinks: {
@@ -131,6 +141,7 @@ const UserSchema = new Schema<IUser>(
       twitter: { type: String },
     },
     trainerId: { type: String },
+    profileVisibility: { type: String, enum: PROFILE_VISIBILITIES },
     favoriteGymIds: [{ type: String }],
     favoriteExerciseIds: [{ type: String }],
     seenTours: { type: Schema.Types.Mixed },
@@ -178,10 +189,14 @@ const UserSchema = new Schema<IUser>(
     dateOfBirth: { type: Date },
     height: { type: Number }, // w cm
     weight: { type: Number }, // w kg
+    hydration: {
+      type: new Schema({ goalMl: { type: Number }, portionsMl: { type: [Number], default: undefined } }, { _id: false }),
+      default: undefined,
+    },
     trainingLevel: { type: String, enum: ['beginner', 'intermediate', 'advanced'] },
     // Strava integration
-    stravaAccessToken: { type: String },
-    stravaRefreshToken: { type: String },
+    stravaAccessToken: { type: String, select: false },
+    stravaRefreshToken: { type: String, select: false },
     stravaTokenExpiresAt: { type: Date },
     stravaAthleteId: { type: String },
   },
@@ -192,11 +207,13 @@ const UserSchema = new Schema<IUser>(
         ret.id = ret._id.toString();
         delete ret.__v;
         // Credentials never leave the server; clients only need to know
-        // whether Strava is linked.
-        ret.stravaConnected = Boolean(ret.stravaAccessToken);
+        // whether Strava is linked (the athlete id is saved and removed together with the tokens).
+        ret.stravaConnected = Boolean(ret.stravaAthleteId);
         // Signed up with Google: the e-mail is Google's, so the app won't change it.
         ret.googleLinked = Boolean(ret.googleId);
         delete ret.password;
+        // The device id signs the guest in, so it is as good as a password.
+        delete ret.guestDeviceId;
         delete ret.googleId;
         delete ret.stravaAccessToken;
         delete ret.stravaRefreshToken;
@@ -208,6 +225,7 @@ const UserSchema = new Schema<IUser>(
         delete ret.pendingEmailExpires;
         delete ret.welcomeMessageDueAt;
         delete ret.welcomeMessageSentAt;
+        delete ret.idleAlertedFor;
         return ret;
       },
     },
@@ -219,6 +237,8 @@ UserSchema.index({ role: 1 });
 UserSchema.index({ trainerId: 1 });
 // "Who trains at this gym" — otherwise a scan of every account.
 UserSchema.index({ favoriteGymIds: 1 });
+// Lists leave out the few accounts that narrowed their profile (lib/profile-visibility).
+UserSchema.index({ profileVisibility: 1 }, { sparse: true });
 // The welcome-message job looks for due accounts every minute; only the few
 // accounts still waiting carry the field.
 UserSchema.index({ welcomeMessageDueAt: 1 }, { sparse: true });

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import useSWR from 'swr';
-import { Apple, BookOpen, Check, ChefHat, ChevronDown, ChevronRight, Globe, History, Loader2, PencilLine, Plus, ScanBarcode, Search, Sparkles, X, Zap } from 'lucide-react';
+import { Apple, BookOpen, Camera, Check, ChefHat, ChevronDown, ChevronRight, Globe, History, Loader2, PencilLine, Plus, ScanBarcode, Sparkles, Zap } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 import { apiFetch } from '@/lib/api-client';
@@ -26,6 +26,7 @@ import {
     type RecentFood,
 } from '@/lib/nutrition';
 import { formatNumber, plural, pluralForm, t } from '@/i18n';
+import { FoodPhotoView } from '@/components/nutrition/FoodPhotoView';
 import { ReadyMealCarousel, ReadyMealDetail, ReadyMealList, ReadyMealRow, useDebounced, useMyMeals, useReadyMeals } from '@/components/nutrition/ReadyMeals';
 import {
     BudgetLine,
@@ -45,7 +46,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
+import { SearchField } from '@/components/ui/search-field';
+import { PhotoBackdrop } from '@/components/ui/photo-banner';
+import { RowChevron } from '@/components/ui/pill';
 import { cn } from '@/lib/utils';
+import { photos } from '@/lib/photos';
 
 // html5-qrcode is ~300 kB — only pulled in when the athlete opens the scanner.
 const BarcodeScanner = lazy(() =>
@@ -66,7 +71,7 @@ interface AddFoodDialogProps {
 }
 
 /** Full-sheet steps reached from the list; picking a product or a dish opens its portion view on top of any of them. */
-type View = 'home' | 'dishes' | 'scan' | 'manual';
+type View = 'home' | 'photo' | 'dishes' | 'scan' | 'manual';
 type SelectedProduct = FoodProduct & {
     entrySource: 'search' | 'barcode' | 'manual';
     /** Grams of the logged portion a product opened from history starts with. */
@@ -77,16 +82,18 @@ type SelectedProduct = FoodProduct & {
 
 const VIEW_TITLES: Record<View, string> = {
     home: t('Dodaj jedzenie'),
+    photo: t('Kalorie ze zdjęcia'),
     dishes: t('Gotowe dania'),
     scan: t('Skanuj kod kreskowy'),
     manual: t('Szybki wpis'),
 };
 
-/** The three other ways in, shown as one row of equal tiles under the search field. */
+/** The other ways in, shown as a grid of equal tiles under the search field. */
 const SHORTCUTS = [
-    { view: 'scan', icon: ScanBarcode, label: t('Skanuj kod') },
-    { view: 'dishes', icon: ChefHat, label: t('Gotowe dania') },
-    { view: 'manual', icon: Zap, label: t('Szybki wpis') },
+    { view: 'photo', icon: Camera, label: t('Ze zdjęcia'), photo: photos.chickenPlate },
+    { view: 'scan', icon: ScanBarcode, label: t('Skanuj kod'), photo: photos.grocery },
+    { view: 'dishes', icon: ChefHat, label: t('Gotowe dania'), photo: photos.bowlDark },
+    { view: 'manual', icon: Zap, label: t('Szybki wpis'), photo: photos.mealPrep },
 ] as const;
 
 /** "Zwykle na …" — one whole label per meal, so every language can inflect the meal name. */
@@ -360,29 +367,15 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
 
     /** One field for both lists: products and dishes on the start screen, dishes only in the catalogue. */
     const searchField = (
-        <form onSubmit={handleWebSearch} className="relative">
-            <Search className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-muted-foreground" />
-            <Input
+        <form onSubmit={handleWebSearch}>
+            <SearchField
                 placeholder={view === 'dishes' ? t('Szukaj dania, np. pierogi') : t('Szukaj produktu lub dania')}
                 value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                className="h-12 rounded-2xl border-transparent bg-secondary/60 pl-11 pr-11 text-[15px]"
-                enterKeyHint="search"
-                autoComplete="off"
+                onChange={(value) => {
+                    setQuery(value);
+                    if (!value) setResults(null);
+                }}
             />
-            {query && (
-                <button
-                    type="button"
-                    onClick={() => {
-                        setQuery('');
-                        setResults(null);
-                    }}
-                    aria-label={t('Wyczyść')}
-                    className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-muted-foreground active:bg-secondary"
-                >
-                    <X className="h-4 w-4" />
-                </button>
-            )}
         </form>
     );
 
@@ -430,6 +423,8 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
                             onError={(message) => toast.error(message)}
                             onDeleted={() => setSelectedMeal(null)}
                         />
+                    ) : view === 'photo' ? (
+                        <FoodPhotoView date={date} mealType={mealType} onPreview={setPending} onSaved={(entry) => afterAdd(entry, true)} onManual={() => setView('manual')} />
                     ) : view === 'scan' ? (
                         <ScanView onFound={(product) => selectProduct(product, 'barcode')} />
                     ) : view === 'manual' ? (
@@ -445,16 +440,17 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
                                 {searchField}
 
                                 {!searching && (
-                                    <div className="grid grid-cols-3 gap-2">
-                                        {SHORTCUTS.map(({ view: target, icon: Icon, label }) => (
+                                    <div className="grid grid-cols-2 gap-2">
+                                        {SHORTCUTS.map(({ view: target, icon: Icon, label, photo }) => (
                                             <button
                                                 key={target}
                                                 type="button"
                                                 onClick={() => (target === 'dishes' ? showDishes(false) : setView(target))}
-                                                className="pressable-sm flex min-w-0 flex-col items-center gap-1.5 rounded-2xl bg-secondary/40 px-1 py-2.5"
+                                                className="on-photo press relative isolate flex h-[5.5rem] min-w-0 flex-col justify-end overflow-hidden rounded-md bg-neutral-900 p-2.5 text-left"
                                             >
-                                                <Icon className="h-5 w-5 text-volt" />
-                                                <span className="w-full truncate text-center text-xs font-semibold">{label}</span>
+                                                <PhotoBackdrop src={photo} soft eager />
+                                                <Icon className="mb-1 h-4 w-4" />
+                                                <span className="line-clamp-2 block w-full font-display text-[0.9375rem] font-extrabold uppercase leading-[0.95]">{label}</span>
                                             </button>
                                         ))}
                                     </div>
@@ -497,7 +493,7 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
 
                 {isList && session.count > 0 && (
                     <div className="-mx-5 border-t border-border/50 px-5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] pt-3">
-                        <Button className="h-12 w-full justify-between rounded-2xl px-4 text-[15px]" onClick={() => onOpenChange(false)}>
+                        <Button className="h-12 w-full justify-between px-4 text-[15px]" onClick={() => onOpenChange(false)}>
                             <span className="flex min-w-0 items-center gap-2">
                                 <Check className="h-4 w-4 shrink-0" />
                                 <span className="truncate">{t('Gotowe')}</span>
@@ -598,7 +594,7 @@ function StartScreen({
                     <SectionLabel
                         action={
                             sortedMyMeals.length > MY_MEALS_PREVIEW && (
-                                <button type="button" onClick={onShowMyMeals} className="flex items-center text-xs font-semibold text-volt">
+                                <button type="button" onClick={onShowMyMeals} className="press flex items-center text-xs font-semibold text-volt">
                                     {t('Wszystkie ({count})', { count: sortedMyMeals.length })} <ChevronRight className="h-3.5 w-3.5" />
                                 </button>
                             )
@@ -637,7 +633,7 @@ function StartScreen({
                         <button
                             type="button"
                             onClick={() => setShowAll(true)}
-                            className="flex w-full items-center justify-center gap-1 rounded-xl py-1.5 text-[13px] font-semibold text-muted-foreground active:bg-secondary/60"
+                            className="press flex w-full items-center justify-center gap-1 rounded-xl py-1.5 text-[13px] font-semibold text-muted-foreground active:bg-secondary/60"
                         >
                             {t('Pokaż więcej ({count})', { count: frequent.length - FREQUENT_PREVIEW })} <ChevronDown className="h-4 w-4" />
                         </button>
@@ -656,7 +652,7 @@ function StartScreen({
                 <section className="space-y-2">
                     <SectionLabel
                         action={
-                            <button type="button" onClick={onShowDishes} className="flex items-center text-xs font-semibold text-volt">
+                            <button type="button" onClick={onShowDishes} className="press flex items-center text-xs font-semibold text-volt">
                                 {t('Wszystkie')} <ChevronRight className="h-3.5 w-3.5" />
                             </button>
                         }
@@ -741,7 +737,7 @@ function SearchResults({
                     <SectionLabel
                         action={
                             dishes.length > 3 && (
-                                <button type="button" onClick={onShowAllDishes} className="flex items-center text-xs font-semibold text-volt">
+                                <button type="button" onClick={onShowAllDishes} className="press flex items-center text-xs font-semibold text-volt">
                                     {t('Wszystkie ({count})', { count: dishes.length })} <ChevronRight className="h-3.5 w-3.5" />
                                 </button>
                             )
@@ -789,8 +785,8 @@ function SearchResults({
                         <p className="text-[13px] text-muted-foreground">
                             {products.length === 0 ? t('Nie znaleziono produktów dla „{query}".', { query }) : t('Nie ma tu tego, czego szukasz?')}
                         </p>
-                        <Button variant="secondary" size="sm" className="mt-2.5 rounded-full" onClick={onManual}>
-                            <PencilLine className="mr-1.5 h-4 w-4" />
+                        <Button variant="secondary" size="sm" className="mt-2.5" onClick={onManual}>
+                            <PencilLine className="h-4 w-4" />
                             {t('Wpisz kalorie ręcznie')}
                         </Button>
                     </div>
@@ -799,7 +795,7 @@ function SearchResults({
                         type="button"
                         onClick={onSearchWeb}
                         className={cn(
-                            'pressable-sm flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left',
+                            'press flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left',
                             products.length === 0 ? 'bg-food/10' : 'border border-dashed border-border'
                         )}
                     >
@@ -812,7 +808,7 @@ function SearchResults({
                             </span>
                             <span className="block truncate text-xs text-muted-foreground">{t('Sprawdzimy wartości odżywcze · kilka sekund')}</span>
                         </span>
-                        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                        <RowChevron />
                     </button>
                 )}
             </section>
@@ -954,8 +950,8 @@ function ProductDetail({
 
             {/* Pushed to the bottom of the sheet, where the thumb already is. */}
             <div className="mt-auto pt-1">
-                <Button className="h-12 w-full rounded-2xl text-[15px]" onClick={handleSave} disabled={isSaving || grams <= 0}>
-                    {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
+                <Button className="h-12 w-full text-[15px]" onClick={handleSave} disabled={isSaving || grams <= 0}>
+                    {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
                     {t('Dodaj · {kcal} kcal', { kcal: added.calories })}
                 </Button>
             </div>
@@ -969,8 +965,16 @@ function ScanView({ onFound }: { onFound: (product: FoodProduct) => void }) {
     const [isResolving, setIsResolving] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [manualCode, setManualCode] = useState('');
+    // The camera is closed as soon as a code is read; after a failed lookup the
+    // athlete reopens it on purpose, so the same code isn't looked up in a loop.
+    const [isScannerOpen, setIsScannerOpen] = useState(true);
+    const [pendingCode, setPendingCode] = useState<string | null>(null);
 
     const resolve = async (code: string) => {
+        if (isResolving) return;
+        haptic('tap');
+        setIsScannerOpen(false);
+        setPendingCode(code);
         setIsResolving(true);
         setError(null);
         try {
@@ -988,6 +992,12 @@ function ScanView({ onFound }: { onFound: (product: FoodProduct) => void }) {
         }
     };
 
+    const reopenScanner = () => {
+        setError(null);
+        setPendingCode(null);
+        setIsScannerOpen(true);
+    };
+
     const handleManualSubmit = (event: React.FormEvent) => {
         event.preventDefault();
         if (isResolving) return;
@@ -1002,28 +1012,49 @@ function ScanView({ onFound }: { onFound: (product: FoodProduct) => void }) {
 
     return (
         <div className="space-y-3">
-            <div className="overflow-hidden rounded-2xl">
-                <Suspense
-                    fallback={
-                        <div className="flex items-center justify-center bg-black py-16">
-                            <Loader2 className="h-6 w-6 animate-spin text-white/70" />
-                        </div>
-                    }
-                >
-                    <BarcodeScanner onDetected={resolve} paused={isResolving} />
-                </Suspense>
-            </div>
-
             {isResolving ? (
-                <p className="flex items-center justify-center gap-2 py-1 text-sm text-muted-foreground">
-                    <Sparkles className="h-4 w-4 animate-pulse text-volt" />
-                    {t('Rozpoznaję produkt…')}
-                </p>
-            ) : error ? (
-                <p className="rounded-2xl bg-destructive/10 px-3 py-2.5 text-center text-sm text-destructive">{error}</p>
+                <div
+                    role="status"
+                    aria-live="polite"
+                    className="flex flex-col items-center justify-center gap-3 rounded-2xl bg-secondary/40 px-4 py-12 text-center"
+                >
+                    <div className="relative flex h-14 w-14 items-center justify-center">
+                        <Loader2 className="absolute h-14 w-14 animate-spin text-volt/40" strokeWidth={1.5} />
+                        <ScanBarcode className="h-6 w-6 text-volt" />
+                    </div>
+                    <div className="space-y-1">
+                        <p className="font-medium">{t('Szukam produktu…')}</p>
+                        <p className="text-sm text-muted-foreground">{t('To może chwilę potrwać.')}</p>
+                    </div>
+                    {pendingCode && <p className="font-mono text-xs tabular-nums text-muted-foreground">{pendingCode}</p>}
+                </div>
+            ) : isScannerOpen ? (
+                <div className="overflow-hidden rounded-2xl">
+                    <Suspense
+                        fallback={
+                            <div className="flex items-center justify-center bg-black py-16">
+                                <Loader2 className="h-6 w-6 animate-spin text-white/70" />
+                            </div>
+                        }
+                    >
+                        <BarcodeScanner onDetected={resolve} />
+                    </Suspense>
+                </div>
             ) : (
-                <p className="text-center text-sm text-muted-foreground">{t('Nakieruj aparat na kod kreskowy lub QR produktu.')}</p>
+                <div className="flex flex-col items-center justify-center gap-3 rounded-2xl bg-secondary/40 px-4 py-8 text-center">
+                    {pendingCode && <p className="font-mono text-xs tabular-nums text-muted-foreground">{pendingCode}</p>}
+                    <Button type="button" variant="outline" onClick={reopenScanner}>
+                        <ScanBarcode className="h-4 w-4" />
+                        {t('Skanuj ponownie')}
+                    </Button>
+                </div>
             )}
+
+            {isResolving ? null : error ? (
+                <p className="rounded-2xl bg-destructive/10 px-3 py-2.5 text-center text-sm text-destructive">{error}</p>
+            ) : isScannerOpen ? (
+                <p className="text-center text-sm text-muted-foreground">{t('Nakieruj aparat na kod kreskowy lub QR produktu.')}</p>
+            ) : null}
 
             <form onSubmit={handleManualSubmit} className="space-y-2 rounded-2xl bg-secondary/40 p-3">
                 <Label htmlFor="manual-barcode" className="text-xs text-muted-foreground">
@@ -1040,7 +1071,7 @@ function ScanView({ onFound }: { onFound: (product: FoodProduct) => void }) {
                         onChange={(event) => setManualCode(event.target.value)}
                         className="rounded-xl bg-background/60"
                     />
-                    <Button type="submit" className="shrink-0 rounded-xl" disabled={isResolving || manualCode.replace(/\D/g, '').length < 8}>
+                    <Button type="submit" className="shrink-0" disabled={isResolving || manualCode.replace(/\D/g, '').length < 8}>
                         {isResolving ? <Loader2 className="h-4 w-4 animate-spin" /> : t('Szukaj')}
                     </Button>
                 </div>
@@ -1150,7 +1181,7 @@ function QuickEntry({
                             key={quick}
                             type="button"
                             onClick={() => setCalories(String(Math.min(10000, kcal + quick)))}
-                            className="pressable-sm rounded-xl bg-background/60 py-1.5 text-xs font-semibold tabular-nums text-muted-foreground"
+                            className="press rounded-xl bg-background/60 py-1.5 text-xs font-semibold tabular-nums text-muted-foreground"
                         >
                             +{quick}
                         </button>
@@ -1164,7 +1195,6 @@ function QuickEntry({
                 maxLength={120}
                 placeholder={t('Nazwa (opcjonalnie), np. obiad na mieście')}
                 aria-label={t('Nazwa')}
-                className="h-12 rounded-2xl border-transparent bg-secondary/60 text-[15px]"
             />
 
             <div>
@@ -1191,8 +1221,8 @@ function QuickEntry({
                 </div>
             </div>
 
-            <Button type="submit" className="h-12 w-full rounded-2xl text-[15px]" disabled={!valid || isSaving}>
-                {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
+            <Button type="submit" className="h-12 w-full text-[15px]" disabled={!valid || isSaving}>
+                {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
                 {kcal > 0 ? t('Dodaj · {kcal} kcal', { kcal: formatKcal(kcal) }) : t('Dodaj')}
             </Button>
         </form>

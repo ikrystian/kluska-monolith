@@ -1,4 +1,4 @@
-import { useRef, useSyncExternalStore } from 'react';
+import { useEffect, useReducer, useRef } from 'react';
 
 /**
  * Tiny global store tracking whether a route transition animation is
@@ -18,7 +18,9 @@ function emit() {
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  return () => {
+    listeners.delete(listener);
+  };
 }
 
 /**
@@ -46,25 +48,33 @@ export function endPageTransition() {
   }
 }
 
-export function usePageTransitioning(): boolean {
-  return useSyncExternalStore(
-    subscribe,
-    () => transitioning,
-    () => false
-  );
-}
-
 /**
  * Returns `live` normally, but while a page transition is animating it keeps
  * returning the last value from before the transition started (or the value
  * from mount, for the screen that is entering). The fresh value is revealed
  * in a single render the moment the animation settles.
+ *
+ * The hook re-renders its component only when a value was actually held back.
+ * Every data hook on screen uses it, so re-rendering on each start and end of
+ * a transition cost two extra renders of the whole app per navigation.
+ *
+ * `live` must keep its identity while the data is unchanged (memoize it).
  */
 export function useFrozenDuringTransition<T>(live: T): T {
-  const isTransitioning = usePageTransitioning();
-  const frozenRef = useRef(live);
-  if (!isTransitioning) {
-    frozenRef.current = live;
-  }
-  return frozenRef.current;
+  const [, reveal] = useReducer((count: number) => count + 1, 0);
+  const liveRef = useRef(live);
+  const shownRef = useRef(live);
+  liveRef.current = live;
+  if (!transitioning) shownRef.current = live;
+
+  useEffect(() => {
+    const revealIfHeldBack = () => {
+      if (!transitioning && shownRef.current !== liveRef.current) reveal();
+    };
+    // The transition may have ended between the render and this subscription.
+    revealIfHeldBack();
+    return subscribe(revealIfHeldBack);
+  }, []);
+
+  return shownRef.current;
 }

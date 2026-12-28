@@ -16,7 +16,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { PublicProfileData, SocialPost } from '@/lib/types';
 import { placeholderImages } from '@/lib/placeholder-images';
-import { resolveStoredImageUrl } from '@/lib/upload';
+import { PostMedia } from '@/components/social/PostMedia';
 
 interface PublicProfileDialogProps {
   open: boolean;
@@ -178,11 +178,7 @@ export function PublicProfileDialog({ open, onOpenChange, userId }: PublicProfil
                 <div className="grid grid-cols-3 gap-2">
                   {profileData.recentPosts.slice(0, 6).map((post) => (
                     <div key={post.id} className="aspect-square relative rounded-lg overflow-hidden bg-muted">
-                      <img
-                        src={resolveStoredImageUrl(post.imageUrl)}
-                        alt="Post"
-                        className="w-full h-full object-cover"
-                      />
+                      <PostMedia post={post} thumbnail className="w-full h-full object-cover" />
                     </div>
                   ))}
                 </div>

@@ -1,15 +1,18 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Bell, BellOff, CheckCheck, Loader2, Settings2, WifiOff } from 'lucide-react';
+import { Bell, BellOff, CheckCheck, Loader2, Settings2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { differenceInCalendarDays } from 'date-fns';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
+import { SegmentedControl } from '@/components/ui/segmented';
+import { EmptyState } from '@/components/ui/section';
+import { LoadError } from '@/components/ui/states';
+import { Button } from '@/components/ui/button';
 import { useNotifications, type Notification } from '@/lib/hooks/useNotifications';
 import { NotificationItem } from './NotificationItem';
 import { useUser } from '@/contexts/AuthContext';
-import { cn } from '@/lib/utils';
 import { plural, t } from '@/i18n';
 
 type Filter = 'all' | 'unread';
@@ -26,36 +29,6 @@ function groupByDay(notifications: Notification[]) {
     return buckets.filter((bucket) => bucket.items.length > 0);
 }
 
-function EmptyState({
-    icon: Icon,
-    title,
-    hint,
-    action,
-}: {
-    icon: typeof Bell;
-    title: string;
-    hint: string;
-    action?: { label: string; onClick: () => void };
-}) {
-    return (
-        <div className="flex flex-col items-center px-8 pb-6 pt-14 text-center">
-            <span className="grid h-14 w-14 place-items-center rounded-2xl bg-secondary text-muted-foreground">
-                <Icon className="h-6 w-6" />
-            </span>
-            <p className="mt-4 text-base font-semibold">{title}</p>
-            <p className="mt-1 text-sm text-muted-foreground">{hint}</p>
-            {action && (
-                <button
-                    type="button"
-                    onClick={action.onClick}
-                    className="pressable-sm mt-5 h-10 rounded-full bg-secondary px-4 text-sm font-semibold"
-                >
-                    {action.label}
-                </button>
-            )}
-        </div>
-    );
-}
 
 export function NotificationBell() {
     const { user } = useUser();
@@ -99,7 +72,7 @@ export function NotificationBell() {
                 type="button"
                 onClick={() => handleOpenChange(true)}
                 aria-label={unreadCount > 0 ? t('Powiadomienia: {unread}', { unread: unreadText }) : t('Powiadomienia')}
-                className="relative grid h-11 w-11 place-items-center rounded-full transition-transform active:scale-90 active:bg-secondary"
+                className="relative grid h-11 w-11 place-items-center rounded-full press active:bg-secondary"
             >
                 <Bell className="h-[22px] w-[22px]" />
                 {unreadCount > 0 && (
@@ -119,46 +92,22 @@ export function NotificationBell() {
                     </SheetHeader>
 
                     <div className="mt-4 flex items-center justify-between gap-3 border-b border-border px-5 pb-3">
-                        <div role="tablist" aria-label={t('Filtr powiadomień')} className="flex rounded-full bg-secondary p-1">
-                            {(
-                                [
-                                    ['all', t('Wszystkie')],
-                                    ['unread', t('Nowe')],
-                                ] as const
-                            ).map(([value, label]) => (
-                                <button
-                                    key={value}
-                                    type="button"
-                                    role="tab"
-                                    aria-selected={filter === value}
-                                    onClick={() => setFilter(value)}
-                                    className={cn(
-                                        'flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition-colors',
-                                        filter === value ? 'bg-foreground text-background' : 'text-muted-foreground',
-                                    )}
-                                >
-                                    {label}
-                                    {value === 'unread' && unreadCount > 0 && (
-                                        <span
-                                            className={cn(
-                                                'grid h-[18px] min-w-[18px] place-items-center rounded-full px-1 text-[11px] font-bold leading-none tabular-nums',
-                                                filter === value
-                                                    ? 'bg-background/20 text-background'
-                                                    : 'bg-primary text-primary-foreground',
-                                            )}
-                                        >
-                                            {badge}
-                                        </span>
-                                    )}
-                                </button>
-                            ))}
-                        </div>
+                        <SegmentedControl
+                            size="sm"
+                            label={t('Filtr powiadomień')}
+                            options={[
+                                { value: 'all', label: t('Wszystkie') },
+                                { value: 'unread', label: t('Nowe'), count: unreadCount > 0 ? unreadCount : undefined },
+                            ]}
+                            value={filter}
+                            onChange={setFilter}
+                        />
 
                         {unreadCount > 0 && (
                             <button
                                 type="button"
                                 onClick={markAllAsRead}
-                                className="pressable-sm -mr-2 flex h-10 items-center gap-1.5 rounded-full px-2 text-[13px] font-semibold text-primary"
+                                className="press -mr-2 flex h-10 items-center gap-1.5 rounded-full px-2 text-[13px] font-semibold text-primary"
                             >
                                 <CheckCheck className="h-4 w-4" />
                                 {t('Oznacz wszystkie')}
@@ -180,24 +129,31 @@ export function NotificationBell() {
                                 ))}
                             </div>
                         ) : hasError && notifications.length === 0 ? (
-                            <EmptyState
-                                icon={WifiOff}
-                                title={t('Nie udało się pobrać powiadomień')}
-                                hint={t('Sprawdź połączenie i spróbuj jeszcze raz.')}
-                                action={{ label: t('Spróbuj ponownie'), onClick: refetch }}
-                            />
+                            <div className="px-5 pt-4">
+                                <LoadError
+                                    onRetry={refetch}
+                                    title={t('Nie udało się pobrać powiadomień')}
+                                    description={t('Sprawdź połączenie i spróbuj jeszcze raz.')}
+                                />
+                            </div>
                         ) : notifications.length === 0 ? (
                             <EmptyState
+                                className="mx-5 mt-4"
                                 icon={BellOff}
                                 title={t('Brak powiadomień')}
-                                hint={t('Damy znać, gdy wydarzy się coś, co warto zobaczyć.')}
+                                description={t('Damy znać, gdy wydarzy się coś, co warto zobaczyć.')}
                             />
                         ) : visible.length === 0 ? (
                             <EmptyState
+                                className="mx-5 mt-4"
                                 icon={CheckCheck}
                                 title={t('Wszystko przeczytane')}
-                                hint={t('Nie masz żadnych nowych powiadomień.')}
-                                action={{ label: t('Pokaż wszystkie'), onClick: () => setFilter('all') }}
+                                description={t('Nie masz żadnych nowych powiadomień.')}
+                                action={
+                                    <Button size="sm" variant="outline" onClick={() => setFilter('all')}>
+                                        {t('Pokaż wszystkie')}
+                                    </Button>
+                                }
                             />
                         ) : (
                             <>
@@ -206,7 +162,7 @@ export function NotificationBell() {
                                         <h3 className="eyebrow sticky top-0 z-10 bg-popover px-5 pb-1.5 pt-4">
                                             {group.label}
                                         </h3>
-                                        <ul>
+                                        <ul className="stagger-rise">
                                             {group.items.map((notification) => (
                                                 <li key={notification._id || notification.id}>
                                                     <NotificationItem
@@ -226,7 +182,7 @@ export function NotificationBell() {
                                             type="button"
                                             onClick={loadMore}
                                             disabled={isLoadingMore}
-                                            className="pressable-sm flex h-11 w-full items-center justify-center gap-2 rounded-full bg-secondary text-sm font-semibold disabled:opacity-60"
+                                            className="press flex h-11 w-full items-center justify-center gap-2 rounded-full bg-secondary text-sm font-semibold disabled:opacity-60"
                                         >
                                             {isLoadingMore && <Loader2 className="h-4 w-4 animate-spin" />}
                                             {t('Pokaż starsze')}

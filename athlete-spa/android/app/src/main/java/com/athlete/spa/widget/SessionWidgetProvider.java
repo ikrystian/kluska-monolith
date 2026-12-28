@@ -23,9 +23,11 @@ import androidx.core.content.ContextCompat;
 
 import com.athlete.spa.MainActivity;
 import com.athlete.spa.R;
+import com.athlete.spa.cueaudio.CuePlayer;
 import com.athlete.spa.locale.AppLocale;
 import com.athlete.spa.runtracking.RunRecorder;
 import com.athlete.spa.runtracking.RunTrackingService;
+import com.athlete.spa.workoutnotification.WorkoutNotificationPlugin;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -49,17 +51,19 @@ import app.capgo.widgetkit.CapgoWidgetKitConstants;
  */
 public class SessionWidgetProvider extends AppWidgetProvider {
 
-    private static final String SESSION_ID = "active-session";
+    public static final String SESSION_ID = "active-session";
     private static final String STATS_ID = "weekly-stats";
     private static final String UP_NEXT_ID = "up-next";
     /** Must match WIDGET_URL_PREFIX in src/components/native-widget-bridge.tsx. */
     private static final String URL_PREFIX = "leniwakluska.com://app";
     /** Must match the WIDGET_COMMAND_* constants in src/lib/live-widget.ts. */
-    private static final String COMMAND_COMPLETE_SET = "completeSet";
-    private static final String COMMAND_SKIP_REST = "skipRest";
-    private static final String COMMAND_EXTEND_REST = "extendRest";
+    public static final String COMMAND_COMPLETE_SET = "completeSet";
+    public static final String COMMAND_SKIP_REST = "skipRest";
+    public static final String COMMAND_EXTEND_REST = "extendRest";
     /** Must match WIDGET_REST_EXTENSION_SECONDS in src/lib/live-widget.ts. */
-    private static final long REST_EXTENSION_MS = 30_000;
+    public static final long REST_EXTENSION_MS = 30_000;
+    /** How long a command keeps the phone awake for the workout screen to carry it out. */
+    private static final long COMMAND_KEEP_AWAKE_MS = 10_000;
 
     private static final String ACTION_COMMAND = "com.athlete.spa.widget.COMMAND";
     private static final String EXTRA_COMMAND = "command";
@@ -121,16 +125,43 @@ public class SessionWidgetProvider extends AppWidgetProvider {
             refresh(context);
         } else if (ACTION_COMMAND.equals(action)) {
             String command = intent.getStringExtra(EXTRA_COMMAND);
-            if (command == null) return;
-            CapgoWidgetKit kit = new CapgoWidgetKit(context);
-            try {
-                // Picked up by useWidgetCommands on the workout screen; the store change refreshes us.
-                kit.sendWidgetMessage(SESSION_ID, CapgoNativeWidgetBridge.DIRECTION_WIDGET_TO_APP, command, null, false);
-                applyRestCommand(kit, command);
-            } catch (JSONException ignored) {
-                // Nothing sent — the tap is simply lost.
-            }
+            if (command != null) sendCommand(context, command);
         }
+    }
+
+    /**
+     * Hands a button's command to the workout screen (useWidgetCommands). The
+     * button is on this widget or on the workout notification, which a watch
+     * mirrors, so the tap often comes with the phone locked in a pocket:
+     * the CPU is kept up for a moment and the screen is told at once, rather
+     * than at its next poll. With no app left to carry it out, the session
+     * becomes non-interactive, so neither surface goes on offering the button.
+     */
+    public static void sendCommand(Context context, String command) {
+        CapgoWidgetKit kit = new CapgoWidgetKit(context);
+        try {
+            if (!WorkoutNotificationPlugin.isAppRunning()) {
+                markNonInteractive(kit);
+                return;
+            }
+            // Picked up by useWidgetCommands on the workout screen; the store change refreshes us.
+            kit.sendWidgetMessage(SESSION_ID, CapgoNativeWidgetBridge.DIRECTION_WIDGET_TO_APP, command, null, false);
+            applyRestCommand(kit, command);
+        } catch (JSONException ignored) {
+            return; // Nothing sent — the tap is simply lost.
+        }
+        // A completed set starts a rest, which needs the process alive anyway;
+        // skipping or extending one happens while the rest already keeps it up.
+        CuePlayer.get(context).keepAwake(COMMAND_KEEP_AWAKE_MS, COMMAND_COMPLETE_SET.equals(command));
+        WorkoutNotificationPlugin.notifyCommandQueued();
+    }
+
+    private static void markNonInteractive(CapgoWidgetKit kit) throws JSONException {
+        JSONObject session = loadSession(kit, SESSION_ID);
+        JSONObject state = session != null ? session.optJSONObject("state") : null;
+        if (state == null || !"active".equals(session.optString("status")) || !"workout".equals(state.optString("activity"))) return;
+        JSONObject patch = new JSONObject().put("interactive", false).put("restEndsAt", JSONObject.NULL);
+        kit.updateWidgetSession(SESSION_ID, patch, null, true);
     }
 
     /**
@@ -408,7 +439,7 @@ public class SessionWidgetProvider extends AppWidgetProvider {
         return fits ? budgetDp - rowDp : 0;
     }
 
-    static PendingIntent openApp(Context context, String path, int requestCode) {
+    public static PendingIntent openApp(Context context, String path, int requestCode) {
         // Explicit, so it reaches the app even if another one claims the scheme; the
         // Capacitor App plugin reports the URL to JS as appUrlOpen / getLaunchUrl.
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(URL_PREFIX + path))

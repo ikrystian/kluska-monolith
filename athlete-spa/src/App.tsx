@@ -3,19 +3,17 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { SWRConfig, useSWRConfig } from 'swr';
 import { bindCacheInvalidation, trackActiveKeys } from '@/lib/cache-invalidation';
 import { freshness } from '@/lib/cache-freshness';
+import { trackPageView, useAnalyticsConsent } from '@/lib/analytics';
+import { AnalyticsConsentBanner } from '@/components/analytics-consent-banner';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { createPersistentCacheProvider } from '@/lib/swr-cache';
 import { ThemeProvider } from '@/components/theme-provider';
+import { useTheme } from 'next-themes';
 import { Toaster } from 'react-hot-toast';
 import { FullScreenFallback } from '@/components/route-fallback';
 import { NativePushBridge } from '@/components/native-push-bridge';
 import { NativeRunBridge } from '@/components/native-run-bridge';
 import { NativeDeepLinks } from '@/components/native-widget-bridge';
-
-import LoginPage from '@/pages/Login';
-import RegisterPage from '@/pages/Register';
-import ForgotPasswordPage from '@/pages/ForgotPassword';
-import GoogleCallbackPage from '@/pages/GoogleCallback';
 
 import AthleteLayout from '@/components/layouts/AthleteLayout';
 import OnboardingLayout from '@/components/layouts/OnboardingLayout';
@@ -39,11 +37,17 @@ const SnowScene = lazy(() =>
   import('@/components/auth/SnowScene').then((module) => ({ default: module.SnowScene }))
 );
 
+const LoginPage = lazy(() => import('@/pages/Login'));
+const RegisterPage = lazy(() => import('@/pages/Register'));
+const ForgotPasswordPage = lazy(() => import('@/pages/ForgotPassword'));
+const GoogleCallbackPage = lazy(() => import('@/pages/GoogleCallback'));
+
 const DietPage = lazy(() => import('@/pages/athlete/Diet'));
 const ChatPage = lazy(() => import('@/pages/athlete/Chat'));
 const ExercisesPage = lazy(() => import('@/pages/athlete/Exercises'));
 const ExerciseQuickViewPage = lazy(() => import('@/pages/athlete/ExerciseQuickView'));
 const GoalsPage = lazy(() => import('@/pages/athlete/Goals'));
+const HydrationPage = lazy(() => import('@/pages/athlete/Hydration'));
 const HabitsPage = lazy(() => import('@/pages/athlete/Habits'));
 const HealthPage = lazy(() => import('@/pages/athlete/Health'));
 const HistoryPage = lazy(() => import('@/pages/athlete/History'));
@@ -57,12 +61,19 @@ const MeasurementsPage = lazy(() => import('@/pages/athlete/Measurements'));
 const MenuPage = lazy(() => import('@/pages/athlete/Menu'));
 const NutritionPage = lazy(() => import('@/pages/athlete/Nutrition'));
 const OnboardingPage = lazy(() => import('@/pages/athlete/Onboarding'));
+const PlansPage = lazy(() => import('@/pages/athlete/Plans'));
 const PetPage = lazy(() => import('@/pages/athlete/Pet'));
+const RecapPage = lazy(() => import('@/pages/athlete/Recap'));
 const ProgressPage = lazy(() => import('@/pages/athlete/Progress'));
 const RunningPage = lazy(() => import('@/pages/athlete/Running'));
 const RunRecordPage = lazy(() => import('@/pages/athlete/RunRecord'));
 const RunDetailPage = lazy(() => import('@/pages/athlete/RunDetail'));
 const RunDetailStravaPage = lazy(() => import('@/pages/athlete/RunDetailStrava'));
+const CyclingPage = lazy(() => import('@/pages/athlete/Cycling'));
+const CyclingDetailPage = lazy(() => import('@/pages/athlete/CyclingDetail'));
+const PushupsPage = lazy(() => import('@/pages/athlete/Pushups'));
+const PushupsSessionPage = lazy(() => import('@/pages/athlete/PushupsSession'));
+const IntervalSessionPage = lazy(() => import('@/pages/athlete/IntervalSession'));
 const SocialPage = lazy(() => import('@/pages/athlete/Social'));
 const PublicProfilePage = lazy(() => import('@/pages/athlete/PublicProfile'));
 const ChallengesPage = lazy(() => import('@/pages/athlete/Challenges'));
@@ -135,6 +146,29 @@ function SnowOverlay() {
   ) : null;
 }
 
+/** Keeps `<meta name="theme-color">` aligned with the active light/dark theme. */
+function ThemeColorMetaSync() {
+  const { resolvedTheme } = useTheme();
+  useEffect(() => {
+    const color = resolvedTheme === 'light' ? '#F5EFE6' : '#20232A';
+    document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+      meta.setAttribute('content', color);
+    });
+  }, [resolvedTheme]);
+  return null;
+}
+
+/** Reports each visited screen to Google Analytics, starting with the one where consent was given. */
+function AnalyticsPageViews() {
+  const { pathname, search } = useLocation();
+  const consent = useAnalyticsConsent();
+  useEffect(() => {
+    // "/" only redirects to the dashboard, which is reported on its own.
+    if (pathname !== '/') trackPageView(pathname, search);
+  }, [pathname, search, consent]);
+  return null;
+}
+
 export default function App() {
   return (
     <SWRConfig
@@ -150,12 +184,14 @@ export default function App() {
       }}
     >
       <CacheInvalidationBinder />
-      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} disableTransitionOnChange>
+      <AnalyticsPageViews />
+      <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange>
+        <ThemeColorMetaSync />
         <AuthProvider>
           <NativePushBridge />
           <NativeRunBridge />
           <NativeDeepLinks />
-          {/* Safety net for routes rendered outside AthleteLayout (onboarding,
+          {/* For routes rendered outside AthleteLayout (sign-in, onboarding,
           and anything not covered by the in-layout Suspense boundary). */}
           <Suspense fallback={<FullScreenFallback />}>
             <Routes>
@@ -190,6 +226,7 @@ export default function App() {
                 <Route path="exercise/:exerciseId" element={<ExerciseQuickViewPage />} />
                 <Route path="gamification" element={<Navigate to="/athlete/goals?tab=rewards" replace />} />
                 <Route path="goals" element={<GoalsPage />} />
+                <Route path="hydration" element={<HydrationPage />} />
                 <Route path="habits" element={<HabitsPage />} />
                 <Route path="history" element={<HistoryPage />} />
                 <Route path="history/:sessionId" element={<HistoryDetailPage />} />
@@ -208,11 +245,18 @@ export default function App() {
                 {/* Profile and settings moved into the "Ty" tab; old links keep working. */}
                 <Route path="profile" element={<LegacyProfileRedirect />} />
                 <Route path="pet" element={<PetPage />} />
+                <Route path="plans" element={<PlansPage />} />
                 <Route path="progress" element={<ProgressPage />} />
+                <Route path="recap" element={<RecapPage />} />
                 <Route path="running" element={<RunningPage />} />
                 <Route path="running/record" element={<RunRecordPage />} />
                 <Route path="running/strava/:activityId" element={<RunDetailStravaPage />} />
                 <Route path="running/:sessionId" element={<RunDetailPage />} />
+                <Route path="cycling" element={<CyclingPage />} />
+                <Route path="cycling/:sessionId" element={<CyclingDetailPage />} />
+                <Route path="pushups" element={<PushupsPage />} />
+                <Route path="pushups/session" element={<PushupsSessionPage />} />
+                <Route path="intervals/session" element={<IntervalSessionPage />} />
                 {/* Podsumowanie is now the profile card on the "Ty" tab. */}
                 <Route path="summary" element={<Navigate to="/athlete/you" replace />} />
                 <Route path="templates" element={<TemplatesPage />} />
@@ -243,6 +287,7 @@ export default function App() {
           </Suspense>
           <HalloweenOverlay />
           <SnowOverlay />
+          <AnalyticsConsentBanner />
 
           <Toaster
             position="top-center"
@@ -250,7 +295,7 @@ export default function App() {
             toastOptions={{
               duration: 4000,
               style: {
-                background: 'hsl(var(--popover))',
+                background: 'var(--surface-shade), hsl(var(--popover))',
                 color: 'hsl(var(--popover-foreground))',
                 border: '1px solid hsl(var(--border))',
                 borderRadius: '0.875rem',

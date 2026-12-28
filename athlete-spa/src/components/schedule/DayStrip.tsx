@@ -51,12 +51,13 @@ export function DayStrip({
 
     // Kolory kropek wydarzeń pogrupowane po dniu (yyyy-MM-dd)
     const dotsByDay = useMemo(() => {
-        const map = new Map<string, string[]>();
+        const map = new Map<string, { fill: string; border: string }[]>();
         events.forEach(event => {
             const key = format(new Date(event.start), 'yyyy-MM-dd');
             const dots = map.get(key) ?? [];
             if (dots.length < MAX_DOTS) {
-                dots.push(event.backgroundColor ?? 'hsl(var(--primary))');
+                const fill = event.backgroundColor ?? 'hsl(var(--primary))';
+                dots.push({ fill, border: event.borderColor ?? fill });
             }
             map.set(key, dots);
         });
@@ -145,7 +146,7 @@ export function DayStrip({
                                 data-date={key}
                                 onClick={() => onDateSelect(day)}
                                 className={cn(
-                                    'flex w-11 shrink-0 snap-center flex-col items-center gap-1 rounded-xl py-2 transition-colors',
+                                    'press flex w-11 shrink-0 snap-center flex-col items-center gap-1 rounded-xl py-2 transition-colors',
                                     isSelected ? 'bg-foreground text-background' : 'active:bg-secondary',
                                     !isSelected && isToday(day) && 'text-primary'
                                 )}
@@ -157,12 +158,13 @@ export function DayStrip({
                                     {format(day, 'd')}
                                 </span>
                                 <span className="flex h-1.5 items-center gap-0.5">
-                                    {dots.map((color, i) => (
+                                    {dots.map(({ fill, border }, i) => (
                                         <span
                                             key={i}
-                                            className="h-1.5 w-1.5 rounded-full"
+                                            className="h-1.5 w-1.5 rounded-full border-[1.5px]"
                                             style={{
-                                                backgroundColor: isSelected ? 'currentColor' : color,
+                                                backgroundColor: isSelected && fill !== 'transparent' ? 'currentColor' : fill,
+                                                borderColor: isSelected ? 'currentColor' : border,
                                             }}
                                         />
                                     ))}

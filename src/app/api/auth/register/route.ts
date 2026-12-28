@@ -2,11 +2,22 @@ import { NextRequest, NextResponse } from 'next/server';
 import { connectToDatabase } from '@/lib/mongodb';
 import { User } from '@/models/User';
 import { WELCOME_MESSAGE_DELAY_MS } from '@/lib/welcome-message';
-import { EMAIL_RE, MIN_PASSWORD_LENGTH, TERMS_VERSION, issueEmailVerification } from '@/lib/account';
+import { EMAIL_RE, MIN_PASSWORD_LENGTH, TERMS_VERSION, isDeviceId, issueEmailVerification } from '@/lib/account';
+import { recordRegistrationConsent } from '@/lib/consent';
+import { getAppSettings } from '@/lib/app-settings';
+import { clientIp } from '@/lib/request-meta';
+import { createRateLimiter, tooManyRequests } from '@/lib/rate-limit';
+
+// Per address and hour; a shared gym network still fits.
+const registrations = createRateLimiter({ limit: 20, windowMs: 60 * 60_000 });
 
 export async function POST(request: NextRequest) {
   try {
-    const { name, email, password, role, guestDeviceId, acceptTerms } = await request.json();
+    const ip = clientIp(request.headers);
+    const wait = ip ? registrations.take(ip) : 0;
+    if (wait > 0) return tooManyRequests(wait);
+
+    const { name, email, password, role, guestDeviceId, acceptTerms, client } = await request.json();
 
     if (!name || !email || !password || !role) {
       return NextResponse.json(
@@ -23,6 +34,24 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Same admin switch as /api/account/become-trainer: a trainer account can reach
+    // athletes' data, so it must not be open to anyone while the switch is off.
+    if (role === 'trainer' && !(await getAppSettings()).trainerSignupEnabled) {
+      return NextResponse.json(
+        { error: 'Rejestracja kont trenera jest chwilowo niedostępna.' },
+        { status: 403 }
+      );
+    }
+
+    // The device id takes over that device's guest account below, so it has to be
+    // the id itself: a query object such as `{"$ne": null}` would match anybody's.
+    if (guestDeviceId !== undefined && guestDeviceId !== null && !isDeviceId(guestDeviceId)) {
+      return NextResponse.json(
+        { error: 'Nieprawidłowy identyfikator urządzenia.' },
+        { status: 400 }
+      );
+    }
+
     if (acceptTerms !== true) {
       return NextResponse.json(
         { error: 'Musisz zaakceptować regulamin, aby założyć konto.' },
@@ -30,7 +59,11 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const normalizedEmail = String(email).toLowerCase().trim();
+    if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
+      return NextResponse.json({ error: 'Nieprawidłowe dane.' }, { status: 400 });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
     if (!EMAIL_RE.test(normalizedEmail)) {
       return NextResponse.json(
         { error: 'Podaj poprawny adres e-mail.' },
@@ -67,7 +100,8 @@ export async function POST(request: NextRequest) {
     user.name = name.trim();
     user.email = normalizedEmail;
     user.password = password; // Will be hashed by pre-save middleware
-    user.termsAcceptedAt = new Date();
+    const acceptedAt = new Date();
+    user.termsAcceptedAt = acceptedAt;
     user.termsVersion = TERMS_VERSION;
     // The admin's welcome chat message goes out an hour from now. A guest
     // re-submitting the form keeps the time of the first attempt.
@@ -76,6 +110,16 @@ export async function POST(request: NextRequest) {
     }
 
     const emailSent = await issueEmailVerification(user);
+
+    // GDPR: evidence of the consent — when, which versions, from which IP and device.
+    await recordRegistrationConsent({
+      userId: user._id.toString(),
+      email: normalizedEmail,
+      method: guestUser ? 'guest_email' : 'email',
+      request,
+      client,
+      acceptedAt,
+    });
 
     return NextResponse.json(
       {

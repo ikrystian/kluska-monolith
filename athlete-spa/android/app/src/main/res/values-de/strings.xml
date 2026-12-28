@@ -4,6 +4,8 @@
     <string name="widget_description">Laufendes Training oder Lauf mit Pausen-Countdown, sonst die letzten 7 Tage, dein Streak und das nächste geplante Training.</string>
     <string name="pet_widget_label">Haustier</string>
     <string name="pet_widget_description">Dein Haustier auf dem Startbildschirm: Stimmung, Sattheit, Freude und Form. Streichle es, ohne die App zu öffnen.</string>
+    <string name="stats_widget_label">Motivation</string>
+    <string name="stats_widget_description">Dein Streak, Wochen-Challenges und Level, dazu ein Spruch für heute.</string>
 
     <!-- Session widget -->
     <string name="widget_workout">Training</string>
@@ -77,6 +79,41 @@
     <string name="pet_action_play">Spielen</string>
     <string name="pet_action_visit">Zimmer besuchen</string>
 
+    <!-- Stats widget (Motivation) -->
+    <string name="stats_preview_caption">Tage in Folge</string>
+    <plurals name="stats_streak_caption">
+        <item quantity="one">Tag in Folge</item>
+        <item quantity="other">Tage in Folge</item>
+    </plurals>
+    <plurals name="stats_trainings_caption">
+        <item quantity="one">Training</item>
+        <item quantity="other">Trainings</item>
+    </plurals>
+    <string name="stats_level">Level %1$d · noch %2$d XP</string>
+    <string name="stats_quest_workouts">Trainings</string>
+    <string name="stats_quest_volume">Tonnen</string>
+    <string name="stats_quest_days">Aktive Tage</string>
+    <string name="stats_action_goals">Challenges ansehen</string>
+    <string name="stats_action_workout">Training starten</string>
+    <string name="stats_line_first">Das erste Training zählt am meisten. Bereit?</string>
+    <string name="stats_line_today_record">Das ist dein längster Streak. Bravo!</string>
+    <string name="stats_line_today_all_quests">Alle Wochen-Challenges geschafft. Stark!</string>
+    <plurals name="stats_line_today_workouts_left">
+        <item quantity="one">Geschafft! Noch %1$d Training bis zum Wochenziel.</item>
+        <item quantity="other">Geschafft! Noch %1$d Trainings bis zum Wochenziel.</item>
+    </plurals>
+    <string name="stats_line_today_done">Heute geschafft. Gut gemacht!</string>
+    <string name="stats_line_beat_record">Ein Training heute ist ein neuer Streak-Rekord!</string>
+    <string name="stats_line_keep_streak">Beweg dich heute und dein Streak wächst auf %1$d Tage.</string>
+    <string name="stats_line_second_day">Gestern lief es gut. Heute gleich noch mal!</string>
+    <string name="stats_line_new_week">Neue Woche, neue Challenges. Bereit?</string>
+    <plurals name="stats_line_workouts_left">
+        <item quantity="one">Noch %1$d Training und das Wochenziel ist geschafft.</item>
+        <item quantity="other">Noch %1$d Trainings und das Wochenziel ist geschafft.</item>
+    </plurals>
+    <string name="stats_line_new_streak">Heute ist ein guter Tag für einen neuen Streak.</string>
+    <string name="stats_line_comeback">Schön, dich zu sehen! Ein kurzes Training reicht.</string>
+
     <!-- Pause and resume a run: the widget's button and the notification's action -->
     <string name="run_pause">Pause</string>
     <string name="run_resume">Fortsetzen</string>
@@ -88,4 +125,14 @@
     <string name="notification_channel_cues">Audiosignale</string>
     <string name="notification_cues_title">Countdown läuft</string>
     <string name="notification_cues_text">Das Signal ertönt pünktlich, auch bei gesperrtem Bildschirm.</string>
+
+    <!-- The notification of a workout in progress (WorkoutNotifier), mirrored on a paired watch -->
+    <string name="notification_channel_workout">Training läuft</string>
+    <string name="notification_channel_workout_description">Der nächste Satz mit einer Schaltfläche zum Abschließen und der Pausen-Countdown. Eine gekoppelte Uhr zeigt beides mit den Schaltflächen.</string>
+    <string name="notification_channel_rest_over">Pause vorbei</string>
+    <string name="notification_channel_rest_over_description">Vibriert auf Handy und Uhr, wenn die Pause zwischen den Sätzen endet.</string>
+    <string name="notification_workout_rest">Pause bis %1$s</string>
+    <string name="notification_workout_next">Als Nächstes: %1$s</string>
+    <string name="notification_workout_rest_over">Pause vorbei</string>
+    <string name="notification_workout_complete_set">Satz abschließen</string>
 </resources>

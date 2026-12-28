@@ -96,7 +96,7 @@ export const GOAL_TEMPLATES: GoalTemplate[] = [
   {
     metric: 'workout_count',
     label: t('Treningi'),
-    hint: t('Liczy się samo: każdy ukończony trening od dziś.'),
+    hint: t('Liczy się samo: każdy ukończony trening i bieg od dziś.'),
     icon: CalendarCheck,
     color: 'hsl(var(--primary))',
     unit: t('treningów'),

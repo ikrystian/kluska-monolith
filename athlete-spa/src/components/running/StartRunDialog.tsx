@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Footprints, Route, Timer, ChevronRight, Music, Target } from 'lucide-react';
+import { Footprints, Route, Timer, Music, Target } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { RowChevron } from '@/components/ui/pill';
 import { cn } from '@/lib/utils';
 import type { RunningProgram } from '@/lib/types';
 import { ADVANCED_GOAL_PARAM, clearActiveGoal, encodeAdvancedGoal, type AdvancedGoal } from '@/lib/advanced-goal';
@@ -36,16 +37,16 @@ function AdvancedGoalEntry({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full items-center gap-3.5 rounded-2xl bg-card p-3.5 text-left transition-all hover:border-primary/30 active:scale-[0.99]"
+      className="flex w-full items-center gap-3.5 rounded-2xl bg-card p-3.5 text-left transition-all hover:border-primary/30 press-card"
     >
-      <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary">
+      <div className="grid h-11 w-11 shrink-0 place-items-center rounded-md text-primary border border-border">
         <Target className="h-5 w-5" />
       </div>
       <div className="min-w-0 flex-1">
         <p className="font-semibold">{t('Zaawansowany cel')}</p>
         <p className="text-sm text-muted-foreground">{t('Np. 10 km w 50 min, z trenerem głosowym AI')}</p>
       </div>
-      <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
+      <RowChevron />
     </button>
   );
 }
@@ -112,16 +113,16 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
               <button
                 type="button"
                 onClick={() => setStep('goal')}
-                className="flex w-full items-center gap-3.5 rounded-2xl bg-card p-3.5 text-left transition-all hover:border-primary/30 active:scale-[0.99]"
+                className="flex w-full items-center gap-3.5 rounded-2xl bg-card p-3.5 text-left transition-all hover:border-primary/30 press-card"
               >
-                <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-run/15 text-run">
+                <div className="grid h-11 w-11 shrink-0 place-items-center rounded-md text-run border border-border">
                   <Footprints className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">{t('Szybki bieg')}</p>
                   <p className="text-sm text-muted-foreground">{t('Bez zaplanowanego treningu')}</p>
                 </div>
-                <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
+                <RowChevron />
               </button>
               <AdvancedGoalEntry onClick={() => setStep('advanced')} />
               {programs?.map((program) => (
@@ -129,7 +130,7 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
                   key={program.id}
                   type="button"
                   onClick={() => handleStartProgram(program.id)}
-                  className="flex w-full items-center justify-between gap-3 rounded-2xl bg-card p-3.5 text-left transition-all hover:border-primary/30 active:scale-[0.99]"
+                  className="flex w-full items-center justify-between gap-3 rounded-2xl bg-card p-3.5 text-left transition-all hover:border-primary/30 press-card"
                 >
                   <div className="min-w-0">
                     <p className="line-clamp-2 font-semibold">{program.name}</p>
@@ -141,7 +142,7 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
                       </p>
                     )}
                   </div>
-                  <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground" />
+                  <RowChevron />
                 </button>
               ))}
             </div>
@@ -155,7 +156,7 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
             <AdvancedGoalBuilder onStart={handleStartAdvanced} />
             <Button
               variant="ghost"
-              className="w-full rounded-xl"
+              className="w-full"
               onClick={() => setStep(hasPrograms ? 'choose' : 'goal')}
             >
               {t('Wróć')}
@@ -172,7 +173,7 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
                 type="button"
                 onClick={() => setGoalType('distance')}
                 className={cn(
-                  'flex flex-col items-center gap-2 rounded-2xl border p-4 transition-colors',
+                  'press-card flex flex-col items-center gap-2 rounded-2xl border p-4 transition-colors',
                   goalType === 'distance' ? 'border-primary bg-primary/5' : 'border-border/60 hover:border-primary/30'
                 )}
               >
@@ -183,7 +184,7 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
                 type="button"
                 onClick={() => setGoalType('time')}
                 className={cn(
-                  'flex flex-col items-center gap-2 rounded-2xl border p-4 transition-colors',
+                  'press-card flex flex-col items-center gap-2 rounded-2xl border p-4 transition-colors',
                   goalType === 'time' ? 'border-primary bg-primary/5' : 'border-border/60 hover:border-primary/30'
                 )}
               >
@@ -211,17 +212,17 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
             )}
             <DialogFooter className="flex-col gap-2">
               <Button
-                className="w-full rounded-xl"
+                className="w-full"
                 onClick={handleConfirmGoal}
                 disabled={!goalType || !goalValueStr || Number(goalValueStr) <= 0}
               >
                 {t('Rozpocznij bieg')}
               </Button>
-              <Button variant="ghost" className="w-full rounded-xl" onClick={handleStartWithoutGoal}>
+              <Button variant="ghost" className="w-full" onClick={handleStartWithoutGoal}>
                 {t('Rozpocznij bez celu')}
               </Button>
               {hasPrograms && (
-                <Button variant="ghost" className="w-full rounded-xl" onClick={() => setStep('choose')}>
+                <Button variant="ghost" className="w-full" onClick={() => setStep('choose')}>
                   {t('Wróć do wyboru treningu')}
                 </Button>
               )}

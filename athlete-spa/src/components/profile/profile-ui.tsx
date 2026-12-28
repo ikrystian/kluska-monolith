@@ -1,10 +1,22 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, type LucideIcon } from 'lucide-react';
+import { type LucideIcon } from 'lucide-react';
 import { Label } from '@/components/ui/label';
+import { sectionTitleClass } from '@/components/ui/section';
+import { RowChevron } from '@/components/ui/pill';
 import { cn } from '@/lib/utils';
 
 export const tint = (color: string, pct: number) => `color-mix(in srgb, ${color} ${pct}%, transparent)`;
+
+/** Anchor id for a settings section, from its title ("Powiadomienia" → "s-powiadomienia"). */
+export const sectionId = (title: string) =>
+  `s-${title
+    .toLowerCase()
+    .replace(/ł/g, 'l')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')}`;
 
 /** iOS-style grouped list: small caps heading above a rounded card of rows. */
 export function SettingsGroup({
@@ -17,23 +29,20 @@ export function SettingsGroup({
   children: ReactNode;
 }) {
   return (
-    <section>
-      <h2 className="mb-2 px-4 text-xs font-semibold text-muted-foreground">{title}</h2>
-      <div className="divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
+    <section id={sectionId(title)} data-settings-title={title} className="settings-group scroll-mt-[calc(var(--app-top)+3.5rem)]">
+      <h2 className={cn(sectionTitleClass, 'mb-3 flex items-baseline gap-2.5')}>{title}</h2>
+      <div className="divide-y divide-border border-y border-border">
         {children}
       </div>
-      {footer && <p className="mt-2 px-4 text-xs leading-relaxed text-muted-foreground">{footer}</p>}
+      {footer && <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{footer}</p>}
     </section>
   );
 }
 
 function RowIcon({ icon: Icon, color }: { icon: LucideIcon; color: string }) {
   return (
-    <span
-      className="grid h-9 w-9 shrink-0 place-items-center rounded-xl"
-      style={{ backgroundColor: tint(color, 15), color }}
-    >
-      <Icon className="h-[18px] w-[18px]" />
+    <span className="grid w-6 shrink-0 place-items-center" style={{ color }}>
+      <Icon className="h-[19px] w-[19px]" strokeWidth={1.9} />
     </span>
   );
 }
@@ -56,7 +65,7 @@ export function SettingsRow({
   disabled,
 }: RowBaseProps & { htmlFor?: string; control: ReactNode; disabled?: boolean }) {
   return (
-    <div className={cn('flex items-center gap-3 px-4 py-3.5', disabled && 'opacity-60')}>
+    <div className={cn('flex items-center gap-3.5 py-3.5', disabled && 'opacity-60')}>
       <RowIcon icon={icon} color={color} />
       <div className="min-w-0 flex-1">
         <Label htmlFor={htmlFor} className="block cursor-pointer text-sm font-semibold leading-snug">
@@ -87,11 +96,11 @@ export function SettingsLinkRow({
         {description && <p className="mt-0.5 truncate text-xs text-muted-foreground">{description}</p>}
       </div>
       {value !== undefined && <span className="shrink-0 text-sm tabular-nums text-muted-foreground">{value}</span>}
-      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/70" />
+      <RowChevron />
     </>
   );
   const className =
-    'flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-secondary/50 active:bg-secondary';
+    'flex w-full items-center gap-3.5 py-3.5 text-left transition-colors hover:bg-secondary/50 active:bg-secondary';
 
   return to ? (
     <Link to={to} className={className}>

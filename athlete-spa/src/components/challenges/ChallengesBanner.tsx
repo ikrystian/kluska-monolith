@@ -2,12 +2,14 @@ import { Link } from 'react-router-dom';
 import { ChevronRight, Footprints } from 'lucide-react';
 import { useUser } from '@/lib/db-hooks';
 import { SocialAvatar, socialName } from '@/components/social/SocialAvatar';
+import { RowChevron } from '@/components/ui/pill';
 import { plural, t } from '@/i18n';
 import { challengeBucket, challengeSides, useChallenges } from '@/lib/challenges';
 
 /**
  * Way into running challenges from the friends feed: new invitations stand
  * out, otherwise a quiet row counts the live races or invites to start one.
+ * A bare row: the card around it belongs to the feed.
  */
 export function ChallengesBanner() {
   const { user } = useUser();
@@ -23,29 +25,29 @@ export function ChallengesBanner() {
     return (
       <Link
         to="/athlete/challenges"
-        className="flex w-full items-center gap-3 rounded-2xl border border-volt/30 bg-volt/10 p-3 text-left transition-transform active:scale-[0.99]"
+        className="row-tap flex w-full items-center gap-3 px-4 py-3 text-left"
       >
         <div className="flex -space-x-3">
           {from.slice(0, 3).map(u => (
-            <SocialAvatar key={u.userId} user={u} className="h-9 w-9 border-2 border-background" />
+            <SocialAvatar key={u.userId} user={u} className="h-9 w-9 border-2 border-card" />
           ))}
         </div>
         <p className="min-w-0 flex-1 text-sm">
-          <span className="font-semibold text-volt">
+          <span className="font-semibold text-run">
             {plural(invites.length, 'wyzwanie biegowe', 'wyzwania biegowe', 'wyzwań biegowych')}
           </span>
           <span className="block truncate text-xs text-muted-foreground">
             {t('od {names}', { names: from.map(socialName).join(', ') })}
           </span>
         </p>
-        <ChevronRight className="h-4 w-4 shrink-0 text-volt" />
+        <ChevronRight className="h-4 w-4 shrink-0 text-run" />
       </Link>
     );
   }
 
   return (
-    <Link to="/athlete/challenges" className="row-tap flex items-center gap-3 rounded-2xl bg-card px-3.5 py-3">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-volt/15 text-volt">
+    <Link to="/athlete/challenges" className="row-tap flex items-center gap-3 px-4 py-3">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-secondary text-run">
         <Footprints className="h-[18px] w-[18px]" />
       </span>
       <span className="min-w-0 flex-1">
@@ -56,7 +58,7 @@ export function ChallengesBanner() {
             : t('Rzuć znajomemu wyzwanie na kilometry')}
         </span>
       </span>
-      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+      <RowChevron />
     </Link>
   );
 }

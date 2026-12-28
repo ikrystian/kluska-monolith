@@ -3,6 +3,7 @@ import { connectToDatabase } from '@/lib/mongodb';
 import { User } from '@/models/User';
 import { signAthleteToken } from '@/lib/jwt';
 import { readGoogleExchangeCode } from '@/lib/google-oauth';
+import { attachClientToRegistration } from '@/lib/consent';
 
 /**
  * Exchanges the short-lived code delivered via the deep link / web redirect
@@ -11,7 +12,7 @@ import { readGoogleExchangeCode } from '@/lib/google-oauth';
  */
 export async function POST(request: NextRequest) {
   try {
-    const { code } = await request.json();
+    const { code, client } = await request.json();
 
     if (typeof code !== 'string' || !code) {
       return NextResponse.json({ error: 'Brak kodu autoryzacji Google.' }, { status: 400 });
@@ -48,6 +49,11 @@ export async function POST(request: NextRequest) {
     };
 
     const token = signAthleteToken(account, true);
+
+    // The app's own request and device complete the consent record the callback wrote.
+    if (grant.isNewAccount || grant.upgradedGuest) {
+      await attachClientToRegistration({ userId: account.id, request, client });
+    }
 
     return NextResponse.json({
       token,

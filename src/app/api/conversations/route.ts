@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getRequestUser } from '@/lib/api-auth';
 import { connectToDatabase } from '@/lib/mongodb';
 import { Conversation } from '@/models';
+import { readMessageRequest } from '@/lib/chat-request';
 import { chatErrorResponse } from '@/lib/chat-response';
 import { jsonWithEtag } from '@/lib/http-cache';
 import {
@@ -24,16 +25,16 @@ export async function GET(request: NextRequest) {
   }
 }
 
-// POST - Open (or create) the conversation with { userId }, optionally sending { text } in it.
+// POST - Open (or create) the conversation with { userId }, optionally sending { text } and files in it.
 export async function POST(request: NextRequest) {
   try {
     const user = requireChatUser(await getRequestUser(request));
-    const body = await request.json().catch(() => null);
+    const { userId, text, attachments } = await readMessageRequest(request, user);
     await connectToDatabase();
 
-    const conversation = await findOrCreateConversation(user, String(body?.userId ?? ''));
-    if (typeof body?.text === 'string' && body.text.trim()) {
-      await sendMessage(conversation, user, body.text);
+    const conversation = await findOrCreateConversation(user, userId);
+    if (text.trim() || attachments.length > 0) {
+      await sendMessage(conversation, user, text, attachments);
     }
 
     const fresh = await Conversation.findById(conversation._id);

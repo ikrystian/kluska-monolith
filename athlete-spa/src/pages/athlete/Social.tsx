@@ -3,11 +3,9 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSWRConfig } from 'swr';
-import { Camera, Images, Newspaper, Users } from 'lucide-react';
 import { useUser, useCollection } from '@/lib/db-hooks';
 import { useUserProfile } from '@/contexts/UserProfileContext';
 import { useFriends, type SocialUserSummary } from '@/lib/friends';
-import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { NicknameSetup } from '@/components/social/NicknameSetup';
@@ -15,9 +13,8 @@ import { FriendsFeed } from '@/components/social/FriendsFeed';
 import { DiscoverGrid } from '@/components/social/DiscoverGrid';
 import { PeopleTab } from '@/components/social/PeopleTab';
 import { CreatePostDialog } from '@/components/social/CreatePostDialog';
-import { SocialAvatar } from '@/components/social/SocialAvatar';
 import { AdSlot } from '@/components/ads/AdSlot';
-import { plural, t } from '@/i18n';
+import { t } from '@/i18n';
 
 const SOCIAL_TABS = ['feed', 'discover', 'people'] as const;
 type SocialTab = (typeof SOCIAL_TABS)[number];
@@ -55,7 +52,6 @@ export default function AthleteSocialPage() {
 
   const { data: friendsData } = useFriends(Boolean(user?.uid));
   const incomingCount = friendsData?.incoming.length ?? 0;
-  const friendsCount = friendsData?.friends.length ?? 0;
 
   const setActiveTab = (tab: string) => {
     if (!isSocialTab(tab)) return;
@@ -85,15 +81,15 @@ export default function AthleteSocialPage() {
 
   if (isUserLoading || isProfileLoading || hasProfile === null) {
     return (
-      <div className="page space-y-4">
-        <Skeleton className="h-[4.25rem] w-full rounded-2xl" />
-        <Skeleton className="h-12 w-full rounded-2xl" />
+      <div className="page mx-auto max-w-2xl space-y-4">
+        <Skeleton className="h-12 w-full" />
         <div className="flex gap-3 pt-1">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-14 w-14 shrink-0 rounded-full" />
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skeleton key={i} className="h-16 w-16 shrink-0 rounded-full" />
           ))}
         </div>
-        <Skeleton className="h-24 w-full rounded-2xl" />
+        <Skeleton className="h-[3.75rem] w-full rounded-2xl" />
+        <Skeleton className="h-64 w-full rounded-2xl" />
         <Skeleton className="h-40 w-full rounded-2xl" />
       </div>
     );
@@ -121,55 +117,20 @@ export default function AthleteSocialPage() {
   };
 
   return (
-    <div className="page space-y-3">
-      {/* Compact crew identity bar */}
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-border/50 bg-card p-2.5 pl-3">
-        <button
-          type="button"
-          onClick={() => user?.uid && openProfile(user.uid)}
-          className="flex min-w-0 flex-1 items-center gap-3 text-left transition-opacity active:opacity-75"
-          aria-label={t('Zobacz profil {name}', { name: myProfile?.nickname ? `@${myProfile.nickname}` : meSummary.displayName })}
-        >
-          <SocialAvatar user={meSummary} className="h-11 w-11 shrink-0 ring-2 ring-social/30" />
-          <div className="min-w-0">
-            <p className="truncate text-sm font-bold leading-tight">
-              {myProfile?.nickname ? `@${myProfile.nickname}` : meSummary.displayName}
-            </p>
-            <p className="mt-0.5 truncate text-xs text-muted-foreground">
-              {plural(friendsCount, 'znajomy', 'znajomych', 'znajomych')}
-              {incomingCount > 0 ? ` · ${plural(incomingCount, 'zaproszenie', 'zaproszenia', 'zaproszeń')}` : ''}
-            </p>
-          </div>
-        </button>
-
-        {user && (
-          <Button
-            size="sm"
-            onClick={() => setCreateOpen(true)}
-            className="h-10 shrink-0 gap-1.5 rounded-full px-3.5 text-xs font-semibold"
-          >
-            <Camera className="h-4 w-4" />
-            {t('Zdjęcie')}
-          </Button>
-        )}
-      </div>
-
+    <div className="page mx-auto max-w-2xl">
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList data-tour="social-tabs" className="grid h-12 w-full grid-cols-3 rounded-2xl bg-secondary/80 p-1">
-          <TabsTrigger value="feed" className="gap-1.5 rounded-xl text-[13px] font-semibold">
-            <Newspaper className="h-4 w-4 shrink-0" />
+        <TabsList data-tour="social-tabs" className="grid h-12 w-full grid-cols-3">
+          <TabsTrigger value="feed" className="gap-1.5">
             <span className="truncate">{t('Znajomi')}</span>
           </TabsTrigger>
-          <TabsTrigger value="discover" className="gap-1.5 rounded-xl text-[13px] font-semibold">
-            <Images className="h-4 w-4 shrink-0" />
+          <TabsTrigger value="discover" className="gap-1.5">
             <span className="truncate">{t('Odkrywaj')}</span>
           </TabsTrigger>
-          <TabsTrigger value="people" className="gap-1.5 rounded-xl text-[13px] font-semibold">
-            <Users className="h-4 w-4 shrink-0" />
+          <TabsTrigger value="people" className="gap-1.5">
             <span className="truncate">{t('Ludzie')}</span>
             {incomingCount > 0 && (
               <span
-                className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-primary px-1 text-[11px] font-bold tabular-nums text-primary-foreground"
+                className="grid h-[18px] min-w-[18px] shrink-0 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold tabular-nums tracking-normal text-primary-foreground"
                 aria-label={t('Nowe zaproszenia: {count}', { count: incomingCount })}
               >
                 {incomingCount}
@@ -180,7 +141,7 @@ export default function AthleteSocialPage() {
 
         <AdSlot placement="social" className="mt-3" />
 
-        <TabsContent value="feed" className="mt-4">
+        <TabsContent value="feed" className="mt-5">
           <FriendsFeed
             meSummary={meSummary}
             onProfileClick={openProfile}
@@ -188,10 +149,10 @@ export default function AthleteSocialPage() {
             onCreatePost={user ? () => setCreateOpen(true) : undefined}
           />
         </TabsContent>
-        <TabsContent value="discover" className="mt-4">
+        <TabsContent value="discover" className="mt-5">
           <DiscoverGrid onProfileClick={openProfile} onCreatePost={user ? () => setCreateOpen(true) : undefined} />
         </TabsContent>
-        <TabsContent value="people" className="mt-4">
+        <TabsContent value="people" className="mt-5">
           <PeopleTab onProfileClick={openProfile} />
         </TabsContent>
       </Tabs>

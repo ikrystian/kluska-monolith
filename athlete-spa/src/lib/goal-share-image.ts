@@ -7,6 +7,7 @@ import {
   FONT_HEADLINE,
   SHARE_SIZES,
   canvasToPngBlob,
+  displayFont,
   ensureFonts,
   setFittedFont,
   setLetterSpacing,
@@ -130,7 +131,7 @@ export async function renderGoalShareImage(goal: ShareableGoal, shareFormat: Sha
 
   // Title
   ctx.fillStyle = COLORS.text;
-  ctx.font = `800 ${layout.titleSize}px ${FONT_DISPLAY}`;
+  ctx.font = displayFont(layout.titleSize);
   setLetterSpacing(ctx, 0);
   const titleLines = wrapLines(ctx, goal.title.toUpperCase(), contentWidth, layout.titleMaxLines);
   titleLines.forEach((line, i) => ctx.fillText(line, cx, layout.titleY + layout.titleSize + i * layout.titleLineHeight));

@@ -172,7 +172,7 @@ export function ImageCropDialog({
             {t('Anuluj')}
           </Button>
           <Button type="button" onClick={handleConfirm} disabled={!completedCrop || isProcessing}>
-            {isProcessing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}
+            {isProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
             {t('Zatwierdź kadr')}
           </Button>
         </DialogFooter>

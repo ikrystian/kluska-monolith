@@ -1,4 +1,3 @@
-import React from 'react';
 import {
     AlertDialog,
     AlertDialogContent,
@@ -6,7 +5,6 @@ import {
     AlertDialogTitle,
     AlertDialogDescription,
     AlertDialogFooter,
-    AlertDialogAction,
     AlertDialogCancel,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
@@ -38,7 +36,7 @@ export function UnsavedChangesDialog({
                 <AlertDialogFooter className="flex-col gap-2">
                     <AlertDialogCancel onClick={onCancel}>{t('Wróć do edycji')}</AlertDialogCancel>
                     <Button variant="secondary" onClick={onSaveDraft}>
-                        <Save className="h-4 w-4 mr-2" />
+                        <Save className="h-4 w-4 " />
                         {t('Zapisz jako szkic')}
                     </Button>
                     <Button variant="destructive" onClick={onConfirm}>

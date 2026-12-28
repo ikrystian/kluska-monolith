@@ -65,7 +65,11 @@ export function NotificationItem({ notification, onRead, onClick }: Notification
     );
 
     // "Nowości" exist only in the athlete app (athlete-spa); this web app has no such page.
-    const link = notification.link === '/athlete/whats-new' ? undefined : notification.link;
+    // The trainer panel lives under another address here.
+    const link =
+        notification.link === '/athlete/whats-new'
+            ? undefined
+            : notification.link?.replace(/^\/athlete\/trainer-panel\//, '/trainer/my-athletes/');
 
     if (link) {
         return (

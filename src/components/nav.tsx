@@ -166,6 +166,8 @@ const adminNavItems = [
       { href: '/admin/workout-plans', label: 'Plany treningowe' },
       { href: '/admin/workout-logs', label: 'Dziennik treningów' },
       { href: '/admin/data/personalRecords', label: 'Rekordy życiowe' },
+      { href: '/admin/data/pushupSessions', label: 'Pompki' },
+      { href: '/admin/data/intervalTimers', label: 'Interwały' },
       { href: '/admin/gyms', label: 'Siłownie' },
     ],
   },
@@ -175,6 +177,7 @@ const adminNavItems = [
     items: [
       { href: '/admin/running-programs', label: 'Programy biegowe' },
       { href: '/admin/data/runningSessions', label: 'Biegi' },
+      { href: '/admin/data/cyclingSessions', label: 'Rower' },
       { href: '/admin/data/challenges', label: 'Wyzwania' },
     ],
   },
@@ -236,6 +239,7 @@ const adminNavItems = [
     items: [
       { href: '/admin/data', label: 'Wszystkie dane' },
       { href: '/admin/data/auditLogs', label: 'Dziennik zmian' },
+      { href: '/admin/data/consentRecords', label: 'Zgody (RODO)' },
       { href: '/admin/settings', label: 'Ustawienia' },
     ],
   },

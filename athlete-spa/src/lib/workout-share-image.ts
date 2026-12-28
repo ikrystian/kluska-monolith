@@ -3,10 +3,10 @@ import { formatDate, localeTag, t } from '@/i18n';
 import {
   COLORS,
   FONT_BODY,
-  FONT_DISPLAY,
   FONT_HEADLINE,
   SHARE_SIZES,
   canvasToPngBlob,
+  displayFont,
   ensureFonts,
   fitEllipsis,
   setLetterSpacing,
@@ -15,7 +15,7 @@ import {
 
 /**
  * Renders a finished workout as an Instagram Story: the workout photo fills a
- * 9:16 frame edged in the app's ember → amber → lime gradient, with the
+ * 9:16 frame edged in the app's ember → amber → sand gradient, with the
  * headline numbers on a dark fade over the lower part of the photo.
  *
  * Instagram draws its own UI over the top and bottom of a story, so the brand
@@ -134,19 +134,19 @@ function drawScrims(ctx: CanvasRenderingContext2D) {
   // the text must not depend on it: both fades reach a dark base before the text they carry.
   // Top: the brand sits at y≈300, well below the frame.
   const top = ctx.createLinearGradient(0, PHOTO_INSET, 0, 640);
-  top.addColorStop(0, 'rgba(14, 15, 17, 0.85)');
-  top.addColorStop(0.45, 'rgba(14, 15, 17, 0.68)');
-  top.addColorStop(1, 'rgba(14, 15, 17, 0)');
+  top.addColorStop(0, 'rgba(19, 22, 29, 0.85)');
+  top.addColorStop(0.45, 'rgba(19, 22, 29, 0.68)');
+  top.addColorStop(1, 'rgba(19, 22, 29, 0)');
   ctx.fillStyle = top;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
   // Bottom: label, title and stats live between y≈1030 and 1620.
   const bottom = ctx.createLinearGradient(0, 700, 0, HEIGHT - PHOTO_INSET);
-  bottom.addColorStop(0, 'rgba(14, 15, 17, 0)');
-  bottom.addColorStop(0.14, 'rgba(14, 15, 17, 0.3)');
-  bottom.addColorStop(0.28, 'rgba(14, 15, 17, 0.7)');
-  bottom.addColorStop(0.45, 'rgba(14, 15, 17, 0.88)');
-  bottom.addColorStop(1, 'rgba(14, 15, 17, 0.97)');
+  bottom.addColorStop(0, 'rgba(19, 22, 29, 0)');
+  bottom.addColorStop(0.14, 'rgba(19, 22, 29, 0.3)');
+  bottom.addColorStop(0.28, 'rgba(19, 22, 29, 0.7)');
+  bottom.addColorStop(0.45, 'rgba(19, 22, 29, 0.88)');
+  bottom.addColorStop(1, 'rgba(19, 22, 29, 0.97)');
   ctx.fillStyle = bottom;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 }
@@ -201,7 +201,7 @@ export async function renderWorkoutShareImage(photoUrl: string, workout: Workout
 
     // Title, bottom-anchored so a one-line name sits just above the meta line.
     ctx.fillStyle = COLORS.text;
-    ctx.font = `800 ${TITLE_SIZE}px ${FONT_DISPLAY}`;
+    ctx.font = displayFont(TITLE_SIZE);
     setLetterSpacing(ctx, 0);
     const titleLines = wrapLines(ctx, workout.workoutName.toUpperCase(), CONTENT_WIDTH, TITLE_MAX_LINES);
     const firstTitleY = TITLE_LAST_Y - (titleLines.length - 1) * TITLE_LINE_HEIGHT;
@@ -251,7 +251,7 @@ export async function renderWorkoutShareImage(photoUrl: string, workout: Workout
 
     // Stats row
     ctx.shadowColor = 'transparent';
-    ctx.fillStyle = 'rgba(244, 241, 233, 0.22)';
+    ctx.fillStyle = 'rgba(237, 224, 208, 0.22)';
     ctx.fillRect(CONTENT_X, DIVIDER_Y, CONTENT_WIDTH, 2);
 
     const tiles = buildTiles(workout.stats);
@@ -267,7 +267,7 @@ export async function renderWorkoutShareImage(photoUrl: string, workout: Workout
       let tileWidths: number[] = [];
       setLetterSpacing(ctx, 0);
       for (; valueSize > 56; valueSize -= 2) {
-        ctx.font = `800 ${valueSize}px ${FONT_DISPLAY}`;
+        ctx.font = displayFont(valueSize);
         tileWidths = tiles.map((tile, i) => Math.max(ctx.measureText(tile.value).width, labelWidths[i]));
         const total = tileWidths.reduce((sum, w) => sum + w, 0);
         if (total + MIN_TILE_GAP * (tiles.length - 1) <= CONTENT_WIDTH) break;
@@ -280,7 +280,7 @@ export async function renderWorkoutShareImage(photoUrl: string, workout: Workout
       let x = CONTENT_X;
       tiles.forEach((tile, i) => {
         ctx.fillStyle = COLORS.text;
-        ctx.font = `800 ${valueSize}px ${FONT_DISPLAY}`;
+        ctx.font = displayFont(valueSize);
         setLetterSpacing(ctx, 0);
         ctx.fillText(tile.value, x, STATS_VALUE_Y);
 

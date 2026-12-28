@@ -6,6 +6,10 @@ import { cached, cacheKeys } from '@/lib/server-cache';
 export interface AppSettingsData {
   halloweenEnabled: boolean;
   snowEnabled: boolean;
+  /** Athletes may switch their account to a trainer account. */
+  trainerSignupEnabled: boolean;
+  /** The featured trainer section on the athlete app's trainers screen. */
+  featuredTrainerEnabled: boolean;
 }
 
 const SETTINGS_TTL_MS = 5 * 60_000;
@@ -13,12 +17,17 @@ const SETTINGS_TTL_MS = 5 * 60_000;
 const DEFAULTS: AppSettingsData = {
   halloweenEnabled: true,
   snowEnabled: false,
+  // Chwilowo zablokowane; admin włącza w /admin/settings.
+  trainerSignupEnabled: false,
+  featuredTrainerEnabled: false,
 };
 
-function toSettingsData(doc: { halloweenEnabled?: boolean; snowEnabled?: boolean } | null): AppSettingsData {
+function toSettingsData(doc: Partial<AppSettingsData> | null): AppSettingsData {
   return {
     halloweenEnabled: doc?.halloweenEnabled ?? DEFAULTS.halloweenEnabled,
     snowEnabled: doc?.snowEnabled ?? DEFAULTS.snowEnabled,
+    trainerSignupEnabled: doc?.trainerSignupEnabled ?? DEFAULTS.trainerSignupEnabled,
+    featuredTrainerEnabled: doc?.featuredTrainerEnabled ?? DEFAULTS.featuredTrainerEnabled,
   };
 }
 

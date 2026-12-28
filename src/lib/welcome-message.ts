@@ -28,7 +28,7 @@ const ACTIVE_ACCOUNT = { isGuest: { $ne: true }, emailVerified: { $ne: false } }
 export function buildWelcomeMessage(recipientName?: string): string {
   const firstName = recipientName?.trim().split(/\s+/)[0];
   return [
-    firstName ? `Cześć ${firstName}!` : 'Cześć!',
+    firstName ? `Cześć!` : 'Cześć!',
     'Dziękuję za rejestrację w Leniwej Klusce — bardzo się cieszę, że jesteś z nami.',
     'Jestem autorem tej aplikacji. Jeśli pojawią się jakiekolwiek pytania, problemy albo sugestie — śmiało pisz do mnie tutaj, w tej rozmowie. Do każdego użytkownika podchodzimy indywidualnie, więc na każdą wiadomość odpowiem osobiście.',
     'Powodzenia na treningach!',

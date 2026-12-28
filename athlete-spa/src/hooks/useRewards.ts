@@ -103,14 +103,20 @@ export interface Quest {
 export interface AthleteStats {
   totalVolumeKg: number;
   bestWorkoutVolumeKg: number;
+  /** What rewards count: strength workouts, plus runs since they joined in (see the backend's `RUNS_AS_WORKOUTS_FROM`). */
   workoutCount: number;
+  /** Every workout and run. Missing from an older backend, whose `workoutCount` holds no runs. */
+  trainingCount?: number;
   totalSets: number;
   totalReps: number;
   totalMinutes: number;
   activeDays: number;
   currentStreakDays: number;
   longestStreakDays: number;
+  /** `YYYY-MM-DD`; null before the first active day. */
+  lastActiveDay?: string | null;
   runKm: number;
+  runCount: number;
   prCount: number;
   goalsCompleted: number;
 }
@@ -214,10 +220,5 @@ export function useRewardsOverview(enabled = true) {
     []
   );
 
-  /** Po pokazaniu celebracji — żeby te same osiągnięcia nie wracały przy kolejnym wejściu. */
-  const markSeen = useCallback(async () => {
-    await send(OVERVIEW_KEY, 'POST', { action: 'seen' });
-  }, []);
-
-  return { overview: data, error, isLoading, refresh: mutate, createGoal, updateGoal, deleteGoal, completeGoal, markSeen };
+  return { overview: data, error, isLoading, refresh: mutate, createGoal, updateGoal, deleteGoal, completeGoal };
 }

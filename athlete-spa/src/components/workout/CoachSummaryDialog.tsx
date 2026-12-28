@@ -72,7 +72,7 @@ export function CoachSummaryDialog({
             <AvatarFallback className="bg-primary/10 text-2xl">🏋️</AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
-            <p className="mb-1 text-xs font-semibold text-muted-foreground">{coachName}</p>
+            <p className="mb-1 eyebrow">{coachName}</p>
             <div className="rounded-2xl rounded-tl-none bg-muted p-4 text-sm leading-relaxed">
               {isLoading ? (
                 <div className="space-y-2" aria-label={t('Trener pisze…')}>

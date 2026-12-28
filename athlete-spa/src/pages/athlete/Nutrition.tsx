@@ -23,17 +23,18 @@ import {
     type MealType,
 } from '@/lib/nutrition';
 import { plural, t } from '@/i18n';
-import { EmptyState } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
 import { AddFoodDialog } from '@/components/nutrition/AddFoodDialog';
 import { DayBalance } from '@/components/nutrition/DayBalance';
 import { EntrySheet } from '@/components/nutrition/EntrySheet';
 import { GoalSheet } from '@/components/nutrition/GoalSheet';
+import { GoalSuggestion } from '@/components/nutrition/GoalSuggestion';
 import { MealSection } from '@/components/nutrition/MealSection';
 import { SaveMealSheet, type MealDraft } from '@/components/nutrition/SaveMealSheet';
 import { WeekStrip } from '@/components/nutrition/WeekStrip';
 import { cn } from '@/lib/utils';
 import { AdSlot } from '@/components/ads/AdSlot';
+import { LoadError } from '@/components/ui/states';
 
 async function diaryFetcher(url: string): Promise<DiaryResponse> {
     const response = await apiFetch(url);
@@ -125,6 +126,8 @@ export default function NutritionPage() {
         return diary && !showingOtherDay && diary.entries.length > 0 ? [...others, { date, ...diary.totals, entries: diary.entries.length }] : others;
     }, [weekDays, diary, date, showingOtherDay]);
 
+    const showGoal = (saved: DiaryGoal) => void mutate((current) => (current ? { ...current, goal: saved } : current), { revalidate: false });
+
     const openAddDialog = (mealType: MealType) => {
         setDialogMealType(mealType);
         setDialogOpen(true);
@@ -171,7 +174,7 @@ export default function NutritionPage() {
                                 toast.dismiss(toastItem.id);
                                 void restoreEntry(entry);
                             }}
-                            className="-my-1 shrink-0 rounded-lg px-2 py-1 font-semibold text-primary active:bg-secondary"
+                            className="press -my-1 shrink-0 rounded-lg px-2 py-1 font-semibold text-primary active:bg-secondary"
                         >
                             {t('Cofnij')}
                         </button>
@@ -217,25 +220,26 @@ export default function NutritionPage() {
 
             {frozen.isLoading && !diary ? (
                 <>
-                    <Skeleton className="h-44 w-full rounded-2xl" />
-                    <Skeleton className="h-[60px] w-full rounded-2xl" />
-                    <Skeleton className="h-[60px] w-full rounded-2xl" />
-                    <Skeleton className="h-[60px] w-full rounded-2xl" />
+                    <Skeleton className="h-44 w-full rounded-lg" />
+                    <Skeleton className="h-[104px] w-full rounded-lg" />
+                    <Skeleton className="h-[104px] w-full rounded-lg" />
+                    <Skeleton className="h-[104px] w-full rounded-lg" />
                 </>
             ) : error && !diary ? (
-                <EmptyState title={t('Nie udało się pobrać dzienniczka')} description={t('Spróbuj ponownie później.')} />
+                <LoadError title={t('Nie udało się wczytać dzienniczka')} onRetry={() => void mutate()} />
             ) : (
-                <div className={cn('space-y-4 transition-opacity duration-150', showingOtherDay && 'pointer-events-none opacity-40')}>
+                <div className={cn('space-y-5 transition-opacity duration-200', showingOtherDay && 'pointer-events-none opacity-40')}>
                     <DayBalance totals={totals} goal={goal} onEditGoal={() => setGoalOpen(true)} />
+                    {isToday && !showingOtherDay && <GoalSuggestion goal={goal} onSaved={showGoal} />}
 
                     {dayIsEmpty && previousEntries.length > 1 && !showingOtherDay && (
                         <button
                             type="button"
                             onClick={() => handleCopy()}
                             disabled={copying !== null}
-                            className="pressable-sm flex w-full items-center gap-3 rounded-2xl border border-dashed border-border px-4 py-3 text-left disabled:opacity-60"
+                            className="press-card flex w-full items-center gap-3 rounded-lg border border-dashed border-foreground/30 px-4 py-3 text-left disabled:opacity-60"
                         >
-                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-secondary text-volt">
+                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-volt border border-border">
                                 {copying === 'all' ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <CopyPlus className="h-[18px] w-[18px]" />}
                             </span>
                             <span className="min-w-0 flex-1">
@@ -295,7 +299,7 @@ export default function NutritionPage() {
                 open={goalOpen}
                 onOpenChange={setGoalOpen}
                 goal={goal}
-                onSaved={(saved: DiaryGoal) => void mutate((current) => (current ? { ...current, goal: saved } : current), { revalidate: false })}
+                onSaved={showGoal}
             />
         </div>
     );

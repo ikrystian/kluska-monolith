@@ -5,8 +5,7 @@ const config: CapacitorConfig = {
   appName: 'LeniwaKluska',
   webDir: 'dist',
   plugins: {
-    // iOS only: show a push that arrives while the app is open. On Android the
-    // app shows its own in-app toast instead (NativePushBridge).
+    // Show a push in the system tray also while the app is open (iOS and Android).
     PushNotifications: {
       presentationOptions: ['badge', 'sound', 'alert'],
     },

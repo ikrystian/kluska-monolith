@@ -26,15 +26,17 @@ function AthleteLayoutContent({
   const isOnboardingPage = pathname?.startsWith('/athlete/onboarding');
 
   useEffect(() => {
-    // Redirect only if user is logged in as trainer or admin
     if (!isLoading) {
-      if (userProfile?.role === 'trainer') {
+      if (!user) {
+        // No guest mode in the browser: an account is required
+        router.replace('/login');
+      } else if (userProfile?.role === 'trainer') {
         router.push('/trainer/dashboard');
       } else if (userProfile?.role === 'admin') {
         router.push('/admin/dashboard');
       }
     }
-  }, [userProfile, isLoading, router]);
+  }, [user, userProfile, isLoading, router]);
 
   // Render loading state until we are certain about the user's auth state and role.
   if (isLoading) {
@@ -48,8 +50,8 @@ function AthleteLayoutContent({
     );
   }
 
-  // If user is trainer or admin, useEffect will redirect them
-  if (userProfile?.role === 'trainer' || userProfile?.role === 'admin') {
+  // Not logged in, trainer or admin: useEffect will redirect them
+  if (!user || userProfile?.role === 'trainer' || userProfile?.role === 'admin') {
     return null;
   }
 

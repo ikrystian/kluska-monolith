@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 12 and newer. Nothing of the app goes to the cloud backup: the WebView storage holds the
+  session token, measurements and unsent workouts. Everything saved is on our server and comes back
+  after signing in. Moving straight to a new phone (device-transfer) stays on, as no rule limits it.
+  Keep in step with backup_rules.xml.
+-->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="root" path="." />
+        <exclude domain="file" path="." />
+        <exclude domain="database" path="." />
+        <exclude domain="sharedpref" path="." />
+        <exclude domain="external" path="." />
+    </cloud-backup>
+</data-extraction-rules>

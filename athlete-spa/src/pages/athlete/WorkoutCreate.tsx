@@ -1,7 +1,5 @@
-import { CreateWorkoutPageLayout } from '@/components/shared/CreateWorkoutPageLayout';
+import { CreateWorkout } from '@/components/workouts/CreateWorkout';
 
 export default function AthleteCreateWorkoutPage() {
-    return (
-        <CreateWorkoutPageLayout redirectPath="/athlete/workouts" />
-    );
+  return <CreateWorkout redirectPath="/athlete/workouts" />;
 }

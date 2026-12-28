@@ -4,22 +4,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { format, isSameDay, isSameMonth, isValid, parse, startOfMonth } from 'date-fns';
 import { CalendarDays, History as HistoryIcon, X } from 'lucide-react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { EmptyState } from '@/components/ui/section';
+import { EmptyState, GroupHeader, sectionTitleClass } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
-import { RUN_LIST_OMIT, useCollection, useUser } from '@/lib/db-hooks';
+import { RIDE_LIST_OMIT, RUN_LIST_OMIT, useCollection, useUser, WORKOUT_LOG_LIST_OMIT } from '@/lib/db-hooks';
 import { apiFetch } from '@/lib/api-client';
-import type { PlannedWorkout, RunningSession, StravaActivity, WorkoutLog } from '@/lib/types';
+import type { CyclingSession, PlannedWorkout, RunningSession, StravaActivity, WorkoutLog } from '@/lib/types';
+import { fromCyclingSession } from '@/components/cycling/cycling-format';
 import { useToast } from '@/hooks/use-toast';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
@@ -30,10 +21,12 @@ import { HistoryRow } from '@/components/history/HistoryRow';
 import { AgendaCard } from '@/components/schedule/AgendaCard';
 import { EventSheet } from '@/components/schedule/EventSheet';
 import { SessionDetailsDialog, type TrainingSessionData } from '@/components/schedule/SessionDetailsDialog';
-import type { AgendaEvent } from '@/components/schedule/agenda';
+import { KIND_COLOR, type AgendaEvent } from '@/components/schedule/agenda';
 import {
   groupByMonth,
+  matchesFilter,
   plannedItem,
+  rideItem,
   runItem,
   toAgendaEvent,
   totalsOf,
@@ -45,17 +38,22 @@ import {
   type WorkoutHistoryItem,
 } from '@/components/history/history-model';
 import { AdSlot } from '@/components/ads/AdSlot';
+import { FilterChips } from '@/components/ui/filter-chips';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { formatDate, localeTag, plural, t } from '@/i18n';
+import { photos } from '@/lib/photos';
 
 const PAGE_SIZE = 20;
 const CALENDAR_VIEW_STORAGE_KEY = 'kluska:history-calendar-view';
 
-const FILTERS: { value: HistoryFilter; label: string }[] = [
+const FILTERS: { value: HistoryFilter; label: string; dot?: string }[] = [
   { value: 'all', label: t('Wszystko') },
-  { value: 'planned', label: t('Zaplanowane') },
-  { value: 'trainer', label: t('Z trenerem') },
-  { value: 'workout', label: t('Siłownia') },
-  { value: 'run', label: t('Biegi') },
+  { value: 'planned', label: t('Zaplanowane'), dot: KIND_COLOR.planned },
+  { value: 'trainer', label: t('Z trenerem'), dot: KIND_COLOR.trainer },
+  { value: 'workout', label: t('Siłownia'), dot: KIND_COLOR.completed },
+  { value: 'interval', label: t('Interwały'), dot: KIND_COLOR.completed },
+  { value: 'run', label: t('Biegi'), dot: KIND_COLOR.run },
+  { value: 'ride', label: t('Rower'), dot: KIND_COLOR.ride },
 ];
 
 const EMPTY_COPY: Record<HistoryFilter, { title: string; description: string }> = {
@@ -75,9 +73,17 @@ const EMPTY_COPY: Record<HistoryFilter, { title: string; description: string }> 
     title: t('Brak treningów siłowych'),
     description: t('Zakończ pierwszy trening, a zobaczysz go na liście.'),
   },
+  interval: {
+    title: t('Brak interwałów'),
+    description: t('Zapisane sesje stopera interwałowego (Tabata, EMOM, HIIT…) trafią tutaj.'),
+  },
   run: {
     title: t('Brak biegów'),
     description: t('Biegi zapisane w aplikacji i zaimportowane ze Stravy trafią tutaj.'),
+  },
+  ride: {
+    title: t('Brak jazd na rowerze'),
+    description: t('Jazdy na rowerze stacjonarnym zapisane w aplikacji trafią tutaj.'),
   },
 };
 
@@ -126,7 +132,10 @@ export default function HistoryPage() {
     }
   }, [viewParam]);
 
-  const [filter, setFilter] = useState<HistoryFilter>('all');
+  const filterParam = searchParams.get('filter');
+  const [filter, setFilter] = useState<HistoryFilter>(() =>
+    FILTERS.some(option => option.value === filterParam) ? (filterParam as HistoryFilter) : 'all'
+  );
   const [editMode, setEditMode] = useState(false);
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [pendingDelete, setPendingDelete] = useState<WorkoutHistoryItem | null>(null);
@@ -141,7 +150,7 @@ export default function HistoryPage() {
   const { data: workoutLogs, isLoading, refetch } = useCollection<WorkoutLog>(
     user?.uid ? 'workoutLogs' : null,
     user?.uid ? { athleteId: user.uid } : undefined,
-    { sort: { endTime: -1 } }
+    { sort: { endTime: -1 }, omit: WORKOUT_LOG_LIST_OMIT }
   );
 
   const { data: plannedWorkouts, isLoading: plannedLoading } = useCollection<PlannedWorkout>(
@@ -167,25 +176,33 @@ export default function HistoryPage() {
     { sort: { date: -1 } }
   );
 
-  const isHistoryLoading = isLoading || plannedLoading || trainingSessionsLoading || runningLoading || stravaLoading;
+  const { data: cyclingSessions, isLoading: cyclingLoading } = useCollection<CyclingSession>(
+    user?.uid ? 'cyclingSessions' : null,
+    user?.uid ? { ownerId: user.uid } : undefined,
+    { sort: { date: -1 }, omit: RIDE_LIST_OMIT }
+  );
+
+  const isHistoryLoading =
+    isLoading || plannedLoading || trainingSessionsLoading || runningLoading || stravaLoading || cyclingLoading;
 
   const allItems = useMemo(() => {
     const items: HistoryItem[] = [];
     workoutLogs?.forEach(log => {
-      if (log.status === 'in-progress' || removedIds.has(log.id)) return;
+      if (log.status === 'in-progress' || log.status === 'cancelled' || removedIds.has(log.id)) return;
       items.push(workoutItem(log));
     });
     runningSessions?.forEach(session => items.push(runItem(fromSession(session))));
     stravaActivities?.forEach(activity => items.push(runItem(fromStrava(activity))));
+    cyclingSessions?.forEach(session => items.push(rideItem(fromCyclingSession(session))));
     plannedWorkouts?.forEach(plan => items.push(plannedItem(plan)));
     trainingSessions
       ?.filter(ts => ts.status !== 'cancelled')
       .forEach(session => items.push(trainerItem(session)));
     return items.sort((a, b) => b.date.getTime() - a.date.getTime());
-  }, [workoutLogs, runningSessions, stravaActivities, plannedWorkouts, trainingSessions, removedIds]);
+  }, [workoutLogs, runningSessions, stravaActivities, cyclingSessions, plannedWorkouts, trainingSessions, removedIds]);
 
   const filtered = useMemo(
-    () => (filter === 'all' ? allItems : allItems.filter(item => item.kind === filter)),
+    () => (filter === 'all' ? allItems : allItems.filter(item => matchesFilter(item, filter))),
     [allItems, filter]
   );
 
@@ -301,10 +318,28 @@ export default function HistoryPage() {
 
   const emptyAction = (
     <Link
-      to={filter === 'run' ? '/athlete/running' : filter === 'trainer' ? '/athlete/trainers' : '/athlete/workouts'}
+      to={
+        filter === 'run'
+          ? '/athlete/running'
+          : filter === 'ride'
+            ? '/athlete/cycling'
+            : filter === 'trainer'
+              ? '/athlete/trainers'
+              : filter === 'interval'
+                ? '/athlete/log'
+                : '/athlete/workouts'
+      }
       className={buttonVariants({ size: 'sm' })}
     >
-      {filter === 'run' ? t('Zacznij bieg') : filter === 'trainer' ? t('Znajdź trenera') : t('Wybierz trening')}
+      {filter === 'run'
+        ? t('Zacznij bieg')
+        : filter === 'ride'
+          ? t('Dodaj jazdę')
+          : filter === 'trainer'
+            ? t('Znajdź trenera')
+            : filter === 'interval'
+              ? t('Wybierz interwał')
+              : t('Wybierz trening')}
     </Link>
   );
 
@@ -327,29 +362,19 @@ export default function HistoryPage() {
       <AdSlot placement="history" />
 
       <div className="flex items-center gap-2">
-        <div className="no-scrollbar -ml-0.5 flex min-w-0 flex-1 gap-1.5 overflow-x-auto pl-0.5" role="tablist" aria-label={t('Rodzaj aktywności')}>
-          {FILTERS.map(f => (
-            <button
-              key={f.value}
-              type="button"
-              role="tab"
-              aria-selected={filter === f.value}
-              onClick={() => selectFilter(f.value)}
-              className={cn(
-                'h-9 shrink-0 rounded-full px-3.5 text-sm font-semibold transition-colors',
-                filter === f.value ? 'bg-foreground text-background' : 'bg-card text-muted-foreground'
-              )}
-            >
-              {f.label}
-            </button>
-          ))}
-        </div>
+        <FilterChips
+          className="mr-0 min-w-0 flex-1 pr-0"
+          label={t('Rodzaj aktywności')}
+          chips={FILTERS.map(f => ({ id: f.value, label: f.label, dot: f.dot }))}
+          value={filter}
+          onChange={selectFilter}
+        />
         {canEdit && !isHistoryLoading && (
           <button
             type="button"
             onClick={() => setEditMode(value => !value)}
             className={cn(
-              '-my-2 shrink-0 py-2 pl-2 text-sm font-semibold transition-colors',
+              'press -my-2 shrink-0 py-2 pl-2 text-sm font-semibold transition-colors',
               editing ? 'text-volt' : 'text-muted-foreground active:text-foreground'
             )}
           >
@@ -375,7 +400,7 @@ export default function HistoryPage() {
         ) : isDayAgendaMode && activeDay ? (
           <section data-tour="calendar-agenda" className="space-y-3">
             <div className="flex items-center justify-between gap-2 px-1">
-              <h2 className="text-lg font-bold first-letter:uppercase">
+              <h2 className={sectionTitleClass}>
                 {formatDate(activeDay, 'EEEE, d MMMM')}
               </h2>
               <div className="flex items-center gap-2">
@@ -406,7 +431,7 @@ export default function HistoryPage() {
                 description={t('Brak treningów. Czas na odpoczynek albo zaplanowanie czegoś.')}
               />
             ) : calendarView === 'strip' ? (
-              <ul className="space-y-2">
+              <ul className="stagger-rise space-y-2">
                 {dayAgendaItems.map(item => {
                   const event = toAgendaEvent(item);
                   return (
@@ -426,7 +451,7 @@ export default function HistoryPage() {
                       key={`${item.kind}-${item.id}`}
                       layout
                       exit={{ opacity: 0, height: 0 }}
-                      transition={{ duration: 0.2, ease: 'easeOut' }}
+                      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                       className="overflow-hidden"
                     >
                       <HistoryRow
@@ -443,7 +468,7 @@ export default function HistoryPage() {
             )}
           </section>
         ) : monthScopedItems.length === 0 ? (
-          <EmptyState
+          <EmptyState photo={photos.stairs}
             icon={HistoryIcon}
             title={!isViewingCurrentMonth ? t('Brak wpisów w tym miesiącu') : EMPTY_COPY[filter].title}
             description={
@@ -474,11 +499,8 @@ export default function HistoryPage() {
 
               return (
                 <section key={group.key}>
-                  <div className="mb-2 flex items-baseline justify-between gap-3 px-1">
-                    <h2 className="text-[15px] font-semibold capitalize leading-tight">{group.label}</h2>
-                    {summary && <span className="text-xs font-semibold tabular-nums text-muted-foreground">{summary}</span>}
-                  </div>
-                  <div className="divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
+                  <GroupHeader title={group.label} summary={summary} />
+                  <div className="stagger-rise divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
                     <AnimatePresence initial={false}>
                       {group.items.map(item => (
                         <motion.div
@@ -486,7 +508,7 @@ export default function HistoryPage() {
                           layout
                           exit={{ opacity: 0, height: 0 }}
                           transition={{ duration: 0.2, ease: 'easeOut' }}
-                          className="overflow-hidden"
+                          className="lazy-row overflow-hidden"
                         >
                           <HistoryRow
                             item={item}
@@ -527,28 +549,17 @@ export default function HistoryPage() {
         isTrainer={false}
       />
 
-      <AlertDialog open={pendingDelete !== null} onOpenChange={open => !open && setPendingDelete(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('Czy na pewno chcesz usunąć ten trening?')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {t('Tej operacji nie można cofnąć. To spowoduje trwałe usunięcie treningu „{name}” z dnia {date}.', {
-                name: pendingDelete?.log.workoutName ?? '',
-                date: pendingDelete ? formatDate(pendingDelete.date, 'd.MM.yyyy') : '',
-              })}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => pendingDelete && handleDelete(pendingDelete)}
-              className="bg-destructive hover:bg-destructive/90"
-            >
-              {t('Usuń')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        onOpenChange={open => !open && setPendingDelete(null)}
+        title={t('Czy na pewno chcesz usunąć ten trening?')}
+        description={t('Tej operacji nie można cofnąć. To spowoduje trwałe usunięcie treningu „{name}” z dnia {date}.', {
+          name: pendingDelete?.log.workoutName ?? '',
+          date: pendingDelete ? formatDate(pendingDelete.date, 'd.MM.yyyy') : '',
+        })}
+        confirmLabel={t('Usuń')}
+        onConfirm={() => pendingDelete && handleDelete(pendingDelete)}
+      />
     </div>
   );
 }

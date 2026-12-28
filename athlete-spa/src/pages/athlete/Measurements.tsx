@@ -56,7 +56,7 @@ export default function MeasurementsPage() {
   };
 
   return (
-    <div className="page space-y-4">
+    <div className="page space-y-6">
       <TourAnchor name="measurements-hero">
         <MeasurementHero weights={weights} isLoading={loading} onAdd={() => setSheetOpen(true)} />
       </TourAnchor>
@@ -64,11 +64,11 @@ export default function MeasurementsPage() {
       {loading ? (
         <div className="space-y-6">
           <div className="grid grid-cols-2 gap-2.5">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <Skeleton key={i} className="h-24 rounded-[1.4rem]" />
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-20 rounded-md" />
             ))}
           </div>
-          <Skeleton className="h-80 rounded-2xl" />
+          <Skeleton className="h-80 rounded-lg" />
         </div>
       ) : measurements.length > 0 ? (
         <>

@@ -14,19 +14,21 @@ export function useMessages(conversationId: string | null) {
         { refreshInterval: 3_000 }
     );
 
-    /** Sends `text`, showing it at once; resolves to the saved message, or throws (and drops it). */
+    /** Sends `text` with `files`, showing it at once; resolves to the saved message, or throws (and drops it). */
     const send = useCallback(
-        async (text: string, senderId: string): Promise<Message> => {
+        async (text: string, senderId: string, files: File[] = []): Promise<Message> => {
             if (!conversationId) throw new Error(t('Brak rozmowy'));
+            const attachments = files.map(file => ({ url: URL.createObjectURL(file), name: file.name, size: file.size, type: file.type }));
             const temp: Message = {
                 id: `pending-${Date.now()}`,
                 conversationId,
                 senderId,
                 text,
+                attachments,
                 createdAt: new Date().toISOString(),
                 pending: true,
             };
-            const request = postMessage(conversationId, text);
+            const request = postMessage(conversationId, text, files);
             // The updater gets the list as it was before the optimistic bubble.
             await mutate(
                 async committed => {
@@ -39,7 +41,7 @@ export function useMessages(conversationId: string | null) {
                     populateCache: true,
                     revalidate: false,
                 }
-            );
+            ).finally(() => attachments.forEach(({ url }) => URL.revokeObjectURL(url)));
             return request;
         },
         [conversationId, mutate]

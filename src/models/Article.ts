@@ -1,5 +1,6 @@
 import mongoose, { Schema, Model } from 'mongoose';
 import { cacheKeys, invalidateOnWrite } from '../lib/server-cache';
+import { sanitizeArticleHtml } from '../lib/sanitize-article';
 import { RECIPE_LIMITS, RECIPE_MEAL_TYPES, type ArticleRecipe, type RecipeIngredient } from '../lib/article-recipe';
 
 export interface IArticle {
@@ -71,6 +72,19 @@ ArticleSchema.index({ category: 1 });
 ArticleSchema.index({ authorId: 1 });
 // Knowledge zone and the dashboard slider: published articles, newest first.
 ArticleSchema.index({ status: 1, createdAt: -1 });
+
+// Every write path (generic API, admin panel, automations) goes through here, so
+// no unsafe HTML can reach readers whichever way the article was saved.
+ArticleSchema.pre('validate', function () {
+  if (this.isModified('content') && typeof this.content === 'string') this.content = sanitizeArticleHtml(this.content);
+});
+ArticleSchema.pre(['findOneAndUpdate', 'updateOne', 'updateMany'], function () {
+  const update = this.getUpdate();
+  if (!update || Array.isArray(update)) return;
+  for (const target of [update, update.$set, update.$setOnInsert]) {
+    if (target && typeof target.content === 'string') target.content = sanitizeArticleHtml(target.content);
+  }
+});
 
 // Cached reads of this collection (lib/server-cache) are dropped on every write.
 invalidateOnWrite(ArticleSchema, cacheKeys.collection('articles'));

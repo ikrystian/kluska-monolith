@@ -7,6 +7,12 @@ export interface ExerciseLibraryFilters {
   type: string[];
   equipment: string[];
   category: string[];
+  /** Tylko ćwiczenia, których admin nie oznaczył jako kompletne (panel admina). */
+  onlyIncomplete?: boolean;
+  /** Tylko ćwiczenia oznaczone jako kompletne; wyklucza się z onlyIncomplete (panel admina). */
+  onlyComplete?: boolean;
+  /** Tylko ćwiczenia opublikowane (panel admina). */
+  onlyPublished?: boolean;
 }
 
 export const EMPTY_EXERCISE_FILTERS: ExerciseLibraryFilters = {
@@ -39,7 +45,10 @@ export function hasActiveExerciseFilters(filters: ExerciseLibraryFilters): boole
   return (
     filters.search.trim() !== '' ||
     (Boolean(filters.muscleGroup) && filters.muscleGroup !== 'all') ||
-    countExtraFilters(filters) > 0
+    countExtraFilters(filters) > 0 ||
+    Boolean(filters.onlyIncomplete) ||
+    Boolean(filters.onlyComplete) ||
+    Boolean(filters.onlyPublished)
   );
 }
 
@@ -105,6 +114,11 @@ export function buildExerciseFilter(filters: ExerciseLibraryFilters): Record<str
       });
     }
   }
+
+  // Brak pola w starszych dokumentach znaczy „nie”, stąd $ne zamiast false.
+  if (filters.onlyIncomplete) conds.push({ completed: { $ne: true } });
+  if (filters.onlyComplete) conds.push({ completed: true });
+  if (filters.onlyPublished) conds.push({ published: true });
 
   return conds.length ? { $and: conds } : {};
 }

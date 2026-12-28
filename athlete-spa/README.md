@@ -13,6 +13,7 @@ To klient bez własnego backendu. Całe API, bazę danych i logikę serwerową d
 ## Funkcje
 
 - **Trening:** szablony, aktywny trening z timerem przerw i szkicem (`useWorkoutDraft`), historia, rekordy życiowe, kalkulator talerzy, biblioteka ćwiczeń
+- **Pompki:** plan „od zera do 100” (test maksymalny → 15 poziomów po 6 dni, 5 serii z przerwą), liczenie dotykiem nosa/klatki lub czujnikiem zbliżeniowym (Android), liczenie na głos, wykresy, historia i przypomnienia w wybrane dni
 - **Bieganie:** nagrywanie trasy GPS także przy zgaszonym ekranie, sygnały głosowe interwałów, import aktywności ze Stravy, mapy tras (Mapbox), podsumowanie AI
 - **Dieta:** dziennik posiłków, skaner kodów kreskowych, własne produkty i zapisane posiłki
 - **Postępy:** pomiary ciała, wykresy, cele, nawyki, kalendarz, cotygodniowy check-in
@@ -142,7 +143,10 @@ Każdy ekran to osobny chunk (`React.lazy`); eager ładuje się tylko ekran „D
 ### Offline
 
 - `src/lib/swr-cache.ts` zapisuje udane odpowiedzi `/api/*` w `localStorage` (limit ~1,5 MB) i przywraca je przy starcie. Cache jest czyszczony przy wylogowaniu.
-- `src/lib/offline-queue.ts` kolejkuje mutacje (`POST`, `PATCH`, `DELETE`), gdy nie ma sieci, i wysyła je po jej powrocie. Obiekty utworzone offline dostają tymczasowe id z prefiksem `offline-`.
+- `src/lib/offline-queue.ts` (zasady w `src/lib/mutation-queue.ts`) kolejkuje mutacje (`POST`, `PATCH`, `DELETE`), gdy nie ma sieci albo serwer chwilowo nie odpowiada, i wysyła je po powrocie sieci, przy starcie aplikacji i po zalogowaniu. Odpowiedzi 5xx, 429 i 401 oznaczają „spróbuj później”; zmiany odrzucone na stałe zostają widoczne w `offline-banner`, żeby nie znikały po cichu. Wpisy należą do konta, które je zapisało.
+- Id nowego dokumentu nadaje telefon (`src/lib/object-id.ts`), a serwer przy powtórce zwraca istniejący wpis, więc zgubiona odpowiedź nie tworzy duplikatu. Niewysłane zmiany widać od razu na listach (`src/lib/unsent-overlay.ts`).
+- Trwający trening siłowy ma lokalną kopię (`src/lib/active-workout.ts`), więc przeżywa zamknięcie aplikacji bez sieci.
+- W przeglądarce `public/sw.js` trzyma pliki aplikacji, żeby otwierała się bez sieci. W aplikacji na Androida pliki są w paczce.
 - `src/lib/network-status.ts` wykrywa brak sieci także wtedy, gdy `navigator.onLine` kłamie (np. portal przechwytujący). Stan pokazuje `offline-banner`.
 
 ### Natywne mosty (Android)
@@ -155,6 +159,7 @@ Własne wtyczki Capacitora są w `android/app/src/main/java/com/athlete/spa/` i 
 | `CueAudio` | `src/lib/cue-audio.ts` | Sygnały dźwiękowe (koniec przerwy, interwał) słyszalne w tle, z przyciszeniem muzyki zamiast jej pauzowania |
 | `InstagramShare` | `src/lib/instagram-share.ts` | Udostępnianie obrazka do Story lub posta. Tylko Android |
 | widżet (`SessionWidgetProvider`) | `src/lib/live-widget.ts` | Widżet ekranu głównego: aktywny trening lub bieg, statystyki tygodnia, najbliższe treningi |
+| `StatsWidget` (`StatsWidgetProvider`) | `src/lib/stats-widget.ts` | Widżet „Motywacja”: seria dni, wyzwania tygodnia, poziom i hasło na dziś. Hasło wybiera sam widżet (`Motivation.java`), więc zmienia się z kalendarzem także przy zamkniętej aplikacji |
 
 Poza Androidem te moduły mają zamienniki w przeglądarce (np. `HTMLAudioElement` zamiast `CueAudio`) albo są wyłączone.
 

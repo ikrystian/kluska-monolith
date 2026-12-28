@@ -84,11 +84,15 @@ export interface WorkoutSet {
   duration?: number;
   restTimeSeconds: number;
   completed?: boolean;
+  /** Notatka do serii (menu serii, maks. 200 znaków). */
+  note?: string;
 }
 
 export interface ExerciseSeries {
   exercise: Exercise;
   tempo: string;
   tip?: string;
+  /** Neighbouring exercises with the same id are done as a superset. */
+  supersetId?: string;
   sets: WorkoutSet[];
 }

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import useSWR, { useSWRConfig } from 'swr';
 import { apiFetch } from '@/lib/api-client';
 import { swrFetcher } from '@/lib/db-hooks';
@@ -34,7 +34,7 @@ export interface FriendsData {
   outgoing: FriendEntry[];
 }
 
-export type LikeTargetType = 'workout' | 'run' | 'strava' | 'status' | 'goal';
+export type LikeTargetType = 'workout' | 'run' | 'status' | 'goal';
 
 /** Likes of a feed entry; missing when the backend predates them. */
 export interface LikeState {
@@ -44,7 +44,7 @@ export interface LikeState {
 
 export interface FriendActivityItem extends LikeState {
   id: string;
-  type: 'workout' | 'run' | 'strava' | 'status';
+  type: 'workout' | 'run' | 'status';
   userId: string;
   date: string;
   title: string;
@@ -53,7 +53,6 @@ export interface FriendActivityItem extends LikeState {
   exerciseCount?: number;
   /** Photo the friend attached to a finished workout. */
   photoUrl?: string;
-  sport?: string;
   text?: string;
   user: SocialUserSummary;
 }
@@ -82,7 +81,8 @@ export interface FriendGoalPost extends LikeState {
 export const SOCIAL_KEYS = {
   athletes: '/api/social/athletes',
   friends: '/api/social/friends',
-  activity: '/api/social/friends/activity',
+  // The server's own default is 30 entries, which a busy crew fills in a few days; 100 is its maximum.
+  activity: '/api/social/friends/activity?limit=100',
   statuses: '/api/social/statuses',
   goals: '/api/social/goals',
 } as const;
@@ -95,8 +95,13 @@ export function useFriends(enabled = true) {
   return useSWR<FriendsData>(enabled ? SOCIAL_KEYS.friends : null, swrFetcher);
 }
 
+const ACTIVITY_TYPES: readonly string[] = ['workout', 'run', 'status'] satisfies FriendActivityItem['type'][];
+
 export function useFriendsActivity(enabled = true) {
-  return useSWR<FriendActivityItem[]>(enabled ? SOCIAL_KEYS.activity : null, swrFetcher);
+  const { data, error, isLoading, mutate } = useSWR<FriendActivityItem[]>(enabled ? SOCIAL_KEYS.activity : null, swrFetcher);
+  // Older backends, and lists the phone kept from them, still have Strava entries, which only their owner may see.
+  const shown = useMemo(() => data?.filter(item => ACTIVITY_TYPES.includes(item.type)), [data]);
+  return { data: shown, error, isLoading, mutate };
 }
 
 export function useFriendStatuses(enabled = true) {
@@ -121,7 +126,11 @@ export function useFriendActions() {
         const response = await request();
         if (!response.ok) throw new Error(`Request failed: ${response.status}`);
         toast({ title: successMessage });
-        await Promise.all(Object.values(SOCIAL_KEYS).map(k => mutate(k)));
+        await Promise.all([
+          ...Object.values(SOCIAL_KEYS).map(k => mutate(k)),
+          // Some people show their training only to friends.
+          mutate(key => typeof key === 'string' && /^\/api\/(public|social)\/profile\//.test(key)),
+        ]);
         return true;
       } catch (error) {
         console.error('Friend action failed:', error);

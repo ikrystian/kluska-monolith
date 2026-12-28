@@ -4,6 +4,9 @@ import { authOptions } from '@/lib/auth';
 import dbConnect from '@/lib/db';
 import CustomProduct from '@/models/CustomProduct';
 import { searchFoodWithAI } from '@/lib/openrouter-food';
+import { escapeRegex } from '@/lib/food-diary';
+import { clientIp } from '@/lib/request-meta';
+import { refuseAiCall } from '@/lib/usage-limits';
 
 /**
  * GET /api/trainer/food-search?query=...
@@ -26,7 +29,7 @@ export async function GET(req: NextRequest) {
         await dbConnect();
 
         const localProducts = await CustomProduct.find({
-            name: { $regex: query, $options: 'i' },
+            name: { $regex: escapeRegex(query), $options: 'i' },
             $or: [{ trainerId: session.user.id }, { source: 'ai' }],
         })
             .sort({ createdAt: -1 })
@@ -35,6 +38,9 @@ export async function GET(req: NextRequest) {
         if (localProducts.length > 0) {
             return NextResponse.json({ products: localProducts, origin: 'local' });
         }
+
+        const refused = refuseAiCall(session.user, clientIp(req.headers));
+        if (refused) return refused;
 
         // Nothing locally — ask AI with web search, then persist for future lookups
         const aiResults = await searchFoodWithAI(query);
@@ -47,7 +53,7 @@ export async function GET(req: NextRequest) {
             aiResults.map(async (result) => {
                 // Avoid duplicating a product that already exists under the same name
                 const existing = await CustomProduct.findOne({
-                    name: { $regex: `^${result.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`, $options: 'i' },
+                    name: { $regex: `^${escapeRegex(result.name)}$`, $options: 'i' },
                     source: 'ai',
                 });
                 if (existing) return existing;

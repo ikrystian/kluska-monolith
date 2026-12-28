@@ -6,7 +6,6 @@ import { cn } from '@/lib/utils';
 interface FormFieldWithValidationProps {
     label: string;
     error?: string;
-    touched?: boolean;
     required?: boolean;
     hint?: string;
     children: React.ReactNode;
@@ -16,15 +15,11 @@ interface FormFieldWithValidationProps {
 export function FormFieldWithValidation({
     label,
     error,
-    touched,
     required,
     hint,
     children,
     className
 }: FormFieldWithValidationProps) {
-    // If touched is undefined, we assume it's touched or we just show error if present (depending on preference).
-    // Usually libraries like react-hook-form handle 'touched' state.
-    // For simplicity, if error is present, we show it.
     const showError = !!error;
 
     return (

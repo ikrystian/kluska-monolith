@@ -42,7 +42,7 @@ function TrackRow({ track }: { track: Track }) {
               {track.unlockedCount}/{track.tiers.length}
             </span>
           </span>
-          <Progress value={track.progressToNext * 100} className="mt-2 h-1.5" />
+          <Progress value={track.progressToNext * 100} className="mt-2" />
           <span className="mt-1 block truncate text-xs tabular-nums text-muted-foreground">
             {complete
               ? t('Ukończone · {value}', { value: withUnit(track.value, track.unit) })
@@ -114,7 +114,7 @@ export function AchievementTracks({ tracks }: { tracks: Track[] }) {
   });
 
   return (
-    <ul className="divide-y divide-border/60 rounded-2xl bg-card">
+    <ul className="stagger-rise divide-y divide-border/60 rounded-2xl bg-card">
       {ordered.map(track => (
         <TrackRow key={track.id} track={track} />
       ))}

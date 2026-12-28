@@ -3,18 +3,22 @@ import { addDays, format, isAfter, startOfDay, startOfWeek, subMonths } from 'da
 import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
 import { CalendarCheck, CalendarDays, Dumbbell, Flame, Heart, MapPin, Medal, Star, Target, Trophy, Weight, Zap, type LucideIcon } from 'lucide-react';
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { SectionHeader } from '@/components/ui/section';
 import { CountUp, EquatorCard, fmtNumber } from '@/components/dashboard/summary-visuals';
-import { tint } from '@/components/profile/profile-ui';
 import { rewardIcon } from '@/components/rewards/reward-meta';
 import { ImageLightbox } from '@/components/shared/ImageLightbox';
+import { Progress } from '@/components/ui/progress';
+import { ChartTooltipBox } from '@/components/ui/chart-tooltip';
+import { StatTile } from '@/components/ui/stat';
+import { PostMedia, PostThumbnail } from './PostMedia';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { resolveStoredImageUrl } from '@/lib/upload';
 import { cn } from '@/lib/utils';
 import { formatDate, formatDecimal, plural, pluralForm, t, tv } from '@/i18n';
 import type { ProfileWorkoutSession } from '@/lib/opengym-stats/types';
 
-/** Response of GET /api/public/profile/:id — the same data as the public web page /profile/:id. */
+/** Response of GET /api/public/profile/:id (loaded through `useAthleteProfile`). */
 export interface AthleteProfileData {
   user: {
     id: string;
@@ -55,7 +59,7 @@ export interface AthleteProfileData {
   topExercises: { name: string; volume: number }[];
   activityCalendar: string[];
   recentWorkouts: { name: string; date: string; duration?: number; exerciseCount: number }[];
-  socialPhotos: { id: string; imageUrl: string; description?: string; likesCount?: number; createdAt: string }[];
+  socialPhotos: { id: string; imageUrl?: string; videoUrl?: string; description?: string; likesCount?: number; createdAt: string }[];
   workoutSessions?: ProfileWorkoutSession[];
   plannedMuscleLoad?: Record<string, number>;
 }
@@ -95,12 +99,7 @@ export function LevelCard({ gamification }: { gamification: AthleteProfileData['
       </p>
       {known && (
         <>
-          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-foreground/10">
-            <div
-              className="h-full rounded-full bg-lime transition-[width] duration-1000 ease-out"
-              style={{ width: `${Math.max(percent, percent > 0 ? 3 : 0)}%` }}
-            />
-          </div>
+          <Progress className="mt-3" size="lg" value={Math.max(percent, percent > 0 ? 3 : 0)} aria-label={t('Postęp poziomu')} />
           <div className="mt-2 flex items-center justify-between gap-3 text-xs tabular-nums">
             <span className="text-muted-foreground">{`${fmtNumber(xp)} / ${fmtNumber(needed)} XP`}</span>
             <span className="font-semibold">{t('{xp} XP do poziomu {level}', { xp: fmtNumber(needed - xp), level: level + 1 })}</span>
@@ -138,22 +137,11 @@ export function StatsGrid({ data }: { data: AthleteProfileData }) {
 
   return (
     <Section title={t('Statystyki')}>
-      <dl className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        {items.map(({ icon: Icon, color, value, digits, unit, label }, i) => (
-          <div key={i} className="flex min-w-0 flex-col rounded-2xl bg-card p-3.5">
-            <dt className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg" style={{ backgroundColor: tint(color, 16), color }}>
-                <Icon className="h-4 w-4" />
-              </span>
-              <span className="truncate">{label}</span>
-            </dt>
-            <dd className="num mt-3 truncate text-[1.75rem]">
-              <CountUp value={value} digits={digits} />
-              {unit && <span className="ml-1 text-sm font-bold text-muted-foreground">{unit}</span>}
-            </dd>
-          </div>
+      <div className="grid grid-cols-2 gap-2.5">
+        {items.map(({ value, digits, ...stat }, i) => (
+          <StatTile key={i} {...stat} value={<CountUp value={value} digits={digits} />} />
         ))}
-      </dl>
+      </div>
     </Section>
   );
 }
@@ -162,10 +150,7 @@ export function RunningSection({ km }: { km: number }) {
   if (km <= 0) return null;
   return (
     <Section title={t('Bieganie')}>
-      <p className="num mb-2.5 rounded-2xl bg-card p-4 text-[2.5rem]">
-        <CountUp value={km} digits={1} />
-        <span className="ml-1 text-sm font-bold text-muted-foreground">km</span>
-      </p>
+      <StatTile className="mb-2.5" label={t('Łącznie')} value={<CountUp value={km} digits={1} />} unit="km" />
       <EquatorCard km={km} isLoading={false} />
     </Section>
   );
@@ -217,12 +202,12 @@ function VolumeTip({ active, payload }: { active?: boolean; payload?: { payload:
   if (!active || !payload?.length) return null;
   const { date, volume } = payload[0].payload;
   return (
-    <div className="rounded-xl border border-border/60 bg-popover px-3 py-2">
-      <p className="text-xs text-muted-foreground">{formatDate(dayDate(date), 'd MMMM yyyy')}</p>
-      <p className="font-display text-xl font-bold tabular-nums">
-        {fmtNumber(volume)} <span className="text-xs font-medium text-muted-foreground">kg</span>
+    <ChartTooltipBox>
+      <p className="font-semibold first-letter:uppercase">{formatDate(dayDate(date), 'd MMMM yyyy')}</p>
+      <p className="mt-0.5 tabular-nums text-muted-foreground">
+        {fmtNumber(volume)} kg
       </p>
-    </div>
+    </ChartTooltipBox>
   );
 }
 
@@ -273,7 +258,7 @@ function formatRecordValue(record: ProfileRecord): string {
   }
 }
 
-const LIST = 'divide-y divide-border/60 overflow-hidden rounded-2xl bg-card';
+const LIST = 'stagger-rise divide-y divide-border/60 overflow-hidden rounded-2xl bg-card';
 
 export function RecordsSection({ records }: { records: ProfileRecord[] }) {
   if (records.length === 0) return null;
@@ -301,7 +286,7 @@ export function RecentWorkoutsSection({ workouts }: { workouts: AthleteProfileDa
       <ul className={LIST}>
         {workouts.map((workout, i) => (
           <li key={i} className="flex items-center gap-3 px-4 py-3">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-primary border border-border">
               <CalendarCheck className="h-4 w-4" />
             </span>
             <div className="min-w-0 flex-1">
@@ -342,9 +327,7 @@ export function TopExercisesSection({ exercises }: { exercises: AthleteProfileDa
                 <p className="truncate text-sm font-semibold">{exercise.name}</p>
                 <span className="shrink-0 text-xs font-semibold tabular-nums text-muted-foreground">{`${fmtNumber(exercise.volume / 1000, 1)} t`}</span>
               </div>
-              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-foreground/10">
-                <div className="h-full rounded-full bg-primary" style={{ width: `${(exercise.volume / max) * 100}%` }} />
-              </div>
+              <Progress aria-hidden className="mt-1.5" size="sm" color="hsl(var(--primary))" value={(exercise.volume / max) * 100} />
             </div>
           </li>
         ))}
@@ -384,7 +367,7 @@ export function AchievementsSection({ badges }: { badges: NonNullable<AthletePro
           type="button"
           onClick={() => setExpanded(value => !value)}
           aria-expanded={expanded}
-          className="mt-2 px-1 py-2 text-sm font-semibold text-primary"
+          className="press mt-2 px-1 py-2 text-sm font-semibold text-primary"
         >
           {expanded ? t('Pokaż mniej') : t('Pokaż wszystkie')}
         </button>
@@ -397,7 +380,7 @@ export function FavoriteGymsSection({ gyms }: { gyms: AthleteProfileData['favori
   if (gyms.length === 0) return null;
   return (
     <Section title={t('Ulubione siłownie')}>
-      <ul className="grid gap-2.5 sm:grid-cols-2">
+      <ul className="stagger-rise grid gap-2.5 sm:grid-cols-2">
         {gyms.map(gym => (
           <li key={gym.id} className="overflow-hidden rounded-2xl bg-card">
             {gym.photoUrl && <img src={resolveMediaUrl(gym.photoUrl)} alt="" loading="lazy" className="h-32 w-full object-cover" />}
@@ -425,9 +408,12 @@ export function FavoriteGymsSection({ gyms }: { gyms: AthleteProfileData['favori
 
 /* ---------- Photos ---------- */
 
-export function PhotoGrid({ photos, name }: { photos: { id: string; imageUrl: string; description?: string; likesCount?: number }[]; name: string }) {
+export function PhotoGrid({ photos, name }: { photos: { id: string; imageUrl?: string; videoUrl?: string; description?: string; likesCount?: number }[]; name: string }) {
   const [index, setIndex] = useState<number | null>(null);
-  const images = useMemo(() => photos.map(photo => resolveStoredImageUrl(photo.imageUrl)), [photos]);
+  const [video, setVideo] = useState<(typeof photos)[number] | null>(null);
+  // The lightbox shows photos only; videos open in their own player.
+  const stills = useMemo(() => photos.filter(photo => !photo.videoUrl), [photos]);
+  const images = useMemo(() => stills.map(photo => resolveStoredImageUrl(photo.imageUrl)), [stills]);
 
   return (
     <>
@@ -436,11 +422,15 @@ export function PhotoGrid({ photos, name }: { photos: { id: string; imageUrl: st
           <li key={photo.id}>
             <button
               type="button"
-              onClick={() => setIndex(i)}
-              aria-label={t('Powiększ zdjęcie {index} z {total}', { index: i + 1, total: photos.length })}
-              className="relative block aspect-square w-full overflow-hidden rounded-xl bg-muted transition-transform active:scale-[0.97]"
+              onClick={() => (photo.videoUrl ? setVideo(photo) : setIndex(stills.indexOf(photo)))}
+              aria-label={
+                photo.videoUrl
+                  ? t('Odtwórz film {index} z {total}', { index: i + 1, total: photos.length })
+                  : t('Powiększ zdjęcie {index} z {total}', { index: i + 1, total: photos.length })
+              }
+              className="relative block aspect-square w-full overflow-hidden rounded-xl bg-muted press"
             >
-              <img src={resolveMediaUrl(images[i])} alt={photo.description ?? ''} loading="lazy" className="h-full w-full object-cover" />
+              <PostThumbnail post={photo} className="h-full w-full" />
               {!!photo.likesCount && (
                 <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-xs font-semibold text-white">
                   <Heart className="h-3 w-3 fill-current" />
@@ -452,6 +442,12 @@ export function PhotoGrid({ photos, name }: { photos: { id: string; imageUrl: st
         ))}
       </ul>
       <ImageLightbox images={images} index={index} onIndexChange={setIndex} title={t('Zdjęcia: {name}', { name })} />
+      <Dialog open={!!video} onOpenChange={open => !open && setVideo(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogTitle className="pr-8 text-base">{video?.description || t('Film z treningu')}</DialogTitle>
+          {video && <PostMedia post={video} className="max-h-[70vh] w-full rounded-lg" />}
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

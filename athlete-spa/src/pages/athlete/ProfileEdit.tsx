@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { SettingsGroup } from '@/components/profile/profile-ui';
+import { SegmentedControl } from '@/components/ui/segmented';
 import { useUserProfile } from '@/contexts/UserProfileContext';
 import { ONBOARDING_SKIPPED_KEY } from '@/contexts/AuthContext';
 import { useCollection, useUser, useUpdateDoc } from '@/lib/db-hooks';
@@ -180,7 +181,7 @@ function EmailSection({ userProfile }: { userProfile: UserProfile }) {
                 type="button"
                 onClick={cancel}
                 disabled={busy}
-                className="mt-1 text-xs font-semibold text-muted-foreground underline-offset-2 hover:underline disabled:opacity-50"
+                className="press mt-1 text-xs font-semibold text-muted-foreground underline-offset-2 hover:underline disabled:opacity-50"
               >
                 {t('Anuluj zmianę')}
               </button>
@@ -210,11 +211,11 @@ function EmailSection({ userProfile }: { userProfile: UserProfile }) {
           <Button
             type="button"
             variant="secondary"
-            className="h-10 w-full rounded-full font-semibold"
+            className="h-10 w-full font-semibold"
             disabled={busy || !value.trim()}
             onClick={send}
           >
-            {busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {busy && <Loader2 className="h-4 w-4 animate-spin" />}
             {t('Wyślij link potwierdzający')}
           </Button>
         </div>
@@ -301,30 +302,15 @@ function ProfileEditForm({ userProfile, measuredWeight }: { userProfile: UserPro
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>{t('Płeć')}</FormLabel>
-                  <div role="radiogroup" aria-label={t('Płeć')} className="grid grid-cols-3 gap-2">
-                    {GENDERS.map(option => {
-                      const selected = field.value === option.value;
-                      return (
-                        <button
-                          key={option.value}
-                          type="button"
-                          role="radio"
-                          aria-checked={selected}
-                          disabled={option.disabled && !selected}
-                          onClick={() => {
-                            haptic('tap');
-                            field.onChange(option.value);
-                          }}
-                          className={cn(
-                            'h-11 rounded-xl text-sm font-semibold ring-1 transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-                            selected ? 'bg-primary/15 text-primary ring-primary' : 'bg-secondary/60 ring-transparent'
-                          )}
-                        >
-                          {option.label}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <SegmentedControl
+                    label={t('Płeć')}
+                    options={GENDERS.map(option => ({ ...option, disabled: option.disabled && field.value !== option.value }))}
+                    value={field.value}
+                    onChange={gender => {
+                      haptic('tap');
+                      field.onChange(gender);
+                    }}
+                  />
                   <FormMessage />
                 </FormItem>
               )}
@@ -415,7 +401,7 @@ function ProfileEditForm({ userProfile, measuredWeight }: { userProfile: UserPro
                             field.onChange(level.value);
                           }}
                           className={cn(
-                            'flex w-full items-center gap-3 rounded-xl p-3 text-left ring-1 transition-colors',
+                            'press-card flex w-full items-center gap-3 rounded-xl p-3 text-left ring-1 transition-colors',
                             selected ? 'bg-primary/15 ring-primary' : 'bg-secondary/60 ring-transparent'
                           )}
                         >
@@ -483,17 +469,17 @@ function ProfileEditForm({ userProfile, measuredWeight }: { userProfile: UserPro
           <Button
             type="button"
             variant="secondary"
-            className="h-11 flex-1 rounded-full font-semibold"
+            className="h-11 flex-1 font-semibold"
             onClick={() => navigate('/athlete/you')}
           >
             {t('Anuluj')}
           </Button>
           <Button
             type="submit"
-            className="h-11 flex-[2] rounded-full font-semibold"
+            className="h-11 flex-[2] font-semibold"
             disabled={form.formState.isSubmitting || !form.formState.isDirty}
           >
-            {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {form.formState.isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
             {t('Zapisz zmiany')}
           </Button>
         </div>
@@ -516,7 +502,7 @@ export default function ProfileEditPage() {
   const ready = Boolean(userProfile) && !(measurementsLoading && !latestMeasurements);
 
   return (
-    <div className="page space-y-5">
+    <div className="page space-y-4">
       {userProfile && ready ? (
         <>
           <EmailSection userProfile={userProfile} />

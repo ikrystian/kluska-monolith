@@ -4,11 +4,12 @@ import { useLocation } from 'react-router-dom';
 const STORAGE_KEY = 'athlete-spa:recent-routes';
 const MAX_ENTRIES = 4;
 
-/** Screens reachable from the bottom bar don't belong in a shortcut list. */
+/** Screens reachable from the bottom bar or the header don't belong in a shortcut list. */
 const EXCLUDED = new Set([
   '/athlete/dashboard',
   '/athlete/log',
   '/athlete/social',
+  '/athlete/chat',
   '/athlete/menu',
   '/athlete/you',
   '/athlete/you/edit',
@@ -23,7 +24,7 @@ function read(): string[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === 'string') : [];
+    return Array.isArray(parsed) ? parsed.filter((v): v is string => typeof v === 'string' && !EXCLUDED.has(v)) : [];
   } catch {
     return [];
   }

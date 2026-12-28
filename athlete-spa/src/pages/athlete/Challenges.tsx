@@ -3,11 +3,10 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Footprints, Plus, Trophy, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { EmptyState } from '@/components/ui/section';
+import { EmptyState, SectionHeader } from '@/components/ui/section';
 import { useUser } from '@/lib/db-hooks';
 import { useFriends } from '@/lib/friends';
 import { haptic } from '@/lib/haptics';
-import { cn } from '@/lib/utils';
 import {
   challengeBucket,
   challengeResult,
@@ -17,7 +16,9 @@ import {
 } from '@/lib/challenges';
 import { ChallengeCard } from '@/components/challenges/ChallengeCard';
 import { ChallengeSheet } from '@/components/challenges/ChallengeSheet';
+import { LoadError } from '@/components/ui/states';
 import { plural, t, tc } from '@/i18n';
+import { photos } from '@/lib/photos';
 
 const HISTORY_PREVIEW = 5;
 
@@ -77,13 +78,13 @@ export default function ChallengesPage() {
   );
 
   return (
-    <div className="page space-y-5">
+    <div className="page space-y-6">
       <section className="grid grid-cols-[1fr_auto] gap-2.5">
         <button
           type="button"
           onClick={() => openSheet()}
           data-tour="challenges-new"
-          className="flex min-w-0 items-center justify-between gap-3 rounded-2xl bg-lime p-4 text-left text-lime-foreground transition-transform active:scale-[0.98]"
+          className="flex min-w-0 items-center justify-between gap-3 rounded-2xl bg-lime p-4 text-left text-lime-foreground ring-1 ring-inset ring-white/10 press-card"
         >
           <span className="min-w-0">
             <span className="block text-[13px] font-semibold opacity-75">{t('Wyścig ze znajomym')}</span>
@@ -115,15 +116,7 @@ export default function ChallengesPage() {
       </section>
 
       {error && !challenges ? (
-        <EmptyState
-          icon={Footprints}
-          title={t('Nie udało się wczytać wyzwań')}
-          action={
-            <Button size="sm" variant="outline" onClick={() => mutate()}>
-              {t('Spróbuj ponownie')}
-            </Button>
-          }
-        />
+        <LoadError onRetry={() => mutate()} title={t('Nie udało się wczytać wyzwań')} />
       ) : isLoading && !challenges ? (
         <div className="space-y-3">
           {Array.from({ length: 3 }).map((_, i) => (
@@ -131,7 +124,7 @@ export default function ChallengesPage() {
           ))}
         </div>
       ) : total === 0 ? (
-        <EmptyState
+        <EmptyState photo={photos.race}
           icon={Footprints}
           title={t('Żadnych wyzwań… jeszcze')}
           description={
@@ -179,7 +172,7 @@ export default function ChallengesPage() {
       <section className="rounded-2xl bg-card/60 p-4 text-xs leading-relaxed text-muted-foreground">
         <p className="mb-1 text-sm font-semibold text-foreground">{t('Zasady')}</p>
         {t(
-          'Wyścig startuje, gdy znajomy przyjmie wyzwanie. Liczą się biegi zapisane w aplikacji i zsynchronizowane ze Stravy (ten sam bieg z obu źródeł liczy się raz). Wygrywa ten, kto pierwszy przebiegnie zadany dystans. Jeśli do terminu nikt nie dobiegnie do celu, wygrywa ten, kto przebiegł więcej. Zwycięzca dostaje FitCoiny.'
+          'Wyścig startuje, gdy znajomy przyjmie wyzwanie. Liczą się biegi zapisane w aplikacji. Biegów ze Stravy nie doliczamy, bo jej zasady nie pozwalają pokazywać ich innym osobom. Wygrywa ten, kto pierwszy przebiegnie zadany dystans. Jeśli do terminu nikt nie dobiegnie do celu, wygrywa ten, kto przebiegł więcej. Zwycięzca dostaje FitCoiny.'
         )}
       </section>
 
@@ -207,11 +200,8 @@ function Group({
   if (items.length === 0) return null;
   return (
     <section>
-      <div className="mb-2.5 flex items-baseline gap-2 px-1">
-        <h2 className={cn('text-[15px] font-semibold', accent && 'text-primary')}>{title}</h2>
-        <span className="text-xs font-semibold tabular-nums text-muted-foreground">{items.length}</span>
-      </div>
-      <ul className="space-y-3">{children}</ul>
+      <SectionHeader title={title} count={items.length} accent={accent} />
+      <ul className="stagger-rise space-y-3">{children}</ul>
     </section>
   );
 }

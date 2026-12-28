@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The stats widget below StatsWidgetProvider.WIDE_MIN_DP of width; widget_stats.xml is the wide one and shares its ids. The numbers are samples for the widget picker. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/stats_widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/stats_widget_emoji"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:importantForAccessibility="no"
+            android:includeFontPadding="false"
+            android:text="🔥"
+            android:textSize="24sp" />
+
+        <TextView
+            android:id="@+id/stats_widget_number"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="12"
+            android:textColor="@color/widget_text"
+            android:textSize="32sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/stats_widget_caption"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="@string/stats_preview_caption"
+        android:textColor="@color/widget_text_muted"
+        android:textSize="11sp" />
+
+    <!-- What to go for today (Motivation) -->
+    <TextView
+        android:id="@+id/stats_widget_line"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:gravity="center_vertical"
+        android:maxLines="1"
+        android:text="@string/stats_line_today_done"
+        android:textColor="@color/widget_text"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <!-- This week's challenges: workouts, volume, active days -->
+    <LinearLayout
+        android:id="@+id/stats_widget_quests"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:orientation="horizontal">
+
+        <ProgressBar
+            android:id="@+id/stats_widget_workouts"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="0dp"
+            android:layout_height="5dp"
+            android:layout_weight="1"
+            android:max="3"
+            android:progress="2"
+            android:progressDrawable="@drawable/widget_progress" />
+
+        <ProgressBar
+            android:id="@+id/stats_widget_volume"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="0dp"
+            android:layout_height="5dp"
+            android:layout_marginStart="5dp"
+            android:layout_weight="1"
+            android:max="10"
+            android:progress="6"
+            android:progressDrawable="@drawable/pet_widget_bar_hunger" />
+
+        <ProgressBar
+            android:id="@+id/stats_widget_days"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="0dp"
+            android:layout_height="5dp"
+            android:layout_marginStart="5dp"
+            android:layout_weight="1"
+            android:max="4"
+            android:progress="3"
+            android:progressDrawable="@drawable/pet_widget_bar_form" />
+    </LinearLayout>
+</LinearLayout>

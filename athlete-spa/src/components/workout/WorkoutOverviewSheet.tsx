@@ -1,5 +1,6 @@
 'use client';
 
+import { Fragment } from 'react';
 import {
   Sheet,
   SheetContent,
@@ -9,7 +10,8 @@ import {
 } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Check, Dumbbell, Plus, Trash2, ArrowRight } from 'lucide-react';
+import { Check, Plus, Trash2 } from 'lucide-react';
+import { SupersetBadge, SupersetLinkButton } from '@/components/workout/SupersetMarks';
 import { AddExerciseSheet } from '@/components/workout/AddExerciseSheet';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
@@ -20,6 +22,8 @@ import { t } from '@/i18n';
 export interface WorkoutOverviewExercise {
   exerciseId: string;
   name: string;
+  supersetLabel?: string | null;
+  linkedWithNext?: boolean;
   sets: {
     number?: number;
     type?: SetType;
@@ -39,6 +43,7 @@ interface WorkoutOverviewSheetProps {
   onJumpToSet: (exerciseIndex: number, setIndex: number) => void;
   onAddExercise?: (exerciseId: string, exercise?: Exercise) => void;
   onRemoveExercise?: (exerciseIndex: number) => void;
+  onToggleSuperset?: (exerciseIndex: number) => void;
   onFinishWorkout?: () => void;
 }
 
@@ -51,6 +56,7 @@ export function WorkoutOverviewSheet({
   onJumpToSet,
   onAddExercise,
   onRemoveExercise,
+  onToggleSuperset,
   onFinishWorkout,
 }: WorkoutOverviewSheetProps) {
   const totalSets = exercises.reduce((acc, ex) => acc + (ex.sets?.length || 0), 0);
@@ -82,7 +88,7 @@ export function WorkoutOverviewSheet({
               {t('Wybierz serię, aby natychmiast do niej przejść.')}
             </SheetDescription>
           </SheetHeader>
-          <Progress value={progressPercent} className="h-1.5 mt-3" />
+          <Progress value={progressPercent} className="mt-3" />
         </div>
 
         {/* Exercises List */}
@@ -93,8 +99,8 @@ export function WorkoutOverviewSheet({
             const isAllDone = ex.sets.length > 0 && exCompletedSets === ex.sets.length;
 
             return (
+              <Fragment key={ex.exerciseId || exIndex}>
               <div
-                key={ex.exerciseId || exIndex}
                 className={cn(
                   'rounded-2xl border p-3.5 transition-all',
                   isCurrentExercise
@@ -117,6 +123,7 @@ export function WorkoutOverviewSheet({
                     >
                       {isAllDone ? <Check className="h-3.5 w-3.5" /> : exIndex + 1}
                     </span>
+                    <SupersetBadge label={ex.supersetLabel} />
                     <h3 className="font-display text-base font-bold uppercase tracking-tight truncate text-foreground">
                       {ex.name}
                     </h3>
@@ -133,7 +140,7 @@ export function WorkoutOverviewSheet({
                           haptic('tap');
                           onRemoveExercise(exIndex);
                         }}
-                        className="ml-1 p-1 text-muted-foreground hover:text-destructive rounded-lg transition-colors"
+                        className="press ml-1 p-1 text-muted-foreground hover:text-destructive rounded-lg transition-colors"
                         aria-label={t('Usuń {name}', { name: ex.name })}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -154,7 +161,7 @@ export function WorkoutOverviewSheet({
                         type="button"
                         onClick={() => handleSelectSet(exIndex, setIdx)}
                         className={cn(
-                          'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold tabular-nums transition-all active:scale-95 border',
+                          'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold tabular-nums transition-all press border',
                           set.completed
                             ? 'border-volt/30 bg-volt/15 text-volt'
                             : isCurrent
@@ -178,12 +185,16 @@ export function WorkoutOverviewSheet({
                   })}
                 </div>
               </div>
+              {onToggleSuperset && exIndex < exercises.length - 1 && (
+                <SupersetLinkButton linked={!!ex.linkedWithNext} onToggle={() => onToggleSuperset(exIndex)} />
+              )}
+              </Fragment>
             );
           })}
         </div>
 
         {/* Footer Actions */}
-        <div className="p-4 border-t border-border/60 bg-background/95 backdrop-blur flex items-center gap-2.5">
+        <div className="p-4 border-t border-border/60 bg-background/95 flex items-center gap-2.5">
           {onAddExercise && (
             <AddExerciseSheet
               onAddExercise={onAddExercise}

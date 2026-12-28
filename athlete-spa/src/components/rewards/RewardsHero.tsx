@@ -1,89 +1,87 @@
 import { Link } from 'react-router-dom';
-import { ChevronRight, Coins, Flame, Medal } from 'lucide-react';
-import type { LucideIcon } from 'lucide-react';
-import { Progress } from '@/components/ui/progress';
+import { Coins, Flame, Medal } from 'lucide-react';
 import { pluralForm } from '@/lib/plural';
+import { photos } from '@/lib/photos';
 import { t } from '@/i18n';
 import type { RewardsOverview } from '@/hooks/useRewards';
-import { formatNumber, formatVolume, tint } from './reward-meta';
+import { formatNumber, formatVolume } from './reward-meta';
+import { Stat, StatRow } from '@/components/ui/stat';
+import { PhotoBackdrop } from '@/components/ui/photo-banner';
+import { RowChevron } from '@/components/ui/pill';
+import { Progress } from '@/components/ui/progress';
 
-function Counter({ icon: Icon, color, value, label }: { icon: LucideIcon; color: string; value: string; label: string }) {
-  return (
-    <div className="rounded-xl bg-background/60 px-3 py-2.5">
-      <p className="flex items-center gap-1.5">
-        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md" style={{ background: tint(color, 16), color }}>
-          <Icon className="h-3.5 w-3.5" />
-        </span>
-        <span className="font-display text-xl font-bold leading-none tabular-nums">{value}</span>
-      </p>
-      <p className="mt-1.5 truncate text-xs text-muted-foreground">{label}</p>
-    </div>
-  );
-}
-
-function Lifetime({ value, unit, label }: { value: string; unit?: string; label: string }) {
-  return (
-    <div className="min-w-0">
-      <p className="font-display text-2xl font-bold leading-none tabular-nums">
-        {value}
-        {unit && <span className="ml-1 font-body text-xs font-semibold text-muted-foreground">{unit}</span>}
-      </p>
-      <p className="mt-1 truncate text-xs text-muted-foreground">{label}</p>
-    </div>
-  );
-}
-
-/** Poziom, seria i dorobek „od początku” — to, za co aplikacja nagradza. */
+/**
+ * Poziom, seria i dorobek „od początku” — to, za co aplikacja nagradza.
+ * Poziom stoi na zdjęciu odpoczynku na bieżni: to, co już wybiegane.
+ */
 export function RewardsHero({ overview }: { overview: RewardsOverview }) {
   const { profile, stats } = overview;
-  const xpPercent = profile.xpForNextLevel > 0 ? (profile.currentXP / profile.xpForNextLevel) * 100 : 0;
+  const xpPercent = profile.xpForNextLevel > 0 ? Math.min(100, (profile.currentXP / profile.xpForNextLevel) * 100) : 0;
+  const xpLeft = Math.max(0, profile.xpForNextLevel - profile.currentXP);
   const volume = formatVolume(stats.totalVolumeKg);
 
   return (
-    <section className="rounded-2xl bg-card p-4">
-      <div className="flex items-end justify-between gap-3">
-        <p className="flex items-baseline gap-1.5">
-          <span className="text-sm font-semibold text-muted-foreground">{t('Poziom')}</span>
-          <span className="font-display text-[2.5rem] font-bold leading-none tabular-nums">{profile.level}</span>
-        </p>
-        <p className="pb-1 text-xs font-medium tabular-nums text-muted-foreground">
-          {formatNumber(profile.currentXP, 0)} / {formatNumber(profile.xpForNextLevel, 0)} XP
-        </p>
-      </div>
-      <Progress value={xpPercent} className="mt-2 h-2 bg-foreground/10" />
+    <section>
+      <div className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900">
+        <PhotoBackdrop src={photos.restTrack} eager />
 
-      <div className="mt-3.5 grid grid-cols-3 gap-2">
-        <Counter
-          icon={Flame}
-          color="hsl(var(--primary))"
-          value={String(profile.streakDays)}
-          label={t('{days} serii', { days: pluralForm(profile.streakDays, 'dzień', 'dni', 'dni') })}
-        />
-        <Counter
-          icon={Medal}
-          color="hsl(var(--social))"
-          value={`${profile.achievementCount}/${profile.achievementTotal}`}
-          label={t('Osiągnięcia')}
-        />
-        <Counter icon={Coins} color="hsl(var(--food))" value={formatNumber(profile.currentFitCoins, 0)} label="FitCoins" />
+        <div className="flex min-h-[17rem] flex-col justify-end px-5 pb-5 pt-14">
+          <p className="eyebrow">{t('Cele i nagrody')}</p>
+          <div className="mt-2 flex items-end justify-between gap-3">
+            <p className="font-poster text-[4.5rem]">
+              <span className="mr-2 align-top text-[0.3em] text-foreground/80">{t('Poziom')}</span>
+              {profile.level}
+            </p>
+            <p className="pb-2 text-right text-[12px] tabular-nums text-foreground/80">
+              <span className="num block text-[1.25rem] text-foreground">
+                {formatNumber(profile.currentXP, 0)}
+                <span className="text-foreground/60">/{formatNumber(profile.xpForNextLevel, 0)}</span>
+              </span>
+              XP
+            </p>
+          </div>
+          <Progress size="sm" className="mt-3" indicatorClassName="bg-lime" value={xpPercent} aria-label={t('Postęp poziomu')} />
+          <p className="font-deck mt-2 text-[1rem] text-foreground/80">
+            {t('{xp} XP do poziomu {level}', { xp: formatNumber(xpLeft, 0), level: profile.level + 1 })}
+          </p>
+        </div>
       </div>
 
-      <div className="mt-4 border-t border-border/60 pt-3.5">
+      <StatRow
+        className="border-t-0"
+        items={[
+          {
+            icon: Flame,
+            color: 'hsl(var(--primary))',
+            value: profile.streakDays,
+            label: t('{days} serii', { days: pluralForm(profile.streakDays, 'dzień', 'dni', 'dni') }),
+          },
+          {
+            icon: Medal,
+            color: 'hsl(var(--social))',
+            value: `${profile.achievementCount}/${profile.achievementTotal}`,
+            label: t('Osiągnięcia'),
+          },
+          { icon: Coins, color: 'hsl(var(--food))', value: formatNumber(profile.currentFitCoins, 0), label: 'FitCoins' },
+        ]}
+      />
+
+      <div className="pt-3.5">
         <p className="eyebrow">{t('Twój dorobek')}</p>
         <div className="mt-2 grid grid-cols-3 gap-3">
-          <Lifetime value={volume.value} unit={volume.unit} label={t('Podniesione')} />
-          <Lifetime value={formatNumber(stats.workoutCount, 0)} label={t('Treningi')} />
-          <Lifetime value={formatNumber(stats.prCount, 0)} label={t('Rekordy')} />
+          <Stat size="sm" value={volume.value} unit={volume.unit} label={t('Podniesione')} />
+          <Stat size="sm" value={formatNumber(stats.trainingCount ?? stats.workoutCount + stats.runCount, 0)} label={t('Treningi')} />
+          <Stat size="sm" value={formatNumber(stats.prCount, 0)} label={t('Rekordy')} />
         </div>
       </div>
 
       <Link
         to="/athlete/goals?tab=rewards"
         replace
-        className="row-tap -mx-1 mt-3 flex items-center justify-between rounded-xl px-1 py-2 text-sm font-medium text-muted-foreground"
+        className="row-tap mt-3 flex items-center justify-between border-y border-border py-3 text-sm font-semibold"
       >
         {t('Wymień FitCoins na nagrody i zobacz ranking')}
-        <ChevronRight className="h-4 w-4 shrink-0" />
+        <RowChevron />
       </Link>
     </section>
   );

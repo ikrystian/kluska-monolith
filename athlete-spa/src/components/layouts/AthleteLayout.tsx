@@ -8,10 +8,14 @@ import { BottomNav } from '@/components/bottom-nav';
 import { ActiveWorkoutProvider } from '@/contexts/ActiveWorkoutContext';
 import { HeaderTitleProvider } from '@/contexts/HeaderTitleContext';
 import { ActiveWorkoutWidget } from '@/components/workout/ActiveWorkoutWidget';
+import { WorkoutTimeLimitPrompt } from '@/components/workout/WorkoutTimeLimitPrompt';
+import { AfterFirstPaint } from '@/components/after-first-paint';
 import { NativeWidgetBridge } from '@/components/native-widget-bridge';
 import { HealthSyncBridge } from '@/components/health-sync-bridge';
 import { PetNotificationsBridge } from '@/components/pet/PetNotificationsBridge';
+import { HydrationReminders } from '@/components/hydration/HydrationReminders';
 import { PetWidgetBridge } from '@/components/pet/PetWidgetBridge';
+import { StatsWidgetBridge } from '@/components/rewards/StatsWidgetBridge';
 import { UserProfileProvider, useUserProfile } from '@/contexts/UserProfileContext';
 import { useAuth, ONBOARDING_PENDING_KEY, ONBOARDING_SKIPPED_KEY } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -23,8 +27,12 @@ import { useIsTablet } from '@/hooks/useIsTablet';
 import { MENU_PATH, SidePane, getSidePanePath } from '@/components/layouts/SidePane';
 import { PullToRefreshIndicator } from '@/components/pull-to-refresh-indicator';
 import { OfflineBanner } from '@/components/offline-banner';
+import { TabPreloader } from '@/components/tab-preloader';
 import { TourHost } from '@/components/tour/TourHost';
+import { CelebrationHost } from '@/components/rewards/CelebrationHost';
 import { WhatsNewHost } from '@/components/whats-new/WhatsNewHost';
+import { keepAppForOffline } from '@/lib/app-cache';
+import { whenIdle } from '@/lib/idle';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
 import { useSnow } from '@/hooks/useSnow';
@@ -62,7 +70,11 @@ function AthleteLayoutContent() {
   // frosted stats sheet) — the nav/header chrome and page-transition wrapper
   // would just eat into that space and fight its own fixed-position layout.
   const isRunRecordPage = location.pathname.startsWith('/athlete/running/record');
-  const isImmersivePage = isOnboardingPage || isRunRecordPage;
+  // The push-ups counter is one big tap target with the phone on the floor — nothing else on screen.
+  const isPushupsSession = location.pathname === '/athlete/pushups/session';
+  // The interval stopwatch is full-screen colour, readable from across the room.
+  const isIntervalSession = location.pathname === '/athlete/intervals/session';
+  const isImmersivePage = isOnboardingPage || isRunRecordPage || isPushupsSession || isIntervalSession;
   // Active workout session hides the header and bottom nav, so the scroll area
   // drops the clearance padding it otherwise needs to sit between them.
   const isActiveWorkoutSession = location.pathname === '/athlete/log' && new URLSearchParams(location.search).has('logId');
@@ -80,7 +92,10 @@ function AthleteLayoutContent() {
   const { indicatorRef } = usePullToRefresh(scrollRef, refreshAllVisible, !isActiveWorkoutSession);
   // The header and tab bar tuck away while reading down, and return on scroll up.
   const [chromeRoot, setChromeRoot] = useState<HTMLElement | null>(null);
-  const chromeHidden = useHideOnScroll(chromeRoot, location.pathname + location.search, !isActiveWorkoutSession);
+  useHideOnScroll(chromeRoot, location.pathname + location.search, !isActiveWorkoutSession);
+
+  // Well after the first screen: it downloads all the other ones.
+  useEffect(() => whenIdle(keepAppForOffline, 5000), []);
 
   // Scroll the content container back to top on route change so the
   // page transition starts from a clean position.
@@ -152,16 +167,22 @@ function AthleteLayoutContent() {
     <ActiveWorkoutProvider>
       <HeaderTitleProvider>
         <NativeWidgetBridge />
-        <HealthSyncBridge />
-        <PetNotificationsBridge />
-        <PetWidgetBridge />
-        <TourHost />
-        <WhatsNewHost />
+        <AfterFirstPaint>
+          <HealthSyncBridge />
+          <PetNotificationsBridge />
+          <PetWidgetBridge />
+          <StatsWidgetBridge />
+          <HydrationReminders />
+          <WorkoutTimeLimitPrompt />
+          <TourHost />
+          <CelebrationHost />
+          <WhatsNewHost />
+          <TabPreloader />
+        </AfterFirstPaint>
         <div className="app-shell" data-split={isTablet ? '' : undefined}>
         {isTablet && <SidePane path={getSidePanePath(location.pathname)} />}
         <main
           ref={setChromeRoot}
-          data-chrome={chromeHidden ? 'hidden' : 'visible'}
           className="group/chrome app-column relative flex h-dvh flex-col overflow-hidden bg-background"
         >
           {snow && <WinterAmbientGlow />}
@@ -169,7 +190,7 @@ function AthleteLayoutContent() {
           <OfflineBanner />
           <PullToRefreshIndicator ref={indicatorRef} />
           {/* The padding belongs to the scroller, so content slides under the
-              frosted header and tab bar instead of stopping at their edge.
+              header and tab bar instead of stopping at their edge.
               --outlet-clearance is what the bottom bars cover: the tab bar,
               plus the mini-player while a workout runs elsewhere. */}
           <div

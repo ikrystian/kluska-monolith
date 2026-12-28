@@ -40,7 +40,7 @@ function UpdateBody({ body }: { body: string }) {
 }
 
 const CTA_CLASS =
-  'inline-flex h-10 items-center gap-0.5 self-start rounded-full bg-primary pl-4 pr-3 text-sm font-semibold text-primary-foreground transition-transform active:scale-95';
+  'inline-flex h-10 items-center gap-0.5 self-start rounded-full bg-primary pl-4 pr-3 text-sm font-semibold text-primary-foreground press';
 
 /** The button of an announcement: a screen of the app, an external page, or — for an older build — a note. */
 function UpdateAction({ update, label, onNavigate }: { update: ProductUpdate; label: string; onNavigate?: () => void }) {

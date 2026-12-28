@@ -13,9 +13,8 @@ import {
 import { useUser } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { SocialPost } from '@/lib/types';
-import { resolveMediaUrl } from '@/lib/api-client';
-import { resolveStoredImageUrl } from '@/lib/upload';
 import { LikeButton } from './LikeButton';
+import { PostMedia } from './PostMedia';
 import { SocialAvatar } from './SocialAvatar';
 import { dateLocale, t } from '@/i18n';
 
@@ -90,9 +89,9 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
   };
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-border/50 bg-card">
+    <article className="overflow-hidden rounded-2xl bg-card">
       {/* Header */}
-      <div className="flex items-center gap-3 px-4 pb-3 pt-4">
+      <div className="flex items-center gap-2 py-3 pl-4 pr-2">
         <button
           type="button"
           className="flex min-w-0 flex-1 items-center gap-3 text-left transition-opacity hover:opacity-80"
@@ -105,30 +104,32 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
               nickname: post.authorNickname,
               avatarUrl: post.authorAvatarUrl,
             }}
-            className="h-10 w-10 ring-2 ring-social/25"
+            className="h-11 w-11 shrink-0"
           />
           <div className="min-w-0">
-            <p className="truncate text-sm font-semibold">@{post.authorNickname}</p>
+            <p className="truncate text-[15px] font-semibold">@{post.authorNickname}</p>
             <p className="text-xs text-muted-foreground">{formatTimeAgo(post.createdAt)}</p>
           </div>
         </button>
 
+        <LikeButton liked={isLiked} count={post.likes?.length || 0} disabled={isLiking} onClick={handleLike} />
+
         {(isAuthor || isAdmin) && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0 rounded-full text-muted-foreground" aria-label={t('Opcje posta')}>
+              <Button variant="ghost" size="icon" className="h-10 w-10 shrink-0 rounded-full text-muted-foreground" aria-label={t('Opcje posta')}>
                 <MoreVertical className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
               {isAuthor && (
                 <DropdownMenuItem onClick={handleEdit}>
-                  <Edit className="mr-2 h-4 w-4" />
+                  <Edit className="h-4 w-4" />
                   {t('Edytuj')}
                 </DropdownMenuItem>
               )}
               <DropdownMenuItem onClick={handleDelete} className="text-destructive focus:text-destructive">
-                <Trash2 className="mr-2 h-4 w-4" />
+                <Trash2 className="h-4 w-4" />
                 {t('Usuń')}
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -136,27 +137,13 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
         )}
       </div>
 
-      {/* Description */}
+      <div className="bg-secondary">
+        <PostMedia post={post} className="block max-h-[30rem] w-full" />
+      </div>
+
       {post.description && (
-        <p className="whitespace-pre-wrap break-words px-4 pb-3 text-[15px] leading-relaxed">{post.description}</p>
+        <p className="whitespace-pre-wrap break-words p-4 text-[15px] leading-relaxed">{post.description}</p>
       )}
-
-      {/* Image */}
-      <div className="px-3">
-        <div className="overflow-hidden rounded-xl bg-secondary">
-          <img
-            src={resolveMediaUrl(resolveStoredImageUrl(post.imageUrl))}
-            alt={post.description ? t('Zdjęcie: {description}', { description: post.description }) : t('Zdjęcie z treningu')}
-            className="block max-h-[30rem] w-full object-cover"
-            loading="lazy"
-          />
-        </div>
-      </div>
-
-      {/* Action bar */}
-      <div className="mt-2 flex items-center justify-between border-t border-border/40 px-2 py-1.5">
-        <LikeButton liked={isLiked} count={post.likes?.length || 0} disabled={isLiking} onClick={handleLike} />
-      </div>
     </article>
   );
 }

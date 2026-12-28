@@ -39,7 +39,13 @@ import {
   Reward,
   RunningProgram,
   RunningSession,
+  CyclingSession,
+  PushupSession,
+  IntervalTimer,
+  WaterEntry,
   SavedMeal,
+  ShoppingItem,
+  SocialLike,
   SocialPost,
   SocialProfile,
   SocialStatus,
@@ -57,6 +63,7 @@ import {
 import CustomProduct from '@/models/CustomProduct';
 import { Ad, AdStat } from '@/models/Ad';
 import { AuditLog } from '@/models/AuditLog';
+import { ConsentRecord } from '@/models/ConsentRecord';
 import { friendshipPairKey } from '@/models/Friendship';
 
 type Flat = Record<string, unknown>;
@@ -169,7 +176,7 @@ export const SERVER_RESOURCES: Record<string, ServerResource> = {
   conversations: {
     model: Conversation,
     async beforeDelete(record) {
-      await Message.deleteMany({ conversationId: record.conversationId });
+      await Message.deleteMany({ conversationId: { $in: [String(record._id), record.conversationId] } });
     },
   },
   messages: { model: Message },
@@ -188,6 +195,9 @@ export const SERVER_RESOURCES: Record<string, ServerResource> = {
 
   runningPrograms: { model: RunningProgram },
   runningSessions: { model: RunningSession },
+  cyclingSessions: { model: CyclingSession },
+  pushupSessions: { model: PushupSession },
+  intervalTimers: { model: IntervalTimer },
   stravaActivities: { model: StravaActivity },
   challenges: { model: Challenge },
 
@@ -200,8 +210,10 @@ export const SERVER_RESOURCES: Record<string, ServerResource> = {
   savedMeals: { model: SavedMeal },
   meals: { model: Meal },
   foodDiaryEntries: { model: FoodDiaryEntry },
+  shoppingItems: { model: ShoppingItem },
   customProducts: { model: CustomProduct },
   nutritionGoals: { model: NutritionGoal },
+  waterEntries: { model: WaterEntry },
 
   goals: { model: Goal },
   habits: {
@@ -241,6 +253,7 @@ export const SERVER_RESOURCES: Record<string, ServerResource> = {
   },
   surveyResponses: { model: SurveyResponse },
   socialPosts: { model: SocialPost },
+  socialLikes: { model: SocialLike },
   socialProfiles: { model: SocialProfile },
   socialStatuses: { model: SocialStatus },
 
@@ -281,6 +294,8 @@ export const SERVER_RESOURCES: Record<string, ServerResource> = {
   appSettings: { model: AppSettings },
   spotifyAccounts: { model: SpotifyAccount },
   auditLogs: { model: AuditLog, locked: true },
+  // GDPR evidence: written by the server at registration, never edited.
+  consentRecords: { model: ConsentRecord, locked: true },
 };
 
 export function getServerResource(key: string): ServerResource | undefined {

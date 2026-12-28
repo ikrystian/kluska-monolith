@@ -59,7 +59,7 @@ function Chip({ active, onClick, children, inset }: { active: boolean; onClick: 
             aria-pressed={active}
             onClick={onClick}
             className={cn(
-                'pressable-sm min-w-0 rounded-xl px-3 py-2 text-left transition-colors',
+                'press min-w-0 rounded-xl px-3 py-2 text-left transition-colors',
                 active ? 'bg-foreground text-background' : inset ? 'bg-background/60 text-foreground' : 'bg-secondary/60 text-foreground'
             )}
         >
@@ -168,7 +168,7 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
     const [height, setHeight] = useState(profileHeight);
     const [weight, setWeight] = useState(profileWeight);
     const [activity, setActivity] = useState<EnergyProfile['activity']>('medium');
-    const [direction, setDirection] = useState<EnergyProfile['direction']>('keep');
+    const [direction, setDirection] = useState<EnergyProfile['direction'] | null>(goal ? (goal.direction ?? null) : 'keep');
 
     // Sync profile, measurements and health weight if they arrive or refresh after mount.
     useEffect(() => {
@@ -202,7 +202,7 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
     };
 
     const estimate = useMemo(
-        () => (gender ? estimateDailyCalories({ gender, age: toNumber(age), heightCm: toNumber(height), weightKg: toNumber(weight), activity, direction }) : null),
+        () => (gender ? estimateDailyCalories({ gender, age: toNumber(age), heightCm: toNumber(height), weightKg: toNumber(weight), activity, direction: direction ?? 'keep' }) : null),
         [gender, age, height, weight, activity, direction]
     );
 
@@ -215,13 +215,13 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
             const response = await apiFetch('/api/athlete/nutrition/goal', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ dailyCalories: calories, ...macros }),
+                body: JSON.stringify({ dailyCalories: calories, ...macros, direction: direction ?? undefined }),
             });
             if (!response.ok) throw new Error('Request failed');
             const data = await response.json();
             haptic('success');
             toast.success(t('Cel dzienny zapisany.'));
-            onSaved(data.goal ?? { dailyCalories: calories, ...macros, setByTrainer: false });
+            onSaved(data.goal ?? { dailyCalories: calories, ...macros, direction: direction ?? undefined, setByTrainer: false });
             onClose();
         } catch {
             toast.error(t('Nie udało się zapisać celu. Spróbuj ponownie.'));
@@ -271,6 +271,17 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
             </div>
 
             <section className="space-y-2.5">
+                <SectionLabel>{t('Kierunek')}</SectionLabel>
+                <div className="grid grid-cols-3 gap-2">
+                    {GOAL_DIRECTIONS.map((option) => (
+                        <Chip key={option.id} active={direction === option.id} onClick={() => setDirection(option.id)}>
+                            <ChipLabel title={option.label} hint={option.hint} active={direction === option.id} />
+                        </Chip>
+                    ))}
+                </div>
+            </section>
+
+            <section className="space-y-2.5">
                 <SectionLabel>{t('Podział makro · białko / węgle / tłuszcz')}</SectionLabel>
                 <div className="grid grid-cols-3 gap-2">
                     {MACRO_SPLITS.map((option) => (
@@ -318,7 +329,7 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
                     aria-expanded={calculatorOpen}
                     className="flex w-full items-center gap-3 px-3 py-3 text-left"
                 >
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-background/60 text-volt">
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-volt border border-border">
                         <Calculator className="h-[18px] w-[18px]" />
                     </span>
                     <span className="min-w-0 flex-1">
@@ -391,16 +402,6 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
                                 ))}
                             </div>
                         </div>
-                        <div>
-                            <p className="eyebrow mb-1.5">{t('Kierunek')}</p>
-                            <div className="grid grid-cols-3 gap-2">
-                                {GOAL_DIRECTIONS.map((option) => (
-                                    <Chip key={option.id} active={direction === option.id} onClick={() => setDirection(option.id)} inset>
-                                        <ChipLabel title={option.label} hint={option.hint} active={direction === option.id} />
-                                    </Chip>
-                                ))}
-                            </div>
-                        </div>
                         <div className="flex items-center gap-3 rounded-xl bg-background/60 px-3 py-2.5">
                             <p className="min-w-0 flex-1 text-xs text-muted-foreground">
                                 {estimate
@@ -414,7 +415,7 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
                                 type="button"
                                 variant="secondary"
                                 size="sm"
-                                className="shrink-0 rounded-full"
+                                className="shrink-0"
                                 disabled={!estimate || estimate === calories}
                                 onClick={() => {
                                     if (!estimate) return;
@@ -434,8 +435,8 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
                 )}
             </section>
 
-            <Button type="button" className="h-12 w-full rounded-2xl text-[15px]" onClick={handleSave} disabled={isSaving}>
-                {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            <Button type="button" className="h-12 w-full text-[15px]" onClick={handleSave} disabled={isSaving}>
+                {isSaving && <Loader2 className="h-4 w-4 animate-spin" />}
                 {t('Zapisz cel · {kcal} kcal', { kcal: formatKcal(calories) })}
             </Button>
         </div>

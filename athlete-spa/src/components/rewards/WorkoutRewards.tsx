@@ -3,6 +3,7 @@ import { ChevronRight, Flame, Sparkles, Target, TrendingUp } from 'lucide-react'
 import { plural, t } from '@/i18n';
 import type { RewardSummary } from '@/hooks/useRewards';
 import { rarityOf, rewardIcon, tint } from './reward-meta';
+import { CardHeading } from '@/components/ui/section';
 
 function Line({ icon: Icon, color, title, detail, xp }: { icon: typeof Flame; color: string; title: string; detail?: string; xp?: number }) {
   return (
@@ -25,18 +26,15 @@ export function WorkoutRewards({ rewards }: { rewards: RewardSummary }) {
 
   return (
     <section className="rounded-2xl bg-volt/10 p-4">
-      <div className="flex items-center gap-3">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-volt font-display text-lg font-bold leading-none text-volt-foreground">
-          +{rewards.xp}
-        </span>
-        <div className="min-w-0 flex-1">
-          <h3 className="text-[15px] font-bold">{t('Zdobyte w tym treningu')}</h3>
-          <p className="text-xs text-muted-foreground">
-            {t('{xp} XP · poziom {level}', { xp: rewards.xp, level: rewards.level })}
-            {records > 0 && ` · ${plural(records, 'rekord', 'rekordy', 'rekordów')}`}
-          </p>
-        </div>
-      </div>
+      <CardHeading
+        icon={
+          <span className="num grid h-10 min-w-10 shrink-0 place-items-center rounded-xl bg-volt px-1.5 text-lg text-volt-foreground">
+            +{rewards.xp}
+          </span>
+        }
+        title={t('Zdobyte w tym treningu')}
+        note={`${t('{xp} XP · poziom {level}', { xp: rewards.xp, level: rewards.level })}${records > 0 ? ` · ${plural(records, 'rekord', 'rekordy', 'rekordów')}` : ''}`}
+      />
 
       <ul className="mt-3 space-y-2">
         {rewards.levelUp && (

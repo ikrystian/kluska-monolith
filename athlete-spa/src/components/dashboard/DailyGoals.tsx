@@ -1,111 +1,41 @@
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import type { ReactNode } from 'react';
-import { Beef, Check, ChevronRight, Dumbbell, Flame, ListChecks, Target, Utensils, type LucideIcon } from 'lucide-react';
+import { Check } from 'lucide-react';
+import { staggerDelay } from '@/components/motion';
 import { cn } from '@/lib/utils';
+import { useColorScheme } from '@/lib/color-scheme';
 import { plural, t } from '@/i18n';
 import { useSnow } from '@/hooks/useSnow';
 import { CardFrostHighlight, SnowflakeMark } from '@/components/winter/WinterAccents';
+import { SectionHeader } from '@/components/ui/section';
+import { PhotoBackdrop } from '@/components/ui/photo-banner';
 import trainingBg from '@/assets/goals/training.webp';
 import caloriesBg from '@/assets/goals/calories.webp';
 import mealsBg from '@/assets/goals/meals.webp';
 import proteinBg from '@/assets/goals/protein.webp';
 import habitsBg from '@/assets/goals/habits.webp';
 
-export type DailyGoalTone = 'primary' | 'run' | 'food' | 'volt';
+export type DailyGoalId = 'training' | 'calories' | 'meals' | 'protein' | 'habits';
+export type DailyGoalTone = 'primary' | 'protein' | 'food' | 'volt';
 
 export interface DailyGoal {
-  id: string;
+  id: DailyGoalId;
   label: string;
-  /** Where the goal stands, in the user's own units: "78 / 130 g", "o 18:00". */
-  hint: string;
+  /** What the tile shouts: "990", "18:00", "Zrobiony". */
+  value: string;
+  /** The small line under the value: "z 2400 kcal", the workout's name. */
+  detail: string;
   /** How far along the goal is, 0–1. Reaching 1 ticks it off. */
   progress: number;
+  /** Countable goals (3 meals, 5 habits) get one gauge segment per step. */
+  steps?: number;
   tone: DailyGoalTone;
   href: string;
   state?: unknown;
 }
 
-/** The ring wears the goal's domain color while it fills; a ticked-off goal is always lime. */
-const RING: Record<DailyGoalTone, string> = {
-  primary: 'stroke-primary',
-  run: 'stroke-run',
-  food: 'stroke-food',
-  volt: 'stroke-volt',
-};
-
-const SIZE = 44;
-const STROKE = 4;
-const RADIUS = (SIZE - STROKE) / 2;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
-
-const isDone = (goal: DailyGoal) => goal.progress >= 1;
-
-/** A ring that fills up as the goal gets closer, then snaps into a tick. */
-function GoalRing({ progress, tone, done, children }: { progress: number; tone: DailyGoalTone; done: boolean; children?: ReactNode }) {
-  const reduceMotion = useReducedMotion();
-  const spring = reduceMotion ? { duration: 0 } : { type: 'spring' as const, stiffness: 260, damping: 24 };
-
-  if (done) {
-    return (
-      <motion.span
-        initial={reduceMotion ? false : { scale: 0.6 }}
-        animate={{ scale: 1 }}
-        transition={spring}
-        className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-lime"
-      >
-        <Check className="h-5 w-5" strokeWidth={3.5} />
-      </motion.span>
-    );
-  }
-
-  const fraction = Math.max(0, Math.min(1, progress));
-  return (
-    <span className="relative grid h-11 w-11 shrink-0 place-items-center">
-      <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} className="absolute inset-0 -rotate-90" aria-hidden>
-        <circle cx={SIZE / 2} cy={SIZE / 2} r={RADIUS} fill="none" strokeWidth={STROKE} className="stroke-secondary" />
-        {fraction > 0 && (
-          <motion.circle
-            cx={SIZE / 2}
-            cy={SIZE / 2}
-            r={RADIUS}
-            fill="none"
-            strokeWidth={STROKE}
-            strokeLinecap="round"
-            strokeDasharray={CIRCUMFERENCE}
-            initial={false}
-            animate={{ strokeDashoffset: CIRCUMFERENCE * (1 - fraction) }}
-            transition={spring}
-            className={RING[tone]}
-          />
-        )}
-      </svg>
-      {children}
-    </span>
-  );
-}
-
-/** Each goal's glyph, sitting inside its ring. Keyed by goal id so callers stay plain data. */
-const ICONS: Record<string, LucideIcon> = {
-  training: Dumbbell,
-  calories: Flame,
-  meals: Utensils,
-  protein: Beef,
-  habits: ListChecks,
-};
-
-const ICON_TONE: Record<DailyGoalTone, string> = {
-  primary: 'text-primary',
-  run: 'text-run',
-  food: 'text-food',
-  volt: 'text-volt',
-};
-
-/**
- * Each goal's generated background (src/assets/goals), with its motif on the right. A card-colored scrim
- * sits on top, fading out toward the motif, so the label and hint stay readable in both themes.
- */
-const BACKGROUNDS: Record<string, string> = {
+/** Wide dark photos with the subject in the right half, so a half-width tile shows just the subject. */
+const PHOTO: Record<DailyGoalId, string> = {
   training: trainingBg,
   calories: caloriesBg,
   meals: mealsBg,
@@ -115,111 +45,120 @@ const BACKGROUNDS: Record<string, string> = {
 
 const FILL: Record<DailyGoalTone, string> = {
   primary: 'bg-primary',
-  run: 'bg-run',
+  // The same colour as protein in the food diary (`MACROS`).
+  protein: 'bg-[hsl(var(--chart-1))]',
   food: 'bg-food',
   volt: 'bg-volt',
 };
 
+/** Past this many steps the segments get too thin to count, so the gauge is one bar. */
+const MAX_SEGMENTS = 8;
+
+const isDone = (goal: DailyGoal) => goal.progress >= 1;
 const clamp01 = (value: number) => Math.max(0, Math.min(1, value));
 
+function Gauge({ goal, index }: { goal: DailyGoal; index: number }) {
+  const reduceMotion = useReducedMotion();
+  const done = isDone(goal);
+  const segments = goal.steps && goal.steps <= MAX_SEGMENTS ? goal.steps : 1;
+  const filled = clamp01(goal.progress) * segments;
+
+  return (
+    <span aria-hidden className="mt-4 flex gap-1">
+      {Array.from({ length: segments }, (_, i) => (
+        <span key={i} className={"h-1.5 flex-1 overflow-hidden rounded-full bg-white/25"}>
+          <motion.span
+            className={cn('block h-full rounded-full', done ? 'bg-lime' : FILL[goal.tone])}
+            initial={reduceMotion ? false : { width: 0 }}
+            animate={{ width: `${clamp01(filled - i) * 100}%` }}
+            transition={staggerDelay(index + i)}
+          />
+        </span>
+      ))}
+    </span>
+  );
+}
+
+function GoalTile({ goal, index, wide }: { goal: DailyGoal; index: number; wide: boolean }) {
+  const [accent] = useColorScheme();
+  const done = isDone(goal);
+  // Digits are narrow enough to go big; a word has to fit half the screen in any language.
+  const numeric = /^\d/.test(goal.value);
+  const summary = `${goal.label}: ${goal.value} ${goal.detail}`;
+
+  return (
+    <li className={cn('min-w-0', wide && 'col-span-2')}>
+      <Link
+        to={goal.href}
+        state={goal.state}
+        aria-label={done ? t('{summary}, zaliczone', { summary }) : summary}
+        // The photo is dark in both themes, so the tile takes the dark accents of the active scheme.
+        data-accent={accent}
+        className={cn(
+          'dark on-photo press-card relative isolate flex h-full flex-col overflow-hidden rounded-2xl bg-neutral-900 p-4',
+          wide ? 'min-h-[10rem]' : 'min-h-[12.5rem]'
+        )}
+      >
+        <PhotoBackdrop src={PHOTO[goal.id]} eager focus="100% 50%" />
+        {done && <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] border-2 border-lime" />}
+
+        <span className="flex h-6 items-center justify-between gap-2">
+          <span className="min-w-0 truncate text-[0.9375rem] font-semibold">{goal.label}</span>
+          {done && (
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-lime text-lime-foreground">
+              <Check className="h-3.5 w-3.5" strokeWidth={3.5} />
+            </span>
+          )}
+        </span>
+
+        <span className={cn('num mt-auto block truncate pt-4', numeric ? 'text-[3.25rem]' : 'text-[2.125rem]')}>{goal.value}</span>
+        <span className="mt-1 block truncate text-[13px] tabular-nums text-foreground/85">{goal.detail}</span>
+        <Gauge goal={goal} index={index} />
+      </Link>
+    </li>
+  );
+}
+
 /**
- * "Cele dnia": today's handful of targets as a glanceable board. A segmented
- * bar sums the day up (one segment per goal), and each goal is a thumb-sized
- * tile with a ring that fills as the day goes on; done tiles turn lime.
- * Tapping a tile opens the screen where the goal gets done.
+ * "Cele dnia": today's targets as roomy tiles, two in a row. Each one leads with
+ * the actual number over the goal's own photo and closes with a gauge; a
+ * ticked-off goal gets a lime frame and a check. With an odd number of goals the first tile takes a full row, so
+ * the grid never ends with a hole. Tapping a tile opens the screen where the
+ * goal gets done.
  */
 export function DailyGoals({ goals }: { goals: DailyGoal[] }) {
   const snow = useSnow();
   if (goals.length === 0) return null;
 
-  const doneCount = goals.filter(isDone).length;
-  const left = goals.length - doneCount;
-  const allDone = left === 0;
-  // An odd count would leave a hole in the 2-column grid, so the first goal goes full width.
-  const hasWideTile = goals.length % 2 === 1;
+  const left = goals.filter(goal => !isDone(goal)).length;
+  const odd = goals.length % 2 === 1;
 
   return (
-    <section
-      className={cn(
-        'relative overflow-hidden rounded-2xl bg-card p-4',
-        allDone ? 'ring-1 ring-inset ring-volt/40' : snow && 'ring-1 ring-inset ring-sky-300/25 dark:ring-sky-200/15'
-      )}
-    >
+    <section className="relative">
       {snow && <CardFrostHighlight />}
-      <div className="flex items-end justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="flex items-center gap-1.5 text-[15px] font-semibold">
-            <span>{t('Cele dnia')}</span>
+      <SectionHeader
+        title={
+          <span className="flex items-center gap-1.5">
+            {t('Cele dnia')}
             {snow && <SnowflakeMark className="h-3.5 w-3.5 shrink-0 text-sky-400/80 dark:text-sky-300/80" />}
-          </h2>
-          <p className={cn('mt-0.5 truncate text-xs', allDone ? 'font-semibold text-volt' : 'text-muted-foreground')}>
-            {allDone
-              ? t('Komplet. Dobra robota!')
-              : doneCount === 0
-                ? t('{goals} na dziś', { goals: plural(left, 'cel', 'cele', 'celów') })
-                : t('Jeszcze {goals} do zamknięcia dnia', { goals: plural(left, 'cel', 'cele', 'celów') })}
-          </p>
-        </div>
-        <p className="shrink-0 font-display leading-none tabular-nums" aria-label={t('{done} z {total} zaliczone', { done: doneCount, total: goals.length })}>
-          <span className={cn('text-[2rem] font-bold', allDone && 'text-volt')}>{doneCount}</span>
-          <span className="text-lg font-semibold text-muted-foreground">/{goals.length}</span>
-        </p>
-      </div>
+          </span>
+        }
+        note={
+          left === 0 ? (
+            <span className="text-volt">{t('Komplet. Dobra robota!')}</span>
+          ) : left === goals.length ? (
+            t('{goals} na dziś', { goals: plural(left, 'cel', 'cele', 'celów') })
+          ) : (
+            t('Jeszcze {goals} do zamknięcia dnia', { goals: plural(left, 'cel', 'cele', 'celów') })
+          )
+        }
+      />
 
-      {/* The day at a glance: one segment per goal, filling in that goal's color. */}
-      <div className="mt-3 flex gap-1" aria-hidden>
-        {goals.map(goal => {
-          const done = isDone(goal);
-          return (
-            <span key={goal.id} className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary">
-              <span
-                className={cn('block h-full rounded-full transition-[width] duration-500', done ? 'bg-lime' : FILL[goal.tone])}
-                style={{ width: `${clamp01(goal.progress) * 100}%` }}
-              />
-            </span>
-          );
-        })}
-      </div>
-
-      <ul className="mt-3 grid grid-cols-2 gap-2 goals-for-today" aria-label={t('Cele na dziś')}>
-        {goals.map((goal, index) => {
-          const done = isDone(goal);
-          const wide = hasWideTile && index === 0;
-          const Icon = ICONS[goal.id] ?? Target;
-          const background = BACKGROUNDS[goal.id];
-          return (
-            <li key={goal.id} className={cn(wide && 'col-span-2')}>
-              <Link
-                to={goal.href}
-                state={goal.state}
-                className={cn(
-                  'flex h-full min-h-[4.5rem] gap-3 overflow-hidden rounded-xl bg-cover bg-right p-3 transition-transform active:scale-[0.98]',
-                  wide ? 'items-center' : 'flex-col',
-                  !background && (done ? 'bg-lime/10' : 'bg-secondary/60')
-                )}
-                style={background ? {
-                  backgroundImage: `linear-gradient(to right, hsl(var(--card) / 0.94), hsl(var(--card) / 0.35)), url(${background})`,
-                } : undefined}
-                aria-label={done ? t('{label}: {hint}, zaliczone', { label: goal.label, hint: goal.hint }) : t('{label}: {hint}', { label: goal.label, hint: goal.hint })}
-              >
-                <span className="flex items-center justify-between gap-2">
-                  <GoalRing progress={goal.progress} tone={goal.tone} done={done}>
-                    <Icon className={cn('h-[18px] w-[18px]', ICON_TONE[goal.tone])} strokeWidth={2.25} />
-                  </GoalRing>
-                  {!wide && <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[15px] font-semibold leading-tight">{goal.label}</span>
-                  <span className={cn('mt-0.5 block truncate text-xs tabular-nums', done ? 'text-foreground/70' : 'text-muted-foreground')}>
-                    {goal.hint}
-                  </span>
-                </span>
-                {wide && <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      <ol className="grid grid-cols-2 gap-3" aria-label={t('Cele na dziś')}>
+        {goals.map((goal, index) => (
+          <GoalTile key={goal.id} goal={goal} index={index} wide={odd && index === 0} />
+        ))}
+      </ol>
     </section>
   );
 }

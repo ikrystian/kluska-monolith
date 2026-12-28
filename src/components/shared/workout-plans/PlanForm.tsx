@@ -112,6 +112,7 @@ const workoutToCustomValue = (workout: Workout): NonNullable<CustomDayValues> =>
         exercise: series.exercise,
         tempo: series.tempo,
         tip: series.tip ?? '',
+        supersetId: series.supersetId,
         sets: series.sets.map(set => ({
             reps: set.reps ?? 0,
             weight: set.weight ?? 0,
@@ -130,6 +131,7 @@ const customValueToWorkout = (custom: NonNullable<CustomDayValues>, level: Train
         exercise: series.exercise,
         tempo: series.tempo,
         tip: series.tip,
+        supersetId: series.supersetId,
         sets: series.sets.map((set, idx) => ({
             number: idx + 1,
             type: SetType.WorkingSet,

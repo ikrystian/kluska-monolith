@@ -92,8 +92,10 @@ export interface RunningSession {
   ownerId: string;
   /** Encoded route from the in-app GPS tracker; absent for manually entered runs. */
   polyline?: string;
-  /** Raw per-second GPS samples backing `polyline`. */
+  /** GPS samples backing `polyline`, moved onto the map's paths once `routeMatchedAt` is set. */
   points?: RunningTrackPoint[];
+  /** When the route was corrected against the map (lib/run-route-correction). */
+  routeMatchedAt?: string;
   /** Training selected for this run, if any. */
   programId?: string;
   /** Snapshot of the program's name at run time. */
@@ -103,6 +105,162 @@ export interface RunningSession {
   title?: string;
   /** Nagrody przyznane przez serwer przy zapisie biegu. */
   rewards?: import('./pet').RunRewardSummary;
+}
+
+/** `stationary` — indoor bike, entered by hand; `outdoor` — road/trail ride (GPS tracking later). */
+export type CyclingRideType = 'stationary' | 'outdoor';
+/** `gps` and `strava` are reserved for the outdoor tracker and imports. */
+export type CyclingSource = 'manual' | 'gps' | 'strava';
+
+export interface CyclingSession {
+  id: string;
+  ownerId: string;
+  rideType: CyclingRideType;
+  source: CyclingSource;
+  date: string;
+  /** Moving time in minutes. */
+  duration: number;
+  /** Kilometres; optional — not every stationary bike shows one. */
+  distance?: number;
+  /** km/h */
+  avgSpeed?: number;
+  maxSpeed?: number;
+  /** Watts. */
+  avgPower?: number;
+  maxPower?: number;
+  /** rpm */
+  avgCadence?: number;
+  avgHeartRate?: number;
+  maxHeartRate?: number;
+  calories?: number;
+  /** Resistance level shown by the stationary bike. */
+  resistance?: number;
+  /** Metres climbed — outdoor rides. */
+  elevationGain?: number;
+  name?: string;
+  notes?: string;
+  /** Encoded GPS route — outdoor rides recorded in-app (future). */
+  polyline?: string;
+  points?: RunningTrackPoint[];
+}
+
+/** Entry of the push-ups trainer — see lib/pushups/plan.ts and the backend model. */
+export type PushupSessionKind = 'test' | 'training' | 'free' | 'start';
+/** `tap` — nose / chest touches the screen; `proximity` — the phone's proximity sensor; `manual` — typed in. */
+export type PushupCountMode = 'tap' | 'proximity' | 'manual';
+export type PushupFeedback = 'easy' | 'ok' | 'hard';
+
+export interface PushupSession {
+  id: string;
+  ownerId: string;
+  kind: PushupSessionKind;
+  date: string;
+  level?: number;
+  day?: number;
+  /** Planned reps per set; the last set of a training day is "at least". */
+  plannedSets?: number[];
+  sets: number[];
+  total: number;
+  /** Biggest single set — the result of a test. */
+  maxSet: number;
+  restSeconds?: number;
+  durationSec?: number;
+  completed?: boolean;
+  feedback?: PushupFeedback;
+  countMode?: PushupCountMode;
+  /** Where the plan stands after this entry (absent on free sets). */
+  nextLevel?: number;
+  nextDay?: number;
+  needsTest?: boolean;
+  notes?: string;
+  createdAt?: string;
+  /** Set on a document created offline, until the queue replays it. */
+  __offline?: boolean;
+}
+
+export type DrinkKind = 'water' | 'tea' | 'coffee' | 'isotonic' | 'juice' | 'milk' | 'other';
+
+/** One drink — see lib/hydration.ts and the backend model. */
+export interface WaterEntry {
+  id: string;
+  ownerId: string;
+  /** Local day as YYYY-MM-DD. */
+  date: string;
+  at: string;
+  amountMl: number;
+  drink: DrinkKind;
+  /** The daily goal at the moment of logging. */
+  goalMl?: number;
+  /** Set on a document created offline, until the queue replays it. */
+  __offline?: boolean;
+}
+
+/** `UserProfile.hydration`. Without `goalMl` the athlete follows the suggested goal. */
+export interface HydrationSettings {
+  goalMl?: number;
+  portionsMl?: number[];
+}
+
+/** Interval timer — see lib/intervals/ and the backend model. */
+export type IntervalStepKind = 'work' | 'rest';
+
+export interface IntervalStep {
+  kind: IntervalStepKind;
+  seconds: number;
+  /** What to do in this step ("Pompki", "Sprint"); empty means just "Praca" / "Przerwa". */
+  label?: string;
+}
+
+/** The shape every interval timer shares: warm-up → [steps × rounds] × sets → cool-down. */
+export interface IntervalConfig {
+  name: string;
+  description?: string;
+  warmupSec: number;
+  /** One round. */
+  steps: IntervalStep[];
+  rounds: number;
+  sets: number;
+  /** Rest between sets (ignored with one set). */
+  setRestSec: number;
+  cooldownSec: number;
+  /** Drop the trailing rest of a set's last round. */
+  skipLastRest: boolean;
+}
+
+export interface IntervalTimer extends IntervalConfig {
+  id: string;
+  ownerId: string;
+  /** Set when this document replaces one of the app's presets. */
+  presetKey?: string;
+  createdAt?: string;
+  updatedAt?: string;
+  __offline?: boolean;
+}
+
+export type IntervalEffort = 'easy' | 'ok' | 'hard';
+
+/** What an interval session did — stored on its workout log (`WorkoutLog.interval`). */
+export interface IntervalLogData {
+  /** `preset:<key>` or `id:<timer id>` — groups the sessions of one timer. */
+  timerKey?: string;
+  timerId?: string;
+  presetKey?: string;
+  /** The timer as it was run. */
+  config: IntervalConfig;
+  plannedSec: number;
+  /** Time run, pauses excluded. */
+  elapsedSec: number;
+  workSec: number;
+  restSec: number;
+  pausedSec?: number;
+  workDone: number;
+  workTotal: number;
+  /** Every segment ran to the end. */
+  completed: boolean;
+  skipped?: number;
+  /** One character per segment of the timeline (prepare excluded): `1` ran to its end. */
+  doneMask?: string;
+  effort?: IntervalEffort;
 }
 
 export type RunningCueTrigger = 'time' | 'distance';

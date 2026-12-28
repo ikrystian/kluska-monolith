@@ -11,6 +11,7 @@ import {
 } from '@/components/shared/exercises/ExerciseResults';
 import { ExercisePreviewPager } from '@/components/workout/ExercisePreviewPager';
 import { createExerciseSearchMatcher, wrapExerciseVariantCard } from '@/components/workout/ExerciseVariantsToggle';
+import { EmptyState } from '@/components/ui/section';
 import {
   EMPTY_EXERCISE_FILTERS,
   type ExerciseSort,
@@ -229,10 +230,7 @@ export function AddExerciseSheet({
             onToggleFavorite: handleToggleFavorite,
           })}
           empty={
-            <div className="flex flex-col items-center gap-2 p-8 text-center text-muted-foreground">
-              <Dumbbell className="h-6 w-6" />
-              <p className="text-sm">{t('Brak wyników — zmień filtry lub wyszukiwanie.')}</p>
-            </div>
+            <EmptyState icon={Dumbbell} title={t('Brak wyników')} description={t('Zmień filtry lub wyszukiwanie.')} />
           }
           wrapCard={wrapCard}
         />

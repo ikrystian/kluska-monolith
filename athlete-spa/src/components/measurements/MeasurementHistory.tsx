@@ -1,18 +1,10 @@
 import { useMemo, useState } from 'react';
 import { format } from 'date-fns';
 import { ArrowDownRight, ArrowUpRight, Camera, Eye, Trash2 } from 'lucide-react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { ImageLightbox } from '@/components/shared/ImageLightbox';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { GroupHeader, SectionHeader } from '@/components/ui/section';
 import { resolveMediaUrl } from '@/lib/api-client';
 import type { BodyMeasurement } from '@/lib/types';
 import { formatDate, formatDecimal, t } from '@/i18n';
@@ -48,36 +40,33 @@ export function MeasurementHistory({ measurements, onDelete }: MeasurementHistor
 
   return (
     <section>
-      <div className="mb-3 px-1">
-        <p className="text-xs font-semibold text-primary">{t('Dziennik')}</p>
-        <h2 className="font-headline text-2xl font-bold tracking-tight">{t('Historia pomiarów')}</h2>
-      </div>
+      <SectionHeader kicker={t('Dziennik')} title={t('Historia pomiarów')} />
 
       <div className="space-y-6">
         {groups.map(group => (
           <div key={group.month}>
-            <h3 className="mb-2 px-1 text-xs font-bold capitalize text-muted-foreground">{group.month}</h3>
-            <ul className="space-y-2.5">
+            <GroupHeader className="mb-1" title={group.month} />
+            <ul className="stagger-rise divide-y divide-border border-y border-border">
               {group.items.map(({ entry, delta }) => {
                 const date = new Date(entry.date);
                 const circs = CIRCUMFERENCES.map(m => ({ m, v: metricValue(entry, m.key) })).filter(c => c.v !== undefined);
                 const photos = entry.photoURLs ?? [];
                 return (
-                  <li key={entry.id} className="flex gap-4 rounded-2xl bg-card p-4">
+                  <li key={entry.id} className="flex gap-4 py-3.5">
                     <div className="w-12 shrink-0 text-center">
-                      <p className="font-display text-4xl font-bold leading-none tabular-nums">{format(date, 'd')}</p>
-                      <p className="mt-1 text-xs font-semibold text-muted-foreground">
+                      <p className="num text-[2.25rem]">{format(date, 'd')}</p>
+                      <p className="font-label mt-1 text-[10px] font-bold text-muted-foreground">
                         {formatDate(date, 'LLL')}
                       </p>
                     </div>
 
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                        <p className="font-display text-2xl font-bold tabular-nums">
-                          {formatDecimal(entry.weight, 1)} <span className="text-sm font-medium text-muted-foreground">kg</span>
+                        <p className="num text-[1.75rem]">
+                          {formatDecimal(entry.weight, 1)} <span className="font-body text-sm font-medium text-muted-foreground">kg</span>
                         </p>
                         {delta !== null && delta !== 0 && (
-                          <span className="inline-flex items-center gap-0.5 rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold tabular-nums text-muted-foreground">
+                          <span className="inline-flex items-center gap-0.5 rounded-sm border border-border px-1.5 py-0.5 text-xs font-semibold tabular-nums text-muted-foreground">
                             {delta > 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
                             {formatDelta(delta, 'kg')}
                           </span>
@@ -87,7 +76,7 @@ export function MeasurementHistory({ measurements, onDelete }: MeasurementHistor
                       {circs.length > 0 && (
                         <ul className="mt-2 flex flex-wrap gap-1.5">
                           {circs.map(({ m, v }) => (
-                            <li key={m.key} className="rounded-lg bg-secondary/70 px-2 py-1 text-xs tabular-nums">
+                            <li key={m.key} className="rounded-sm border border-border px-1.5 py-0.5 text-xs tabular-nums">
                               <span className="text-muted-foreground">{m.label} </span>
                               <span className="font-semibold">{formatDecimal(v!, 1)}</span>
                             </li>
@@ -103,7 +92,7 @@ export function MeasurementHistory({ measurements, onDelete }: MeasurementHistor
                               type="button"
                               onClick={() => setViewer({ photos, index: i })}
                               aria-label={t('Zobacz zdjęcie {index} z {total}', { index: i + 1, total: photos.length })}
-                              className="h-16 w-12 shrink-0 overflow-hidden rounded-lg border border-border/60 transition-transform active:scale-95"
+                              className="h-16 w-12 shrink-0 overflow-hidden rounded-md press"
                             >
                               <img src={resolveMediaUrl(url)} alt="" loading="lazy" className="h-full w-full object-cover" />
                             </button>
@@ -156,30 +145,20 @@ export function MeasurementHistory({ measurements, onDelete }: MeasurementHistor
         title={t('Zdjęcia pomiaru')}
       />
 
-      <AlertDialog open={!!pendingDelete} onOpenChange={o => !o && setPendingDelete(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('Usunąć ten pomiar?')}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {pendingDelete &&
-                t('Pomiar z {date} zniknie z historii i wykresów. Tej operacji nie można cofnąć.', {
-                  date: formatDate(new Date(pendingDelete.date), 'd MMMM yyyy'),
-                })}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('Anuluj')}</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                if (pendingDelete) void onDelete(pendingDelete);
-                setPendingDelete(null);
-              }}
-            >
-              {t('Usuń')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={!!pendingDelete}
+        onOpenChange={o => !o && setPendingDelete(null)}
+        title={t('Usunąć ten pomiar?')}
+        description={pendingDelete &&
+        t('Pomiar z {date} zniknie z historii i wykresów. Tej operacji nie można cofnąć.', {
+          date: formatDate(new Date(pendingDelete.date), 'd MMMM yyyy'),
+        })}
+        confirmLabel={t('Usuń')}
+        onConfirm={() => {
+          if (pendingDelete) void onDelete(pendingDelete);
+          setPendingDelete(null);
+        }}
+      />
     </section>
   );
 }

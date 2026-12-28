@@ -31,8 +31,8 @@ export const COLOR_SCHEMES = [
   {
     id: 'zar',
     label: t('Żar'),
-    hint: t('Pomarańcz i limonka'),
-    hex: { dark: { primary: '#ff6929', result: '#c5f23a' }, light: { primary: '#e64c0a', result: '#65a30d' } },
+    hint: t('Pomarańcz i piasek'),
+    hex: { dark: { primary: '#F76833', result: '#D5C8B6' }, light: { primary: '#B83E0D', result: '#454B53' } },
   },
   {
     id: 'zmierzch',

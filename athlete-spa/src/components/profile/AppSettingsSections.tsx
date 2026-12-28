@@ -3,12 +3,12 @@ import { Capacitor } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
 import { Camera as CameraPlugin } from '@capacitor/camera';
 import { useTheme } from 'next-themes';
-import { Bell, CalendarClock, Camera, Languages, Lightbulb, Mail, MapPin, Monitor, Moon, Palette, RotateCcw, Smartphone, Sun, SwatchBook, TimerOff, TrendingUp, Vibrate, Volume2, VolumeX, type LucideIcon } from 'lucide-react';
+import { BarChart3, Bell, CalendarClock, Camera, Eye, Globe, Languages, Lightbulb, Lock, Mail, MapPin, Monitor, Moon, Palette, RotateCcw, Smartphone, Sun, SwatchBook, TimerOff, TrendingUp, Users, Vibrate, Volume2, VolumeX, Watch, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { ColorSchemePicker } from '@/components/color-scheme-picker';
+import { SegmentedControl } from '@/components/ui/segmented';
 import { useToast } from '@/hooks/use-toast';
-import { cn } from '@/lib/utils';
 import { haptic, isHapticsEnabled, isHapticsSupported, setHapticsEnabled } from '@/lib/haptics';
 import {
   isBrowserNotificationSupported,
@@ -24,6 +24,7 @@ import {
   setWeeklySummaryEnabled,
   setWorkoutRemindersEnabled,
 } from '@/lib/app-permissions';
+import { isAnalyticsAvailable, setAnalyticsConsent, useAnalyticsConsent } from '@/lib/analytics';
 import { isKeepAwakeEnabled, isKeepAwakeSupported, setKeepAwakeEnabled } from '@/lib/keep-awake';
 import { resyncLocalReminders } from '@/lib/local-reminders';
 import {
@@ -34,12 +35,18 @@ import {
   unsubscribeFromPush,
 } from '@/lib/push';
 import { isNativeCueAudioAvailable, playVibrationCue } from '@/lib/cue-audio';
+import {
+  isWorkoutNotificationEnabled,
+  isWorkoutNotificationSupported,
+  requestWorkoutNotificationPermission,
+  setWorkoutNotificationEnabled,
+} from '@/lib/workout-notification';
 import { useDoc, useUser } from '@/lib/db-hooks';
-import type { UserProfile } from '@/models/types';
+import type { ProfileVisibility, UserProfile } from '@/models/types';
 import { areToursEnabled, saveTourPrefs } from '@/lib/tours/storage';
-import { saveProfileFields } from '@/lib/profile-fields';
+import { saveProfileFields, saveProfileFieldsNow } from '@/lib/profile-fields';
 import { getLanguage, LANGUAGES, setLanguage, t, tc, type Language } from '@/i18n';
-import { SettingsGroup, SettingsRow, tint } from './profile-ui';
+import { SettingsGroup, SettingsRow } from './profile-ui';
 
 const THEME_OPTIONS = [
   { id: 'light', label: t('Jasny'), icon: Sun },
@@ -58,6 +65,8 @@ const C = {
   camera: '#8B5CF6',
   notify: 'hsl(var(--chart-5))',
   tours: 'hsl(var(--volt))',
+  analytics: 'hsl(var(--chart-2))',
+  visibility: 'hsl(var(--primary))',
 };
 
 /** Icon, title and description of a settings row whose control sits underneath. */
@@ -75,13 +84,13 @@ function PickerHeader({
   return (
     <div className="mb-3 flex items-center gap-3">
       <span
-        className="grid h-9 w-9 shrink-0 place-items-center rounded-xl"
-        style={{ backgroundColor: tint(color, 15), color }}
+        className="grid w-6 shrink-0 place-items-center"
+        style={{ color }}
       >
         <RowIcon className="h-[18px] w-[18px]" />
       </span>
       <div className="min-w-0">
-        <p className="text-sm font-semibold">{title}</p>
+        <p className="text-sm font-semibold leading-snug">{title}</p>
         {description && <p className="text-xs text-muted-foreground">{description}</p>}
       </div>
     </div>
@@ -109,34 +118,14 @@ function ChoicePicker<T extends string>({
   onChange: (next: T) => void;
 }) {
   return (
-    <div className="px-4 py-3.5">
+    <div className="py-3.5">
       <PickerHeader icon={icon} color={color} title={title} description={description} />
-      <div
-        role="radiogroup"
-        aria-label={ariaLabel}
-        className="grid gap-1 rounded-full bg-secondary/70 p-1"
-        style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
-      >
-        {options.map(({ id, label, icon: Icon }) => {
-          const active = value === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              onClick={() => onChange(id)}
-              className={cn(
-                'flex h-9 items-center justify-center gap-1.5 rounded-full text-xs font-semibold transition-all',
-                active ? 'bg-card text-foreground' : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              {Icon && <Icon className="h-3.5 w-3.5" />}
-              {label}
-            </button>
-          );
-        })}
-      </div>
+      <SegmentedControl
+        label={ariaLabel}
+        options={options.map(({ id, label, icon: optionIcon }) => ({ value: id, label, icon: optionIcon }))}
+        value={value}
+        onChange={onChange}
+      />
     </div>
   );
 }
@@ -172,7 +161,7 @@ function ThemePicker() {
       title={t('Motyw')}
       ariaLabel={t('Motyw aplikacji')}
       options={THEME_OPTIONS}
-      value={(theme ?? 'system') as (typeof THEME_OPTIONS)[number]['id']}
+      value={(theme ?? 'dark') as (typeof THEME_OPTIONS)[number]['id']}
       onChange={setTheme}
     />
   );
@@ -181,10 +170,56 @@ function ThemePicker() {
 /** The two accent colours of the app; applies at once and stays on this device. */
 function ColorSchemeRow() {
   return (
-    <div className="px-4 py-3.5">
+    <div className="py-3.5">
       <PickerHeader icon={SwatchBook} color={C.scheme} title={t('Barwy')} description={t('Kolor przycisków i postępów.')} />
       <ColorSchemePicker />
     </div>
+  );
+}
+
+const VISIBILITY_OPTIONS = [
+  { id: 'everyone', label: tc('kto widzi profil', 'Wszyscy'), icon: Globe },
+  { id: 'friends', label: t('Znajomi'), icon: Users },
+  { id: 'nobody', label: tc('kto widzi profil', 'Nikt'), icon: Lock },
+] as const satisfies readonly { id: ProfileVisibility; label: string; icon: LucideIcon }[];
+
+const VISIBILITY_HINT: Record<ProfileVisibility, string> = {
+  everyone: t('Treningi, rekordy i statystyki zobaczy każdy, kto ma link do profilu, także bez konta.'),
+  friends: t('Treningi, rekordy i statystyki zobaczą tylko znajomi. Nie ma Cię też w rankingu.'),
+  nobody: t('Treningów, rekordów i statystyk nie zobaczą nawet znajomi. Nie ma Cię też w rankingu.'),
+};
+
+/** Who sees the athlete's training. A failed save goes back to the old choice and says so. */
+function ProfileVisibilityPicker({ uid, value }: { uid: string; value: ProfileVisibility }) {
+  const { toast } = useToast();
+  const [saving, setSaving] = useState<ProfileVisibility | null>(null);
+  const shown = saving ?? value;
+
+  const change = async (next: ProfileVisibility) => {
+    if (saving || next === value) return;
+    haptic('tap');
+    setSaving(next);
+    const saved = await saveProfileFieldsNow(uid, { profileVisibility: next });
+    setSaving(null);
+    if (saved) return;
+    toast({
+      title: t('Nie udało się zmienić ustawienia'),
+      description: t('Profil widzą te same osoby co dotąd. Sprawdź połączenie i spróbuj ponownie.'),
+      variant: 'destructive',
+    });
+  };
+
+  return (
+    <ChoicePicker<ProfileVisibility>
+      icon={Eye}
+      color={C.visibility}
+      title={t('Kto widzi Twój profil')}
+      description={VISIBILITY_HINT[shown]}
+      ariaLabel={t('Kto widzi Twój profil')}
+      options={VISIBILITY_OPTIONS}
+      value={shown}
+      onChange={change}
+    />
   );
 }
 
@@ -201,6 +236,7 @@ export function AppSettingsSections() {
   const [hapticsOn, setHapticsOn] = useState(() => isHapticsEnabled());
   const keepAwakeSupported = useMemo(() => isKeepAwakeSupported(), []);
   const [keepAwakeOn, setKeepAwakeOn] = useState(() => isKeepAwakeEnabled());
+  const analyticsConsent = useAnalyticsConsent();
   const account = useUser().user;
   const uid = account?.uid;
   const { data: profile } = useDoc<UserProfile>('users', uid ?? null);
@@ -208,6 +244,7 @@ export function AppSettingsSections() {
   // On unless switched off; guests have no address to write to.
   const emailUpdatesOn = profile?.emailProductUpdates !== false;
   const canGetEmail = Boolean(uid) && !account?.isGuest;
+  const hasPublicProfile = profile?.role === 'athlete';
   const [restCue, setRestCueState] = useState<RestCue>(() => getRestCue());
   // Natively the rest-over vibration doesn't go through navigator.vibrate.
   const restVibrationSupported = useMemo(() => hapticsSupported || isNativeCueAudioAvailable(), [hapticsSupported]);
@@ -218,6 +255,8 @@ export function AppSettingsSections() {
   const [pushOn, setPushOn] = useState(() => isPushNotificationsEnabled());
   const [workoutRemindersOn, setWorkoutRemindersOn] = useState(() => isWorkoutRemindersEnabled());
   const [weeklySummaryOn, setWeeklySummaryOn] = useState(() => isWeeklySummaryEnabled());
+  const workoutNotificationSupported = useMemo(() => isWorkoutNotificationSupported(), []);
+  const [workoutNotificationOn, setWorkoutNotificationOn] = useState(() => isWorkoutNotificationEnabled());
 
   // Keeps the server-side subscription in sync with a previously-granted
   // preference — covers a fresh app restart or the push subscription having
@@ -331,6 +370,20 @@ export function AppSettingsSections() {
     } finally {
       setIsRequestingLocation(false);
     }
+  };
+
+  // Without the system permission the notification never shows, so switching it on asks for that first.
+  const handleWorkoutNotificationToggle = async (checked: boolean) => {
+    if (checked && !(await requestWorkoutNotificationPermission())) {
+      toast({
+        title: t('Brak zgody na powiadomienia'),
+        description: t('Zezwól aplikacji na powiadomienia w ustawieniach telefonu.'),
+        variant: 'destructive',
+      });
+      return;
+    }
+    setWorkoutNotificationEnabled(checked);
+    setWorkoutNotificationOn(checked);
   };
 
   const handlePushToggle = async (checked: boolean) => {
@@ -507,7 +560,7 @@ export function AppSettingsSections() {
               <Button
                 variant="secondary"
                 size="sm"
-                className="shrink-0 rounded-full"
+                className="shrink-0"
                 onClick={() => {
                   void saveTourPrefs(uid, current => ({ ...current, seenTours: {}, toursDisabled: false }));
                   haptic('tap');
@@ -594,6 +647,22 @@ export function AppSettingsSections() {
             />
           }
         />
+        {workoutNotificationSupported && (
+          <SettingsRow
+            icon={Watch}
+            color={C.notify}
+            htmlFor="workout-notification"
+            title={t('Trening na zegarku')}
+            description={t('Powiadomienie z przyciskiem zatwierdzenia serii i sygnałem końca przerwy. Sparowany zegarek, np. Galaxy Watch, pokazuje je razem z przyciskami.')}
+            control={
+              <Switch
+                id="workout-notification"
+                checked={workoutNotificationOn}
+                onCheckedChange={handleWorkoutNotificationToggle}
+              />
+            }
+          />
+        )}
       </SettingsGroup>
 
       <SettingsGroup title={t('Uprawnienia')}>
@@ -623,6 +692,35 @@ export function AppSettingsSections() {
           }
         />
       </SettingsGroup>
+
+      {(hasPublicProfile || isAnalyticsAvailable) && (
+        <SettingsGroup
+          title={t('Prywatność')}
+          footer={
+            hasPublicProfile
+              ? t('Trener zawsze widzi Twoje treningi. Wagę widzicie tylko Ty i trener. Nick, zdjęcie i posty widzą wszyscy.')
+              : undefined
+          }
+        >
+          {uid && hasPublicProfile && <ProfileVisibilityPicker uid={uid} value={profile.profileVisibility ?? 'everyone'} />}
+          {isAnalyticsAvailable && (
+            <SettingsRow
+              icon={BarChart3}
+              color={C.analytics}
+              htmlFor="analytics-consent"
+              title={t('Statystyki odwiedzin')}
+              description={t('Pliki cookie Google Analytics. Pokazują nam, które ekrany są używane.')}
+              control={
+                <Switch
+                  id="analytics-consent"
+                  checked={analyticsConsent === 'granted'}
+                  onCheckedChange={(checked) => setAnalyticsConsent(checked ? 'granted' : 'denied')}
+                />
+              }
+            />
+          )}
+        </SettingsGroup>
+      )}
     </>
   );
 }

@@ -27,7 +27,6 @@ export interface ChallengeRun {
   userId: string;
   date: string;
   distanceKm: number;
-  source: 'app' | 'strava';
   title?: string;
 }
 

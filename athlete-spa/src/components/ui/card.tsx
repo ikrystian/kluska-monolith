@@ -36,7 +36,7 @@ const CardTitle = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "text-base font-semibold leading-tight",
+      "font-display text-[1.375rem] font-extrabold uppercase leading-none",
       className
     )}
     {...props}

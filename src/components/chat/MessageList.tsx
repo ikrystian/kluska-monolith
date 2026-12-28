@@ -5,6 +5,7 @@ import { Check, CheckCheck, Clock3, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { ChatContact, Message } from '@/lib/chat/types';
 import { ChatAvatar } from './ChatAvatar';
+import { MessageAttachments } from './MessageAttachments';
 
 interface MessageListProps {
     messages: Message[];
@@ -94,7 +95,10 @@ export function MessageList({ messages, currentUserId, unreadByContact, isLoadin
                                             message.pending && 'opacity-70'
                                         )}
                                     >
-                                        <p className="whitespace-pre-wrap">{message.text}</p>
+                                        {message.attachments && message.attachments.length > 0 && (
+                                            <MessageAttachments attachments={message.attachments} pending={message.pending} />
+                                        )}
+                                        {message.text && <p className="whitespace-pre-wrap">{message.text}</p>}
                                         <p
                                             className={cn(
                                                 'mt-1 flex items-center justify-end gap-1 text-xs',

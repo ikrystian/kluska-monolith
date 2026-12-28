@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { format } from 'date-fns';
 import { pl } from 'date-fns/locale';
-import Image from 'next/image';
+import Image from '@/components/ui/app-image';
 import {
   LineChart,
   Line,
@@ -217,7 +217,7 @@ export default function MeasurementsPage() {
     if (photosToUpload.length > 0) {
       setIsUploading(true);
       try {
-        const uploadResult = await uploadClientFiles(photosToUpload);
+        const uploadResult = await uploadClientFiles(photosToUpload, { isPrivate: true });
         photoURLs = uploadResult.map(res => res.url);
       } catch (error) {
         console.error("Error uploading photos: ", error);

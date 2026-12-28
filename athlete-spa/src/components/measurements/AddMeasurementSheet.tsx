@@ -5,7 +5,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
-import { uploadClientFiles } from '@/lib/upload';
+import { UnreadablePhotoError, uploadClientFiles } from '@/lib/upload';
 import { useCreateDoc } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { haptic } from '@/lib/haptics';
@@ -128,7 +128,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
 
     setSaving(true);
     try {
-      const photoURLs = photos.length ? (await uploadClientFiles(photos.map(p => p.file))).map(r => r.url) : [];
+      const photoURLs = (await uploadClientFiles(photos.map(p => p.file), { isPrivate: true })).map(r => r.url);
       // Today keeps the real time of day; a backfilled date lands at noon so it can't slip a day across time zones.
       const when = date === todayValue() ? new Date() : new Date(`${date}T12:00:00`);
 
@@ -145,8 +145,12 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
       toast({ title: t('Pomiar zapisany'), description: t('Dodano go do historii i wykresów.') });
       onSaved();
       onOpenChange(false);
-    } catch {
-      toast({ title: t('Nie udało się zapisać pomiaru'), description: t('Sprawdź połączenie i spróbuj ponownie.'), variant: 'destructive' });
+    } catch (error) {
+      toast({
+        title: t('Nie udało się zapisać pomiaru'),
+        description: error instanceof UnreadablePhotoError ? error.message : t('Sprawdź połączenie i spróbuj ponownie.'),
+        variant: 'destructive',
+      });
     } finally {
       setSaving(false);
     }
@@ -156,7 +160,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
     const meta = CIRCUMFERENCES.find(c => c.key === key)!;
     return (
       <label key={key} className="block">
-        <span className="mb-1 block text-xs font-semibold text-muted-foreground">{meta.label}</span>
+        <span className="mb-1 block eyebrow">{meta.label}</span>
         <Input
           inputMode="decimal"
           placeholder={hint(key)}
@@ -182,7 +186,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
         <div className="space-y-6">
           {/* Weight */}
           <div>
-            <p className="mb-2 text-xs font-semibold text-muted-foreground">{t('Waga')}</p>
+            <p className="mb-2 eyebrow">{t('Waga')}</p>
             <div className="flex items-center gap-3">
               <Button type="button" variant="outline" size="icon" className="h-12 w-12 shrink-0 rounded-full" aria-label={t('Zmniejsz wagę o 0,1 kg')} onClick={() => nudgeWeight(-0.1)}>
                 <Minus className="h-5 w-5" />
@@ -206,13 +210,13 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
 
           {/* Circumferences */}
           <div>
-            <p className="mb-2 text-xs font-semibold text-muted-foreground">{t('Obwody (cm)')}</p>
+            <p className="mb-2 eyebrow">{t('Obwody (cm)')}</p>
             <div className="grid grid-cols-2 gap-3">{PRIMARY.map(field)}</div>
             <button
               type="button"
               onClick={() => setShowMore(s => !s)}
               aria-expanded={showMore}
-              className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary"
+              className="press mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary"
             >
               {t('Więcej obwodów')} <ChevronDown className={cn('h-4 w-4 transition-transform', showMore && 'rotate-180')} />
             </button>
@@ -221,7 +225,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
 
           {/* Photos */}
           <div>
-            <p className="mb-2 text-xs font-semibold text-muted-foreground">{t('Zdjęcia sylwetki')}</p>
+            <p className="mb-2 eyebrow">{t('Zdjęcia sylwetki')}</p>
             <div className="grid grid-cols-4 gap-2">
               {photos.map((p, i) => (
                 <div key={p.url} className="relative aspect-[3/4] overflow-hidden rounded-xl border border-border/60">
@@ -230,7 +234,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
                     type="button"
                     onClick={() => removePhoto(i)}
                     aria-label={t('Usuń zdjęcie {index}', { index: i + 1 })}
-                    className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-black/60 text-white"
+                    className="press absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-black/60 text-white"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -240,7 +244,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
                 <button
                   type="button"
                   onClick={() => fileInput.current?.click()}
-                  className="grid aspect-[3/4] place-items-center rounded-xl border-2 border-dashed border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary active:scale-95"
+                  className="grid aspect-[3/4] place-items-center rounded-xl border-2 border-dashed border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary press"
                   aria-label={t('Dodaj zdjęcia')}
                 >
                   <ImagePlus className="h-6 w-6" />
@@ -262,7 +266,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
 
           {/* Date + sharing */}
           <div className="space-y-3">
-            <label className="flex items-center justify-between gap-3 rounded-2xl border border-border/60 px-4 py-3">
+            <label className="flex items-center justify-between gap-3 rounded-2xl bg-secondary px-4 py-3">
               <span className="text-sm font-semibold">{t('Data pomiaru')}</span>
               <input
                 type="date"
@@ -272,7 +276,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
                 className="bg-transparent text-right text-sm font-medium outline-none"
               />
             </label>
-            <label className="flex items-center gap-3 rounded-2xl border border-border/60 px-4 py-3">
+            <label className="flex items-center gap-3 rounded-2xl bg-secondary px-4 py-3">
               <Eye className="h-4 w-4 shrink-0 text-muted-foreground" />
               <span className="flex-1">
                 <span className="block text-sm font-semibold">{t('Udostępnij trenerowi')}</span>
@@ -289,7 +293,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
           )}
 
           <Button className="h-12 w-full text-base" onClick={submit} disabled={saving}>
-            {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {saving && <Loader2 className="h-4 w-4 animate-spin" />}
             {t('Zapisz pomiar')}
           </Button>
         </div>

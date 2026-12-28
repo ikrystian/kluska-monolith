@@ -3,11 +3,13 @@ import { Link } from 'react-router-dom';
 import { Eye, EyeOff, type LucideIcon } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { LegalFooter } from '@/components/auth/LegalFooter';
 import { PageTransition } from '@/components/motion';
+import { segmentedLinks } from '@/components/ui/segmented';
 import { cn } from '@/lib/utils';
 import { getLanguage, LANGUAGES, setLanguage, t } from '@/i18n';
 import gymPhoto from '@/assets/auth-gym.jpg';
-import logoMark from '@/assets/logo-mark.png';
+import logoMark from '@/assets/logo-mark.webp';
 
 /** Gym photo under a dark scrim that fades into the page, so white text stays legible. */
 function GymBackdrop({ className }: { className?: string }) {
@@ -24,7 +26,8 @@ function Brand({ title, accent }: { title: string; accent: string }) {
   return (
     <div className="flex items-end gap-3">
       <div className="min-w-0 flex-1">
-        <p className="text-xl font-semibold text-primary">#leniwakluska</p>
+        {/* Logo orange in both themes: it sits on the photo, where the light theme's darker primary is hard to read. */}
+        <p className="text-xl font-semibold text-[#F76833]">#leniwakluska</p>
         <h2 className="mt-0.5 font-display text-[3.5rem] font-bold uppercase leading-[0.92] text-white">
           {title}
           <br />
@@ -33,7 +36,7 @@ function Brand({ title, accent }: { title: string; accent: string }) {
       </div>
       {/* Same dark tile as the launcher icon (assets/logo.png), so the mark
           reads as the app's icon rather than a loose illustration. */}
-      <span className="grid h-36 w-36 shrink-0 place-items-center rounded-2xl bg-[#191814] p-1 ring-1 ring-white/15">
+      <span className="grid h-36 w-36 shrink-0 place-items-center rounded-2xl border border-[#3F444C] bg-[#202329] p-1 ">
         <img src={logoMark} alt="" className="h-full w-full object-contain" decoding="async" />
       </span>
     </div>
@@ -47,17 +50,14 @@ function AuthTabs({ active }: { active: 'login' | 'register' }) {
       to={to}
       replace
       aria-current={active === key ? 'page' : undefined}
-      className={cn(
-        'flex-1 rounded-lg py-2 text-center text-sm font-semibold transition-colors',
-        active === key ? 'bg-background text-foreground' : 'text-muted-foreground',
-      )}
+      className={segmentedLinks.item}
     >
       {label}
     </Link>
   );
 
   return (
-    <nav className="flex rounded-xl bg-secondary p-1" aria-label={t('Logowanie lub rejestracja')}>
+    <nav className={segmentedLinks.frame} aria-label={t('Logowanie lub rejestracja')}>
       {tab('/login', 'login', t('Logowanie'))}
       {tab('/register', 'register', t('Rejestracja'))}
     </nav>
@@ -86,7 +86,7 @@ function LanguageSwitch() {
           lang={id}
           onClick={() => setLanguage(id)}
           className={cn(
-            'h-8 min-w-10 rounded-full px-2.5 text-xs font-semibold transition-colors',
+            'press h-8 min-w-10 rounded-full px-2.5 text-xs font-semibold transition-colors',
             id === active ? 'bg-white text-black' : 'text-white/75 hover:text-white',
           )}
         >
@@ -128,6 +128,7 @@ export function AuthShell({ mode, title, accent, subtitle, hideTabs, children, f
         </div>
 
         {footer && <div className="mt-4">{footer}</div>}
+        <LegalFooter />
       </PageTransition>
     </main>
   );
@@ -194,7 +195,7 @@ export function PasswordToggle({ visible, onToggle }: { visible: boolean; onTogg
       onClick={onToggle}
       aria-label={visible ? t('Ukryj hasło') : t('Pokaż hasło')}
       aria-pressed={visible}
-      className="grid h-full w-12 place-items-center rounded-r-xl text-muted-foreground transition-transform active:scale-90"
+      className="grid h-full w-12 place-items-center rounded-r-xl text-muted-foreground press"
     >
       {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
     </button>

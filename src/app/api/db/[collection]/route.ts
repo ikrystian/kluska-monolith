@@ -7,14 +7,25 @@ import { cached, cacheKeys } from '@/lib/server-cache';
 import { activityDetailsLink, describeFinishedActivity, notifyFriendsOfActivity } from '@/lib/friends';
 import { refreshUserChallenges } from '@/lib/challenges';
 import { notifyAssignedAthletes, validateSurveyAnswers } from '@/lib/surveys';
-import { AccessContext, AccessError, assertSingleActivePublicPlan, isPublicCollection, sanitizeBody, scopeRead } from '@/lib/db-access';
+import {
+  AccessContext,
+  AccessError,
+  assertReadableSort,
+  assertSingleActivePublicPlan,
+  isPublicCollection,
+  presentDocument,
+  readScope,
+  sanitizeBody,
+  scopeRead,
+} from '@/lib/db-access';
 import { linkWorkoutLogExercises } from '@/lib/workout-log-exercises';
 import { onActivityLogged, onRunLogged, onWorkoutCompleted } from '@/lib/gamification';
 import { maybeArchiveCompletedPublicPlan } from '@/lib/plan-completion';
 import { syncProfileWeight } from '@/lib/body-weight';
 import { syncRecipeMeal } from '@/lib/recipe-meal';
-import { attachVariantCounts, extractMuscleGroupFilter, IS_MAIN, mainExercisesQuery } from '@/lib/exercise-variant-query';
+import { attachVariantCounts, extractStrictFilter, IS_MAIN, mainExercisesQuery } from '@/lib/exercise-variant-query';
 import { attachWorkoutUsage, getExerciseWorkoutUsage, workoutUsageScore } from '@/lib/exercise-usage';
+import { findDuplicateOwner, findEarlierCreate, isInvalidData } from '@/lib/repeated-create';
 
 import {
   User,
@@ -28,6 +39,10 @@ import {
   BodyMeasurement,
   RunningSession,
   RunningProgram,
+  CyclingSession,
+  PushupSession,
+  IntervalTimer,
+  WaterEntry,
   Goal,
   MuscleGroup,
   Gym,
@@ -65,6 +80,10 @@ const modelMap: Record<string, any> = {
   meals: Meal,
   runningSessions: RunningSession,
   runningPrograms: RunningProgram,
+  cyclingSessions: CyclingSession,
+  pushupSessions: PushupSession,
+  intervalTimers: IntervalTimer,
+  waterEntries: WaterEntry,
   achievements: Achievement,
   gyms: Gym,
   workouts: Workout,
@@ -110,6 +129,8 @@ const LEAN_SHAPERS: Record<string, (doc: any, omitted: string[]) => any> = {
       if (doc[field] === undefined && !omitted.includes(field)) doc[field] = [];
     }
     if (doc.type === undefined && !omitted.includes('type')) doc.type = 'weight';
+    if (doc.published === undefined && !omitted.includes('published')) doc.published = false;
+    if (doc.completed === undefined && !omitted.includes('completed')) doc.completed = false;
     doc.id = String(doc._id);
     return doc;
   },
@@ -150,7 +171,8 @@ export async function GET(
     const omit = (searchParams.get('omit') ?? '')
       .split(',')
       .map((field) => field.trim())
-      .filter((field) => /^[A-Za-z0-9_.]+$/.test(field) && field !== '_id');
+      // `profileVisibility` decides what an account shows, so it always has to be there to check.
+      .filter((field) => /^[A-Za-z0-9_.]+$/.test(field) && field !== '_id' && field !== 'profileVisibility');
 
     // Exercises only (lib/exercise-variant-query):
     // groupVariants=1 → main exercises matching the filter themselves or through
@@ -167,11 +189,16 @@ export async function GET(
     const usageCounts = isExercises && (sortByUsage || searchParams.get('usageCounts') === '1');
 
     // The client's filter is narrowed to the documents this user may read.
-    const filter = await scopeRead(new AccessContext(user), collection, queryParam ? JSON.parse(queryParam) : {});
+    const accessContext = new AccessContext(user);
+    const clientFilter = queryParam ? JSON.parse(queryParam) : {};
+    const filter = await scopeRead(accessContext, collection, clientFilter);
+    assertReadableSort(accessContext, collection, parsedSort);
+    // Exercises only: queries built from ids of found documents (main exercise, variants) keep the same scope.
+    const scope = isExercises && variantCounts ? await readScope(accessContext, collection) : {};
 
     const load = async (): Promise<SerializedJson> => {
-      const muscleFilter = isExercises ? extractMuscleGroupFilter(filter) : null;
-      const grouped = groupVariants ? await mainExercisesQuery(Model, filter, muscleFilter) : null;
+      const strictFilter = isExercises ? extractStrictFilter(filter) : null;
+      const grouped = groupVariants ? await mainExercisesQuery(Model, filter, strictFilter, scope) : null;
       const effectiveFilter = grouped?.filter ?? filter;
 
       // count=1 → return only the number of documents matching the filter.
@@ -217,7 +244,7 @@ export async function GET(
         const byId = new Map(rawDocs.map((doc: any) => [String(doc._id), shape(doc, omit)]));
         const docs = pageIds.map((id: string) => byId.get(id)).filter(Boolean);
         const withVariants = variantCounts
-          ? await attachVariantCounts(Model, docs, grouped?.matchingVariants, muscleFilter)
+          ? await attachVariantCounts(Model, docs, grouped?.matchingVariants, strictFilter, scope)
           : docs;
         return serializeJson({ data: attachWorkoutUsage(withVariants, usage, groupVariants) });
       }
@@ -243,7 +270,7 @@ export async function GET(
       if (shape) {
         const docs = (await query.lean().exec()).map((doc: any) => shape(doc, omit));
         const withVariants = variantCounts
-          ? await attachVariantCounts(Model, docs, grouped?.matchingVariants, muscleFilter)
+          ? await attachVariantCounts(Model, docs, grouped?.matchingVariants, strictFilter, scope)
           : docs;
         const data = usageCounts
           ? attachWorkoutUsage(withVariants, await getExerciseWorkoutUsage(), groupVariants)
@@ -269,6 +296,14 @@ export async function GET(
         });
 
         return serializeJson({ data: enrichedData });
+      }
+
+      // Accounts: everyone sees their own in full, somebody else's only as its public card.
+      // Measurements: the addresses of private photos become links that open them.
+      if (collection === 'users' || collection === 'bodyMeasurements') {
+        return serializeJson({
+          data: data.map((doc: any) => presentDocument(accessContext, collection, doc.toJSON(), clientFilter)),
+        });
       }
 
       return serializeJson({ data });
@@ -337,7 +372,12 @@ export async function POST(
       return NextResponse.json({ error: 'Collection not found' }, { status: 404 });
     }
 
-    const body = await sanitizeBody(new AccessContext(user), collection, await request.json(), true);
+    const ctx = new AccessContext(user);
+    const body = await sanitizeBody(ctx, collection, await request.json(), true);
+
+    const earlier = await findEarlierCreate(ctx, Model, collection, body._id);
+    if (earlier) return NextResponse.json({ data: presentDocument(ctx, collection, earlier.toJSON()) });
+
     if (collection === 'workoutPlans') {
       await assertSingleActivePublicPlan(String(body.trainerId ?? user.id), body);
     }
@@ -358,7 +398,12 @@ export async function POST(
       body.athleteName = user.name;
     }
     const doc = new Model(body);
-    await doc.save();
+    try {
+      await doc.save();
+    } catch (error) {
+      const existing = await findDuplicateOwner(ctx, Model, collection, error);
+      return NextResponse.json({ data: presentDocument(ctx, collection, existing.toJSON()) });
+    }
 
     if (collection === 'surveys') {
       notifyAssignedAthletes(doc.toObject());
@@ -400,12 +445,17 @@ export async function POST(
     } else if (collection === 'bodyMeasurements' && doc.ownerId) {
       void onActivityLogged(doc.ownerId);
       void syncProfileWeight(doc.ownerId).catch(err => console.error('Profile weight sync failed:', err));
+    } else if (collection === 'habitlogs' && doc.ownerId) {
+      void onActivityLogged(doc.ownerId);
     }
 
-    return NextResponse.json({ data: doc.toJSON() }, { status: 201 });
+    return NextResponse.json({ data: presentDocument(ctx, collection, doc.toJSON()) }, { status: 201 });
   } catch (error) {
     if (error instanceof AccessError) {
       return NextResponse.json({ error: error.message }, { status: error.status });
+    }
+    if (isInvalidData(error)) {
+      return NextResponse.json({ error: 'Nieprawidłowe dane.', details: error.message }, { status: 400 });
     }
     console.error('POST /api/db/[collection] error:', error);
     return NextResponse.json(

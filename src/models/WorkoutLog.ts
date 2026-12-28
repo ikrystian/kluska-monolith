@@ -13,6 +13,7 @@ export interface IWorkoutSet {
   restTimeSeconds: number;
   duration?: number;
   completed: boolean;
+  note?: string;
 }
 
 export interface IExerciseSeries {
@@ -20,7 +21,39 @@ export interface IExerciseSeries {
   exercise: IExercise; // Embed full exercise snapshot
   tempo: string;
   tip?: string;
+  /** Neighbouring exercises with the same id were done as a superset. */
+  supersetId?: string;
   sets: IWorkoutSet[];
+}
+
+/**
+ * What an interval-timer session did (athlete app, "Interwały"). The timer's
+ * shape is stored as a snapshot, so the entry reads the same after the timer
+ * is edited or deleted, and "repeat" runs exactly what was done.
+ */
+export interface IIntervalLogData {
+  /** `preset:<key>` or `id:<intervalTimers id>` — groups sessions of one timer. */
+  timerKey?: string;
+  timerId?: string;
+  presetKey?: string;
+  /** Snapshot of the timer (IntervalTimer fields without owner / ids). */
+  config: Record<string, any>;
+  /** Planned length of the whole timer, seconds. */
+  plannedSec: number;
+  /** Time actually run (pauses excluded), seconds. */
+  elapsedSec: number;
+  workSec: number;
+  restSec: number;
+  pausedSec?: number;
+  /** Work segments finished / in the whole timer. */
+  workDone: number;
+  workTotal: number;
+  /** Every segment ran to the end (nothing skipped, not stopped early). */
+  completed: boolean;
+  skipped?: number;
+  /** One character per segment of the timeline (warm-up … cool-down): `1` ran to its end, `0` not. */
+  doneMask?: string;
+  effort?: 'easy' | 'ok' | 'hard';
 }
 
 export interface IWorkoutLog extends Document {
@@ -50,6 +83,14 @@ export interface IWorkoutLog extends Document {
   entryType?: 'session' | 'quick';
   /** Szablon treningu, z którego zaczęto sesję. */
   sourceWorkoutId?: string;
+  /** Sesja stopera interwałowego (wtedy `exercises` jest puste). */
+  interval?: IIntervalLogData;
+  /** Do kiedy trening może trwać, gdy sportowiec po 4 godzinach wybrał „Trenuję dalej”. */
+  autoFinishAt?: Date;
+  /** Kiedy aplikacja ostatnio pytała sportowca o zakończenie (lib/workout-time-limit). */
+  appSeenAt?: Date;
+  /** Zamknięty przez serwer, bo trwał za długo i nikt nie korzystał z aplikacji. */
+  autoFinished?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -63,7 +104,8 @@ const WorkoutSetSchema = new Schema<IWorkoutSet>({
   rpe: { type: Number },
   restTimeSeconds: { type: Number, default: 60 },
   duration: { type: Number },
-  completed: { type: Boolean, default: false }
+  completed: { type: Boolean, default: false },
+  note: { type: String, maxlength: 200 },
 });
 
 // We need to define a schema for the embedded exercise snapshot
@@ -102,6 +144,7 @@ const ExerciseSeriesSchema = new Schema<IExerciseSeries>({
   exercise: { type: ExerciseSnapshotSchema, required: true },
   tempo: { type: String, default: "2-0-2-0" },
   tip: { type: String },
+  supersetId: { type: String, maxlength: 40 },
   sets: [WorkoutSetSchema]
 });
 
@@ -139,6 +182,31 @@ const WorkoutLogSchema = new Schema<IWorkoutLog>(
     },
     entryType: { type: String, enum: ['session', 'quick'], default: 'session' },
     sourceWorkoutId: { type: String },
+    autoFinishAt: { type: Date },
+    appSeenAt: { type: Date },
+    autoFinished: { type: Boolean },
+    interval: {
+      type: new Schema(
+        {
+          timerKey: { type: String, maxlength: 120 },
+          timerId: { type: String, maxlength: 60 },
+          presetKey: { type: String, maxlength: 60 },
+          config: { type: Schema.Types.Mixed, required: true },
+          plannedSec: { type: Number, min: 0, default: 0 },
+          elapsedSec: { type: Number, min: 0, default: 0 },
+          workSec: { type: Number, min: 0, default: 0 },
+          restSec: { type: Number, min: 0, default: 0 },
+          pausedSec: { type: Number, min: 0 },
+          workDone: { type: Number, min: 0, default: 0 },
+          workTotal: { type: Number, min: 0, default: 0 },
+          completed: { type: Boolean, default: false },
+          skipped: { type: Number, min: 0 },
+          doneMask: { type: String, maxlength: 6000 },
+          effort: { type: String, enum: ['easy', 'ok', 'hard'] },
+        },
+        { _id: false }
+      ),
+    },
   },
   {
     timestamps: true,

@@ -118,7 +118,7 @@
             {
               "id": "a8-kluskaApiKey",
               "name": "kluskaApiKey",
-              "value": "kluska-external-posts-secret-token",
+              "value": "WKLEJ_KLUCZ_EXTERNAL_POSTS_API_KEY",
               "type": "string"
             }
           ]

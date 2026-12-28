@@ -3,12 +3,15 @@ import { getRequestUser } from '@/lib/api-auth';
 import { connectToDatabase } from '@/lib/mongodb';
 import { RunningSession } from '@/models/RunningSession';
 import { generateRunSummary, type RunSummarySplit } from '@/lib/openrouter-run-summary';
+import { clientIp } from '@/lib/request-meta';
+import { refuseAiCall } from '@/lib/usage-limits';
 
 const toNumber = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : 0);
 
 /**
  * POST /api/athlete/running/[id]/summary
- * Sends the athlete's own run to OpenRouter and returns a short, playful summary.
+ * Returns a short, playful summary of the athlete's own run. The first call asks
+ * OpenRouter and stores the reply on the run; later calls return the stored one.
  * Body: { elevationGainM, splits } — the per-km breakdown the SPA already computed
  * from the GPS trail; the core run data is read from the database.
  */
@@ -37,6 +40,12 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         if (!session) {
             return NextResponse.json({ error: 'Run not found' }, { status: 404 });
         }
+        if (session.aiSummary) {
+            return NextResponse.json({ summary: session.aiSummary });
+        }
+
+        const refused = refuseAiCall(user, clientIp(request.headers));
+        if (refused) return refused;
 
         const summary = await generateRunSummary({
             date: session.date.toISOString(),
@@ -48,6 +57,8 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
             elevationGainM: toNumber(body.elevationGainM),
             splits,
         });
+
+        await RunningSession.updateOne({ _id: session._id }, { $set: { aiSummary: summary } });
 
         return NextResponse.json({ summary });
     } catch (error) {

@@ -4,6 +4,8 @@
     <string name="widget_description">A workout or run in progress with the rest countdown and, otherwise, your last 7 days, streak and next planned workout.</string>
     <string name="pet_widget_label">Pet</string>
     <string name="pet_widget_description">Your pet on the home screen: mood, fullness, joy and fitness. Stroke it without opening the app.</string>
+    <string name="stats_widget_label">Motivation</string>
+    <string name="stats_widget_description">Your streak, weekly challenges and level, plus a message for today.</string>
 
     <!-- Session widget -->
     <string name="widget_workout">Workout</string>
@@ -77,6 +79,41 @@
     <string name="pet_action_play">Play</string>
     <string name="pet_action_visit">Visit the room</string>
 
+    <!-- Stats widget (Motivation) -->
+    <string name="stats_preview_caption">days in a row</string>
+    <plurals name="stats_streak_caption">
+        <item quantity="one">day in a row</item>
+        <item quantity="other">days in a row</item>
+    </plurals>
+    <plurals name="stats_trainings_caption">
+        <item quantity="one">workout done</item>
+        <item quantity="other">workouts done</item>
+    </plurals>
+    <string name="stats_level">Level %1$d · %2$d XP to go</string>
+    <string name="stats_quest_workouts">Workouts</string>
+    <string name="stats_quest_volume">Tonnes</string>
+    <string name="stats_quest_days">Active days</string>
+    <string name="stats_action_goals">See challenges</string>
+    <string name="stats_action_workout">Start a workout</string>
+    <string name="stats_line_first">The first workout counts the most. Shall we start?</string>
+    <string name="stats_line_today_record">This is your longest streak ever. Well done!</string>
+    <string name="stats_line_today_all_quests">All weekly challenges done. Great work!</string>
+    <plurals name="stats_line_today_workouts_left">
+        <item quantity="one">Done! %1$d more workout to your weekly goal.</item>
+        <item quantity="other">Done! %1$d more workouts to your weekly goal.</item>
+    </plurals>
+    <string name="stats_line_today_done">Today is done. Good job!</string>
+    <string name="stats_line_beat_record">Train today and set a new streak record!</string>
+    <string name="stats_line_keep_streak">Get moving today and your streak grows to %1$d days.</string>
+    <string name="stats_line_second_day">Yesterday went well. Make it two days in a row!</string>
+    <string name="stats_line_new_week">New week, new challenges. Ready?</string>
+    <plurals name="stats_line_workouts_left">
+        <item quantity="one">%1$d more workout and your weekly goal is done.</item>
+        <item quantity="other">%1$d more workouts and your weekly goal is done.</item>
+    </plurals>
+    <string name="stats_line_new_streak">Today is a good day to start a new streak.</string>
+    <string name="stats_line_comeback">Good to see you! A short workout is enough.</string>
+
     <!-- Pause and resume a run: the widget's button and the notification's action -->
     <string name="run_pause">Pause</string>
     <string name="run_resume">Resume</string>
@@ -88,4 +125,14 @@
     <string name="notification_channel_cues">Audio cues</string>
     <string name="notification_cues_title">Countdown running</string>
     <string name="notification_cues_text">The cue will sound on time, even with the screen locked.</string>
+
+    <!-- The notification of a workout in progress (WorkoutNotifier), mirrored on a paired watch -->
+    <string name="notification_channel_workout">Workout in progress</string>
+    <string name="notification_channel_workout_description">The next set with a button to complete it, and the rest countdown. A paired watch shows it with the buttons.</string>
+    <string name="notification_channel_rest_over">Rest over</string>
+    <string name="notification_channel_rest_over_description">Vibrates the phone and the watch when the rest between sets ends.</string>
+    <string name="notification_workout_rest">Rest until %1$s</string>
+    <string name="notification_workout_next">Next: %1$s</string>
+    <string name="notification_workout_rest_over">Rest over</string>
+    <string name="notification_workout_complete_set">Complete set</string>
 </resources>

@@ -28,8 +28,8 @@ const VIEW_MS = 1000;
 const mediaUrl = (stored: string | undefined) => (stored ? resolveMediaUrl(resolveStoredImageUrl(stored)) : undefined);
 
 const SURFACE: Record<AdTone, string> = {
-  lime: 'bg-lime text-lime-foreground',
-  ember: 'bg-primary text-primary-foreground',
+  lime: 'bg-lime text-lime-foreground ring-1 ring-inset ring-white/10',
+  ember: 'bg-primary text-primary-foreground ring-1 ring-inset ring-white/10',
   neutral: 'bg-card text-foreground',
 };
 
@@ -185,7 +185,7 @@ export function AdSlot({ placement, className }: AdSlotProps) {
   if (!ad) return null;
 
   const label = ad.title ?? ad.badge;
-  const tapClass = 'block transition-transform active:scale-[0.99]';
+  const tapClass = 'block press-card';
 
   const onTap = (event: MouseEvent<HTMLAnchorElement>) => {
     trackAdClick(ad, placement);
@@ -229,7 +229,7 @@ export function AdSlot({ placement, className }: AdSlotProps) {
           }}
           className={cn(
             // The pseudo-element widens the tap area to 44px without growing the icon.
-            'absolute grid h-8 w-8 place-items-center rounded-full before:absolute before:-inset-1.5 active:scale-90',
+            'absolute grid h-8 w-8 place-items-center rounded-full before:absolute before:-inset-1.5 press',
             ad.format === 'native' ? 'right-1.5 top-1/2 -translate-y-1/2' : 'right-2 top-2',
             onPhoto
               ? 'bg-black/45 text-white backdrop-blur-sm'

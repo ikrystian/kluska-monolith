@@ -36,11 +36,11 @@ export function isValidExerciseId(id: string): boolean {
   return OBJECT_ID_RE.test(id);
 }
 
-/** Zwraca ćwiczenie tylko wtedy, gdy należy do publicznej biblioteki. */
+/** Zwraca ćwiczenie tylko wtedy, gdy należy do publicznej biblioteki i jest opublikowane. */
 export async function getPublicExercise(id: string): Promise<PublicExercise | null> {
   if (!isValidExerciseId(id)) return null;
 
-  const doc = await Exercise.findOne({ _id: id, ownerId: PUBLIC_OWNER_ID }).lean();
+  const doc = await Exercise.findOne({ _id: id, ownerId: PUBLIC_OWNER_ID, published: true }).lean();
   if (!doc) return null;
 
   return {

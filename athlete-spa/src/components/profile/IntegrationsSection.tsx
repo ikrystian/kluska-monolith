@@ -180,11 +180,11 @@ export function IntegrationsSection({
           type="button"
           variant="outline"
           size="sm"
-          className="h-8 rounded-full"
+          className="h-8"
           disabled={disconnecting === provider}
           onClick={() => handleDisconnect(provider)}
         >
-          {disconnecting === provider && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
+          {disconnecting === provider && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
           {t('Odłącz')}
         </Button>
       );
@@ -193,7 +193,7 @@ export function IntegrationsSection({
       <Button
         type="button"
         size="sm"
-        className="h-8 rounded-full text-white hover:opacity-90"
+        className="h-8 text-white hover:opacity-90"
         style={{ backgroundColor: color }}
         onClick={() => openConnect(provider)}
       >
@@ -205,7 +205,7 @@ export function IntegrationsSection({
   return (
     <SettingsGroup
       title={t('Integracje')}
-      footer={t('Strava importuje Twoje biegi automatycznie, a Spotify pozwala sterować muzyką podczas treningu.')}
+      footer={t('Biegi ze Stravy pobierasz przyciskiem na ekranie Bieganie. Spotify pozwala sterować muzyką podczas treningu.')}
     >
       <SettingsRow
         icon={Activity}
@@ -214,7 +214,7 @@ export function IntegrationsSection({
         description={
           <ConnectionStatus
             connected={isStravaConnected}
-            text={isStravaConnected ? t('Połączono · biegi są synchronizowane') : t('Nie połączono')}
+            text={isStravaConnected ? t('Połączono · biegi pobierasz przyciskiem') : t('Nie połączono')}
           />
         }
         control={renderControl('strava', isStravaConnected, isProfileLoading, STRAVA_COLOR)}

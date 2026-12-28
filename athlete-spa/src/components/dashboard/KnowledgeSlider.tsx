@@ -1,13 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  type CarouselApi,
-} from '@/components/ui/carousel';
+import { CheckCircle2, ChevronRight, Clock } from 'lucide-react';
+import { Carousel, CarouselContent, CarouselItem } from '@/components/ui/carousel';
 import { SectionHeader } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCollection } from '@/lib/db-hooks';
@@ -33,28 +27,6 @@ export function KnowledgeSlider() {
   const { data: categories } = useCollection<ArticleCategory>('articleCategories');
   const { readIds } = useReadArticles();
 
-  const [api, setApi] = useState<CarouselApi>();
-  const [canScrollPrev, setCanScrollPrev] = useState(false);
-  const [canScrollNext, setCanScrollNext] = useState(false);
-
-  useEffect(() => {
-    if (!api) return;
-
-    const onSelect = () => {
-      setCanScrollPrev(api.canScrollPrev());
-      setCanScrollNext(api.canScrollNext());
-    };
-
-    onSelect();
-    api.on('select', onSelect);
-    api.on('reInit', onSelect);
-
-    return () => {
-      api.off('select', onSelect);
-      api.off('reInit', onSelect);
-    };
-  }, [api]);
-
   const orderedCategories = useMemo(
     () => categories?.map(c => c.name) ?? [],
     [categories]
@@ -69,46 +41,12 @@ export function KnowledgeSlider() {
     <section>
       <SectionHeader
         title={t('Baza wiedzy')}
-        action={
-          <div className="flex items-center gap-2">
-            <div className="hidden sm:flex items-center gap-0.5">
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground"
-                disabled={!canScrollPrev}
-                onClick={() => api?.scrollPrev()}
-                aria-label={t('Poprzedni artykuł')}
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7 rounded-full text-muted-foreground hover:text-foreground"
-                disabled={!canScrollNext}
-                onClick={() => api?.scrollNext()}
-                aria-label={t('Następny artykuł')}
-              >
-                <ChevronRight className="h-4 w-4" />
-              </Button>
-            </div>
-            <Link
-              to="/athlete/knowledge-zone"
-              className="-my-2 flex shrink-0 items-center gap-0.5 py-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground active:text-foreground"
-            >
-              {t('Wszystkie')}
-              <ChevronRight className="h-4 w-4" />
-            </Link>
-          </div>
-        }
+        href="/athlete/knowledge-zone"
+        linkLabel={t('Wszystkie')}
       />
 
       <div className="-mx-4">
         <Carousel
-          setApi={setApi}
           opts={{
             align: 'start',
             containScroll: 'trimSnaps',
@@ -123,7 +61,7 @@ export function KnowledgeSlider() {
                     key={`skeleton-${index}`}
                     className="basis-[76%] pl-3 sm:basis-[48%] md:basis-[36%] max-w-[320px]"
                   >
-                    <div className="overflow-hidden rounded-2xl border border-border/50 bg-card">
+                    <div className="overflow-hidden rounded-2xl bg-card">
                       <Skeleton className="aspect-[16/10] w-full rounded-none" />
                       <div className="space-y-2.5 p-3.5">
                         <Skeleton className="h-4 w-3/4" />
@@ -149,14 +87,14 @@ export function KnowledgeSlider() {
                     >
                       <Link
                         to={`/athlete/knowledge-zone/${article.id}`}
-                        className="group/card flex h-full flex-col overflow-hidden rounded-2xl border border-border/50 bg-card shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md active:scale-[0.99]"
+                        className="group/card flex h-full flex-col overflow-hidden rounded-2xl bg-card press-card"
                       >
                         <div className="relative aspect-[16/10] w-full overflow-hidden bg-secondary">
                           <img
                             src={coverUrl}
                             alt=""
                             loading="lazy"
-                            className="h-full w-full object-cover transition-transform duration-500 group-hover/card:scale-105"
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover/card:scale-105"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
 

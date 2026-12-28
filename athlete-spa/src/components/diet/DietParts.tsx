@@ -1,13 +1,17 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, ChevronDown, ChevronRight, Clock, Flame, Loader2, NotebookPen, Plus } from 'lucide-react';
+import { Check, ChevronDown, Clock, Loader2, NotebookPen, Plus } from 'lucide-react';
+import { photos } from '@/lib/photos';
 
-import { MACROS, MEAL_TYPE_LABELS, formatGrams, formatKcal, type DiaryGoal, type DiaryTotals, type MealType } from '@/lib/nutrition';
+import { MACROS, MEAL_TYPE_LABELS, formatKcal, type DiaryGoal, type DiaryTotals, type MealType } from '@/lib/nutrition';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { BigNumber } from '@/components/ui/section';
 import { CalorieRing } from '@/components/nutrition/DayBalance';
-import { MEAL_TYPE_ICONS } from '@/components/nutrition/FoodParts';
+import { MealPhoto } from '@/components/nutrition/FoodParts';
+import { RowChevron } from '@/components/ui/pill';
+import { Progress } from '@/components/ui/progress';
+import { MacroLabel, MacroStats } from '@/components/nutrition/MacroStats';
 import { plural, t, tx } from '@/i18n';
 
 export interface DietIngredient {
@@ -90,9 +94,9 @@ export function DiaryStrip({ totals, goal, isLoading }: DiarySummaryProps) {
     const over = target > 0 && eaten > target;
 
     return (
-        <Link to="/athlete/nutrition" className="pressable-sm flex items-center gap-3 rounded-2xl bg-card p-3.5">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-food/15 text-volt">
-                <NotebookPen className="h-5 w-5" />
+        <Link to="/athlete/nutrition" className="press-card flex items-center gap-4 border-y border-border py-3">
+            <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-neutral-900">
+                <img src={photos.bowlDark} alt="" aria-hidden loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
             </span>
             <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2">
@@ -102,17 +106,20 @@ export function DiaryStrip({ totals, goal, isLoading }: DiarySummaryProps) {
                         {target > 0 ? ` / ${formatKcal(target)} kcal` : ' kcal'}
                     </p>
                 </div>
-                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-secondary">
-                    <div
-                        className={cn('h-full rounded-full transition-[width] duration-500', over ? 'bg-destructive' : 'bg-food')}
-                        style={{ width: `${target > 0 ? percent : eaten > 0 ? 100 : 0}%` }}
-                    />
-                </div>
+                <Progress
+                    aria-hidden
+                    size="sm"
+                    className="mt-1.5"
+                    indicatorClassName={over ? 'bg-destructive' : 'bg-food'}
+                    value={target > 0 ? percent : eaten > 0 ? 100 : 0}
+                />
             </div>
-            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <RowChevron />
         </Link>
     );
 }
+
+const NO_FOOD: DiaryTotals = { calories: 0, protein: 0, carbs: 0, fat: 0 };
 
 /** Prominent calorie diary hero for the diet hub: balance, macros and straight paths into the diary. */
 export function DiaryHero({ totals, goal, entriesCount = 0, isLoading }: DiarySummaryProps & { entriesCount?: number }) {
@@ -122,8 +129,9 @@ export function DiaryHero({ totals, goal, entriesCount = 0, isLoading }: DiarySu
     const over = remaining !== null && remaining < 0;
 
     return (
-        <section className="relative overflow-hidden rounded-2xl bg-card p-5">
-            <div aria-hidden className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-food/15 blur-2xl" />
+        <section className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900 px-5 pb-5 pt-4">
+            <img src={photos.bowlDark} alt="" aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[75%] w-full object-cover" style={{ objectPosition: '50% 35%' }} />
+            <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-neutral-950 from-45% via-neutral-950/80 via-65% to-neutral-950/10" />
 
             <Link to="/athlete/nutrition" className="relative block active:opacity-80">
                 <div className="flex items-center justify-between gap-2">
@@ -132,7 +140,7 @@ export function DiaryHero({ totals, goal, entriesCount = 0, isLoading }: DiarySu
                         {t('Dzienniczek kalorii')}
                         {entriesCount > 0 && <span className="font-normal">· {plural(entriesCount, 'wpis', 'wpisy', 'wpisów')}</span>}
                     </p>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    <RowChevron />
                 </div>
 
                 <div className="mt-3 flex items-center gap-4">
@@ -143,70 +151,40 @@ export function DiaryHero({ totals, goal, entriesCount = 0, isLoading }: DiarySu
                         <p className="mt-1 flex items-baseline gap-1.5">
                             <BigNumber
                                 value={formatKcal(Math.abs(remaining ?? eaten))}
-                                className={cn('text-[3rem]', over && 'text-destructive')}
+                                className={cn('text-[4rem]', over && 'text-destructive')}
                             />
                             <span className="text-sm font-medium text-muted-foreground">kcal</span>
                         </p>
                         <p className="mt-1.5 text-[13px] tabular-nums text-muted-foreground">
                             {target > 0
                                 ? tx('<b>{eaten}</b> z {goal} kcal', {
-                                      eaten: formatKcal(eaten),
-                                      goal: formatKcal(target),
-                                      b: (children) => <span className="font-semibold text-foreground">{children}</span>,
-                                  })
+                                    eaten: formatKcal(eaten),
+                                    goal: formatKcal(target),
+                                    b: (children) => <span className="font-semibold text-foreground">{children}</span>,
+                                })
                                 : t('Zapisuj posiłki, kalorie i makroskładniki')}
                         </p>
                     </div>
                     {target > 0 ? (
                         <CalorieRing eaten={eaten} goal={target} size={84} stroke={8} />
                     ) : (
-                        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-food/15 text-food">
-                            <Flame className="h-7 w-7" />
-                        </span>
+                        null
                     )}
                 </div>
 
-                <div className={cn('mt-4 grid grid-cols-3 gap-3', isLoading && 'opacity-50')}>
-                    {MACROS.map((macro) => {
-                        const value = totals?.[macro.key] ?? 0;
-                        const macroTarget = goal?.[macro.goalKey] ?? 0;
-                        const percent = macroTarget > 0 ? Math.min(100, (value / macroTarget) * 100) : 0;
-                        return (
-                            <div key={macro.key} className="min-w-0">
-                                <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                                    <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: macro.color }} />
-                                    <span className="truncate">{macro.label}</span>
-                                </p>
-                                <p className="mt-1 truncate text-[13px] tabular-nums text-muted-foreground">
-                                    <span className="text-[15px] font-bold text-foreground">{formatGrams(value)}</span>
-                                    {macroTarget > 0 ? ` / ${macroTarget} g` : ' g'}
-                                </p>
-                                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-secondary">
-                                    <div
-                                        className="h-full rounded-full transition-[width] duration-500"
-                                        style={{
-                                            width: `${macroTarget > 0 ? percent : value > 0 ? 100 : 0}%`,
-                                            background: macro.color,
-                                            opacity: macroTarget > 0 ? 1 : 0.45,
-                                        }}
-                                    />
-                                </div>
-                            </div>
-                        );
-                    })}
-                </div>
+                <MacroStats totals={totals ?? NO_FOOD} goal={goal} className={cn('mt-4 border-b-0', isLoading && 'opacity-50')} />
             </Link>
 
             <div className="relative mt-5 flex gap-2.5">
-                <Button asChild className="h-11 flex-1 rounded-xl font-semibold">
+                <Button asChild className="h-12 flex-1 font-semibold">
                     <Link to="/athlete/nutrition">
-                        <NotebookPen className="mr-2 h-4 w-4" />
+                        <NotebookPen className="h-4 w-4" />
                         {t('Otwórz dzienniczek')}
                     </Link>
                 </Button>
-                <Button asChild variant="secondary" className="h-11 shrink-0 rounded-xl px-4 font-semibold">
+                <Button asChild variant="ghost" className="h-12 shrink-0 border border-white/35 bg-white/10 px-4 font-semibold text-white backdrop-blur-sm active:bg-white/20 active:text-white">
                     <Link to="/athlete/nutrition?add=1">
-                        <Plus className="mr-1.5 h-4 w-4" />
+                        <Plus className="h-4 w-4" />
                         {t('Posiłek')}
                     </Link>
                 </Button>
@@ -246,11 +224,8 @@ export function DaySummary({ dayNumber, totals, mealCount, goal }: { dayNumber: 
             <div className="mt-3 grid grid-cols-3 gap-2">
                 {MACROS.map((macro, i) => (
                     <div key={macro.key} className="min-w-0">
-                        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: macro.color }} />
-                            {macro.label}
-                        </p>
-                        <p className="mt-0.5 text-[15px] font-bold tabular-nums">
+                        <MacroLabel macro={macro} />
+                        <p className="mt-1 text-[15px] font-bold tabular-nums">
                             {Math.round(totals[macro.key])} g
                             <span className="ml-1 text-xs font-medium text-muted-foreground">{sum > 0 ? Math.round((macroKcal[i] / sum) * 100) : 0}%</span>
                         </p>
@@ -273,13 +248,17 @@ interface DietMealCardProps {
 export function DietMealCard({ dayMeal, logged, isLogging, onLog }: DietMealCardProps) {
     const [expanded, setExpanded] = useState(false);
     const { meal } = dayMeal;
-    const Icon = MEAL_TYPE_ICONS[dayMeal.type];
 
     return (
         <article className="rounded-2xl bg-card p-4">
             <div className="flex items-start gap-3">
-                <span className={cn('grid h-11 w-11 shrink-0 place-items-center rounded-xl', logged ? 'bg-volt/15 text-volt' : 'bg-food/15 text-volt')}>
-                    {logged ? <Check className="h-5 w-5" strokeWidth={2.5} /> : <Icon className="h-5 w-5" />}
+                <span className="relative shrink-0">
+                    <MealPhoto type={dayMeal.type} className="h-12 w-12" />
+                    {logged && (
+                        <span className="absolute inset-0 grid place-items-center rounded-md bg-black/55 text-lime">
+                            <Check className="h-5 w-5" strokeWidth={3} />
+                        </span>
+                    )}
                 </span>
                 <div className="min-w-0 flex-1">
                     <p className="eyebrow flex items-center gap-1.5">
@@ -317,7 +296,7 @@ export function DietMealCard({ dayMeal, logged, isLogging, onLog }: DietMealCard
                                 type="button"
                                 onClick={() => setExpanded((v) => !v)}
                                 aria-expanded={expanded}
-                                className="-ml-1 flex items-center gap-1 rounded-lg px-1 py-1 text-sm font-medium text-muted-foreground active:text-foreground"
+                                className="press -ml-1 flex items-center gap-1 rounded-lg px-1 py-1 text-sm font-medium text-muted-foreground active:text-foreground"
                             >
                                 {t('Składniki ({count})', { count: meal.ingredients.length })}
                                 <ChevronDown className={cn('h-4 w-4 transition-transform', expanded && 'rotate-180')} />
@@ -330,7 +309,7 @@ export function DietMealCard({ dayMeal, logged, isLogging, onLog }: DietMealCard
                             onClick={() => onLog(dayMeal)}
                             disabled={logged || isLogging}
                             className={cn(
-                                'flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition-transform active:scale-95 disabled:active:scale-100',
+                                'flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold press',
                                 logged ? 'bg-volt/15 text-volt' : 'bg-secondary text-foreground'
                             )}
                         >

@@ -1,5 +1,6 @@
 'use client';
 
+import { PostMedia } from '@/components/social/PostMedia';
 import { useEffect, useState, use } from 'react';
 import { motion } from 'framer-motion';
 import { format, differenceInDays, startOfWeek, eachDayOfInterval, subMonths } from 'date-fns';
@@ -121,7 +122,8 @@ interface PublicProfileData {
     }>;
     socialPhotos: Array<{
         id: string;
-        imageUrl: string;
+        imageUrl?: string;
+        videoUrl?: string;
         description: string;
         likesCount: number;
         createdAt: string;
@@ -404,6 +406,8 @@ function PersonalRecordCard({
     );
 }
 
+const PRIVATE_PROFILE = 'Ten profil jest prywatny';
+
 export default function PublicProfilePage({ params }: { params: Promise<{ id: string }> }) {
     const { id } = use(params);
     const [data, setData] = useState<PublicProfileData | null>(null);
@@ -421,6 +425,8 @@ export default function PublicProfilePage({ params }: { params: Promise<{ id: st
                 if (!response.ok) {
                     if (response.status === 404) {
                         setError('Profil nie został znaleziony');
+                    } else if (response.status === 403) {
+                        setError(PRIVATE_PROFILE);
                     } else {
                         setError('Błąd podczas ładowania profilu');
                     }
@@ -468,8 +474,10 @@ export default function PublicProfilePage({ params }: { params: Promise<{ id: st
         return (
             <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 flex items-center justify-center">
                 <Card className="p-8 text-center">
-                    <h1 className="text-2xl font-bold mb-2">😔 {error || 'Profil nie został znaleziony'}</h1>
-                    <p className="text-muted-foreground">Sprawdź czy link jest poprawny</p>
+                    <h1 className="text-2xl font-bold mb-2">{error === PRIVATE_PROFILE ? '🔒' : '😔'} {error || 'Profil nie został znaleziony'}</h1>
+                    <p className="text-muted-foreground">
+                        {error === PRIVATE_PROFILE ? 'Ta osoba nie pokazuje go wszystkim' : 'Sprawdź czy link jest poprawny'}
+                    </p>
                 </Card>
             </div>
         );
@@ -493,11 +501,6 @@ export default function PublicProfilePage({ params }: { params: Promise<{ id: st
 
     // Normalise a stored image reference. New uploads store a `/upload-data/...`
     // path (or an absolute URL); legacy rows stored a bare UploadThing key.
-    const getImageUrl = (imageUrl: string) => {
-        if (/^(https?:|\/)/.test(imageUrl)) return imageUrl;
-        return `https://utfs.io/f/${imageUrl}`;
-    };
-
     return (
         <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 overflow-x-hidden">
             {/* Animated background elements */}
@@ -1170,9 +1173,9 @@ export default function PublicProfilePage({ params }: { params: Promise<{ id: st
                                         className="relative aspect-square rounded-xl overflow-hidden cursor-pointer group"
                                         onClick={() => setSelectedPhoto(photo)}
                                     >
-                                        <img
-                                            src={getImageUrl(photo.imageUrl)}
-                                            alt={photo.description || 'Zdjęcie'}
+                                        <PostMedia
+                                            post={photo}
+                                            thumbnail
                                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                                         />
                                         <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity">
@@ -1212,9 +1215,8 @@ export default function PublicProfilePage({ params }: { params: Promise<{ id: st
                         >
                             <X className="h-6 w-6" />
                         </button>
-                        <img
-                            src={getImageUrl(selectedPhoto.imageUrl)}
-                            alt={selectedPhoto.description || 'Zdjęcie'}
+                        <PostMedia
+                            post={selectedPhoto}
                             className="w-full h-auto max-h-[80vh] object-contain rounded-xl"
                         />
                         <div className="mt-4 text-white">

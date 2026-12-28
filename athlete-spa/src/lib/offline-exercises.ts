@@ -1,6 +1,7 @@
 import { apiFetchRemote, setLocalReadInterceptor, toAbsoluteMediaUrl } from '@/lib/api-client';
 import { invalidateMatching } from '@/lib/cache-invalidation';
 import { clearOfflineMedia, setOfflineMedia } from '@/lib/offline-media';
+import { whenIdle } from '@/lib/idle';
 import { SETUP_GROUPS } from '@/components/shared/exercises/setup';
 import type { Exercise } from '@/lib/types';
 import { t } from '@/i18n';
@@ -119,33 +120,77 @@ export function getOfflineExercisesState(): OfflineExercisesState {
   return state;
 }
 
-/** The pack in memory; `null` = no pack, queries go to the server. */
+/** The pack in memory; `null` = no pack or not read yet. */
 let exercises: Exercise[] | null = null;
 let byId = new Map<string, Exercise>();
 
-async function loadPack(): Promise<void> {
+/*
+ * The pack is read in three steps, because all of it (12 MB of documents and
+ * thousands of media files) used to be read at every app start:
+ *  - whether there is one (`metaLoaded`): at once, a single small record;
+ *  - the exercise documents: when something first asks for exercises;
+ *  - the media: at the same moment, or when the app goes idle, if that is sooner.
+ */
+let docsLoaded: Promise<void> | null = null;
+let mediaLoaded: Promise<void> | null = null;
+/** Bumped when the documents / media are dropped, so a read under way can't bring them back. */
+let docsVersion = 0;
+let mediaVersion = 0;
+
+async function loadMeta(): Promise<void> {
   try {
-    const [meta, docs, media] = await Promise.all([
-      withStore<OfflinePackMeta | undefined>(KV_STORE, 'readonly', (s) => s.get(META_KEY)),
-      withStore<Exercise[] | undefined>(KV_STORE, 'readonly', (s) => s.get(EXERCISES_KEY)),
-      readAllMedia(),
-    ]);
-    exercises = meta && docs ? docs : null;
-    byId = new Map((exercises ?? []).map((ex) => [docId(ex), ex]));
-    setOfflineMedia(media);
-    setState({
-      ready: true,
-      meta: exercises ? (meta ?? null) : null,
-      mediaBytes: media.reduce((sum, [, blob]) => sum + blob.size, 0),
-    });
+    const meta = await withStore<OfflinePackMeta | undefined>(KV_STORE, 'readonly', (s) => s.get(META_KEY));
+    setState({ ready: true, meta: meta ?? null });
   } catch {
     // IndexedDB unavailable (private mode, storage blocked): online-only.
-    exercises = null;
     setState({ ready: true, meta: null });
   }
 }
 
-let loaded = loadPack();
+function loadDocs(): Promise<void> {
+  docsLoaded ??= (async () => {
+    const version = docsVersion;
+    const docs = await withStore<Exercise[] | undefined>(KV_STORE, 'readonly', (s) => s.get(EXERCISES_KEY)).catch(
+      () => undefined
+    );
+    if (version !== docsVersion) return;
+    exercises = docs ?? null;
+    byId = new Map((exercises ?? []).map((ex) => [docId(ex), ex]));
+    if (!exercises) setState({ meta: null });
+  })();
+  return docsLoaded;
+}
+
+function loadMedia(): Promise<void> {
+  mediaLoaded ??= (async () => {
+    const version = mediaVersion;
+    const media = await readAllMedia().catch(() => null);
+    if (!media || version !== mediaVersion) return;
+    setOfflineMedia(media);
+    setState({ mediaBytes: media.reduce((sum, [, blob]) => sum + blob.size, 0) });
+  })();
+  return mediaLoaded;
+}
+
+/** Resolves to whether exercises can be answered from the pack, with its documents and media in place. */
+async function packReady(): Promise<boolean> {
+  await metaLoaded;
+  if (!state.meta) return false;
+  await Promise.all([loadDocs(), loadMedia()]);
+  return exercises !== null;
+}
+
+/** Forgets the documents in memory, including a read of them under way. */
+function dropDocs() {
+  docsVersion += 1;
+  docsLoaded = null;
+  exercises = null;
+  byId = new Map();
+}
+
+let metaLoaded = loadMeta();
+// The media outlive a logout and are used without a pack too.
+whenIdle(() => void loadMedia(), 5000);
 
 // --- Local query evaluation --------------------------------------------------
 
@@ -427,10 +472,10 @@ async function savePack(docs: Exercise[], meta: OfflinePackMeta) {
 
 /** Keeps the pack in step with the athlete's own create/edit/delete of exercises. */
 async function applyWrite(path: string, method: string, response: Response): Promise<void> {
-  await loaded;
-  if (!exercises || !state.meta) return;
+  // First, so that unrelated writes don't pull the pack into memory.
   const match = EXERCISES_PATH.exec(path.split('?')[0]);
   if (!match) return;
+  if (!(await packReady()) || !exercises || !state.meta) return;
 
   let next = exercises;
   if (method === 'DELETE' && match[1]) {
@@ -455,8 +500,7 @@ async function applyWrite(path: string, method: string, response: Response): Pro
 setLocalReadInterceptor({
   async read(path) {
     if (!path.startsWith('/api/db/exercises')) return undefined;
-    await loaded;
-    return answerLocally(path);
+    return (await packReady()) ? answerLocally(path) : undefined;
   },
   afterWrite: applyWrite,
 });
@@ -557,8 +601,11 @@ export async function downloadOfflineExercises({ withAnimations }: { withAnimati
       failedMedia: progress.failed,
       withAnimations,
     });
-    loaded = loadPack();
-    await loaded;
+    dropDocs();
+    mediaVersion += 1;
+    mediaLoaded = null;
+    metaLoaded = loadMeta();
+    await packReady();
     invalidateMatching((key) => key.startsWith('/api/db/exercises'));
     setState({ progress: null });
   } catch (err) {
@@ -597,8 +644,8 @@ export async function deleteOfflineExercises(): Promise<void> {
   } catch {
     // Nothing stored.
   }
-  exercises = null;
-  byId = new Map();
+  dropDocs();
+  mediaVersion += 1;
   clearOfflineMedia();
   setState({ meta: null, mediaBytes: 0, error: null });
   invalidateMatching((key) => key.startsWith('/api/db/exercises'));
@@ -610,8 +657,7 @@ export async function deleteOfflineExercises(): Promise<void> {
  */
 export function clearOfflineExerciseData(): void {
   cancelOfflineDownload();
-  exercises = null;
-  byId = new Map();
+  dropDocs();
   setState({ meta: null, error: null });
   void openDb()
     .then((db) => {

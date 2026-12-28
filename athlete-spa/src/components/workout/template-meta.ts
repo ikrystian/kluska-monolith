@@ -5,12 +5,15 @@ import type { ExerciseSeries, Workout, WorkoutLog } from '@/lib/types';
 import { areaOfMuscle, areaReadiness, MUSCLE_AREAS, type MuscleAreaId } from '@/lib/muscle-areas';
 import { inSentence, t } from '@/i18n';
 import chestCover from '@/assets/workout-covers/chest.webp';
-import backCover from '@/assets/workout-covers/back.webp';
 import shouldersCover from '@/assets/workout-covers/shoulders.webp';
 import armsCover from '@/assets/workout-covers/arms.webp';
-import legsCover from '@/assets/workout-covers/legs.webp';
 import coreCover from '@/assets/workout-covers/core.webp';
-import fullbodyCover from '@/assets/workout-covers/fullbody.webp';
+import { photos } from '@/lib/photos';
+
+// Ćwiczenia wielostawowe pokazujemy na ludziach, partie izolowane na sprzęcie.
+const fullbodyCover = photos.liftSetup;
+const backCover = photos.liftRed;
+const legsCover = photos.plateLoad;
 
 export type TemplateFocus = MuscleAreaId | 'fullbody';
 

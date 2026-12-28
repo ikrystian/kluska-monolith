@@ -14,7 +14,7 @@ import {
   Zap,
   TrendingUp,
 } from 'lucide-react';
-import Image from 'next/image';
+import Image from '@/components/ui/app-image';
 import Link from 'next/link';
 import { placeholderImages } from '@/lib/placeholder-images';
 import { useUser, useDoc } from '@/lib/db-hooks';
@@ -35,14 +35,12 @@ export default function LandingPage() {
 
   useEffect(() => {
     if (!isLoading) {
-      if (user && userProfile) {
-        if (userProfile.role === 'admin') {
-          router.push('/admin/dashboard');
-        } else if (userProfile.role === 'trainer') {
-          router.push('/trainer/dashboard');
-        } else {
-          router.push('/athlete/dashboard');
-        }
+      if (!user) {
+        router.replace('/login');
+      } else if (userProfile?.role === 'admin') {
+        router.push('/admin/dashboard');
+      } else if (userProfile?.role === 'trainer') {
+        router.push('/trainer/dashboard');
       } else {
         router.push('/athlete/dashboard');
       }

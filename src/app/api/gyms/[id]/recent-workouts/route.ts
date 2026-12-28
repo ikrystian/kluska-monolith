@@ -2,13 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getRequestUser } from '@/lib/api-auth';
 import { connectToDatabase } from '@/lib/mongodb';
 import { getUserSummaries } from '@/lib/friends';
+import { hiddenProfileIds } from '@/lib/profile-visibility';
 import { WorkoutLog } from '@/models/WorkoutLog';
 
 const DEFAULT_LIMIT = 5;
 const MAX_LIMIT = 20;
 const EXERCISE_NAMES_PER_WORKOUT = 4;
 
-// GET - Most recent completed workouts logged at a gym, by any athlete.
+// GET - Most recent completed workouts logged at a gym, by any athlete who shows their training to the caller.
 // Photos attached to a workout are returned too.
 export async function GET(
   request: NextRequest,
@@ -30,7 +31,8 @@ export async function GET(
 
     await connectToDatabase();
 
-    const logs = await WorkoutLog.find({ gymId, status: 'completed' })
+    const hidden = await hiddenProfileIds(user);
+    const logs = await WorkoutLog.find({ gymId, status: 'completed', athleteId: { $nin: hidden } })
       .select('athleteId workoutName endTime duration exercises.exercise.name photoURL')
       .sort({ endTime: -1 })
       .limit(limit)

@@ -64,6 +64,6 @@ export function useToast() {
     toast,
     dismiss: (toastId?: string) => hotToast.dismiss(toastId),
     /** Legacy shape the old radix `<Toaster/>` consumed. */
-    toasts: [] as never[],
+    toasts: [] as (Omit<LegacyToastInput, 'variant'> & { id: string; variant?: 'default' | 'destructive' })[],
   };
 }

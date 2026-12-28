@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getRequestUser } from '@/lib/api-auth';
 import { connectToDatabase } from '@/lib/mongodb';
 import { getFriendIds } from '@/lib/friends';
+import { hiddenProfileIds } from '@/lib/profile-visibility';
 import { findLikeTarget, getLikeStates, notifyLike } from '@/lib/social-likes';
 import { SocialLike } from '@/models';
 import { LIKE_TARGET_TYPES, type LikeTargetType } from '@/models/SocialLike';
@@ -29,7 +30,11 @@ export async function POST(request: NextRequest) {
     if (body.liked) {
       const target = await findLikeTarget(type, key.targetId);
       // An entry outside the caller's feed is reported as missing.
-      const visible = target && (target.ownerId === user.id || (await getFriendIds(user.id)).includes(target.ownerId));
+      const visible =
+        target &&
+        (target.ownerId === user.id ||
+          ((await getFriendIds(user.id)).includes(target.ownerId) &&
+            (type === 'status' || !(await hiddenProfileIds(user)).includes(target.ownerId))));
       if (!visible) {
         return NextResponse.json({ error: 'Not found' }, { status: 404 });
       }

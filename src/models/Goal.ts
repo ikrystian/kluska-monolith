@@ -40,6 +40,8 @@ export interface IGoal extends Document {
   trainerApproved: boolean;
   completedAt?: Date;
   pointsAwarded?: number;
+  /** Cel osiągnięty, ale użytkownik nie widział jeszcze celebracji. */
+  celebrationPending?: boolean;
   metric: GoalMetric;
   /** Ćwiczenie dla celu `exercise_max_weight`. */
   exerciseId?: string;
@@ -84,6 +86,7 @@ const GoalSchema = new Schema<IGoal>(
     trainerApproved: { type: Boolean, default: false },
     completedAt: { type: Date },
     pointsAwarded: { type: Number },
+    celebrationPending: { type: Boolean },
     metric: { type: String, enum: GOAL_METRICS, default: 'manual' },
     exerciseId: { type: String },
     exerciseName: { type: String },

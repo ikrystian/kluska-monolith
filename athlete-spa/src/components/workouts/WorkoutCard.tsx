@@ -1,18 +1,5 @@
-import { type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Clock,
-  Dumbbell,
-  Layers,
-  MoreVertical,
-  Play,
-  Calendar,
-  Edit,
-  Copy,
-  Trash2,
-  ChevronRight,
-  Sparkles,
-} from 'lucide-react';
+import { Clock, Layers, MoreVertical, Play, Calendar, Edit, Copy, Trash2 } from 'lucide-react';
 import type { Workout, WorkoutLog } from '@/lib/types';
 import { exerciseCount, levelColor, levelLabel, totalSets } from './workout-format';
 import {
@@ -31,6 +18,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { RowChevron } from '@/components/ui/pill';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
 import { plural, t } from '@/i18n';
@@ -79,7 +67,7 @@ export function WorkoutActionMenu({
           <button
             type="button"
             aria-label={t('Więcej opcji')}
-            className="grid h-8 w-8 place-items-center rounded-full bg-black/45 text-white/90 backdrop-blur-md transition-colors hover:bg-black/70 hover:text-white active:scale-95"
+            className="grid h-8 w-8 place-items-center rounded-full bg-black/45 text-white/90 backdrop-blur-md transition-colors hover:bg-black/70 hover:text-white press"
           >
             <MoreVertical className="h-4 w-4" />
           </button>
@@ -113,7 +101,7 @@ export function WorkoutActionMenu({
           )}
           <DropdownMenuItem asChild>
             <Link to={`/athlete/workouts/${workout.id}`} className="flex items-center gap-2">
-              <ChevronRight className="h-4 w-4 text-muted-foreground" />
+              <RowChevron />
               {t('Pełne szczegóły')}
             </Link>
           </DropdownMenuItem>
@@ -192,7 +180,7 @@ export function WorkoutGridCard({
       role="button"
       tabIndex={0}
       className={cn(
-        'group relative flex flex-col overflow-hidden rounded-2xl border border-border/50 bg-card text-left transition-all duration-200 hover:border-border hover:shadow-lg active:scale-[0.98]',
+        'group relative flex flex-col overflow-hidden rounded-2xl bg-card text-left press-card',
         className
       )}
     >
@@ -208,12 +196,12 @@ export function WorkoutGridCard({
 
         {/* Top Badges */}
         <div className="absolute left-2.5 top-2.5 flex flex-wrap items-center gap-1.5">
-          <span className="inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
-            <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: meta.accent }} />
+          <span className="font-label inline-flex items-center gap-1 rounded-sm bg-black/60 px-1.5 py-1 text-[10px] font-bold text-white backdrop-blur-md">
+            <span className="h-2 w-[3px]" style={{ backgroundColor: meta.accent }} />
             {meta.label}
           </span>
           {isOwner && (
-            <span className="rounded-full bg-white/90 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-black backdrop-blur-sm">
+            <span className="font-label rounded-sm bg-white px-1.5 py-0.5 text-[10px] font-bold text-black backdrop-blur-sm">
               {t('Mój')}
             </span>
           )}
@@ -246,7 +234,7 @@ export function WorkoutGridCard({
       {/* Card Info */}
       <div className="flex flex-1 flex-col p-3.5">
         <div className="flex items-start justify-between gap-2">
-          <h3 className="line-clamp-1 font-display text-xl font-bold uppercase tracking-tight text-foreground transition-colors group-hover:text-primary">
+          <h3 className="line-clamp-1 font-display text-[1.5rem] font-extrabold uppercase leading-[0.95] text-foreground">
             {workout.name}
           </h3>
         </div>
@@ -263,13 +251,13 @@ export function WorkoutGridCard({
             {preview.map((p, i) => (
               <span
                 key={i}
-                className="inline-block max-w-[12rem] truncate rounded-md bg-secondary/80 px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground"
+                className="inline-block max-w-[12rem] truncate rounded-sm border border-border px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground"
               >
                 {p}
               </span>
             ))}
             {exCount > preview.length && (
-              <span className="rounded-md bg-secondary/60 px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+              <span className="rounded-sm border border-border px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground">
                 +{exCount - preview.length}
               </span>
             )}
@@ -293,7 +281,7 @@ export function WorkoutGridCard({
               size="sm"
               onClick={startAction}
               disabled={exCount === 0}
-              className="h-8 gap-1.5 rounded-full px-3 text-xs font-bold"
+              className="h-8 gap-1.5 px-3 text-xs font-bold"
             >
               <Play className="h-3.5 w-3.5 fill-current" /> {t('Trenuj')}
             </Button>
@@ -345,7 +333,7 @@ export function WorkoutListRow({
       role="button"
       tabIndex={0}
       className={cn(
-        'group relative flex items-center gap-3.5 rounded-2xl border border-border/40 bg-card p-3 text-left transition-colors hover:border-border hover:bg-secondary/40 active:bg-secondary/60',
+        'group relative flex items-center gap-3.5 rounded-2xl bg-card p-3 text-left transition-colors active:bg-secondary/60',
         className
       )}
     >
@@ -377,13 +365,13 @@ export function WorkoutListRow({
           <span>·</span>
           <span>{workout.durationMinutes} min</span>
           {isOwner && (
-            <span className="rounded bg-primary/15 px-1 py-0.5 text-[10px] font-bold uppercase tracking-wider text-primary">
+            <span className="font-label rounded-sm bg-primary px-1 py-0.5 text-[9px] font-bold text-primary-foreground">
               {t('Mój')}
             </span>
           )}
         </div>
 
-        <h3 className="truncate font-display text-xl font-bold uppercase leading-tight text-foreground transition-colors group-hover:text-primary">
+        <h3 className="truncate font-display text-[1.375rem] font-extrabold uppercase leading-[0.95] text-foreground">
           {workout.name}
         </h3>
 
@@ -409,7 +397,7 @@ export function WorkoutListRow({
           onClick={startAction}
           disabled={exCount === 0}
           aria-label={t('Rozpocznij trening')}
-          className="grid h-10 w-10 place-items-center rounded-full bg-primary text-primary-foreground shadow-sm transition-transform hover:scale-105 active:scale-90 disabled:opacity-50"
+          className="grid h-10 w-10 place-items-center rounded-md bg-primary text-primary-foreground press disabled:opacity-50"
         >
           <Play className="h-4 w-4 fill-current pl-0.5" />
         </button>

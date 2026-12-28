@@ -61,7 +61,7 @@ function ProfileCompleteness({ steps }: { steps: ProfileStep[] }) {
           type="button"
           onClick={hide}
           aria-label={t('Ukryj')}
-          className="-mr-1.5 -mt-1.5 grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground active:bg-secondary"
+          className="press -mr-1.5 -mt-1.5 grid h-8 w-8 shrink-0 place-items-center rounded-full text-muted-foreground active:bg-secondary"
         >
           <X className="h-4 w-4" />
         </button>
@@ -93,7 +93,7 @@ function ProfileCompleteness({ steps }: { steps: ProfileStep[] }) {
               key={key}
               type="button"
               onClick={onClick}
-              className="pressable inline-flex h-8 items-center gap-1.5 rounded-full bg-secondary px-3 text-xs font-semibold"
+              className="press inline-flex h-8 items-center gap-1.5 rounded-full bg-secondary px-3 text-xs font-semibold"
             >
               <Icon className="h-3.5 w-3.5" />
               {label}
@@ -141,19 +141,16 @@ export function ProfileTab({
   return (
     <div className="space-y-5">
       {user?.isGuest ? (
-        <div className="flex flex-col gap-3 rounded-2xl bg-card p-4">
+        <div className="flex flex-col gap-3 border-l-[3px] border-primary py-1 pl-4">
           <div className="flex items-start gap-3">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-food/20 text-food">
-              <UserPlus className="h-5 w-5" />
-            </span>
-            <div className="space-y-0.5">
-              <p className="font-semibold">{t('Konto gościa')}</p>
-              <p className="text-sm text-muted-foreground">
+            <div className="space-y-1">
+              <p className="eyebrow flex items-center gap-1.5"><UserPlus className="h-3.5 w-3.5" /> {t('Konto gościa')}</p>
+              <p className="font-deck text-[1.0625rem] leading-snug text-muted-foreground">
                 {t('Załóż konto, aby zapisać zmiany na stałe — dotychczasowy progres zostanie przeniesiony.')}
               </p>
             </div>
           </div>
-          <Button asChild size="sm" className="shrink-0 font-semibold">
+          <Button asChild size="sm" className="shrink-0 self-start px-5 font-semibold">
             <Link to="/register">{t('Załóż konto')}</Link>
           </Button>
         </div>

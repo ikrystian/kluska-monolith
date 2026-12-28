@@ -5,7 +5,10 @@ export interface ISocialPost {
   authorId: string;
   authorNickname: string;
   authorAvatarUrl?: string;
-  imageUrl: string;
+  /** The photo, or the cover frame of a video (absent when no frame could be captured). */
+  imageUrl?: string;
+  /** Set for video posts only. */
+  videoUrl?: string;
   description: string;
   likes: string[];
   likesCount: number;
@@ -18,7 +21,16 @@ const SocialPostSchema = new Schema<ISocialPost>(
     authorId: { type: String, required: true },
     authorNickname: { type: String, required: true },
     authorAvatarUrl: { type: String },
-    imageUrl: { type: String, required: true },
+    imageUrl: {
+      type: String,
+      required: [
+        function (this: ISocialPost) {
+          return !this.videoUrl;
+        },
+        'Post musi zawierać zdjęcie lub film',
+      ],
+    },
+    videoUrl: { type: String },
     description: { type: String, maxlength: 500, default: '' },
     likes: [{ type: String }],
     likesCount: { type: Number, default: 0 },

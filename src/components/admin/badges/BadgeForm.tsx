@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { ImageIcon, ImageOff, Loader2, Trash2 } from 'lucide-react';
+import { Copy, ImageIcon, ImageOff, Loader2, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { LocalUploadButton } from '@/components/shared/LocalUploadButton';
 import { resolveStoredImageUrl, uploadClientFiles } from '@/lib/upload';
@@ -19,6 +19,7 @@ import {
     FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import {
     Select,
@@ -158,8 +159,78 @@ function BadgeIconUploadField({ value, onChange, disabled = false, onUploadingCh
     );
 }
 
+type BadgeFormInitialData = BadgeFormValues & {
+    _id?: string;
+    trackTitle?: string | null;
+    tierName?: string | null;
+};
+
+/** Składa JSON odznaki z bieżących wartości formularza (także niezapisanych). */
+function buildBadgeJson(badge: BadgeFormInitialData, values: z.input<typeof badgeSchema>): string {
+    const { requirement } = values;
+    return JSON.stringify(
+        {
+            id: badge._id,
+            name: values.name,
+            description: values.description,
+            iconUrl: values.iconUrl || null,
+            category: values.category,
+            rarity: values.rarity,
+            // Inputy liczbowe oddają tekst, a w JSON-ie mają być liczby.
+            pointsReward: Number(values.pointsReward),
+            isActive: values.isActive,
+            requirement: {
+                type: requirement.type,
+                value: Number(requirement.value),
+                comparison: requirement.comparison,
+                ...(requirement.customField ? { customField: requirement.customField } : {}),
+            },
+            trackTitle: badge.trackTitle ?? null,
+            tierName: badge.tierName ?? null,
+        },
+        null,
+        2
+    );
+}
+
+/** Pole tylko do odczytu z JSON-em odznaki i przyciskiem kopiowania. */
+function BadgeJsonField({ json }: { json: string }) {
+    const handleCopy = async () => {
+        try {
+            await navigator.clipboard.writeText(json);
+            toast.success('Badge JSON copied');
+        } catch {
+            toast.error('Failed to copy. Select the text and copy it manually.');
+        }
+    };
+
+    return (
+        <div className="space-y-2">
+            <div className="flex items-center justify-between gap-2">
+                <Label htmlFor="badge-json">Badge JSON</Label>
+                <Button type="button" variant="outline" size="sm" onClick={handleCopy}>
+                    <Copy className="mr-2 h-3.5 w-3.5" />
+                    Copy
+                </Button>
+            </div>
+            <Textarea
+                id="badge-json"
+                readOnly
+                value={json}
+                rows={20}
+                spellCheck={false}
+                className="font-mono text-xs"
+                onFocus={(event) => event.currentTarget.select()}
+            />
+            <p className="text-sm text-muted-foreground">
+                Read-only. Reflects the current form values, including unsaved changes.
+            </p>
+        </div>
+    );
+}
+
 interface BadgeFormProps {
-    initialData?: BadgeFormValues & { _id?: string };
+    initialData?: BadgeFormInitialData;
     onSubmit: (data: BadgeFormValues) => Promise<void>;
     onCancel: () => void;
     isLoading?: boolean;
@@ -443,6 +514,8 @@ export function BadgeForm({ initialData, onSubmit, onCancel, isLoading }: BadgeF
                         </FormItem>
                     )}
                 />
+
+                {initialData && <BadgeJsonField json={buildBadgeJson(initialData, form.watch())} />}
 
                 <div className="flex justify-end gap-4">
                     <Button type="button" variant="outline" onClick={onCancel} disabled={isLoading || isUploadingIcon}>

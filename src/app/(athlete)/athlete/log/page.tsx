@@ -6,10 +6,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { format } from 'date-fns';
 import { pl } from 'date-fns/locale';
-import { PlusCircle, Trash2, Save, Loader2, Dumbbell, Upload, Search, ArrowLeft, ArrowRight, Play, Calendar, ChevronRight, Clock, History, LayoutList, RotateCcw, CheckCircle2, Circle, Layers, Timer, AlertCircle, Sparkles } from 'lucide-react';
+import { PlusCircle, Trash2, Save, Loader2, Dumbbell, Upload, Search, ArrowLeft, ArrowRight, Play, Calendar, ChevronRight, Clock, History, LayoutList, RotateCcw, CheckCircle2, Circle, Layers, Timer, AlertCircle } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import Link from 'next/link';
-import Image from 'next/image';
+import Image from '@/components/ui/app-image';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -36,7 +35,6 @@ import { useCollection, useUser, useDoc } from '@/lib/db-hooks';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import { useExerciseHistory } from '@/hooks/useExerciseHistory';
 import { ExerciseProgressIndicator, ExerciseHistoryBadge } from '@/components/workout/ExerciseProgressIndicator';
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -93,6 +91,7 @@ const exerciseSeriesSchema = z.object({
   sets: z.array(setSchema).default([]),
   tempo: z.string().default("2-0-2-0"),
   tip: z.string().optional(),
+  supersetId: z.string().optional(),
 });
 
 const logSchema = z.object({
@@ -336,7 +335,6 @@ function ActiveWorkoutView({ initialWorkout, allExercises, onFinishWorkout, isLo
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const [showAccountPromptModal, setShowAccountPromptModal] = useState(false);
   const [activeExerciseIndex, setActiveExerciseIndex] = useState(0);
   const [newExerciseId, setNewExerciseId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>('list');
@@ -369,13 +367,8 @@ function ActiveWorkoutView({ initialWorkout, allExercises, onFinishWorkout, isLo
     if (workoutLogId || isCreatingWorkoutRef.current) return;
 
     const createInitialWorkoutLog = async () => {
+      if (!user) return;
       isCreatingWorkoutRef.current = true;
-
-      if (!user) {
-        // Guest mode: generate local workout ID
-        setWorkoutLogId(`guest-log-${Date.now()}`);
-        return;
-      }
 
       // Validate that all exercises have valid IDs before creating the log
       const invalidExercises = initialWorkout.exerciseSeries.filter(
@@ -411,7 +404,8 @@ function ActiveWorkoutView({ initialWorkout, allExercises, onFinishWorkout, isLo
           exercise: exerciseSnapshot,
           sets: series.sets || [],
           tempo: series.tempo,
-          tip: series.tip
+          tip: series.tip,
+          supersetId: series.supersetId
         };
       });
 
@@ -487,7 +481,8 @@ function ActiveWorkoutView({ initialWorkout, allExercises, onFinishWorkout, isLo
           exercise: exerciseSnapshot,
           sets: series.sets || [],
           tempo: series.tempo,
-          tip: series.tip
+          tip: series.tip,
+          supersetId: series.supersetId
         };
       });
 
@@ -601,7 +596,8 @@ function ActiveWorkoutView({ initialWorkout, allExercises, onFinishWorkout, isLo
         exercise: exerciseSnapshot,
         sets: series.sets || [],
         tempo: series.tempo,
-        tip: series.tip
+        tip: series.tip,
+        supersetId: series.supersetId
       };
     });
 
@@ -614,26 +610,6 @@ function ActiveWorkoutView({ initialWorkout, allExercises, onFinishWorkout, isLo
       status: 'completed',
       ...(photoURL && { photoURL }),
     };
-
-    if (!user) {
-      // Guest mode: save to localStorage
-      try {
-        const existingLogs = JSON.parse(localStorage.getItem('guest_workout_logs') || '[]');
-        existingLogs.unshift(finalLogData);
-        localStorage.setItem('guest_workout_logs', JSON.stringify(existingLogs));
-      } catch (err) {
-        console.error('Error saving guest workout:', err);
-      }
-
-      toast({
-        title: 'Trening Zapisany!',
-        description: `${data.workoutName} został zapisany w Twoim urządzeniu.`,
-      });
-
-      setIsSaving(false);
-      setShowAccountPromptModal(true);
-      return;
-    }
 
     try {
       const response = await fetch(`/api/db/workoutLogs/${workoutLogId}`, {
@@ -654,25 +630,7 @@ function ActiveWorkoutView({ initialWorkout, allExercises, onFinishWorkout, isLo
       // Notify the ActiveWorkoutContext that the workout has been completed
       refetchActiveWorkout();
 
-      // Check if this was the user's first completed workout log
-      let isFirstWorkout = true;
-      try {
-        const checkRes = await fetch(`/api/db/workoutLogs?query=${encodeURIComponent(JSON.stringify({ athleteId: user.uid, status: 'completed' }))}`);
-        if (checkRes.ok) {
-          const resData = await checkRes.json();
-          if (resData.data && resData.data.length > 1) {
-            isFirstWorkout = false;
-          }
-        }
-      } catch (e) {
-        console.error('Error checking workout count:', e);
-      }
-
-      if (isFirstWorkout) {
-        setShowAccountPromptModal(true);
-      } else {
-        router.push(`/athlete/history/${workoutLogId}`);
-      }
+      router.push(`/athlete/history/${workoutLogId}`);
     } catch (error) {
       console.error('Error saving workout:', error);
       toast({
@@ -905,46 +863,6 @@ function ActiveWorkoutView({ initialWorkout, allExercises, onFinishWorkout, isLo
           )}
         </form>
       </FormProvider>
-
-      <Dialog open={showAccountPromptModal} onOpenChange={(open) => {
-        setShowAccountPromptModal(open);
-        if (!open) {
-          router.push(workoutLogId && user ? `/athlete/history/${workoutLogId}` : '/athlete/history');
-        }
-      }}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader className="text-center sm:text-left">
-            <div className="mx-auto sm:mx-0 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary mb-3">
-              <Sparkles className="h-6 w-6" />
-            </div>
-            <DialogTitle className="font-headline text-xl">
-              Pierwszy trening za Tobą! 🎉
-            </DialogTitle>
-            <DialogDescription className="pt-2 text-base">
-              Załóż konto, aby nie stracić zarejestrowanych treningów, śledzić wykresy postępów i zsynchronizować swoje dane.
-            </DialogDescription>
-          </DialogHeader>
-
-          <DialogFooter className="flex-col sm:flex-col gap-2 mt-4">
-            <Button asChild className="w-full font-bold" size="lg">
-              <Link href="/register">Załóż konto teraz</Link>
-            </Button>
-            <Button asChild variant="outline" className="w-full">
-              <Link href="/login">Mam już konto - Zaloguj się</Link>
-            </Button>
-            <Button
-              variant="ghost"
-              className="w-full text-muted-foreground mt-1"
-              onClick={() => {
-                setShowAccountPromptModal(false);
-                router.push(workoutLogId && user ? `/athlete/history/${workoutLogId}` : '/athlete/history');
-              }}
-            >
-              Później / Zobacz historię
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
@@ -1375,12 +1293,13 @@ function WorkoutSelectionView({ onStartBuilder, allExercises }: { onStartBuilder
           type: s.type || SetType.WorkingSet,
           reps: s.reps || 0,
           weight: s.weight || 0,
-          restTimeSeconds: s.restTimeSeconds || 60,
+          restTimeSeconds: s.restTimeSeconds ?? 60,
           duration: undefined, // WorkoutSet doesn't have duration in data.ts, but ExerciseSeries might? No.
           completed: false
         })),
         tempo: series.tempo || "2-0-2-0",
-        tip: series.tip
+        tip: series.tip,
+        supersetId: series.supersetId
       })),
       level: workout.level || TrainingLevel.Intermediate
     };
@@ -1397,12 +1316,13 @@ function WorkoutSelectionView({ onStartBuilder, allExercises }: { onStartBuilder
           type: s.type || SetType.WorkingSet,
           reps: s.reps,
           weight: s.weight,
-          restTimeSeconds: s.restTimeSeconds || 60,
+          restTimeSeconds: s.restTimeSeconds ?? 60,
           duration: s.duration,
           completed: false
         })),
         tempo: ex.tempo || "2-0-2-0",
-        tip: ex.tip
+        tip: ex.tip,
+        supersetId: ex.supersetId
       })),
       level: TrainingLevel.Intermediate
     };
@@ -1694,12 +1614,13 @@ export default function LogWorkoutPage() {
             type: s.type,
             reps: s.reps,
             weight: s.weight,
-            restTimeSeconds: s.restTimeSeconds || 60,
+            restTimeSeconds: s.restTimeSeconds ?? 60,
             completed: s.completed,
             duration: s.duration
           })),
           tempo: ex.tempo || "2-0-2-0",
-          tip: ex.tip
+          tip: ex.tip,
+          supersetId: ex.supersetId
         })),
         level: TrainingLevel.Intermediate, // Default or fetch from somewhere if needed
         // We might want to pass startTime too if we want correct timer
@@ -1742,12 +1663,13 @@ export default function LogWorkoutPage() {
               type: s.type || SetType.WorkingSet,
               reps: s.reps || 0,
               weight: s.weight || 0,
-              restTimeSeconds: s.restTimeSeconds || 60,
+              restTimeSeconds: s.restTimeSeconds ?? 60,
               duration: undefined,
               completed: false
             })),
             tempo: series.tempo || "2-0-2-0",
-            tip: series.tip
+            tip: series.tip,
+            supersetId: series.supersetId
           };
         }),
         level: preselectedWorkout.level || TrainingLevel.Intermediate

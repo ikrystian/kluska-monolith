@@ -1,5 +1,6 @@
 import type { NextConfig } from 'next';
 import os from 'os';
+import { OPTIMIZED_IMAGE_HOSTS } from './src/lib/image-hosts';
 
 const getDevOrigins = (): string[] => {
   const baseOrigins = [
@@ -57,31 +58,19 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: true,
   },
 
+  experimental: {
+    // src/proxy.ts buffers /api bodies and silently cuts them at 10 MB by default,
+    // which breaks video uploads. Keep above MAX_UPLOAD_SIZE (lib/upload-storage).
+    proxyClientMaxBodySize: '136mb',
+  },
+
   images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'placehold.co',
-        port: '',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
-        port: '',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'picsum.photos',
-        port: '',
-        pathname: '/**',
-      },
-      {
-        protocol: 'https',
-        hostname: '**',
-      },
-    ],
+    remotePatterns: OPTIMIZED_IMAGE_HOSTS.map(hostname => ({
+      protocol: 'https' as const,
+      hostname,
+      port: '',
+      pathname: '/**',
+    })),
   },
 };
 

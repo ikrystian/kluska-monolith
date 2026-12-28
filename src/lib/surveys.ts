@@ -34,6 +34,6 @@ export function notifyAssignedAthletes(survey: Pick<ISurvey, '_id' | 'title' | '
   const link = `/athlete/surveys/${String(survey._id)}`;
   const targets = survey.assignedAthleteIds.filter(id => !alreadyNotified.includes(id));
   for (const athleteId of targets) {
-    void notifyUser(athleteId, 'Nowa ankieta od trenera', `${survey.trainerName} przypisał(a) Ci ankietę: ${survey.title}`, link, { push: true, actorId: survey.trainerId });
+    void notifyUser(athleteId, 'Nowa ankieta od trenera', `${survey.trainerName} przypisał(a) Ci ankietę: ${survey.title}`, link, { actorId: survey.trainerId });
   }
 }

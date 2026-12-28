@@ -2,6 +2,8 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, type ComponentType,
 import {
   ActivityIcon,
   ArrowRightIcon,
+  BicepsFlexedIcon,
+  BikeIcon,
   BookOpenIcon,
   BookOpenTextIcon,
   CalendarDaysIcon,
@@ -12,6 +14,7 @@ import {
   ClipboardListIcon,
   ClockIcon,
   CompassIcon,
+  DropletsIcon,
   DumbbellIcon,
   EyeIcon,
   EyeOffIcon,
@@ -137,6 +140,8 @@ export const Activity = animated(ActivityIcon, 'Activity');
 export const ArrowRight = animated(ArrowRightIcon, 'ArrowRight');
 export const Award = animated(MedalIcon, 'Award');
 export const BarChart3 = animated(ChartBarIcon, 'BarChart3');
+export const BicepsFlexed = animated(BicepsFlexedIcon, 'BicepsFlexed');
+export const Bike = animated(BikeIcon, 'Bike');
 export const BookOpen = animated(BookOpenIcon, 'BookOpen');
 export const Calendar = animated(CalendarIcon, 'Calendar');
 export const CalendarDays = animated(CalendarDaysIcon, 'CalendarDays');
@@ -148,6 +153,7 @@ export const ClipboardList = animated(ClipboardListIcon, 'ClipboardList');
 export const Clock = animated(ClockIcon, 'Clock');
 export const Compass = animated(CompassIcon, 'Compass');
 export const Sparkles = animated(SparklesIcon, 'Sparkles');
+export const Droplets = animated(DropletsIcon, 'Droplets');
 export const Dumbbell = animated(DumbbellIcon, 'Dumbbell');
 export const Eye = animated(EyeIcon, 'Eye');
 export const EyeOff = animated(EyeOffIcon, 'EyeOff');

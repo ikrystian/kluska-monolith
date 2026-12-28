@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
-import { Check, ChevronRight, Clock, Loader2, Quote, RotateCcw, X } from 'lucide-react';
+import { Check, Clock, Loader2, Quote, RotateCcw, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { SocialAvatar, socialName } from '@/components/social/SocialAvatar';
+import { RowChevron, Pill } from '@/components/ui/pill';
 import { plural, t } from '@/i18n';
 import {
   CLOSED_LABELS,
@@ -16,7 +17,6 @@ import {
 } from '@/lib/challenges';
 import {
   LEAD_TONE_CLASS,
-  Pill,
   RaceBars,
   ResultBadge,
   deadlineLabel,
@@ -96,12 +96,12 @@ export function ChallengeCard({ challenge, myId, onRematch }: ChallengeCardProps
             <p className="truncate text-xs text-muted-foreground">{header.subtitle}</p>
           </div>
           {header.trailing}
-          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+          <RowChevron />
         </div>
 
         {(bucket === 'invite' || bucket === 'sent') && (
           <div className="mt-3.5">
-            <p className="text-xs font-semibold text-muted-foreground">{t('Kto pierwszy przebiegnie')}</p>
+            <p className="eyebrow">{t('Kto pierwszy przebiegnie')}</p>
             <div className="mt-0.5 flex items-end justify-between gap-3">
               <p className="font-display text-5xl font-bold leading-none tabular-nums">
                 {target}

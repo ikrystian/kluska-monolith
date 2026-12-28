@@ -1,7 +1,9 @@
 import { useMemo, useRef, useState } from 'react';
 import { differenceInCalendarDays } from 'date-fns';
-import { ArrowLeftRight, ChevronsLeftRight, ImageOff, TrendingDown, TrendingUp } from 'lucide-react';
+import { ChevronsLeftRight, ImageOff, TrendingDown, TrendingUp } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { SegmentedControl } from '@/components/ui/segmented';
+import { SectionHeader } from '@/components/ui/section';
 import { resolveMediaUrl } from '@/lib/api-client';
 import type { BodyMeasurement } from '@/lib/types';
 import { cn } from '@/lib/utils';
@@ -28,7 +30,7 @@ function Caption({ text, side }: { text: string; side: 'left' | 'right' }) {
   return (
     <span
       className={cn(
-        'pointer-events-none absolute top-3 rounded-full bg-black/55 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-md',
+        'font-label pointer-events-none absolute top-2.5 rounded-sm bg-black/60 px-1.5 py-1 text-[10px] font-bold text-white backdrop-blur-sm',
         side === 'left' ? 'left-3' : 'right-3'
       )}
     >
@@ -46,7 +48,7 @@ function SideBySide({ before, after }: { before?: BodyMeasurement; after?: BodyM
       ].map(([m, caption]) => {
         const measurement = m as BodyMeasurement | undefined;
         return (
-          <div key={caption as string} className="relative aspect-[3/4] overflow-hidden rounded-2xl border border-border/60 bg-secondary/40">
+          <div key={caption as string} className="relative aspect-[3/4] overflow-hidden rounded-lg bg-secondary/40">
             <Frame photo={measurement?.photoURLs?.[0]} alt={t('Zdjęcie sylwetki — {caption}', { caption: caption as string })} />
             <Caption text={caption as string} side="left" />
             {measurement && (
@@ -76,7 +78,7 @@ function Slider({ before, after }: { before?: BodyMeasurement; after?: BodyMeasu
   return (
     <div
       ref={ref}
-      className="relative mx-auto aspect-[3/4] max-w-sm touch-pan-y select-none overflow-hidden rounded-2xl border border-border/60 bg-secondary/40"
+      className="relative mx-auto aspect-[3/4] max-w-sm touch-pan-y select-none overflow-hidden rounded-lg bg-secondary/40"
       onPointerDown={e => {
         e.currentTarget.setPointerCapture(e.pointerId);
         move(e.clientX);
@@ -140,33 +142,26 @@ export function PhotoComparison({ measurements }: { measurements: BodyMeasuremen
   const dayGap = distinct ? Math.abs(differenceInCalendarDays(new Date(after.date), new Date(before.date))) : null;
 
   return (
-    <section className="rounded-2xl bg-card p-4">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="flex items-center gap-1.5 text-xs font-semibold text-primary">
-            <ArrowLeftRight className="h-3.5 w-3.5" /> {t('Sylwetka')}
-          </p>
-          <h2 className="font-headline text-2xl font-bold tracking-tight">{t('Przed i po')}</h2>
-        </div>
-        {withPhotos.length > 1 && (
-          <div className="flex rounded-full bg-secondary p-1" role="group" aria-label={t('Tryb porównania')}>
-            {([['side', t('Obok')], ['slider', t('Suwak')]] as const).map(([id, text]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setMode(id)}
-                aria-pressed={mode === id}
-                className={cn(
-                  'rounded-full px-3 py-1 text-xs font-bold transition-colors',
-                  mode === id ? 'bg-background text-foreground' : 'text-muted-foreground'
-                )}
-              >
-                {text}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+    <section>
+      <SectionHeader
+        kicker={t('Sylwetka')}
+        title={t('Przed i po')}
+        action={
+          withPhotos.length > 1 ? (
+            <SegmentedControl
+              size="sm"
+              className="shrink-0"
+              label={t('Tryb porównania')}
+              options={[
+                { value: 'side', label: t('Obok') },
+                { value: 'slider', label: t('Suwak') },
+              ]}
+              value={mode}
+              onChange={setMode}
+            />
+          ) : undefined
+        }
+      />
 
       <div className="mt-4">
         {mode === 'slider' && withPhotos.length > 1 ? <Slider before={before} after={after} /> : <SideBySide before={before} after={after} />}
@@ -180,7 +175,7 @@ export function PhotoComparison({ measurements }: { measurements: BodyMeasuremen
               ['po', after, setAfterId, t('Wybierz pomiar „po”')],
             ] as const).map(([name, value, setter, ariaLabel]) => (
               <Select key={name} value={value.id} onValueChange={setter}>
-                <SelectTrigger aria-label={ariaLabel} className="rounded-full">
+                <SelectTrigger aria-label={ariaLabel} className="rounded-md">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

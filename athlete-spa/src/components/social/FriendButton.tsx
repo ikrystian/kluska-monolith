@@ -34,7 +34,7 @@ export function FriendButton({ athlete }: { athlete: AthleteListItem }) {
           <Button
             size="icon"
             variant="ghost"
-            className="h-9 w-9 rounded-full"
+            className="h-9 w-9"
             aria-label={t('Anuluj zaproszenie dla {name}', { name: athlete.displayName })}
             onClick={() => athlete.friendshipId && remove(athlete.friendshipId, t('Zaproszenie anulowane'))}
           >
@@ -46,7 +46,7 @@ export function FriendButton({ athlete }: { athlete: AthleteListItem }) {
       return (
         <Button
           size="sm"
-          className="h-9 shrink-0 gap-1.5 rounded-full"
+          className="h-9 shrink-0 gap-1.5"
           onClick={() => athlete.friendshipId && accept(athlete.friendshipId)}
         >
           <Check className="h-4 w-4" />
@@ -58,7 +58,7 @@ export function FriendButton({ athlete }: { athlete: AthleteListItem }) {
         <Button
           size="sm"
           variant="outline"
-          className="h-9 shrink-0 gap-1.5 rounded-full"
+          className="h-9 shrink-0 gap-1.5"
           aria-label={t('Dodaj {name} do znajomych', { name: athlete.displayName })}
           onClick={() => invite(athlete.userId)}
         >

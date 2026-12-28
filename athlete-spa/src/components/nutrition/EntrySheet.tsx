@@ -122,18 +122,18 @@ function EntryEditor({ entry, onSaved, onDelete, onClose, goal, totals }: Omit<E
                 <Button
                     type="button"
                     variant="secondary"
-                    className="h-12 shrink-0 rounded-2xl px-4 text-destructive"
+                    className="h-12 shrink-0 px-4 text-destructive"
                     onClick={() => {
                         onDelete(entry);
                         onClose();
                     }}
                     disabled={isSaving}
                 >
-                    <Trash2 className="mr-2 h-4 w-4" />
+                    <Trash2 className="h-4 w-4" />
                     {t('Usuń')}
                 </Button>
-                <Button type="button" className="h-12 min-w-0 flex-1 rounded-2xl text-[15px]" onClick={handleSave} disabled={isSaving || !valid}>
-                    {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                <Button type="button" className="h-12 min-w-0 flex-1 text-[15px]" onClick={handleSave} disabled={isSaving || !valid}>
+                    {isSaving && <Loader2 className="h-4 w-4 animate-spin" />}
                     {changed ? t('Zapisz · {kcal} kcal', { kcal: scaled.calories }) : t('Gotowe')}
                 </Button>
             </div>

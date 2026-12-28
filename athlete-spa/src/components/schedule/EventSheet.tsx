@@ -4,7 +4,6 @@ import { addMinutes, format } from 'date-fns';
 import { ArrowRight, CheckCircle, MapPin, Play, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { tint } from '@/components/profile/profile-ui';
 import {
     LoggedExerciseList,
     PlannedExerciseList,
@@ -12,32 +11,22 @@ import {
     getLoggedWorkoutStats,
 } from './WorkoutExerciseList';
 import { resolveMediaUrl } from '@/lib/api-client';
+import { formatRideClock, speedValue } from '@/components/cycling/cycling-format';
+import { StatRow } from '@/components/ui/stat';
+import { SectionHeader } from '@/components/ui/section';
 import { KIND_COLOR, KIND_LABEL, formatRunPace, type AgendaEvent } from './agenda';
+import { formatDuration as formatClockSec, intervalFormula } from '@/lib/intervals/timeline';
+import { intervalRepeatPath } from '@/lib/intervals/session-log';
 import { formatDate, formatDecimal, localeTag, plural, t } from '@/i18n';
 
-function Stat({ value, label, color }: { value: string; label: string; color: string }) {
-    return (
-        <div className="rounded-2xl px-2 py-3 text-center" style={{ backgroundColor: tint(color, 10) }}>
-            <p className="font-display text-3xl font-bold leading-none tabular-nums">{value}</p>
-            <p className="mt-1 text-xs font-semibold text-muted-foreground">{label}</p>
-        </div>
-    );
-}
-
-function Stats({ items, color }: { items: [string, string][]; color: string }) {
-    return (
-        <div className={items.length === 4 ? 'grid grid-cols-4 gap-2' : items.length === 2 ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-3 gap-2'}>
-            {items.map(([value, label]) => (
-                <Stat key={label} value={value} label={label} color={color} />
-            ))}
-        </div>
-    );
+function Stats({ items }: { items: [string, string][] }) {
+    return <StatRow items={items.map(([value, label]) => ({ value, label }))} />;
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
     return (
         <section>
-            <h3 className="mb-2 px-1 text-xs font-semibold text-muted-foreground">{title}</h3>
+            <SectionHeader title={title} />
             {children}
         </section>
     );
@@ -58,7 +47,38 @@ export function EventSheet({ event, onOpenChange, onOpenSession }: EventSheetPro
     let body: ReactNode = null;
     let actions: ReactNode = null;
 
-    if (event?.kind === 'completed') {
+    if (event?.kind === 'completed' && event.log.interval) {
+        const data = event.log.interval;
+        title = event.log.workoutName;
+        body = (
+            <>
+                <Stats
+                    items={[
+                        [`${data.workDone}/${data.workTotal}`, t('Interwały')],
+                        [formatClockSec(data.workSec), t('Praca')],
+                        [event.log.duration ? `${event.log.duration}` : '–', 'min'],
+                    ]}
+                />
+                <p className="px-1 text-sm text-muted-foreground">
+                    {intervalFormula(data.config)} · {data.completed ? t('Ukończono w całości') : t('Zakończono wcześniej')}
+                </p>
+            </>
+        );
+        actions = (
+            <div className="grid gap-2">
+                <Button asChild className="h-12 w-full text-base">
+                    <Link to={`/athlete/history/${event.log.id}`} state={{ title: event.log.workoutName }}>
+                        {t('Pełne podsumowanie')} <ArrowRight className="h-4 w-4" />
+                    </Link>
+                </Button>
+                <Button asChild variant="outline" className="h-11 w-full">
+                    <Link to={intervalRepeatPath(event.log)}>
+                        <Play className="h-4 w-4 fill-current" /> {t('Powtórz interwały')}
+                    </Link>
+                </Button>
+            </div>
+        );
+    } else if (event?.kind === 'completed') {
         const s = getLoggedWorkoutStats(event.log.exercises);
         title = event.log.workoutName;
         const photoUrl = event.log.photoURL || (event.log as unknown as { photoUrl?: string }).photoUrl;
@@ -75,7 +95,6 @@ export function EventSheet({ event, onOpenChange, onOpenSession }: EventSheetPro
                     </div>
                 )}
                 <Stats
-                    color={color}
                     items={[
                         [`${s.exerciseCount}`, exercisesLabel(s.exerciseCount)],
                         [`${s.setCount}`, t('Serii')],
@@ -91,7 +110,7 @@ export function EventSheet({ event, onOpenChange, onOpenSession }: EventSheetPro
         actions = (
             <Button asChild className="h-12 w-full text-base">
                 <Link to={`/athlete/history/${event.log.id}`} state={{ title: event.log.workoutName }}>
-                    {t('Pełne podsumowanie')} <ArrowRight className="ml-2 h-4 w-4" />
+                    {t('Pełne podsumowanie')} <ArrowRight className="h-4 w-4" />
                 </Link>
             </Button>
         );
@@ -107,7 +126,7 @@ export function EventSheet({ event, onOpenChange, onOpenSession }: EventSheetPro
             <div className="grid gap-2">
                 <Button asChild className="h-12 w-full text-base">
                     <Link to={`/athlete/log?workoutId=${workoutId}`}>
-                        <Play className="mr-2 h-4 w-4 fill-current" /> {t('Rozpocznij trening')}
+                        <Play className="h-4 w-4 fill-current" /> {t('Rozpocznij trening')}
                     </Link>
                 </Button>
                 <Button asChild variant="outline" className="h-11 w-full">
@@ -157,7 +176,7 @@ export function EventSheet({ event, onOpenChange, onOpenSession }: EventSheetPro
             <div className="grid gap-2">
                 {session.status === 'scheduled' && (
                     <Button className="h-12 w-full text-base" onClick={() => onOpenSession(event)}>
-                        <CheckCircle className="mr-2 h-4 w-4" /> {t('Potwierdź udział')}
+                        <CheckCircle className="h-4 w-4" /> {t('Potwierdź udział')}
                     </Button>
                 )}
                 <Button variant="outline" className="h-11 w-full" onClick={() => onOpenSession(event)}>
@@ -170,7 +189,6 @@ export function EventSheet({ event, onOpenChange, onOpenSession }: EventSheetPro
         title = run.title;
         body = (
             <Stats
-                color={color}
                 items={[
                     [formatDecimal(run.distanceKm, 2), 'km'],
                     [run.durationMin.toFixed(0), 'min'],
@@ -181,10 +199,26 @@ export function EventSheet({ event, onOpenChange, onOpenSession }: EventSheetPro
         actions = run.isClickable ? (
             <Button asChild className="h-12 w-full text-base">
                 <Link to={run.href} state={{ title: run.title }}>
-                    {t('Pełne podsumowanie')} <ArrowRight className="ml-2 h-4 w-4" />
+                    {t('Pełne podsumowanie')} <ArrowRight className="h-4 w-4" />
                 </Link>
             </Button>
         ) : null;
+    } else if (event?.kind === 'ride') {
+        const { ride } = event;
+        title = ride.title;
+        const items: [string, string][] = [[formatRideClock(ride.durationMin), t('czas')]];
+        if (ride.distanceKm) items.push([formatDecimal(ride.distanceKm, 1), 'km']);
+        if (ride.avgSpeed) items.push([speedValue(ride.avgSpeed), 'km/h']);
+        else if (ride.avgPower) items.push([String(Math.round(ride.avgPower)), 'W']);
+        else if (ride.calories) items.push([String(Math.round(ride.calories)), 'kcal']);
+        body = <Stats items={items} />;
+        actions = (
+            <Button asChild className="h-12 w-full text-base">
+                <Link to={ride.href} state={{ title: ride.title }}>
+                    {t('Pełne podsumowanie')} <ArrowRight className="h-4 w-4" />
+                </Link>
+            </Button>
+        );
     }
 
     return (
@@ -208,7 +242,7 @@ export function EventSheet({ event, onOpenChange, onOpenSession }: EventSheetPro
                         <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 pb-4">{body}</div>
 
                         {actions && (
-                            <div className="shrink-0 border-t border-border/60 bg-background/90 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur">
+                            <div className="shrink-0 border-t border-border/60 bg-background/95 px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3">
                                 {actions}
                             </div>
                         )}

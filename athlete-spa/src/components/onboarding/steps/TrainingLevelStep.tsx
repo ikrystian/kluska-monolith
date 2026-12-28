@@ -4,6 +4,7 @@ import type { TrainingLevelType } from '@/models/types/user';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
+import { springPress } from '@/components/motion';
 import { Rise } from '../motion';
 
 interface TrainingLevelStepProps {
@@ -35,7 +36,7 @@ export function LevelBars({ count, active, className }: { count: number; active:
               initial={false}
               // Keyframes replay the climb each time the card becomes the chosen one.
               animate={{ scaleY: on ? (active ? [0.25, 1] : 1) : 0 }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: active && on ? n * 0.07 : 0 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1], delay: active && on ? n * 0.04 : 0 }}
             />
           </span>
         );
@@ -59,8 +60,8 @@ export function TrainingLevelStep({ value, onChange }: TrainingLevelStepProps) {
                 haptic('tap');
                 onChange(level.value);
               }}
-              whileTap={{ scale: 0.97 }}
-              transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+              whileTap={{ scale: 0.98 }}
+              transition={springPress}
               className="onb-card relative flex w-full items-center gap-4 rounded-3xl p-4 text-left"
             >
               {selected && (

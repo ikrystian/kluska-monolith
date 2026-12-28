@@ -10,6 +10,8 @@ export interface INotification extends Document {
     /** The user the notification is about (who liked, invited, finished a workout); shown as the row's picture. */
     actorId?: string;
     isRead: boolean;
+    /** Delivered as a native push to at least one of the user's phones. */
+    pushed?: boolean;
     createdAt: Date;
     updatedAt: Date;
     metadata?: Record<string, any>;
@@ -28,6 +30,7 @@ const NotificationSchema = new Schema<INotification>(
         link: { type: String },
         actorId: { type: String },
         isRead: { type: Boolean, default: false },
+        pushed: { type: Boolean },
         metadata: { type: Map, of: Schema.Types.Mixed },
     },
     {

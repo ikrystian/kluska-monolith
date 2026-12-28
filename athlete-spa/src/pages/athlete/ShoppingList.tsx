@@ -7,11 +7,13 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, SectionHeader } from '@/components/ui/section';
 import { RECIPES_HREF } from '@/components/diet/RecipeShelf';
+import { Input } from '@/components/ui/input';
 import { formatShoppingEntry, parseShoppingInput, useShoppingList } from '@/lib/shopping';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
 import type { ShoppingItem } from '@/lib/types';
+import { photos } from '@/lib/photos';
 
 const failed = () => toast.error(t('Nie udało się zapisać zmian. Spróbuj ponownie.'));
 
@@ -44,7 +46,7 @@ function ItemRow({
         type="button"
         onClick={() => onRemove(item)}
         aria-label={t('Usuń z listy: {name}', { name: item.name })}
-        className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground active:bg-secondary"
+        className="press grid h-10 w-10 shrink-0 place-items-center rounded-full text-muted-foreground active:bg-secondary"
       >
         <X className="h-4 w-4" />
       </button>
@@ -92,17 +94,17 @@ export default function ShoppingListPage() {
   return (
     <div className="page space-y-6 pb-8">
       <form onSubmit={submit} className="flex items-center gap-2">
-        <input
+        <Input
           value={text}
           onChange={event => setText(event.target.value)}
           placeholder={t('Dodaj pozycję, np. 2 kg ziemniaków')}
           aria-label={t('Nowa pozycja na liście zakupów')}
           enterKeyHint="done"
           maxLength={120}
-          className="h-12 min-w-0 flex-1 rounded-2xl border border-transparent bg-card px-4 text-[15px] outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/60"
+          className="min-w-0 flex-1"
         />
-        <Button type="submit" size="icon" className="h-12 w-12 shrink-0 rounded-2xl" disabled={!text.trim()} aria-label={t('Dodaj')}>
-          <Plus className="h-5 w-5" />
+        <Button type="submit" size="icon" className="h-12 w-12 shrink-0" disabled={!text.trim()} aria-label={t('Dodaj')}>
+          <Plus />
         </Button>
       </form>
 
@@ -113,14 +115,14 @@ export default function ShoppingListPage() {
           ))}
         </div>
       ) : toBuy.length === 0 && bought.length === 0 ? (
-        <EmptyState
+        <EmptyState photo={photos.mealPrep}
           icon={ShoppingCart}
           title={t('Lista zakupów jest pusta')}
           description={t('Dodaj własne pozycje albo składniki z przepisu w Strefie wiedzy.')}
           action={
-            <Button asChild variant="secondary" className="rounded-xl">
+            <Button asChild variant="secondary">
               <Link to={RECIPES_HREF}>
-                <ChefHat className="mr-2 h-4 w-4" />
+                <ChefHat className="h-4 w-4" />
                 {t('Przeglądaj przepisy')}
               </Link>
             </Button>
@@ -147,7 +149,7 @@ export default function ShoppingListPage() {
                   <button
                     type="button"
                     onClick={() => removeItems(bought)}
-                    className="-my-2 flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold text-primary active:opacity-70"
+                    className="press -my-2 flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold text-primary active:opacity-70"
                   >
                     <Trash2 className="h-4 w-4" /> {t('Usuń kupione')}
                   </button>

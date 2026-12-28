@@ -3,6 +3,8 @@
 
     <application
         android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -68,6 +70,28 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/pet_widget_info" />
+        </receiver>
+
+        <!-- Home-screen widget: the streak, a message for the day, this week's challenges and the level. -->
+        <receiver
+            android:name=".widget.StatsWidgetProvider"
+            android:label="@string/stats_widget_label"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/stats_widget_info" />
+        </receiver>
+
+        <!-- The notification of a workout in progress (WorkoutNotifier), which a watch mirrors through its phone app: redrawn from the widget's session store, its buttons sent back as widget commands. -->
+        <receiver
+            android:name=".workoutnotification.WorkoutNotificationReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="app.capgo.widgetkit.ACTION_NATIVE_WIDGET_BRIDGE_CHANGED" />
+            </intent-filter>
         </receiver>
 
         <!-- Firebase Cloud Messaging: how a push looks when the system draws it (app in the background). The channel is created by the app (NATIVE_PUSH_CHANNEL_ID in src/lib/push.ts). -->

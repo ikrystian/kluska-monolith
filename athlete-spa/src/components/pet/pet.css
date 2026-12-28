@@ -783,3 +783,9 @@
 .pet[data-still='true'] * {
   animation: none !important;
 }
+
+/* Karta zwierzaka poza ekranem (PetCard): pętle stoją, aż wróci w pole widzenia. */
+[data-paused] .pet *,
+[data-paused] .pet-room * {
+  animation-play-state: paused !important;
+}

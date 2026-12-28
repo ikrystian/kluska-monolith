@@ -1,5 +1,5 @@
 import { getUserSummaries, notifyUser } from '@/lib/friends';
-import { Goal, Notification, RunningSession, SocialLike, SocialStatus, StravaActivity, WorkoutLog } from '@/models';
+import { Goal, Notification, RunningSession, SocialLike, SocialStatus, WorkoutLog } from '@/models';
 import type { LikeTargetType } from '@/models/SocialLike';
 
 export interface LikeState {
@@ -43,16 +43,6 @@ export async function findLikeTarget(type: LikeTargetType, id: string): Promise<
       const doc = await RunningSession.findById(id).select('ownerId distance').lean();
       return doc && { ownerId: doc.ownerId, label: `Twój bieg (${doc.distance.toFixed(1)} km)`, link: `/athlete/running/${id}` };
     }
-    case 'strava': {
-      const doc = await StravaActivity.findById(id).select('ownerId name stravaActivityId').lean();
-      return (
-        doc && {
-          ownerId: doc.ownerId,
-          label: `Twoją aktywność „${shorten(doc.name)}”`,
-          link: `/athlete/running/strava/${doc.stravaActivityId}`,
-        }
-      );
-    }
     case 'status': {
       const doc = await SocialStatus.findById(id).select('authorId text').lean();
       return doc && { ownerId: doc.authorId, label: `Twój status „${shorten(doc.text)}”`, link: '/athlete/social' };
@@ -76,7 +66,6 @@ export async function notifyLike(likerId: string, target: LikeTarget, targetKey:
 
     const name = (await getUserSummaries([likerId])).get(likerId)?.displayName ?? 'Ktoś';
     await notifyUser(target.ownerId, 'Nowe polubienie', `${name} lubi ${target.label}.`, target.link, {
-      push: true,
       metadata: { kind: 'like', likeKey },
       actorId: likerId,
     });

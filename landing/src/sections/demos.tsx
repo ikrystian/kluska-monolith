@@ -14,6 +14,7 @@ import {
   MapPin,
   Moon,
   ScanBarcode,
+  SendHorizontal,
   Sparkles,
   Timer,
   Trophy,
@@ -859,6 +860,15 @@ export function CoachDemo() {
             </span>
           ))}
         </div>
+
+        <div className="flex items-center gap-2 border-t border-white/[0.06] pt-2.5">
+          <span className="flex-1 rounded-full bg-screen-2 px-3.5 py-2 text-[0.6875rem] text-ink-3 ring-1 ring-white/[0.06]">
+            Napisz wiadomość…
+          </span>
+          <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent text-on-accent shadow-[0_4px_12px_-3px_color-mix(in_oklab,var(--color-accent)_60%,transparent)]">
+            <SendHorizontal className="size-3.5" strokeWidth={2.3} />
+          </span>
+        </div>
       </Phone>
     </div>
   );
@@ -868,7 +878,7 @@ export function CoachDemo() {
 
 export function FloatPR() {
   return (
-    <div className="flex items-center gap-2.5 rounded-2xl bg-volt px-3.5 py-2.5 text-on-volt shadow-[var(--shadow-pop)]">
+    <div className="flex items-center gap-2.5 rounded-2xl bg-volt px-3.5 py-2.5 text-on-volt ring-1 ring-white/25 shadow-[0_22px_48px_-14px_rgba(0,0,0,0.85),0_8px_24px_-8px_color-mix(in_oklab,var(--color-volt)_45%,transparent)]">
       <Trophy className="size-5" />
       <div>
         <p className="text-[0.625rem] font-bold uppercase tracking-wide">Nowy rekord</p>
@@ -885,8 +895,9 @@ export function FloatRest() {
     return () => window.clearInterval(id);
   }, []);
   return (
-    <div className="screen !rounded-2xl px-3.5 py-2.5">
+    <div className="rounded-2xl border border-white/[0.12] bg-paper-2/90 px-4 py-2.5 text-ink backdrop-blur-xl shadow-[0_24px_52px_-14px_rgba(0,0,0,0.9),inset_0_1px_0_rgba(255,255,255,0.1)]">
       <p className="flex items-center gap-1.5 text-[0.625rem] font-semibold text-ink-2">
+        <span className="live-dot size-1.5 rounded-full bg-accent" />
         <Timer className="size-3 text-accent" />
         Przerwa
       </p>

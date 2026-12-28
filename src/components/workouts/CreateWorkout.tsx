@@ -78,6 +78,7 @@ const exerciseSeriesSchema = z.object({
     exerciseId: z.string().min(1, 'Wybierz ćwiczenie'),
     tempo: z.string().max(20, 'Tempo zbyt długie').optional(),
     tip: z.string().max(100, 'Wskazówka zbyt długa').optional(),
+    supersetId: z.string().optional(),
     sets: z.array(workoutSetSchema).min(1, 'Dodaj przynajmniej jedną serię'),
 });
 
@@ -262,6 +263,7 @@ export function CreateWorkout({ onSuccess, redirectPath }: CreateWorkoutProps) {
                     exercise,
                     tempo: series.tempo || '',
                     tip: series.tip,
+                    supersetId: series.supersetId,
                     sets: series.sets.map((set, index) => ({ ...set, number: index + 1 })),
                 };
             });

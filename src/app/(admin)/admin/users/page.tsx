@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -53,6 +54,7 @@ import {
 } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
+import { AddAthleteDialog } from '@/components/admin/users/AddAthleteDialog';
 
 interface UserProfile {
   id: string;
@@ -241,7 +243,9 @@ export default function AdminUsersPage() {
                           {user.avatarUrl && <AvatarImage src={user.avatarUrl} alt={user.name} />}
                           <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
                         </Avatar>
-                        <span className="font-medium">{user.name}</span>
+                        <Link href={`/admin/users/${user.id}`} className="font-medium underline-offset-2 hover:underline">
+                          {user.name}
+                        </Link>
                       </div>
                     </TableCell>
                     <TableCell className="font-mono text-xs text-muted-foreground">{user.id}</TableCell>
@@ -259,7 +263,7 @@ export default function AdminUsersPage() {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
+                      <div className="flex flex-wrap justify-end gap-2">
                         {user.emailVerified === false && (
                           <Button
                             variant="secondary"
@@ -273,6 +277,9 @@ export default function AdminUsersPage() {
                             Aktywuj konto
                           </Button>
                         )}
+                        <Button asChild variant="outline" size="sm">
+                          <Link href={`/admin/users/${user.id}`}>Szczegóły</Link>
+                        </Button>
                         <Button variant="outline" size="sm" onClick={() => handleEditClick(user)}>
                           <Edit className="mr-2 h-3 w-3" />
                           Edytuj
@@ -295,7 +302,12 @@ export default function AdminUsersPage() {
 
   return (
     <div className="container mx-auto p-4 md:p-8">
-      <h1 className="mb-6 font-headline text-3xl font-bold">Zarządzanie Użytkownikami</h1>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-headline text-3xl font-bold">Zarządzanie Użytkownikami</h1>
+        {currentUserProfile?.role === 'admin' && (
+          <AddAthleteDialog trainers={regularUsers.filter(user => user.role === 'trainer')} onCreated={refetch} />
+        )}
+      </div>
       <Card>
         <CardHeader>
           <CardTitle>Wszyscy Użytkownicy</CardTitle>

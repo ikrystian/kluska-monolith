@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import useSWR from 'swr';
 import toast from 'react-hot-toast';
-import { CalendarDays, ChevronRight, Flame, RefreshCw, ShoppingCart, UserRound, UtensilsCrossed } from 'lucide-react';
+import { CalendarDays, Flame, RefreshCw, UserRound, UtensilsCrossed } from 'lucide-react';
 
 import { apiFetch } from '@/lib/api-client';
 import { jsonFetcher, useCollection } from '@/lib/db-hooks';
@@ -13,8 +13,9 @@ import { cn } from '@/lib/utils';
 import type { Article, ArticleCategory } from '@/lib/types';
 import { useUserProfile } from '@/contexts/UserProfileContext';
 import { Button } from '@/components/ui/button';
+import { photos } from '@/lib/photos';
 import { Skeleton } from '@/components/ui/skeleton';
-import { SectionHeader } from '@/components/ui/section';
+import { SectionHeader, EmptyState } from '@/components/ui/section';
 import { AnimatePresence, motion } from '@/components/motion';
 import { ArticleRow } from '@/components/knowledge/ArticleCards';
 import {
@@ -38,6 +39,7 @@ import {
     type DietDayMeal,
 } from '@/components/diet/DietParts';
 import { TourAnchor } from '@/components/tour/TourAnchor';
+import { RowChevron } from '@/components/ui/pill';
 import { formatDate, formatNumber, t } from '@/i18n';
 
 const RECIPE_LIMIT = 10;
@@ -84,10 +86,7 @@ function PlanHero({ diet, dayCount, avgCalories, avgMeals }: { diet: AssignedDie
 
 function NoPlanNotice({ hasTrainer }: { hasTrainer: boolean }) {
     return (
-        <section data-tour="diet-hero" className="flex items-center gap-3 rounded-2xl bg-card/70 px-3.5 py-3">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground">
-                <UtensilsCrossed className="h-4 w-4" />
-            </span>
+        <section data-tour="diet-hero" className="flex items-center gap-3 border-l-[3px] border-food py-1 pl-4">
             <div className="min-w-0 flex-1">
                 <p className="text-[13px] font-medium leading-tight">{t('Brak planu od trenera')}</p>
                 <p className="mt-0.5 truncate text-xs text-muted-foreground">
@@ -96,7 +95,7 @@ function NoPlanNotice({ hasTrainer }: { hasTrainer: boolean }) {
             </div>
             <Link
                 to={hasTrainer ? '/athlete/chat' : '/athlete/trainers'}
-                className="pressable-sm shrink-0 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold text-foreground"
+                className="press shrink-0 rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold text-foreground"
             >
                 {hasTrainer ? t('Napisz') : t('Znajdź trenera')}
             </Link>
@@ -106,15 +105,15 @@ function NoPlanNotice({ hasTrainer }: { hasTrainer: boolean }) {
 
 function ShoppingListCard() {
     return (
-        <Link to="/athlete/shopping-list" className="pressable-sm flex items-center gap-3 rounded-2xl bg-card p-3.5">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-food/15 text-food">
-                <ShoppingCart className="h-5 w-5" />
+        <Link to="/athlete/shopping-list" className="press-card flex items-center gap-4 border-y border-border py-3">
+            <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-neutral-900">
+                <img src={photos.mealPrep} alt="" aria-hidden loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
             </span>
             <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold">{t('Lista zakupów')}</p>
+                <p className="font-display text-[1.375rem] font-extrabold uppercase leading-none">{t('Lista zakupów')}</p>
                 <p className="truncate text-xs text-muted-foreground">{t('Składniki z przepisów i własne pozycje')}</p>
             </div>
-            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <RowChevron />
         </Link>
     );
 }
@@ -238,15 +237,15 @@ export default function AthleteDietPage() {
                 <DietArticles articles={dietArticles} orderedCategories={orderedCategories} isLoading={readingLoading} />
                 {failed ? (
                     <section className="flex items-center gap-3 rounded-2xl bg-card/70 px-3.5 py-3">
-                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-secondary text-muted-foreground">
+                        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-muted-foreground border border-border">
                             <UtensilsCrossed className="h-4 w-4" />
                         </span>
                         <div className="min-w-0 flex-1">
                             <p className="text-[13px] font-medium leading-tight">{t('Nie udało się pobrać diety')}</p>
                             <p className="mt-0.5 truncate text-xs text-muted-foreground">{t('Sprawdź połączenie i spróbuj ponownie.')}</p>
                         </div>
-                        <Button variant="secondary" size="sm" className="h-8 shrink-0 rounded-full px-3 text-xs" onClick={() => void refetchDiet()}>
-                            <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+                        <Button variant="secondary" size="sm" className="h-8 shrink-0 px-3 text-xs" onClick={() => void refetchDiet()}>
+                            <RefreshCw className="h-3.5 w-3.5" />
                             {t('Odśwież')}
                         </Button>
                     </section>
@@ -287,7 +286,7 @@ export default function AthleteDietPage() {
                                         aria-selected={active}
                                         onClick={() => selectDay(day.dayNumber)}
                                         className={cn(
-                                            'pressable-sm flex min-w-[4.75rem] shrink-0 flex-col items-center rounded-2xl px-3 py-2 transition-colors',
+                                            'press flex min-w-[4.75rem] shrink-0 flex-col items-center rounded-2xl px-3 py-2 transition-colors',
                                             active ? 'bg-foreground text-background' : 'bg-card text-foreground'
                                         )}
                                     >
@@ -309,7 +308,7 @@ export default function AthleteDietPage() {
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -8 }}
-                        transition={{ duration: 0.15 }}
+                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
                         className="space-y-3"
                     >
                         <DaySummary dayNumber={activeDay.dayNumber} totals={totals} mealCount={activeDay.meals.length} goal={diary?.goal} />
@@ -328,9 +327,7 @@ export default function AthleteDietPage() {
                         })}
 
                         {meals.length === 0 && (
-                            <div className="rounded-2xl border border-dashed bg-card/50 py-10 text-center text-sm text-muted-foreground">
-                                {t('Brak posiłków zaplanowanych na ten dzień.')}
-                            </div>
+                            <EmptyState description={t('Brak posiłków zaplanowanych na ten dzień.')} />
                         )}
                     </motion.div>
                 </AnimatePresence>

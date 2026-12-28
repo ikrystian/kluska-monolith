@@ -1,11 +1,14 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { Activity, ChevronRight, HeartPulse } from 'lucide-react';
+import { Activity, HeartPulse } from 'lucide-react';
 import { SchemeDots } from '@/components/color-scheme-picker';
 import type { OnboardingState } from '@/hooks/useOnboarding';
 import { colorSchemeDef, useColorScheme } from '@/lib/color-scheme';
 import { pluralForm } from '@/lib/plural';
 import { cn } from '@/lib/utils';
 import { formatDecimal, t, tc } from '@/i18n';
+import { PRESS_SCALE, springPress } from '@/components/motion';
+import { RowChevron } from '@/components/ui/pill';
+import { ATHLETE_LEVEL_LABEL } from '@/components/workouts/workout-format';
 import { CountUp, EASE, RevealText, Rise } from '../motion';
 import { ageFromIso } from './BirthDateStep';
 import { LevelBars } from './TrainingLevelStep';
@@ -16,7 +19,6 @@ interface SummaryStepProps {
 }
 
 const genderLabels = { male: t('Mężczyzna'), female: t('Kobieta'), other: t('Inna') } as const;
-const levelLabels = { beginner: t('Początkujący'), intermediate: t('Średniozaawansowany'), advanced: t('Zaawansowany') } as const;
 const levelBars = { beginner: 1, intermediate: 2, advanced: 3 } as const;
 
 /** Sparks flying out of the badge — the one loud moment of the whole flow. */
@@ -28,7 +30,7 @@ const SPARKS = Array.from({ length: 14 }, (_, i) => {
     y: Math.sin(angle) * radius,
     rotate: (i % 2 ? 1 : -1) * (120 + i * 20),
     lime: i % 3 !== 0,
-    delay: 0.32 + (i % 4) * 0.025,
+    delay: 0.2 + (i % 4) * 0.025,
   };
 });
 
@@ -53,21 +55,21 @@ function DoneBadge() {
           className="absolute inset-0 rounded-full border-2 border-lime"
           initial={{ scale: 0.6, opacity: 0 }}
           animate={{ scale: 2.1, opacity: [0, 0.7, 0] }}
-          transition={{ duration: 1, delay: 0.3, ease: EASE }}
+          transition={{ duration: 0.3, delay: 0.2, ease: EASE }}
         />
       )}
       <motion.div
         className="relative grid h-full w-full place-items-center rounded-full bg-lime text-lime-foreground shadow-[0_14px_40px_-10px_hsl(var(--lime)/0.75)]"
         initial={{ scale: 0, rotate: -60 }}
         animate={{ scale: 1, rotate: 0 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 15, delay: 0.1 }}
+        transition={{ type: 'spring', duration: 0.3, bounce: 0.4, delay: 0.05 }}
       >
         <svg viewBox="0 0 24 24" className="h-9 w-9" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <motion.path
             d="M5 12.5l4.5 4.5L19 7.5"
             initial={{ pathLength: 0 }}
             animate={{ pathLength: 1 }}
-            transition={{ duration: 0.4, delay: 0.38, ease: 'easeOut' }}
+            transition={{ duration: 0.3, delay: 0.2, ease: EASE }}
           />
         </svg>
       </motion.div>
@@ -94,7 +96,8 @@ function Stat({
     <motion.button
       type="button"
       onClick={onEdit}
-      whileTap={{ scale: 0.95 }}
+      whileTap={{ scale: PRESS_SCALE }}
+      transition={springPress}
       aria-label={t('{label}: {value} {unit}. Zmień', { label, value: value ?? '–', unit })}
       className="onb-card min-w-0 rounded-2xl px-3 py-3.5 text-left"
     >
@@ -118,7 +121,7 @@ function Row({ label, value, onEdit, children }: { label: string; value: string;
       <span className="eyebrow w-14 shrink-0">{label}</span>
       <span className="min-w-0 flex-1 break-words text-[15px] font-semibold leading-tight">{value}</span>
       {children}
-      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/70" aria-hidden />
+      <RowChevron />
     </button>
   );
 }
@@ -154,7 +157,7 @@ export function SummaryStep({ data, onEdit }: SummaryStepProps) {
       <Rise className="onb-card @container mt-2.5 divide-y divide-border overflow-hidden rounded-2xl">
         <Row label={t('Imię')} value={data.name || '–'} onEdit={() => onEdit(1)} />
         <Row label={tc('krótka etykieta', 'Płeć')} value={data.gender ? genderLabels[data.gender] : '–'} onEdit={() => onEdit(2)} />
-        <Row label={t('Poziom')} value={data.trainingLevel ? levelLabels[data.trainingLevel] : '–'} onEdit={() => onEdit(6)}>
+        <Row label={t('Poziom')} value={data.trainingLevel ? ATHLETE_LEVEL_LABEL[data.trainingLevel] : '–'} onEdit={() => onEdit(6)}>
           {data.trainingLevel && <LevelBars count={levelBars[data.trainingLevel]} active className="h-5 shrink-0 @max-xs:hidden" />}
         </Row>
         <Row label={t('Barwy')} value={colorSchemeDef(scheme).label} onEdit={() => onEdit(7)}>

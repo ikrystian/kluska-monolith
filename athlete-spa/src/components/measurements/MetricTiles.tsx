@@ -1,5 +1,6 @@
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { SectionHeader } from '@/components/ui/section';
 import type { BodyMeasurement } from '@/lib/types';
 import { formatDecimal, t } from '@/i18n';
 import { CIRCUMFERENCES, formatDelta, lastDelta, seriesOf, type MetricKey } from './measurement-utils';
@@ -21,9 +22,9 @@ export function MetricTiles({ measurements, selected, onSelect }: MetricTilesPro
 
   return (
     <section aria-label={t('Obwody')}>
-      <h2 className="mb-2 px-1 text-xs font-semibold text-muted-foreground">{t('Obwody')}</h2>
-      <div className="grid grid-cols-2 gap-2.5">
-        {tiles.map(({ metric, latest, delta }) => {
+      <SectionHeader title={t('Obwody')} />
+      <div className="grid grid-cols-2 border-t border-border">
+        {tiles.map(({ metric, latest, delta }, index) => {
           const active = selected === metric.key;
           const Icon = delta === null || delta === 0 ? Minus : delta > 0 ? ArrowUpRight : ArrowDownRight;
           return (
@@ -33,17 +34,19 @@ export function MetricTiles({ measurements, selected, onSelect }: MetricTilesPro
               onClick={() => onSelect(metric.key)}
               aria-pressed={active}
               className={cn(
-                'rounded-[1.4rem] border bg-card p-4 text-left transition-all active:scale-[0.97]',
-                active ? 'border-primary ring-2 ring-primary/30' : 'border-border/60 hover:border-border'
+                'relative border-b border-border py-3.5 text-left transition-colors active:bg-secondary',
+                index % 2 === 0 ? 'border-r pr-3' : 'pl-4',
+                active && 'bg-secondary'
               )}
             >
-              <p className="text-xs font-semibold text-muted-foreground">{metric.label}</p>
-              <p className="mt-1 font-display text-3xl font-bold tabular-nums leading-none">
+              {active && <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-primary" />}
+              <p className={cn('eyebrow', index % 2 === 0 && active && 'pl-3', active && '!text-foreground')}>{metric.label}</p>
+              <p className={cn('num mt-1 text-[2rem]', index % 2 === 0 && active && 'pl-3')}>
                 {formatDecimal(latest!, 1)}
-                <span className="ml-1 text-sm font-medium text-muted-foreground">{metric.unit}</span>
+                <span className="ml-1 font-body text-sm font-medium text-muted-foreground">{metric.unit}</span>
               </p>
               {delta !== null && (
-                <p className="mt-2 inline-flex items-center gap-0.5 text-xs font-semibold tabular-nums text-muted-foreground">
+                <p className={cn('mt-1 inline-flex items-center gap-0.5 text-xs font-semibold tabular-nums text-muted-foreground', index % 2 === 0 && active && 'pl-3')}>
                   <Icon className="h-3.5 w-3.5" />
                   {formatDelta(delta, metric.unit)}
                 </p>

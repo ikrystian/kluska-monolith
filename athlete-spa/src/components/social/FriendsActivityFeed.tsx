@@ -1,24 +1,15 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
-import { Bike, Dumbbell, Footprints, MessageSquareText, Activity, UserPlus, type LucideIcon } from 'lucide-react';
+import { Dumbbell, Footprints, MessageSquareText, UserPlus, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/section';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { resolveStoredImageUrl } from '@/lib/upload';
 import { useFriends, useFriendsActivity, type FriendActivityItem } from '@/lib/friends';
 import { SocialAvatar, socialName } from './SocialAvatar';
 import { dateLocale, formatDecimal, plural, t } from '@/i18n';
-
-const STRAVA_SPORTS: Record<string, { label: string; icon: LucideIcon }> = {
-  Run: { label: t('Bieg'), icon: Footprints },
-  TrailRun: { label: t('Bieg terenowy'), icon: Footprints },
-  Walk: { label: t('Spacer'), icon: Footprints },
-  Hike: { label: t('Wędrówka'), icon: Footprints },
-  Ride: { label: t('Jazda na rowerze'), icon: Bike },
-  VirtualRide: { label: t('Jazda na rowerze'), icon: Bike },
-  Swim: { label: t('Pływanie'), icon: Activity },
-};
 
 function formatDuration(minutes?: number): string | null {
   if (!minutes) return null;
@@ -35,7 +26,7 @@ function describe(item: FriendActivityItem): { icon: LucideIcon; label: string; 
     case 'workout':
       return {
         icon: Dumbbell,
-        label: t('{title}', { title: item.title }),
+        label: item.title,
         meta: [duration, item.exerciseCount ? t('{count} ćw.', { count: item.exerciseCount }) : null].filter(Boolean) as string[],
       };
     case 'run':
@@ -44,14 +35,6 @@ function describe(item: FriendActivityItem): { icon: LucideIcon; label: string; 
         label: item.title === 'Bieg' ? t('Bieg') : t('Bieg: {title}', { title: item.title }),
         meta: [distance, duration].filter(Boolean) as string[],
       };
-    case 'strava': {
-      const sport = (item.sport && STRAVA_SPORTS[item.sport]) || { label: item.sport || t('Aktywność'), icon: Activity };
-      return {
-        icon: sport.icon,
-        label: t('{sport}: {title}', { sport: sport.label, title: item.title }),
-        meta: [distance, duration, 'Strava'].filter(Boolean) as string[],
-      };
-    }
     case 'status':
       return { icon: MessageSquareText, label: t('„{text}”', { text: item.text ?? '' }), meta: [] };
   }
@@ -90,14 +73,7 @@ export function FriendActivityRow({ item }: { item: FriendActivityItem }) {
         </div>
       </div>
       {photo && (
-        <div className="relative isolate mt-3 aspect-[4/3] w-full overflow-hidden rounded-xl bg-secondary">
-          <img
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -z-10 h-full w-full scale-110 object-cover blur-xl"
-            src={photo}
-            alt=""
-            loading="lazy"
-          />
+        <div className="mt-3 aspect-[4/3] w-full overflow-hidden rounded-xl bg-neutral-900">
           <img
             className="object-contain max-h-full m-auto"
             src={photo}
@@ -131,32 +107,31 @@ export function FriendsActivityFeed({ limit = 5 }: { limit?: number }) {
 
   if (!activity || activity.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-border bg-card/50 p-6 text-center">
-        <span className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-secondary text-primary">
-          <UserPlus className="h-6 w-6" />
-        </span>
-        <p className="text-sm text-muted-foreground">
-          {hasFriends
+      <EmptyState
+        icon={UserPlus}
+        className="pt-0 border-t-0"
+        description={
+          hasFriends
             ? t('Twoi znajomi nie mieli ostatnio żadnej aktywności.')
             : pendingInvites > 0
               ? t('Masz {invites} do znajomych.', {
-                invites: plural(pendingInvites, 'zaproszenie', 'zaproszenia', 'zaproszeń'),
-              })
-              : t('Dodaj znajomych, aby widzieć tutaj ich treningi i biegi.')}
-        </p>
-        {!hasFriends && (
-          <Button variant="outline" size="sm" className="mt-3" asChild>
-            <Link to="/athlete/social?tab=people">
-              {pendingInvites > 0 ? t('Zobacz zaproszenia') : t('Znajdź znajomych')}
-            </Link>
-          </Button>
-        )}
-      </div>
+                  invites: plural(pendingInvites, 'zaproszenie', 'zaproszenia', 'zaproszeń'),
+                })
+              : t('Dodaj znajomych, aby widzieć tutaj ich treningi i biegi.')
+        }
+        action={
+          hasFriends ? undefined : (
+            <Button variant="outline" size="sm" asChild>
+              <Link to="/athlete/social?tab=people">{pendingInvites > 0 ? t('Zobacz zaproszenia') : t('Znajdź znajomych')}</Link>
+            </Button>
+          )
+        }
+      />
     );
   }
 
   return (
-    <ul className="grid gap-2.5">
+    <ul className="stagger-rise grid gap-2.5">
       {activity.slice(0, limit).map(item => (
         <FriendActivityRow key={`${item.type}-${item.id}`} item={item} />
       ))}

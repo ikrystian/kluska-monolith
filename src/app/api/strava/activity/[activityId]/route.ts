@@ -33,7 +33,7 @@ async function refreshAccessToken(refreshToken: string): Promise<StravaTokenResp
     return await response.json();
 }
 
-const STREAM_KEYS = ['time', 'distance', 'latlng', 'velocity_smooth', 'moving'] as const;
+const STREAM_KEYS = ['time', 'distance', 'latlng', 'velocity_smooth', 'moving', 'altitude'] as const;
 
 type ActivityStreams = Partial<Record<(typeof STREAM_KEYS)[number], unknown[]>>;
 
@@ -83,7 +83,7 @@ export async function GET(
         const { activityId } = await params;
 
         // Get user with Strava credentials
-        const user = await User.findById(authUser.id);
+        const user = await User.findById(authUser.id).select('+stravaAccessToken +stravaRefreshToken');
 
         if (!user?.stravaAccessToken || !user?.stravaRefreshToken) {
             return NextResponse.json(

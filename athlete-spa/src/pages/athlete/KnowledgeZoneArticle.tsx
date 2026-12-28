@@ -27,6 +27,8 @@ import { formatShoppingEntry, useShoppingList, type AddResult } from '@/lib/shop
 import { plural } from '@/lib/plural';
 import { formatDate, inSentence, t, tx } from '@/i18n';
 import { AdSlot } from '@/components/ads/AdSlot';
+import { SectionHeader } from '@/components/ui/section';
+import { NotFound } from '@/components/ui/states';
 
 const BASE_PATH = '/athlete/knowledge-zone';
 const RELATED_LIMIT = 3;
@@ -138,16 +140,13 @@ export default function ArticlePage() {
 
   if (!article) {
     return (
-      <div className="mx-auto flex min-h-[60svh] max-w-md flex-col items-center justify-center px-6 text-center">
-        <span className="mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-secondary text-primary">
-          <BookOpen className="h-8 w-8" />
-        </span>
-        <h1 className="font-headline text-2xl font-bold">{t('Nie znaleziono artykułu')}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{t('Mógł zostać usunięty lub przeniesiony do szkiców.')}</p>
-        <Button asChild className="mt-6">
-          <Link to={BASE_PATH}>{t('Wróć do Strefy Wiedzy')}</Link>
-        </Button>
-      </div>
+      <NotFound
+        icon={BookOpen}
+        title={t('Nie znaleziono artykułu')}
+        description={t('Mógł zostać usunięty lub przeniesiony do szkiców.')}
+        backTo={BASE_PATH}
+        backLabel={t('Wróć do Strefy Wiedzy')}
+      />
     );
   }
 
@@ -165,7 +164,7 @@ export default function ArticlePage() {
   return (
     <article className="pb-28">
       <div
-        className="fixed inset-x-0 top-0 z-50 h-[calc(env(safe-area-inset-top)+3px)] origin-left bg-primary transition-transform duration-100 ease-out"
+        className="fixed inset-x-0 top-0 z-50 h-[calc(env(safe-area-inset-top)+3px)] origin-left bg-primary transition-transform duration-200 ease-out"
         style={{ transform: `scaleX(${progress})` }}
         role="progressbar"
         aria-label={t('Postęp czytania')}
@@ -188,7 +187,7 @@ export default function ArticlePage() {
           <button
             type="button"
             onClick={share}
-            className="grid h-10 w-10 place-items-center rounded-full bg-black/35 text-white backdrop-blur-md transition-colors hover:bg-black/50"
+            className="press grid h-10 w-10 place-items-center rounded-full bg-black/35 text-white backdrop-blur-md transition-colors hover:bg-black/50"
             aria-label={t('Udostępnij')}
           >
             <Share2 className="h-[18px] w-[18px]" />
@@ -207,8 +206,8 @@ export default function ArticlePage() {
 
           <div className="mt-5 flex items-center gap-3 border-b border-border/60 pb-6">
             <span
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-sm font-bold"
-              style={{ backgroundColor: `color-mix(in srgb, ${color} 15%, transparent)`, color }}
+              className="grid h-11 w-11 shrink-0 place-items-center text-sm font-bold"
+              style={{ color }}
               aria-hidden
             >
               {getInitials(article.authorName)}
@@ -238,7 +237,7 @@ export default function ArticlePage() {
           <button
             type="button"
             onClick={openRecipeSheet}
-            className="pressable-sm mt-10 flex w-full items-center gap-3 rounded-2xl bg-food/10 p-4 text-left"
+            className="press-card mt-10 flex w-full items-center gap-3 rounded-2xl bg-food/10 p-4 text-left"
           >
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-food text-background">
               <ChefHat className="h-5 w-5" />
@@ -252,7 +251,7 @@ export default function ArticlePage() {
         )}
         <footer className={cn(isRecipe ? 'mt-3' : 'mt-10', 'flex items-center justify-between gap-3 rounded-2xl bg-card p-4')}>
           <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-volt/15 text-volt">
+            <span className="grid h-10 w-10 place-items-center rounded-md text-volt border border-border">
               <Check className="h-5 w-5" />
             </span>
             <div>
@@ -275,13 +274,8 @@ export default function ArticlePage() {
 
       {related.length > 0 && (
         <section className="mx-auto mt-12 max-w-4xl px-5">
-          <div className="mb-3 flex items-end justify-between px-1">
-            <h2 className="font-headline text-xl font-bold tracking-tight">{t('Czytaj dalej')}</h2>
-            <Link to={BASE_PATH} className="text-sm font-semibold text-primary hover:underline">
-              {t('Wszystkie')}
-            </Link>
-          </div>
-          <div className="grid gap-3">
+          <SectionHeader title={t('Czytaj dalej')} href={BASE_PATH} linkLabel={t('Wszystkie')} />
+          <div className="stagger-rise grid gap-3">
             {related.map(item => (
               <ArticleRow
                 key={item.id}
@@ -356,8 +350,8 @@ function RecipeCard({ article, onAdd }: { article: Article; onAdd: () => void })
         </p>
       )}
 
-      <Button className="mt-4 h-12 w-full rounded-2xl text-[15px]" onClick={onAdd}>
-        <Plus className="mr-2 h-4 w-4" />
+      <Button className="mt-4 h-12 w-full text-[15px]" onClick={onAdd}>
+        <Plus className="h-4 w-4" />
         {t('Dodaj do jadłospisu')}
       </Button>
       {recipe?.mealType && (
@@ -434,7 +428,7 @@ function IngredientsCard({ article }: { article: Article }) {
                     : t('Dodaj do listy zakupów: {name}', { name: ingredient.name })
                 }
                 className={cn(
-                  'grid h-10 w-10 shrink-0 place-items-center rounded-full transition-colors',
+                  'press grid h-10 w-10 shrink-0 place-items-center rounded-full transition-colors',
                   onList ? 'text-volt' : 'text-food active:bg-secondary'
                 )}
               >
@@ -453,11 +447,11 @@ function IngredientsCard({ article }: { article: Article }) {
 
       <Button
         variant="secondary"
-        className="mt-3 h-12 w-full rounded-2xl text-[15px]"
+        className="mt-3 h-12 w-full text-[15px]"
         onClick={() => add(missing, 'all')}
         disabled={missing.length === 0 || busy !== null}
       >
-        {busy === 'all' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShoppingCart className="mr-2 h-4 w-4" />}
+        {busy === 'all' ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />}
         {missing.length === 0 ? t('Wszystkie składniki są na liście') : t('Dodaj wszystkie do listy zakupów')}
       </Button>
     </section>

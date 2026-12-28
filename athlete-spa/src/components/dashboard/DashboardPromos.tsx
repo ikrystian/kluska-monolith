@@ -5,6 +5,7 @@ import { Capacitor } from '@capacitor/core';
 import { Browser } from '@capacitor/browser';
 import { ChevronRight, Megaphone, X } from 'lucide-react';
 import { GarmentArt } from '@/components/shop/GarmentArt';
+import { RowChevron } from '@/components/ui/pill';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { jsonFetcher, useUser } from '@/lib/db-hooks';
 import { haptic } from '@/lib/haptics';
@@ -67,8 +68,8 @@ function useDismissedPromos() {
 const mediaUrl = (stored: string | undefined) => (stored ? resolveMediaUrl(resolveStoredImageUrl(stored)) : undefined);
 
 const SURFACE: Record<PromoTone, string> = {
-  lime: 'bg-lime text-lime-foreground',
-  ember: 'bg-primary text-primary-foreground',
+  lime: 'bg-lime text-lime-foreground ring-1 ring-inset ring-white/10',
+  ember: 'bg-primary text-primary-foreground ring-1 ring-inset ring-white/10',
   neutral: 'bg-card text-foreground',
 };
 
@@ -122,7 +123,7 @@ function PromoCard({
   const body = !href ? (
     <div className={className}>{children}</div>
   ) : href.startsWith('/') ? (
-    <Link to={href} aria-label={label} className={cn(className, 'transition-transform active:scale-[0.99]')}>
+    <Link to={href} aria-label={label} className={cn(className, 'press-card')}>
       {children}
     </Link>
   ) : (
@@ -132,7 +133,7 @@ function PromoCard({
       rel="noopener noreferrer"
       aria-label={label}
       onClick={openExternal}
-      className={cn(className, 'transition-transform active:scale-[0.99]')}
+      className={cn(className, 'press-card')}
     >
       {children}
     </a>
@@ -148,7 +149,7 @@ function PromoCard({
           onClick={onDismiss}
           className={cn(
             // The pseudo-element widens the tap area to 44px without growing the icon.
-            'absolute grid h-8 w-8 place-items-center rounded-full before:absolute before:-inset-1.5 active:scale-90',
+            'absolute grid h-8 w-8 place-items-center rounded-full before:absolute before:-inset-1.5 press',
             dismissClassName
           )}
         >
@@ -328,7 +329,7 @@ function AnnouncementPromo({ promo, onDismiss }: { promo: DashboardPromo; onDism
         <span className="block text-[15px] font-semibold leading-tight">{promo.title}</span>
         {promo.text && <span className="mt-0.5 line-clamp-3 block text-xs text-muted-foreground">{promo.text}</span>}
       </span>
-      {promo.link && !onDismiss && <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />}
+      {promo.link && !onDismiss && <RowChevron />}
     </PromoCard>
   );
 }
