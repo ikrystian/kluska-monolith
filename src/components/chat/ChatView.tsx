@@ -30,7 +30,7 @@ interface ChatViewProps {
     currentUserId: string;
     unreadByContact: number;
     isLoadingMessages: boolean;
-    onSendMessage: (text: string) => Promise<void>;
+    onSendMessage: (text: string, files?: File[]) => Promise<void>;
     onBack: () => void;
     /** Link to the contact's profile, when there is one to show. */
     profileHref?: string;

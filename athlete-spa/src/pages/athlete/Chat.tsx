@@ -137,11 +137,11 @@ export default function AthleteChatPage() {
 
   const starting = useRef(false);
   const startWith = useCallback(
-    async (userId: string, text?: string) => {
+    async (userId: string, text?: string, files?: File[]) => {
       if (starting.current || userId === me) return;
       starting.current = true;
       try {
-        const conversation = await startConversation(userId, text);
+        const conversation = await startConversation(userId, text, files);
         openConversation(conversation.id, { replace: true });
       } catch (error) {
         toast.error(error instanceof Error ? error.message : t('Nie udało się rozpocząć rozmowy.'), { id: 'chat-send' });
@@ -211,7 +211,7 @@ export default function AthleteChatPage() {
           currentUserId={me}
           unreadByContact={0}
           isLoadingMessages={false}
-          onSendMessage={text => startWith(draftContact.id, text)}
+          onSendMessage={(text, files) => startWith(draftContact.id, text, files)}
           onBack={backToList}
         />
       );

@@ -4629,5 +4629,21 @@
   "ważenie|ważenia|ważeń": "Messung|Messungen",
   "Od czego zaczynasz?": "Womit fängst du an?",
   "Wybierz pierwsze ćwiczenie, a kolejne dołożysz w dowolnej chwili.": "Wähle deine erste Übung aus. Weitere kannst du jederzeit hinzufügen.",
-  "Dodaj ćwiczenia z bazy": "Übungen aus der Datenbank hinzufügen"
+  "Dodaj ćwiczenia z bazy": "Übungen aus der Datenbank hinzufügen",
+  "Nie można wysłać pliku „{name}”. Wybierz zdjęcie albo dokument (PDF, Word, Excel, PowerPoint, TXT, CSV).": "„{name}“ kann nicht gesendet werden. Wähle ein Foto oder ein Dokument (PDF, Word, Excel, PowerPoint, TXT, CSV).",
+  "Plik „{name}” jest za duży. Limit to 10 MB.": "„{name}“ ist zu groß. Das Limit liegt bei 10 MB.",
+  "Plik „{name}” jest pusty.": "„{name}“ ist leer.",
+  "📷 Zdjęcie": "📷 Foto",
+  "Otwórz zdjęcie {name}": "Foto {name} öffnen",
+  "Pobierz {name}": "{name} herunterladen",
+  "Zdjęcia z rozmowy": "Fotos aus der Unterhaltung",
+  "Wczytywanie dokumentu…": "Dokument wird geladen…",
+  "To tylko początek arkusza. Pobierz plik, aby zobaczyć całość.": "Das ist nur der Anfang der Tabelle. Lade die Datei herunter, um alles zu sehen.",
+  "Nie udało się pokazać tego dokumentu": "Dieses Dokument konnte nicht angezeigt werden",
+  "Możesz go pobrać i otworzyć w innej aplikacji.": "Du kannst es herunterladen und in einer anderen App öffnen.",
+  "Strona {number}": "Seite {number}",
+  "Usuń plik {name}": "Datei {name} entfernen",
+  "Do jednej wiadomości możesz dodać najwyżej {max} plików.": "Du kannst höchstens {max} Dateien pro Nachricht hinzufügen.",
+  "Nie udało się dodać pliku.": "Die Datei konnte nicht hinzugefügt werden.",
+  "Dodaj zdjęcie lub dokument": "Foto oder Dokument hinzufügen"
 }

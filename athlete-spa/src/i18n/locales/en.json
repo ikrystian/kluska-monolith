@@ -4630,5 +4630,21 @@
   "ważenie|ważenia|ważeń": "weigh-in|weigh-ins",
   "Od czego zaczynasz?": "What are you starting with?",
   "Wybierz pierwsze ćwiczenie, a kolejne dołożysz w dowolnej chwili.": "Pick your first exercise and add more whenever you like.",
-  "Dodaj ćwiczenia z bazy": "Add exercises from the library"
+  "Dodaj ćwiczenia z bazy": "Add exercises from the library",
+  "Nie można wysłać pliku „{name}”. Wybierz zdjęcie albo dokument (PDF, Word, Excel, PowerPoint, TXT, CSV).": "Can't send “{name}”. Choose a photo or a document (PDF, Word, Excel, PowerPoint, TXT, CSV).",
+  "Plik „{name}” jest za duży. Limit to 10 MB.": "“{name}” is too large. The limit is 10 MB.",
+  "Plik „{name}” jest pusty.": "“{name}” is empty.",
+  "📷 Zdjęcie": "📷 Photo",
+  "Otwórz zdjęcie {name}": "Open photo {name}",
+  "Pobierz {name}": "Download {name}",
+  "Zdjęcia z rozmowy": "Photos from the conversation",
+  "Wczytywanie dokumentu…": "Loading document…",
+  "To tylko początek arkusza. Pobierz plik, aby zobaczyć całość.": "This is only the beginning of the sheet. Download the file to see all of it.",
+  "Nie udało się pokazać tego dokumentu": "Couldn't show this document",
+  "Możesz go pobrać i otworzyć w innej aplikacji.": "You can download it and open it in another app.",
+  "Strona {number}": "Page {number}",
+  "Usuń plik {name}": "Remove file {name}",
+  "Do jednej wiadomości możesz dodać najwyżej {max} plików.": "You can add up to {max} files to one message.",
+  "Nie udało się dodać pliku.": "Couldn't add the file.",
+  "Dodaj zdjęcie lub dokument": "Add a photo or document"
 }

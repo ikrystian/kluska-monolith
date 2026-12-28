@@ -1,6 +1,7 @@
 import { connectToDatabase } from '@/lib/mongodb';
 import { deleteHealthData } from '@/lib/health/delete';
 import { healthLogError } from '@/lib/health/log';
+import { deleteAttachments } from '@/lib/chat-attachments';
 import { collectUserFiles, deleteUserFiles } from '@/lib/user-files';
 import { User } from '@/models/User';
 import { Article } from '@/models/Article';
@@ -75,6 +76,7 @@ export async function cascadeDeleteUserData(userId: string): Promise<void> {
     await Message.deleteMany({ conversationId: { $in: conversationIds } });
   }
   await Conversation.deleteMany({ _id: { $in: conversations.map((c) => c._id) } });
+  await Promise.all(conversations.map((c) => deleteAttachments(String(c._id))));
   // Any other message this user sent (shouldn't exist outside the conversations
   // above, since conversations are 1:1, but cleaned up defensively).
   await Message.deleteMany({ senderId: userId });

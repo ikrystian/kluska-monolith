@@ -23,8 +23,8 @@ interface ChatViewProps {
   currentUserId: string;
   unreadByContact: number;
   isLoadingMessages: boolean;
-  /** Rejects when the message could not be sent (the input gets its text back). */
-  onSendMessage: (text: string) => Promise<void>;
+  /** Rejects when the message could not be sent (the input gets its text and files back). */
+  onSendMessage: (text: string, files?: File[]) => Promise<void>;
   onBack: () => void;
   /** Omitted for a draft that does not exist on the server yet. */
   onDelete?: () => Promise<void>;

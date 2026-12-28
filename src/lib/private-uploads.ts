@@ -5,6 +5,8 @@ import { createHmac, timingSafeEqual } from 'crypto';
  * `upload-data/private/<ownerId>/`. An `<img>` can't say who is asking, so the
  * API hands out signed links together with the measurement, to whoever may read
  * it. A link works for one to two days; a bare address only for its owner.
+ * Files sent in a chat live the same way in `private/<conversationId>/`: nobody
+ * has that id, so apart from admins only the links open them.
  */
 const PRIVATE_PATH = /^\/upload-data\/private\/([a-f\d]{24})\/[\w-]+\.\w+$/;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -24,10 +26,13 @@ function signatureOf(path: string, expires: number): string {
   return createHmac('sha256', secret).update(`private-upload:${path}:${expires}`).digest('base64url');
 }
 
+/** Changes when the links do. */
+export const linkDay = (now: number = Date.now()) => Math.floor(now / DAY_MS);
+
 /** Whole days keep the link the same all day, so the browser can reuse the photo it already has. */
 export function signedUploadUrl(url: string, now: number = Date.now()): string {
   const path = bare(url);
-  const expires = (Math.floor(now / DAY_MS) + 2) * DAY_MS;
+  const expires = (linkDay(now) + 2) * DAY_MS;
   return `${path}?expires=${expires}&signature=${signatureOf(path, expires)}`;
 }
 

@@ -42,10 +42,10 @@ export function useConversations() {
         [patchList]
     );
 
-    /** Opens (or creates) the conversation with `userId`, optionally sending `text` in it. */
+    /** Opens (or creates) the conversation with `userId`, optionally sending `text` and `files` in it. */
     const start = useCallback(
-        async (userId: string, text?: string) => {
-            const conversation = await startConversation(userId, text);
+        async (userId: string, text?: string, files?: File[]) => {
+            const conversation = await startConversation(userId, text, files);
             await upsert(conversation);
             return conversation;
         },

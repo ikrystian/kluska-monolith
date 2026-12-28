@@ -28,7 +28,7 @@ export class UnreadablePhotoError extends Error {}
  * several times heavier and says where it was taken. Other pictures go as they
  * are (they may be transparent or animated); the server cleans those.
  */
-async function preparePhoto(file: File): Promise<File> {
+export async function preparePhoto(file: File): Promise<File> {
   const isHeic = /^image\/hei[cf]$/.test(file.type);
   if (!isHeic && file.type !== 'image/jpeg') return file;
   try {

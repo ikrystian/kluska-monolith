@@ -25,11 +25,21 @@ export interface Conversation {
     unreadByContact: number;
 }
 
+export interface Attachment {
+    /** A signed link that works for one to two days; every load of the messages brings a valid one. */
+    url: string;
+    name: string;
+    size: number;
+    type: string;
+}
+
 export interface Message {
     id: string;
     conversationId: string;
     senderId: string;
+    /** Empty when only files were sent. */
     text: string;
+    attachments?: Attachment[];
     createdAt: string;
     /** Optimistic message still on its way to the server. */
     pending?: boolean;

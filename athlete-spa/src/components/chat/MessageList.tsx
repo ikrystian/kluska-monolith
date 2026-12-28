@@ -4,6 +4,7 @@ import { Check, CheckCheck, Clock3, Loader2 } from 'lucide-react';
 import { TrainerAvatar } from '@/components/trainers/TrainerAvatar';
 import type { ChatContact, Message } from '@/lib/chat/types';
 import { cn } from '@/lib/utils';
+import { MessageAttachments } from './MessageAttachments';
 import { formatDate, t } from '@/i18n';
 
 interface MessageListProps {
@@ -154,7 +155,14 @@ export function MessageList({
                         message.pending && 'opacity-70'
                       )}
                     >
-                      <p className="whitespace-pre-wrap text-[14px] leading-relaxed">{message.text}</p>
+                      {message.attachments && message.attachments.length > 0 && (
+                        <MessageAttachments attachments={message.attachments} isMe={isMe} pending={message.pending} />
+                      )}
+                      {message.text && (
+                        <p className={cn('whitespace-pre-wrap text-[14px] leading-relaxed', message.attachments?.length && 'mt-1.5')}>
+                          {message.text}
+                        </p>
+                      )}
                       <div
                         className={cn(
                           'mt-1 flex items-center justify-end gap-1 text-[10px] font-medium leading-none',

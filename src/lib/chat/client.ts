@@ -13,7 +13,11 @@ export async function chatFetcher<T>(url: string): Promise<T> {
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
     let response: Response;
     try {
-        response = await fetch(path, { ...init, headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) } });
+        response = await fetch(path, {
+            ...init,
+            // A form names its own type, together with the boundary between its parts.
+            headers: init?.body instanceof FormData ? init.headers : { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
+        });
     } catch {
         throw new Error('Brak połączenia z internetem. Spróbuj ponownie.');
     }
@@ -22,12 +26,20 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     return body?.data as T;
 }
 
-/** Opens (or creates) the conversation with `userId`; `text` is sent in it right away. */
-export const startConversation = (userId: string, text?: string) =>
-    request<Conversation>('/api/conversations', { method: 'POST', body: JSON.stringify({ userId, text }) });
+function messageBody(fields: Record<string, string | undefined>, files: File[]): BodyInit {
+    if (files.length === 0) return JSON.stringify(fields);
+    const form = new FormData();
+    for (const [name, value] of Object.entries(fields)) if (value) form.append(name, value);
+    for (const file of files) form.append('files', file);
+    return form;
+}
 
-export const postMessage = (conversationId: string, text: string) =>
-    request<Message>(`/api/conversations/${conversationId}/messages`, { method: 'POST', body: JSON.stringify({ text }) });
+/** Opens (or creates) the conversation with `userId`; `text` and `files` are sent in it right away. */
+export const startConversation = (userId: string, text?: string, files: File[] = []) =>
+    request<Conversation>('/api/conversations', { method: 'POST', body: messageBody({ userId, text }, files) });
+
+export const postMessage = (conversationId: string, text: string, files: File[] = []) =>
+    request<Message>(`/api/conversations/${conversationId}/messages`, { method: 'POST', body: messageBody({ text }, files) });
 
 export const markConversationRead = (conversationId: string) =>
     request<void>(`/api/conversations/${conversationId}/read`, { method: 'POST' });

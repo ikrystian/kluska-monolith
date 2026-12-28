@@ -7,7 +7,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     try {
         response = await apiFetch(path, {
             ...init,
-            headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
+            // A form names its own type, together with the boundary between its parts.
+            headers: init?.body instanceof FormData ? init.headers : { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
         });
     } catch {
         throw new Error(t('Brak połączenia z internetem. Spróbuj ponownie.'));
@@ -19,18 +20,26 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     return body?.data as T;
 }
 
-/** Opens (or creates) the conversation with `userId`; `text` is sent in it right away. */
-export function startConversation(userId: string, text?: string) {
+function messageBody(fields: Record<string, string | undefined>, files: File[]): BodyInit {
+    if (files.length === 0) return JSON.stringify(fields);
+    const form = new FormData();
+    for (const [name, value] of Object.entries(fields)) if (value) form.append(name, value);
+    for (const file of files) form.append('files', file);
+    return form;
+}
+
+/** Opens (or creates) the conversation with `userId`; `text` and `files` are sent in it right away. */
+export function startConversation(userId: string, text?: string, files: File[] = []) {
     return request<Conversation>('/api/conversations', {
         method: 'POST',
-        body: JSON.stringify({ userId, text }),
+        body: messageBody({ userId, text }, files),
     });
 }
 
-export function postMessage(conversationId: string, text: string) {
+export function postMessage(conversationId: string, text: string, files: File[] = []) {
     return request<Message>(`/api/conversations/${conversationId}/messages`, {
         method: 'POST',
-        body: JSON.stringify({ text }),
+        body: messageBody({ text }, files),
     });
 }
 

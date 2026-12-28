@@ -66,6 +66,14 @@ function vendorChunk(id: string): string | undefined {
   if (id.includes('html5-qrcode')) {
     return 'vendor-scanner';
   }
+  // pdf.js — only the document preview in the chat.
+  if (id.includes('pdfjs-dist')) {
+    return 'vendor-pdf';
+  }
+  // mammoth — only Word documents in the same preview.
+  if (id.includes('/mammoth/')) {
+    return 'vendor-word';
+  }
   // form stack — every create/edit form, but never the initial dashboard.
   if (id.includes('react-hook-form') || id.includes('@hookform') || id.includes('/zod/')) {
     return 'vendor-forms';
@@ -82,15 +90,15 @@ function vendorChunk(id: string): string | undefined {
  * chunks claim their modules first, and the lazy ones only get what is left.
  */
 const STARTUP_CHUNKS = ['vendor-react', 'vendor-utils', 'vendor-motion', 'vendor-radix', 'vendor-date'];
-const LAZY_CHUNKS = ['vendor-charts', 'vendor-maps', 'vendor-mapbox', 'vendor-scanner', 'vendor-forms'];
+const LAZY_CHUNKS = ['vendor-charts', 'vendor-maps', 'vendor-mapbox', 'vendor-scanner', 'vendor-pdf', 'vendor-word', 'vendor-forms'];
 
 const vendorGroups = [
   ...STARTUP_CHUNKS.map((name) => ({ name, priority: 20, test: (id: string) => vendorChunk(id) === name })),
   ...LAZY_CHUNKS.map((name) => ({ name, priority: 10, test: (id: string) => vendorChunk(id) === name })),
 ];
 
-/** Of no use without a network, and a third of all the code. Kept from the first time they are used. */
-const ONLINE_ONLY_CHUNKS = /^assets\/vendor-(mapbox|scanner)-/;
+/** Of no use without a network, and a large part of all the code. Kept from the first time they are used. */
+const ONLINE_ONLY_CHUNKS = /^assets\/(vendor-(mapbox|scanner|pdf|word)|pdf\.worker\.min)-/;
 
 /**
  * Writes the list of the build's files into the service worker (public/sw.js),

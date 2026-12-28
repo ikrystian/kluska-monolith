@@ -2,6 +2,17 @@ import { isValidObjectId } from 'mongoose';
 import { Conversation, Message, User } from '@/models';
 import type { RequestUser } from '@/lib/api-auth';
 import { pushToUsers } from '@/lib/friends';
+import { ChatError } from '@/lib/chat-error';
+import {
+  deleteAttachments,
+  storeAttachments,
+  type PreparedAttachment,
+  type StoredAttachment,
+} from '@/lib/chat-attachments';
+import { attachmentSummary } from '@/lib/chat/attachments';
+import { signedUploadUrl } from '@/lib/private-uploads';
+
+export { ChatError };
 
 /**
  * Direct messages between two users.
@@ -45,13 +56,9 @@ export interface MessageView {
   conversationId: string;
   senderId: string;
   text: string;
+  /** `url` is a signed link that works for one to two days. */
+  attachments?: StoredAttachment[];
   createdAt: Date;
-}
-
-export class ChatError extends Error {
-  constructor(readonly status: number, message: string) {
-    super(message);
-  }
 }
 
 /** Stable key of the conversation between two users, independent of who started it. */
@@ -213,9 +220,9 @@ export async function findOrCreateConversation(me: RequestUser, contactId: strin
   }
 }
 
-export function cleanMessageText(text: unknown): string {
+export function cleanMessageText(text: unknown, { allowEmpty = false } = {}): string {
   const clean = typeof text === 'string' ? text.trim() : '';
-  if (!clean) throw new ChatError(400, 'Wiadomość jest pusta');
+  if (!clean && !allowEmpty) throw new ChatError(400, 'Wiadomość jest pusta');
   if (clean.length > MAX_MESSAGE_LENGTH) {
     throw new ChatError(400, `Wiadomość może mieć najwyżej ${MAX_MESSAGE_LENGTH} znaków`);
   }
@@ -227,7 +234,17 @@ function toMessageView(message: any): MessageView {
     id: String(message._id),
     conversationId: message.conversationId,
     senderId: message.senderId,
-    text: message.text,
+    text: message.text ?? '',
+    ...(message.attachments?.length
+      ? {
+          attachments: message.attachments.map(({ url, name, size, type }: StoredAttachment) => ({
+            url: signedUploadUrl(url),
+            name,
+            size,
+            type,
+          })),
+        }
+      : {}),
     createdAt: message.createdAt,
   };
 }
@@ -243,19 +260,26 @@ export async function listMessages(conversationId: string): Promise<MessageView[
  * message, and +1 unread for everyone but the sender (replying also marks the
  * conversation read for the sender). Recipients get a push in the background.
  */
-export async function sendMessage(conversation: any, sender: RequestUser, rawText: unknown): Promise<MessageView> {
-  const text = cleanMessageText(rawText);
+export async function sendMessage(
+  conversation: any,
+  sender: RequestUser,
+  rawText: unknown,
+  files: PreparedAttachment[] = []
+): Promise<MessageView> {
+  const text = cleanMessageText(rawText, { allowEmpty: files.length > 0 });
   const conversationId = String(conversation._id);
   const now = new Date();
 
-  const message = await Message.create({ conversationId, senderId: sender.id, text, createdAt: now });
+  const attachments = files.length > 0 ? await storeAttachments(conversationId, files) : undefined;
+  const message = await Message.create({ conversationId, senderId: sender.id, text, attachments, createdAt: now });
+  const summary = text || attachmentSummary(attachments ?? []);
 
   const recipients = (conversation.participants as string[]).filter(id => id !== sender.id);
   await Conversation.updateOne(
     { _id: conversation._id },
     {
       $set: {
-        lastMessage: { text, senderId: sender.id, createdAt: now },
+        lastMessage: { text: summary, senderId: sender.id, createdAt: now },
         updatedAt: now,
         [`unreadCount.${sender.id}`]: 0,
       },
@@ -272,7 +296,7 @@ export async function sendMessage(conversation: any, sender: RequestUser, rawTex
     ]);
 
     const title = senderDoc?.name?.trim() || sender.name || 'Nowa wiadomość';
-    const body = text.length > 140 ? `${text.slice(0, 139)}…` : text;
+    const body = summary.length > 140 ? `${summary.slice(0, 139)}…` : summary;
     const data = { type: 'chat', conversationId };
 
     const adminIds = new Set(recipientDocs.filter(u => u.role === 'admin').map(u => String(u._id)));
@@ -298,9 +322,9 @@ export async function sendMessage(conversation: any, sender: RequestUser, rawTex
         : null,
     ]);
 
-    for (const summary of deliveries) {
-      if (!summary || summary.failedCount === 0) continue;
-      const errors = summary.results.filter(r => !r.success).map(r => `${r.platform}:${r.error}`);
+    for (const delivery of deliveries) {
+      if (!delivery || delivery.failedCount === 0) continue;
+      const errors = delivery.results.filter(r => !r.success).map(r => `${r.platform}:${r.error}`);
       console.warn('Chat push partial/failed delivery:', errors);
     }
   })().catch(error => console.error('Chat push failed:', error));
@@ -316,6 +340,7 @@ export async function deleteConversation(conversation: any): Promise<void> {
   const conversationId = String(conversation._id);
   await Message.deleteMany({ conversationId });
   await Conversation.deleteOne({ _id: conversation._id });
+  await deleteAttachments(conversationId);
 }
 
 /** Shared guard for the chat routes: signed in with a full (non-guest) account. */

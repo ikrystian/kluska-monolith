@@ -18,6 +18,7 @@ import { TrainerAvatar } from '@/components/trainers/TrainerAvatar';
 import { SearchField } from '@/components/ui/search-field';
 import { FilterChips } from '@/components/ui/filter-chips';
 import { EmptyState, sectionTitleClass } from '@/components/ui/section';
+import { lastMessageLabel } from '@/lib/chat/attachments';
 import { cn } from '@/lib/utils';
 import type { Conversation, UserProfile } from '@/lib/chat/types';
 import { LEAD_TRAINER_ID } from '@/lib/chat/constants';
@@ -215,7 +216,7 @@ export function ConversationList({
                         ))}
                       <span className="truncate">
                         {isMeLast && <span className="font-normal">{t('Ty:')} </span>}
-                        {convo.lastMessage?.text || <span className="italic">{t('{role} · brak wiadomości', { role: roleLabel(contact.role) })}</span>}
+                        {(convo.lastMessage?.text && lastMessageLabel(convo.lastMessage.text)) || <span className="italic">{t('{role} · brak wiadomości', { role: roleLabel(contact.role) })}</span>}
                       </span>
                     </p>
 

@@ -24,6 +24,8 @@ const CONTENT_TYPE_BY_EXT: Record<string, string> = {
   '.mp4': 'video/mp4',
   '.webm': 'video/webm',
   '.mov': 'video/quicktime',
+  '.pdf': 'application/pdf',
+  '.txt': 'text/plain; charset=utf-8',
 };
 
 const IMMUTABLE = 'public, max-age=31536000, immutable';
@@ -38,6 +40,14 @@ async function privateAccess(request: Request, urlPath: string): Promise<string 
   if (hasValidSignature(urlPath, new URL(request.url).searchParams)) return 'private, max-age=86400';
   const user = await getRequestUser(request);
   return user && (user.id === owner || user.role === 'admin') ? 'private, no-cache' : null;
+}
+
+/** `?download=plan.pdf` saves the file under that name instead of opening it. */
+function downloadHeader(request: Request): Record<string, string> {
+  const name = new URL(request.url).searchParams.get('download');
+  if (!name) return {};
+  const encoded = encodeURIComponent(name.toWellFormed()).replace(/['()*]/g, char => `%${char.charCodeAt(0).toString(16).toUpperCase()}`);
+  return { 'Content-Disposition': `attachment; filename*=UTF-8''${encoded}` };
 }
 
 /** `bytes=start-end` → inclusive offsets, or `null` when absent/unsatisfiable. */
@@ -108,6 +118,7 @@ export async function GET(
     ETag: etag,
     'Last-Modified': fileStat.mtime.toUTCString(),
     'X-Content-Type-Options': 'nosniff',
+    ...downloadHeader(request),
     // SVG uploaded before the type was refused: without this its scripts run on our domain.
     ...(ext === '.svg' ? { 'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox" } : {}),
   };
