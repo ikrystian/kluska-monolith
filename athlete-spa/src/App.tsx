@@ -9,6 +9,7 @@ import { AuthProvider } from '@/contexts/AuthContext';
 import { createPersistentCacheProvider } from '@/lib/swr-cache';
 import { ThemeProvider } from '@/components/theme-provider';
 import { useTheme } from 'next-themes';
+import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { Toaster } from 'react-hot-toast';
 import { FullScreenFallback } from '@/components/route-fallback';
 import { NativePushBridge } from '@/components/native-push-bridge';
@@ -146,14 +147,20 @@ function SnowOverlay() {
   ) : null;
 }
 
-/** Keeps `<meta name="theme-color">` aligned with the active light/dark theme. */
+/** Keeps `<meta name="theme-color">` and native system bar icons aligned with the active light/dark theme. */
 function ThemeColorMetaSync() {
   const { resolvedTheme } = useTheme();
   useEffect(() => {
-    const color = resolvedTheme === 'light' ? '#F5EFE6' : '#20232A';
+    const isLight = resolvedTheme === 'light';
+    const color = isLight ? '#F5EFE6' : '#20232A';
     document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
       meta.setAttribute('content', color);
     });
+    if (Capacitor.isNativePlatform()) {
+      void SystemBars.setStyle({
+        style: isLight ? SystemBarsStyle.Light : SystemBarsStyle.Dark,
+      }).catch(() => {});
+    }
   }, [resolvedTheme]);
   return null;
 }

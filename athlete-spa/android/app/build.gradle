@@ -11,8 +11,8 @@ android {
         applicationId "leniwakluska.com"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 8
-        versionName "0.9.8"
+        versionCode 9
+        versionName "0.9.9"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -25,15 +25,20 @@ android {
             firebaseAppDistribution {
                 artifactType = "APK"
                 testers = "krystian@bpcoders.pl, michalpiotrduma@gmail.com"
-                releaseNotes = """What's new in 0.9.8:
-- Added live Android workout notification with rest-over alerts and quick actions (complete set, skip/extend rest)
-- Improved widget & CuePlayer background keep-awake handling
-- Added cycling session tracking, ride details, and manual ride entry
-- Added set actions sheet and menu for managing series in workouts
-- Improved barcode scanner UX (closes on scan and adds retry state)
-- Added photo assets and photo banners across app screens
-- Redesigned Habits Today, Nutrition Today, Pet card, Quick Add, and Muscle Recovery views
-- Enhanced Measurements, Rewards, Food/Nutrition, Settings, and motion UI styling"""
+                releaseNotes = """Co nowego w wersji 0.9.9:
+- Nowy widget „Motywacja” na Androida: seria dni, wyzwania tygodnia, poziom/XP oraz hasło dnia
+- Trening pompek: plan progresji, zliczanie czujnikiem zbliżeniowym, wykresy i historia
+- Trening interwałowy: edytor timerów, interaktywna sesja i zapisywanie wyników
+- Moduł nawodnienia: szybkie dodawanie napojów, cel dzienny, historia, przypomnienia i podgląd dla trenera
+- Superserie w rundach (przerwa po rundzie), automatyczne serie rozgrzewkowe i podpowiedzi ciężaru
+- Podsumowanie tygodnia i miesiąca (Recap) z porównaniem oraz kartą do udostępnienia
+- Żywienie: szacowanie kalorii ze zdjęcia posiłku, adaptacyjne sugestie celu oraz gramatura opakowań przy skanowaniu kodów
+- Bieganie i kolarstwo: import tras GPX, poprawa dopasowania trasy (route matching), nowy widok szczegółów i rekordy aktywności
+- Czat z obsługą załączników i podglądem dokumentów PDF
+- Odświeżony zwierzak: nowa scena, adopcja, pasek potrzeb, półka przedmiotów i skrzynie z nagrodami
+- Nowa kolorystyka, wyszukiwarka w aplikacji, przeprojektowane menu i plany treningowe, ankiety oraz celebracje osiągnięć
+- Eksport treningów do CSV, automatyczne wykrywanie limitu czasu treningu, obsługa zgód RODO, zmiana hasła i usuwanie konta
+- Kolejka offline i duże optymalizacje wydajności oraz czasu startu aplikacji na Androidzie"""
             }
         }
         release {
@@ -42,15 +47,20 @@ android {
             firebaseAppDistribution {
                 artifactType = "APK"
                 testers = "krystian@bpcoders.pl, michalpiotrduma@gmail.com"
-                releaseNotes = """What's new in 0.9.8:
-- Added live Android workout notification with rest-over alerts and quick actions (complete set, skip/extend rest)
-- Improved widget & CuePlayer background keep-awake handling
-- Added cycling session tracking, ride details, and manual ride entry
-- Added set actions sheet and menu for managing series in workouts
-- Improved barcode scanner UX (closes on scan and adds retry state)
-- Added photo assets and photo banners across app screens
-- Redesigned Habits Today, Nutrition Today, Pet card, Quick Add, and Muscle Recovery views
-- Enhanced Measurements, Rewards, Food/Nutrition, Settings, and motion UI styling"""
+                releaseNotes = """Co nowego w wersji 0.9.9:
+- Nowy widget „Motywacja” na Androida: seria dni, wyzwania tygodnia, poziom/XP oraz hasło dnia
+- Trening pompek: plan progresji, zliczanie czujnikiem zbliżeniowym, wykresy i historia
+- Trening interwałowy: edytor timerów, interaktywna sesja i zapisywanie wyników
+- Moduł nawodnienia: szybkie dodawanie napojów, cel dzienny, historia, przypomnienia i podgląd dla trenera
+- Superserie w rundach (przerwa po rundzie), automatyczne serie rozgrzewkowe i podpowiedzi ciężaru
+- Podsumowanie tygodnia i miesiąca (Recap) z porównaniem oraz kartą do udostępnienia
+- Żywienie: szacowanie kalorii ze zdjęcia posiłku, adaptacyjne sugestie celu oraz gramatura opakowań przy skanowaniu kodów
+- Bieganie i kolarstwo: import tras GPX, poprawa dopasowania trasy (route matching), nowy widok szczegółów i rekordy aktywności
+- Czat z obsługą załączników i podglądem dokumentów PDF
+- Odświeżony zwierzak: nowa scena, adopcja, pasek potrzeb, półka przedmiotów i skrzynie z nagrodami
+- Nowa kolorystyka, wyszukiwarka w aplikacji, przeprojektowane menu i plany treningowe, ankiety oraz celebracje osiągnięć
+- Eksport treningów do CSV, automatyczne wykrywanie limitu czasu treningu, obsługa zgód RODO, zmiana hasła i usuwanie konta
+- Kolejka offline i duże optymalizacje wydajności oraz czasu startu aplikacji na Androidzie"""
             }
         }
     }

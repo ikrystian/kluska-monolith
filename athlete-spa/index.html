@@ -1,42 +1,64 @@
 <!doctype html>
 <html lang="pl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Kluska - Panel Sportowca</title>
-    <meta name="description" content="Twój dziennik treningowy: serie z progresją, bieganie z GPS i Stravą, dieta i praca z trenerem. Działa także offline." />
 
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Leniwa Kluska" />
-    <meta property="og:locale" content="pl_PL" />
-    <meta property="og:url" content="%VITE_SITE_URL%/" />
-    <meta property="og:title" content="Leniwa Kluska – panel sportowca" />
-    <meta property="og:description" content="Zapisz trening, pobij rekord, powtórz. Dziennik serii, bieganie z GPS, makro i kontakt z trenerem w jednej apce." />
-    <meta property="og:image" content="%VITE_SITE_URL%/og-image.jpg" />
-    <meta property="og:image:type" content="image/jpeg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Leniwa Kluska — aplikacja do śledzenia treningów, biegania i diety" />
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Kluska - Panel Sportowca</title>
+  <meta name="description"
+    content="Twój dziennik treningowy: serie z progresją, bieganie z GPS i Stravą, dieta i praca z trenerem. Działa także offline." />
 
-    <!-- Twitter / X -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Leniwa Kluska – panel sportowca" />
-    <meta name="twitter:description" content="Dziennik serii, bieganie z GPS, makro i kontakt z trenerem w jednej apce." />
-    <meta name="twitter:image" content="%VITE_SITE_URL%/og-image.jpg" />
-    <meta name="twitter:image:alt" content="Leniwa Kluska — aplikacja do śledzenia treningów, biegania i diety" />
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Leniwa Kluska" />
+  <meta property="og:locale" content="pl_PL" />
+  <meta property="og:url" content="%VITE_SITE_URL%/" />
+  <meta property="og:title" content="Leniwa Kluska – panel sportowca" />
+  <meta property="og:description"
+    content="Zapisz trening, pobij rekord, powtórz. Dziennik serii, bieganie z GPS, makro i kontakt z trenerem w jednej apce." />
+  <meta property="og:image" content="%VITE_SITE_URL%/og-image.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Leniwa Kluska — aplikacja do śledzenia treningów, biegania i diety" />
 
-    <meta name="theme-color" content="#20232A" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Leniwa Kluska" />
-    <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-  </head>
-  <body class="font-body antialiased">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Leniwa Kluska – panel sportowca" />
+  <meta name="twitter:description"
+    content="Dziennik serii, bieganie z GPS, makro i kontakt z trenerem w jednej apce." />
+  <meta name="twitter:image" content="%VITE_SITE_URL%/og-image.jpg" />
+  <meta name="twitter:image:alt" content="Leniwa Kluska — aplikacja do śledzenia treningów, biegania i diety" />
+
+  <meta name="theme-color" content="#20232A" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Leniwa Kluska" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <script>
+    (function () {
+      var t = 'dark';
+      try {
+        var s = localStorage.getItem('theme');
+        if (s === 'light' || s === 'dark') t = s;
+        else if (s === 'system') t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      } catch (e) {}
+      document.documentElement.classList.add(t);
+      document.documentElement.style.colorScheme = t;
+    })();
+  </script>
+  <style>
+    html, body { background-color: #20232A; }
+    html.light, html.light body { background-color: #F5EFE6; }
+  </style>
+</head>
+
+<body class="font-body antialiased">
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+
 </html>
