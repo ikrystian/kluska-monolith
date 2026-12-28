@@ -2037,7 +2037,7 @@ const ExerciseCard = memo(function ExerciseCard({ index, exerciseDetails, onRemo
   // Label + input columns differ by exercise type; rows and their heading share one template.
   const gridColumns =
     exerciseType === 'weight'
-      ? 'grid-cols-[1.25rem_minmax(2rem,0.42fr)_minmax(0,1.12fr)_minmax(0,1fr)_2.125rem_2.375rem]'
+      ? 'grid-cols-[44px_minmax(2rem,0.42fr)_minmax(0,1.12fr)_minmax(0,1fr)_44px_44px]'
       : 'grid-cols-[1.25rem_minmax(2.25rem,0.5fr)_minmax(0,1.7fr)_2.125rem_2.375rem]';
 
   const inputClass = (isActive: boolean, hasError: boolean, isCompleted: boolean) =>
