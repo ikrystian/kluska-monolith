@@ -5,7 +5,7 @@ import { useState, useEffect, useMemo, useRef, useCallback, memo, Fragment, type
 import { useForm, useFieldArray, useWatch, FormProvider, useFormContext, type Control, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { PlusCircle, Trash2, Copy, Save, Loader2, Dumbbell, ArrowLeft, ArrowRight, Play, ChevronDown, LayoutList, GalleryHorizontal, Check, Timer, AlertCircle, Minus, Plus, X, Camera, Image as ImageIcon, House, Flame } from 'lucide-react';
+import { PlusCircle, Trash2, Copy, Save, Loader2, ArrowLeft, ArrowRight, Play, ChevronDown, LayoutList, GalleryHorizontal, Check, Timer, AlertCircle, Minus, Plus, X, Camera, Image as ImageIcon, House, Flame } from 'lucide-react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { Button } from '@/components/ui/button';
@@ -63,7 +63,7 @@ import { ExerciseHistoryBadge } from '@/components/workout/ExerciseProgressIndic
 import { SpotifyWidget } from '@/components/workout/SpotifyWidget';
 import { ExerciseThumb } from '@/components/shared/exercises/ExerciseCardParts';
 import { AddExerciseSheet } from '@/components/workout/AddExerciseSheet';
-import { EmptyState } from '@/components/ui/section';
+import { EmptyWorkout } from '@/components/workout/EmptyWorkout';
 import { exercisesLabel, plural, pluralForm, setsLabel } from '@/lib/plural';
 import { formatDate, localeTag, t, tv } from '@/i18n';
 import { CarouselWorkoutView } from '@/components/workout/CarouselWorkoutView';
@@ -393,7 +393,7 @@ function WorkoutBuilderView({ initialData, onStart, onCancel }: { initialData: L
 
         <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto">
           {fields.length === 0 ? (
-            <EmptyState icon={Dumbbell} title={t('Brak ćwiczeń')} description={t('Dodaj pierwsze ćwiczenie i ruszaj.')} />
+            <EmptyWorkout onAddExercise={handleAddExercise} />
           ) : (
             <div className="divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
               <AnimatePresence initial={false}>
@@ -431,8 +431,9 @@ function WorkoutBuilderView({ initialData, onStart, onCancel }: { initialData: L
         </div>
 
         <div className="flex shrink-0 items-center gap-2 pt-3">
-          <AddExerciseSheet onAddExercise={handleAddExercise} />
-          <Button type="submit" className="flex-1">
+          {/* Without exercises the empty state holds the main button; starting an empty session stays possible. */}
+          {fields.length > 0 && <AddExerciseSheet onAddExercise={handleAddExercise} />}
+          <Button type="submit" variant={fields.length > 0 ? 'default' : 'secondary'} className="flex-1">
             <Play className="fill-current" /> {t('Rozpocznij trening')}
           </Button>
         </div>
@@ -1309,7 +1310,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                       <LiveSupersetLink control={form.control} index={activeExerciseIndex} onToggle={handleToggleSuperset} />
                     </div>
                   ) : (
-                    <EmptyState icon={Dumbbell} title={t('Pusty trening')} description={t('Dodaj pierwsze ćwiczenie, aby zacząć.')} className="mt-4" />
+                    <EmptyWorkout onAddExercise={handleAddExercise} />
                   )}
                 </div>
 

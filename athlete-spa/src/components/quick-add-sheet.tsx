@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import useSWR from 'swr';
 import { isToday, isYesterday } from 'date-fns';
@@ -67,6 +67,20 @@ function whenLabel(date: string): string {
   if (isToday(parsed)) return t('dziś');
   if (isYesterday(parsed)) return t('wczoraj');
   return formatDate(parsed, 'd MMM');
+}
+
+/**
+ * Where each part of the sheet joins the entrance wave, in stagger steps. It
+ * starts a few steps in, once the sheet has mostly slid up, and runs top to
+ * bottom: 3 photo tiles, the daily log (label + 4 rows), then the rest.
+ */
+const WAVE = { tiles: 3, dayLabel: 6, dayRows: 7, moreLabel: 11, moreTiles: 12 } as const;
+
+/** Each element's ease-out entrance; longer than the app's usual 250 ms so the soft stop is visible. */
+const ENTER_DURATION = '450ms';
+
+function staggerFrom(step: number): CSSProperties {
+  return { '--stagger-from': step, '--stagger-duration': ENTER_DURATION } as CSSProperties;
 }
 
 /* ───────────────────────── Building blocks ───────────────────────── */
@@ -155,8 +169,12 @@ function RowText({ title, detail }: { title: string; detail: ReactNode }) {
   );
 }
 
-function SectionLabel({ children }: { children: ReactNode }) {
-  return <p className="eyebrow mb-1">{children}</p>;
+function SectionLabel({ children, from }: { children: ReactNode; from: number }) {
+  return (
+    <div className="stagger-rise" style={staggerFrom(from)}>
+      <p className="eyebrow mb-1">{children}</p>
+    </div>
+  );
 }
 
 /* ───────────────────────── Today card ───────────────────────── */
@@ -434,7 +452,7 @@ export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenCha
             <SheetTitle className="font-poster mt-1.5 text-[2.75rem]">{t('Dodaj')}</SheetTitle>
           </SheetHeader>
 
-          <div className="mt-4 grid grid-cols-2 gap-2">
+          <div className="stagger-rise mt-4 grid grid-cols-2 gap-2" style={staggerFrom(WAVE.tiles)}>
             <PhotoTile
               className="col-span-2 h-36"
               photo={hasActiveWorkout ? photos.chalkDark : photos.liftRed}
@@ -481,8 +499,8 @@ export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenCha
           </div>
 
           <section className="rule mt-5 pt-3">
-            <SectionLabel>{t('Dziennik dnia')}</SectionLabel>
-            <div className="divide-y divide-border">
+            <SectionLabel from={WAVE.dayLabel}>{t('Dziennik dnia')}</SectionLabel>
+            <div className="stagger-rise divide-y divide-border" style={staggerFrom(WAVE.dayRows)}>
               <MealRow enabled={mounted} onOpen={() => go('/athlete/nutrition?add=1')} />
               {mounted && <WaterBlock onOpen={() => go('/athlete/hydration')} />}
               {mounted && <HabitsBlock onOpen={() => go('/athlete/habits')} />}
@@ -491,8 +509,8 @@ export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenCha
           </section>
 
           <section className="rule mt-2 pt-3">
-            <SectionLabel>{t('Więcej')}</SectionLabel>
-            <div className="mt-2 grid grid-cols-3 gap-2">
+            <SectionLabel from={WAVE.moreLabel}>{t('Więcej')}</SectionLabel>
+            <div className="stagger-rise mt-2 grid grid-cols-3 gap-2" style={staggerFrom(WAVE.moreTiles)}>
               {MORE_ACTIONS.map(({ href, icon: Icon, photo, label }) => (
                 <button
                   key={href}

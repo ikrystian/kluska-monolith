@@ -12,6 +12,7 @@ import { SetInfoSlide } from './SetInfoSlide';
 import { RestTimerSlide } from './RestTimerSlide';
 import { WorkoutOverviewSheet } from './WorkoutOverviewSheet';
 import { AddExerciseSheet } from './AddExerciseSheet';
+import { EmptyWorkout } from './EmptyWorkout';
 import { Button } from '@/components/ui/button';
 import { type Exercise, SetType } from '@/lib/types';
 import { type ExerciseType } from '@/lib/set-type-config';
@@ -538,16 +539,8 @@ export function CarouselWorkoutView({
 
   if (slides.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center h-64 text-center px-4">
-        <p className="text-base font-semibold text-foreground">{t('Brak ćwiczeń w treningu')}</p>
-        <p className="text-sm text-muted-foreground mt-1">
-          {t('Dodaj ćwiczenie, aby rozpocząć rejestrację serii.')}
-        </p>
-        {onAddExercise && (
-          <div className="mt-4">
-            <AddExerciseSheet onAddExercise={onAddExercise} />
-          </div>
-        )}
+      <div className="no-scrollbar h-full overflow-y-auto">
+        <EmptyWorkout onAddExercise={onAddExercise} />
       </div>
     );
   }

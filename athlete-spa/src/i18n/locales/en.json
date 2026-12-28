@@ -399,7 +399,6 @@
   "Brak ćwiczeń": "No exercises",
   "Brak ćwiczeń o takiej nazwie.": "No exercises with that name.",
   "Brak ćwiczeń spełniających kryteria.": "No exercises match the criteria.",
-  "Brak ćwiczeń w treningu": "No exercises in this workout",
   "Brak danych w rankingu": "No leaderboard data",
   "Brak danych w tym okresie": "No data for this period",
   "Brak dań pasujących do „{query}\".": "No dishes matching “{query}”.",
@@ -692,7 +691,6 @@
   "Dodaj bieg ręcznie": "Add a run manually",
   "Dodaj ćwiczenie": "Add exercise",
   "Dodaj Ćwiczenie": "Add exercise",
-  "Dodaj ćwiczenie, aby rozpocząć rejestrację serii.": "Add an exercise to start logging sets.",
   "Dodaj do jadłospisu": "Add to meal plan",
   "Dodaj do treningu": "Add to workout",
   "Dodaj do ulubionych": "Add to favourites",
@@ -705,9 +703,7 @@
   "Dodaj Nowe Ćwiczenie": "Add New Exercise",
   "Dodaj Nowy Nawyk": "Add New Habit",
   "Dodaj opinię": "Add a review",
-  "Dodaj pierwsze ćwiczenie i ruszaj.": "Add your first exercise and get going.",
   "Dodaj pierwsze ćwiczenie, aby ułożyć trening.": "Add your first exercise to build the workout.",
-  "Dodaj pierwsze ćwiczenie, aby zacząć.": "Add your first exercise to get started.",
   "Dodaj pierwszy nawyk": "Add your first habit",
   "Dodaj Pierwszy Nawyk": "Add First Habit",
   "Dodaj pomiar": "Add measurement",
@@ -4631,5 +4627,8 @@
   "Trasę biegu pobierzesz jako GPX na ekranie tego biegu.": "You can download a run's route as GPX on that run's screen.",
   "Historia treningów": "Workout history",
   "Plik CSV do Excela, każda seria w osobnym wierszu": "CSV file for Excel, one row per set",
-  "ważenie|ważenia|ważeń": "weigh-in|weigh-ins"
+  "ważenie|ważenia|ważeń": "weigh-in|weigh-ins",
+  "Od czego zaczynasz?": "What are you starting with?",
+  "Wybierz pierwsze ćwiczenie, a kolejne dołożysz w dowolnej chwili.": "Pick your first exercise and add more whenever you like.",
+  "Dodaj ćwiczenia z bazy": "Add exercises from the library"
 }

@@ -694,6 +694,9 @@ main:has([data-immersive])>#outlet {
  * Wejście listy falą: dzieci .stagger-rise pojawiają się jedno po drugim co
  * --motion-stagger (40 ms). Od 11. dziecka opóźnienie się nie zwiększa, żeby
  * długa lista nie czekała. Indeks można też podać ręcznie: style={{ '--i': n }}.
+ * --stagger-from na kontenerze przesuwa start o tyle kroków, więc jedna fala może
+ * przejść przez kilka list po kolei. Nie zagnieżdżać .stagger-rise w sobie.
+ * --stagger-duration zmienia czas wejścia elementu (domyślnie --motion-base).
  */
 @keyframes rise-in {
   from {
@@ -708,8 +711,8 @@ main:has([data-immersive])>#outlet {
 }
 
 .stagger-rise>* {
-  animation: rise-in var(--motion-base) var(--ease-out) backwards;
-  animation-delay: calc(var(--i, 0) * var(--motion-stagger));
+  animation: rise-in var(--stagger-duration, var(--motion-base)) var(--ease-out) backwards;
+  animation-delay: calc((var(--stagger-from, 0) + var(--i, 0)) * var(--motion-stagger));
 }
 
 .stagger-rise>:nth-child(n + 2) { --i: 1; }

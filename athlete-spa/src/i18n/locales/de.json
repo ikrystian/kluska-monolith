@@ -399,7 +399,6 @@
   "Brak ćwiczeń": "Keine Übungen",
   "Brak ćwiczeń o takiej nazwie.": "Keine Übungen mit diesem Namen.",
   "Brak ćwiczeń spełniających kryteria.": "Keine Übungen entsprechen den Kriterien.",
-  "Brak ćwiczeń w treningu": "Keine Übungen im Training",
   "Brak danych w rankingu": "Keine Daten in der Rangliste",
   "Brak danych w tym okresie": "Keine Daten für diesen Zeitraum",
   "Brak dań pasujących do „{query}\".": "Keine Gerichte zu „{query}“ gefunden.",
@@ -692,7 +691,6 @@
   "Dodaj bieg ręcznie": "Lauf manuell hinzufügen",
   "Dodaj ćwiczenie": "Übung hinzufügen",
   "Dodaj Ćwiczenie": "Übung hinzufügen",
-  "Dodaj ćwiczenie, aby rozpocząć rejestrację serii.": "Füge eine Übung hinzu, um Sätze zu erfassen.",
   "Dodaj do jadłospisu": "Zum Speiseplan hinzufügen",
   "Dodaj do treningu": "Zum Training hinzufügen",
   "Dodaj do ulubionych": "Zu Favoriten hinzufügen",
@@ -705,9 +703,7 @@
   "Dodaj Nowe Ćwiczenie": "Neue Übung hinzufügen",
   "Dodaj Nowy Nawyk": "Neue Gewohnheit hinzufügen",
   "Dodaj opinię": "Bewertung abgeben",
-  "Dodaj pierwsze ćwiczenie i ruszaj.": "Füge deine erste Übung hinzu und leg los.",
   "Dodaj pierwsze ćwiczenie, aby ułożyć trening.": "Füge die erste Übung hinzu, um das Training zusammenzustellen.",
-  "Dodaj pierwsze ćwiczenie, aby zacząć.": "Füge deine erste Übung hinzu, um zu starten.",
   "Dodaj pierwszy nawyk": "Füge deine erste Gewohnheit hinzu",
   "Dodaj Pierwszy Nawyk": "Erste Gewohnheit hinzufügen",
   "Dodaj pomiar": "Messung hinzufügen",
@@ -4630,5 +4626,8 @@
   "Trasę biegu pobierzesz jako GPX na ekranie tego biegu.": "Die Strecke eines Laufs kannst du auf dessen Seite als GPX herunterladen.",
   "Historia treningów": "Trainingsverlauf",
   "Plik CSV do Excela, każda seria w osobnym wierszu": "CSV-Datei für Excel, eine Zeile pro Satz",
-  "ważenie|ważenia|ważeń": "Messung|Messungen"
+  "ważenie|ważenia|ważeń": "Messung|Messungen",
+  "Od czego zaczynasz?": "Womit fängst du an?",
+  "Wybierz pierwsze ćwiczenie, a kolejne dołożysz w dowolnej chwili.": "Wähle deine erste Übung aus. Weitere kannst du jederzeit hinzufügen.",
+  "Dodaj ćwiczenia z bazy": "Übungen aus der Datenbank hinzufügen"
 }
