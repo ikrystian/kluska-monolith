@@ -52,6 +52,8 @@ export interface ChallengeSide {
   user: SocialUserSummary;
   km: number;
   reachedAt?: string;
+  /** The rival's progress is hidden until the challenge is settled: `km` is not real then. */
+  hidden?: boolean;
 }
 
 export interface ChallengeSides {
@@ -81,9 +83,10 @@ export function challengeSides(c: ChallengeView, myId: string): ChallengeSides {
   const challenger: ChallengeSide = { user: challengerUser, km: c.challengerProgress ?? 0, reachedAt: c.challengerReachedAt };
   const challenged: ChallengeSide = { user: challengedUser, km: c.challengedProgress ?? 0, reachedAt: c.challengedReachedAt };
   const isChallenger = c.challengerId === myId;
+  const opponentHidden = Boolean(c.opponentProgressHidden);
   return isChallenger
-    ? { isChallenger, me: challenger, opponent: challenged }
-    : { isChallenger, me: challenged, opponent: challenger };
+    ? { isChallenger, me: challenger, opponent: { ...challenged, hidden: opponentHidden } }
+    : { isChallenger, me: challenged, opponent: { ...challenger, hidden: opponentHidden } };
 }
 
 /** Where a challenge belongs in the lists. */
@@ -139,6 +142,8 @@ export interface NewChallenge {
   /** The last day of the race; the challenge ends at its local midnight. */
   lastDay: Date;
   message?: string;
+  /** Rivals see each other's progress only once the challenge is settled. */
+  hideProgress?: boolean;
 }
 
 export type ChallengeAction = 'accept' | 'decline' | 'cancel' | 'forfeit';
@@ -202,6 +207,7 @@ export function useChallengeActions() {
               targetKm: input.targetKm,
               endDate: endOfDay(input.lastDay).toISOString(),
               message: input.message?.trim() || undefined,
+              hideProgress: input.hideProgress === true,
             }),
           }),
         { title: t('Wyzwanie wysłane! 🏃'), description: t('{name} dostanie powiadomienie.', { name: friendName }) }

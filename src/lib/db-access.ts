@@ -5,6 +5,7 @@ import { PROFILE_VISIBILITIES, User } from '@/models/User';
 import { DRINK_KINDS, WATER_AMOUNT_ML, WATER_GOAL_ML } from '@/models/WaterEntry';
 import { WorkoutPlan } from '@/models/WorkoutPlan';
 import type { RequestUser } from '@/lib/api-auth';
+import { CHALLENGE_PROGRESS_FIELDS, redactHiddenProgress } from '@/lib/challenge-privacy';
 import { isDiaryDate } from '@/lib/food-diary';
 import { withoutSignatures, withPhotoLinks } from '@/lib/private-uploads';
 
@@ -450,7 +451,14 @@ const policies: Record<string, CollectionPolicy> = {
   // Through this one a caller could book a stranger, rewrite the other side's messages
   // or hand themselves the win.
   trainingSessions: { ...between('trainerId', 'athleteId'), write: NOBODY },
-  challenges: { ...between('challengerId', 'challengedId'), write: NOBODY },
+  // A hidden-progress race keeps the rival's kilometres out of the document (presentDocument)
+  // and out of filters and sorts, where the number of matches would give them away.
+  challenges: {
+    ...between('challengerId', 'challengedId'),
+    write: NOBODY,
+    canQuery: (_ctx, field) => !(CHALLENGE_PROGRESS_FIELDS as readonly string[]).includes(field),
+    present: (ctx, doc) => redactHiddenProgress(doc as { challengerId: string; challengedId: string; status: string }, ctx.user!.id),
+  },
   conversations: { read: async ctx => ({ participants: ctx.user!.id }), write: NOBODY },
   messages: { read: async ctx => ({ conversationId: { $in: await ctx.conversationIds() } }), write: NOBODY },
 };

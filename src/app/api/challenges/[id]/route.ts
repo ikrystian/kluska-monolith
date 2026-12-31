@@ -12,6 +12,7 @@ import {
   toChallengeViews,
 } from '@/lib/challenges';
 import { Challenge, type IChallenge } from '@/models';
+import { hidesOpponentProgress } from '@/lib/challenge-privacy';
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -20,14 +21,15 @@ async function findOwnChallenge(id: string, userId: string): Promise<IChallenge 
   return Challenge.findOne({ _id: id, $or: [{ challengerId: userId }, { challengedId: userId }] });
 }
 
-/** Runs that counted (or count) towards the race, newest first. */
-async function countedRuns(challenge: IChallenge) {
+/** Runs that counted (or count) towards the race, newest first. A hidden rival's runs stay out until it is settled. */
+async function countedRuns(challenge: IChallenge, viewerId: string) {
   if (!challenge.startDate || !['accepted', 'completed'].includes(challenge.status)) return [];
   const now = new Date();
   const candidates = [challenge.endDate, now, challenge.completedAt].filter((d): d is Date => Boolean(d));
   const end = new Date(Math.min(...candidates.map(d => d.getTime())));
   const runs = await getChallengeRuns([challenge.challengerId, challenge.challengedId], challenge.startDate, end);
-  return runs.reverse().map(run => ({
+  const visible = hidesOpponentProgress(challenge, viewerId) ? runs.filter(run => run.userId === viewerId) : runs;
+  return visible.reverse().map(run => ({
     id: run.id,
     userId: run.userId,
     date: run.date,
@@ -53,7 +55,7 @@ export async function GET(request: NextRequest, { params }: Params) {
     }
 
     const challenge = await refreshChallenge(found);
-    const [[view], runs] = await Promise.all([toChallengeViews([challenge]), countedRuns(challenge)]);
+    const [[view], runs] = await Promise.all([toChallengeViews([challenge], user.id), countedRuns(challenge, user.id)]);
 
     return NextResponse.json({ data: { ...view, runs } });
   } catch (error) {
@@ -168,7 +170,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
       return NextResponse.json({ error: 'Wyzwanie zmieniło się w międzyczasie. Odśwież.' }, { status: 409 });
     }
 
-    const [view] = await toChallengeViews([updated]);
+    const [view] = await toChallengeViews([updated], user.id);
     return NextResponse.json({ data: view });
   } catch (error) {
     console.error('PATCH /api/challenges/[id] error:', error);

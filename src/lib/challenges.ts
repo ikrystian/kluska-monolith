@@ -8,6 +8,7 @@ import {
 } from '@/models';
 import { getUserSummaries, notifyUser, type SocialUserSummary } from '@/lib/friends';
 import { grantPoints } from '@/lib/gamification/gamification-service';
+import { redactHiddenProgress } from '@/lib/challenge-privacy';
 
 /**
  * Running challenges between friends: a race to `targetKm` that starts when
@@ -218,6 +219,8 @@ export async function onChallengeSettled(c: IChallenge, options: { forfeitedBy?:
 
 /** Tells the runner who just lost the lead; silent while nobody leads or the leader is unchanged. */
 async function notifyLeadChange(before: IChallenge, after: IChallenge) {
+  // A hidden-progress race keeps who leads to itself until it is settled.
+  if (after.hideProgress) return;
   const previous = leaderOf(before);
   const next = leaderOf(after);
   if (!next || next === previous) return;
@@ -331,15 +334,23 @@ export type ChallengeView = ReturnType<IChallenge['toJSON']> & {
   challenged: SocialUserSummary;
 };
 
-/** Challenges as JSON plus each runner's current public identity (nickname, avatar). */
-export async function toChallengeViews(challenges: IChallenge[]): Promise<ChallengeView[]> {
+/**
+ * Challenges as JSON plus each runner's current public identity (nickname, avatar),
+ * as `viewerId` may see them (the rival's progress is withheld while hidden).
+ */
+export async function toChallengeViews(challenges: IChallenge[], viewerId: string): Promise<ChallengeView[]> {
   const summaries = await getUserSummaries(challenges.flatMap(c => [c.challengerId, c.challengedId]));
   const identity = (userId: string, name: string, avatarUrl?: string): SocialUserSummary =>
     summaries.get(userId) ?? { userId, displayName: name, avatarUrl };
 
-  return challenges.map(c => ({
-    ...c.toJSON(),
-    challenger: identity(c.challengerId, c.challengerName, c.challengerAvatarUrl),
-    challenged: identity(c.challengedId, c.challengedName, c.challengedAvatarUrl),
-  }));
+  return challenges.map(c =>
+    redactHiddenProgress(
+      {
+        ...c.toJSON(),
+        challenger: identity(c.challengerId, c.challengerName, c.challengerAvatarUrl),
+        challenged: identity(c.challengedId, c.challengedName, c.challengedAvatarUrl),
+      },
+      viewerId
+    )
+  );
 }

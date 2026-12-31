@@ -453,7 +453,7 @@ function Hero({
             color={HERO_ME_COLOR}
             from="left"
             showKm={hasRace}
-            leading={live && diff > 0.01}
+            leading={live && !sides.opponent.hidden && diff > 0.01}
             winner={challenge.winnerId === myId}
           />
           <div className="relative mt-3 grid h-14 w-12 place-items-center">
@@ -485,8 +485,8 @@ function Hero({
             label={opponentName}
             color={OPPONENT_COLOR}
             from="right"
-            showKm={hasRace}
-            leading={live && diff < -0.01}
+            showKm={hasRace && !sides.opponent.hidden}
+            leading={live && !sides.opponent.hidden && diff < -0.01}
             winner={!!challenge.winnerId && challenge.winnerId !== myId}
           />
         </div>
@@ -608,10 +608,12 @@ function LiveCard({ challenge, sides }: { challenge: ChallengeDetail; sides: Cha
           <span className="ml-1 font-body text-sm font-semibold text-muted-foreground">km</span>
         </p>
         <p className="mt-2 text-xs text-muted-foreground">
-          {tx('Rywal: <b>{km} km</b>', {
-            km: formatChallengeKm(opponentRemaining),
-            b: c => <span className="font-semibold text-foreground">{c}</span>,
-          })}
+          {sides.opponent.hidden
+            ? t('Rywal: postęp ukryty do końca')
+            : tx('Rywal: <b>{km} km</b>', {
+                km: formatChallengeKm(opponentRemaining),
+                b: c => <span className="font-semibold text-foreground">{c}</span>,
+              })}
         </p>
       </div>
       <div className="relative overflow-hidden rounded-2xl bg-card p-4">

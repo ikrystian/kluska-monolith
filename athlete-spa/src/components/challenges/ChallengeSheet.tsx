@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { addDays, differenceInCalendarDays, format, isValid, parseISO, startOfToday } from 'date-fns';
-import { Footprints, Loader2, Send, UserPlus } from 'lucide-react';
+import { EyeOff, Footprints, Loader2, Send, UserPlus } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Switch } from '@/components/ui/switch';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
@@ -58,6 +59,7 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
   const [duration, setDuration] = useState<Duration>(DEFAULT_DAYS);
   const [customDay, setCustomDay] = useState(isoDay(addDays(startOfToday(), DEFAULT_DAYS)));
   const [message, setMessage] = useState('');
+  const [hideProgress, setHideProgress] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -66,6 +68,7 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
     setDuration(DEFAULT_DAYS);
     setCustomDay(isoDay(addDays(startOfToday(), DEFAULT_DAYS)));
     setMessage('');
+    setHideProgress(false);
   }, [open, friendId, targetKm]);
 
   const friends = useMemo(() => friendsData?.friends.map(f => f.user) ?? [], [friendsData]);
@@ -119,7 +122,7 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
       return;
     }
     const created = await create(
-      { challengedId: selected.userId, targetKm: kmValue, lastDay, message },
+      { challengedId: selected.userId, targetKm: kmValue, lastDay, message, hideProgress },
       socialName(selected)
     );
     if (created) {
@@ -272,6 +275,18 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
               </p>
             )}
           </div>
+
+          {/* Visibility */}
+          <label className="flex items-center gap-3 rounded-2xl bg-secondary px-4 py-3">
+            <EyeOff className="h-4 w-4 shrink-0 text-muted-foreground" />
+            <span className="flex-1">
+              <span className="block text-sm font-semibold">{t('Ukryj postęp przeciwnika')}</span>
+              <span className="block text-xs text-muted-foreground">
+                {t('Do końca wyzwania nie zobaczycie swoich kilometrów. Wynik pokażemy na koniec.')}
+              </span>
+            </span>
+            <Switch checked={hideProgress} onCheckedChange={setHideProgress} aria-label={t('Ukryj postęp przeciwnika')} />
+          </label>
 
           {/* Message */}
           <div>

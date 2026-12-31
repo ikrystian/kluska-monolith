@@ -36,14 +36,14 @@ export async function GET(request: NextRequest) {
     const now = new Date();
     const fresh = await Promise.all(challenges.map(challenge => refreshChallenge(challenge, now)));
 
-    return NextResponse.json({ data: await toChallengeViews(fresh) });
+    return NextResponse.json({ data: await toChallengeViews(fresh, user.id) });
   } catch (error) {
     console.error('GET /api/challenges error:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
 
-// POST - Challenge a friend: { challengedId, targetKm, endDate, message? }
+// POST - Challenge a friend: { challengedId, targetKm, endDate, message?, hideProgress? }
 export async function POST(request: NextRequest) {
   try {
     const user = await getRequestUser(request);
@@ -59,6 +59,7 @@ export async function POST(request: NextRequest) {
     const targetKm = Math.round(Number(body?.targetKm) * 10) / 10;
     const endDate = new Date(body?.endDate);
     const message = typeof body?.message === 'string' ? body.message.trim() : '';
+    const hideProgress = body?.hideProgress === true;
     const now = Date.now();
 
     if (typeof challengedId !== 'string' || !mongoose.isValidObjectId(challengedId)) {
@@ -127,6 +128,7 @@ export async function POST(request: NextRequest) {
       challengedAvatarUrl: friend.avatarUrl,
       targetKm,
       message: message || undefined,
+      hideProgress,
       endDate,
       status: 'pending',
       challengerProgress: 0,
@@ -142,7 +144,7 @@ export async function POST(request: NextRequest) {
       { actorId: user.id }
     );
 
-    const [view] = await toChallengeViews([challenge]);
+    const [view] = await toChallengeViews([challenge], user.id);
     return NextResponse.json({ data: view }, { status: 201 });
   } catch (error) {
     console.error('POST /api/challenges error:', error);

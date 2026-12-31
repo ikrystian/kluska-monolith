@@ -34,6 +34,7 @@ export function deadlineLabel(endDate: string, pattern = 'd MMMM'): string {
 
 /** Who leads and by how much, from the viewer's side. */
 export function leadLine(sides: ChallengeSides): { text: string; tone: 'ahead' | 'behind' | 'even' } {
+  if (sides.opponent.hidden) return { text: t('Postęp rywala ukryty do końca'), tone: 'even' };
   const diff = sides.me.km - sides.opponent.km;
   if (Math.abs(diff) < 0.01) {
     return { text: sides.me.km === 0 ? t('Czekamy na pierwszy bieg') : t('Łeb w łeb'), tone: 'even' };
@@ -53,12 +54,23 @@ export const LEAD_TONE_CLASS = {
 export function RaceBars({ sides, targetKm, className }: { sides: ChallengeSides; targetKm: number; className?: string }) {
   const lanes = [
     { key: 'me', label: t('Ty'), km: sides.me.km, color: ME_COLOR },
-    { key: 'opponent', label: socialName(sides.opponent.user), km: sides.opponent.km, color: OPPONENT_COLOR },
+    { key: 'opponent', label: socialName(sides.opponent.user), km: sides.opponent.km, color: OPPONENT_COLOR, hidden: sides.opponent.hidden },
   ];
   return (
     <div className={cn('space-y-2', className)}>
       {lanes.map(lane => {
         const pct = Math.min(100, (lane.km / targetKm) * 100);
+        if (lane.hidden) {
+          return (
+            <div key={lane.key}>
+              <div className="mb-1 flex items-baseline justify-between gap-2 text-xs">
+                <span className="truncate font-semibold">{lane.label}</span>
+                <span className="shrink-0 text-muted-foreground">{t('ukryty do końca')}</span>
+              </div>
+              <div className="h-2 rounded-full border border-dashed border-border" aria-label={t('{name}: postęp ukryty do końca', { name: lane.label })} />
+            </div>
+          );
+        }
         return (
           <div key={lane.key}>
             <div className="mb-1 flex items-baseline justify-between gap-2 text-xs">
@@ -121,6 +133,19 @@ export function RaceTrack({ sides, targetKm, live = false }: { sides: ChallengeS
         {lanes.map((lane, index) => {
           const pct = Math.min(100, (lane.side.km / targetKm) * 100);
           const travel = { duration: DURATION.slow, delay: 0.1 + index * STAGGER, ease: EASE_OUT };
+          if (lane.side.hidden) {
+            return (
+              <div key={lane.key} className="relative h-11">
+                <div className="absolute inset-x-0 top-1/2 -mt-[5px] h-2.5 rounded-full border border-dashed border-border" />
+                <span className="absolute left-0 top-0">
+                  <SocialAvatar user={lane.side.user} className="h-10 w-10 border-2 border-card" />
+                </span>
+                <span className="absolute left-12 top-1/2 -translate-y-1/2 rounded-full bg-card px-2 text-xs font-semibold text-muted-foreground">
+                  {t('Postęp ukryty do końca')}
+                </span>
+              </div>
+            );
+          }
           return (
             <div
               key={lane.key}

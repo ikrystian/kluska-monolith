@@ -32,6 +32,7 @@ export interface IChallenge extends Document {
     challengedProgress: number;  // Cached km progress
     challengerReachedAt?: Date;  // Date of the run that took the challenger to the target
     challengedReachedAt?: Date;  // Date of the run that took the challenged to the target
+    hideProgress?: boolean;      // Rivals see each other's km only once the challenge is settled
     winnerId?: string;           // Set when the challenge completes (absent = draw)
     outcome?: ChallengeOutcome;
     completedAt?: Date;
@@ -61,6 +62,7 @@ const ChallengeSchema = new Schema<IChallenge>(
         challengedProgress: { type: Number, default: 0 },
         challengerReachedAt: { type: Date },
         challengedReachedAt: { type: Date },
+        hideProgress: { type: Boolean, default: false },
         winnerId: { type: String },
         outcome: { type: String, enum: ['target', 'deadline', 'forfeit'] },
         completedAt: { type: Date },

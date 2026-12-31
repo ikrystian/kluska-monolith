@@ -411,6 +411,10 @@ export interface Challenge {
   challengedProgress: number;
   challengerReachedAt?: string;
   challengedReachedAt?: string;
+  /** The rival's progress is hidden until the challenge is settled. */
+  hideProgress?: boolean;
+  /** Set on a view while the rival's progress is hidden: their km are withheld (0). */
+  opponentProgressHidden?: boolean;
   winnerId?: string;
   outcome?: ChallengeOutcome;
   completedAt?: string;
