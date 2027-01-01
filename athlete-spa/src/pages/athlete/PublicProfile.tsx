@@ -9,7 +9,6 @@ import { EmptyState, SectionHeader } from '@/components/ui/section';
 import { Facebook, Instagram, Twitter } from '@/components/ui/social-icons';
 import { ChallengeSheet } from '@/components/challenges/ChallengeSheet';
 import {
-  AchievementsSection,
   ActivitySection,
   FavoriteGymsSection,
   LevelCard,
@@ -22,6 +21,7 @@ import {
   VolumeSection,
   type ProfileRecord,
 } from '@/components/social/AthleteProfileSections';
+import { AchievementsSection } from '@/components/social/AchievementsSection';
 import { FriendButton } from '@/components/social/FriendButton';
 import { EffortSection, MusclesSection } from '@/components/social/OpenGymStatsSections';
 import { SocialAvatar } from '@/components/social/SocialAvatar';

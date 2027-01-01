@@ -3,7 +3,7 @@ import { ArrowLeft, Trophy } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/section';
 import { NotFound } from '@/components/ui/states';
-import { AchievementTiles, newestFirst } from '@/components/social/AthleteProfileSections';
+import { AchievementsByRarity } from '@/components/social/AchievementsSection';
 import { useAthleteProfile } from '@/lib/athlete-profile';
 import { t } from '@/i18n';
 
@@ -17,9 +17,12 @@ export default function ProfileAchievementsPage() {
     return (
       <div className="page space-y-5">
         <Skeleton className="h-8 w-48" />
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-5">
+        <div className="grid grid-cols-3 gap-x-3 gap-y-5 md:grid-cols-6">
           {Array.from({ length: 6 }, (_, i) => (
-            <Skeleton key={i} className="h-36 rounded-2xl" />
+            <div key={i} className="flex flex-col items-center gap-2.5">
+              <Skeleton className="h-[4.5rem] w-[4.5rem] rounded-full" />
+              <Skeleton className="h-4 w-20" />
+            </div>
           ))}
         </div>
       </div>
@@ -58,7 +61,7 @@ export default function ProfileAchievementsPage() {
       {badges.length === 0 ? (
         <EmptyState icon={Trophy} title={t('Brak osiągnięć')} />
       ) : (
-        <AchievementTiles badges={newestFirst(badges)} />
+        <AchievementsByRarity badges={badges} />
       )}
     </div>
   );
