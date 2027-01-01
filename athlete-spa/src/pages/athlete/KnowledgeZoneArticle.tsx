@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { BookOpen, Check, ChefHat, Clock, Loader2, Plus, Share2, ShoppingCart, Users } from 'lucide-react';
-import { useCollection, useDoc } from '@/lib/db-hooks';
+import { BookOpen, Check, ChefHat, Clock, Loader2, Pencil, Plus, Share2, ShoppingCart } from 'lucide-react';
+import { useCollection, useDoc, useUser } from '@/lib/db-hooks';
 import type { Article, ArticleCategory, RecipeIngredient } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -14,18 +14,17 @@ import { cn } from '@/lib/utils';
 import { ArticleRow, CategoryPill } from '@/components/knowledge/ArticleCards';
 import {
   UNCATEGORIZED,
+  articleBodyHtml,
   articleCoverUrl,
   categoryColor,
-  hasRecipeNutrition,
   isRecipeArticle,
   readingMinutes,
   useReadArticles,
 } from '@/components/knowledge/knowledge-utils';
+import { RecipeCard } from '@/components/knowledge/RecipeCard';
 import { AddRecipeSheet } from '@/components/nutrition/AddRecipeSheet';
-import { MEAL_TYPE_LABELS } from '@/lib/nutrition';
 import { formatShoppingEntry, useShoppingList, type AddResult } from '@/lib/shopping';
-import { plural } from '@/lib/plural';
-import { formatDate, inSentence, t, tx } from '@/i18n';
+import { formatDate, t } from '@/i18n';
 import { AdSlot } from '@/components/ads/AdSlot';
 import { SectionHeader } from '@/components/ui/section';
 import { NotFound } from '@/components/ui/states';
@@ -75,7 +74,9 @@ export default function ArticlePage() {
   const { readIds, markRead } = useReadArticles();
   const [recipeSheetOpen, setRecipeSheetOpen] = useState(false);
 
+  const { user } = useUser();
   const { data: article, isLoading } = useDoc<Article>('articles', articleId ?? null);
+  const bodyHtml = useMemo(() => articleBodyHtml(article?.content ?? ''), [article?.content]);
   const { data: categories } = useCollection<ArticleCategory>('articleCategories');
   const { data: articles } = useCollection<Article>('articles', { status: 'published' }, { sort: { createdAt: -1 } });
 
@@ -183,7 +184,16 @@ export default function ArticlePage() {
 
         </div>
 
-        <div className="absolute right-4 top-3">
+        <div className="absolute right-4 top-3 flex gap-2">
+          {user?.uid === article.authorId && (
+            <Link
+              to={`${BASE_PATH}/manage/${article.id}`}
+              className="press grid h-10 w-10 place-items-center rounded-full bg-black/35 text-white backdrop-blur-md transition-colors hover:bg-black/50"
+              aria-label={t('Edytuj artykuł')}
+            >
+              <Pencil className="h-[18px] w-[18px]" />
+            </Link>
+          )}
           <button
             type="button"
             onClick={share}
@@ -229,7 +239,7 @@ export default function ArticlePage() {
         {isRecipe && <RecipeCard article={article} onAdd={openRecipeSheet} />}
         {isRecipe && <IngredientsCard article={article} />}
 
-        <div id="knowledge-zone-article" className="article-body mt-6" dangerouslySetInnerHTML={{ __html: article.content }} />
+        <div id="knowledge-zone-article" className="article-body mt-6" dangerouslySetInnerHTML={{ __html: bodyHtml }} />
 
         <AdSlot placement="article" className="mt-8" />
 
@@ -291,78 +301,6 @@ export default function ArticlePage() {
 
       {isRecipe && <AddRecipeSheet article={article} open={recipeSheetOpen} onOpenChange={setRecipeSheetOpen} />}
     </article>
-  );
-}
-
-/** Per-serving macros of a recipe, right under the title, with the way into the diary. */
-function RecipeCard({ article, onAdd }: { article: Article; onAdd: () => void }) {
-  const recipe = article.recipe;
-  const hasNutrition = hasRecipeNutrition(article);
-  const macros = recipe
-    ? [
-        { label: t('Białko'), value: recipe.protein },
-        { label: t('Węgle'), value: recipe.carbs },
-        { label: t('Tłuszcz'), value: recipe.fat },
-      ]
-    : [];
-
-  return (
-    <section data-tour="kza-nutrition" className="mt-6 rounded-2xl bg-card p-4" aria-label={t('Wartości odżywcze')}>
-      <div className="flex items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-[15px] font-semibold">
-          <ChefHat className="h-4 w-4 text-food" />
-          {hasNutrition ? t('Na 1 porcję') : t('Przepis')}
-        </p>
-        <div className="flex items-center gap-3 text-xs text-muted-foreground">
-          {recipe?.prepMinutes ? (
-            <span className="flex items-center gap-1">
-              <Clock className="h-3.5 w-3.5" />
-              {recipe.prepMinutes} min
-            </span>
-          ) : null}
-          {recipe && recipe.servings > 1 && (
-            <span className="flex items-center gap-1">
-              <Users className="h-3.5 w-3.5" />
-              {plural(recipe.servings, 'porcja', 'porcje', 'porcji')}
-            </span>
-          )}
-        </div>
-      </div>
-
-      {hasNutrition && recipe ? (
-        <div className="mt-3 flex items-stretch gap-3">
-          <div className="flex min-w-[5.5rem] flex-col justify-center rounded-xl bg-food/15 px-3 py-2">
-            <span className="font-display text-3xl font-bold leading-none tabular-nums text-food">{Math.round(recipe.calories)}</span>
-            <span className="mt-1 text-[11px] font-medium text-muted-foreground">kcal</span>
-          </div>
-          <div className="grid flex-1 grid-cols-3 gap-2">
-            {macros.map(item => (
-              <div key={item.label} className="flex flex-col justify-center">
-                <span className="text-lg font-bold leading-none tabular-nums">{Math.round(item.value)}</span>
-                <span className="mt-1 text-[11px] text-muted-foreground">{item.label} (g)</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : (
-        <p className="mt-2 text-sm text-muted-foreground">
-          {t('Autor nie podał makroskładników — przy dodawaniu wpiszesz własny szacunek na porcję.')}
-        </p>
-      )}
-
-      <Button className="mt-4 h-12 w-full text-[15px]" onClick={onAdd}>
-        <Plus className="h-4 w-4" />
-        {t('Dodaj do jadłospisu')}
-      </Button>
-      {recipe?.mealType && (
-        <p className="mt-2 text-center text-xs text-muted-foreground">
-          {tx('Najlepiej pasuje na: <b>{meal}</b>', {
-            meal: inSentence(MEAL_TYPE_LABELS[recipe.mealType]),
-            b: children => <span className="font-semibold text-foreground">{children}</span>,
-          })}
-        </p>
-      )}
-    </section>
   );
 }
 

@@ -1121,18 +1121,45 @@ export const TOURS: TourDef[] = [
   },
   {
     id: 'knowledge-zone-manage',
-    version: 1,
+    version: 2,
     match: at('/athlete/knowledge-zone/manage'),
     steps: [
       {
         target: 'kzm-new',
         title: t('Nowy artykuł'),
-        body: t('Dodaj nowy artykuł do strefy wiedzy.'),
+        body: t('Otwiera edytor. Zaczęty tekst zostaje na tym urządzeniu, więc możesz go dokończyć później.'),
+      },
+      {
+        target: 'kzm-filters',
+        title: t('Szukanie i filtry'),
+        body: t('Oddziel szkice od opublikowanych, wybierz kategorię albo znajdź artykuł po tytule.'),
       },
       {
         target: 'kzm-list',
         title: t('Twoje artykuły'),
-        body: t('Artykuły, które dodałeś. Możesz je edytować albo usunąć.'),
+        body: t('Dotknij artykułu, aby go edytować. Pod trzema kropkami opublikujesz go, skopiujesz albo usuniesz.'),
+      },
+    ],
+  },
+  {
+    id: 'knowledge-zone-editor',
+    version: 1,
+    match: (pathname: string) => /^\/athlete\/knowledge-zone\/manage\/[^/]+$/.test(pathname),
+    steps: [
+      {
+        target: 'kze-tabs',
+        title: t('Podgląd'),
+        body: t('W każdej chwili sprawdzisz, jak artykuł zobaczą czytelnicy.'),
+      },
+      {
+        target: 'kze-toolbar',
+        title: t('Formatowanie'),
+        body: t('Nagłówki, listy, linki i zdjęcia. Przesuń pasek w bok, aby zobaczyć resztę.'),
+      },
+      {
+        target: 'kze-save',
+        title: t('Szkic albo publikacja'),
+        body: t('Szkic widzisz tylko Ty. Zmiany w opublikowanym artykule czytelnicy zobaczą dopiero po zapisaniu.'),
       },
     ],
   },

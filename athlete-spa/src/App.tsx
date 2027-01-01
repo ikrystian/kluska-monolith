@@ -56,6 +56,7 @@ const HistoryDetailPage = lazy(() => import('@/pages/athlete/HistoryDetail'));
 const KnowledgeZonePage = lazy(() => import('@/pages/athlete/KnowledgeZone'));
 const KnowledgeZoneArticlePage = lazy(() => import('@/pages/athlete/KnowledgeZoneArticle'));
 const KnowledgeZoneManagePage = lazy(() => import('@/pages/athlete/KnowledgeZoneManage'));
+const KnowledgeZoneEditorPage = lazy(() => import('@/pages/athlete/KnowledgeZoneEditor'));
 const LogPage = lazy(() => import('@/pages/athlete/Log'));
 const MapPage = lazy(() => import('@/pages/athlete/Map'));
 const MeasurementsPage = lazy(() => import('@/pages/athlete/Measurements'));
@@ -242,7 +243,11 @@ export default function App() {
 
                 <Route path="knowledge-zone" element={<KnowledgeZoneLayout />}>
                   <Route index element={<KnowledgeZonePage />} />
-                  <Route path="manage" element={<KnowledgeZoneManagePage />} />
+                  <Route element={<RequireRole roles={['trainer']} />}>
+                    <Route path="manage" element={<KnowledgeZoneManagePage />} />
+                    <Route path="manage/new" element={<KnowledgeZoneEditorPage />} />
+                    <Route path="manage/:articleId" element={<KnowledgeZoneEditorPage />} />
+                  </Route>
                   <Route path=":articleId" element={<KnowledgeZoneArticlePage />} />
                 </Route>
 

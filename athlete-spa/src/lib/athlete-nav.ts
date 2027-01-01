@@ -313,6 +313,8 @@ const EXTRA_TITLES: { match: RegExp; title: string }[] = [
   { match: /^\/athlete\/pushups\/session$/, title: t('Pompki') },
   { match: /^\/athlete\/intervals\/session$/, title: t('Interwały') },
   { match: /^\/athlete\/knowledge-zone\/manage$/, title: t('Zarządzaj artykułami') },
+  { match: /^\/athlete\/knowledge-zone\/manage\/new$/, title: t('Nowy artykuł') },
+  { match: /^\/athlete\/knowledge-zone\/manage\/[^/]+$/, title: t('Edycja') },
   { match: /^\/athlete\/knowledge-zone\/[^/]+$/, title: t('Artykuł') },
 ];
 

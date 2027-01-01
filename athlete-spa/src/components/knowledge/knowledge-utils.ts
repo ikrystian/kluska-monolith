@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { resolveMediaUrl } from '@/lib/api-client';
+import { getApiBaseUrl, resolveMediaUrl } from '@/lib/api-client';
 import { resolveStoredImageUrl } from '@/lib/upload';
 import type { Article } from '@/lib/types';
 import { msg } from '@/i18n';
+import { safeHtml, withAbsoluteMedia } from './article-html';
 
 const WORDS_PER_MINUTE = 200;
 const READ_STORAGE_KEY = 'athlete-spa:knowledge-read';
@@ -34,6 +35,11 @@ export function stripHtml(html: string): string {
   if (!html) return '';
   const doc = new DOMParser().parseFromString(html, 'text/html');
   return (doc.body.textContent ?? '').replace(/\s+/g, ' ').trim();
+}
+
+/** The stored body ready to be put on a page of this app. */
+export function articleBodyHtml(content: string): string {
+  return withAbsoluteMedia(safeHtml(content), getApiBaseUrl());
 }
 
 export function readingMinutes(html: string): number {
