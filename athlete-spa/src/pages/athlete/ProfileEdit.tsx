@@ -166,6 +166,7 @@ function EmailSection({ userProfile }: { userProfile: UserProfile }) {
 
   return (
     <SettingsGroup
+      tour="profile-email"
       title={t('Adres email')}
       footer={t('Adres zmieni się dopiero po kliknięciu linku w wiadomości wysłanej na nowy adres.')}
     >
@@ -281,7 +282,7 @@ function ProfileEditForm({ userProfile, measuredWeight }: { userProfile: UserPro
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-        <SettingsGroup title={t('Dane osobowe')} footer={t('Te dane widzą Twoi znajomi i trener.')}>
+        <SettingsGroup tour="profile-personal" title={t('Dane osobowe')} footer={t('Te dane widzą Twoi znajomi i trener.')}>
           <div className="space-y-4 p-4">
             <FormField
               control={form.control}
@@ -336,7 +337,7 @@ function ProfileEditForm({ userProfile, measuredWeight }: { userProfile: UserPro
           </div>
         </SettingsGroup>
 
-        <SettingsGroup title={t('Ciało i trening')}>
+        <SettingsGroup tour="profile-body" title={t('Ciało i trening')}>
           <div className="space-y-4 p-4">
             <div className="grid grid-cols-2 gap-3">
               <FormField
@@ -421,7 +422,7 @@ function ProfileEditForm({ userProfile, measuredWeight }: { userProfile: UserPro
           </div>
         </SettingsGroup>
 
-        <SettingsGroup title={t('Miasto')}>
+        <SettingsGroup tour="profile-city" title={t('Miasto')}>
           <div className="space-y-4 p-4">
             <FormField
               control={form.control}
@@ -442,7 +443,7 @@ function ProfileEditForm({ userProfile, measuredWeight }: { userProfile: UserPro
           </div>
         </SettingsGroup>
 
-        <SettingsGroup title={t('Media społecznościowe')}>
+        <SettingsGroup tour="profile-social" title={t('Media społecznościowe')}>
           <div className="space-y-3 p-4">
             {SOCIAL_FIELDS.map(({ name, label, icon: Icon, placeholder }) => (
               <FormField
@@ -476,6 +477,7 @@ function ProfileEditForm({ userProfile, measuredWeight }: { userProfile: UserPro
           </Button>
           <Button
             type="submit"
+            data-tour="profile-save"
             className="h-11 flex-[2] font-semibold"
             disabled={form.formState.isSubmitting || !form.formState.isDirty}
           >

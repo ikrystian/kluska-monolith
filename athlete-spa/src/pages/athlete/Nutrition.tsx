@@ -32,6 +32,7 @@ import { GoalSuggestion } from '@/components/nutrition/GoalSuggestion';
 import { MealSection } from '@/components/nutrition/MealSection';
 import { SaveMealSheet, type MealDraft } from '@/components/nutrition/SaveMealSheet';
 import { WeekStrip } from '@/components/nutrition/WeekStrip';
+import { TourAnchor } from '@/components/tour/TourAnchor';
 import { cn } from '@/lib/utils';
 import { AdSlot } from '@/components/ads/AdSlot';
 import { LoadError } from '@/components/ui/states';
@@ -230,12 +231,17 @@ export default function NutritionPage() {
             ) : (
                 <div className={cn('space-y-5 transition-opacity duration-200', showingOtherDay && 'pointer-events-none opacity-40')}>
                     <DayBalance totals={totals} goal={goal} onEditGoal={() => setGoalOpen(true)} />
-                    {isToday && !showingOtherDay && <GoalSuggestion goal={goal} onSaved={showGoal} />}
+                    {isToday && !showingOtherDay && (
+                        <TourAnchor name="nutrition-goal">
+                            <GoalSuggestion goal={goal} onSaved={showGoal} />
+                        </TourAnchor>
+                    )}
 
                     {dayIsEmpty && previousEntries.length > 1 && !showingOtherDay && (
                         <button
                             type="button"
                             onClick={() => handleCopy()}
+                            data-tour="nutrition-copy"
                             disabled={copying !== null}
                             className="press-card flex w-full items-center gap-3 rounded-lg border border-dashed border-foreground/30 px-4 py-3 text-left disabled:opacity-60"
                         >

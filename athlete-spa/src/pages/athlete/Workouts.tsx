@@ -256,6 +256,7 @@ export default function AthleteWorkoutsPage() {
       {hasActiveWorkout && (
         <button
           type="button"
+          data-tour="workouts-active"
           onClick={() => navigate(`/athlete/log?logId=${activeWorkout?.id}`)}
           className="group relative flex w-full items-center justify-between gap-4 overflow-hidden rounded-2xl bg-primary p-4 text-left text-primary-foreground ring-1 ring-inset ring-white/10 transition-all press-card"
         >
@@ -314,7 +315,7 @@ export default function AthleteWorkoutsPage() {
         />
 
         {/* Sub-toolbar: Count + Sort + View mode switcher */}
-        <div className="flex items-center justify-between px-0.5 pt-1 text-xs">
+        <div data-tour="workouts-toolbar" className="flex items-center justify-between px-0.5 pt-1 text-xs">
           <span className="font-medium text-muted-foreground">
             {isLoading ? (
               t('Szukanie…')
@@ -418,7 +419,7 @@ export default function AthleteWorkoutsPage() {
         )
       ) : visible.length > 0 ? (
         viewMode === 'grid' ? (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-1">
+          <div data-tour="workouts-list" className="grid grid-cols-1 gap-3 sm:grid-cols-1">
             {visible.map(w => (
               <WorkoutGridCard
                 key={w.id}
@@ -435,7 +436,7 @@ export default function AthleteWorkoutsPage() {
             ))}
           </div>
         ) : (
-          <div className="space-y-2.5">
+          <div data-tour="workouts-list" className="space-y-2.5">
             {visible.map(w => (
               <WorkoutListRow
                 key={w.id}

@@ -84,6 +84,7 @@ function SectionJump({ root }: { root: React.RefObject<HTMLDivElement | null> })
     // -header-h follows it up once it hides. The ::before keeps content from showing through the status bar there.
     <nav
       aria-label={t('Sekcje ustawień')}
+      data-tour="settings-jump"
       className="sticky top-0 z-20 -mx-4 -mt-2 border-b border-border bg-background/95 transition-[top] duration-300 ease-out before:absolute before:inset-x-0 before:bottom-full before:h-[env(safe-area-inset-top)] before:bg-background group-data-[chrome=hidden]/chrome:top-[calc(var(--header-h)*-1)] group-data-[chrome=bottom]/chrome:top-[calc(var(--header-h)*-1)]"
     >
       <div ref={stripRef} className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 py-2.5">
@@ -147,6 +148,7 @@ export function SettingsTab({ onLogout }: { onLogout: () => void }) {
         <button
           type="button"
           onClick={onLogout}
+          data-tour="settings-logout"
           className="row-tap flex w-full items-center gap-3.5 py-3.5 text-left text-destructive"
         >
           <span className="grid w-6 shrink-0 place-items-center">

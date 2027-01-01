@@ -22,14 +22,17 @@ export const sectionId = (title: string) =>
 export function SettingsGroup({
   title,
   footer,
+  tour,
   children,
 }: {
   title: string;
   footer?: ReactNode;
+  /** `data-tour` name for the first-run tour (see `lib/tours/tours.ts`). */
+  tour?: string;
   children: ReactNode;
 }) {
   return (
-    <section id={sectionId(title)} data-settings-title={title} className="settings-group scroll-mt-[calc(var(--app-top)+3.5rem)]">
+    <section id={sectionId(title)} data-settings-title={title} data-tour={tour} className="settings-group scroll-mt-[calc(var(--app-top)+3.5rem)]">
       <h2 className={cn(sectionTitleClass, 'mb-3 flex items-baseline gap-2.5')}>{title}</h2>
       <div className="divide-y divide-border border-y border-border">
         {children}

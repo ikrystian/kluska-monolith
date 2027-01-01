@@ -132,7 +132,7 @@ export default function HealthPage() {
 
   return (
     <div className="page space-y-6">
-      <div className="flex items-center justify-between gap-3 pl-1">
+      <div data-tour="health-sync" className="flex items-center justify-between gap-3 pl-1">
         <p className="min-w-0 text-sm text-muted-foreground">
           {syncedAt ? t('Zsynchronizowano {when}', { when: timeAgo(syncedAt) }) : t('Jeszcze nie zsynchronizowano')}
         </p>
@@ -148,7 +148,7 @@ export default function HealthPage() {
       </div>
 
       {status.google.status === 'reauth_required' && (
-        <Link to={SETTINGS_PATH} className="row-tap flex items-center gap-3 rounded-2xl bg-card px-3.5 py-3">
+        <Link to={SETTINGS_PATH} data-tour="health-reauth" className="row-tap flex items-center gap-3 rounded-2xl bg-card px-3.5 py-3">
           <span
             className="grid h-10 w-10 shrink-0 place-items-center"
             style={{ color: WARNING_COLOR }}

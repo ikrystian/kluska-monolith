@@ -98,7 +98,7 @@ export function KnowledgeZoneView({
 
   return (
     <div className="page">
-      <header className="mb-5 flex items-start justify-between gap-3">
+      <header data-tour="kz-header" className="mb-5 flex items-start justify-between gap-3">
         <p className="text-sm text-muted-foreground">
           {isLoading
             ? t('Ładowanie artykułów…')
@@ -107,7 +107,7 @@ export function KnowledgeZoneView({
               : articlesLabel}
         </p>
         {canManage && (
-          <Button asChild size="sm" variant="outline" className="shrink-0 gap-1.5">
+          <Button data-tour="kz-manage" asChild size="sm" variant="outline" className="shrink-0 gap-1.5">
             <Link to={manageHref}>
               <Pencil className="h-4 w-4" />
               <span className="sr-only">{t('Zarządzaj')}</span>
@@ -118,11 +118,11 @@ export function KnowledgeZoneView({
 
       <AdSlot placement="knowledge" className="mb-5" />
 
-      <div className="sticky top-[env(safe-area-inset-top)] z-20 -mx-4 mb-5 space-y-3 bg-background/95 px-4 py-2">
+      <div data-tour="kz-search" className="sticky top-[env(safe-area-inset-top)] z-20 -mx-4 mb-5 space-y-3 bg-background/95 px-4 py-2">
         <SearchField value={query} onChange={setQuery} placeholder={t('Szukaj artykułów…')} aria-label={t('Szukaj artykułów')} />
 
         {(isLoading || chips.length > 1) && (
-          <ChipRow label={t('Kategorie')}>
+          <ChipRow data-tour="kz-categories" label={t('Kategorie')}>
             {isLoading
               ? Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-10 w-24 shrink-0 rounded-full" />)
               : [ALL, ...chips].map(name => (
@@ -182,7 +182,7 @@ export function KnowledgeZoneView({
           )}
 
           {listArticles.length > 0 && (
-            <section>
+            <section data-tour="kz-list">
               <SectionHeader
                 title={isSearching ? t('Wyniki') : t('Więcej artykułów')}
                 count={isSearching ? listArticles.length : undefined}

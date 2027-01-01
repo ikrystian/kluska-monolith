@@ -114,7 +114,7 @@ export function AccountTypeSection() {
 
   return (
     <>
-      <SettingsGroup title={t('Konto')}>
+      <SettingsGroup title={t('Konto')} tour="settings-account">
         {userProfile.role === 'trainer' ? (
           <SettingsLinkRow
             icon={BadgeCheck}

@@ -81,10 +81,10 @@ export default function CyclingDetailPage() {
 
   return (
     <div className="page space-y-6">
-      <RideHero session={session} />
+      <div data-tour="cycling-hero"><RideHero session={session} /></div>
 
       {stats.length > 0 && (
-        <div className="grid grid-cols-2 gap-2.5">
+        <div data-tour="cycling-stats" className="grid grid-cols-2 gap-2.5">
           {stats.map(stat => (
             <StatTile key={stat.label} color={RIDE_COLOR} {...stat} />
           ))}
@@ -92,13 +92,13 @@ export default function CyclingDetailPage() {
       )}
 
       {session.notes && (
-        <section>
+        <section data-tour="cycling-notes">
           <SectionHeader title={t('Notatki')} />
           <p className="whitespace-pre-line rounded-2xl bg-card p-4 text-sm leading-relaxed">{session.notes}</p>
         </section>
       )}
 
-      <Button variant="ghost" className="w-full text-destructive" onClick={() => setConfirmOpen(true)}>
+      <Button data-tour="cycling-delete" variant="ghost" className="w-full text-destructive" onClick={() => setConfirmOpen(true)}>
         <Trash2 />
         {t('Usuń jazdę')}
       </Button>

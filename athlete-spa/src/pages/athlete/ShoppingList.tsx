@@ -93,7 +93,7 @@ export default function ShoppingListPage() {
 
   return (
     <div className="page space-y-6 pb-8">
-      <form onSubmit={submit} className="flex items-center gap-2">
+      <form data-tour="shopping-add" onSubmit={submit} className="flex items-center gap-2">
         <Input
           value={text}
           onChange={event => setText(event.target.value)}
@@ -131,7 +131,7 @@ export default function ShoppingListPage() {
       ) : (
         <>
           {toBuy.length > 0 && (
-            <section aria-label={t('Do kupienia')}>
+            <section data-tour="shopping-tobuy" aria-label={t('Do kupienia')}>
               <SectionHeader title={t('Do kupienia ({count})', { count: toBuy.length })} />
               <ul className="grid gap-px overflow-hidden rounded-2xl bg-border/70">
                 {toBuy.map(item => (
@@ -142,7 +142,7 @@ export default function ShoppingListPage() {
           )}
 
           {bought.length > 0 && (
-            <section aria-label={t('W koszyku')}>
+            <section data-tour="shopping-bought" aria-label={t('W koszyku')}>
               <SectionHeader
                 title={t('W koszyku ({count})', { count: bought.length })}
                 action={

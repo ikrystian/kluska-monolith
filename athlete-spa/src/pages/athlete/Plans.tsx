@@ -42,7 +42,9 @@ export default function PlansPage() {
       ) : plans.length === 0 ? (
         <EmptyState photo={photos.gymBench} title={t('Plany')} description={t('Nie ma jeszcze planów publicznych.')} />
       ) : (
-        <PlanBento plans={plans} onSelect={setSelected} shine />
+        <div data-tour="plans-list">
+          <PlanBento plans={plans} onSelect={setSelected} shine />
+        </div>
       )}
 
       <StartPublicPlanSheet

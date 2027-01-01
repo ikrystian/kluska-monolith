@@ -201,6 +201,7 @@ export const ExerciseResults = forwardRef<ExerciseResultsHandle, ExerciseResults
   return (
     <div
       ref={setScrollContainer}
+      data-tour="exercises-results"
       onScroll={handleScroll}
       className="min-h-0 flex-1 overflow-auto"
       style={{ contain: 'strict' }}

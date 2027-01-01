@@ -112,6 +112,7 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
 
       {!!posts?.length && (
         <SegmentedControl
+          data-tour="discover-layout"
           label={t('Widok')}
           options={LAYOUTS.map(({ id, label, icon }) => ({ value: id, label, icon }))}
           value={layout}
@@ -160,7 +161,7 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
         </>
       ) : (
         <>
-          <ul className="stagger-rise grid grid-cols-2 gap-2.5">
+          <ul data-tour="discover-posts" className="stagger-rise grid grid-cols-2 gap-2.5">
             {posts.map((post, index) => {
               const wide = isWideTile(index, posts.length);
               const liked = user ? post.likes?.includes(user.uid) : false;

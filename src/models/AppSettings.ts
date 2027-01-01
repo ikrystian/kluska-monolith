@@ -20,6 +20,8 @@ export interface IAppSettings extends Document {
   trainerSignupEnabled: boolean;
   /** Whether the athlete app's trainers screen shows the featured trainer section. */
   featuredTrainerEnabled: boolean;
+  /** Whether the AI coach writes a summary of a finished workout (a paid OpenRouter call). */
+  workoutSummaryEnabled: boolean;
   /** Kiedy ścieżki osiągnięć zostały skopiowane z kodu do bazy (jednorazowo). */
   achievementTracksSeededAt?: Date;
   createdAt: Date;
@@ -33,6 +35,7 @@ const AppSettingsSchema = new Schema<IAppSettings>(
     snowEnabled: { type: Boolean, default: false },
     trainerSignupEnabled: { type: Boolean, default: false },
     featuredTrainerEnabled: { type: Boolean, default: false },
+    workoutSummaryEnabled: { type: Boolean, default: true },
     achievementTracksSeededAt: { type: Date },
   },
   { timestamps: true }

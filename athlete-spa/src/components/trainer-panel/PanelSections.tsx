@@ -47,7 +47,7 @@ function buildStatTiles(stats: PanelStats): StatTile[] {
 
 export function PanelStatsGrid({ stats }: { stats: PanelStats }) {
   return (
-    <section aria-label={t('Statystyki')} className="grid grid-cols-2 border-t border-border md:grid-cols-3 [&>div:nth-child(odd)]:border-r [&>div:nth-child(odd)]:pr-3 [&>div:nth-child(even)]:pl-4">
+    <section data-tour="panel-stats" aria-label={t('Statystyki')} className="grid grid-cols-2 border-t border-border md:grid-cols-3 [&>div:nth-child(odd)]:border-r [&>div:nth-child(odd)]:pr-3 [&>div:nth-child(even)]:pl-4">
       {buildStatTiles(stats).map(tile => (
         <div key={tile.label} className="border-b border-border py-3.5">
           <span
@@ -76,7 +76,7 @@ export function InquiriesSection({
   onReject: (request: TrainerRequest) => void;
 }) {
   return (
-    <section aria-labelledby="panel-inquiries">
+    <section data-tour="panel-inquiries" aria-labelledby="panel-inquiries">
       <SectionHeader id="panel-inquiries" title={t('Zapytania o współpracę')} count={requests.length} />
       {requests.length === 0 ? (
         <EmptyState className="border-t-0 py-0" description={t('Brak nowych zapytań. Pełna wizytówka zachęca sportowców do kontaktu.')} />
@@ -118,7 +118,7 @@ export function InquiriesSection({
 
 export function SchedulePreview({ sessions }: { sessions: PanelSession[] }) {
   return (
-    <section aria-labelledby="panel-schedule">
+    <section data-tour="panel-schedule" aria-labelledby="panel-schedule">
       <SectionHeader id="panel-schedule" title={t('Harmonogram · najbliższe 7 dni')} count={sessions.length} />
       {sessions.length === 0 ? (
         <EmptyState className="border-t-0 py-0" description={t('Brak zaplanowanych sesji w najbliższym tygodniu.')} />
@@ -151,7 +151,7 @@ export function SchedulePreview({ sessions }: { sessions: PanelSession[] }) {
 
 export function AthletesSection({ rows }: { rows: AthleteRow[] }) {
   return (
-    <section aria-labelledby="panel-athletes">
+    <section data-tour="panel-athletes" aria-labelledby="panel-athletes">
       <SectionHeader id="panel-athletes" title={t('Przegląd podopiecznych')} count={rows.length} />
       {rows.length === 0 ? (
         <EmptyState className="border-t-0 py-0" description={t('Nie masz jeszcze podopiecznych. Gdy przyjmiesz zapytanie, sportowiec pojawi się tutaj.')} />

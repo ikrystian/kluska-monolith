@@ -99,6 +99,7 @@ export function OfflineDataSection() {
   return (
     <SettingsGroup
       title={t('Dane offline')}
+      tour="settings-offline"
       footer={
         meta
           ? t('Wyszukiwanie i filtry ćwiczeń działają na pobranych danych, bez zapytań do serwera. Zaktualizuj, gdy pojawią się nowe ćwiczenia.')

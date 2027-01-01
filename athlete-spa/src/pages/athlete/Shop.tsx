@@ -219,13 +219,14 @@ export default function ShopPage() {
 
   return (
     <div className="page space-y-6">
-      <section className="rounded-2xl bg-lime p-4 text-lime-foreground">
+      <section data-tour="shop-banner" className="rounded-2xl bg-lime p-4 text-lime-foreground">
         <p className="text-[13px] font-semibold opacity-75">{t('Merch leniwakluska')}</p>
         <p className="mt-0.5 font-display text-[2.25rem] font-bold uppercase leading-none">{t('Noś swoją formę')}</p>
         <p className="mt-2 text-sm font-medium opacity-80">{t('Bluzy i koszulki na trening i po nim.')}</p>
       </section>
 
       <FilterChips
+        data-tour="shop-filters"
         label={t('Kategoria')}
         chips={FILTERS.map(option => ({ id: option.value, label: option.label }))}
         value={filter}
@@ -235,7 +236,7 @@ export default function ShopPage() {
         }}
       />
 
-      <div className="grid grid-cols-2 gap-2.5">
+      <div data-tour="shop-products" className="grid grid-cols-2 gap-2.5">
         {products.map(product => (
           <ProductCard
             key={product.id}

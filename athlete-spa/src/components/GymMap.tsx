@@ -411,7 +411,7 @@ export default function GymMap() {
       </MapGL>
 
       {/* Search */}
-      <div className="absolute inset-x-3 top-3 z-10">
+      <div data-tour="map-search" className="absolute inset-x-3 top-3 z-10">
         <SearchField
           value={query}
           onChange={setQuery}
@@ -445,6 +445,7 @@ export default function GymMap() {
         type="button"
         size="icon"
         onClick={locate}
+        data-tour="map-locate"
         disabled={locating}
         aria-label={t('Pokaż siłownie blisko mnie')}
         className={cn('absolute right-3 z-10 h-12 w-12 rounded-full transition-[bottom]', selected || showNearby ? 'bottom-[calc(55%+0.75rem)]' : 'bottom-10')}
@@ -453,7 +454,7 @@ export default function GymMap() {
       </Button>
 
       {/* Details */}
-      <div className="absolute inset-x-3 bottom-9 z-10">
+      <div data-tour="map-details" className="absolute inset-x-3 bottom-9 z-10">
         {selected ? (
           <GymCard gym={selected} distance={selectedDistance} onClose={() => setSelectedId(null)} />
         ) : showNearby && nearby.length > 0 ? (

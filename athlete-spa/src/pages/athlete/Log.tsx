@@ -5,7 +5,7 @@ import { useState, useEffect, useMemo, useRef, useCallback, memo, Fragment, type
 import { useForm, useFieldArray, useWatch, FormProvider, useFormContext, type Control, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { PlusCircle, Trash2, Copy, Save, Loader2, ArrowLeft, ArrowRight, Play, ChevronDown, LayoutList, GalleryHorizontal, Check, Timer, AlertCircle, Minus, Plus, X, Camera, Image as ImageIcon, House, Flame } from 'lucide-react';
+import { PlusCircle, Trash2, Copy, Loader2, ArrowLeft, ArrowRight, Play, ChevronDown, LayoutList, GalleryHorizontal, Check, Timer, AlertCircle, Minus, Plus, X, House, Flame } from 'lucide-react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { Button } from '@/components/ui/button';
@@ -45,6 +45,7 @@ import { secondsUntil, useRestTimer } from '@/hooks/useRestTimer';
 import { useWakeLock } from '@/hooks/useWakeLock';
 import { useWorkoutGym } from '@/hooks/useWorkoutGym';
 import { DetectedGym } from '@/components/workout/DetectedGym';
+import { FinishWorkoutView } from '@/components/workout/FinishWorkoutView';
 import { useLiveWidget } from '@/hooks/useLiveWidget';
 import { useWidgetCommands } from '@/hooks/useWidgetCommands';
 import {
@@ -64,8 +65,8 @@ import { SpotifyWidget } from '@/components/workout/SpotifyWidget';
 import { ExerciseThumb } from '@/components/shared/exercises/ExerciseCardParts';
 import { AddExerciseSheet } from '@/components/workout/AddExerciseSheet';
 import { EmptyWorkout } from '@/components/workout/EmptyWorkout';
-import { exercisesLabel, plural, pluralForm, setsLabel } from '@/lib/plural';
-import { formatDate, localeTag, t, tv } from '@/i18n';
+import { exercisesLabel } from '@/lib/plural';
+import { formatDate, t, tv } from '@/i18n';
 import { CarouselWorkoutView } from '@/components/workout/CarouselWorkoutView';
 import { SetActionsSheet, SetNumberMark } from '@/components/workout/SetActionsSheet';
 import { SET_NOTE_MAX_LENGTH, describeSet, dropSetFrom } from '@/lib/set-actions';
@@ -77,10 +78,8 @@ import { workoutEnd } from '@/lib/workout-time-limit';
 import { adoptWorkout, discardWorkout, finishWorkout, isWorkoutClosed, saveWorkout, startWorkout } from '@/lib/active-workout';
 import { findCachedDoc } from '@/lib/cache-invalidation';
 import { uploadClientFiles } from '@/lib/upload';
-import { ImageCropDialog, STORY_ASPECT } from '@/components/shared/ImageCropDialog';
 import { SegmentedControl } from '@/components/ui/segmented';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { StatRow } from '@/components/ui/stat';
 import { Progress } from '@/components/ui/progress';
 
 /** The photo is an extra: past this the workout is saved without it. */
@@ -652,10 +651,6 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
   const [isSaving, setIsSaving] = useState(false);
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
-  // Picked file waiting for the 9:16 crop; nothing is saved until the crop is confirmed.
-  const [photoToCrop, setPhotoToCrop] = useState<File | null>(null);
-  const photoInputRef = useRef<HTMLInputElement>(null);
-  const cameraInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const { user } = useUser();
   const userId = user?.uid;
@@ -943,22 +938,12 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
   }, [form, workoutLogId, userId, allExercises, isFinished]);
 
 
-  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      // Open the 9:16 crop first; the photo is only set once the crop is confirmed.
-      setPhotoToCrop(e.target.files[0]);
-    }
-    // Reset so picking / shooting the same file again still fires onChange.
-    e.target.value = '';
-  };
-
-  const handleCroppedPhoto = (cropped: File) => {
-    setPhotoFile(cropped);
+  const handlePhotoChange = (photo: File | null) => {
+    setPhotoFile(photo);
     setPhotoPreview((prev) => {
       if (prev) URL.revokeObjectURL(prev);
-      return URL.createObjectURL(cropped);
+      return photo ? URL.createObjectURL(photo) : null;
     });
-    setPhotoToCrop(null);
   };
 
   const handleAddExercise = (exerciseId: string, exercise?: Exercise) => {
@@ -1093,93 +1078,26 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
   };
 
   if (isFinished) {
-    const finishedSeries = form.getValues('exerciseSeries');
-    const loggedSetsCount = finishedSeries.reduce(
-      (acc, series) => acc + (series.sets?.filter((set) => set.completed).length ?? 0),
-      0
-    );
-    const elapsedMinutes = Math.round((getEndTime().getTime() - startTime.getTime()) / (1000 * 60));
-
-    const finishedVolume = finishedSeries.reduce(
-      (acc, series) =>
-        acc + (series.sets ?? []).filter(set => set.completed).reduce((sum, set) => sum + (Number(set.reps) || 0) * (Number(set.weight) || 0), 0),
-      0
-    );
-
     return (
       <>
         {liveWidget}
-        <div className="no-scrollbar flex h-full flex-col overflow-y-auto">
-          <div className="flex-1 space-y-3 pt-2">
-            <div className="rounded-2xl bg-primary p-4 text-primary-foreground ring-1 ring-inset ring-white/10">
-              <p className="text-[13px] font-semibold opacity-80">{t('Dobra robota!')}</p>
-              <h2 className="mt-1 line-clamp-2 font-display text-[3rem] font-bold uppercase leading-[0.95]">{form.getValues('workoutName')}</h2>
-            </div>
-
-            <StatRow
-              items={[
-                { value: elapsedMinutes, label: pluralForm(elapsedMinutes, 'minuta', 'minuty', 'minut') },
-                { value: loggedSetsCount, label: pluralForm(loggedSetsCount, 'seria', 'serie', 'serii') },
-                { value: Math.round(finishedVolume).toLocaleString(localeTag()), label: t('kg objętości') },
-              ]}
-            />
-
-            <DetectedGym status={workoutGym.status} match={workoutGym.match} onDismiss={workoutGym.dismiss} />
-
-            {photoPreview && (
-              // 9:16 frame, sized by height so it stays fully visible on phones.
-              <div className="relative mx-auto h-[min(60svh,28rem)] aspect-[9/16] overflow-hidden rounded-2xl bg-muted">
-                <img src={photoPreview} alt={t('Podgląd zdjęcia')} className="absolute inset-0 h-full w-full object-cover" />
-              </div>
-            )}
-            <div className="grid grid-cols-2 gap-2">
-              <Button variant="secondary" className="w-full" onClick={() => cameraInputRef.current?.click()}>
-                <Camera /> {photoFile ? t('Zrób nowe') : t('Zrób zdjęcie')}
-              </Button>
-              <Button variant="secondary" className="w-full" onClick={() => photoInputRef.current?.click()}>
-                <ImageIcon /> {photoFile ? t('Wybierz inne') : t('Z galerii')}
-              </Button>
-            </div>
-            {/* `capture` opens the phone camera straight away; the plain input lets
-              the athlete pick an existing shot from the gallery. */}
-            <input type="file" ref={cameraInputRef} accept="image/*" capture="environment" onChange={handlePhotoChange} className="hidden" />
-            <input type="file" ref={photoInputRef} accept="image/*" onChange={handlePhotoChange} className="hidden" />
-            <ImageCropDialog
-              file={photoToCrop}
-              aspect={STORY_ASPECT}
-              title={t('Przytnij zdjęcie')}
-              description={t('Ustaw ramkę w proporcjach 9:16, aby kadr pasował do relacji na telefonie.')}
-              onCancel={() => setPhotoToCrop(null)}
-              onConfirm={handleCroppedPhoto}
-            />
-          </div>
-
-          <div className="space-y-1 pb-2 pt-4">
-            <Button onClick={form.handleSubmit(handleSaveWorkout)} className="w-full" size="lg" disabled={isSaving}>
-              {isSaving ? <Loader2 className="animate-spin" /> : <Save />}
-              {t('Zapisz trening')}
-            </Button>
-            <Button onClick={handleBackToWorkout} variant="ghost" className="w-full">{t('Wróć do treningu')}</Button>
-
-            <ConfirmDialog
-              trigger={
-                <Button variant="ghost" className="w-full text-destructive active:text-destructive">{t('Odrzuć bez zapisywania')}</Button>
-              }
-              title={t('Odrzucić trening?')}
-              description={loggedSetsCount > 0
-                ? t('Stracisz bezpowrotnie {sets} i {minutes} pracy. Tego nie da się cofnąć.', {
-                  sets: setsLabel(loggedSetsCount),
-                  minutes: plural(elapsedMinutes, 'minuta', 'minuty', 'minut'),
-                })
-                : t('Sesja zostanie usunięta bez zapisu. Tego nie da się cofnąć.')}
-              confirmLabel={loggedSetsCount > 0 ? t('Zaryzykuję, odrzuć') : t('Odrzuć')}
-              cancelLabel={t('Wróć do treningu')}
-              onConfirm={handleDiscardWorkout}
-            />
-          </div>
-        </div>
+        <FinishWorkoutView
+          workoutName={form.getValues('workoutName')}
+          minutes={Math.round((getEndTime().getTime() - startTime.getTime()) / (1000 * 60))}
+          exercises={form.getValues('exerciseSeries').map((series) => {
+            const exercise = allExercises?.find((ex) => ex.id === series.exerciseId);
+            return { name: exercise?.name ?? t('Ćwiczenie'), type: exercise?.type ?? 'weight', sets: series.sets ?? [] };
+          })}
+          gym={<DetectedGym status={workoutGym.status} match={workoutGym.match} onDismiss={workoutGym.dismiss} />}
+          photoPreview={photoPreview}
+          onPhotoChange={handlePhotoChange}
+          isSaving={isSaving}
+          onSave={form.handleSubmit(handleSaveWorkout)}
+          onBack={handleBackToWorkout}
+          onDiscard={handleDiscardWorkout}
+        />
       </>
-    )
+    );
   }
 
   const currentExercise = fields[activeExerciseIndex];

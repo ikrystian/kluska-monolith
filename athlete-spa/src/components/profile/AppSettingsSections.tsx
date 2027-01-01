@@ -47,6 +47,7 @@ import { areToursEnabled, saveTourPrefs } from '@/lib/tours/storage';
 import { saveProfileFields, saveProfileFieldsNow } from '@/lib/profile-fields';
 import { getLanguage, LANGUAGES, setLanguage, t, tc, type Language } from '@/i18n';
 import { SettingsGroup, SettingsRow } from './profile-ui';
+import { TourAnchor } from '@/components/tour/TourAnchor';
 
 const THEME_OPTIONS = [
   { id: 'light', label: t('Jasny'), icon: Sun },
@@ -470,9 +471,13 @@ export function AppSettingsSections() {
 
   return (
     <>
-      <SettingsGroup title={t('Aplikacja')}>
-        <LanguagePicker />
-        <ThemePicker />
+      <SettingsGroup title={t('Aplikacja')} tour="settings-app">
+        <TourAnchor name="settings-language">
+          <LanguagePicker />
+        </TourAnchor>
+        <TourAnchor name="settings-theme">
+          <ThemePicker />
+        </TourAnchor>
         <ColorSchemeRow />
         <ChoicePicker
           icon={TimerOff}
@@ -533,6 +538,7 @@ export function AppSettingsSections() {
       {uid && (
         <SettingsGroup
           title={t('Samouczek')}
+          tour="settings-tutorial"
           footer={t('Krótkie wskazówki przy pierwszym wejściu na ekran. Każdą możesz pominąć.')}
         >
           <SettingsRow
@@ -577,7 +583,7 @@ export function AppSettingsSections() {
         </SettingsGroup>
       )}
 
-      <SettingsGroup title={t('Powiadomienia')}>
+      <SettingsGroup title={t('Powiadomienia')} tour="settings-notifications">
         {canGetEmail && (
           <SettingsRow
             icon={Mail}
@@ -665,7 +671,7 @@ export function AppSettingsSections() {
         )}
       </SettingsGroup>
 
-      <SettingsGroup title={t('Uprawnienia')}>
+      <SettingsGroup title={t('Uprawnienia')} tour="settings-permissions">
         <SettingsRow
           icon={MapPin}
           color={C.location}
@@ -696,6 +702,7 @@ export function AppSettingsSections() {
       {(hasPublicProfile || isAnalyticsAvailable) && (
         <SettingsGroup
           title={t('Prywatność')}
+          tour="settings-privacy"
           footer={
             hasPublicProfile
               ? t('Trener zawsze widzi Twoje treningi. Wagę widzicie tylko Ty i trener. Nick, zdjęcie i posty widzą wszyscy.')

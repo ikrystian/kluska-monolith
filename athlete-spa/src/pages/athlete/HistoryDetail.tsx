@@ -43,6 +43,7 @@ import { ShareWorkoutDialog } from '@/components/workout/ShareWorkoutDialog';
 import type { WorkoutShareData } from '@/lib/workout-share-image';
 import { SetTypeBadge } from '@/components/workout/SetTypeModal';
 import { rpeToRir } from '@/components/workout/RpeSelector';
+import { useWorkoutSummaryEnabled } from '@/hooks/useWorkoutSummaryEnabled';
 import { useHeaderTitle } from '@/contexts/HeaderTitleContext';
 import { toast } from '@/hooks/use-toast';
 import { supersetLabels } from '@/lib/superset';
@@ -98,6 +99,9 @@ export default function HistoryDetailPage() {
 
   // A trainer opens an athlete's workout from a notification: same details, minus the owner's own actions.
   const isOwn = !workoutLog || !user || workoutLog.athleteId === user.uid;
+  // With new summaries switched off by an admin, one written earlier can still be read.
+  const isSummaryEnabled = useWorkoutSummaryEnabled();
+  const hasSummary = isOwn && (isSummaryEnabled || !!workoutLog?.aiSummary);
   // Editing lives in the URL (`?edit=1`), so a reload keeps the editor open.
   const isEditing = isOwn && searchParams.get('edit') === '1';
   const openEditor = () => setSearchParams(prev => new URLSearchParams([...prev, ['edit', '1']]));
@@ -373,7 +377,7 @@ export default function HistoryDetailPage() {
   return (
     <div className="page space-y-6">
       {/* Summary */}
-      <section className="rounded-2xl bg-card p-4">
+      <section data-tour="history-summary" className="rounded-2xl bg-card p-4">
         {/* Details on the left, workout photo (when there is one) on the right */}
         <div className="flex items-stretch gap-3">
           <div className="flex min-w-0 flex-1 flex-col">
@@ -441,14 +445,14 @@ export default function HistoryDetailPage() {
           )}
         </div>
 
-        {isOwn && (
+        {hasSummary && (
           <Button variant="secondary" className="mt-3 w-full gap-2" onClick={() => setIsSummaryOpen(true)}>
             <Sparkles className="h-4 w-4" /> {t('Zobacz podsumowanie')}
           </Button>
         )}
       </section>
 
-      <section className="grid grid-cols-2 gap-2.5">
+      <section data-tour="history-stats" className="grid grid-cols-2 gap-2.5">
         <StatTile
           label={t('Tonaż')}
           icon={Flame}
@@ -508,7 +512,7 @@ export default function HistoryDetailPage() {
 
       {/* Muscle Groups Distribution */}
       {stats?.muscleGroups && stats.muscleGroups.length > 0 && (
-        <section className="rounded-2xl bg-card p-4">
+        <section data-tour="history-muscles" className="rounded-2xl bg-card p-4">
           <CardHeading
             title={t('Zaangażowane partie mięśniowe')}
             note={plural(stats.muscleGroups.length, 'partia', 'partie', 'partii')}
@@ -553,7 +557,7 @@ export default function HistoryDetailPage() {
       )}
 
       {/* Exercise List & Sets Breakdown */}
-      <section>
+      <section data-tour="history-exercises">
         <SectionHeader
           title={t('Ćwiczenia')}
           count={workoutLog.exercises.length}
@@ -724,7 +728,7 @@ export default function HistoryDetailPage() {
 
       {/* Trainer Feedback Section */}
       {workoutLog.feedback && (
-        <section className="rounded-2xl bg-card p-4">
+        <section data-tour="history-feedback" className="rounded-2xl bg-card p-4">
           <div className="flex items-center gap-2 text-primary font-semibold text-sm">
             <MessageSquare className="h-4 w-4" />
             <span>{isOwn ? t('Komentarz od Twojego Trenera') : t('Komentarz trenera')}</span>
@@ -741,6 +745,7 @@ export default function HistoryDetailPage() {
           bar, so when the bar slides away the card follows it down instead of
           leaving an empty strip. */}
       {isOwn && <section
+        data-tour="history-actions"
         id="thumb-zone"
         className="sticky bottom-4 z-20 rounded-2xl border border-border/80 bg-background/95 p-3 transition-transform duration-300 ease-out group-data-[chrome=hidden]/chrome:translate-y-[var(--tabbar-h)]"
       >
@@ -766,7 +771,7 @@ export default function HistoryDetailPage() {
         </div>
       </section>}
 
-      {isOwn && (
+      {hasSummary && (
         <CoachSummaryDialog
           workoutLogId={workoutLog.id}
           savedSummary={workoutLog.aiSummary}

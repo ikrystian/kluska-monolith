@@ -128,7 +128,7 @@ export default function ChallengeDetailPage() {
 
       {/* Status */}
       {bucket === 'invite' && (
-        <motion.section variants={rise} className="rounded-2xl bg-card p-4">
+        <motion.section data-tour="challenge-invite" variants={rise} className="rounded-2xl bg-card p-4">
           <p className="text-[15px] font-semibold">{t('{name} rzuca Ci wyzwanie', { name: opponentName })}</p>
           <p className="mt-1 text-sm text-muted-foreground">
             {t('Kto pierwszy przebiegnie {target} km? Po przyjęciu liczą się biegi od tej chwili — zostało {time}.', {
@@ -204,7 +204,7 @@ export default function ChallengeDetailPage() {
                 : t('Nikt nie odpowiedział przed terminem.')
           }
           action={
-            <Button size="sm" variant="secondary" onClick={() => setRematchOpen(true)}>
+            <Button data-tour="challenge-rematch" size="sm" variant="secondary" onClick={() => setRematchOpen(true)}>
               <RotateCcw />
               {t('Wyzwij ponownie')}
             </Button>
@@ -218,7 +218,7 @@ export default function ChallengeDetailPage() {
       {bucket === 'active' && <LiveCard challenge={challenge} sides={sides} />}
 
       {hasRace && (
-        <motion.section variants={rise} className="rounded-2xl bg-card p-5">
+        <motion.section data-tour="challenge-race" variants={rise} className="rounded-2xl bg-card p-5">
           <CardHeading
             className="mb-4"
             title={t('Wyścig')}
@@ -232,7 +232,7 @@ export default function ChallengeDetailPage() {
 
       {bucket === 'active' && (
         <motion.div variants={rise}>
-          <Button variant="ghost" className="w-full text-muted-foreground" disabled={busy} onClick={() => setConfirmForfeit(true)}>
+          <Button data-tour="challenge-forfeit" variant="ghost" className="w-full text-muted-foreground" disabled={busy} onClick={() => setConfirmForfeit(true)}>
             <Flag />
             {t('Poddaj wyzwanie')}
           </Button>
@@ -334,7 +334,7 @@ function Hero({
             : (CLOSED_LABELS[challenge.status] ?? t('Zamknięte'));
 
   return (
-    <header className="relative isolate -mx-4 -mt-2 overflow-hidden rounded-b-[2rem] bg-[#202329] text-white">
+    <header data-tour="challenge-hero" className="relative isolate -mx-4 -mt-2 overflow-hidden rounded-b-[2rem] bg-[#202329] text-white">
       {/* Photo, drifting slowly so the scene never sits still */}
       <motion.img
         src={runnersPhoto}
@@ -599,7 +599,7 @@ function LiveCard({ challenge, sides }: { challenge: ChallengeDetail; sides: Cha
   const opponentRemaining = Math.max(0, challenge.targetKm - sides.opponent.km);
 
   return (
-    <motion.section variants={rise} className="grid grid-cols-2 gap-3">
+    <motion.section data-tour="challenge-live" variants={rise} className="grid grid-cols-2 gap-3">
       <div className="relative overflow-hidden rounded-2xl bg-card p-4">
         <span aria-hidden className="absolute inset-y-0 left-0 w-1" style={{ backgroundColor: ME_COLOR }} />
         <p className="text-xs font-semibold text-muted-foreground">{t('Do mety')}</p>
@@ -721,6 +721,7 @@ function ResultCard({
 
   return (
     <motion.section
+      data-tour="challenge-result"
       variants={rise}
       className={cn(
         'relative overflow-hidden rounded-2xl p-5 text-center',
@@ -747,7 +748,7 @@ function RunsList({ challenge, sides }: { challenge: ChallengeDetail; sides: Cha
   const myId = sides.me.user.userId;
 
   return (
-    <motion.section variants={rise}>
+    <motion.section data-tour="challenge-runs" variants={rise}>
       <SectionHeader title={t('Biegi w wyzwaniu')} />
       {challenge.runs.length === 0 ? (
         <EmptyState

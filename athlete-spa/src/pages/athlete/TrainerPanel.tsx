@@ -164,7 +164,7 @@ export default function TrainerPanelPage() {
 
   return (
     <div className="page space-y-6 pb-24">
-      <header className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900">
+      <header data-tour="panel-hero" className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900">
         <PhotoBackdrop src={photos.boxing} eager />
         <div className="flex min-h-[17rem] flex-col justify-end px-5 pb-5 pt-16">
           <p className="eyebrow">{t('Dla trenera')}</p>

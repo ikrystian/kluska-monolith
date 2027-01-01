@@ -76,7 +76,7 @@ export default function MeasurementsPage() {
             <MetricTiles measurements={measurements} selected={metric} onSelect={selectMetric} />
           </TourAnchor>
 
-          <div ref={chartRef} className="scroll-mt-24">
+          <div ref={chartRef} data-tour="measurements-chart" className="scroll-mt-24">
             <ProgressChart measurements={measurements} metric={metric} onMetricChange={setMetric} />
           </div>
 
@@ -84,7 +84,9 @@ export default function MeasurementsPage() {
             <PhotoComparison measurements={measurements} />
           </TourAnchor>
 
-          <MeasurementHistory measurements={measurements} onDelete={remove} />
+          <TourAnchor name="measurements-history">
+            <MeasurementHistory measurements={measurements} onDelete={remove} />
+          </TourAnchor>
         </>
       ) : null}
 

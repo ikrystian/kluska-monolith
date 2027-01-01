@@ -111,7 +111,7 @@ export function ConversationList({
   return (
     <aside className="flex h-full flex-col bg-background">
       {/* Top Header Bar */}
-      <div className="shrink-0 space-y-3 px-4 pt-3 pb-2 border-b border-border/40">
+      <div data-tour="chat-header" className="shrink-0 space-y-3 px-4 pt-3 pb-2 border-b border-border/40">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <h1 className={sectionTitleClass}>
@@ -147,7 +147,7 @@ export function ConversationList({
       </div>
 
       {/* Main List / Empty State */}
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+      <div data-tour="chat-list" className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
         <div className="stagger-rise p-3 space-y-1.5">
           {isLoading && conversations.length === 0 &&
             [0, 1, 2].map(i => (

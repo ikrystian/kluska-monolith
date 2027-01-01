@@ -245,7 +245,7 @@ export default function AthleteTrainersPage() {
 
       {/* Twój trener Spotlight */}
       {myTrainer && (
-        <section aria-label={t('Twój trener')}>
+        <section data-tour="trainers-mine" aria-label={t('Twój trener')}>
           <div className="relative overflow-hidden rounded-2xl bg-card p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3.5">
@@ -289,7 +289,7 @@ export default function AthleteTrainersPage() {
 
       {/* Featured Lead Coach Spotlight (switched on by an admin, for users without an assigned coach) */}
       {showFeaturedTrainer && !myTrainer && leadTrainer && !hasActiveFilters && (
-        <section aria-label={t('Wyróżniony trener')}>
+        <section data-tour="trainers-featured" aria-label={t('Wyróżniony trener')}>
           <div className="relative overflow-hidden rounded-2xl bg-card p-4">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">
@@ -340,7 +340,7 @@ export default function AthleteTrainersPage() {
       )}
 
       {/* Search & Filter Controls */}
-      <section className="space-y-3" aria-label={t('Wyszukiwanie i filtry')}>
+      <section data-tour="trainers-filters" className="space-y-3" aria-label={t('Wyszukiwanie i filtry')}>
         <SearchField value={query} onChange={setQuery} placeholder={t('Szukaj trenera, miasta, specjalizacji…')} />
 
         {/* Quick Filter Chips */}
@@ -428,7 +428,7 @@ export default function AthleteTrainersPage() {
           ))}
         </div>
       ) : visible.length > 0 ? (
-        <section aria-label={t('Lista trenerów')}>
+        <section data-tour="trainers-list" aria-label={t('Lista trenerów')}>
           <SectionHeader title={myTrainer ? t('Pozostali trenerzy') : t('Trenerzy')} count={visible.length} />
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-4">
             {visible.map(t => (

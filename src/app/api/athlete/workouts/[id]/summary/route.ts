@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRequestUser } from '@/lib/api-auth';
+import { getAppSettings } from '@/lib/app-settings';
 import { connectToDatabase } from '@/lib/mongodb';
 import { WorkoutLog } from '@/models/WorkoutLog';
 import { generateWorkoutSummary, type WorkoutSummaryExercise } from '@/lib/openrouter-workout-summary';
@@ -13,6 +14,7 @@ const toNumber = (value: unknown) => (typeof value === 'number' && Number.isFini
  * Returns the AI coach summary of the athlete's own finished workout.
  * The first call sends the workout (as JSON) to OpenRouter and stores the
  * reply on the log; later calls return the stored summary without a new request.
+ * An admin can switch new summaries off (/admin/settings); stored ones stay readable.
  */
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     try {
@@ -30,6 +32,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         }
         if (log.aiSummary) {
             return NextResponse.json({ summary: log.aiSummary });
+        }
+
+        const { workoutSummaryEnabled } = await getAppSettings();
+        if (!workoutSummaryEnabled) {
+            return NextResponse.json({ error: 'Workout summaries are disabled' }, { status: 403 });
         }
 
         const refused = refuseAiCall(user, clientIp(request.headers));

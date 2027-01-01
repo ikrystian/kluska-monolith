@@ -117,7 +117,7 @@ export default function ManageArticlesPage() {
 
   return (
     <div className="page space-y-6">
-      <Button className="w-full" onClick={() => openDialog(null)}>
+      <Button data-tour="kzm-new" className="w-full" onClick={() => openDialog(null)}>
         <PlusCircle />
         {t('Napisz Artykuł')}
       </Button>
@@ -129,7 +129,7 @@ export default function ManageArticlesPage() {
           ))}
         </div>
       ) : articles && articles.length > 0 ? (
-        <section>
+        <section data-tour="kzm-list">
           <SectionHeader title={t('Twoje artykuły')} count={articles.length} />
           <ul className="divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
             {articles.map(article => (

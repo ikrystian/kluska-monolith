@@ -154,7 +154,7 @@ export default function AthleteTrainerDetailPage() {
   return (
     <div className={SHELL}>
       {/* Okładka: zdjęcie trenera, imię wielkimi literami, jedno zdanie o nim. */}
-      <header className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900">
+      <header data-tour="trainer-hero" className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900">
         <PhotoBackdrop src={cover} eager focus={PHOTO_FOCUS[cover] ?? '50% 35%'} />
 
         {availability && (
@@ -201,7 +201,7 @@ export default function AthleteTrainerDetailPage() {
       {facts.length > 0 && <StatRow items={facts.slice(0, MAX_FACTS)} className="border-t-0" />}
 
       {(meta.length > 0 || socials.length > 0) && (
-        <div className="flex items-center justify-between gap-3 border-b border-border py-3">
+        <div data-tour="trainer-facts" className="flex items-center justify-between gap-3 border-b border-border py-3">
           <ul className="flex min-w-0 flex-wrap gap-x-4 gap-y-1.5 text-sm text-muted-foreground">
             {meta.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-center gap-1.5">
@@ -228,7 +228,7 @@ export default function AthleteTrainerDetailPage() {
         </div>
       )}
 
-      <div ref={ctaRef} className="mt-4">
+      <div ref={ctaRef} data-tour="trainer-contact" className="mt-4">
         <ContactActions {...contact} />
       </div>
 
@@ -236,24 +236,24 @@ export default function AthleteTrainerDetailPage() {
         {!!card?.achievements?.length && <Achievements items={card.achievements} />}
 
         {card && (card.bio || !!card.specializations?.length) && (
-          <AboutSection bio={card.bio} specializations={card.specializations} />
+          <div data-tour="trainer-about"><AboutSection bio={card.bio} specializations={card.specializations} /></div>
         )}
 
         {!!card?.services?.length && (
-          <ServicesSection services={card.services} canInquire={!isMine && !pending} onInquire={openInquiry} />
+          <div data-tour="trainer-services"><ServicesSection services={card.services} canInquire={!isMine && !pending} onInquire={openInquiry} /></div>
         )}
 
         {!!card?.certifications?.length && <CertificationsSection items={card.certifications} />}
 
         {!!card?.gallery?.length && (
           <Section title={t('Z treningów')}>
-            <TrainerGallery images={card.gallery} trainerName={trainer.name} />
+            <div data-tour="trainer-gallery"><TrainerGallery images={card.gallery} trainerName={trainer.name} /></div>
           </Section>
         )}
 
         {!!card?.testimonials?.length && <TestimonialsSection items={card.testimonials} />}
 
-        <TrainerReviews trainerId={trainer.id} canReview={isMine} />
+        <div data-tour="trainer-reviews"><TrainerReviews trainerId={trainer.id} canReview={isMine} /></div>
 
         {!!card?.faq?.length && <FaqSection items={card.faq} />}
 

@@ -172,7 +172,7 @@ export default function RunDetailPage() {
 
   return (
     <div className="page space-y-6">
-      <RunHero run={run} athleteName={isOwn ? undefined : athlete?.name} elevationGain={elevationGain} />
+      <div data-tour="run-hero"><RunHero run={run} athleteName={isOwn ? undefined : athlete?.name} elevationGain={elevationGain} /></div>
 
       {isOwn && session.rewards && (
         <PetCheer
@@ -188,10 +188,10 @@ export default function RunDetailPage() {
           }
         />
       )}
-      <ActivityRecords items={(records ?? []).map(runRecordItem)} />
+      <div data-tour="run-records"><ActivityRecords items={(records ?? []).map(runRecordItem)} /></div>
 
       {session.polyline && (
-        <section>
+        <section data-tour="run-route">
           <SectionHeader title={t('Trasa')} />
           <div className="-mx-4 overflow-hidden">
             <Suspense fallback={<Skeleton className="h-[340px] w-full rounded-none" />}>
@@ -244,11 +244,11 @@ export default function RunDetailPage() {
         </section>
       )}
 
-      <RunInsights run={run} splits={splits} halfDelta={halfDelta} recent={recent} />
+      <div data-tour="run-insights"><RunInsights run={run} splits={splits} halfDelta={halfDelta} recent={recent} /></div>
 
       {isOwn && <CoachSummaryBanner onOpen={handleOpenSummary} />}
 
-      <RunSplits splits={splits} segments={kmSegments} />
+      <div data-tour="run-splits"><RunSplits splits={splits} segments={kmSegments} /></div>
 
       {profile && <RunElevation profile={profile} />}
 

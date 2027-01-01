@@ -99,7 +99,7 @@ export function MessageInput({ onSendMessage }: MessageInputProps) {
   };
 
   return (
-    <footer className="shrink-0 border-t border-border/60 bg-background/95 px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+    <footer data-tour="chat-input" className="shrink-0 border-t border-border/60 bg-background/95 px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
       <form onSubmit={handleSubmit} className="mx-auto max-w-3xl">
         {files.length > 0 && (
           <ul className="mb-2 flex gap-1 overflow-x-auto">

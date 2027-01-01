@@ -142,7 +142,7 @@ export default function AthletePublicProfilePage() {
 
   return (
     <div className="page space-y-6 pb-8">
-      <section className="flex flex-col items-center pt-2 text-center">
+      <section data-tour="profile-hero" className="flex flex-col items-center pt-2 text-center">
         <SocialAvatar user={summary} className="h-24 w-24 text-3xl" />
         <h2 className="mt-3 max-w-full truncate font-headline text-2xl font-bold">{title}</h2>
         {nickname && name && name !== nickname && <p className="max-w-full truncate text-sm text-muted-foreground">{name}</p>}
@@ -171,7 +171,7 @@ export default function AthletePublicProfilePage() {
 
         {bio && <p className="mt-3 max-w-sm text-[15px] leading-relaxed">{bio}</p>}
 
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+        <div data-tour="profile-actions" className="mt-4 flex flex-wrap items-center justify-center gap-2">
           {!isMe && athlete && <FriendButton athlete={athlete} />}
           {!isMe && athlete?.relation === 'friends' && (
             <Button size="sm" className="h-9 gap-1.5" onClick={() => setChallengeOpen(true)}>
@@ -213,8 +213,10 @@ export default function AthletePublicProfilePage() {
 
       {full && (
         <>
+          <div data-tour="profile-stats" className="space-y-6">
           <LevelCard gamification={full.gamification} />
           <StatsGrid data={full} />
+          </div>
           <RunningSection km={full.stats.totalRunningKm} />
           <ActivitySection days={full.activityCalendar} />
         </>
@@ -236,6 +238,7 @@ export default function AthletePublicProfilePage() {
 
       {full && (
         <>
+          <div data-tour="profile-training" className="space-y-6">
           <VolumeSection trend={full.volumeTrends} />
           <MusclesSection
             workouts={full.workoutSessions ?? []}
@@ -250,10 +253,11 @@ export default function AthletePublicProfilePage() {
           <RecentWorkoutsSection workouts={full.recentWorkouts} />
           <TopExercisesSection exercises={full.topExercises} />
           <AchievementsSection badges={full.gamification.achievementBadges ?? []} />
+          </div>
         </>
       )}
 
-      <section>
+      <section data-tour="profile-posts">
         <SectionHeader title={t('Ostatnie posty')} />
         {photos.length === 0 ? (
           <EmptyState

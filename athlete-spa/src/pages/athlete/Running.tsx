@@ -249,7 +249,8 @@ export default function RunningPage() {
 
       {/* Races with friends: live ones, or a way in for people who haven't tried. */}
       {user && !user.isGuest && (
-        <ActiveChallenges
+        <TourAnchor name="running-challenges">
+          <ActiveChallenges
           title={t('Wyzwania')}
           emptyFallback={
             <Link to="/athlete/challenges" className="row-tap flex items-center gap-3 rounded-2xl bg-card px-4 py-3.5">
@@ -267,10 +268,11 @@ export default function RunningPage() {
             </Link>
           }
         />
+        </TourAnchor>
       )}
 
       {supportsGeolocation && runningPrograms && runningPrograms.length > 0 && (
-        <section>
+        <section data-tour="running-programs">
           <SectionHeader title={t('Treningi od trenera')} />
           <div className="no-scrollbar -mx-4 flex snap-x scroll-pl-4 gap-2.5 overflow-x-auto px-4">
             {runningPrograms.map(program => (
@@ -306,7 +308,7 @@ export default function RunningPage() {
       )}
 
       {(isLoading || runs.length > 0) && (
-        <section>
+        <section data-tour="running-totals">
           <SectionHeader title={t('Łącznie')} />
           <div className="grid grid-cols-2 gap-2.5">
             <StatTile icon={Route} color="hsl(var(--run))" label={t('Dystans')} value={formatKm(stats.totalDistance, 1)} unit="km" isLoading={isLoading} />

@@ -96,7 +96,7 @@ export default function PushupsPage() {
 
   return (
     <div className="page space-y-6">
-      <section>
+      <section data-tour="pushups-hero">
         <PushupsHero
           state={state}
           today={today}
@@ -139,7 +139,7 @@ export default function PushupsPage() {
           )
         )}
 
-        <div className="mt-3 divide-y divide-border border-y border-border">
+        <div data-tour="pushups-modes" className="mt-3 divide-y divide-border border-y border-border">
           <ShortcutRow to={`${SESSION}?mode=test`} icon={Target} label={t('Test maksymalny')} detail={t('Sprawdź formę i ustaw poziom od nowa')} />
           <ShortcutRow to={`${SESSION}?mode=free`} icon={Zap} label={t('Wolny trening')} detail={t('Dowolne serie, bez wpływu na plan')} />
           <ShortcutRow
@@ -154,7 +154,7 @@ export default function PushupsPage() {
       {state.started && !isLoading && <PushupsPlan state={state} onShowLevels={() => setLevelsOpen(true)} />}
 
       {!state.started && !isLoading && (
-        <section>
+        <section data-tour="pushups-plan">
           <SectionHeader kicker={t('{count} poziomów po {days} dni', { count: LEVEL_COUNT, days: DAYS_PER_LEVEL })} title={t('Plan treningowy')} />
           <ShortcutRow icon={Layers} label={t('Zobacz wszystkie poziomy')} detail={t('Od pierwszej pompki do setki w jednej serii')} onClick={() => setLevelsOpen(true)} />
         </section>
@@ -163,9 +163,13 @@ export default function PushupsPage() {
       {sessions.length > 0 && <PushupsCharts sessions={sessions} />}
 
       {/* Before the first entry the hero already offers the test, so the log simply waits. */}
-      {!isLoading && sessions.length > 0 && <PushupsHistory sessions={sessions} onChanged={refetch} />}
+      {!isLoading && sessions.length > 0 && (
+        <div data-tour="pushups-history">
+          <PushupsHistory sessions={sessions} onChanged={refetch} />
+        </div>
+      )}
 
-      <section>
+      <section data-tour="pushups-guide">
         <SectionHeader kicker={t('Poradnik')} title={t('Jak to działa')} />
         <Accordion type="single" collapsible className="border-y border-border">
           <AccordionItem value="plan">

@@ -149,16 +149,16 @@ export default function ChallengesPage() {
         />
       ) : (
         <>
-          <Group title={tc('wyzwania', 'Zaproszenia')} items={groups.invite} accent>
+          <Group title={tc('wyzwania', 'Zaproszenia')} items={groups.invite} accent tour="challenges-invites">
             {groups.invite.map(card)}
           </Group>
-          <Group title={t('Trwające')} items={groups.active}>
+          <Group title={t('Trwające')} items={groups.active} tour="challenges-active">
             {groups.active.map(card)}
           </Group>
-          <Group title={t('Czekają na odpowiedź')} items={groups.sent}>
+          <Group title={t('Czekają na odpowiedź')} items={groups.sent} tour="challenges-sent">
             {groups.sent.map(card)}
           </Group>
-          <Group title={t('Historia')} items={groups.history}>
+          <Group title={t('Historia')} items={groups.history} tour="challenges-history">
             {history.map(card)}
           </Group>
           {!showAllHistory && groups.history.length > HISTORY_PREVIEW && (
@@ -169,7 +169,7 @@ export default function ChallengesPage() {
         </>
       )}
 
-      <section className="rounded-2xl bg-card/60 p-4 text-xs leading-relaxed text-muted-foreground">
+      <section data-tour="challenges-rules" className="rounded-2xl bg-card/60 p-4 text-xs leading-relaxed text-muted-foreground">
         <p className="mb-1 text-sm font-semibold text-foreground">{t('Zasady')}</p>
         {t(
           'Wyścig startuje, gdy znajomy przyjmie wyzwanie. Liczą się biegi zapisane w aplikacji. Biegów ze Stravy nie doliczamy, bo jej zasady nie pozwalają pokazywać ich innym osobom. Wygrywa ten, kto pierwszy przebiegnie zadany dystans. Jeśli do terminu nikt nie dobiegnie do celu, wygrywa ten, kto przebiegł więcej. Zwycięzca dostaje FitCoiny.'
@@ -190,16 +190,19 @@ function Group({
   title,
   items,
   accent,
+  tour,
   children,
 }: {
   title: string;
   items: ChallengeView[];
   accent?: boolean;
+  /** `data-tour` name for the first-run tour (see `lib/tours/tours.ts`). */
+  tour?: string;
   children: ReactNode;
 }) {
   if (items.length === 0) return null;
   return (
-    <section>
+    <section data-tour={tour}>
       <SectionHeader title={title} count={items.length} accent={accent} />
       <ul className="stagger-rise space-y-3">{children}</ul>
     </section>

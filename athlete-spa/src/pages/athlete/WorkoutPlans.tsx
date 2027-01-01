@@ -521,7 +521,7 @@ function ArchivedPlanCard({
 /** Every public plan, offered when the athlete has no plan of their own under way. */
 function PublicPlansSection({ plans, onSelect }: { plans: TrainingPlan[]; onSelect: (plan: TrainingPlan) => void }) {
   return (
-    <section>
+    <section data-tour="workoutplans-public">
       <SectionHeader title={t('Plany publiczne')} count={plans.length} />
       <PlanBento plans={plans} onSelect={onSelect} />
     </section>
@@ -694,7 +694,7 @@ export default function AthleteWorkoutPlansPage() {
   return (
     <div className={SHELL}>
       <Tabs value={tab} onValueChange={setTab} className="space-y-5">
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList data-tour="workoutplans-tabs" className="grid w-full grid-cols-2">
           <TabsTrigger value="active">{t('Aktywne')}</TabsTrigger>
           <TabsTrigger value="archived">
             {archivedPlans.length > 0
@@ -708,7 +708,7 @@ export default function AthleteWorkoutPlansPage() {
             <>
               {activePublicCard}
               {publicPlansSection}
-              <section className="relative overflow-hidden rounded-2xl bg-primary p-6 text-primary-foreground ring-1 ring-inset ring-white/10">
+              <section data-tour="workoutplans-coach" className="relative overflow-hidden rounded-2xl bg-primary p-6 text-primary-foreground ring-1 ring-inset ring-white/10">
                 <div className="relative">
                   <p className="text-xs font-semibold text-primary-foreground/75">{t('Profesjonalne wsparcie')}</p>
                   <h2 className="mt-2 font-display text-5xl font-bold uppercase leading-[1.05]">{t('Plan szyty na miarę')}</h2>

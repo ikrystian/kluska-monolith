@@ -244,7 +244,7 @@ export default function ProgressPage() {
                 </TabsList>
 
                 {/* Volume Tab */}
-                <TabsContent value="volume">
+                <TabsContent value="volume" data-tour="progress-volume">
                     <Card>
                         <CardHeader>
                             <CardTitle>{t('Trendy objętości treningowej')}</CardTitle>
@@ -551,7 +551,7 @@ export default function ProgressPage() {
 
             {/* Top Exercises */}
             {data?.summary?.topExercises && data.summary.topExercises.length > 0 && (
-                <section>
+                <section data-tour="progress-top">
                     <SectionHeader title={t('Najwięcej objętości')} />
                     <div className="stagger-rise divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
                         {data.summary.topExercises.map((exercise, index) => (

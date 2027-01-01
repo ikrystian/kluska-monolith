@@ -178,7 +178,7 @@ export function FriendsFeed({ meSummary, onProfileClick, onOpenPeople, onCreateP
       )}
 
       {!isFeedLoading && !hasError && filterChips.length > 2 && (
-        <FilterChips chips={filterChips} value={filter} onChange={setFilter} label={t('Filtruj aktywność')} />
+        <FilterChips data-tour="feed-filters" chips={filterChips} value={filter} onChange={setFilter} label={t('Filtruj aktywność')} />
       )}
 
       {hasError ? (

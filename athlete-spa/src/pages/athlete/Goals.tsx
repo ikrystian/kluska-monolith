@@ -277,7 +277,7 @@ export default function GoalsAndRewardsPage() {
           </section>
         </TabsContent>
 
-        <TabsContent value="rewards" className="mt-0 space-y-4">
+        <TabsContent value="rewards" data-tour="goals-rewards" className="mt-0 space-y-4">
           <SectionHeader
             title={t('Dostępne Nagrody')}
             action={
@@ -297,7 +297,7 @@ export default function GoalsAndRewardsPage() {
           />
         </TabsContent>
 
-        <TabsContent value="ranking" className="mt-0">
+        <TabsContent value="ranking" data-tour="goals-ranking" className="mt-0">
           <LeaderboardCard
             leaderboard={leaderboard}
             isLoading={leaderboardLoading}

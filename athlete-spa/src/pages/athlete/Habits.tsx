@@ -898,7 +898,7 @@ export default function HabitsPage() {
                         ))}
                     </div>
                 ) : hasHabits ? (
-                    <div className="space-y-3">
+                    <div data-tour="habits-list" className="space-y-3">
                         <AnimatePresence>
                             {habits.map((habit, index) => (
                                 <motion.article key={habit.id} custom={index} {...listItemMotion} className="overflow-hidden rounded-2xl bg-card">

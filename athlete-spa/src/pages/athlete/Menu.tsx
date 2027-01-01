@@ -325,13 +325,17 @@ export default function MenuPage() {
     <div className="page space-y-6 pb-8 pt-4!">
       <div className="stagger-rise space-y-6">
         {shortcutLeaves.length === SHORTCUT_COUNT && <Shortcuts leaves={shortcutLeaves} snow={snow} />}
-        {trainerId && <TrainerBanner trainerId={trainerId} />}
+        {trainerId && (
+          <div data-tour="menu-trainer">
+            <TrainerBanner trainerId={trainerId} />
+          </div>
+        )}
 
         {groups.map(group => (
           <DirectorySection key={group.label} title={group.label} color={group.color} leaves={group.items} />
         ))}
 
-        <section aria-labelledby="menu-account">
+        <section aria-labelledby="menu-account" data-tour="menu-account">
           <SectionTitle id="menu-account" color="hsl(var(--primary))">{t('Konto')}</SectionTitle>
           <div className={cn(CARD, 'grid grid-cols-1')}>
             <ProfileRow snow={snow} />

@@ -85,6 +85,7 @@ export default function HydrationPage() {
   return (
     <div className="page space-y-5">
       <DayStrip
+        data-tour="hydration-days"
         date={date}
         max={today}
         onChange={next => setPicked(next === today ? null : next)}
@@ -108,8 +109,12 @@ export default function HydrationPage() {
       ) : (
         <>
           <div className="space-y-3">
-            <HydrationHero totalMl={totalMl} goalMl={goalMl} isToday={isToday} isLoading={isLoading} onEditGoal={() => setSettingsOpen(true)} />
-            <PortionButtons portions={portions} onAdd={ml => drink(ml)} onOther={() => openDrink({ amountMl: portions[0] })} />
+            <div data-tour="hydration-hero">
+              <HydrationHero totalMl={totalMl} goalMl={goalMl} isToday={isToday} isLoading={isLoading} onEditGoal={() => setSettingsOpen(true)} />
+            </div>
+            <div data-tour="hydration-portions">
+              <PortionButtons portions={portions} onAdd={ml => drink(ml)} onOther={() => openDrink({ amountMl: portions[0] })} />
+            </div>
             {extraMl > 0 && (
               <p className="flex items-start gap-2.5 pt-1 text-sm leading-snug text-muted-foreground">
                 <Dumbbell aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-run" />
@@ -120,7 +125,7 @@ export default function HydrationPage() {
             )}
           </div>
 
-          <section>
+          <section data-tour="hydration-drinks">
             <SectionHeader title={isToday ? t('Dzisiejsze napoje') : t('Napoje tego dnia')} count={entries.length} />
             {isLoading ? (
               <div className="space-y-2">
@@ -159,9 +164,11 @@ export default function HydrationPage() {
         </>
       )}
 
-      <HydrationHistory days={days} today={today} goalMl={currentGoalMl} isLoading={hydration.isHistoryLoading} />
+      <div data-tour="hydration-history">
+        <HydrationHistory days={days} today={today} goalMl={currentGoalMl} isLoading={hydration.isHistoryLoading} />
+      </div>
 
-      <section>
+      <section data-tour="hydration-settings">
         <SectionHeader title={t('Ustawienia')} />
         <div className="divide-y divide-border border-y border-border">
           {[

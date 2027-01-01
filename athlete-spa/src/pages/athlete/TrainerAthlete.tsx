@@ -80,7 +80,7 @@ export default function TrainerAthletePage() {
 
   return (
     <div className="page space-y-6 pb-24">
-      <section>
+      <section data-tour="trainerathlete-hero">
         <div className="flex items-center gap-4">
           <SocialAvatar
             user={{ displayName: athlete.name, avatarUrl: athlete.avatarUrl ?? profile?.user.avatarUrl }}
@@ -118,23 +118,23 @@ export default function TrainerAthletePage() {
 
       {/* The tab lives in the URL, so going back from a workout returns to the list it was opened from. */}
       <Tabs value={tab} onValueChange={value => setSearchParams({ tab: value }, { replace: true })}>
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList data-tour="trainerathlete-tabs" className="grid w-full grid-cols-4">
           {TABS.map(item => (
             <TabsTrigger key={item.value} value={item.value} className="min-w-0 px-1 text-[13px]">
               {item.label}
             </TabsTrigger>
           ))}
         </TabsList>
-        <TabsContent value="overview" className="mt-5">
+        <TabsContent data-tour="trainerathlete-content" value="overview" className="mt-5">
           <AthleteOverviewTab athleteId={athlete.id} profile={profile} fallback={pending} />
         </TabsContent>
-        <TabsContent value="workouts" className="mt-5">
+        <TabsContent data-tour="trainerathlete-content" value="workouts" className="mt-5">
           <AthleteWorkoutsTab athleteId={athlete.id} />
         </TabsContent>
-        <TabsContent value="nutrition" className="mt-5">
+        <TabsContent data-tour="trainerathlete-content" value="nutrition" className="mt-5">
           <AthleteNutritionTab athleteId={athlete.id} />
         </TabsContent>
-        <TabsContent value="rewards" className="mt-5">
+        <TabsContent data-tour="trainerathlete-content" value="rewards" className="mt-5">
           {profile ? <AthleteRewardsTab gamification={profile.gamification} /> : pending}
         </TabsContent>
       </Tabs>

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Ghost, Settings, Snowflake, Sparkles, UserCog, type LucideIcon } from 'lucide-react';
+import { Ghost, MessageSquareText, Settings, Snowflake, Sparkles, UserCog, type LucideIcon } from 'lucide-react';
 import {
   Card,
   CardContent,
@@ -19,6 +19,7 @@ interface AppSettings {
   snowEnabled: boolean;
   trainerSignupEnabled: boolean;
   featuredTrainerEnabled: boolean;
+  workoutSummaryEnabled: boolean;
 }
 
 interface SettingToggle {
@@ -86,7 +87,25 @@ const TRAINERS: SettingToggle[] = [
   },
 ];
 
+const WORKOUTS: SettingToggle[] = [
+  {
+    key: 'workoutSummaryEnabled',
+    id: 'workout-summary-enabled',
+    title: 'Podsumowanie po treningu',
+    icon: MessageSquareText,
+    description:
+      'Po zapisaniu treningu siłowego trener AI pisze jego podsumowanie i pokazuje je sportowcowi. Gdy wyłączone, nowe podsumowania nie powstają, a gotowe nadal można otworzyć w historii. Podsumowań biegów to nie dotyczy.',
+    enabledMessage: 'Podsumowania treningów zostały włączone.',
+    disabledMessage: 'Podsumowania treningów zostały wyłączone.',
+  },
+];
+
 const GROUPS: SettingGroup[] = [
+  {
+    title: 'Treningi',
+    description: 'Co dzieje się po zakończeniu treningu.',
+    toggles: WORKOUTS,
+  },
   {
     title: 'Konta',
     description: 'Co użytkownicy mogą zmienić w swoim koncie.',

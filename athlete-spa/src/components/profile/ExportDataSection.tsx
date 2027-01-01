@@ -20,7 +20,7 @@ export function ExportDataSection() {
     });
 
   return (
-    <SettingsGroup title={t('Twoje dane')} footer={t('Trasę biegu pobierzesz jako GPX na ekranie tego biegu.')}>
+    <SettingsGroup title={t('Twoje dane')} tour="settings-export" footer={t('Trasę biegu pobierzesz jako GPX na ekranie tego biegu.')}>
       <SettingsRow
         icon={FileDown}
         color="hsl(var(--chart-4))"

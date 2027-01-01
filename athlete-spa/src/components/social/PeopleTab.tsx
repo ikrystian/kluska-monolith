@@ -88,6 +88,7 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
 
       {!term && !isLoading && !athletesError && (
         <FilterChips
+          data-tour="people-filters"
           chips={filterChips.filter(chip => chip.show)}
           value={activeSegment}
           onChange={setSegment}
@@ -122,7 +123,7 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
       ) : (
         <>
           {showIncoming && (
-            <SocialSection title={t('Zaproszenia')} count={incoming.length} accent>
+            <SocialSection title={t('Zaproszenia')} count={incoming.length} accent tour="people-invites">
               <PersonList>
                 {incoming.map(invite => {
                   const busy = pendingKey === invite.friendshipId;
@@ -161,7 +162,7 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
           )}
 
           {showNearby && (
-            <SocialSection title={t('Blisko Ciebie')} count={suggestions.length}>
+            <SocialSection title={t('Blisko Ciebie')} count={suggestions.length} tour="people-nearby">
               <ul className="no-scrollbar -mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4">
                 {suggestions.map(a => (
                   <li
@@ -191,7 +192,7 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
           )}
 
           {showFriends && (
-            <SocialSection title={t('Twoi znajomi')} count={friends.length}>
+            <SocialSection title={t('Twoi znajomi')} count={friends.length} tour="people-friends">
               {friends.length === 0 ? (
                 <div className="flex items-center gap-3 rounded-2xl bg-card p-4">
                   <Users className="h-5 w-5 shrink-0 text-muted-foreground" />
@@ -281,7 +282,7 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
           )}
 
           {showOthers && (
-            <SocialSection title={t('Inni sportowcy')} count={others.length}>
+            <SocialSection title={t('Inni sportowcy')} count={others.length} tour="people-others">
               <PersonList>
                 {(showAllOthers ? others : others.slice(0, OTHERS_PREVIEW)).map(a => (
                   <PersonRow key={a.userId} user={a} onProfileClick={onProfileClick} meta={<Location athlete={a} />}>

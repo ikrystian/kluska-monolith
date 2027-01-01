@@ -77,7 +77,7 @@ export function MessageList({
   const isTrainer = contact.role === 'trainer';
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4">
+    <div data-tour="chat-messages" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4">
       {isLoading && messages.length === 0 ? (
         <div className="flex h-48 items-center justify-center">
           <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />

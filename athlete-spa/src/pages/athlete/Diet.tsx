@@ -105,7 +105,7 @@ function NoPlanNotice({ hasTrainer }: { hasTrainer: boolean }) {
 
 function ShoppingListCard() {
     return (
-        <Link to="/athlete/shopping-list" className="press-card flex items-center gap-4 border-y border-border py-3">
+        <Link to="/athlete/shopping-list" data-tour="diet-shopping" className="press-card flex items-center gap-4 border-y border-border py-3">
             <span className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-neutral-900">
                 <img src={photos.mealPrep} alt="" aria-hidden loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
             </span>
@@ -123,7 +123,7 @@ function DietArticles({ articles, orderedCategories, isLoading }: { articles: Ar
     if (!isLoading && articles.length === 0) return null;
 
     return (
-        <section>
+        <section data-tour="diet-articles">
             <SectionHeader title={t('Dieta i suplementacja')} href={DIET_ARTICLES_HREF} />
             <div className="grid gap-3">
                 {isLoading && articles.length === 0
@@ -309,6 +309,7 @@ export default function AthleteDietPage() {
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -8 }}
                         transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        data-tour="diet-day"
                         className="space-y-3"
                     >
                         <DaySummary dayNumber={activeDay.dayNumber} totals={totals} mealCount={activeDay.meals.length} goal={diary?.goal} />

@@ -241,7 +241,7 @@ export default function PetPage() {
 
   return (
     <div className="page">
-      <StageFrame>
+      <StageFrame tour="pet-stage">
         <PetStage
           pet={pet}
           look={lookWith(selected, state, pet)}
@@ -295,11 +295,13 @@ export default function PetPage() {
         )}
       </button>
 
-      <PetNeeds pet={pet} onFeed={openFood} onPlay={openToys} />
+      <div data-tour="pet-needs">
+        <PetNeeds pet={pet} onFeed={openFood} onPlay={openToys} />
+      </div>
 
       <div ref={shelfTop} aria-hidden style={{ scrollMarginTop: 'calc(var(--app-top) + var(--stage-h, 0px))' }} />
       <Tabs value={shelf} onValueChange={next => openShelf(next as PetItemCategory)}>
-        <TabsList className="sticky top-[calc(var(--stage-h,0px)-1px)] z-10 -mx-4 flex h-12 bg-background px-4">
+        <TabsList data-tour="pet-shelf-tabs" className="sticky top-[calc(var(--stage-h,0px)-1px)] z-10 -mx-4 flex h-12 bg-background px-4">
           {SHELVES.map(entry => (
             <TabsTrigger key={entry} value={entry} className="flex-1 px-1">
               {CATEGORY_META[entry].label}
@@ -307,7 +309,7 @@ export default function PetPage() {
           ))}
         </TabsList>
         {SHELVES.map(entry => (
-          <TabsContent key={entry} value={entry} className="mt-4">
+          <TabsContent key={entry} data-tour="pet-shelf" value={entry} className="mt-4">
             <PetShelf category={entry} state={state} pet={pet} selectedKey={selectedKey} onSelect={select} />
           </TabsContent>
         ))}
@@ -322,7 +324,7 @@ export default function PetPage() {
           {/* Miejsce na pasek, żeby nie zasłonił ostatniego rzędu. */}
           <div aria-hidden className="h-20" />
           <div className="app-column fixed inset-x-0 bottom-[var(--app-bottom)] z-30 px-3 pb-2 group-has-[#mini-player]/chrome:bottom-[calc(var(--app-bottom)+4rem)]">
-            <div className="animate-slide-in-up">
+            <div data-tour="pet-actions" className="animate-slide-in-up">
               <PetActionBar
                 item={selected}
                 state={state}

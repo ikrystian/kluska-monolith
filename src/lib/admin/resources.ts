@@ -1495,7 +1495,7 @@ export const ADMIN_RESOURCES: AdminResource[] = [
     title: ['key'],
     search: ['key'],
     sort: ['key', 1],
-    columns: ['halloweenEnabled', 'snowEnabled', 'trainerSignupEnabled', 'featuredTrainerEnabled', 'updatedAt'],
+    columns: ['halloweenEnabled', 'snowEnabled', 'trainerSignupEnabled', 'featuredTrainerEnabled', 'workoutSummaryEnabled', 'updatedAt'],
     readOnly: ['key'],
     fields: {
       key: { label: 'Klucz' },
@@ -1503,6 +1503,7 @@ export const ADMIN_RESOURCES: AdminResource[] = [
       snowEnabled: { label: 'Padający śnieg' },
       trainerSignupEnabled: { label: 'Zmiana konta na trenera' },
       featuredTrainerEnabled: { label: 'Wyróżniony trener' },
+      workoutSummaryEnabled: { label: 'Podsumowanie treningu AI' },
     },
     page: { href: '/admin/settings', label: 'Ustawienia' },
     canCreate: false,

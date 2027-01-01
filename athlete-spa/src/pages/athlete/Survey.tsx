@@ -125,7 +125,7 @@ export default function AthleteSurveyPage() {
   return (
     <div className="page space-y-4">
 
-      <header>
+      <header data-tour="survey-header">
         <p className="text-xs font-semibold text-primary">{t('Ankieta od trenera · {name}', { name: survey.trainerName })}</p>
         <h1 className="mt-1 font-headline text-3xl font-bold leading-tight tracking-tight">{survey.title}</h1>
         {survey.description && <p className="mt-2 text-sm text-muted-foreground">{survey.description}</p>}
@@ -141,6 +141,7 @@ export default function AthleteSurveyPage() {
         <EmptyState icon={Lock} title={t('Ta ankieta jest już zamknięta')} />
       ) : (
         <form
+          data-tour="survey-questions"
           ref={formRef}
           noValidate
           className="space-y-4"
@@ -226,7 +227,7 @@ export default function AthleteSurveyPage() {
           })}
 
           <div className="pt-2">
-            <Button type="submit" size="lg" className="h-12 w-full" disabled={saving}>
+            <Button data-tour="survey-submit" type="submit" size="lg" className="h-12 w-full" disabled={saving}>
               {saving ? t('Wysyłanie…') : t('Wyślij odpowiedzi')}
             </Button>
             {attempted && (missingRequired.length > 0 || nothingAnswered) && (

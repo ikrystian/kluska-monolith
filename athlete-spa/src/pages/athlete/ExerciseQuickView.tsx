@@ -65,7 +65,7 @@ export default function ExerciseQuickViewPage() {
 
   return (
     <div className="page space-y-6">
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-secondary">
+      <div data-tour="exercise-media" className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-secondary">
         {mediaUrl &&
           (isVideo ? (
             <video src={mediaUrl} className="h-full w-full object-contain" autoPlay loop muted playsInline controls />
@@ -74,7 +74,7 @@ export default function ExerciseQuickViewPage() {
           ))}
       </div>
 
-      <div className="space-y-3">
+      <div data-tour="exercise-title" className="space-y-3">
         <p className="eyebrow">{t('Ćwiczenie z maszyny')}</p>
         <h1 className="font-display text-5xl font-bold uppercase leading-tight">{displayName}</h1>
         <div className="flex flex-wrap gap-2">
@@ -86,7 +86,7 @@ export default function ExerciseQuickViewPage() {
         </div>
       </div>
 
-      <div className="space-y-3">
+      <div data-tour="exercise-actions" className="space-y-3">
         {!activeWorkout && (
           <Button
             size="lg"
@@ -108,7 +108,7 @@ export default function ExerciseQuickViewPage() {
       </div>
 
       {steps && (
-        <section>
+        <section data-tour="exercise-steps">
           <SectionHeader title={t('Instrukcje')} />
           <p className="whitespace-pre-wrap text-sm leading-relaxed text-muted-foreground">{steps}</p>
         </section>

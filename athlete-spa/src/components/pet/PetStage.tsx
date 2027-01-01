@@ -18,7 +18,7 @@ const STROKE_PX = 90;
  * Przyklejona scena na całą szerokość ekranu. Jej wysokość trafia do
  * `--stage-h` na rodzicu, żeby półki pod spodem wiedziały, gdzie się zatrzymać.
  */
-export function StageFrame({ children }: { children: ReactNode }) {
+export function StageFrame({ children, tour }: { children: ReactNode; tour?: string }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -33,7 +33,7 @@ export function StageFrame({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div ref={ref} className="sticky top-0 z-20 -mx-4 -mt-2">
+    <div ref={ref} data-tour={tour} className="sticky top-0 z-20 -mx-4 -mt-2">
       {children}
     </div>
   );

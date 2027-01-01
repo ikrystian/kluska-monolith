@@ -175,16 +175,16 @@ export default function AthleteTemplatesPage() {
     <div className="page space-y-4">
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList data-tour="templates-tabs" className="grid w-full grid-cols-2">
           <TabsTrigger value="workouts">{t('Treningi')}</TabsTrigger>
           <TabsTrigger value="plans">{t('Plany')}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="workouts" className="space-y-4">
-          <Button className="w-full" onClick={() => setView('new-workout')}>
+          <Button data-tour="templates-new-workout" className="w-full" onClick={() => setView('new-workout')}>
             <PlusCircle /> {t('Nowy Trening')}
           </Button>
-          <div className="space-y-3">
+          <div data-tour="templates-list" className="space-y-3">
             {workoutsLoading ? <Skeleton className="h-32 w-full rounded-2xl" /> : (
               <AnimatePresence>
                 {workouts?.map((workout, index) => (
@@ -222,7 +222,7 @@ export default function AthleteTemplatesPage() {
         </TabsContent>
 
         <TabsContent value="plans" className="space-y-4">
-          <Button className="w-full" onClick={() => setView('new-plan')}>
+          <Button data-tour="templates-new-plan" className="w-full" onClick={() => setView('new-plan')}>
             <PlusCircle /> {t('Nowy Plan')}
           </Button>
           <div className="space-y-3">

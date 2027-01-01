@@ -266,16 +266,22 @@ export function HealthOverview({ athleteId, readOnly = false }: HealthOverviewPr
   return (
     <div className="space-y-4">
       <FilterChips
+        data-tour="health-range"
         label={t('Okres')}
         chips={RANGES.map(range => ({ id: range.id, label: range.label }))}
         value={rangeId}
         onChange={setRangeId}
       />
 
-      <TodayTiles summary={summary.data} state={summaryState} />
+      <div data-tour="health-today">
+        <TodayTiles summary={summary.data} state={summaryState} />
+      </div>
 
-      <HealthActivityCard days={days} state={dailyState} />
+      <div data-tour="health-activity">
+        <HealthActivityCard days={days} state={dailyState} />
+      </div>
 
+      <div data-tour="health-sleep">
       <HealthSleepCard
         lastSleep={summary.data?.lastSleep}
         isLastSleepLoading={summary.isLoading && !summary.data}
@@ -284,12 +290,19 @@ export function HealthOverview({ athleteId, readOnly = false }: HealthOverviewPr
         to={to}
         state={stateOf(sleep)}
       />
+      </div>
 
-      <HealthRecoveryCard days={days} state={dailyState} />
+      <div data-tour="health-recovery">
+        <HealthRecoveryCard days={days} state={dailyState} />
+      </div>
 
-      <BodyCard summary={summary.data} state={summaryState} showLink={!viewOnly} />
+      <div data-tour="health-body">
+        <BodyCard summary={summary.data} state={summaryState} showLink={!viewOnly} />
+      </div>
 
-      <RecentWorkouts workouts={workouts.data} from={from} to={to} state={stateOf(workouts)} />
+      <div data-tour="health-workouts">
+        <RecentWorkouts workouts={workouts.data} from={from} to={to} state={stateOf(workouts)} />
+      </div>
 
       <p className="px-1 text-center text-xs text-muted-foreground">{t('Dane poglądowe — nie służą do diagnozy.')}</p>
     </div>

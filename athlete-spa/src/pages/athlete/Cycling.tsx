@@ -87,7 +87,7 @@ export default function CyclingPage() {
 
   return (
     <div className="page space-y-6">
-      <section className="grid grid-cols-[1fr_auto] gap-2.5">
+      <section data-tour="cycling-start" className="grid grid-cols-[1fr_auto] gap-2.5">
         <button
           type="button"
           onClick={openManual}
@@ -113,7 +113,7 @@ export default function CyclingPage() {
       </section>
 
       {(isLoading || rides.length > 0) && (
-        <section>
+        <section data-tour="cycling-totals">
           <SectionHeader title={t('Łącznie')} />
           <div className="grid grid-cols-2 gap-2.5">
             <StatTile color={RIDE_COLOR} icon={Bike} label={t('Jazdy')} value={String(stats.count)} isLoading={isLoading} />
@@ -131,7 +131,7 @@ export default function CyclingPage() {
         </section>
       )}
 
-      <section>
+      <section data-tour="cycling-history">
         <SectionHeader title={t('Historia')} />
         {isLoading ? (
           <div className="space-y-px overflow-hidden rounded-2xl bg-card">

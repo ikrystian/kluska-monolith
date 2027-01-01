@@ -767,6 +767,7 @@ export function HealthIntegrationsSection() {
     <>
       <SettingsGroup
         title={t('Dane o zdrowiu')}
+        tour="settings-health"
         footer={t('Dane o zdrowiu widzisz tylko Ty, dopóki nie włączysz udostępniania trenerowi.')}
       >
         {renewSource && (

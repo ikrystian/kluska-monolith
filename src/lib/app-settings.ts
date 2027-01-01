@@ -10,6 +10,8 @@ export interface AppSettingsData {
   trainerSignupEnabled: boolean;
   /** The featured trainer section on the athlete app's trainers screen. */
   featuredTrainerEnabled: boolean;
+  /** The AI coach's summary of a finished workout. */
+  workoutSummaryEnabled: boolean;
 }
 
 const SETTINGS_TTL_MS = 5 * 60_000;
@@ -20,6 +22,7 @@ const DEFAULTS: AppSettingsData = {
   // Chwilowo zablokowane; admin włącza w /admin/settings.
   trainerSignupEnabled: false,
   featuredTrainerEnabled: false,
+  workoutSummaryEnabled: true,
 };
 
 function toSettingsData(doc: Partial<AppSettingsData> | null): AppSettingsData {
@@ -28,6 +31,7 @@ function toSettingsData(doc: Partial<AppSettingsData> | null): AppSettingsData {
     snowEnabled: doc?.snowEnabled ?? DEFAULTS.snowEnabled,
     trainerSignupEnabled: doc?.trainerSignupEnabled ?? DEFAULTS.trainerSignupEnabled,
     featuredTrainerEnabled: doc?.featuredTrainerEnabled ?? DEFAULTS.featuredTrainerEnabled,
+    workoutSummaryEnabled: doc?.workoutSummaryEnabled ?? DEFAULTS.workoutSummaryEnabled,
   };
 }
 

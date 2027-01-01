@@ -12,8 +12,8 @@ import { jsonWithEtag } from '@/lib/http-cache';
  */
 export async function GET(request: NextRequest) {
   try {
-    const { halloweenEnabled, snowEnabled, trainerSignupEnabled, featuredTrainerEnabled } = await getAppSettings();
-    return jsonWithEtag(request, { halloweenEnabled, snowEnabled, trainerSignupEnabled, featuredTrainerEnabled });
+    const { halloweenEnabled, snowEnabled, trainerSignupEnabled, featuredTrainerEnabled, workoutSummaryEnabled } = await getAppSettings();
+    return jsonWithEtag(request, { halloweenEnabled, snowEnabled, trainerSignupEnabled, featuredTrainerEnabled, workoutSummaryEnabled });
   } catch (error) {
     console.error('GET /api/public/settings error:', error);
     return NextResponse.json({ error: 'Nie udało się pobrać ustawień.' }, { status: 500 });

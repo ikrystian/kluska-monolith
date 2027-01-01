@@ -103,7 +103,7 @@ export default function WorkoutDetailsPage() {
     return (
         <div className="page space-y-6">
             {/* Hero: what it is, and the one thing to do with it */}
-            <section className="overflow-hidden rounded-2xl bg-primary text-primary-foreground ring-1 ring-inset ring-white/10">
+            <section data-tour="workout-hero" className="overflow-hidden rounded-2xl bg-primary text-primary-foreground ring-1 ring-inset ring-white/10">
                 {coverUrl && <img src={coverUrl} alt="" className="h-40 w-full object-cover" />}
                 <div className="p-4">
                     <p className="text-[13px] font-semibold opacity-80">
@@ -129,7 +129,7 @@ export default function WorkoutDetailsPage() {
             </section>
 
             {/* Actions */}
-            <section>
+            <section data-tour="workout-actions">
                 <div className="grid grid-cols-2 gap-2.5">
                     <Button
                         variant="secondary"
@@ -163,7 +163,7 @@ export default function WorkoutDetailsPage() {
             <ScheduleWorkoutDialog workout={workout} open={isScheduleOpen} onOpenChange={setIsScheduleOpen} />
 
             {workout.description && (
-                <section>
+                <section data-tour="workout-description">
                     <SectionHeader title={t('Opis')} />
                     <p className="rounded-2xl bg-card p-4 text-sm leading-relaxed text-muted-foreground">
                         {workout.description}
@@ -172,7 +172,7 @@ export default function WorkoutDetailsPage() {
             )}
 
             {/* Exercises */}
-            <section>
+            <section data-tour="workout-plan">
                 <SectionHeader title={t('Plan')} note={exerciseCount(workout.exerciseSeries.length)} />
                 <ol className="stagger-rise space-y-3">
                     {workout.exerciseSeries.map((series, index) => (

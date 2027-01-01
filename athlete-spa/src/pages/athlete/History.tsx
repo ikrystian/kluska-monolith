@@ -363,6 +363,7 @@ export default function HistoryPage() {
 
       <div className="flex items-center gap-2">
         <FilterChips
+          data-tour="history-filters"
           className="mr-0 min-w-0 flex-1 pr-0"
           label={t('Rodzaj aktywności')}
           chips={FILTERS.map(f => ({ id: f.value, label: f.label, dot: f.dot }))}

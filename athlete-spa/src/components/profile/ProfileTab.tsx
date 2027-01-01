@@ -141,7 +141,7 @@ export function ProfileTab({
   return (
     <div className="space-y-5">
       {user?.isGuest ? (
-        <div className="flex flex-col gap-3 border-l-[3px] border-primary py-1 pl-4">
+        <div data-tour="you-guest" className="flex flex-col gap-3 border-l-[3px] border-primary py-1 pl-4">
           <div className="flex items-start gap-3">
             <div className="space-y-1">
               <p className="eyebrow flex items-center gap-1.5"><UserPlus className="h-3.5 w-3.5" /> {t('Konto gościa')}</p>
@@ -155,10 +155,16 @@ export function ProfileTab({
           </Button>
         </div>
       ) : (
-        userProfile && <ProfileCompleteness steps={steps} />
+        userProfile && (
+          <div data-tour="you-completeness">
+            <ProfileCompleteness steps={steps} />
+          </div>
+        )
       )}
 
-      <ProfileSummary />
+      <div data-tour="you-summary">
+        <ProfileSummary />
+      </div>
 
       <div data-tour="you-profile">
         <SettingsGroup title={t('Twój profil')}>

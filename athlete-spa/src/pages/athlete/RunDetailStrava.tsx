@@ -242,7 +242,7 @@ export default function RunDetailStravaPage() {
 
   return (
     <div className="page space-y-6">
-      <RunHero
+      <div data-tour="run-hero"><RunHero
         run={run}
         elevationGain={activity.total_elevation_gain ?? null}
         badge={
@@ -253,12 +253,12 @@ export default function RunDetailStravaPage() {
             Strava
           </span>
         }
-      />
+      /></div>
 
       <ActivityRecords items={(records ?? []).map(runRecordItem)} />
 
       {routePolyline && (
-        <section>
+        <section data-tour="run-route">
           <SectionHeader title={t('Trasa')} />
           <div className="-mx-4 overflow-hidden">
             <Suspense fallback={<Skeleton className="h-[340px] w-full rounded-none" />}>
@@ -285,7 +285,7 @@ export default function RunDetailStravaPage() {
         />
       )}
 
-      <section className="rule space-y-4 pt-4">
+      <section data-tour="run-strava-extra" className="rule space-y-4 pt-4">
         {social.length > 0 && (
           <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
             {social.map(({ icon: Icon, text }) => (

@@ -205,6 +205,7 @@ export function IntegrationsSection({
   return (
     <SettingsGroup
       title={t('Integracje')}
+      tour="settings-integrations"
       footer={t('Biegi ze Stravy pobierasz przyciskiem na ekranie Bieganie. Spotify pozwala sterować muzyką podczas treningu.')}
     >
       <SettingsRow

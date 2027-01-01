@@ -162,7 +162,7 @@ export default function ArticlePage() {
   };
 
   return (
-    <article className="pb-28">
+    <article data-tour="kza-article" className="pb-28">
       <div
         className="fixed inset-x-0 top-0 z-50 h-[calc(env(safe-area-inset-top)+3px)] origin-left bg-primary transition-transform duration-200 ease-out"
         style={{ transform: `scaleX(${progress})` }}
@@ -196,7 +196,7 @@ export default function ArticlePage() {
       </div>
 
       <div className="relative z-10 -mt-6 rounded-t-3xl bg-background px-4 pt-6">
-        <header>
+        <header data-tour="kza-title">
           <Link to={`${BASE_PATH}?category=${encodeURIComponent(category)}`} className="inline-block">
             <CategoryPill label={category} color={color} />
           </Link>
@@ -265,7 +265,7 @@ export default function ArticlePage() {
               </p>
             </div>
           </div>
-          <Button size="sm" variant="outline" className="shrink-0 gap-1.5" onClick={share}>
+          <Button data-tour="kza-share" size="sm" variant="outline" className="shrink-0 gap-1.5" onClick={share}>
             <Share2 className="h-4 w-4" />
             {t('Udostępnij')}
           </Button>
@@ -273,7 +273,7 @@ export default function ArticlePage() {
       </div>
 
       {related.length > 0 && (
-        <section className="mx-auto mt-12 max-w-4xl px-5">
+        <section data-tour="kza-related" className="mx-auto mt-12 max-w-4xl px-5">
           <SectionHeader title={t('Czytaj dalej')} href={BASE_PATH} linkLabel={t('Wszystkie')} />
           <div className="stagger-rise grid gap-3">
             {related.map(item => (
@@ -307,7 +307,7 @@ function RecipeCard({ article, onAdd }: { article: Article; onAdd: () => void })
     : [];
 
   return (
-    <section className="mt-6 rounded-2xl bg-card p-4" aria-label={t('Wartości odżywcze')}>
+    <section data-tour="kza-nutrition" className="mt-6 rounded-2xl bg-card p-4" aria-label={t('Wartości odżywcze')}>
       <div className="flex items-center justify-between gap-3">
         <p className="flex items-center gap-2 text-[15px] font-semibold">
           <ChefHat className="h-4 w-4 text-food" />
@@ -398,7 +398,7 @@ function IngredientsCard({ article }: { article: Article }) {
   };
 
   return (
-    <section className="mt-3 rounded-2xl bg-card p-4" aria-label={t('Składniki')}>
+    <section data-tour="kza-ingredients" className="mt-3 rounded-2xl bg-card p-4" aria-label={t('Składniki')}>
       <div className="flex items-center justify-between gap-3">
         <p className="flex items-center gap-2 text-[15px] font-semibold">
           <ShoppingCart className="h-4 w-4 text-food" />

@@ -70,12 +70,13 @@ export default function RecapPage() {
           setOffset(0);
         }}
       >
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList data-tour="recap-period" className="grid w-full grid-cols-2">
           <TabsTrigger value="week">{t('Tydzień')}</TabsTrigger>
           <TabsTrigger value="month">{t('Miesiąc')}</TabsTrigger>
         </TabsList>
       </Tabs>
 
+      <div data-tour="recap-nav">
       <PeriodNav
         onPrevious={() => move(1)}
         onNext={() => move(-1)}
@@ -86,6 +87,7 @@ export default function RecapPage() {
       >
         {data ? recapRangeLabel(data) : <Skeleton className="mx-auto h-6 w-40" />}
       </PeriodNav>
+      </div>
 
       {error && !data ? (
         <LoadError onRetry={() => void mutate()} description={t('Nie udało się pobrać podsumowania.')} />
@@ -103,7 +105,7 @@ export default function RecapPage() {
         />
       ) : (
         <>
-          <div className="stagger-rise grid grid-cols-2 gap-2.5">
+          <div data-tour="recap-tiles" className="stagger-rise grid grid-cols-2 gap-2.5">
             <RecapTile label={t('Treningi')} value={String(totals.workouts)} now={totals.workouts} before={before.workouts} />
             <RecapTile label={t('Czas')} value={recapDuration(totals.minutes)} now={totals.minutes} before={before.minutes} />
             <RecapTile label={t('Tonaż')} value={volume.value} unit={volume.unit} now={totals.volume} before={before.volume} />
@@ -122,7 +124,7 @@ export default function RecapPage() {
           </p>
 
           {data.topExercises.length > 0 && (
-            <section>
+            <section data-tour="recap-lifted">
               <SectionHeader title={t('Najwięcej kilogramów')} />
               <ol className="divide-y divide-border">
                 {data.topExercises.map((exercise, i) => {
@@ -139,7 +141,7 @@ export default function RecapPage() {
             </section>
           )}
 
-          <Button type="button" className="w-full" onClick={() => setShareOpen(true)}>
+          <Button data-tour="recap-share" type="button" className="w-full" onClick={() => setShareOpen(true)}>
             <Share2 /> {t('Udostępnij')}
           </Button>
           <ShareStoryDialog

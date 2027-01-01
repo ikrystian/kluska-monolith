@@ -123,7 +123,7 @@ export function WorkoutEditorForm({
     >
       {banner}
 
-      <section>
+      <section data-tour="editor-details">
         <SectionHeader title={t('Szczegóły treningu')} />
         <div className="space-y-4 rounded-2xl bg-card p-4">
           <FormFieldWithValidation label={t('Nazwa treningu')} error={errors.name?.message} required>
@@ -172,7 +172,7 @@ export function WorkoutEditorForm({
         </div>
       </section>
 
-      <section>
+      <section data-tour="editor-exercises">
         <SectionHeader title={t('Ćwiczenia')} count={fields.length} />
         {fields.length === 0 ? (
           <EmptyState
@@ -231,7 +231,7 @@ export function WorkoutEditorForm({
         )}
       </section>
 
-      <section className="space-y-4">
+      <section data-tour="editor-save" className="space-y-4">
         <StatRow
           items={[
             { label: t('Ćwiczenia'), value: fields.length },
