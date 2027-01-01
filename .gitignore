@@ -55,3 +55,6 @@ backups/
 
 # Windows download markers copied from NTFS (invalid filenames on Windows)
 *:Zone.Identifier
+
+# Wygenerowane ikony odznak (scripts/generate-badge-icons.ts)
+/scripts/output/
