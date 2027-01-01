@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
-import { ArrowRight, Check, Footprints, Play, RotateCcw } from 'lucide-react';
+import { Check, Footprints, Play, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { exercisesLabel } from '@/lib/plural';
 import { repeatWorkoutPath } from '@/lib/intervals/session-log';
@@ -14,6 +14,7 @@ import { PhotoSlideshow } from '@/components/dashboard/PhotoSlideshow';
 import type { ReactNode } from 'react';
 import { resolveWorkoutImageUrl } from '@/components/workout/template-meta';
 import { Progress } from '@/components/ui/progress';
+import { RowChevron } from '@/components/ui/pill';
 
 const volumeOf = (log: WorkoutLog) =>
   log.exercises.reduce(
@@ -108,10 +109,7 @@ export function TodayHero({ active, planned, doneToday, lastWorkout }: TodayHero
         <p className="eyebrow flex items-center gap-1.5 !text-lime">
           <Check className="h-3.5 w-3.5" strokeWidth={3} /> {t('Dzisiejszy trening zrobiony')}
         </p>
-        <div className="flex items-end justify-between gap-3">
-          <h2 className={`${heroTitle} min-w-0`}>{doneToday.workoutName}</h2>
-          <ArrowRight className="mb-2 h-6 w-6 shrink-0 opacity-70" />
-        </div>
+        <h2 className={heroTitle}>{doneToday.workoutName}</h2>
         <dl className="mt-4 grid grid-cols-3 border-t border-white/25 pt-3">
           <div>
             <dt className="eyebrow">min</dt>
@@ -126,6 +124,10 @@ export function TodayHero({ active, planned, doneToday, lastWorkout }: TodayHero
             <dd className="num mt-1 text-[1.75rem]">{Math.round(volumeOf(doneToday)).toLocaleString(localeTag())}</dd>
           </div>
         </dl>
+        <span className="mt-4 flex items-center justify-between border-t border-white/25 pt-3 text-[13px] font-semibold">
+          {t('Szczegóły treningu')}
+          <RowChevron className="text-current" />
+        </span>
       </HeroFrame>
     );
   }

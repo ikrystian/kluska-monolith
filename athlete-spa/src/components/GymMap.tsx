@@ -6,6 +6,7 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 import { useTheme } from 'next-themes';
 import { Geolocation } from '@capacitor/geolocation';
 import { Globe, Loader2, LocateFixed, MapPin, MapPinOff, Navigation, Phone, Star, X } from 'lucide-react';
+import { RowChevron } from '@/components/ui/pill';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { GymFavorites } from '@/components/gyms/GymFavorites';
@@ -150,6 +151,7 @@ function NearbyList({ items, onPick, onClose }: { items: { gym: GymPoint; distan
                 <span className="block truncate text-xs text-muted-foreground">{gym.address}</span>
               </span>
               <span className="shrink-0 text-xs font-semibold tabular-nums text-muted-foreground">{formatDistance(distance)}</span>
+              <RowChevron />
             </button>
           </li>
         ))}
@@ -424,10 +426,11 @@ export default function GymMap() {
               <li key={gymId(gym)} className="border-b border-border/60 last:border-0">
                 <button type="button" onClick={() => select(gym)} className="flex w-full items-center gap-3 px-4 py-2.5 text-left active:bg-secondary/60">
                   <GymLogo url={gym.logoUrl} className="h-8 w-8 rounded-lg" />
-                  <span className="min-w-0">
+                  <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-bold">{gym.name}</span>
                     <span className="block truncate text-xs text-muted-foreground">{gym.address}</span>
                   </span>
+                  <RowChevron />
                 </button>
               </li>
             ))}

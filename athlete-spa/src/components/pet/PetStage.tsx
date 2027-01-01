@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEven
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Heart } from 'lucide-react';
+import { RowChevron } from '@/components/ui/pill';
 import { haptic } from '@/lib/haptics';
 import type { PetView } from '@/models/types/pet';
 import { formatNumber, t } from '@/i18n';
@@ -129,10 +130,11 @@ export function PetStage({ pet, look, balance, action, held, bubble, gain, chest
           <Link
             to="/athlete/goals"
             aria-label={t('{count} FitCoins. Zobacz, jak je zdobywać', { count: formatNumber(balance) })}
-            className="press absolute left-3 top-3 flex h-9 items-center gap-1.5 rounded-full bg-popover pl-1.5 pr-3 shadow-md"
+            className="press absolute left-3 top-3 flex h-9 items-center gap-1.5 rounded-full bg-popover pl-1.5 pr-2 shadow-md"
           >
             <CoinIcon size={22} />
             <span className="num text-[1.125rem]">{formatNumber(balance)}</span>
+            <RowChevron className="-ml-1" />
           </Link>
 
           {bubble}

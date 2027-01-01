@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ChefHat, Clock, Plus } from 'lucide-react';
 
+import { RowChevron } from '@/components/ui/pill';
 import type { Article } from '@/lib/types';
 import { MEAL_TYPE_LABELS } from '@/lib/nutrition';
 import { haptic } from '@/lib/haptics';
@@ -35,9 +36,10 @@ function RecipeTile({ article, onQuickAdd }: { article: Article; onQuickAdd: (ar
                 </div>
                 <div className="p-3">
                     <h3 className="line-clamp-2 h-10 text-sm font-semibold leading-5">{article.title}</h3>
-                    <p className="mt-1.5 flex items-center gap-1 truncate text-[11px] text-muted-foreground">
+                    <p className="mt-1.5 flex items-center gap-1 text-[11px] text-muted-foreground">
                         {recipe?.prepMinutes ? <Clock className="h-3 w-3 shrink-0" /> : <ChefHat className="h-3 w-3 shrink-0" />}
-                        {meta.length ? meta.join(' · ') : t('Przepis')}
+                        <span className="min-w-0 flex-1 truncate">{meta.length ? meta.join(' · ') : t('Przepis')}</span>
+                        <RowChevron />
                     </p>
                 </div>
             </Link>

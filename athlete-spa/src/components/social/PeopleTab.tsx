@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Check, Footprints, Loader2, MapPin, MoreHorizontal, User, UserMinus, Users, X } from 'lucide-react';
+import { RowChevron } from '@/components/ui/pill';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
@@ -176,7 +177,10 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
                       className="press-card flex w-full min-w-0 flex-col items-center transition-opacity enabled:hover:opacity-80"
                     >
                       <SocialAvatar user={a} className="h-20 w-20" />
-                      <p className="mt-2.5 w-full truncate text-sm font-semibold">{socialName(a)}</p>
+                      <p className="mt-2.5 flex w-full items-center justify-center gap-0.5 text-sm font-semibold">
+                        <span className="truncate">{socialName(a)}</span>
+                        {a.nickname && <RowChevron className="h-3.5 w-3.5" />}
+                      </p>
                       <p className="mt-0.5 flex w-full items-center justify-center gap-1 truncate text-xs text-muted-foreground">
                         <MapPin className="h-3 w-3 shrink-0 text-volt" />
                         <span className="truncate">{a.location || t('W pobliżu')}</span>
@@ -352,7 +356,10 @@ function PersonRow({
       >
         <SocialAvatar user={user} className="h-11 w-11 shrink-0" />
         <div className="min-w-0">
-          <p className="truncate text-[15px] font-semibold">{socialName(user)}</p>
+          <p className="flex items-center gap-1 text-[15px] font-semibold">
+            <span className="truncate">{socialName(user)}</span>
+            {user.nickname && <RowChevron />}
+          </p>
           {meta && <div className="truncate text-xs text-muted-foreground">{meta}</div>}
         </div>
       </button>

@@ -5,6 +5,7 @@ import { BookOpen, Bookmark, ChefHat, Loader2, Plus, Trash2, UserRound } from 'l
 
 import toast from 'react-hot-toast';
 
+import { TileArrow } from '@/components/ui/pill';
 import { apiFetch } from '@/lib/api-client';
 import {
     DISH_CATEGORIES,
@@ -149,6 +150,7 @@ export function ReadyMealCarousel({ meals, onSelect }: { meals: ReadyMeal[]; onS
                             <span className="font-label absolute left-1.5 top-1.5 max-w-[calc(100%-0.75rem)] truncate rounded-sm bg-black/60 px-1.5 py-0.5 text-[9px] font-bold text-white backdrop-blur-sm">
                                 {meal.fromTrainer ? t('Od trenera') : DISH_CATEGORY_LABEL[meal.dishCategory] ?? t('Inne')}
                             </span>
+                            <TileArrow onPhoto className="absolute bottom-1.5 right-1.5" />
                         </span>
                         <span className="mt-2 line-clamp-2 h-10 overflow-hidden text-sm font-semibold leading-5">{meal.name}</span>
                         <span className="mt-1 text-[11px] text-muted-foreground">

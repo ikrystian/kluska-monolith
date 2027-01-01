@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Drumstick, Gift, Heart, Zap, type LucideIcon } from 'lucide-react';
+import { RowChevron } from '@/components/ui/pill';
 import { SectionHeader } from '@/components/ui/section';
 import { usePet } from '@/hooks/usePet';
 import type { PetState } from '@/models/types/pet';
@@ -147,7 +148,10 @@ export function PetCard() {
             <p className="eyebrow truncate">
               {tv(pet.speciesName)} · {MOOD_LABEL[pet.mood]}
             </p>
-            <h3 className="mt-1 truncate font-display text-[2rem] font-extrabold uppercase leading-none">{pet.name}</h3>
+            <h3 className="mt-1 flex items-center gap-1 font-display text-[2rem] font-extrabold uppercase leading-none">
+              <span className="truncate">{pet.name}</span>
+              <RowChevron className="h-5 w-5" />
+            </h3>
           </div>
           <div className="shrink-0 text-right">
             <p className="eyebrow">{STAGE_LABEL[progress.stage]}</p>

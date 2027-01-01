@@ -1,6 +1,7 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowDownUp, CloudOff, Copy, Eye, FileText, Loader2, MoreVertical, Pencil, Plus, SearchX, Send, Trash2, Undo2 } from 'lucide-react';
+import { RowChevron } from '@/components/ui/pill';
 import { NEW_ARTICLE, draftIds, readDraft, removeDraft } from '@/components/knowledge/article-draft';
 import { editedAt, filterArticles, isPublished, type ArticleSort, type ArticleSummary, type StatusFilter } from '@/components/knowledge/article-list';
 import { UNCATEGORIZED, articleCoverUrl, categoryColor } from '@/components/knowledge/knowledge-utils';
@@ -277,6 +278,7 @@ export default function ManageArticlesPage() {
                           </span>
                         </span>
                       </span>
+                      <RowChevron />
                     </Link>
 
                     <DropdownMenu>

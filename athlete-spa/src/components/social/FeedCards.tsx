@@ -104,7 +104,10 @@ function CardHeader({
       >
         <SocialAvatar user={user} className="h-11 w-11 shrink-0" />
         <span className="min-w-0">
-          <span className="block truncate text-[15px] font-semibold leading-tight">{socialName(user)}</span>
+          <span className="flex items-center gap-1 text-[15px] font-semibold leading-tight">
+            <span className="truncate">{socialName(user)}</span>
+            {user.nickname && <RowChevron />}
+          </span>
           {kind && (
             <span className="mt-1 flex items-center gap-1.5 text-[13px] font-medium leading-tight">
               {Icon && <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: kind.color }} aria-hidden />}

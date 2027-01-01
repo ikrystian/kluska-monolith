@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { formatDistanceToNow } from 'date-fns';
 import { PersonStanding, X, Sparkles } from 'lucide-react';
+import { RowChevron } from '@/components/ui/pill';
 import { cn } from '@/lib/utils';
 import type { WorkoutLog } from '@/lib/types';
 import { areaReadiness, MUSCLE_AREAS, RECOVERY_HOURS, type MuscleAreaId } from '@/lib/muscle-areas';
@@ -132,7 +133,11 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
                 aria-pressed={isSelected}
                 className={cn('relative block w-full px-3 pb-3 pt-2.5 text-left transition-colors active:bg-secondary', isSelected && 'bg-secondary')}
               >
-                <span className={cn('eyebrow block truncate', isSelected && '!text-foreground')}>{area.label}</span>
+                <span className="flex items-center justify-between gap-0.5">
+                  <span className={cn('eyebrow min-w-0 truncate', isSelected && '!text-foreground')}>{area.label}</span>
+                  {/* Points down: the details open under the grid. */}
+                  <RowChevron className={cn('-mr-1 h-3.5 w-3.5 rotate-90 transition-transform', isSelected && '-rotate-90')} />
+                </span>
                 <span className="mt-1 flex items-center justify-between gap-1">
                   <span className={cn('num text-[1.75rem]', area.ready >= 1 ? 'text-foreground' : twText)}>
                     {Math.round(area.ready * 100)}

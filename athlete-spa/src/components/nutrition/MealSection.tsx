@@ -1,5 +1,6 @@
 import { BookmarkPlus, CopyPlus, Loader2, Plus } from 'lucide-react';
 
+import { RowChevron } from '@/components/ui/pill';
 import { MACROS, MEAL_TYPE_LABELS, formatGrams, formatKcal, formatServingAmount, isServingsUnit, sumTotals, type DiaryEntry, type MealType } from '@/lib/nutrition';
 import { formatNumber, plural, pluralForm, t } from '@/i18n';
 import { MEAL_TYPE_PHOTOS } from '@/components/nutrition/FoodParts';
@@ -107,6 +108,7 @@ export function MealSection({ type, entries, highlighted, onAdd, onOpenEntry, on
                                     <span className="num text-[1.5rem]">{formatKcal(entry.calories)}</span>
                                     <span className="ml-1 text-[11px] text-muted-foreground">kcal</span>
                                 </span>
+                                <RowChevron />
                             </button>
                         </li>
                     ))}

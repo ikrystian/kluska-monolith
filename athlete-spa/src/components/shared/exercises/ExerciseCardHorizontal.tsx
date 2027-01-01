@@ -1,5 +1,6 @@
 'use client';
 
+import { RowChevron } from '@/components/ui/pill';
 import { Badge } from '@/components/ui/badge';
 import { motion, springPress } from '@/components/motion';
 import { ExerciseCardProps } from './types';
@@ -67,6 +68,7 @@ export function ExerciseCardHorizontal({
               {ownerLabel}
             </Badge>
           )}
+          {onClick && <RowChevron className="ml-auto" />}
         </div>
       </div>
 

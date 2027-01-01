@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { format } from 'date-fns';
 import { Activity, ChevronRight, Plus, Sparkles, Users, type LucideIcon } from 'lucide-react';
+import { RowChevron } from '@/components/ui/pill';
 import { EmptyState } from '@/components/ui/section';
 import { photos } from '@/lib/photos';
 import { Button } from '@/components/ui/button';
@@ -329,7 +330,10 @@ function FriendsStrip({
                   >
                     <SocialAvatar user={friend} className="h-[3.625rem] w-[3.625rem] border-[3px] border-background" />
                   </span>
-                  <span className="w-full truncate text-center text-xs font-medium">{friend.displayName}</span>
+                  <span className="flex w-full items-center justify-center text-xs font-medium">
+                    <span className="truncate">{friend.displayName}</span>
+                    {friend.nickname && <RowChevron className="h-3 w-3" />}
+                  </span>
                 </button>
               </li>
             ))}

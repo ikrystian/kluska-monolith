@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, ChartLine, Minus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { SectionHeader } from '@/components/ui/section';
 import type { BodyMeasurement } from '@/lib/types';
@@ -40,7 +40,11 @@ export function MetricTiles({ measurements, selected, onSelect }: MetricTilesPro
               )}
             >
               {active && <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-primary" />}
-              <p className={cn('eyebrow', index % 2 === 0 && active && 'pl-3', active && '!text-foreground')}>{metric.label}</p>
+              <span className={cn('flex items-center justify-between gap-2', index % 2 !== 0 && 'pr-1')}>
+                <span className={cn('eyebrow', index % 2 === 0 && active && 'pl-3', active && '!text-foreground')}>{metric.label}</span>
+                {/* A tap draws this measurement on the chart above. */}
+                <ChartLine aria-hidden className={cn('h-4 w-4 shrink-0', active ? 'text-primary' : 'text-muted-foreground/60')} />
+              </span>
               <p className={cn('num mt-1 text-[2rem]', index % 2 === 0 && active && 'pl-3')}>
                 {formatDecimal(latest!, 1)}
                 <span className="ml-1 font-body text-sm font-medium text-muted-foreground">{metric.unit}</span>

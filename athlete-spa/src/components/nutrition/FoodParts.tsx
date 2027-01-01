@@ -237,6 +237,8 @@ export function FoodRow({
                 <span className="shrink-0 whitespace-nowrap text-xs tabular-nums text-muted-foreground">
                     <span className="text-sm font-bold text-foreground">{formatKcal(calories)}</span> kcal
                 </span>
+                {/* With another action beside it, the row still shows that it opens on its own. */}
+                {trailing && <RowChevron className="-ml-1.5" />}
             </button>
             {trailing ?? (
                 <span className="grid h-9 w-9 shrink-0 place-items-center">

@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ZoomIn } from 'lucide-react';
+import { ZoomMark } from '@/components/ui/pill';
 import { ImageLightbox } from '@/components/shared/ImageLightbox';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { usePlayOnceMediaUrl } from '@/lib/gif';
@@ -134,9 +134,7 @@ export function PlanImageBanner({
           onError={() => setBroken(true)}
           className="h-48 w-full object-cover transition-transform duration-200 group-active:scale-[0.99]"
         />
-        <span className="pointer-events-none absolute bottom-2.5 right-2.5 grid h-8 w-8 place-items-center rounded-full bg-black/55 text-white backdrop-blur-sm">
-          <ZoomIn className="h-4 w-4" />
-        </span>
+        <ZoomMark className="bottom-2.5 right-2.5 h-8 w-8" />
       </button>
       <ImageLightbox
         images={[stored]}

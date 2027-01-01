@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { Check } from 'lucide-react';
+import { RowChevron } from '@/components/ui/pill';
 import { GroupHeader } from '@/components/ui/section';
 import { tint } from '@/components/rewards/reward-meta';
 import type { PetItem, PetItemCategory, PetState, PetView } from '@/models/types/pet';
@@ -77,6 +78,7 @@ function Tile({ item, state, pet, selected, onSelect }: TileProps) {
               {formatNumber(item.price)}
             </span>
           )}
+          {!selected && <RowChevron className="ml-auto h-3.5 w-3.5" />}
         </span>
       </span>
       {active && (

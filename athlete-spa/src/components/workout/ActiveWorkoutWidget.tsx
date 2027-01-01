@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { RowChevron } from '@/components/ui/pill';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import { Button } from '@/components/ui/button';
 import { haptic } from '@/lib/haptics';
@@ -98,6 +99,7 @@ export function ActiveWorkoutWidget() {
                 {progress.total > 0 ? t('{done}/{total} serii', { done: progress.done, total: progress.total }) : t('W trakcie')}
               </span>
             </span>
+            <RowChevron className="text-current opacity-70" />
           </button>
 
           <Button

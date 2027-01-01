@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { format } from 'date-fns';
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Gauge } from 'lucide-react';
+import { RowChevron } from '@/components/ui/pill';
 import { cn } from '@/lib/utils';
 import {
   DropdownMenu,
@@ -478,6 +479,7 @@ export function MusclesSection({
                   <span className="min-w-[5.5em] text-right text-muted-foreground">
                     {fmtReadyAt(e.at, now)}
                   </span>
+                  <RowChevron className={cn('h-3.5 w-3.5 rotate-90 transition-transform', sel === e.slug && '-rotate-90')} />
                 </button>
               ))}
             </div>

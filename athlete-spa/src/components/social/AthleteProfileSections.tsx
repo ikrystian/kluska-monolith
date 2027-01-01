@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { addDays, format, isAfter, startOfDay, startOfWeek, subMonths } from 'date-fns';
 import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
 import { CalendarCheck, CalendarDays, Dumbbell, Flame, Heart, MapPin, Medal, Star, Target, Trophy, Weight, Zap, type LucideIcon } from 'lucide-react';
+import { ZoomMark } from '@/components/ui/pill';
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { SectionHeader } from '@/components/ui/section';
@@ -390,6 +391,7 @@ export function PhotoGrid({ photos, name }: { photos: { id: string; imageUrl?: s
               className="relative block aspect-square w-full overflow-hidden rounded-xl bg-muted press"
             >
               <PostThumbnail post={photo} className="h-full w-full" />
+              {!photo.videoUrl && <ZoomMark className="h-6 w-6" />}
               {!!photo.likesCount && (
                 <span className="absolute bottom-1.5 left-1.5 flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-xs font-semibold text-white">
                   <Heart className="h-3 w-3 fill-current" />

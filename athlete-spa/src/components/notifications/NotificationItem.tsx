@@ -1,12 +1,12 @@
 'use client';
 
+import { RowChevron } from '@/components/ui/pill';
 import { Notification } from '@/lib/hooks/useNotifications';
 import { cn } from '@/lib/utils';
 import {
     AlertTriangle,
     Bell,
     CheckCircle2,
-    ChevronRight,
     ClipboardCheck,
     Dumbbell,
     Footprints,
@@ -129,15 +129,14 @@ export function NotificationItem({ notification, onRead, onClick }: Notification
                     <span className="line-clamp-2 min-w-0 flex-1 text-sm leading-snug text-muted-foreground">
                         {notification.message}
                     </span>
-                    {unread ? (
-                        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary">
-                            <span className="sr-only">{t('Nieprzeczytane')}</span>
-                        </span>
-                    ) : (
-                        notification.link && (
-                            <ChevronRight aria-hidden className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground/50" />
-                        )
-                    )}
+                    <span className="flex shrink-0 items-center gap-1.5">
+                        {unread && (
+                            <span className="my-1.5 h-2 w-2 rounded-full bg-primary">
+                                <span className="sr-only">{t('Nieprzeczytane')}</span>
+                            </span>
+                        )}
+                        {notification.link && <RowChevron className="my-0.5" />}
+                    </span>
                 </span>
             </span>
         </>

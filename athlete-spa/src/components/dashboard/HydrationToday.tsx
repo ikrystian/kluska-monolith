@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Check } from 'lucide-react';
+import { TileArrow } from '@/components/ui/pill';
 import { SectionHeader } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PortionButtons } from '@/components/hydration/PortionButtons';
@@ -22,6 +23,7 @@ export function HydrationToday() {
       <SectionHeader title={t('Nawodnienie')} href="/athlete/hydration" linkLabel={t('Szczegóły')} />
       <Link to="/athlete/hydration" className="press-card relative isolate block overflow-hidden rounded-xl bg-card p-4">
         <WaterFill level={isLoading ? 0 : Math.min(0.86, (totalMl / goalMl) * 0.86)} className="-z-10" />
+        <TileArrow className="absolute right-4 top-4" />
         {isLoading ? (
           <Skeleton className="h-14 w-32" />
         ) : (

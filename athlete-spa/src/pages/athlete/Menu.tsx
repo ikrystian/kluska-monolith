@@ -33,7 +33,7 @@ import { SnowflakeMark } from '@/components/winter/WinterAccents';
 import { SegmentedControl } from '@/components/ui/segmented';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { PhotoBackdrop } from '@/components/ui/photo-banner';
-import { RowChevron } from '@/components/ui/pill';
+import { RowChevron, TileArrow } from '@/components/ui/pill';
 
 const APP_VERSION = __APP_VERSION__;
 
@@ -70,15 +70,16 @@ function tidyLabel(label: string) {
 function DirectoryCell({ leaf, wide, badge }: { leaf: NavLeaf; wide?: boolean; badge?: number }) {
   return (
     <li className={cn('min-w-0', wide && 'xl:col-span-2')}>
-      <Link to={leaf.href} onClick={() => haptic('tap')} className={cn(CELL, 'flex h-14 items-center gap-2.5 px-3')}>
+      <Link to={leaf.href} onClick={() => haptic('tap')} className={cn(CELL, 'flex h-14 items-center gap-2 pl-2.5 pr-1')}>
         <LeafIcon leaf={leaf} />
-        <span className="line-clamp-2 min-w-0 flex-1 text-[15px] font-semibold leading-[1.2]">{tidyLabel(leaf.label)}</span>
+        <span className="line-clamp-2 min-w-0 flex-1 text-sm font-semibold leading-[1.2] max-[374px]:text-[13px]">{tidyLabel(leaf.label)}</span>
         {badge ? (
           <span className="grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-bold leading-none tabular-nums text-primary-foreground">
             <span className="sr-only">{t('Nowe')}: </span>
             {badge}
           </span>
         ) : null}
+        <RowChevron className="-ml-2 h-3.5 w-3.5" />
       </Link>
     </li>
   );
@@ -124,6 +125,7 @@ function Shortcuts({ leaves, snow }: { leaves: NavLeaf[]; snow: boolean }) {
                 className="on-photo relative isolate flex aspect-[3/2] flex-col justify-end overflow-hidden rounded-xl bg-neutral-900 p-3 press"
               >
                 <PhotoBackdrop src={photo} soft />
+                <TileArrow onPhoto className="absolute right-2 top-2 h-6 w-6" />
                 <span aria-hidden className="absolute inset-x-0 bottom-0 h-1" style={{ backgroundColor: navLeafColor(leaf) }} />
                 <span className="font-display line-clamp-2 text-[1.375rem] font-extrabold uppercase leading-[0.95]">{tidyLabel(leaf.label)}</span>
               </Link>

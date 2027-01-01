@@ -237,6 +237,7 @@ export function WorkoutGridCard({
           <h3 className="line-clamp-1 font-display text-[1.5rem] font-extrabold uppercase leading-[0.95] text-foreground">
             {workout.name}
           </h3>
+          <RowChevron className="mt-0.5" />
         </div>
 
         <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
@@ -371,8 +372,9 @@ export function WorkoutListRow({
           )}
         </div>
 
-        <h3 className="truncate font-display text-[1.375rem] font-extrabold uppercase leading-[0.95] text-foreground">
-          {workout.name}
+        <h3 className="flex items-center gap-1 font-display text-[1.375rem] font-extrabold uppercase leading-[0.95] text-foreground">
+          <span className="truncate">{workout.name}</span>
+          <RowChevron />
         </h3>
 
         <p className="mt-0.5 truncate text-xs text-muted-foreground">

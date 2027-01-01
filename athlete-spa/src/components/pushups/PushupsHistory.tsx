@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { CloudOff, Trash2 } from 'lucide-react';
+import { RowChevron } from '@/components/ui/pill';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -224,6 +225,7 @@ export function PushupsHistory({ sessions, onChanged }: { sessions: PushupSessio
                         </p>
                       </div>
                     )}
+                    <RowChevron className="-ml-1 self-center" />
                   </button>
                 </li>
               ))}

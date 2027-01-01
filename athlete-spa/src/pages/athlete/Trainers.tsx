@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Award, Flame, Globe, MapPin, MessageSquare, ShieldCheck, Sparkles, Users, X } from 'lucide-react';
+import { RowChevron } from '@/components/ui/pill';
 import { useCollection, useDoc, useUser } from '@/lib/db-hooks';
 import type { UserProfile } from '@/lib/types';
 import { Button } from '@/components/ui/button';
@@ -100,11 +101,12 @@ function TrainerCard({ trainer }: { trainer: UserProfile }) {
             <Link
               to={`/athlete/trainers/${trainer.id}`}
               onClick={() => haptic('tap')}
-              className="line-clamp-1 font-display text-2xl font-extrabold uppercase leading-none"
+              className="flex min-w-0 items-center gap-1 font-display text-2xl font-extrabold uppercase leading-none"
             >
-              {trainer.name}
+              <span className="line-clamp-1">{trainer.name}</span>
+              <ShieldCheck className="h-4 w-4 shrink-0 text-volt" />
+              <RowChevron />
             </Link>
-            <ShieldCheck className="h-4 w-4 shrink-0 text-volt" />
           </div>
           {card?.headline && (
             <p className="mt-0.5 line-clamp-1 text-xs font-medium text-muted-foreground">

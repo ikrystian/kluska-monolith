@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { Bell, MessageCircle } from 'lucide-react';
+import { RowChevron } from '@/components/ui/pill';
 import { useAuth } from '@/contexts/AuthContext';
 import {
   hasPushNotificationsPreference,
@@ -153,6 +154,7 @@ export function NativePushBridge() {
                   {title && <span className="block truncate text-sm font-semibold">{title}</span>}
                   {body && <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">{body}</span>}
                 </span>
+                <RowChevron className="self-center" />
               </button>
             ),
             { id: isChat ? `push-chat-${data.conversationId ?? 'msg'}` : undefined, duration: 6000 }

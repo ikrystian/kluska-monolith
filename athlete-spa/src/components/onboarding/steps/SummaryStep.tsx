@@ -101,7 +101,10 @@ function Stat({
       aria-label={t('{label}: {value} {unit}. Zmień', { label, value: value ?? '–', unit })}
       className="onb-card min-w-0 rounded-2xl px-3 py-3.5 text-left"
     >
-      <span className="eyebrow block">{label}</span>
+      <span className="flex items-center justify-between gap-1">
+        <span className="eyebrow min-w-0 truncate">{label}</span>
+        <RowChevron className="h-3.5 w-3.5" />
+      </span>
       <span className="num mt-1.5 block text-[2.125rem]">
         {value !== null ? <CountUp value={value} decimals={decimals} delay={delay} /> : '–'}
       </span>

@@ -1,4 +1,5 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { RowChevron } from '@/components/ui/pill';
 import { cn } from '@/lib/utils';
 
 /** One list look for the whole training screen: rows on a card, divided by a hairline. */
@@ -18,6 +19,7 @@ export const RowButton = forwardRef<
       <span className="line-clamp-2 text-[15px] font-semibold leading-tight">{name}</span>
       <span className="mt-0.5 block truncate text-xs text-muted-foreground">{meta}</span>
     </span>
+    <RowChevron />
   </button>
 ));
 RowButton.displayName = 'RowButton';

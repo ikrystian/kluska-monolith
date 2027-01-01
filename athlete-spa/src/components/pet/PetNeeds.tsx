@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Drumstick, Heart, Zap, type LucideIcon } from 'lucide-react';
+import { RowChevron } from '@/components/ui/pill';
 import type { PetView } from '@/models/types/pet';
 import { Progress } from '@/components/ui/progress';
 import { t, tc } from '@/i18n';
@@ -10,7 +11,8 @@ function Need({ icon: Icon, label, value, color }: { icon: LucideIcon; label: st
     <>
       <span className="eyebrow stat-label flex items-center gap-1">
         <Icon aria-hidden className="h-3.5 w-3.5 shrink-0" style={{ color }} />
-        <span className="truncate">{label}</span>
+        <span className="min-w-0 flex-1 truncate">{label}</span>
+        <RowChevron className="-ml-1 -mr-1.5 h-3.5 w-3.5" />
       </span>
       <span className="num mt-1.5 block text-[1.625rem]">
         {value}

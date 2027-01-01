@@ -1,5 +1,6 @@
 'use client';
 
+import { RowChevron } from '@/components/ui/pill';
 import { motion, springPress } from '@/components/motion';
 import { ExerciseCardProps } from './types';
 import { t, tv } from '@/i18n';
@@ -87,9 +88,12 @@ export function ExerciseCardGrid({
       {/* Treść */}
       <div className="flex flex-1 flex-col gap-0.5 p-3">
         <h3 className="line-clamp-2 min-h-[2.5rem] text-sm font-semibold leading-snug">{getExerciseName(exercise)}</h3>
-        <p className="line-clamp-1 text-xs text-muted-foreground">
-          {muscles.length ? muscles.map((name) => tv(name)).join(' · ') : t('Brak partii')}
-        </p>
+        <div className="flex items-center gap-1 text-xs text-muted-foreground">
+          <p className="line-clamp-1 min-w-0 flex-1">
+            {muscles.length ? muscles.map((name) => tv(name)).join(' · ') : t('Brak partii')}
+          </p>
+          {onClick && <RowChevron />}
+        </div>
       </div>
     </motion.div>
   );

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
 import { Download, Eye, FileSpreadsheet, FileText } from 'lucide-react';
+import { ZoomMark } from '@/components/ui/pill';
 import { ImageLightbox } from '@/components/shared/ImageLightbox';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { canPreview, downloadUrl, extensionOf, formatFileSize, isPhoto, openDownload } from '@/lib/chat/attachments';
@@ -37,11 +38,12 @@ export function MessageAttachments({ attachments, isMe, pending }: MessageAttach
               onClick={() => setPhotoIndex(index)}
               aria-label={t('Otwórz zdjęcie {name}', { name: photo.name })}
               className={cn(
-                'press-card overflow-hidden rounded-xl bg-black/10',
+                'press-card relative overflow-hidden rounded-xl bg-black/10',
                 photos.length > 1 && !(photos.length % 2 === 1 && index === 0) ? 'aspect-square' : 'col-span-full aspect-[4/3]'
               )}
             >
               <img src={resolveMediaUrl(photo.url)} alt="" loading="lazy" className="h-full w-full object-cover" />
+              {!pending && <ZoomMark />}
             </button>
           ))}
         </div>

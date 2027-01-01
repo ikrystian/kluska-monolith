@@ -1,4 +1,5 @@
 import { CheckCircle2, Play, RotateCcw } from 'lucide-react';
+import { RowChevron } from '@/components/ui/pill';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { exercisesLabel } from '@/lib/plural';
 import { planDayKey } from '@/lib/public-plan';
@@ -116,9 +117,12 @@ export function PlanWeekDays({ plan, stageIndex, weekIndex, days, onStartWorkout
                     {done ? t('Wykonany') : highlighted ? t('Następny trening · {exercises}', { exercises }) : exercises}
                   </span>
                 </span>
-                {done
-                  ? <CheckCircle2 className="h-5 w-5 shrink-0 text-primary" />
-                  : <Play className="h-4 w-4 shrink-0 text-primary" />}
+                <span className="flex shrink-0 items-center gap-2">
+                  {done
+                    ? <CheckCircle2 className="h-5 w-5 text-primary" />
+                    : <Play className="h-4 w-4 text-primary" />}
+                  <RowChevron />
+                </span>
               </button>
             }
           />

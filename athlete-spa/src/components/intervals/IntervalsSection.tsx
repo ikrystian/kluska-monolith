@@ -5,7 +5,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { RowChevron } from '@/components/ui/pill';
+import { RowChevron, TileArrow } from '@/components/ui/pill';
 import { Progress } from '@/components/ui/progress';
 import { StatRow } from '@/components/ui/stat';
 import { useCollection, useDeleteDoc } from '@/lib/db-hooks';
@@ -50,9 +50,12 @@ function IntervalCard({ entry, progress, onOpen }: { entry: IntervalEntry; progr
   const changed = !!entry.preset && !!entry.doc;
   return (
     <button type="button" onClick={onOpen} className="flex w-[10.5rem] shrink-0 snap-start flex-col rounded-2xl bg-card p-3.5 text-left press">
-      <span className="eyebrow flex items-center gap-1.5">
-        {entry.tag}
-        {changed && <span className="text-primary">· {t('zmieniony')}</span>}
+      <span className="flex items-center justify-between gap-1.5">
+        <span className="eyebrow min-w-0 truncate">
+          {entry.tag}
+          {changed && <span className="text-primary"> · {t('zmieniony')}</span>}
+        </span>
+        <TileArrow />
       </span>
       <span className="mt-1 line-clamp-2 font-display text-xl font-bold uppercase leading-[1.02]">{entry.config.name}</span>
       {progress && (
@@ -312,7 +315,10 @@ export function IntervalsSection({ renderHeader }: { renderHeader: (props: { cou
               onClick={() => openEditor({ config: blankInterval(), title: t('Nowy interwał') })}
               className="flex w-[10.5rem] shrink-0 snap-start flex-col justify-between rounded-2xl border border-dashed border-border p-3.5 text-left press"
             >
-              <Timer className="h-5 w-5 text-primary" />
+              <span className="flex items-center justify-between text-primary">
+                <Timer className="h-5 w-5" />
+                <Plus className="h-5 w-5" />
+              </span>
               <span>
                 <span className="block font-display text-xl font-bold uppercase leading-[1.02]">{t('Własny interwał')}</span>
                 <span className="mt-1 block text-xs text-muted-foreground">{t('Ułóż rundę po swojemu')}</span>

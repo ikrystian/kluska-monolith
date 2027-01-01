@@ -36,7 +36,7 @@ import { exerciseCount, levelColor, levelLabel, seriesTarget, topWeight } from '
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { StatRow } from '@/components/ui/stat';
 import { Progress } from '@/components/ui/progress';
-import { Pill } from '@/components/ui/pill';
+import { Pill, RowChevron } from '@/components/ui/pill';
 import { formatDate, pluralForm, t, tc } from '@/i18n';
 
 const DAY_LABELS = [t('Pn'), t('Wt'), t('Śr'), t('Cz'), t('Pt'), t('So'), t('Nd')];
@@ -195,6 +195,9 @@ function StageBlock({
 
       {open && (
         <div className="space-y-2 border-t border-border/60 p-3">
+          {stage.weeks.some(week => week.days.some(day => isWorkout(day) && (day.id || isPlanOwnWorkout(day)))) && (
+            <p className="text-xs text-muted-foreground">{t('Dotknij dnia, aby otworzyć trening.')}</p>
+          )}
           {stage.weeks.map((week, wi) => (
             <div key={wi}>
               <p className="mb-1.5 eyebrow">{t('Tydzień {n}', { n: wi + 1 })}</p>
@@ -399,6 +402,7 @@ function ActivePublicPlanCard({
           </span>
         </span>
         <Play className="h-4 w-4 shrink-0 text-primary" />
+        <RowChevron />
       </Link>
       <div className="border-t border-border/50 px-3 py-1.5">
         <EndPlanButton planName={plan.name} busy={archiving} onConfirm={onArchive} className="w-full" />

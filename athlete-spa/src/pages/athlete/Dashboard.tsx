@@ -122,7 +122,10 @@ function AgendaRow({ date, title, meta, href }: { date: Date; title: string; met
 function WeekStat({ to, label, value, unit, sub, isLoading }: { to: string; label: string; value: ReactNode; unit?: string; sub?: string; isLoading?: boolean }) {
   return (
     <Link to={to} className="row-tap min-w-0 py-3.5 pl-3 first:pl-0">
-      <p className="eyebrow truncate">{label}</p>
+      <span className="flex items-center justify-between gap-1 pr-1.5">
+        <span className="eyebrow min-w-0 truncate">{label}</span>
+        <RowChevron className="h-3.5 w-3.5" />
+      </span>
       {isLoading ? <Skeleton className="mt-1.5 h-7 w-14" /> : <BigNumber value={value} unit={unit} className="mt-1 block truncate text-[1.875rem]" />}
       {sub && <p className="mt-1 truncate text-xs text-muted-foreground">{sub}</p>}
     </Link>
@@ -550,6 +553,7 @@ export default function AthleteDashboardPage() {
                 </span>
               </span>
               <BigNumber value={Math.round(logVolume(workout)).toLocaleString(localeTag())} unit="kg" className="shrink-0 text-[1.375rem]" />
+              <RowChevron />
             </Link>
           ))}
         </div>

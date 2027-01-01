@@ -4,6 +4,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { Dumbbell, Footprints, MessageSquareText, UserPlus, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { RowChevron } from '@/components/ui/pill';
 import { EmptyState } from '@/components/ui/section';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { resolveStoredImageUrl } from '@/lib/upload';
@@ -48,12 +49,13 @@ function timeAgo(date: string): string {
   }
 }
 
+/** One entry of the feed; a friend with a public profile makes the whole row a link to it. */
 export function FriendActivityRow({ item }: { item: FriendActivityItem }) {
   const { icon: Icon, label, meta } = describe(item);
   const [photoFailed, setPhotoFailed] = useState(false);
   const photo = item.photoUrl && !photoFailed ? resolveMediaUrl(resolveStoredImageUrl(item.photoUrl)) : undefined;
-  return (
-    <li className="rounded-2xl bg-card p-3">
+  const body = (
+    <>
       <div className="flex items-start gap-3">
         <div className="relative shrink-0">
           <SocialAvatar user={item.user} />
@@ -64,7 +66,10 @@ export function FriendActivityRow({ item }: { item: FriendActivityItem }) {
         <div className="min-w-0 flex-1">
           <div className="flex items-baseline justify-between gap-2">
             <p className="truncate text-sm font-semibold">{socialName(item.user)}</p>
-            <span className="shrink-0 text-xs text-muted-foreground">{timeAgo(item.date)}</span>
+            <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
+              {timeAgo(item.date)}
+              {item.user.nickname && <RowChevron />}
+            </span>
           </div>
           <div className="flex items-baseline justify-between gap-2">
             <p className={item.type === 'status' ? 'line-clamp-2 text-sm' : 'truncate text-sm'}>{label}</p>
@@ -82,6 +87,18 @@ export function FriendActivityRow({ item }: { item: FriendActivityItem }) {
             onError={() => setPhotoFailed(true)}
           />
         </div>
+      )}
+    </>
+  );
+
+  return (
+    <li className="overflow-hidden rounded-2xl bg-card">
+      {item.user.nickname ? (
+        <Link to={`/athlete/social/profile/${item.userId}`} className="row-tap block p-3">
+          {body}
+        </Link>
+      ) : (
+        <div className="p-3">{body}</div>
       )}
     </li>
   );

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Flame } from 'lucide-react';
+import { RowChevron } from '@/components/ui/pill';
 import { cn } from '@/lib/utils';
 import { pluralForm, t } from '@/i18n';
 import { useSnow } from '@/hooks/useSnow';
@@ -27,13 +28,14 @@ export function WeekStrip({ days, doneCount, target, streak }: { days: WeekDay[]
           <span className="text-volt">{doneCount}</span>
           <span className="text-muted-foreground">/{target}</span>
         </p>
-        <div className="pb-1 text-right">
+        <div className="flex items-center gap-2 pb-1">
           {streak ? (
-            <p className="mt-0.5 flex items-center justify-end gap-1 text-[13px] text-muted-foreground">
+            <p className="flex items-center gap-1 text-[13px] text-muted-foreground">
               <Flame className="h-3.5 w-3.5 text-primary" />
               <span className="font-semibold text-foreground tabular-nums">{streak}</span> {pluralForm(streak, 'dzień serii', 'dni serii', 'dni serii')}
             </p>
           ) : null}
+          <RowChevron />
         </div>
       </div>
       <div className="grid grid-cols-7 border-y border-border">

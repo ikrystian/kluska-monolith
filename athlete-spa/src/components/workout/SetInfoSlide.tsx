@@ -10,6 +10,7 @@ import {
   AlertCircle,
   Lightbulb,
   Check,
+  ChevronDown,
   Info,
   Sparkles,
   History,
@@ -465,7 +466,8 @@ export function SetInfoSlide({
             className="press-card flex w-full items-start gap-2 rounded-xl bg-food/10 px-3 py-2 text-left text-xs text-food transition-all"
           >
             <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-            <span className={cn(!tipExpanded && 'line-clamp-1')}>{tip}</span>
+            <span className={cn('min-w-0 flex-1', !tipExpanded && 'line-clamp-1')}>{tip}</span>
+            <ChevronDown aria-hidden className={cn('mt-0.5 h-3.5 w-3.5 shrink-0 transition-transform', tipExpanded && 'rotate-180')} />
           </button>
         )}
 

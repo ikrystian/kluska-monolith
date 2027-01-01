@@ -13,6 +13,7 @@ import {
   SearchX,
 } from 'lucide-react';
 import { format, isToday, isYesterday } from 'date-fns';
+import { RowChevron } from '@/components/ui/pill';
 import { Button } from '@/components/ui/button';
 import { TrainerAvatar } from '@/components/trainers/TrainerAvatar';
 import { SearchField } from '@/components/ui/search-field';
@@ -227,6 +228,7 @@ export function ConversationList({
                     )}
                   </div>
                 </div>
+                <RowChevron className="-ml-1.5" />
               </button>
             );
           })}

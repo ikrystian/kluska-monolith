@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { format } from 'date-fns';
 import { ImagePlus, Loader2, Trophy, X } from 'lucide-react';
+import { TileArrow } from '@/components/ui/pill';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -206,6 +207,7 @@ export function TrophyGallery({ achievements }: { achievements: Achievement[] })
                     <Trophy className="h-10 w-10" />
                   </span>
                 )}
+                <TileArrow onPhoto className="absolute right-2.5 top-2.5" />
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent p-3 pt-10 text-white">
                   <span className="line-clamp-2 block text-sm font-semibold leading-tight">{achievement.title}</span>
                   <span className="mt-0.5 block text-xs text-white/75">

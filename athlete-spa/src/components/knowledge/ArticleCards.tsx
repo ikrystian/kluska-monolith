@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, CheckCircle2, Clock } from 'lucide-react';
+import { RowChevron } from '@/components/ui/pill';
 import { tint } from '@/components/profile/profile-ui';
 import { cn } from '@/lib/utils';
 import type { Article } from '@/lib/types';
@@ -89,7 +90,7 @@ export function ArticleRow({ article, href, color, isRead }: ArticleCardProps) {
     <Link
       to={href}
       className={cn(
-        'group flex gap-4 rounded-2xl bg-card p-3 outline-none transition-all',
+        'group flex gap-3 rounded-2xl bg-card p-3 outline-none transition-all',
         'hover:-translate-y-0.5 hover:shadow-lifted focus-visible:ring-2 focus-visible:ring-ring press-card',
         ''
       )}
@@ -117,6 +118,7 @@ export function ArticleRow({ article, href, color, isRead }: ArticleCardProps) {
         <h3 className="line-clamp-2 font-headline text-base font-bold leading-snug">{article.title}</h3>
         <ReadingMeta article={article} isRead={isRead} className="mt-auto pt-2 text-muted-foreground" />
       </div>
+      <RowChevron className="self-center" />
     </Link>
   );
 }

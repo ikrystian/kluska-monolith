@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { TileArrow } from '@/components/ui/pill';
 import { PlanCover } from '@/components/workout/PlanImage';
 import { trainingDaysCount } from '@/components/workout/PublicPlans';
 import { levelLabel } from '@/components/workouts/workout-format';
@@ -55,6 +56,7 @@ export function PlanBento({ plans, onSelect, shine = false }: { plans: TrainingP
             >
               {/* A low tile crops the top and bottom, so it keeps the upper part, where the face is. */}
               <PlanCover imageUrl={plan.imageUrl} planName={plan.name} focus={size === 'wide' ? '50% 22%' : undefined} />
+              <TileArrow onPhoto className="absolute right-2.5 top-2.5" />
               {shine && <span aria-hidden className="tile-shine" style={{ '--shine-i': index } as CSSProperties} />}
               <span className="relative block min-w-0">
                 {plan.level && <span className="eyebrow block truncate !text-foreground">{levelLabel(plan.level)}</span>}

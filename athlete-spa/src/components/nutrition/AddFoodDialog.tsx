@@ -48,7 +48,7 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SearchField } from '@/components/ui/search-field';
 import { PhotoBackdrop } from '@/components/ui/photo-banner';
-import { RowChevron } from '@/components/ui/pill';
+import { RowChevron, TileArrow } from '@/components/ui/pill';
 import { cn } from '@/lib/utils';
 import { photos } from '@/lib/photos';
 
@@ -449,7 +449,10 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
                                                 className="on-photo press relative isolate flex h-[5.5rem] min-w-0 flex-col justify-end overflow-hidden rounded-md bg-neutral-900 p-2.5 text-left"
                                             >
                                                 <PhotoBackdrop src={photo} soft eager />
-                                                <Icon className="mb-1 h-4 w-4" />
+                                                <span className="mb-1 flex items-center justify-between">
+                                                    <Icon className="h-4 w-4" />
+                                                    <TileArrow />
+                                                </span>
                                                 <span className="line-clamp-2 block w-full font-display text-[0.9375rem] font-extrabold uppercase leading-[0.95]">{label}</span>
                                             </button>
                                         ))}

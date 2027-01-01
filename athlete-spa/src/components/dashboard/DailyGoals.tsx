@@ -7,6 +7,7 @@ import { useColorScheme } from '@/lib/color-scheme';
 import { plural, t } from '@/i18n';
 import { useSnow } from '@/hooks/useSnow';
 import { CardFrostHighlight, SnowflakeMark } from '@/components/winter/WinterAccents';
+import { TileArrow } from '@/components/ui/pill';
 import { SectionHeader } from '@/components/ui/section';
 import { PhotoBackdrop } from '@/components/ui/photo-banner';
 import trainingBg from '@/assets/goals/training.webp';
@@ -102,13 +103,16 @@ function GoalTile({ goal, index, wide }: { goal: DailyGoal; index: number; wide:
         <PhotoBackdrop src={PHOTO[goal.id]} eager focus="100% 50%" />
         {done && <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] border-2 border-lime" />}
 
-        <span className="flex h-6 items-center justify-between gap-2">
+        <span className="flex h-6 items-center justify-between gap-1">
           <span className="min-w-0 truncate text-[0.9375rem] font-semibold">{goal.label}</span>
-          {done && (
-            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-lime text-lime-foreground">
-              <Check className="h-3.5 w-3.5" strokeWidth={3.5} />
-            </span>
-          )}
+          <span className="flex shrink-0 items-center gap-1.5">
+            {done && (
+              <span className="grid h-6 w-6 place-items-center rounded-full bg-lime text-lime-foreground">
+                <Check className="h-3.5 w-3.5" strokeWidth={3.5} />
+              </span>
+            )}
+            <TileArrow onPhoto className="-mr-1.5 h-6 w-6" />
+          </span>
         </span>
 
         <span className={cn('num mt-auto block truncate pt-4', numeric ? 'text-[3.25rem]' : 'text-[2.125rem]')}>{goal.value}</span>

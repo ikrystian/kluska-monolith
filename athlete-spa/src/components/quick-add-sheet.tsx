@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import useSWR from 'swr';
 import { isToday, isYesterday } from 'date-fns';
 import {
-  ArrowUpRight,
   Bike,
   Check,
   Circle,
@@ -38,7 +37,7 @@ import { formatDate, localeTag, t, tc } from '@/i18n';
 import { useSnow } from '@/hooks/useSnow';
 import { CardFrostHighlight, SnowflakeMark } from '@/components/winter/WinterAccents';
 import { PhotoBackdrop } from '@/components/ui/photo-banner';
-import { RowChevron } from '@/components/ui/pill';
+import { RowChevron, TileArrow } from '@/components/ui/pill';
 
 // This sheet sits in the tab bar, so whatever it imports loads at app start —
 // these two bring the whole form stack with them.
@@ -141,7 +140,7 @@ function PhotoTile({
           )}
           <span className="truncate">{eyebrow}</span>
         </span>
-        <ArrowUpRight aria-hidden className="h-4 w-4 shrink-0 opacity-70" />
+        <TileArrow />
       </span>
       <span className="min-w-0">
         <span className={cn('font-poster block truncate', titleClassName ?? 'text-[2.25rem]')}>{title}</span>
@@ -519,7 +518,10 @@ export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenCha
                   className="on-photo group relative isolate flex h-20 min-w-0 flex-col justify-end overflow-hidden rounded-md bg-neutral-900 p-2.5 text-left press"
                 >
                   <PhotoBackdrop src={photo} soft eager />
-                  <Icon className="mb-1 h-4 w-4" />
+                  <span className="mb-1 flex items-center justify-between">
+                    <Icon className="h-4 w-4" />
+                    <TileArrow />
+                  </span>
                   <span className="block w-full truncate font-display text-[1.0625rem] font-extrabold uppercase leading-none">{label}</span>
                 </button>
               ))}

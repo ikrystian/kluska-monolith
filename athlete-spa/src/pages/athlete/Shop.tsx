@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import { Browser } from '@capacitor/browser';
 import { Check, ExternalLink } from 'lucide-react';
+import { TileArrow } from '@/components/ui/pill';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { GarmentArt } from '@/components/shop/GarmentArt';
@@ -87,6 +88,7 @@ function ProductCard({ product, onOpen }: { product: Product; onOpen: () => void
             {product.badge}
           </span>
         )}
+        <TileArrow onPhoto className="absolute right-2.5 top-2.5" />
       </span>
       <span className="flex flex-1 flex-col gap-1.5 p-3">
         <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{CATEGORY_LABEL[product.category]}</span>

@@ -77,11 +77,7 @@ export function HistoryRow({ item, editing, deleting, onDelete, onOpenEvent }: H
             {KIND_LABEL.planned} · {details}
           </p>
         </div>
-        {editing ? (
-          <span className="-mr-1 h-10 w-10 shrink-0" aria-hidden />
-        ) : (
-          <RowChevron />
-        )}
+        {editing ? <span className="-mr-1 h-10 w-10 shrink-0" aria-hidden /> : onOpenEvent && <RowChevron />}
       </>
     );
 
@@ -120,11 +116,7 @@ export function HistoryRow({ item, editing, deleting, onDelete, onOpenEvent }: H
             </p>
           )}
         </div>
-        {editing ? (
-          <span className="-mr-1 h-10 w-10 shrink-0" aria-hidden />
-        ) : (
-          <RowChevron />
-        )}
+        {editing ? <span className="-mr-1 h-10 w-10 shrink-0" aria-hidden /> : onOpenEvent && <RowChevron />}
       </>
     );
 
@@ -162,7 +154,7 @@ export function HistoryRow({ item, editing, deleting, onDelete, onOpenEvent }: H
         </div>
         <Metric value={formatKm(run.distanceKm)} unit="km" />
         {/* Keeps the metric column aligned with the workout rows' delete buttons. */}
-        {editing && <span className="-mr-1 h-10 w-10 shrink-0" aria-hidden />}
+        {editing ? <span className="-mr-1 h-10 w-10 shrink-0" aria-hidden /> : run.href && <RowChevron />}
       </>
     );
 
@@ -190,7 +182,7 @@ export function HistoryRow({ item, editing, deleting, onDelete, onOpenEvent }: H
           <p className="mt-1 truncate text-xs tabular-nums text-muted-foreground">{rideDetails(ride)}</p>
         </div>
         <Metric value={headline.value} unit={headline.unit} />
-        {editing && <span className="-mr-1 h-10 w-10 shrink-0" aria-hidden />}
+        {editing ? <span className="-mr-1 h-10 w-10 shrink-0" aria-hidden /> : <RowChevron />}
       </Link>
     );
   }
@@ -271,6 +263,7 @@ export function HistoryRow({ item, editing, deleting, onDelete, onOpenEvent }: H
   return (
     <Link to={`/athlete/history/${log.id}`} state={{ title: log.workoutName }} className={cn(layout, 'row-tap')}>
       {content}
+      <RowChevron />
     </Link>
   );
 }

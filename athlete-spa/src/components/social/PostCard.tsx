@@ -10,6 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { RowChevron } from '@/components/ui/pill';
 import { useUser } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { SocialPost } from '@/lib/types';
@@ -107,7 +108,10 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
             className="h-11 w-11 shrink-0"
           />
           <div className="min-w-0">
-            <p className="truncate text-[15px] font-semibold">@{post.authorNickname}</p>
+            <p className="flex items-center gap-1 text-[15px] font-semibold">
+              <span className="truncate">@{post.authorNickname}</span>
+              <RowChevron />
+            </p>
             <p className="text-xs text-muted-foreground">{formatTimeAgo(post.createdAt)}</p>
           </div>
         </button>

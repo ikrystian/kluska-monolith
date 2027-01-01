@@ -80,14 +80,15 @@ export function ActiveChallenges({
         ? plural(invites.length, 'wyzwanie biegowe', 'wyzwania biegowe', 'wyzwań biegowych')
         : plural(races.length, 'trwający wyścig', 'trwające wyścigi', 'trwających wyścigów');
     return (
-      <section className="on-photo relative isolate overflow-hidden rounded-3xl bg-neutral-900 shadow-lg shadow-black/20">
+      <section className="relative isolate overflow-hidden rounded-3xl bg-neutral-900 shadow-lg shadow-black/20">
         <PhotoBackdrop src={runnersPhoto} focus="42% 50%" />
         <span
           aria-hidden
           className="absolute inset-0 -z-10 bg-gradient-to-b from-neutral-950/80 via-neutral-950/30 to-neutral-950/70"
         />
         <div className="relative px-4 pb-4 pt-5">
-          <div className="mb-4 flex items-end justify-between gap-3">
+          {/* Only the header sits on the photo: the cards below are solid and keep the theme's own colours. */}
+          <div className="on-photo mb-4 flex items-end justify-between gap-3">
             <div className="min-w-0">
               <p className="eyebrow text-volt">{kicker}</p>
               <h2 className="font-poster mt-1.5 text-[2.25rem] leading-none">{title}</h2>
@@ -100,7 +101,7 @@ export function ActiveChallenges({
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
-          {lists}
+          <div className="space-y-3">{lists}</div>
         </div>
       </section>
     );

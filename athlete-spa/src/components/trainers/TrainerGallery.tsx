@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ZoomMark } from '@/components/ui/pill';
 import { ImageLightbox } from '@/components/shared/ImageLightbox';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { t } from '@/i18n';
@@ -24,6 +25,7 @@ export function TrainerGallery({ images, trainerName }: { images: string[]; trai
               loading="lazy"
               className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
             />
+            <ZoomMark className="bottom-2 right-2" />
           </button>
         ))}
       </div>

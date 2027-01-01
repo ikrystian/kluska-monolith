@@ -4,6 +4,7 @@ import useSWR from 'swr';
 import { Capacitor } from '@capacitor/core';
 import { Browser } from '@capacitor/browser';
 import { ChevronRight, X } from 'lucide-react';
+import { RowChevron, TileArrow } from '@/components/ui/pill';
 import { resolveMediaUrl } from '@/lib/api-client';
 import {
   dismissAd,
@@ -63,6 +64,7 @@ function AdBody({ ad }: { ad: LiveAd }) {
         <span className="absolute left-2 top-2">
           <AdBadge label={ad.badge} onPhoto />
         </span>
+        {ad.link && <TileArrow onPhoto className="absolute bottom-2 right-2" />}
       </span>
     );
   }
@@ -86,6 +88,7 @@ function AdBody({ ad }: { ad: LiveAd }) {
           )}
           <span className="text-lg font-bold leading-tight">{ad.title}</span>
           {ad.text && <span className="mt-1 text-sm opacity-80">{ad.text}</span>}
+          {!ad.ctaLabel && ad.link && <TileArrow className="mt-2 h-5 w-5 self-end" />}
           {ad.ctaLabel && (
             <span
               className={cn(
@@ -118,11 +121,13 @@ function AdBody({ ad }: { ad: LiveAd }) {
         <span className="block truncate text-[15px] font-semibold leading-tight">{ad.title}</span>
         {ad.text && <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">{ad.text}</span>}
       </span>
-      {ad.ctaLabel && !ad.dismissible && (
+      {ad.ctaLabel && !ad.dismissible ? (
         <span className="flex shrink-0 items-center gap-0.5 text-sm font-semibold text-primary">
           {ad.ctaLabel}
           <ChevronRight className="h-4 w-4" />
         </span>
+      ) : (
+        ad.link && <RowChevron />
       )}
     </span>
   );

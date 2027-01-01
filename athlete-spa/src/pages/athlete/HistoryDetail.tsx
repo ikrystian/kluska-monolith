@@ -23,6 +23,7 @@ import {
   Trophy,
   Zap,
 } from 'lucide-react';
+import { ZoomMark } from '@/components/ui/pill';
 import { useDoc, useUser, useCreateDoc } from '@/lib/db-hooks';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { WorkoutRewards } from '@/components/rewards/WorkoutRewards';
@@ -430,6 +431,7 @@ export default function HistoryDetailPage() {
                   className="absolute inset-0 h-full w-full object-cover"
                   loading="lazy"
                 />
+                <ZoomMark className="bottom-auto right-2 top-2" />
               </button>
               {isOwn && (
                 <button

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { format } from 'date-fns';
 import { ArrowDownRight, ArrowUpRight, Camera, Eye, Trash2 } from 'lucide-react';
+import { ZoomMark } from '@/components/ui/pill';
 import { Button } from '@/components/ui/button';
 import { ImageLightbox } from '@/components/shared/ImageLightbox';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -92,9 +93,10 @@ export function MeasurementHistory({ measurements, onDelete }: MeasurementHistor
                               type="button"
                               onClick={() => setViewer({ photos, index: i })}
                               aria-label={t('Zobacz zdjęcie {index} z {total}', { index: i + 1, total: photos.length })}
-                              className="h-16 w-12 shrink-0 overflow-hidden rounded-md press"
+                              className="relative h-16 w-12 shrink-0 overflow-hidden rounded-md press"
                             >
                               <img src={resolveMediaUrl(url)} alt="" loading="lazy" className="h-full w-full object-cover" />
+                              <ZoomMark className="bottom-1 right-1 h-5 w-5" />
                             </button>
                           ))}
                         </div>

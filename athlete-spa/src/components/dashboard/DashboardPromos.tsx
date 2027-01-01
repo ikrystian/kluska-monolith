@@ -5,7 +5,7 @@ import { Capacitor } from '@capacitor/core';
 import { Browser } from '@capacitor/browser';
 import { ChevronRight, Megaphone, X } from 'lucide-react';
 import { GarmentArt } from '@/components/shop/GarmentArt';
-import { RowChevron } from '@/components/ui/pill';
+import { RowChevron, TileArrow } from '@/components/ui/pill';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { jsonFetcher, useUser } from '@/lib/db-hooks';
 import { haptic } from '@/lib/haptics';
@@ -204,7 +204,11 @@ function BannerPromo({ promo, onDismiss }: { promo: DashboardPromo; onDismiss?: 
         {promo.text && (
           <p className={cn('mt-1.5 text-sm font-medium opacity-80', image ? 'line-clamp-1' : 'line-clamp-2')}>{promo.text}</p>
         )}
-        {promo.ctaLabel && <CtaPill tone={image ? 'photo' : promo.tone}>{promo.ctaLabel}</CtaPill>}
+        {promo.ctaLabel ? (
+          <CtaPill tone={image ? 'photo' : promo.tone}>{promo.ctaLabel}</CtaPill>
+        ) : (
+          promo.link && <TileArrow className="mt-2 h-5 w-5 self-end" />
+        )}
       </div>
     </PromoCard>
   );
@@ -329,7 +333,7 @@ function AnnouncementPromo({ promo, onDismiss }: { promo: DashboardPromo; onDism
         <span className="block text-[15px] font-semibold leading-tight">{promo.title}</span>
         {promo.text && <span className="mt-0.5 line-clamp-3 block text-xs text-muted-foreground">{promo.text}</span>}
       </span>
-      {promo.link && !onDismiss && <RowChevron />}
+      {promo.link && <RowChevron />}
     </PromoCard>
   );
 }

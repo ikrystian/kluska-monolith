@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { format, isToday, isYesterday } from 'date-fns';
-import { Check, CheckCheck, Clock3, Loader2 } from 'lucide-react';
+import { ArrowRight, Check, CheckCheck, Clock3, Loader2 } from 'lucide-react';
 import { TrainerAvatar } from '@/components/trainers/TrainerAvatar';
 import type { ChatContact, Message } from '@/lib/chat/types';
 import { cn } from '@/lib/utils';
@@ -109,9 +109,10 @@ export function MessageList({
                   key={starter}
                   type="button"
                   onClick={() => onSendStarter(starter)}
-                  className="press-card flex min-h-11 w-full items-center rounded-xl bg-secondary px-3 py-2 text-left text-[13px]"
+                  className="press-card flex min-h-11 w-full items-center justify-between gap-2 rounded-xl bg-secondary px-3 py-2 text-left text-[13px]"
                 >
                   {starter}
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-primary" />
                 </button>
               ))}
             </div>

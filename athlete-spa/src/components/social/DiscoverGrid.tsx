@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Heart, ImagePlus, LayoutGrid, Loader2, Rows3, type LucideIcon } from 'lucide-react';
+import { TileArrow } from '@/components/ui/pill';
 import { EmptyState, SectionHeader } from '@/components/ui/section';
 import { photos } from '@/lib/photos';
 import { Button } from '@/components/ui/button';
@@ -204,6 +205,7 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
                           className="h-6 w-6 shrink-0 border border-white/30 text-[10px]"
                         />
                         <span className="truncate text-xs font-semibold">@{post.authorNickname}</span>
+                        <TileArrow className="ml-auto" />
                       </div>
                     </div>
                   </button>

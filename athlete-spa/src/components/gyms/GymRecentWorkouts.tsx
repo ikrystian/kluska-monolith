@@ -1,5 +1,6 @@
 import useSWR from 'swr';
 import { Clock, Dumbbell } from 'lucide-react';
+import { ZoomMark } from '@/components/ui/pill';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { jsonFetcher } from '@/lib/db-hooks';
 import { formatDate, t } from '@/i18n';
@@ -57,13 +58,14 @@ export function GymRecentWorkouts({ gymId }: { gymId: string }) {
               )}
             </div>
             {workout.photoUrl && (
-              <a href={resolveMediaUrl(workout.photoUrl)} target="_blank" rel="noopener noreferrer" className="shrink-0">
+              <a href={resolveMediaUrl(workout.photoUrl)} target="_blank" rel="noopener noreferrer" className="relative shrink-0">
                 <img
                   src={resolveMediaUrl(workout.photoUrl)}
                   alt={t('Zdjęcie z treningu: {name}', { name: workout.workoutName })}
                   loading="lazy"
                   className="h-14 w-14 rounded-lg object-cover"
                 />
+                <ZoomMark className="bottom-1 right-1 h-5 w-5" />
               </a>
             )}
           </li>

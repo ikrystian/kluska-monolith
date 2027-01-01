@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Dumbbell, Footprints, Play, Plus, RotateCcw, type LucideIcon } from 'lucide-react';
+import { TileArrow } from '@/components/ui/pill';
 import { IntervalsSection, UnfinishedIntervalBanner } from '@/components/intervals/IntervalsSection';
 import { StartRunDialog } from '@/components/running/StartRunDialog';
 import { TourAnchor } from '@/components/tour/TourAnchor';
@@ -37,6 +38,7 @@ function QuickStartTile({ icon: Icon, iconClass, photo, title, subtitle, onClick
   return (
     <button type="button" onClick={onClick} className="press-card relative isolate flex min-h-44 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl bg-card p-4 text-left">
       <img src={photo} alt="" aria-hidden className="tile-photo absolute right-0 top-0 -z-10 h-[6.5rem] w-4/5 object-cover" />
+      <TileArrow onPhoto className="absolute right-3 top-3" />
       <Icon className={cn('h-6 w-6', iconClass)} />
       <span className="mt-auto block pt-6 font-display text-[1.375rem] font-extrabold uppercase leading-none">{title}</span>
       <span className="mt-1.5 block text-[13px] leading-snug text-muted-foreground">{subtitle}</span>

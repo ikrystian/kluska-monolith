@@ -172,6 +172,7 @@ export function IntervalLogDetail({ log, isOwn, athleteName }: { log: WorkoutLog
           <div className="mt-4">
             <ProgressBars logs={history} currentId={log.id} />
           </div>
+          <p className="mt-2 text-xs text-muted-foreground">{t('Dotknij słupka, aby otworzyć sesję.')}</p>
           {previous?.interval && (
             <p className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
               <Check className="h-3.5 w-3.5" />

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { TrendingDown, TrendingUp, type LucideIcon } from 'lucide-react';
+import { RowChevron } from '@/components/ui/pill';
 import { Skeleton } from '@/components/ui/skeleton';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
@@ -22,6 +23,8 @@ export interface StatProps {
   isLoading?: boolean;
   /** `sm` for three or four in a row, `md` for two, `lg` for the leading number of a screen. */
   size?: keyof typeof VALUE_SIZE;
+  /** The number stands in a link or a button, so its label ends with a chevron. */
+  tappable?: boolean;
   className?: string;
 }
 
@@ -32,7 +35,7 @@ export interface StatProps {
 const TWO_ROWS = 'row-span-2 grid min-w-0 grid-cols-1 grid-rows-subgrid gap-y-0';
 
 /** Label over a big number, straight on the background or inside a shared card. */
-export function Stat({ label, value, unit, hint, icon: Icon, color, valueColor, isLoading, size = 'md', className }: StatProps) {
+export function Stat({ label, value, unit, hint, icon: Icon, color, valueColor, isLoading, size = 'md', tappable, className }: StatProps) {
   return (
     <div className={cn(size === 'lg' ? 'flex min-w-0 flex-col' : TWO_ROWS, className)}>
       <p className={cn('eyebrow stat-label flex min-w-0 items-start', size === 'sm' ? 'stat-label-sm gap-1' : 'gap-1.5')}>
@@ -42,6 +45,7 @@ export function Stat({ label, value, unit, hint, icon: Icon, color, valueColor, 
           </span>
         )}
         <span className="line-clamp-2 min-w-0 break-words">{label}</span>
+        {tappable && <RowChevron className={cn('ml-auto', size === 'sm' ? 'm-px h-3 w-3' : 'h-3.5 w-3.5')} />}
       </p>
       {/* The leading number stands at the foot of its taller tile. */}
       <div className={cn('min-w-0 pt-2', size === 'lg' && 'mt-auto')}>
@@ -67,7 +71,7 @@ interface StatTileProps extends StatProps {
 /** `Stat` on its own card; tappable when it leads somewhere. */
 export function StatTile({ to, onClick, className, ...stat }: StatTileProps) {
   const classes = cn(stat.size === 'lg' ? 'flex min-w-0 flex-col' : TWO_ROWS, 'rounded-2xl bg-card p-4 text-left', (to || onClick) && 'press-card', className);
-  const body = <Stat className={stat.size === 'lg' ? 'flex-1' : undefined} {...stat} />;
+  const body = <Stat tappable={Boolean(to || onClick)} className={stat.size === 'lg' ? 'flex-1' : undefined} {...stat} />;
   if (to) {
     return (
       <Link to={to} onClick={onClick} className={classes}>
@@ -102,7 +106,7 @@ export function StatRow({ items, className }: StatRowProps) {
         const cell = cn('px-2.5 py-3 first:pl-0 last:pr-0', itemClassName);
         return to ? (
           <Link key={index} to={to} onClick={() => haptic('tap')} className={cn(TWO_ROWS, 'row-tap', cell)}>
-            <Stat size="sm" {...item} />
+            <Stat size="sm" tappable {...item} />
           </Link>
         ) : (
           <Stat key={index} size="sm" {...item} className={cell} />

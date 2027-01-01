@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Plus } from 'lucide-react';
+import { TileArrow } from '@/components/ui/pill';
 import { SectionHeader } from '@/components/ui/section';
 import { MacroStats } from '@/components/nutrition/MacroStats';
 import { photos, PHOTO_FOCUS } from '@/lib/photos';
@@ -33,7 +34,10 @@ export function NutritionToday({ totals, goal }: { totals: DiaryTotals; goal: Di
 
         <div className="flex min-h-[12.5rem] flex-col justify-between p-4">
           <Link to="/athlete/nutrition" className="block active:opacity-80">
-            <p className="eyebrow">{remaining === null ? t('Zjedzone dziś') : over ? t('Ponad cel') : t('Zostało na dziś')}</p>
+            <span className="flex items-center justify-between gap-2">
+              <span className="eyebrow">{remaining === null ? t('Zjedzone dziś') : over ? t('Ponad cel') : t('Zostało na dziś')}</span>
+              <TileArrow onPhoto className="-my-1" />
+            </span>
             <p className={cn('font-poster mt-2 text-[4rem] tabular-nums', over && 'text-primary')}>
               {fmt(Math.abs(remaining ?? totals.calories))}
             </p>
