@@ -1,4 +1,5 @@
 import { Capacitor } from '@capacitor/core';
+import { LocalNotifications } from '@capacitor/local-notifications';
 import { PushNotifications } from '@capacitor/push-notifications';
 import { apiFetch } from '@/lib/api-client';
 import { t } from '@/i18n';
@@ -17,6 +18,41 @@ export async function ensureNativePushChannel(): Promise<void> {
     importance: 4,
     visibility: 1,
   });
+}
+
+export interface TrayNotification {
+  /** Same id again replaces the entry already in the tray. */
+  id: number;
+  title: string;
+  body: string;
+  /** App path opened when the entry is tapped (PetNotificationsBridge). */
+  url?: string;
+}
+
+/**
+ * Puts notifications in the system tray right away, on the channel the backend's
+ * pushes use. Needs the OS notification permission; without it, nothing happens.
+ * The permission is asked for in the settings and in chat, not here.
+ */
+export async function postToTray(items: TrayNotification[]): Promise<void> {
+  const visible = items.filter((item) => item.title || item.body);
+  if (visible.length === 0) return;
+  try {
+    if ((await LocalNotifications.checkPermissions()).display !== 'granted') return;
+
+    await ensureNativePushChannel();
+    await LocalNotifications.schedule({
+      notifications: visible.map((item) => ({
+        id: item.id,
+        title: item.title,
+        body: item.body,
+        channelId: NATIVE_PUSH_CHANNEL_ID,
+        extra: { url: item.url },
+      })),
+    });
+  } catch (error) {
+    console.warn('Could not show a notification in the tray:', error);
+  }
 }
 
 /** Whether this phone is registered for native push, i.e. the backend can reach it with the app closed. */
@@ -279,7 +315,7 @@ export async function unsubscribeFromNativePush(): Promise<void> {
 }
 
 export interface NativePushHandlers {
-  /** A push arrived while the app is open; the plugin puts it in the tray too (`presentationOptions`). */
+  /** A push arrived while the app is open. The plugin doesn't show it in the tray (no `alert` in `presentationOptions`); the handler decides, via `postToTray`. */
   onForeground: (notification: { title?: string; body?: string; data: Record<string, string> }) => void;
   /** The user tapped a notification in the tray. */
   onTap: (data: Record<string, string>) => void;

@@ -1,0 +1,18 @@
+{
+  "appId": "com.athlete.spa",
+  "appName": "LeniwaKluska",
+  "webDir": "dist",
+  "backgroundColor": "#20232A",
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    },
+    "PushNotifications": {
+      "presentationOptions": ["badge", "sound"]
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_notification",
+      "iconColor": "#FF6A29"
+    }
+  }
+}

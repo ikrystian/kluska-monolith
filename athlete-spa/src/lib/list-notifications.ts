@@ -1,7 +1,6 @@
 import { Capacitor } from '@capacitor/core';
-import { LocalNotifications } from '@capacitor/local-notifications';
 import { hasPushNotificationsPreference, isPushNotificationsEnabled } from '@/lib/app-permissions';
-import { ensureNativePushChannel, hasNativePushToken, NATIVE_PUSH_CHANNEL_ID } from '@/lib/push';
+import { hasNativePushToken, postToTray } from '@/lib/push';
 import { selectNewNotifications, trayId, type ListNotification } from '@/lib/new-notifications';
 
 /**
@@ -39,20 +38,14 @@ export async function showNewNotifications(userId: string, list: ListNotificatio
 
     const switchedOff = hasPushNotificationsPreference() && !isPushNotificationsEnabled();
     if (fresh.length === 0 || switchedOff) return;
-    // The permission is asked for in the settings and in chat, not out of the blue here.
-    if ((await LocalNotifications.checkPermissions()).display !== 'granted') return;
-
-    await ensureNativePushChannel();
-    await LocalNotifications.schedule({
-      notifications: fresh.map((entry) => ({
+    await postToTray(
+      fresh.map((entry) => ({
         id: trayId(entry._id),
         title: entry.title,
         body: entry.message,
-        channelId: NATIVE_PUSH_CHANNEL_ID,
-        // Opened by the listener in PetNotificationsBridge.
-        extra: { url: entry.link },
-      })),
-    });
+        url: entry.link,
+      }))
+    );
   } catch (error) {
     console.warn('Could not show new notifications:', error);
   }

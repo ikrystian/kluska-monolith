@@ -11,7 +11,13 @@ import {
 } from '@/lib/app-permissions';
 import { invalidateMatching } from '@/lib/cache-invalidation';
 import { announcePushedNotification } from '@/lib/list-notifications';
-import { hasGrantedNativePushPermission, isNativePushSupported, startNativePushSession } from '@/lib/push';
+import { trayId } from '@/lib/new-notifications';
+import {
+  hasGrantedNativePushPermission,
+  isNativePushSupported,
+  postToTray,
+  startNativePushSession,
+} from '@/lib/push';
 
 function normalizeNotificationUrl(url: string | undefined): string | null {
   if (!url || !url.startsWith('/')) return null;
@@ -29,6 +35,14 @@ function conversationIdFromNotification(data: Record<string, string>, url: strin
   return new URLSearchParams(url.slice(queryIndex + 1)).get('conversationId');
 }
 
+/**
+ * Tray ids for foreground pushes that aren't list entries (list entries use `trayId`).
+ * Kept above trayId's range and clear of the fixed reminder ids.
+ */
+function foregroundPushTrayId(): number {
+  return 2_000_000_000 + (Date.now() % 100_000_000);
+}
+
 function isViewingConversation(conversationId: string | null): boolean {
   if (!conversationId || typeof window === 'undefined') return false;
   const hash = window.location.hash;
@@ -42,7 +56,8 @@ function isViewingConversation(conversationId: string | null): boolean {
  * Keeps native push alive for the whole logged-in session (not only while the
  * profile page is open): auto-registers when OS permission is already granted,
  * keeps FCM token synced, shows clickable foreground notifications (updating
- * chat state immediately), and deep-links when a tray notification is tapped.
+ * chat state immediately) and, as well, a local notification in the tray while
+ * the app is open, and deep-links when a tray notification is tapped.
  */
 export function NativePushBridge() {
   const { user } = useAuth();
@@ -84,19 +99,40 @@ export function NativePushBridge() {
 
     startNativePushSession({
       onForeground: ({ title, body, data }) => {
-        // An entry of the notification list: the tray already shows it, so only the bell has to catch up.
+        const targetUrl = normalizeNotificationUrl(data.url);
+
+        // An entry of the notification list: the bell catches up, and the tray gets it too.
+        // Same id as showNewNotifications uses, so the entry isn't shown twice.
         if (data.notificationId) {
           announcePushedNotification(data.notificationId);
+          void postToTray([
+            {
+              id: trayId(data.notificationId),
+              title: title ?? '',
+              body: body ?? '',
+              url: targetUrl ?? undefined,
+            },
+          ]);
           return;
         }
 
-        const targetUrl = normalizeNotificationUrl(data.url);
         const isChat = data.type === 'chat' || Boolean(targetUrl?.startsWith('/athlete/chat'));
         if (isChat) {
           invalidateMatching((key) => key.startsWith('/api/conversations'));
           const conversationId = conversationIdFromNotification(data, targetUrl);
           if (isViewingConversation(conversationId)) return;
         }
+
+        // The app is open, so the in-app banner below is the main notice; the tray entry
+        // makes sure the message is also seen when the user is elsewhere on the phone.
+        void postToTray([
+          {
+            id: foregroundPushTrayId(),
+            title: title ?? '',
+            body: body ?? '',
+            url: targetUrl ?? undefined,
+          },
+        ]);
 
         const Icon = isChat ? MessageCircle : Bell;
         if (targetUrl) {
