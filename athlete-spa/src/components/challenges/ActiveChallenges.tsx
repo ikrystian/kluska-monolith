@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useUser } from '@/lib/db-hooks';
 import { SectionHeader } from '@/components/ui/section';
+import { PhotoBackdrop } from '@/components/ui/photo-banner';
 import { SocialAvatar, socialName } from '@/components/social/SocialAvatar';
 import { RowChevron } from '@/components/ui/pill';
 import {
@@ -13,7 +15,8 @@ import {
   useChallenges,
   type ChallengeView,
 } from '@/lib/challenges';
-import { t } from '@/i18n';
+import { plural, t } from '@/i18n';
+import runnersPhoto from '@/assets/challenge-runners.webp';
 import { ChallengeCard } from './ChallengeCard';
 import { LEAD_TONE_CLASS, RaceBars, leadLine, timeLeftLabel } from './challenge-ui';
 
@@ -23,14 +26,19 @@ const MAX_SHOWN = 3;
  * Open running challenges for the dashboard and the running screen:
  * invitations to answer first, then live races. Renders nothing when there
  * are none, so the screen it sits on stays quiet for people who don't race.
+ *
+ * `feature` puts the section on the runners photo (dashboard): the photo is
+ * the backdrop, the cards stay solid on top of it.
  */
 export function ActiveChallenges({
   title = t('Wyzwania biegowe'),
   emptyFallback = null,
+  variant = 'plain',
 }: {
   title?: string;
   /** Shown instead of nothing once the list has loaded empty. */
   emptyFallback?: ReactNode;
+  variant?: 'plain' | 'feature';
 }) {
   const { user } = useUser();
   const { data: challenges } = useChallenges(Boolean(user && !user.isGuest));
@@ -47,25 +55,61 @@ export function ActiveChallenges({
   const shownInvites = invites.slice(0, MAX_SHOWN);
   const shownRaces = races.slice(0, Math.max(0, MAX_SHOWN - shownInvites.length));
 
+  const lists = (
+    <>
+      {shownInvites.length > 0 && (
+        <ul className="stagger-rise space-y-3">
+          {shownInvites.map(c => (
+            <ChallengeCard key={c.id ?? (c as any)._id} challenge={c} myId={myId} />
+          ))}
+        </ul>
+      )}
+      {shownRaces.length > 0 && (
+        <ul className="stagger-rise divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
+          {shownRaces.map(c => (
+            <RaceRow key={c.id ?? (c as any)._id} challenge={c} myId={myId} />
+          ))}
+        </ul>
+      )}
+    </>
+  );
+
+  if (variant === 'feature') {
+    const kicker =
+      invites.length > 0
+        ? plural(invites.length, 'wyzwanie biegowe', 'wyzwania biegowe', 'wyzwań biegowych')
+        : plural(races.length, 'trwający wyścig', 'trwające wyścigi', 'trwających wyścigów');
+    return (
+      <section className="on-photo relative isolate overflow-hidden rounded-3xl bg-neutral-900 shadow-lg shadow-black/20">
+        <PhotoBackdrop src={runnersPhoto} focus="42% 50%" />
+        <span
+          aria-hidden
+          className="absolute inset-0 -z-10 bg-gradient-to-b from-neutral-950/80 via-neutral-950/30 to-neutral-950/70"
+        />
+        <div className="relative px-4 pb-4 pt-5">
+          <div className="mb-4 flex items-end justify-between gap-3">
+            <div className="min-w-0">
+              <p className="eyebrow text-volt">{kicker}</p>
+              <h2 className="font-poster mt-1.5 text-[2.25rem] leading-none">{title}</h2>
+            </div>
+            <Link
+              to="/athlete/challenges"
+              className="row-tap inline-flex shrink-0 items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold backdrop-blur-sm"
+            >
+              {t('Wszystko')}
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+          {lists}
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section>
       <SectionHeader title={title} href="/athlete/challenges" />
-      <div className="space-y-3">
-        {shownInvites.length > 0 && (
-          <ul className="stagger-rise space-y-3">
-            {shownInvites.map(c => (
-              <ChallengeCard key={c.id ?? (c as any)._id} challenge={c} myId={myId} />
-            ))}
-          </ul>
-        )}
-        {shownRaces.length > 0 && (
-          <ul className="stagger-rise divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
-            {shownRaces.map(c => (
-              <RaceRow key={c.id ?? (c as any)._id} challenge={c} myId={myId} />
-            ))}
-          </ul>
-        )}
-      </div>
+      <div className="space-y-3">{lists}</div>
     </section>
   );
 }

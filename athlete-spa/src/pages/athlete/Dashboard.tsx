@@ -529,7 +529,7 @@ export default function AthleteDashboardPage() {
       </section>
     ) : null,
 
-    challenges: <ActiveChallenges />,
+    challenges: <ActiveChallenges variant="feature" />,
 
     recent: recentWorkouts && recentWorkouts.length > 0 ? (
       <section>
