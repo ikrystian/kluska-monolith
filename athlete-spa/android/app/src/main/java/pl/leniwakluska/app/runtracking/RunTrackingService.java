@@ -52,7 +52,8 @@ public class RunTrackingService extends Service {
 
     private static final String CHANNEL_ID = "run_tracking";
     private static final int NOTIFICATION_ID = 4712;
-    private static final long LOCATION_INTERVAL_MS = 500;
+    /** Once a second; GpsFilter thins the fixes out by distance. */
+    private static final long LOCATION_INTERVAL_MS = 1000;
     /** The chronometer ticks on its own; the text only needs to follow distance. */
     private static final long NOTIFICATION_MIN_INTERVAL_MS = 2000;
     private static final long CUE_WAKE_LOCK_MARGIN_MS = 30_000;

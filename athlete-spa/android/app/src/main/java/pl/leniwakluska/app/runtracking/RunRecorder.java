@@ -17,9 +17,7 @@ import java.util.List;
  * the training's audio cues and, for an advanced-goal run, the per-kilometre
  * AI coach. RunTrackingService feeds it fixes, plays the cues it reports due
  * and lets RunCoach ask about each finished kilometre; RunTrackingPlugin reads
- * and steers it. The
- * filtering mirrors the WebView recorder in src/hooks/useRunTracker.ts so a
- * run measures the same whichever side recorded it.
+ * and steers it. Which fixes extend the route is up to GpsFilter.
  */
 public final class RunRecorder {
 
@@ -101,14 +99,6 @@ public final class RunRecorder {
         }
     }
 
-    /** Fixes less accurate than this are shown but never add distance. */
-    private static final float MAX_ACCEPTABLE_ACCURACY_M = 40f;
-    /** Faster than any runner; a step implying more is a relocation glitch. */
-    private static final double MAX_PLAUSIBLE_SPEED_MPS = 12;
-    /** Steps up to this are always plausible, so closely spaced fixes aren't over-filtered. */
-    private static final double MIN_PLAUSIBLE_STEP_M = 25;
-    /** Below this, movement is indistinguishable from standing still and jittering. */
-    private static final double MIN_STEP_M = 2;
     /** Altitude smoothing for the per-km climb: raw GPS altitude jitters by metres. */
     private static final double ALTITUDE_SMOOTHING = 0.2;
     private static final double MIN_CLIMB_M = 0.5;
@@ -154,8 +144,7 @@ public final class RunRecorder {
     /** elapsedRealtime at which the current running segment began. */
     private long runningSince;
     private Float accuracy;
-    /** The next accepted fix starts a new segment instead of extending the last one. */
-    private boolean segmentStart;
+    private final GpsFilter filter = new GpsFilter();
     private final List<Cue> cues = new ArrayList<>();
     private Listener listener;
 
@@ -207,7 +196,7 @@ public final class RunRecorder {
         distance = 0;
         movingMs = 0;
         accuracy = null;
-        segmentStart = true;
+        filter.startSegment();
         status = RUNNING;
         runningSince = SystemClock.elapsedRealtime();
         setCues(cueList, false);
@@ -237,7 +226,7 @@ public final class RunRecorder {
             }
             status = RUNNING;
             runningSince = SystemClock.elapsedRealtime();
-            segmentStart = true;
+            filter.startSegment();
         }
         emit(null, external);
         return true;
@@ -388,31 +377,18 @@ public final class RunRecorder {
             accuracy = location.getAccuracy();
             if (!RUNNING.equals(status)) return;
 
-            if (location.getAccuracy() <= MAX_ACCEPTABLE_ACCURACY_M) {
-                Point point = new Point(
-                    location.getLatitude(),
-                    location.getLongitude(),
-                    location.getTime(),
-                    location.hasAltitude() ? location.getAltitude() : null
-                );
-                Point previous = points.isEmpty() ? null : points.get(points.size() - 1);
-                if (previous == null || segmentStart) {
-                    accepted = point;
-                    segmentStart = false;
-                } else {
-                    // Speed-based rather than a fixed cap: after a gap in fixes a
-                    // fixed cap would reject every later point and freeze the route.
-                    double step = haversine(previous, point);
-                    double elapsedS = Math.max(0, (point.at - previous.at) / 1000.0);
-                    double maxStep = Math.max(MIN_PLAUSIBLE_STEP_M, MAX_PLAUSIBLE_SPEED_MPS * elapsedS);
-                    if (step >= MIN_STEP_M && step <= maxStep) {
-                        accepted = point;
-                        double before = distance;
-                        distance += step;
-                        trackIntervals(previous, point, before, step);
-                    }
+            GpsFilter.Step step = filter.add(
+                location.getLatitude(), location.getLongitude(), location.getAccuracy(), location.getTime());
+            if (step != null) {
+                accepted = new Point(
+                    step.lat, step.lng, location.getTime(), location.hasAltitude() ? location.getAltitude() : null);
+                if (step.metres > 0) {
+                    Point previous = points.get(points.size() - 1);
+                    double before = distance;
+                    distance += step.metres;
+                    trackIntervals(previous, accepted, before, step.metres);
                 }
-                if (accepted != null) points.add(accepted);
+                points.add(accepted);
             }
         }
         emit(accepted, false);
@@ -486,14 +462,5 @@ public final class RunRecorder {
             }
             coachRequestedKm = done;
         }
-    }
-
-    private static double haversine(Point a, Point b) {
-        final double r = 6_371_000;
-        double dLat = Math.toRadians(b.lat - a.lat);
-        double dLng = Math.toRadians(b.lng - a.lng);
-        double h = Math.pow(Math.sin(dLat / 2), 2)
-            + Math.pow(Math.sin(dLng / 2), 2) * Math.cos(Math.toRadians(a.lat)) * Math.cos(Math.toRadians(b.lat));
-        return 2 * r * Math.asin(Math.sqrt(h));
     }
 }

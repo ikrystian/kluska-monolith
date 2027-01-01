@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react';
-import * as polyline from 'polyline-encoded';
 import type { GeoPoint } from '@/lib/geo';
 import { MAPBOX_TOKEN } from '@/lib/mapbox';
 import { matchRoute, type MatchResponse } from '@/lib/route-matching';
+import { encodeRoute } from '@/lib/route-polyline';
 import type { RunningSession } from '@/lib/types';
 
 /**
@@ -83,7 +83,7 @@ async function correct(run: CorrectableRun, save: SaveRun): Promise<CorrectionOu
   const distance = Math.max(0.01, Math.round((run.distance + result.distanceDeltaM / 1000) * 100) / 100);
   await save('runningSessions', run.id, {
     points: result.points,
-    polyline: polyline.encode(result.points.map(p => [p.lat, p.lng])),
+    polyline: encodeRoute(result.points),
     distance,
     avgPace: Math.round((run.duration / distance) * 100) / 100,
     routeMatchedAt: new Date().toISOString(),

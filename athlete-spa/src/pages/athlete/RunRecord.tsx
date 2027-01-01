@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSWRConfig } from 'swr';
-import * as polyline from 'polyline-encoded';
 import { Geolocation } from '@capacitor/geolocation';
 import {
   Footprints,
@@ -27,6 +26,8 @@ import { cn } from '@/lib/utils';
 import { useCollection, useCreateDoc, useUpdateDoc, useUser } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { canCorrectRoutes, correctRunRoute } from '@/lib/run-route-correction';
+import { MAX_ACCURACY_M } from '@/lib/gps-filter';
+import { encodeRoute } from '@/lib/route-polyline';
 import { purgePersistedEntries } from '@/lib/swr-cache';
 import { LiveRouteMap } from '@/components/running/LiveRouteMap';
 import { CoachBanner } from '@/components/running/CoachBanner';
@@ -229,12 +230,8 @@ export default function RunRecordPage() {
     }
   }, [tracker.status, tracker.duration]);
 
-  const encodedRoute = useMemo(
-    () => polyline.encode(tracker.points.map(p => [p.lat, p.lng])),
-    [tracker.points]
-  );
   const mapPoints = tracker.points.length > 0 ? tracker.points : idlePosition ? [idlePosition] : [];
-  const weakSignal = tracker.accuracy !== null && tracker.accuracy > 40;
+  const weakSignal = tracker.accuracy !== null && tracker.accuracy > MAX_ACCURACY_M;
 
   const goBackToRunningList = () => {
     navigate('/athlete/running');
@@ -281,7 +278,7 @@ export default function RunRecordPage() {
         ...recorded,
         date: new Date().toISOString(),
         avgPace: Math.round(tracker.pace * 100) / 100,
-        polyline: encodedRoute,
+        polyline: encodeRoute(tracker.points),
         notes: notes.trim() || undefined,
         ownerId: user.uid,
         programId: selectedProgram?.id,

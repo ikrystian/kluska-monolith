@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Geolocation, type Position } from '@capacitor/geolocation';
 import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
-import { haversine, type GeoPoint } from '@/lib/geo';
+import type { GeoPoint } from '@/lib/geo';
+import { GpsFilter } from '@/lib/gps-filter';
 import {
   RunTracking,
   isNativeRunTrackingAvailable,
@@ -30,24 +31,10 @@ export interface RunTrackerState {
   error: string | null;
 }
 
-interface InternalState extends RunTrackerState {
-  /** The next accepted fix starts a new segment: distance walked while paused doesn't count. */
-  segmentStart: boolean;
-}
-
 const STORAGE_KEY = 'athlete-spa:run-in-progress';
 
-// The fix filter is mirrored in the native recorder (RunSession.java) — keep in sync.
-/** Fixes worse than this are noise — GPS drift alone would inflate distance. */
-const MAX_ACCEPTABLE_ACCURACY_M = 40;
-/** Faster than any runner; a step implying more is a relocation glitch. */
-const MAX_PLAUSIBLE_SPEED_MPS = 12;
-/** Steps up to this are always plausible, so closely spaced fixes aren't over-filtered. */
-const MIN_PLAUSIBLE_STEP_M = 25;
-/** Below this, movement is indistinguishable from standing still and jittering. */
-const MIN_STEP_M = 2;
-/** Twice a second; browsers ignore it, Android's provider honours it. */
-const LOCATION_INTERVAL_MS = 500;
+/** Once a second; browsers ignore it. The filter thins the fixes out by distance. */
+const LOCATION_INTERVAL_MS = 1000;
 
 /**
  * On Android a native foreground service records the run (see
@@ -61,7 +48,7 @@ function computePace(durationS: number, distanceM: number): number {
   return km > 0.05 ? durationS / 60 / km : 0;
 }
 
-const IDLE_STATE: InternalState = {
+const IDLE_STATE: RunTrackerState = {
   status: 'idle',
   distance: 0,
   duration: 0,
@@ -69,7 +56,6 @@ const IDLE_STATE: InternalState = {
   points: [],
   accuracy: null,
   error: null,
-  segmentStart: false,
 };
 
 interface PersistedRun {
@@ -105,7 +91,7 @@ function loadPersisted(): PersistedRun | null {
  * foreground or the screen remounts mid-run.
  */
 export function useRunTracker() {
-  const [state, setState] = useState<InternalState>(() => {
+  const [state, setState] = useState<RunTrackerState>(() => {
     const persisted = loadPersisted();
     return {
       ...IDLE_STATE,
@@ -114,12 +100,12 @@ export function useRunTracker() {
       duration: persisted?.duration ?? 0,
       pace: persisted ? computePace(persisted.duration, persisted.distance) : 0,
       points: persisted?.points ?? [],
-      segmentStart: Boolean(persisted),
     };
   });
 
   const watchIdRef = useRef<string | null>(null);
   const lastTickRef = useRef<number | null>(null);
+  const filterRef = useRef(new GpsFilter());
   const stateRef = useRef(state);
   stateRef.current = state;
 
@@ -144,36 +130,22 @@ export function useRunTracker() {
 
   const handlePosition = useCallback((position: Position) => {
     const { latitude, longitude, accuracy, altitude } = position.coords;
-    const point: TrackPoint = { lat: latitude, lng: longitude, at: position.timestamp, alt: altitude };
+
+    // Outside the updater, which React may run twice: the filter remembers every fix it is given.
+    const added =
+      stateRef.current.status === 'running'
+        ? filterRef.current.add({ lat: latitude, lng: longitude, accuracy, at: position.timestamp })
+        : null;
 
     setState(prev => {
       if (prev.status !== 'running') return { ...prev, accuracy };
-
-      if (accuracy > MAX_ACCEPTABLE_ACCURACY_M) {
-        // Keep showing the poor accuracy so the UI can warn, but don't let the
-        // fix contribute distance.
-        return { ...prev, accuracy, error: null };
-      }
-
-      const previous = prev.points[prev.points.length - 1];
-      if (!previous || prev.segmentStart) {
-        return { ...prev, points: [...prev.points, point], segmentStart: false, accuracy, error: null };
-      }
-
-      // Speed-based rather than a fixed cap: after a gap in fixes a fixed cap
-      // would reject every later point and freeze the route for good.
-      const step = haversine(previous, point);
-      const elapsedS = Math.max(0, (point.at - previous.at) / 1000);
-      const maxStep = Math.max(MIN_PLAUSIBLE_STEP_M, MAX_PLAUSIBLE_SPEED_MPS * elapsedS);
-      if (step < MIN_STEP_M || step > maxStep) {
-        return { ...prev, accuracy, error: null };
-      }
-
-      const distance = prev.distance + step;
+      // A rejected fix still updates the accuracy, so the UI can warn about a poor signal.
+      if (!added) return { ...prev, accuracy, error: null };
+      const point: TrackPoint = { lat: added.lat, lng: added.lng, at: position.timestamp, alt: altitude };
       return {
         ...prev,
         points: [...prev.points, point],
-        distance,
+        distance: prev.distance + added.step,
         accuracy,
         error: null,
       };
@@ -293,6 +265,7 @@ export function useRunTracker() {
   const start = useCallback(
     (cues: NativeRunCue[] = [], coach: NativeCoachConfig | null = null) => {
       lastTickRef.current = Date.now();
+      filterRef.current.startSegment();
       setState({ ...IDLE_STATE, status: 'running' });
       if (USE_NATIVE) void startNative('start', cues, coach);
       else void startWatching();
@@ -315,7 +288,9 @@ export function useRunTracker() {
   const resume = useCallback(
     (cues: NativeRunCue[] = [], coach: NativeCoachConfig | null = null) => {
       lastTickRef.current = Date.now();
-      setState(prev => (prev.status === 'paused' ? { ...prev, status: 'running', segmentStart: true } : prev));
+      // Distance walked while paused doesn't count.
+      filterRef.current.startSegment();
+      setState(prev => (prev.status === 'paused' ? { ...prev, status: 'running' } : prev));
       if (USE_NATIVE) void startNative('resume', cues, coach);
       else void startWatching();
     },
@@ -383,7 +358,6 @@ export function useRunTracker() {
           status: update.status as RunStatus,
           duration,
           pace: computePace(duration, update.distance),
-          segmentStart: update.status === 'running' ? true : prev.segmentStart,
         };
       });
     }).then(h => {
@@ -461,6 +435,5 @@ export function useRunTracker() {
   // keeps recording (with the lock-screen notification) until it's reopened.
   useEffect(() => stopWatching, [stopWatching]);
 
-  const { segmentStart: _segmentStart, ...publicState } = state;
-  return { ...publicState, hasRecoverableRun, start, pause, resume, finish, reset };
+  return { ...state, hasRecoverableRun, start, pause, resume, finish, reset };
 }

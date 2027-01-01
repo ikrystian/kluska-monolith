@@ -21,6 +21,45 @@ export function haversine(a: GeoPoint, b: GeoPoint): number {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
+/** Distance in metres from `p` to the stretch a–b; flat-earth maths, fine over a run. */
+function distanceToSegment(p: GeoPoint, a: GeoPoint, b: GeoPoint): number {
+  const perLat = (6_371_000 * Math.PI) / 180;
+  const perLng = perLat * Math.cos((a.lat * Math.PI) / 180);
+  const bx = (b.lng - a.lng) * perLng;
+  const by = (b.lat - a.lat) * perLat;
+  const px = (p.lng - a.lng) * perLng;
+  const py = (p.lat - a.lat) * perLat;
+  const lengthSq = bx * bx + by * by;
+  const f = lengthSq > 0 ? Math.min(1, Math.max(0, (px * bx + py * by) / lengthSq)) : 0;
+  return Math.hypot(px - f * bx, py - f * by);
+}
+
+/**
+ * Ramer–Douglas–Peucker: drops the points that lie within `toleranceM` of the
+ * line through the ones that stay, so the shape survives with fewer points.
+ */
+export function simplifyRoute(points: GeoPoint[], toleranceM: number): GeoPoint[] {
+  if (points.length < 3) return points;
+  const keep = new Set([0, points.length - 1]);
+  const stretches: [number, number][] = [[0, points.length - 1]];
+  for (let stretch = stretches.pop(); stretch; stretch = stretches.pop()) {
+    const [from, to] = stretch;
+    let furthest = -1;
+    let max = toleranceM;
+    for (let i = from + 1; i < to; i++) {
+      const d = distanceToSegment(points[i], points[from], points[to]);
+      if (d > max) {
+        max = d;
+        furthest = i;
+      }
+    }
+    if (furthest === -1) continue;
+    keep.add(furthest);
+    stretches.push([from, furthest], [furthest, to]);
+  }
+  return points.filter((_, i) => keep.has(i));
+}
+
 /** Samples averaged into each smoothed altitude reading. */
 const ALTITUDE_SMOOTHING_WINDOW = 5;
 /** Deltas smaller than this between smoothed readings are leftover jitter, not a real climb. */
