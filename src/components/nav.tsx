@@ -15,6 +15,7 @@ import {
   Salad,
   ChefHat,
   BookOpen,
+  Bug,
   Ruler,
   Building2,
   MessageSquare,
@@ -145,6 +146,7 @@ const trainerNavItems = [
 const adminNavItems = [
   { href: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/admin/chat', icon: MessageSquare, label: 'Czat' },
+  { href: '/admin/data/feedbackReports', icon: Bug, label: 'Zgłoszenia' },
   {
     label: 'Użytkownicy',
     icon: Users,

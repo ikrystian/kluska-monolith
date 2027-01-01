@@ -4959,5 +4959,21 @@
   "Zaplanuj trening w kalendarzu albo go edytuj.": "Schedule the workout in your calendar or edit it.",
   "Opis treningu.": "Workout description.",
   "Ćwiczenia w kolejności wykonywania, z seriami i powtórzeniami.": "Exercises in the order to perform them, with sets and reps.",
-  "Zapisz zmiany w treningu.": "Save changes to the workout."
+  "Zapisz zmiany w treningu.": "Save changes to the workout.",
+  "Zgłoś błąd": "Report a bug",
+  "Coś nie działa albo masz pomysł? Napisz": "Something broken, or got an idea? Tell us",
+  "Sugestia": "Suggestion",
+  "Rodzaj zgłoszenia": "Type of report",
+  "To pierwsza wersja aplikacji, więc coś może jeszcze nie działać. Daj nam znać. Sugestie też są mile widziane!": "This is the first version of the app, so some things may not work yet. Let us know. Suggestions are welcome too!",
+  "Co nie działa?": "What isn't working?",
+  "Co możemy poprawić?": "What can we improve?",
+  "Napisz, na którym ekranie to się stało i co trzeba zrobić, żeby błąd się powtórzył.": "Tell us which screen it happened on and how to make the bug happen again.",
+  "Opisz swój pomysł albo to, czego Ci brakuje.": "Describe your idea or what you're missing.",
+  "Wyślij zgłoszenie": "Send report",
+  "Dołączymy Twoje konto, wersję aplikacji oraz system i model urządzenia.": "We'll include your account, the app version, and your device's system and model.",
+  "Nie udało się wysłać zgłoszenia": "Couldn't send the report",
+  "Wysłano już dużo zgłoszeń. Spróbuj ponownie później.": "You've already sent a lot of reports. Try again later.",
+  "Spróbuj ponownie za chwilę.": "Try again in a moment.",
+  "Dziękujemy za zgłoszenie!": "Thanks for your report!",
+  "Przeczytamy je i wykorzystamy przy kolejnych wersjach aplikacji.": "We'll read it and use it for the next versions of the app."
 }

@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from 'next-themes';
-import { LogOut, MessageSquare, Palette } from 'lucide-react';
+import { Bug, LogOut, MessageSquare, Palette } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { CARD, CELL, IconTile, LeafIcon, SectionTitle } from '@/components/search/menu-ui';
 import { useUserProfile } from '@/contexts/UserProfileContext';
@@ -26,6 +26,7 @@ import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
 import { photos } from '@/lib/photos';
 import { AdSlot } from '@/components/ads/AdSlot';
+import { FeedbackSheet } from '@/components/feedback/FeedbackSheet';
 import { plural, t } from '@/i18n';
 import { useSnow } from '@/hooks/useSnow';
 import { SnowflakeMark } from '@/components/winter/WinterAccents';
@@ -44,6 +45,8 @@ const SETTINGS_GROUP = t('Ustawienia');
 const PROFILE_HREF = '/athlete/you';
 const SETTINGS_HREF = '/athlete/settings';
 
+/** Temporarily off: hides the "Szybki dostęp" strip (bug on mobile). Set to true to bring it back. */
+const SHORTCUTS_ENABLED = false;
 /** How many shortcuts the top strip holds: one row, never more. */
 const SHORTCUT_COUNT = 4;
 /** Shortcuts shown until the athlete has opened enough screens of their own. */
@@ -233,6 +236,32 @@ function TrainerBanner({ trainerId }: { trainerId: string }) {
   );
 }
 
+/** First thing in the menu while the app is new: tells about the first version and takes bugs and ideas. */
+function FeedbackRow() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className={CARD}>
+      <button
+        type="button"
+        onClick={() => {
+          haptic('tap');
+          setOpen(true);
+        }}
+        className={cn(CELL, 'flex w-full items-center gap-3 px-3.5 py-3 text-left')}
+      >
+        <IconTile icon={Bug} color="hsl(var(--primary))" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-[15px] font-semibold leading-snug">{t('Zgłoś błąd')}</span>
+          <span className="mt-0.5 block text-[13px] text-muted-foreground">{t('Coś nie działa albo masz pomysł? Napisz')}</span>
+        </span>
+        <RowChevron />
+      </button>
+      <FeedbackSheet open={open} onOpenChange={setOpen} />
+    </div>
+  );
+}
+
 /** Theme switch inline, so the most-changed setting needs no extra screen. */
 function ThemeRow() {
   const { theme, setTheme } = useTheme();
@@ -259,7 +288,7 @@ function ThemeRow() {
 /**
  * "Menu": every screen of the app on two short pages.
  *
- * Top to bottom: four shortcuts, then the nav groups in their fixed
+ * Top to bottom: "Zgłoś błąd", four shortcuts, then the nav groups in their fixed
  * order as a two-column directory, and the account — profile, settings, theme,
  * logout. A workout left running is the layout's mini-player, not a row here.
  * Icons wear the colour of the screen behind them (`navLeafColor`); the search in the
@@ -324,7 +353,8 @@ export default function MenuPage() {
   return (
     <div className="page space-y-6 pb-8 pt-4!">
       <div className="stagger-rise space-y-6">
-        {shortcutLeaves.length === SHORTCUT_COUNT && <Shortcuts leaves={shortcutLeaves} snow={snow} />}
+        <FeedbackRow />
+        {SHORTCUTS_ENABLED && shortcutLeaves.length === SHORTCUT_COUNT && <Shortcuts leaves={shortcutLeaves} snow={snow} />}
         {trainerId && (
           <div data-tour="menu-trainer">
             <TrainerBanner trainerId={trainerId} />

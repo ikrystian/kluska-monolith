@@ -9,6 +9,7 @@ import {
   AlertCircle,
   ArrowUpRight,
   BookMarked,
+  Bug,
   Building2,
   ChefHat,
   ClipboardList,
@@ -40,7 +41,7 @@ interface AdminStats {
   users: { total: number; athletes: number; trainers: number; admins: number; guests: number; unverified: number; today: number; week: number; month: number };
   activity: { workoutsToday: number; workoutsWeek: number; workoutsMonth: number; workoutsInProgress: number; runsWeek: number; runsMonth: number; diaryWeek: number; postsWeek: number };
   content: { exercises: number; publicExercises: number; articlesPublished: number; articlesDraft: number; gyms: number; workouts: number; workoutPlans: number; savedMeals: number; dietPlans: number; runningPrograms: number };
-  attention: { pendingRequests: number; articlesDraft: number; unverified: number };
+  attention: { newFeedback: number; pendingRequests: number; articlesDraft: number; unverified: number };
   gamification: { fitCoins: number; points: number; avgLevel: number; profiles: number };
   marketing: { adsTotal: number; adsLive: number; impressionsWeek: number; clicksWeek: number; promosActive: number };
   topAthletes: { id: string; name: string; count: number }[];
@@ -105,6 +106,7 @@ export default function AdminDashboardPage() {
   }
 
   const attention = [
+    { count: stats.attention.newFeedback, label: 'nowych zgłoszeń z aplikacji', href: '/admin/data/feedbackReports?f.status=new', icon: Bug },
     { count: stats.attention.pendingRequests, label: 'próśb do trenerów czeka na decyzję', href: '/admin/data/trainerRequests?f.status=pending', icon: UserPlus },
     { count: stats.attention.articlesDraft, label: 'artykułów w szkicach', href: '/admin/data/articles?f.status=draft', icon: FileText },
     { count: stats.attention.unverified, label: 'kont bez potwierdzonego e-maila', href: '/admin/data/users?f.emailVerified=false&f.isGuest=false', icon: MailWarning },

@@ -1,7 +1,8 @@
 import { createRateLimiter, tooManyRequests, type RateLimiter } from '@/lib/rate-limit';
 
 /**
- * Hourly allowances for what costs money (AI answers) or disk space (uploads).
+ * Hourly allowances for what costs money (AI answers), disk space (uploads)
+ * or somebody's time to read (feedback).
  *
  * An account is counted by its id. Guest accounts are free to create, so all
  * guests behind one address also share a common allowance — a generous one, as
@@ -32,6 +33,7 @@ const perHour = (account: number, guest: number, guestAddress: number): Allowanc
 
 const aiCalls = perHour(60, 30, 150);
 const uploads = perHour(150, 40, 200);
+const feedback = perHour(10, 5, 30);
 
 /** Takes `units` from the caller's allowance; the seconds to wait when it is used up. */
 function take(allowance: Allowance, caller: Caller, ip: string | undefined, units: number): number {
@@ -59,4 +61,10 @@ export function refuseUpload(caller: Caller, ip: string | undefined, sizes: numb
   const units = sizes.reduce((sum, size) => sum + Math.max(1, Math.ceil(size / UPLOAD_UNIT_BYTES)), 0);
   const wait = take(uploads, caller, ip, units);
   return wait > 0 ? tooManyRequests(wait, 'Osiągnięto godzinny limit wysyłania plików. Spróbuj ponownie później.') : null;
+}
+
+/** Counts one bug report or suggestion. */
+export function refuseFeedback(caller: Caller, ip: string | undefined): Response | null {
+  const wait = take(feedback, caller, ip, 1);
+  return wait > 0 ? tooManyRequests(wait, 'Wysłano już dużo zgłoszeń. Spróbuj ponownie później.') : null;
 }

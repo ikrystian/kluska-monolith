@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { refuseAiCall, refuseUpload } from '../src/lib/usage-limits';
+import { refuseAiCall, refuseFeedback, refuseUpload } from '../src/lib/usage-limits';
 
 const MB = 1024 * 1024;
 
@@ -35,4 +35,9 @@ test('large files use up the upload allowance faster', () => {
 
 test('admins are not limited', () => {
   assert.equal(countAllowed(500, () => refuseAiCall({ id: 'admin', role: 'admin' }, '4.4.4.4')), 500);
+});
+
+test('an account gets 10 reports an hour, a guest half of that', () => {
+  assert.equal(countAllowed(20, () => refuseFeedback({ id: 'f', role: 'athlete' }, '8.1.1.1')), 10);
+  assert.equal(countAllowed(20, () => refuseFeedback({ id: 'fg', role: 'athlete', isGuest: true }, '8.2.2.2')), 5);
 });

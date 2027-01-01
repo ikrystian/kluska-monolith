@@ -15,6 +15,7 @@ export * from './PushupSession';
 export * from './IntervalTimer';
 export * from './WaterEntry';
 export * from './ConsentRecord';
+export * from './FeedbackReport';
 export * from './Goal';
 export * from './MuscleGroup';
 export * from './Gym';

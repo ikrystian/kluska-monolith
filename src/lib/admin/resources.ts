@@ -12,6 +12,7 @@
  */
 
 export type AdminGroupKey =
+  | 'feedback'
   | 'people'
   | 'training'
   | 'running'
@@ -23,6 +24,7 @@ export type AdminGroupKey =
   | 'system';
 
 export const ADMIN_GROUPS: { key: AdminGroupKey; label: string; description: string }[] = [
+  { key: 'feedback', label: 'Zgłoszenia', description: 'Błędy i sugestie przysłane z aplikacji.' },
   { key: 'people', label: 'Użytkownicy i relacje', description: 'Konta, trenerzy, znajomi, rozmowy i powiadomienia.' },
   { key: 'training', label: 'Trening siłowy', description: 'Atlas ćwiczeń, treningi, plany, dziennik i rekordy.' },
   { key: 'running', label: 'Bieganie', description: 'Programy, zapisane biegi, Strava i wyzwania.' },
@@ -367,6 +369,43 @@ export const OPTION_LABELS: Record<string, string> = {
 };
 
 export const ADMIN_RESOURCES: AdminResource[] = [
+  // ───────────────────────── Zgłoszenia
+  {
+    key: 'feedbackReports',
+    label: 'Zgłoszenia',
+    singular: 'Zgłoszenie',
+    group: 'feedback',
+    icon: 'Bug',
+    description: 'Błędy i sugestie wysłane przez użytkowników z menu aplikacji („Zgłoś błąd”).',
+    title: ['message'],
+    search: ['message', 'adminNote', 'client.model', 'client.appVersion'],
+    sort: ['createdAt', -1],
+    columns: ['type', 'status', 'userId', 'client.appVersion', 'createdAt'],
+    readOnly: ['userId', 'client'],
+    fields: {
+      message: { label: 'Treść zgłoszenia', widget: 'textarea' },
+      type: { label: 'Rodzaj', optionLabels: { bug: 'Błąd', suggestion: 'Sugestia' } },
+      status: {
+        optionLabels: { new: 'Nowe', 'in-progress': 'W trakcie', resolved: 'Rozwiązane', rejected: 'Odrzucone' },
+      },
+      adminNote: { label: 'Notatka administratora', widget: 'textarea', help: 'Widoczna tylko w panelu.' },
+      'client.platform': { label: 'Platforma' },
+      'client.appVersion': { label: 'Wersja aplikacji' },
+      'client.appBuild': { label: 'Numer kompilacji' },
+      'client.osName': { label: 'System' },
+      'client.osVersion': { label: 'Wersja systemu' },
+      'client.manufacturer': { label: 'Producent urządzenia' },
+      'client.model': { label: 'Model urządzenia' },
+      'client.webViewVersion': { label: 'Wersja WebView' },
+      'client.language': { label: 'Język aplikacji' },
+      // The app does not send these with a report.
+      'client.isVirtual': { hidden: true },
+      'client.locale': { hidden: true },
+      'client.timezone': { hidden: true },
+    },
+    canCreate: false,
+  },
+
   // ───────────────────────── Użytkownicy i relacje
   {
     key: 'users',

@@ -25,6 +25,7 @@ import {
 } from '@/models';
 import { Ad } from '@/models/Ad';
 import { AuditLog } from '@/models/AuditLog';
+import { FeedbackReport } from '@/models/FeedbackReport';
 
 const STATS_TTL_MS = 30_000;
 const SERIES_DAYS = 30;
@@ -88,6 +89,7 @@ async function loadStats() {
     ads,
     adStats,
     promos,
+    newFeedback,
   ] = await Promise.all([
     User.aggregate<{ _id: string; count: number }>([{ $group: { _id: '$role', count: { $sum: 1 } } }]),
     User.countDocuments({ isGuest: true }),
@@ -139,6 +141,7 @@ async function loadStats() {
     Ad.find({}).select('active startsAt endsAt maxImpressions maxClicks impressions clicks').lean(),
     getAdStats({ days: 7 }),
     DashboardPromo.countDocuments({ active: true }),
+    FeedbackReport.countDocuments({ status: 'new' }),
   ]);
 
   const topIds = topAthletes.map((row) => row._id).filter((id) => /^[a-f0-9]{24}$/i.test(String(id)));
@@ -193,7 +196,7 @@ async function loadStats() {
       dietPlans,
       runningPrograms,
     },
-    attention: { pendingRequests, articlesDraft, unverified },
+    attention: { newFeedback, pendingRequests, articlesDraft, unverified },
     gamification: {
       fitCoins: gamification[0]?.fitCoins ?? 0,
       points: gamification[0]?.points ?? 0,

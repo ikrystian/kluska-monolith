@@ -91,7 +91,7 @@ const RequestMetaSchema = new Schema<IRequestMeta>(
   { _id: false }
 );
 
-const ClientInfoSchema = new Schema<IClientInfo>(
+export const ClientInfoSchema = new Schema<IClientInfo>(
   {
     platform: str(20),
     appVersion: str(40),

@@ -4958,5 +4958,21 @@
   "Zaplanuj trening w kalendarzu albo go edytuj.": "Plane das Training im Kalender oder bearbeite es.",
   "Opis treningu.": "Trainingsbeschreibung.",
   "Ćwiczenia w kolejności wykonywania, z seriami i powtórzeniami.": "Übungen in der Reihenfolge der Ausführung, mit Sätzen und Wiederholungen.",
-  "Zapisz zmiany w treningu.": "Speichere die Änderungen am Training."
+  "Zapisz zmiany w treningu.": "Speichere die Änderungen am Training.",
+  "Zgłoś błąd": "Fehler melden",
+  "Coś nie działa albo masz pomysł? Napisz": "Etwas geht nicht oder du hast eine Idee? Schreib uns",
+  "Sugestia": "Vorschlag",
+  "Rodzaj zgłoszenia": "Art der Meldung",
+  "To pierwsza wersja aplikacji, więc coś może jeszcze nie działać. Daj nam znać. Sugestie też są mile widziane!": "Das ist die erste Version der App, daher funktioniert vielleicht noch nicht alles. Sag uns Bescheid. Auch Vorschläge sind willkommen!",
+  "Co nie działa?": "Was funktioniert nicht?",
+  "Co możemy poprawić?": "Was können wir verbessern?",
+  "Napisz, na którym ekranie to się stało i co trzeba zrobić, żeby błąd się powtórzył.": "Schreib, auf welchem Bildschirm es passiert ist und wie sich der Fehler wiederholen lässt.",
+  "Opisz swój pomysł albo to, czego Ci brakuje.": "Beschreib deine Idee oder was dir fehlt.",
+  "Wyślij zgłoszenie": "Meldung senden",
+  "Dołączymy Twoje konto, wersję aplikacji oraz system i model urządzenia.": "Wir fügen dein Konto, die App-Version sowie System und Modell deines Geräts hinzu.",
+  "Nie udało się wysłać zgłoszenia": "Meldung konnte nicht gesendet werden",
+  "Wysłano już dużo zgłoszeń. Spróbuj ponownie później.": "Du hast schon viele Meldungen gesendet. Versuch es später noch einmal.",
+  "Spróbuj ponownie za chwilę.": "Versuch es gleich noch einmal.",
+  "Dziękujemy za zgłoszenie!": "Danke für deine Meldung!",
+  "Przeczytamy je i wykorzystamy przy kolejnych wersjach aplikacji.": "Wir lesen sie und nutzen sie für die nächsten Versionen der App."
 }

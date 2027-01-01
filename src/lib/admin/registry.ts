@@ -64,6 +64,7 @@ import CustomProduct from '@/models/CustomProduct';
 import { Ad, AdStat } from '@/models/Ad';
 import { AuditLog } from '@/models/AuditLog';
 import { ConsentRecord } from '@/models/ConsentRecord';
+import { FeedbackReport } from '@/models/FeedbackReport';
 import { friendshipPairKey } from '@/models/Friendship';
 
 type Flat = Record<string, unknown>;
@@ -144,6 +145,8 @@ export const SERVER_RESOURCES: Record<string, ServerResource> = {
       await cascadeDeleteUserData(String(record._id));
     },
   },
+  feedbackReports: { model: FeedbackReport },
+
   trainerRequests: {
     model: TrainerRequest,
     async afterSave(saved, before) {
