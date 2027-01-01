@@ -1,12 +1,13 @@
 import { useMemo, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import { addDays, format, isAfter, startOfDay, startOfWeek, subMonths } from 'date-fns';
 import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
-import { CalendarCheck, CalendarDays, Dumbbell, Flame, Heart, MapPin, Medal, Star, Target, Trophy, Weight, Zap, type LucideIcon } from 'lucide-react';
+import { ArrowRight, CalendarCheck, CalendarDays, Dumbbell, Flame, Heart, MapPin, Medal, Star, Target, Trophy, Weight, Zap, type LucideIcon } from 'lucide-react';
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { SectionHeader } from '@/components/ui/section';
 import { CountUp, EquatorCard, fmtNumber } from '@/components/dashboard/summary-visuals';
-import { rewardIcon } from '@/components/rewards/reward-meta';
+import { rarityOf, rewardIcon, tint } from '@/components/rewards/reward-meta';
 import { ImageLightbox } from '@/components/shared/ImageLightbox';
 import { Progress } from '@/components/ui/progress';
 import { ChartTooltipBox } from '@/components/ui/chart-tooltip';
@@ -336,41 +337,61 @@ export function TopExercisesSection({ exercises }: { exercises: AthleteProfileDa
   );
 }
 
-const BADGES_SHOWN = 12;
+/** Ile osiągnięć pokazuje profil; reszta ląduje na osobnej stronie. */
+export const ACHIEVEMENTS_PREVIEW = 10;
 
-export function AchievementsSection({ badges }: { badges: NonNullable<AthleteProfileData['gamification']['achievementBadges']> }) {
-  const [expanded, setExpanded] = useState(false);
+type AchievementBadge = NonNullable<AthleteProfileData['gamification']['achievementBadges']>[number];
+
+/** Unlock order is kept by the backend, so the newest are last. */
+export const newestFirst = (badges: AchievementBadge[]) => [...badges].reverse();
+
+export function AchievementTiles({ badges }: { badges: AchievementBadge[] }) {
+  return (
+    <ul className="stagger-rise grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-5">
+      {badges.map(badge => (
+        <AchievementTile key={badge.id} badge={badge} />
+      ))}
+    </ul>
+  );
+}
+
+function AchievementTile({ badge }: { badge: AchievementBadge }) {
+  const Icon = rewardIcon(badge.icon);
+  const rarity = rarityOf(badge.rarity);
+  return (
+    <li className="flex flex-col items-center gap-2 rounded-2xl bg-card p-3 text-center">
+      {badge.iconUrl ? (
+        <img src={resolveMediaUrl(badge.iconUrl)} alt="" loading="lazy" className="h-12 w-12 rounded-full object-cover" />
+      ) : (
+        <span className="grid h-12 w-12 place-items-center rounded-full" style={{ backgroundColor: tint(rarity.color, 15) }}>
+          <Icon className="h-6 w-6" style={{ color: rarity.color }} />
+        </span>
+      )}
+      <p className="line-clamp-2 text-sm font-semibold leading-tight">{tv(badge.name)}</p>
+      <p className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: rarity.color }}>
+        {rarity.label}
+      </p>
+    </li>
+  );
+}
+
+/** Without `moreHref` every badge is shown; with it, only the newest ones and a link to the rest. */
+export function AchievementsSection({ badges, moreHref }: { badges: AchievementBadge[]; moreHref?: string }) {
   if (badges.length === 0) return null;
-  // Unlock order is kept by the backend, so the newest are last.
-  const newest = [...badges].reverse();
-  const shown = expanded ? newest : newest.slice(0, BADGES_SHOWN);
+  const newest = newestFirst(badges);
+  const previewed = moreHref ? newest.slice(0, ACHIEVEMENTS_PREVIEW) : newest;
 
   return (
     <Section title={t('Osiągnięcia: {count}', { count: badges.length })}>
-      <ul className="flex flex-wrap gap-2">
-        {shown.map(badge => {
-          const Icon = rewardIcon(badge.icon);
-          return (
-            <li key={badge.id} className="flex items-center gap-2.5 rounded-full bg-card py-2.5 pl-3.5 pr-5 text-base font-semibold">
-              {badge.iconUrl ? (
-                <img src={resolveMediaUrl(badge.iconUrl)} alt="" loading="lazy" className="h-8 w-8 shrink-0 rounded-full object-cover" />
-              ) : (
-                <Icon className="h-6 w-6 shrink-0 text-primary" />
-              )}
-              {tv(badge.name)}
-            </li>
-          );
-        })}
-      </ul>
-      {badges.length > BADGES_SHOWN && (
-        <button
-          type="button"
-          onClick={() => setExpanded(value => !value)}
-          aria-expanded={expanded}
-          className="press mt-2 px-1 py-2 text-sm font-semibold text-primary"
+      <AchievementTiles badges={previewed} />
+      {moreHref && badges.length > ACHIEVEMENTS_PREVIEW && (
+        <Link
+          to={moreHref}
+          className="press mt-3 flex items-center justify-center gap-1.5 rounded-2xl bg-secondary py-3 text-sm font-semibold"
         >
-          {expanded ? t('Pokaż mniej') : t('Pokaż wszystkie')}
-        </button>
+          {t('Zobacz wszystkie ({count})', { count: badges.length })}
+          <ArrowRight className="h-4 w-4" />
+        </Link>
       )}
     </Section>
   );

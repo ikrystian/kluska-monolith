@@ -77,6 +77,7 @@ const PushupsSessionPage = lazy(() => import('@/pages/athlete/PushupsSession'));
 const IntervalSessionPage = lazy(() => import('@/pages/athlete/IntervalSession'));
 const SocialPage = lazy(() => import('@/pages/athlete/Social'));
 const PublicProfilePage = lazy(() => import('@/pages/athlete/PublicProfile'));
+const ProfileAchievementsPage = lazy(() => import('@/pages/athlete/ProfileAchievements'));
 const ChallengesPage = lazy(() => import('@/pages/athlete/Challenges'));
 const ChallengeDetailPage = lazy(() => import('@/pages/athlete/ChallengeDetail'));
 const ShoppingListPage = lazy(() => import('@/pages/athlete/ShoppingList'));
@@ -223,6 +224,7 @@ export default function App() {
                   <Route path="surveys/:id" element={<SurveyPage />} />
                   <Route path="social" element={<SocialPage />} />
                   <Route path="social/profile/:userId" element={<PublicProfilePage />} />
+                  <Route path="social/profile/:userId/achievements" element={<ProfileAchievementsPage />} />
                   <Route path="challenges" element={<ChallengesPage />} />
                   <Route path="challenges/:challengeId" element={<ChallengeDetailPage />} />
                   <Route path="health" element={<HealthPage />} />

@@ -252,7 +252,10 @@ export default function AthletePublicProfilePage() {
           />
           <RecentWorkoutsSection workouts={full.recentWorkouts} />
           <TopExercisesSection exercises={full.topExercises} />
-          <AchievementsSection badges={full.gamification.achievementBadges ?? []} />
+          <AchievementsSection
+            badges={full.gamification.achievementBadges ?? []}
+            moreHref={`/athlete/social/profile/${userId}/achievements`}
+          />
           </div>
         </>
       )}
