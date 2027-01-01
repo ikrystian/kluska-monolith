@@ -7,7 +7,7 @@ import { AthleteRewardsTab } from '@/components/trainer-panel/AthleteRewardsTab'
 import { AthleteWorkoutsTab } from '@/components/trainer-panel/AthleteWorkoutsTab';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { EmptyState } from '@/components/ui/section';
+import { EmptyState, ScreenTitle } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { LoadError } from '@/components/ui/states';
@@ -87,7 +87,7 @@ export default function TrainerAthletePage() {
             className="h-20 w-20 shrink-0 text-2xl"
           />
           <div className="min-w-0 flex-1">
-            <h2 className="truncate font-headline text-2xl font-bold">{athlete.name}</h2>
+            <ScreenTitle variant="text" className="line-clamp-2">{athlete.name}</ScreenTitle>
             {profile && (
               <p className="text-sm text-muted-foreground">
                 {t('Z nami od {date}', { date: formatDate(new Date(profile.user.memberSince), 'd MMMM yyyy') })}
@@ -118,9 +118,9 @@ export default function TrainerAthletePage() {
 
       {/* The tab lives in the URL, so going back from a workout returns to the list it was opened from. */}
       <Tabs value={tab} onValueChange={value => setSearchParams({ tab: value }, { replace: true })}>
-        <TabsList data-tour="trainerathlete-tabs" className="grid w-full grid-cols-4">
+        <TabsList data-tour="trainerathlete-tabs" className="w-full">
           {TABS.map(item => (
-            <TabsTrigger key={item.value} value={item.value} className="min-w-0 px-1 text-[13px]">
+            <TabsTrigger key={item.value} value={item.value} >
               {item.label}
             </TabsTrigger>
           ))}

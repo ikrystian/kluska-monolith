@@ -2,7 +2,7 @@
 
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { BookOpen, Pencil, SearchX } from 'lucide-react';
+import { BookOpen, Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCollection, useUser, useDoc } from '@/lib/db-hooks';
@@ -14,7 +14,7 @@ import { AdSlot } from '@/components/ads/AdSlot';
 import { SearchField } from '@/components/ui/search-field';
 import { Chip, ChipRow } from '@/components/ui/filter-chips';
 import { EmptyState, SectionHeader } from '@/components/ui/section';
-import { LoadError } from '@/components/ui/states';
+import { LoadError, NoResults } from '@/components/ui/states';
 import { plural, t, tv } from '@/i18n';
 
 const ALL = 'all';
@@ -102,6 +102,8 @@ export function KnowledgeZoneView({
         <p className="text-sm text-muted-foreground">
           {isLoading
             ? t('Ładowanie artykułów…')
+            : error
+              ? null
             : readCount > 0
               ? t('{articles} · przeczytane: {count}', { articles: articlesLabel, count: readCount })
               : articlesLabel}
@@ -152,24 +154,12 @@ export function KnowledgeZoneView({
           </div>
         </div>
       ) : !articles?.length ? (
-        <EmptyState icon={BookOpen} title={t('Brak artykułów')} description={t('Brak artykułów w strefie wiedzy. Wkrótce pojawią się tu porady trenerów.')} />
+        <EmptyState icon={BookOpen} title={t('Brak artykułów')} description={t('Brak artykułów w bazie wiedzy. Wkrótce pojawią się tu porady trenerów.')} />
       ) : !visibleArticles.length ? (
-        <EmptyState
-          icon={SearchX}
-          title={isSearching ? t('Brak wyników dla „{query}”', { query: query.trim() }) : t('Brak artykułów w tej kategorii')}
-          action={
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                setQuery('');
-                selectCategory(ALL);
-              }}
-            >
-              {t('Pokaż wszystkie')}
-            </Button>
-          }
-        />
+        <NoResults query={isSearching ? query.trim() : undefined} onClear={() => {
+            setQuery('');
+            selectCategory(ALL);
+          }} />
       ) : (
         <div className="space-y-6">
           {!isSearching && featured && (

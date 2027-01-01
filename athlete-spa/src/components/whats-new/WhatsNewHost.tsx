@@ -82,10 +82,9 @@ export function WhatsNewHost() {
 
   return (
     <Sheet open={open} onOpenChange={next => (next ? setOpen(true) : close())}>
-      <SheetContent side="bottom" className="flex max-h-[88dvh] flex-col gap-0 overflow-hidden px-0 pb-0">
+      <SheetContent className="flex flex-col gap-0 overflow-hidden px-0 pb-0">
         <SheetHeader className="px-5">
-          <p className="eyebrow">{t('Co nowego')}</p>
-          <SheetTitle className="sr-only">{t('Co nowego w aplikacji')}</SheetTitle>
+          <SheetTitle>{t('Co nowego')}</SheetTitle>
           <SheetDescription className="sr-only">{t('Nowe funkcje w aplikacji')}</SheetDescription>
         </SheetHeader>
 
@@ -100,7 +99,7 @@ export function WhatsNewHost() {
             <Link
               to="/athlete/whats-new"
               onClick={close}
-              className="block text-center text-sm font-semibold text-primary"
+              className="press flex min-h-11 items-center justify-center text-sm font-semibold"
             >
               {t('Zobacz wszystkie nowości (jeszcze {more})', { more: plural(hiddenCount, 'wpis', 'wpisy', 'wpisów') })}
             </Link>

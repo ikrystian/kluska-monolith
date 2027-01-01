@@ -20,6 +20,7 @@ import { Trend } from '@/components/ui/stat';
 import { cn } from '@/lib/utils';
 import { formatHours, formatKm, type RunActivity } from './running-format';
 import { formatDate, plural, t } from '@/i18n';
+import { weekdayLabel } from '@/lib/weekdays';
 
 type Period = 'week' | 'month' | 'year';
 
@@ -48,7 +49,7 @@ function buildPeriod(period: Period, now: Date): { from: Date; to: Date; prevFro
     const from = startOfWeek(now, { weekStartsOn: 1 });
     const buckets = Array.from({ length: 7 }, (_, i) => {
       const start = addDays(from, i);
-      return { start, end: addDays(start, 1), label: formatDate(start, 'EEEEE'), current: isToday(start) };
+      return { start, end: addDays(start, 1), label: weekdayLabel(start), current: isToday(start) };
     });
     return { from, to: addDays(from, 7), prevFrom: subWeeks(from, 1), buckets };
   }
@@ -115,7 +116,7 @@ export function WeeklySummary({ runs, isLoading }: { runs: RunActivity[]; isLoad
           {isLoading ? (
             <Skeleton className="mt-2 h-10 w-32" />
           ) : (
-            <p className="mt-1 font-display text-6xl font-bold leading-none tabular-nums">
+            <p className="mt-1 num text-6xl">
               {formatKm(summary.km, 1)}
               <span className="ml-1 font-body text-base font-semibold text-muted-foreground">km</span>
             </p>
@@ -152,7 +153,7 @@ export function WeeklySummary({ runs, isLoading }: { runs: RunActivity[]; isLoad
               <div
                 className={cn(
                   'absolute inset-x-0 bottom-0 rounded-lg transition-[height] duration-300',
-                  bar.km > 0 ? 'bg-volt' : 'bg-secondary'
+                  bar.km > 0 ? 'bg-run' : 'bg-secondary'
                 )}
                 style={{ height: bar.km > 0 ? `${Math.max(12, (bar.km / summary.maxKm) * 100)}%` : '6px' }}
               />

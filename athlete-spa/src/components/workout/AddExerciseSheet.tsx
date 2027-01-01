@@ -173,14 +173,13 @@ export function AddExerciseSheet({
         trigger ? <SheetTrigger asChild>{trigger}</SheetTrigger> : null
       ) : (
         <SheetTrigger asChild>
-          <Button type="button" variant="secondary" className="h-11 shrink-0 gap-1.5 px-3 text-sm" aria-label={t('Dodaj ćwiczenie')}>
+          <Button type="button" variant="secondary" className="shrink-0 px-3 text-sm" aria-label={t('Dodaj ćwiczenie')}>
             <Plus className="h-5 w-5" /> {t('Ćwiczenie')}
           </Button>
         </SheetTrigger>
       )}
       <SheetContent
-        side="bottom"
-        className="flex h-[88dvh] flex-col gap-3 px-4"
+        side="bottom" size="full" className="gap-3"
         onEscapeKeyDown={(e) => {
           // Escape (and Android back) leaves the preview before the sheet.
           if (!preview) return;

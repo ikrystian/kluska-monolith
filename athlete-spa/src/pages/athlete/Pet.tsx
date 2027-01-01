@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import toast from 'react-hot-toast';
+import { toast } from '@/hooks/use-toast';
 import { AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { Progress } from '@/components/ui/progress';
@@ -73,7 +73,7 @@ export default function PetPage() {
       return true;
     } catch (failure) {
       haptic('warning');
-      toast.error(failure instanceof Error ? failure.message : t('Coś poszło nie tak'));
+      toast({ title: failure instanceof Error ? failure.message : t('Coś poszło nie tak'), variant: 'destructive' });
       return false;
     } finally {
       setBusy(null);
@@ -155,7 +155,7 @@ export default function PetPage() {
       perform(TOY_ACTION[item.key] ?? 'cheer', PLAY_MS, item.key);
       const { joyGained } = await play(item.key);
       if (joyGained > 0) showGain(itemEffect({ joy: joyGained }));
-      else toast(t('{name} już się wybawił — radość wzrośnie za chwilę', { name: pet.name }));
+      else toast({ title: t('{name} już się wybawił — radość wzrośnie za chwilę', { name: pet.name }) });
     } else if (item.slot) {
       await equip(item.slot, active ? null : item.key);
       if (active) setSelectedKey(null);
@@ -180,7 +180,7 @@ export default function PetPage() {
       await buy(item.key);
       if (item.category === 'food' && !canEat(pet, item)) {
         haptic('success');
-        toast.success(t('{name} w plecaku', { name: tv(item.name) }));
+        toast({ title: t('{name} w plecaku', { name: tv(item.name) }), variant: 'success' });
         return;
       }
       await applyItem(item, false);
@@ -190,7 +190,7 @@ export default function PetPage() {
     guarded('restock', async () => {
       await buy(item.key);
       haptic('success');
-      toast.success(t('{name} w plecaku', { name: tv(item.name) }));
+      toast({ title: t('{name} w plecaku', { name: tv(item.name) }), variant: 'success' });
     });
 
   const handleChest = () =>
@@ -316,7 +316,7 @@ export default function PetPage() {
       </Tabs>
 
       <p className="mt-5 text-xs leading-snug text-muted-foreground">
-        {t('FitCoins zdobywasz za tonaż i kilometry. Trzy treningi w tygodniu włączają mnożnik, a rekord życiowy daje skrzynię.')}
+        {t('FitCoiny zdobywasz za objętość treningów i kilometry. Trzy treningi w tygodniu włączają mnożnik, a rekord życiowy daje skrzynię.')}
       </p>
 
       {selected && (

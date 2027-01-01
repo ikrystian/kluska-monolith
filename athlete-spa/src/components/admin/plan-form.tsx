@@ -1,282 +1,213 @@
-'use client';
-
-import { useForm, useFieldArray } from 'react-hook-form';
+import { useState } from 'react';
+import { useFieldArray, useForm, type UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { TrainingPlan, TrainingLevel, Workout, DayPlan } from '@/lib/types';
+import { Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { ChipRow, Chip } from '@/components/ui/filter-chips';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import {
-    Form,
-    FormControl,
-    FormField,
-    FormItem,
-    FormLabel,
-    FormMessage,
-} from '@/components/ui/form';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Plus, Trash2, Loader2, Calendar } from 'lucide-react';
-import { useCollection } from '@/lib/db-hooks';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { SectionHeader } from '@/components/ui/section';
+import { SegmentedControl } from '@/components/ui/segmented';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { FormFieldWithValidation } from '@/components/workout/FormFieldWithValidation';
 import { levelLabel } from '@/components/workouts/workout-format';
+import { useCollection } from '@/lib/db-hooks';
+import { TrainingLevel, type DayPlan, type TrainingPlan, type Workout } from '@/lib/types';
 import { t, tc } from '@/i18n';
 
+const REST = 'Rest Day';
+const LEVELS = Object.values(TrainingLevel).map(level => ({ value: level, label: levelLabel(level) }));
+const DAYS = [t('Poniedziałek'), t('Wtorek'), t('Środa'), t('Czwartek'), t('Piątek'), t('Sobota'), t('Niedziela')];
+const emptyWeek = () => ({ days: Array<string>(7).fill(REST) });
+
 const planSchema = z.object({
-    name: z.string().min(1, t('Nazwa jest wymagana.')),
-    level: z.nativeEnum(TrainingLevel, { error: t('Poziom jest wymagany.') }),
-    description: z.string().optional(),
-    stages: z.array(z.object({
+  name: z.string().min(1, t('Nazwa jest wymagana.')),
+  level: z.nativeEnum(TrainingLevel, { error: t('Poziom jest wymagany.') }),
+  description: z.string().optional(),
+  stages: z
+    .array(
+      z.object({
         name: z.string().min(1, t('Nazwa etapu jest wymagana.')),
-        weeks: z.array(z.object({
-            days: z.array(z.string()).length(7), // storing workout IDs or 'Rest Day'
-        })).min(1, t('Przynajmniej jeden tydzień jest wymagany.')),
-    })).min(1, t('Przynajmniej jeden etap jest wymagany.')),
+        // Workout ids, or `REST` for a day off.
+        weeks: z.array(z.object({ days: z.array(z.string()).length(7) })).min(1, t('Przynajmniej jeden tydzień jest wymagany.')),
+      })
+    )
+    .min(1, t('Przynajmniej jeden etap jest wymagany.')),
 });
 
 type PlanFormValues = z.infer<typeof planSchema>;
 
 interface PlanFormProps {
-    initialData?: TrainingPlan;
-    onSubmit: (data: TrainingPlan) => Promise<void>;
-    isLoading?: boolean;
+  initialData?: TrainingPlan;
+  onSubmit: (data: TrainingPlan) => Promise<void>;
 }
 
-export function PlanForm({ initialData, onSubmit, isLoading }: PlanFormProps) {
-    const { data: workouts, isLoading: workoutsLoading } = useCollection<Workout>('workouts');
+/** The plan editor, built of the same parts as the workout editor: details, then stages with a workout for every day. */
+export function PlanForm({ initialData, onSubmit }: PlanFormProps) {
+  const { data: workouts } = useCollection<Workout>('workouts');
+  const form = useForm<PlanFormValues>({
+    resolver: zodResolver(planSchema),
+    defaultValues: {
+      name: initialData?.name || '',
+      level: initialData?.level || TrainingLevel.Beginner,
+      description: initialData?.description || '',
+      stages: initialData?.stages?.map(stage => ({
+        name: stage.name,
+        weeks: stage.weeks.map(week => ({ days: week.days.map(day => (typeof day === 'string' ? day : day.id)) })),
+      })) || [{ name: t('Etap {n}', { n: 1 }), weeks: [emptyWeek()] }],
+    },
+  });
+  const { fields: stages, append, remove } = useFieldArray({ control: form.control, name: 'stages' });
+  const { errors, isSubmitting } = form.formState;
 
-    const form = useForm<PlanFormValues>({
-        resolver: zodResolver(planSchema),
-        defaultValues: {
-            name: initialData?.name || '',
-            level: initialData?.level || TrainingLevel.Beginner,
-            description: initialData?.description || '',
-            stages: initialData?.stages?.map(stage => ({
-                name: stage.name,
-                weeks: stage.weeks.map(week => ({
-                    days: week.days.map(day => (typeof day === 'string' ? day : day.id)),
-                })),
-            })) || [{ name: t('Etap {n}', { n: 1 }), weeks: [{ days: Array(7).fill('Rest Day') }] }],
-        },
-    });
+  const submit = async (values: PlanFormValues) => {
+    if (!workouts) return;
+    const saved = (initialData?.stages ?? []).flatMap(stage => stage.weeks.flatMap(week => week.days)).filter((day): day is Workout => typeof day !== 'string');
+    const known = [...workouts, ...saved];
+    // The plan keeps whole workouts, so later changes to a template do not alter it.
+    const withWorkouts = values.stages.map(stage => ({
+      name: stage.name,
+      weeks: stage.weeks.map(week => ({
+        days: week.days.map(id => (id === REST ? REST : known.find(workout => workout.id === id) || REST)) as [
+          DayPlan, DayPlan, DayPlan, DayPlan, DayPlan, DayPlan, DayPlan,
+        ],
+      })),
+    }));
+    await onSubmit({ ...initialData, name: values.name, level: values.level, description: values.description, stages: withWorkouts } as TrainingPlan);
+  };
 
-    const { fields: stageFields, append: appendStage, remove: removeStage } = useFieldArray({
-        control: form.control,
-        name: 'stages',
-    });
-
-    const handleSubmit = async (data: PlanFormValues) => {
-        if (!workouts) return;
-
-        // Map form data back to TrainingPlan structure
-        const mappedStages = data.stages.map(stage => ({
-            name: stage.name,
-            weeks: stage.weeks.map(week => ({
-                days: week.days.map(dayId => {
-                    if (dayId === 'Rest Day') return 'Rest Day';
-                    const workout = workouts.find(w => w.id === dayId);
-                    // If workout not found (deleted?), fallback to Rest Day or keep ID? 
-                    // Ideally we should store the full workout object in the plan to be immutable or reference?
-                    // data.ts implies full object. Let's store full object.
-                    return workout || 'Rest Day';
-                }) as [DayPlan, DayPlan, DayPlan, DayPlan, DayPlan, DayPlan, DayPlan]
-            }))
-        }));
-
-        const planData: any = {
-            ...initialData,
-            name: data.name,
-            level: data.level,
-            description: data.description,
-            stages: mappedStages,
-        };
-
-        await onSubmit(planData);
-    };
-
-    const daysOfWeek = [t('Poniedziałek'), t('Wtorek'), t('Środa'), t('Czwartek'), t('Piątek'), t('Sobota'), t('Niedziela')];
-
-    return (
-        <Form {...form}>
-            <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-8">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>{t('Szczegóły Planu')}</CardTitle>
-                    </CardHeader>
-                    <CardContent className="grid gap-4">
-                        <FormField
-                            control={form.control}
-                            name="name"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>{t('Nazwa Planu')}</FormLabel>
-                                    <FormControl><Input {...field} disabled={isLoading} /></FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
-                            name="level"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>{t('Poziom')}</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading}>
-                                        <FormControl>
-                                            <SelectTrigger>
-                                                <SelectValue placeholder={t('Wybierz poziom')} />
-                                            </SelectTrigger>
-                                        </FormControl>
-                                        <SelectContent>
-                                            {Object.values(TrainingLevel).map((level) => (
-                                                <SelectItem key={level} value={level}>{levelLabel(level)}</SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
-                            name="description"
-                            render={({ field }) => (
-                                <FormItem >
-                                    <FormLabel>{t('Opis (opcjonalny)')}</FormLabel>
-                                    <FormControl><Textarea {...field} disabled={isLoading} /></FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                    </CardContent>
-                </Card>
-
-                <div className="space-y-4">
-                    <SectionHeader
-                        title={t('Etapy Treningowe')}
-                        action={
-                            <Button type="button" size="sm" onClick={() => appendStage({ name: t('Etap {n}', { n: stageFields.length + 1 }), weeks: [{ days: Array(7).fill('Rest Day') }] })} variant="outline">
-                                <Plus /> {t('Dodaj Etap')}
-                            </Button>
-                        }
-                    />
-
-                    {stageFields.map((stageField, stageIndex) => (
-                        <Card key={stageField.id}>
-                            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                                <div className="flex items-center gap-4 w-full">
-                                    <FormField
-                                        control={form.control}
-                                        name={`stages.${stageIndex}.name`}
-                                        render={({ field }) => (
-                                            <FormItem className="flex-grow">
-                                                <FormControl><Input {...field} placeholder={t('Nazwa etapu')} className="font-semibold text-lg" disabled={isLoading} /></FormControl>
-                                                <FormMessage />
-                                            </FormItem>
-                                        )}
-                                    />
-                                </div>
-                                <Button type="button" variant="ghost" size="sm" onClick={() => removeStage(stageIndex)} disabled={isLoading}>
-                                    <Trash2 className="h-4 w-4 text-destructive" />
-                                </Button>
-                            </CardHeader>
-                            <CardContent>
-                                <StageWeeks
-                                    stageIndex={stageIndex}
-                                    form={form}
-                                    workouts={workouts || []}
-                                    daysOfWeek={daysOfWeek}
-                                    isLoading={isLoading}
-                                />
-                            </CardContent>
-                        </Card>
-                    ))}
-                </div>
-
-                <div className="flex justify-end">
-                    <Button type="submit" size="lg" disabled={isLoading}>
-                        {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-                        {t('Zapisz Plan')}
-                    </Button>
-                </div>
-            </form>
-        </Form>
-    );
-}
-
-function StageWeeks({ stageIndex, form, workouts, daysOfWeek, isLoading }: any) {
-    const { fields: weekFields, append: appendWeek, remove: removeWeek } = useFieldArray({
-        control: form.control,
-        name: `stages.${stageIndex}.weeks`,
-    });
-
-    return (
-        <div className="space-y-4">
-            <div className="flex items-center justify-between">
-                <h4 className="text-sm font-medium text-muted-foreground">{t('Tygodnie w tym etapie')}</h4>
-                <Button type="button" variant="secondary" size="sm" onClick={() => appendWeek({ days: Array(7).fill('Rest Day') })} disabled={isLoading}>
-                    <Plus className="h-3 w-3" /> {t('Dodaj Tydzień')}
-                </Button>
-            </div>
-            <Tabs defaultValue="week-0" className="w-full">
-                <TabsList className="w-full justify-start overflow-x-auto">
-                    {weekFields.map((_, index) => (
-                        <TabsTrigger key={index} value={`week-${index}`}>{t('Tydzień {n}', { n: index + 1 })}</TabsTrigger>
-                    ))}
-                </TabsList>
-                {weekFields.map((weekField, weekIndex) => (
-                    <TabsContent key={weekField.id} value={`week-${weekIndex}`} className="space-y-4 mt-4">
-                        <div className="flex justify-end">
-                            <Button type="button" variant="ghost" size="sm" onClick={() => removeWeek(weekIndex)} disabled={weekFields.length === 1 || isLoading} className="text-destructive">
-                                <Trash2 className="h-3 w-3" /> {t('Usuń Tydzień')}
-                            </Button>
-                        </div>
-                        <div className="grid grid-cols-1 gap-4">
-                            {daysOfWeek.map((dayName: string, dayIndex: number) => (
-                                <Card key={dayIndex} className="border-dashed">
-                                    <CardHeader className="p-4 pb-2">
-                                        <CardTitle className="text-sm font-medium flex items-center">
-                                            <Calendar className="mr-2 h-3 w-3" />
-                                            {dayName}
-                                        </CardTitle>
-                                    </CardHeader>
-                                    <CardContent className="p-4 pt-2">
-                                        <FormField
-                                            control={form.control}
-                                            name={`stages.${stageIndex}.weeks.${weekIndex}.days.${dayIndex}`}
-                                            render={({ field }) => (
-                                                <FormItem>
-                                                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isLoading}>
-                                                        <FormControl>
-                                                            <SelectTrigger>
-                                                                <SelectValue placeholder={t('Wybierz trening')} />
-                                                            </SelectTrigger>
-                                                        </FormControl>
-                                                        <SelectContent>
-                                                            <SelectItem value="Rest Day">{tc('dzień w planie', 'Odpoczynek')}</SelectItem>
-                                                            {workouts.map((workout: Workout) => (
-                                                                <SelectItem key={workout.id} value={workout.id}>{workout.name}</SelectItem>
-                                                            ))}
-                                                        </SelectContent>
-                                                    </Select>
-                                                </FormItem>
-                                            )}
-                                        />
-                                    </CardContent>
-                                </Card>
-                            ))}
-                        </div>
-                    </TabsContent>
-                ))}
-            </Tabs>
+  return (
+    <form onSubmit={form.handleSubmit(submit)} className="space-y-6">
+      <section>
+        <SectionHeader title={t('Szczegóły planu')} />
+        <div className="space-y-4 rounded-2xl bg-card p-4">
+          <FormFieldWithValidation label={t('Nazwa planu')} error={errors.name?.message} required>
+            <Input {...form.register('name')} />
+          </FormFieldWithValidation>
+          <FormFieldWithValidation label={t('Poziom')} error={errors.level?.message} required>
+            <SegmentedControl
+              label={t('Poziom')}
+              options={LEVELS}
+              value={form.watch('level')}
+              onChange={level => form.setValue('level', level, { shouldValidate: true, shouldDirty: true })}
+            />
+          </FormFieldWithValidation>
+          <FormFieldWithValidation label={t('Opis')} error={errors.description?.message}>
+            <Textarea {...form.register('description')} />
+          </FormFieldWithValidation>
         </div>
-    )
+      </section>
+
+      <section>
+        <SectionHeader title={t('Etapy')} count={stages.length} />
+        <div className="space-y-3">
+          {stages.map((stage, index) => (
+            <StageFields key={stage.id} form={form} index={index} workouts={workouts ?? []} onRemove={stages.length > 1 ? () => remove(index) : undefined} />
+          ))}
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full"
+            onClick={() => append({ name: t('Etap {n}', { n: stages.length + 1 }), weeks: [emptyWeek()] })}
+          >
+            <Plus /> {t('Dodaj etap')}
+          </Button>
+        </div>
+      </section>
+
+      <Button type="submit" size="lg" className="w-full" loading={isSubmitting}>
+        {t('Zapisz plan')}
+      </Button>
+    </form>
+  );
+}
+
+function StageFields({ form, index, workouts, onRemove }: { form: UseFormReturn<PlanFormValues>; index: number; workouts: Workout[]; onRemove?: () => void }) {
+  const { fields: weeks, append, remove } = useFieldArray({ control: form.control, name: `stages.${index}.weeks` });
+  const [openWeek, setOpenWeek] = useState(0);
+  const week = Math.min(openWeek, weeks.length - 1);
+
+  return (
+    <div className="space-y-4 rounded-2xl bg-card p-4">
+      <div className="flex items-end gap-2">
+        <FormFieldWithValidation
+          label={t('Nazwa etapu')}
+          error={form.formState.errors.stages?.[index]?.name?.message}
+          required
+          className="min-w-0 flex-1"
+        >
+          <Input {...form.register(`stages.${index}.name`)} />
+        </FormFieldWithValidation>
+        {onRemove && (
+          <ConfirmDialog
+            trigger={
+              <Button type="button" variant="ghost" size="icon" className="text-destructive" aria-label={t('Usuń etap')}>
+                <Trash2 />
+              </Button>
+            }
+            title={t('Usunąć etap?')}
+            description={t('Znikną wszystkie jego tygodnie.')}
+            confirmLabel={t('Usuń')}
+            onConfirm={onRemove}
+          />
+        )}
+      </div>
+
+      <ChipRow label={t('Tygodnie')}>
+        {weeks.map((field, i) => (
+          <Chip key={field.id} active={i === week} onClick={() => setOpenWeek(i)}>
+            {t('Tydzień {n}', { n: i + 1 })}
+          </Chip>
+        ))}
+        <Chip
+          active={false}
+          icon={Plus}
+          onClick={() => {
+            append(emptyWeek());
+            setOpenWeek(weeks.length);
+          }}
+        >
+          {t('Dodaj tydzień')}
+        </Chip>
+      </ChipRow>
+
+      <div className="divide-y divide-border border-y border-border">
+        {DAYS.map((day, dayIndex) => {
+          const path = `stages.${index}.weeks.${week}.days.${dayIndex}` as const;
+          return (
+            <div key={`${weeks[week]?.id}-${dayIndex}`} className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-3 py-2">
+              <span className="text-sm font-semibold">{day}</span>
+              <Select value={form.watch(path)} onValueChange={value => form.setValue(path, value, { shouldDirty: true })}>
+                <SelectTrigger aria-label={day}>
+                  <SelectValue placeholder={t('Wybierz trening')} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={REST}>{tc('dzień w planie', 'Odpoczynek')}</SelectItem>
+                  {workouts.map(workout => (
+                    <SelectItem key={workout.id} value={workout.id}>{workout.name}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          );
+        })}
+      </div>
+
+      {weeks.length > 1 && (
+        <ConfirmDialog
+          trigger={
+            <Button type="button" variant="ghost" size="sm" className="text-destructive">
+              <Trash2 /> {t('Usuń tydzień {n}', { n: week + 1 })}
+            </Button>
+          }
+          title={t('Usunąć tydzień?')}
+          description={t('Zniknie jego rozkład treningów.')}
+          confirmLabel={t('Usuń')}
+          onConfirm={() => remove(week)}
+        />
+      )}
+    </div>
+  );
 }

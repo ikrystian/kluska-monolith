@@ -10,7 +10,7 @@ export function SupersetBadge({ label, className }: { label: string | null | und
     <span
       title={t('Superseria {label}', { label })}
       className={cn(
-        'inline-flex h-5 shrink-0 items-center rounded-md border border-primary/50 bg-primary/10 px-1.5 text-[11px] font-bold leading-none tabular-nums text-primary',
+        'inline-flex h-5 shrink-0 items-center rounded-md border border-primary/50 bg-primary/10 px-1.5 text-[11px] font-bold leading-none tabular-nums text-foreground',
         className
       )}
     >

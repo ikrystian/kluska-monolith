@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import type { Article } from '@/lib/types';
 import { formatDate, t, tv } from '@/i18n';
 import { UNCATEGORIZED, articleCoverUrl, excerpt, hasRecipeNutrition, readingMinutes } from './knowledge-utils';
+import { ScreenTitle } from '@/components/ui/section';
 
 interface ArticleCardProps {
   article: Article;
@@ -57,7 +58,7 @@ export function FeaturedArticleCard({ article, href, color, isRead }: ArticleCar
           alt=""
           loading="lazy"
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-300"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/5" />
         <div className="absolute inset-x-0 bottom-0 p-5 text-white">
@@ -70,11 +71,11 @@ export function FeaturedArticleCard({ article, href, color, isRead }: ArticleCar
               {tv(article.category || UNCATEGORIZED)}
             </span>
           </div>
-          <h2 className="font-headline text-2xl font-bold leading-tight">{article.title}</h2>
+          <ScreenTitle variant="text">{article.title}</ScreenTitle>
           <p className="mt-2 line-clamp-2 text-sm text-white/75">{excerpt(article.content, 180)}</p>
           <div className="mt-4 flex items-center justify-between gap-3">
             <ReadingMeta article={article} isRead={isRead} className="text-white/70" />
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-black transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5">
+            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-black transition-transform">
               <ArrowUpRight className="h-5 w-5" />
             </span>
           </div>
@@ -90,9 +91,8 @@ export function ArticleRow({ article, href, color, isRead }: ArticleCardProps) {
     <Link
       to={href}
       className={cn(
-        'group flex gap-3 rounded-2xl bg-card p-3 outline-none transition-all',
-        'hover:-translate-y-0.5 hover:shadow-lifted focus-visible:ring-2 focus-visible:ring-ring press-card',
-        ''
+        'group flex min-w-0 gap-3 rounded-2xl bg-card p-3 outline-none transition-colors',
+        'focus-visible:ring-2 focus-visible:ring-ring press-card'
       )}
     >
       <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-secondary">
@@ -101,21 +101,24 @@ export function ArticleRow({ article, href, color, isRead }: ArticleCardProps) {
           alt=""
           loading="lazy"
           className={cn(
-            'absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105',
+            'absolute inset-0 h-full w-full object-cover transition-transform duration-300',
             isRead && 'opacity-70'
           )}
         />
       </div>
       <div className="flex min-w-0 flex-1 flex-col py-0.5">
         <span className="mb-1 flex items-center gap-2 text-xs font-semibold">
-          <span style={{ color }}>{tv(article.category || UNCATEGORIZED)}</span>
+          <span className="inline-flex items-center gap-1.5 text-foreground">
+            <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
+            {tv(article.category || UNCATEGORIZED)}
+          </span>
           {hasRecipeNutrition(article) && (
             <span className="rounded-full bg-food/15 px-1.5 py-px tabular-nums text-food">
               {Math.round(article.recipe!.calories)} kcal
             </span>
           )}
         </span>
-        <h3 className="line-clamp-2 font-headline text-base font-bold leading-snug">{article.title}</h3>
+        <h3 className="line-clamp-2 break-words font-headline text-base font-bold leading-snug">{article.title}</h3>
         <ReadingMeta article={article} isRead={isRead} className="mt-auto pt-2 text-muted-foreground" />
       </div>
       <RowChevron className="self-center" />

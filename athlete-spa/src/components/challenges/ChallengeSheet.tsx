@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { addDays, differenceInCalendarDays, format, isValid, parseISO, startOfToday } from 'date-fns';
-import { EyeOff, Footprints, Loader2, Send, UserPlus } from 'lucide-react';
+import { EyeOff, Footprints, Send, UserPlus } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -23,6 +23,7 @@ import {
   useChallenges,
   type ChallengeView,
 } from '@/lib/challenges';
+import { Label } from '@/components/ui/label';
 
 const KM_PRESETS = [5, 10, 21.1, 42.2, 50, 100];
 const DURATION_PRESETS = [
@@ -133,12 +134,9 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="bottom"
-        className="mx-auto max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5"
-      >
-        <SheetHeader className="mb-5 text-left">
-          <SheetTitle className="flex items-center gap-2 font-headline text-xl">
+      <SheetContent>
+        <SheetHeader className="mb-5">
+          <SheetTitle className="flex items-center gap-2">
             <Footprints className="h-5 w-5 text-volt" />
             {t('Rzuć wyzwanie')}
           </SheetTitle>
@@ -150,7 +148,7 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Friend */}
           <fieldset>
-            <legend className="mb-2.5 text-sm font-semibold">{t('Z kim?')}</legend>
+            <legend className="mb-2.5 text-sm font-medium leading-none">{t('Z kim?')}</legend>
             {friendsLoading && !friendsData ? (
               <div className="flex gap-4">
                 {Array.from({ length: 4 }).map((_, i) => (
@@ -198,7 +196,7 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
                         <span className={cn('w-full truncate text-center text-xs', isSelected ? 'font-bold' : 'font-medium')}>
                           {friend.displayName}
                         </span>
-                        {isBusy && <span className="-mt-1 text-[10px] font-semibold text-muted-foreground">{t('w trakcie')}</span>}
+                        {isBusy && <span className="-mt-1 text-[11px] font-semibold text-muted-foreground">{t('w trakcie')}</span>}
                       </button>
                     </li>
                   );
@@ -209,9 +207,9 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
 
           {/* Distance */}
           <div>
-            <label htmlFor="challenge-km" className="mb-2.5 block text-sm font-semibold">
+            <Label htmlFor="challenge-km" className="mb-2.5 block">
               {t('Dystans do przebiegnięcia')}
-            </label>
+            </Label>
             <div className="relative">
               <Input
                 id="challenge-km"
@@ -222,7 +220,7 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
                 step="0.1"
                 value={km}
                 onChange={e => setKm(e.target.value)}
-                className="h-14 rounded-xl pr-12 font-display text-4xl font-bold tabular-nums"
+                className="h-14 rounded-xl pr-12 num text-4xl"
                 aria-invalid={Boolean(errors.km)}
               />
               <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-bold text-muted-foreground">
@@ -245,7 +243,7 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
 
           {/* Deadline */}
           <div>
-            <p className="mb-2.5 text-sm font-semibold">{t('Ile czasu?')}</p>
+            <Label asChild className="mb-2.5 block"><p>{t('Ile czasu?')}</p></Label>
             <SegmentedControl
               label={t('Czas trwania')}
               options={[
@@ -290,9 +288,9 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
 
           {/* Message */}
           <div>
-            <label htmlFor="challenge-message" className="mb-2.5 flex items-baseline justify-between text-sm font-semibold">
+            <Label htmlFor="challenge-message" className="mb-2.5 flex items-baseline justify-between">
               {t('Wiadomość')} <span className="text-xs font-normal text-muted-foreground">{t('opcjonalnie')}</span>
-            </label>
+            </Label>
             <Textarea
               id="challenge-message"
               value={message}
@@ -320,8 +318,8 @@ export function ChallengeSheet({ open, onOpenChange, friendId, targetKm, onCreat
               </p>
             )}
             {errors.friend && selected && <p className="text-center text-sm font-medium text-destructive">{errors.friend}</p>}
-            <Button type="submit" size="lg" variant="volt" className="w-full" disabled={!canSubmit || isSubmitting}>
-              {isSubmitting ? <Loader2 className="animate-spin" /> : <Send />}
+            <Button type="submit" size="lg" className="w-full" disabled={!canSubmit} loading={isSubmitting}>
+              {!isSubmitting && <Send />}
               {t('Wyślij wyzwanie')}
             </Button>
           </div>

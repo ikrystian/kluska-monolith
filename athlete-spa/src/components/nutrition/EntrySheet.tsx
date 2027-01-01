@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Loader2, Trash2 } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { Trash2 } from 'lucide-react';
+import { toast } from '@/hooks/use-toast';
 
 import { apiFetch } from '@/lib/api-client';
 import { haptic } from '@/lib/haptics';
@@ -31,7 +31,7 @@ export function EntrySheet({ entry, onClose, onSaved, onDelete, goal, totals }: 
 
     return (
         <Sheet open={entry !== null} onOpenChange={(open) => !open && onClose()}>
-            <SheetContent side="bottom" onOpenAutoFocus={(event) => event.preventDefault()}>
+            <SheetContent onOpenAutoFocus={(event) => event.preventDefault()}>
                 {shown && <EntryEditor key={shown.id} entry={shown} onSaved={onSaved} onDelete={onDelete} onClose={onClose} goal={goal} totals={totals} />}
             </SheetContent>
         </Sheet>
@@ -73,7 +73,7 @@ function EntryEditor({ entry, onSaved, onDelete, onClose, goal, totals }: Omit<E
             return;
         }
         if (!valid) {
-            toast.error(servings ? t('Podaj liczbę porcji od 0,25 do 10.') : t('Podaj ilość od 1 do 5000 g.'));
+            toast({ title: servings ? t('Podaj liczbę porcji od 0,25 do 10') : t('Podaj ilość od 1 do 5000 g'), variant: 'destructive' });
             return;
         }
         setIsSaving(true);
@@ -89,7 +89,7 @@ function EntryEditor({ entry, onSaved, onDelete, onClose, goal, totals }: Omit<E
             onSaved(data.entry ?? { ...entry, ...scaled, amount, mealType, serving: servingDropped ? undefined : entry.serving });
             onClose();
         } catch {
-            toast.error(t('Nie udało się zapisać zmian. Spróbuj ponownie.'));
+            toast({ title: t('Nie udało się zapisać zmian. Spróbuj ponownie.'), variant: 'destructive' });
         } finally {
             setIsSaving(false);
         }
@@ -98,7 +98,7 @@ function EntryEditor({ entry, onSaved, onDelete, onClose, goal, totals }: Omit<E
     return (
         <div className="space-y-4">
             <SheetHeader>
-                <SheetTitle className="line-clamp-2 text-lg">{entry.name}</SheetTitle>
+                <SheetTitle className="line-clamp-2">{entry.name}</SheetTitle>
                 <SheetDescription>{t('Zmień ilość albo przenieś do innego posiłku.')}</SheetDescription>
             </SheetHeader>
 
@@ -122,7 +122,7 @@ function EntryEditor({ entry, onSaved, onDelete, onClose, goal, totals }: Omit<E
                 <Button
                     type="button"
                     variant="secondary"
-                    className="h-12 shrink-0 px-4 text-destructive"
+                    className="shrink-0 px-4 text-destructive"
                     onClick={() => {
                         onDelete(entry);
                         onClose();
@@ -132,8 +132,7 @@ function EntryEditor({ entry, onSaved, onDelete, onClose, goal, totals }: Omit<E
                     <Trash2 className="h-4 w-4" />
                     {t('Usuń')}
                 </Button>
-                <Button type="button" className="h-12 min-w-0 flex-1 text-[15px]" onClick={handleSave} disabled={isSaving || !valid}>
-                    {isSaving && <Loader2 className="h-4 w-4 animate-spin" />}
+                <Button type="button" className="min-w-0 flex-1" onClick={handleSave} disabled={!valid} loading={isSaving}>
                     {changed ? t('Zapisz · {kcal} kcal', { kcal: scaled.calories }) : t('Gotowe')}
                 </Button>
             </div>

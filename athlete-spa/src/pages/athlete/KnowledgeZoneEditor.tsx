@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { BookOpen, Loader2 } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
 import { ArticleBodyEditor } from '@/components/knowledge/ArticleBodyEditor';
 import { ArticlePreview } from '@/components/knowledge/ArticlePreview';
 import { CoverField } from '@/components/knowledge/CoverField';
@@ -34,6 +34,8 @@ import { useCollection, useCreateDoc, useDoc, useUpdateDoc, useUser } from '@/li
 import { haptic } from '@/lib/haptics';
 import type { Article, ArticleCategory } from '@/lib/types';
 import { t, tc, tv } from '@/i18n';
+import { Label } from '@/components/ui/label';
+import { ActionBar } from '@/components/ui/action-bar';
 
 const MANAGE_PATH = '/athlete/knowledge-zone/manage';
 const articleSchema = buildArticleSchema(t);
@@ -248,7 +250,7 @@ function ArticleEditor({ article, userId }: { article: Article | null; userId: s
               name="category"
               render={({ field, fieldState }) => (
                 <FormItem>
-                  <p className="text-sm font-medium">{t('Kategoria')}</p>
+                  <Label asChild><p>{t('Kategoria')}</p></Label>
                   {categoryNames.length > 0 ? (
                     <div aria-invalid={fieldState.invalid}>
                       <ChipRow label={t('Kategoria')} wrap>
@@ -284,7 +286,7 @@ function ArticleEditor({ article, userId }: { article: Article | null; userId: s
               name="coverImageUrl"
               render={({ field, fieldState }) => (
                 <FormItem>
-                  <p className="text-sm font-medium">{t('Okładka')}</p>
+                  <Label asChild><p>{t('Okładka')}</p></Label>
                   <CoverField value={field.value} onChange={field.onChange} onUploadingChange={setUploading} invalid={fieldState.invalid} />
                   <FormMessage />
                 </FormItem>
@@ -299,7 +301,7 @@ function ArticleEditor({ article, userId }: { article: Article | null; userId: s
               render={({ field, fieldState }) => (
                 <FormItem>
                   <div className="flex items-center justify-between gap-3">
-                    <p id="article-content-label" className="text-sm font-medium">{t('Treść')}</p>
+                    <Label asChild><p id="article-content-label">{t('Treść')}</p></Label>
                     <SectionAction disabled={uploading} aria-pressed={source} onClick={() => setSource(current => !current)}>
                       {source ? t('Edytor wizualny') : t('Kod HTML')}
                     </SectionAction>
@@ -324,19 +326,14 @@ function ArticleEditor({ article, userId }: { article: Article | null; userId: s
         </Form>
       )}
 
-      <div
-        data-tour="kze-save"
-        className="sticky bottom-4 z-20 flex gap-2.5 rounded-2xl border border-border/80 bg-background p-3 transition-transform duration-300 ease-out group-data-[chrome=hidden]/chrome:translate-y-[var(--tabbar-h)]"
-      >
-        <Button type="button" variant="outline" className="flex-1 px-3" disabled={busy} onClick={() => void save('draft')}>
-          {saving === 'draft' && <Loader2 className="animate-spin" />}
+      <ActionBar data-tour="kze-save">
+        <Button type="button" variant="outline" className="flex-1 px-3" disabled={busy} loading={saving === 'draft'} onClick={() => void save('draft')}>
           {published ? t('Do szkiców') : t('Zapisz szkic')}
         </Button>
-        <Button type="button" className="flex-1 px-3" disabled={busy || (published && !changed)} onClick={() => void save('published')}>
-          {saving === 'published' && <Loader2 className="animate-spin" />}
+        <Button type="button" className="flex-1 px-3" disabled={busy || (published && !changed)} loading={saving === 'published'} onClick={() => void save('published')}>
           {published ? t('Zapisz zmiany') : tc('artykuł', 'Opublikuj')}
         </Button>
-      </div>
+      </ActionBar>
 
       <ConfirmDialog
         open={discardOpen}

@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils';
 import { RUN_LIST_OMIT, jsonFetcher, useCollection, useDoc, useUser } from '@/lib/db-hooks';
 import type { WorkoutLog, Goal, BodyMeasurement, RunningSession, StravaActivity, PlannedWorkout, UserProfile, TrainingPlan } from '@/lib/types';
 import { Target, Droplets, Calendar as CalendarIcon, Award, CheckSquare, Check, GripVertical, Eye, EyeOff, RotateCcw, LayoutGrid, Trophy, SlidersHorizontal, Users, Activity, UtensilsCrossed, BookOpen, PawPrint, type AnimatedIcon } from '@/components/animated-icons';
-import type { TrainingSessionData } from '@/components/schedule/SessionDetailsDialog';
+import type { TrainingSessionData } from '@/components/schedule/SessionSheet';
 import { ActiveChallenges } from '@/components/challenges/ActiveChallenges';
 import { FriendsActivityFeed } from '@/components/social/FriendsActivityFeed';
 import { useDashboardLayout, type DashboardSectionId, type DashboardSectionState } from '@/hooks/useDashboardLayout';
@@ -31,11 +31,13 @@ import { HydrationToday } from '@/components/dashboard/HydrationToday';
 import { NutritionToday } from '@/components/dashboard/NutritionToday';
 import { PetCard } from '@/components/pet/PetCard';
 import { KnowledgeSlider } from '@/components/dashboard/KnowledgeSlider';
-import { PlanImageThumb } from '@/components/workout/PlanImage';
 import { RowChevron } from '@/components/ui/pill';
 import { todayISO, type DiaryResponse } from '@/lib/nutrition';
 import { exercisesLabel } from '@/lib/plural';
 import { dateLocale, formatDate, localeTag, plural, t } from '@/i18n';
+import { LoadError } from '@/components/ui/states';
+import { PlanThumb } from '@/components/workout/start/PlanCovers';
+import { weekdayLabel } from '@/lib/weekdays';
 
 /* ---------- Editable dashboard sections ---------- */
 
@@ -107,7 +109,7 @@ function AgendaRow({ date, title, meta, href }: { date: Date; title: string; met
   return (
     <Link to={href} className="row-tap flex items-center gap-4 py-3">
       <span className="w-9 shrink-0 text-center">
-        <span className="font-label block text-[10px] font-semibold text-muted-foreground">{formatDate(date, 'EEEEEE')}</span>
+        <span className="font-label block text-[11px] font-semibold text-muted-foreground">{weekdayLabel(date)}</span>
         <span className="num block text-[1.75rem]">{format(date, 'd')}</span>
       </span>
       <span className="min-w-0 flex-1">
@@ -162,7 +164,7 @@ export default function AthleteDashboardPage() {
   }, []);
 
   // Recent workouts: enough to cover the week strip and compare with the last session
-  const { data: recentWorkouts, isLoading: workoutsLoading } = useCollection<WorkoutLog>(
+  const { data: recentWorkouts, isLoading: workoutsLoading, error: workoutsError, refetch: refetchWorkouts } = useCollection<WorkoutLog>(
     user ? 'workoutLogs' : null,
     { athleteId: user?.uid, status: 'completed' },
     { sort: { endTime: -1 }, limit: 12 }
@@ -182,7 +184,7 @@ export default function AthleteDashboardPage() {
   );
 
   // Recent running sessions (last 30 days)
-  const { data: runningSessions, isLoading: runningLoading } = useCollection<RunningSession>(
+  const { data: runningSessions, isLoading: runningLoading, error: runsError } = useCollection<RunningSession>(
     user ? 'runningSessions' : null,
     { ownerId: user?.uid, date: { $gte: thirtyDaysAgo.toISOString() } },
     { sort: { date: -1 }, omit: RUN_LIST_OMIT }
@@ -196,7 +198,7 @@ export default function AthleteDashboardPage() {
   );
 
   // Today's food diary, with the daily targets it is measured against
-  const { data: diary } = useSWR<DiaryResponse>(
+  const { data: diary, isLoading: diaryLoading, error: diaryError, mutate: refetchDiary } = useSWR<DiaryResponse>(
     user ? `/api/athlete/nutrition/diary?date=${todayISO()}` : null,
     jsonFetcher
   );
@@ -322,6 +324,10 @@ export default function AthleteDashboardPage() {
   const weightDelta = currentWeight && previousWeight ? currentWeight - previousWeight : null;
 
   const isLoading = workoutsLoading || goalsLoading || measurementsLoading || runningLoading || stravaLoading;
+  // Until the week is known, zeros would claim nothing was done.
+  const weekPending = (workoutsLoading && !recentWorkouts) || (runningLoading && !runningSessions);
+  const retryWeek = workoutsError && !recentWorkouts ? () => void refetchWorkouts() : null;
+  const retryDiary = diaryError && !diary ? () => void refetchDiary() : null;
 
   const weeklyTarget = Math.max(plannedThisWeek.length, trainedThisWeek, 3);
 
@@ -331,7 +337,7 @@ export default function AthleteDashboardPage() {
       const d = new Date(weekStart);
       d.setDate(d.getDate() + i);
       return {
-        label: formatDate(d, 'EEEEEE'),
+        label: weekdayLabel(d),
         day: d.getDate(),
         isToday: isSameDay(d, today),
         done: Boolean(recentWorkouts?.some(w => isSameDay(new Date(w.endTime), d))) || runDates.some(date => isSameDay(date, d)),
@@ -428,7 +434,23 @@ export default function AthleteDashboardPage() {
   /* ---------- Section registry ---------- */
 
   const sectionContent: Record<DashboardSectionId, ReactNode> = {
-    'daily-goals': <DailyGoals goals={dailyGoals} />,
+    'daily-goals': retryDiary ? (
+      <section>
+        <SectionHeader title={t('Cele dnia')} />
+        <LoadError inline onRetry={retryDiary} />
+      </section>
+    ) : weekPending || (diaryLoading && !diary) ? (
+      <section>
+        <SectionHeader title={t('Cele dnia')} />
+        <div className="grid grid-cols-2 gap-3">
+          <Skeleton className="col-span-2 h-32 rounded-2xl" />
+          <Skeleton className="h-32 rounded-2xl" />
+          <Skeleton className="h-32 rounded-2xl" />
+        </div>
+      </section>
+    ) : (
+      <DailyGoals goals={dailyGoals} />
+    ),
 
     pet: <PetCard />,
 
@@ -436,7 +458,7 @@ export default function AthleteDashboardPage() {
       <HabitsToday habits={todayHabits} isDone={isDone} onToggle={toggleHabit} doneCount={habitsDone} />
     ) : null,
 
-    nutrition: <NutritionToday totals={diary?.totals ?? { calories: 0, protein: 0, carbs: 0, fat: 0 }} goal={diary?.goal ?? null} />,
+    nutrition: retryDiary ? null : diaryLoading && !diary ? <Skeleton className="h-44 w-full rounded-2xl" /> : <NutritionToday totals={diary?.totals ?? { calories: 0, protein: 0, carbs: 0, fat: 0 }} goal={diary?.goal ?? null} />,
 
     hydration: <HydrationToday />,
 
@@ -456,19 +478,20 @@ export default function AthleteDashboardPage() {
     'week-stats': (
       <section>
         <SectionHeader title={t('Ten tydzień')} href="/athlete/recap" linkLabel={t('Podsumowanie')} />
+        {retryWeek && <LoadError inline onRetry={retryWeek} className="mb-3" />}
         <div className="grid grid-cols-3 divide-x divide-border border-y border-border">
           <WeekStat
             to="/athlete/history"
             label={t('Objętość')}
-            value={weekVolume >= 10000 ? (weekVolume / 1000).toLocaleString(localeTag(), { maximumFractionDigits: 1 }) : Math.round(weekVolume).toLocaleString(localeTag())}
-            unit={weekVolume >= 10000 ? 't' : 'kg'}
+            value={retryWeek ? '–' : weekVolume >= 10000 ? (weekVolume / 1000).toLocaleString(localeTag(), { maximumFractionDigits: 1 }) : Math.round(weekVolume).toLocaleString(localeTag())}
+            unit={retryWeek ? undefined : weekVolume >= 10000 ? 't' : 'kg'}
             isLoading={isLoading && !recentWorkouts}
           />
           <WeekStat
             to="/athlete/running"
             label={t('Bieganie')}
-            value={weekRunningKm.toLocaleString(localeTag(), { maximumFractionDigits: 1 })}
-            unit="km"
+            value={runsError && !runningSessions ? '–' : weekRunningKm.toLocaleString(localeTag(), { maximumFractionDigits: 1 })}
+            unit={runsError && !runningSessions ? undefined : 'km'}
             isLoading={isLoading && !runningSessions}
           />
           <WeekStat
@@ -476,7 +499,7 @@ export default function AthleteDashboardPage() {
             label={t('Waga')}
             value={currentWeight ? currentWeight.toLocaleString(localeTag(), { minimumFractionDigits: 1 }) : '–'}
             unit={currentWeight ? 'kg' : undefined}
-            sub={weightDelta !== null ? `${weightDelta > 0 ? '+' : ''}${weightDelta.toLocaleString(localeTag(), { maximumFractionDigits: 1 })} kg` : undefined}
+            sub={weightDelta !== null ? `${weightDelta > 0 ? '+' : weightDelta < 0 ? '−' : ''}${Math.abs(weightDelta).toLocaleString(localeTag(), { maximumFractionDigits: 1 })} kg` : undefined}
             isLoading={isLoading && !latestMeasurements}
           />
         </div>
@@ -489,14 +512,7 @@ export default function AthleteDashboardPage() {
         <div className="stagger-rise divide-y divide-border border-y border-border">
           {activePlan && (
             <Link to="/athlete/log" className="row-tap flex items-center gap-3 py-3">
-              <PlanImageThumb
-                imageUrl={activePlan.imageUrl}
-                fallback={
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md text-primary border border-border">
-                    <CalendarIcon className="h-5 w-5" />
-                  </span>
-                }
-              />
+              <PlanThumb plan={activePlan} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px] font-semibold leading-tight">{activePlan.name}</span>
                 <span className="block truncate text-xs text-muted-foreground">
@@ -510,14 +526,7 @@ export default function AthleteDashboardPage() {
             const totalWeeks = plan.stages.reduce((acc, stage) => acc + stage.weeks.length, 0);
             return (
               <Link key={plan.id} to="/athlete/workout-plans" className="row-tap flex items-center gap-3 py-3">
-                <PlanImageThumb
-                  imageUrl={plan.imageUrl}
-                  fallback={
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md text-social border border-border">
-                      <Award className="h-5 w-5" />
-                    </span>
-                  }
-                />
+                <PlanThumb plan={plan} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[15px] font-semibold leading-tight">{plan.name}</span>
                   <span className="block truncate text-xs text-muted-foreground">
@@ -631,16 +640,24 @@ export default function AthleteDashboardPage() {
   return (
     <div className="page space-y-6">
       <div data-tour="week-strip" className="pt-1">
-        <WeekStrip days={weekDays} doneCount={trainedThisWeek} target={weeklyTarget} streak={gamification?.streaks.workout} />
+        {weekPending ? (
+          <Skeleton className="h-[7.25rem] w-full rounded-md" />
+        ) : (
+        <WeekStrip days={weekDays} doneCount={workoutsError && !recentWorkouts ? null : trainedThisWeek} target={weeklyTarget} streak={gamification?.streaks.workout} />
+        )}
       </div>
 
       <div data-tour="today-hero">
+        {weekPending && !activeWorkout ? (
+          <Skeleton className="h-64 w-full rounded-2xl" />
+        ) : (
         <TodayHero
           active={activeWorkout}
           planned={plannedToday}
           doneToday={doneToday}
           lastWorkout={recentWorkouts?.[0]}
         />
+        )}
       </div>
 
       <PendingSurveys />

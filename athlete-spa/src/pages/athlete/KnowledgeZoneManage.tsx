@@ -1,6 +1,6 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowDownUp, CloudOff, Copy, Eye, FileText, Loader2, MoreVertical, Pencil, Plus, SearchX, Send, Trash2, Undo2 } from 'lucide-react';
+import { ArrowDownUp, CloudOff, Copy, Eye, FileText, MoreVertical, Pencil, Plus, Send, Trash2, Undo2 } from 'lucide-react';
 import { RowChevron } from '@/components/ui/pill';
 import { NEW_ARTICLE, draftIds, readDraft, removeDraft } from '@/components/knowledge/article-draft';
 import { editedAt, filterArticles, isPublished, type ArticleSort, type ArticleSummary, type StatusFilter } from '@/components/knowledge/article-list';
@@ -22,7 +22,7 @@ import { SearchField } from '@/components/ui/search-field';
 import { EmptyState, SectionAction, SectionHeader } from '@/components/ui/section';
 import { SegmentedControl } from '@/components/ui/segmented';
 import { Skeleton } from '@/components/ui/skeleton';
-import { LoadError } from '@/components/ui/states';
+import { LoadError, NoResults } from '@/components/ui/states';
 import { useHeaderTitle } from '@/contexts/HeaderTitleContext';
 import { useToast } from '@/hooks/use-toast';
 import { swrFetcher, useCollection, useCreateDoc, useDeleteDoc, useUpdateDoc, useUser } from '@/lib/db-hooks';
@@ -249,12 +249,7 @@ export default function ManageArticlesPage() {
             />
 
             {visible.length === 0 ? (
-              <EmptyState
-                icon={SearchX}
-                title={t('Nic nie pasuje')}
-                description={t('Zmień wyszukiwanie albo filtry.')}
-                action={<Button size="sm" variant="outline" onClick={clearFilters}>{t('Pokaż wszystkie')}</Button>}
-              />
+              <NoResults onClear={clearFilters} />
             ) : (
               <ul className="divide-y divide-border/60">
                 {visible.map(article => (
@@ -283,14 +278,14 @@ export default function ManageArticlesPage() {
 
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button
+                        <Button loading={busyId === article.id}
                           variant="ghost"
                           size="icon"
                           className="-mr-2 shrink-0 text-muted-foreground"
                           disabled={busyId !== null}
                           aria-label={t('Opcje artykułu: {title}', { title: article.title })}
                         >
-                          {busyId === article.id ? <Loader2 className="animate-spin" /> : <MoreVertical />}
+                          {!(busyId === article.id) && <MoreVertical />}
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="min-w-[13rem]">

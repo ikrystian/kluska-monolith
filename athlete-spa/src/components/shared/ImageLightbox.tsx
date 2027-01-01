@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { resolveMediaUrl } from '@/lib/api-client';
 import { usePlayOnceMediaUrl } from '@/lib/gif';
 import { t } from '@/i18n';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface ImageLightboxProps {
   images: string[];
@@ -46,7 +47,7 @@ export function ImageLightbox({ images, index, onIndexChange, title, playGifOnce
         {index !== null && (
           <div className="relative grid place-items-center">
             {isResolving || !resolvedSrc ? (
-              <div aria-hidden="true" className="h-64 w-full animate-pulse rounded-[inherit] bg-white/5" />
+              <Skeleton className="h-64 w-full bg-white/10" />
             ) : (
               <img src={resolvedSrc} alt="" className="max-h-[80vh] w-full rounded-[inherit] object-contain" />
             )}

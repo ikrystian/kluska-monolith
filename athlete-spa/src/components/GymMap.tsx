@@ -5,7 +5,7 @@ import type { FeatureCollection, Point } from 'geojson';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { useTheme } from 'next-themes';
 import { Geolocation } from '@capacitor/geolocation';
-import { Globe, Loader2, LocateFixed, MapPin, MapPinOff, Navigation, Phone, Star, X } from 'lucide-react';
+import { Globe, LocateFixed, MapPin, MapPinOff, Navigation, Phone, Star, X } from 'lucide-react';
 import { RowChevron } from '@/components/ui/pill';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -23,6 +23,7 @@ import { cn } from '@/lib/utils';
 import { useAccentHex } from '@/lib/color-scheme';
 import type { UserProfile } from '@/lib/types';
 import { formatDecimal, plural, t, tx } from '@/i18n';
+import { LoadError, NoResults } from '@/components/ui/states';
 
 const TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
 
@@ -78,7 +79,7 @@ function GymCard({ gym, distance, onClose }: { gym: GymPoint; distance?: number;
           type="button"
           onClick={onClose}
           aria-label={t('Zamknij')}
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-secondary text-muted-foreground press"
+          className="hit grid h-10 w-10 shrink-0 place-items-center rounded-full bg-secondary text-muted-foreground press"
         >
           <X className="h-4 w-4" />
         </button>
@@ -93,14 +94,14 @@ function GymCard({ gym, distance, onClose }: { gym: GymPoint; distance?: number;
           </span>
         ) : null}
         {distance !== undefined && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 font-semibold text-primary">
+          <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 font-semibold text-foreground">
             <Navigation className="h-3.5 w-3.5" /> {t('{distance} stąd', { distance: formatDistance(distance) })}
           </span>
         )}
       </div>
 
       <div className="flex gap-2">
-        <Button asChild className="h-11 flex-1">
+        <Button asChild className="flex-1">
           <a href={directions} target="_blank" rel="noopener noreferrer">
             <Navigation className="mr-2 h-4 w-4" /> {t('Nawiguj')}
           </a>
@@ -136,7 +137,7 @@ function NearbyList({ items, onPick, onClose }: { items: { gym: GymPoint; distan
           type="button"
           onClick={onClose}
           aria-label={t('Zamknij')}
-          className="grid h-8 w-8 place-items-center rounded-full bg-secondary text-muted-foreground press"
+          className="hit grid h-10 w-10 place-items-center rounded-full bg-secondary text-muted-foreground press"
         >
           <X className="h-4 w-4" />
         </button>
@@ -144,7 +145,7 @@ function NearbyList({ items, onPick, onClose }: { items: { gym: GymPoint; distan
       <ul className="stagger-rise divide-y divide-border/60">
         {items.map(({ gym, distance }) => (
           <li key={gymId(gym)}>
-            <button type="button" onClick={() => onPick(gym)} className="flex w-full items-center gap-3 py-2.5 text-left active:opacity-70">
+            <button type="button" onClick={() => onPick(gym)} className="flex w-full items-center gap-3 py-2.5 text-left row-tap">
               <GymLogo url={gym.logoUrl} className="h-9 w-9 rounded-xl" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-bold">{gym.name}</span>
@@ -165,7 +166,7 @@ export default function GymMap() {
   const { toast } = useToast();
   const { user } = useUser();
   const { data: me } = useDoc<UserProfile>(user ? 'users' : null, user?.uid || null);
-  const { points, isLoading } = useGymPoints();
+  const { points, isLoading, failed, refetch } = useGymPoints();
 
   const mapRef = useRef<MapRef>(null);
   const fitted = useRef(false);
@@ -417,7 +418,7 @@ export default function GymMap() {
         <SearchField
           value={query}
           onChange={setQuery}
-          placeholder={isLoading ? t('Wczytuję siłownie…') : t('Szukaj wśród {gyms}', { gyms: plural(points.length, 'siłowni', 'siłowni', 'siłowni') })}
+          placeholder={isLoading ? t('Wczytuję siłownie…') : points.length === 0 ? t('Szukaj siłowni') : t('Szukaj wśród {gyms}', { gyms: plural(points.length, 'siłowni', 'siłowni', 'siłowni') })}
           aria-label={t('Szukaj siłowni')}
         />
         {matches.length > 0 && (
@@ -436,10 +437,15 @@ export default function GymMap() {
             ))}
           </ul>
         )}
-        {query.trim() && matches.length === 0 && !isLoading && (
-          <p className="mt-2 rounded-2xl border border-border/60 bg-card/95 px-4 py-3 text-sm text-muted-foreground backdrop-blur-xl">
-            {t('Nie znaleziono siłowni.')}
-          </p>
+        {failed && (
+          <div className="mt-2 rounded-2xl bg-card px-4 py-1">
+            <LoadError inline onRetry={refetch} title={t('Nie udało się wczytać siłowni')} />
+          </div>
+        )}
+        {query.trim() && matches.length === 0 && !isLoading && !failed && (
+          <div className="mt-2 rounded-2xl bg-card px-4">
+            <NoResults query={query.trim()} onClear={() => setQuery('')} />
+          </div>
         )}
       </div>
 
@@ -449,11 +455,8 @@ export default function GymMap() {
         size="icon"
         onClick={locate}
         data-tour="map-locate"
-        disabled={locating}
         aria-label={t('Pokaż siłownie blisko mnie')}
-        className={cn('absolute right-3 z-10 h-12 w-12 rounded-full transition-[bottom]', selected || showNearby ? 'bottom-[calc(55%+0.75rem)]' : 'bottom-10')}
-      >
-        {locating ? <Loader2 className="h-5 w-5 animate-spin" /> : <LocateFixed className="h-5 w-5" />}
+        className={cn('absolute right-3 z-10 h-12 w-12 rounded-full transition-[bottom]', selected || showNearby ? 'bottom-[calc(55%+0.75rem)]' : 'bottom-10')} loading={locating}>{!locating && <LocateFixed className="h-5 w-5" />}
       </Button>
 
       {/* Details */}

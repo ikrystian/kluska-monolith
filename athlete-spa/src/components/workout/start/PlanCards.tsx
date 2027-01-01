@@ -31,6 +31,7 @@ import { cn } from '@/lib/utils';
 import { formatDate, t } from '@/i18n';
 import { PlanWeekDays, challengeProgress } from './PlanWeekDays';
 import { WorkoutPreviewSheet } from './WorkoutPreviewSheet';
+import { WEEKDAYS_SHORT } from '@/lib/weekdays';
 
 type StartPlanWorkout = (workout: Workout, planDay: PlanDayRef) => void;
 
@@ -42,8 +43,8 @@ interface ReorderTarget {
   save: (positions: number[]) => Promise<void>;
 }
 
-/** 1 January 2024 was a Monday. */
-const shortWeekday = (day: number) => formatDate(new Date(2024, 0, day + 1), 'EEEEEE');
+/** Monday is 0. */
+const shortWeekday = (day: number) => WEEKDAYS_SHORT[day];
 
 /** The current week at a glance: done, next, still to do, rest. */
 function WeekStrip({ entry, completedDays, nextKey }: { entry: PlanWeekEntry; completedDays: Set<string>; nextKey?: string }) {
@@ -115,7 +116,7 @@ function PlanCard({ plan, label, completedDays, quickLogs, canEdit, reorder, onS
   const progressText = finished
     ? t('Plan ukończony! {done}/{total} treningów', { done: progress.done, total: progress.total })
     : challenge.total > 0
-      ? t('Challenge: {done}/{total} wykonane', { done: challenge.done, total: challenge.total })
+      ? t('Wyzwanie: {done}/{total} wykonane', { done: challenge.done, total: challenge.total })
       : t('Tydzień {week} z {weeks} · {done}/{total} treningów', { week: current + 1, weeks: Math.max(1, weeks.length), done: progress.done, total: progress.total });
 
   const next = nextPendingPlanDay(plan, completedDays, current);
@@ -136,7 +137,7 @@ function PlanCard({ plan, label, completedDays, quickLogs, canEdit, reorder, onS
       toast({ title: t('Cofnięto oznaczenie') });
     } catch (error) {
       console.error('Failed to undo plan day:', error);
-      toast({ title: t('Błąd'), description: t('Nie udało się cofnąć oznaczenia.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się cofnąć oznaczenia'), variant: 'destructive' });
     }
   };
 
@@ -147,7 +148,7 @@ function PlanCard({ plan, label, completedDays, quickLogs, canEdit, reorder, onS
       toast({ title: t('Zapisano kolejność dni') });
     } catch (error) {
       console.error('Failed to reorder plan days:', error);
-      toast({ title: t('Błąd'), description: t('Nie udało się zapisać kolejności dni.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się zapisać kolejności dni'), variant: 'destructive' });
     }
   };
 
@@ -158,15 +159,15 @@ function PlanCard({ plan, label, completedDays, quickLogs, canEdit, reorder, onS
       toast({ title: t('Plan przeniesiony do archiwum') });
     } catch (error) {
       console.error('Failed to end plan:', error);
-      toast({ title: t('Błąd'), description: t('Nie udało się zakończyć planu.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się zakończyć planu'), variant: 'destructive' });
     }
   };
 
   const planSheet = (
-    <SheetContent side="bottom" className="flex h-[90dvh] flex-col">
+    <SheetContent size="full">
       <SheetHeader>
         <p className="eyebrow">{label}</p>
-        <SheetTitle className="font-display text-[2rem] font-extrabold uppercase leading-none">{plan.name}</SheetTitle>
+        <SheetTitle>{plan.name}</SheetTitle>
         <SheetDescription>{progressText}</SheetDescription>
       </SheetHeader>
       <Progress className="shrink-0" value={percent} aria-label={progressText} />
@@ -240,8 +241,8 @@ function PlanCard({ plan, label, completedDays, quickLogs, canEdit, reorder, onS
         <SheetTrigger asChild>
           <button type="button" className={cn('relative flex min-h-[25rem] w-full flex-col justify-between gap-16 p-5 text-left', !workout && 'min-h-[30rem]')}>
             <span className="flex w-full items-center justify-between gap-3">
-              <span className="eyebrow min-w-0 truncate !text-foreground">{label}</span>
-              <span className="flex h-9 shrink-0 items-center gap-0.5 rounded-full bg-black/45 pl-3.5 pr-2.5 text-[13px] font-semibold backdrop-blur-sm">
+              <span className="eyebrow min-w-0 truncate text-foreground">{label}</span>
+              <span className="flex h-10 shrink-0 items-center gap-0.5 rounded-md border border-white/30 bg-black/40 pl-3.5 pr-2.5 text-sm font-semibold backdrop-blur-sm">
                 {t('Cały plan')} <ChevronRight className="h-4 w-4" />
               </span>
             </span>
@@ -266,11 +267,11 @@ function PlanCard({ plan, label, completedDays, quickLogs, canEdit, reorder, onS
             title={workout.name}
             description={`${when} · ${facts}`}
             exerciseSeries={workout.exerciseSeries}
-            actionLabel={t('Rozpocznij')}
+            actionLabel={t('Start')}
             onAction={() => onStartWorkout(workout, next)}
             secondaryAction={{ label: t('Oznacz jako wykonany'), icon: <CheckCircle2 />, onClick: () => setQuickTarget({ workout, planDay: next }) }}
             trigger={
-              <button type="button" className="flex w-full items-center justify-between gap-3 border-t border-white/25 py-4 text-left active:opacity-70">
+              <button type="button" className="flex w-full items-center justify-between gap-3 border-t border-white/25 row-tap py-4 text-left">
                 <span className="min-w-0">
                   <span className="eyebrow block">{t('Następny trening')}</span>
                   <span className="mt-1 line-clamp-2 text-[17px] font-semibold leading-tight">{workout.name}</span>

@@ -56,11 +56,7 @@ export default function LoginPage() {
         setUnverifiedEmail(email.trim());
         return;
       }
-      toast({
-        title: t('Błąd logowania'),
-        description: error.message || t('Nieprawidłowy adres e-mail lub hasło.'),
-        variant: 'destructive',
-      });
+      setErrors({ password: error.message || t('Nieprawidłowy adres e-mail lub hasło.') });
     } finally {
       setIsLoading(false);
     }
@@ -108,7 +104,7 @@ export default function LoginPage() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[15px] font-semibold leading-tight">
-                  {isGuestLoading ? t('Uruchamianie...') : t('Kontynuuj bez konta')}
+                  {isGuestLoading ? t('Uruchamianie…') : t('Kontynuuj bez konta')}
                 </span>
                 <span className="mt-0.5 block text-xs text-muted-foreground">
                   {t('Dane zostaną na tym urządzeniu — konto założysz później.')}
@@ -124,7 +120,7 @@ export default function LoginPage() {
         <form onSubmit={handleLogin} noValidate className="space-y-4">
           <AuthField
             id="email"
-            label={t('Email')}
+            label={t('E-mail')}
             icon={Mail}
             type="email"
             inputMode="email"
@@ -171,7 +167,7 @@ export default function LoginPage() {
           </div>
 
           {unverifiedEmail && (
-            <div className="space-y-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-3.5 text-sm" role="alert">
+            <div className="space-y-3 rounded-2xl bg-destructive/10 p-3.5 text-sm" role="alert">
               <p>
                 {tx(
                   'Konto <b>{email}</b> nie zostało jeszcze aktywowane. Kliknij link aktywacyjny z wiadomości e-mail (sprawdź też spam).',
@@ -182,18 +178,11 @@ export default function LoginPage() {
             </div>
           )}
 
-          <Button type="submit" size="lg" className="w-full" disabled={isBusy}>
-            {isLoading ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                {t('Logowanie...')}
-              </>
-            ) : (
-              <>
+          <Button loading={isLoading} type="submit" className="w-full" disabled={isBusy}>
+            <>
                 {t('Zaloguj się')}
                 <ArrowRight className="h-4 w-4" />
               </>
-            )}
           </Button>
         </form>
       </AuthShell>

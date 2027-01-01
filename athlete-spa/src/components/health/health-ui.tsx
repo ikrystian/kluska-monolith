@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { formatDate, formatNumber } from '@/i18n';
 import type { HealthDay, HealthSource } from '@/models/types';
 import { SourceLabel } from './SourceLabel';
+import { weekdayLabel } from '@/lib/weekdays';
 
 /* ---------- Values ---------- */
 
@@ -82,7 +83,7 @@ export function barGap(rangeDays: number): string {
 
 /** Axis label of a day: the weekday in a week-long chart, the date in longer ones. */
 export function dayTick(key: string, rangeDays: number): string {
-  return formatDate(dateFromKey(key), rangeDays <= 7 ? 'EEEEEE' : 'd MMM');
+  return rangeDays <= 7 ? weekdayLabel(dateFromKey(key)) : formatDate(dateFromKey(key), 'd MMM');
 }
 
 interface ChartTipProps {
@@ -112,7 +113,7 @@ export function DurationNumber({ minutes, className }: { minutes: number; classN
   const rest = total % 60;
   const unit = 'ml-1 font-body text-[0.45em] font-semibold text-muted-foreground';
   return (
-    <span className={cn('font-display font-bold leading-none tabular-nums', className)}>
+    <span className={cn('num', className)}>
       {hours > 0 && (
         <>
           {hours}

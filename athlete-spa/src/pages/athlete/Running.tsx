@@ -3,21 +3,7 @@
 import { apiFetch } from '@/lib/api-client';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  FileUp,
-  Footprints,
-  Gauge,
-  Loader2,
-  Music,
-  Play,
-  Plus,
-  RefreshCw,
-  Route,
-  Timer,
-  Trophy,
-  Zap,
-  type LucideIcon,
-} from 'lucide-react';
+import { FileUp, Footprints, Gauge, Music, Play, Plus, RefreshCw, Route, Timer, Trophy, Zap, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, SectionHeader } from '@/components/ui/section';
@@ -31,7 +17,7 @@ import { StartRunDialog } from '@/components/running/StartRunDialog';
 import { ImportRunSheet } from '@/components/running/ImportRunSheet';
 import { ManualRunSheet } from '@/components/running/ManualRunSheet';
 import { WeeklySummary } from '@/components/running/WeeklySummary';
-import { RunHistoryList, STRAVA_COLOR } from '@/components/running/RunHistoryList';
+import { RunHistoryList } from '@/components/running/RunHistoryList';
 import { ActiveChallenges } from '@/components/challenges/ActiveChallenges';
 import {
   formatHours,
@@ -47,10 +33,12 @@ import { AdSlot } from '@/components/ads/AdSlot';
 import { SegmentedControl } from '@/components/ui/segmented';
 import { StatTile } from '@/components/ui/stat';
 import { RowChevron } from '@/components/ui/pill';
-import { PhotoBackdrop } from '@/components/ui/photo-banner';
 import { formatPaceSec } from '@/lib/run-pace';
 import { plural, t } from '@/i18n';
 import { photos } from '@/lib/photos';
+import { failedReads, ScreenLoadError } from '@/components/ui/states';
+import { PhotoStart } from '@/components/ui/photo-start';
+import { IconTile } from '@/components/ui/icon-tile';
 
 type SourceFilter = 'all' | 'app' | 'strava';
 
@@ -66,14 +54,12 @@ const PACE_RECORD_MIN_KM = 1;
 function RecordRow({ icon: Icon, label, run, value }: { icon: LucideIcon; label: string; run: RunActivity; value: string }) {
   const content = (
     <>
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[hsl(var(--chart-5)/0.15)] text-[hsl(var(--chart-5))]">
-        <Icon className="h-5 w-5" />
-      </span>
+      <IconTile icon={Icon} color="hsl(var(--run))" size="md" />
       <div className="min-w-0 flex-1">
         <p className="text-xs text-muted-foreground">{label}</p>
         <p className="truncate text-sm font-semibold">{runTitle(run)}</p>
       </div>
-      <span className="shrink-0 font-display text-xl font-bold tabular-nums">{value}</span>
+      <span className="shrink-0 num text-xl">{value}</span>
       {run.href && <RowChevron />}
     </>
   );
@@ -82,7 +68,7 @@ function RecordRow({ icon: Icon, label, run, value }: { icon: LucideIcon; label:
     <Link
       to={run.href}
       state={{ title: runTitle(run) }}
-      className={cn(className, 'transition-colors hover:bg-secondary/50 active:bg-secondary')}
+      className={cn(className, 'transition-colors active:bg-secondary')}
     >
       {content}
     </Link>
@@ -107,13 +93,13 @@ export default function RunningPage() {
   const { data: userProfile } = useDoc<UserProfile>('users', user?.uid || null);
   const isStravaConnected = !!userProfile?.stravaConnected;
 
-  const { data: runningSessions, isLoading: isLoadingManual, refetch: refetchManual } = useCollection<RunningSession>(
+  const { data: runningSessions, isLoading: isLoadingManual, error: manualError, refetch: refetchManual } = useCollection<RunningSession>(
     user ? 'runningSessions' : null,
     { ownerId: user?.uid },
     { sort: { date: -1 }, omit: RUN_LIST_OMIT }
   );
 
-  const { data: stravaActivities, isLoading: isLoadingStrava, refetch: refetchStrava } = useCollection<StravaActivity>(
+  const { data: stravaActivities, isLoading: isLoadingStrava, error: stravaError, refetch: refetchStrava } = useCollection<StravaActivity>(
     user ? 'stravaActivities' : null,
     { ownerId: user?.uid },
     { sort: { date: -1 } }
@@ -166,14 +152,14 @@ export default function RunningPage() {
 
       if (!response.ok) {
         const errorData = await response.json();
-        throw new Error(errorData.error || t('Nie udało się zsynchronizować ze Strava.'));
+        throw new Error(errorData.error || t('Nie udało się zsynchronizować ze Stravy.'));
       }
 
       const data = await response.json();
       haptic('success');
       toast({
         title: t('Zsynchronizowano'),
-        description: t('Pobrano {activities} ze Strava.', {
+        description: t('Pobrano {activities} ze Stravy.', {
           activities: plural(data.syncedCount, 'aktywność', 'aktywności', 'aktywności'),
         }),
       });
@@ -181,7 +167,7 @@ export default function RunningPage() {
     } catch (error) {
       toast({
         title: t('Błąd synchronizacji'),
-        description: error instanceof Error ? error.message : t('Nie udało się zsynchronizować ze Strava.'),
+        description: error instanceof Error ? error.message : t('Nie udało się zsynchronizować ze Stravy.'),
         variant: 'destructive',
       });
     } finally {
@@ -195,53 +181,37 @@ export default function RunningPage() {
     else setManualOpen(true);
   };
 
+  const retry = failedReads({ data: runningSessions, error: manualError, refetch: refetchManual }, { data: stravaActivities, error: stravaError, refetch: refetchStrava });
+  if (retry) return <ScreenLoadError onRetry={retry} />;
+
   return (
     <div className="page space-y-6">
-      <section data-tour="running-start" className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900">
-        <PhotoBackdrop src={photos.runSunset} eager />
-        <div className="flex min-h-[20rem] flex-col justify-end px-5 pb-5 pt-16">
-          <button type="button" onClick={openPrimary} className="group flex min-w-0 items-end justify-between gap-4 text-left">
-            <span className="min-w-0">
-              <span className="eyebrow block">{supportsGeolocation ? t('Trasa z GPS') : t('Bez GPS')}</span>
-              <span className="font-poster mt-2 block text-[4rem]">{supportsGeolocation ? t('Biegnij') : t('Dodaj bieg')}</span>
-            </span>
-            <span className="mb-2 grid h-14 w-14 shrink-0 place-items-center rounded-md bg-lime text-lime-foreground transition-transform group-active:scale-[0.96]">
-              {supportsGeolocation ? <Play className="h-6 w-6 fill-current" /> : <Plus className="h-6 w-6" />}
-            </span>
-          </button>
-          {user && (
-            <div className="mt-4 flex flex-wrap gap-2 border-t border-white/25 pt-4">
-              {supportsGeolocation && (
-                <button
-                  type="button"
-                  onClick={() => setManualOpen(true)}
-                  className="press inline-flex h-10 items-center gap-1.5 rounded-md border border-white/35 bg-white/10 px-3 text-sm font-semibold backdrop-blur-sm active:bg-white/20"
-                >
-                  <Plus className="h-4 w-4" /> {t('Dodaj bieg ręcznie')}
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setImportOpen(true)}
-                className="press inline-flex h-10 items-center gap-1.5 rounded-md border border-white/35 bg-white/10 px-3 text-sm font-semibold backdrop-blur-sm active:bg-white/20"
-              >
-                <FileUp className="h-4 w-4" /> {t('Importuj GPX')}
-              </button>
-              {isStravaConnected && (
-                <button
-                  type="button"
-                  onClick={handleSyncStrava}
-                  disabled={isSyncing}
-                  aria-label={t('Pobierz biegi ze Strava')}
-                  className="press grid h-10 w-10 place-items-center rounded-md border border-white/35 bg-white/10 backdrop-blur-sm active:bg-white/20"
-                >
-                  {isSyncing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-                </button>
-              )}
-            </div>
-          )}
-        </div>
-      </section>
+      <PhotoStart
+        tour="running-start"
+        photo={photos.runSunset}
+        eyebrow={supportsGeolocation ? t('Trasa z GPS') : t('Bez GPS')}
+        title={supportsGeolocation ? t('Biegnij') : t('Dodaj bieg')}
+        icon={supportsGeolocation ? Play : Plus}
+        onClick={openPrimary}
+      >
+        {user && (
+          <>
+            {supportsGeolocation && (
+              <Button variant="onPhoto" size="sm" onClick={() => setManualOpen(true)}>
+                <Plus /> {t('Dodaj bieg ręcznie')}
+              </Button>
+            )}
+            <Button variant="onPhoto" size="sm" onClick={() => setImportOpen(true)}>
+              <FileUp /> {t('Importuj GPX')}
+            </Button>
+            {isStravaConnected && (
+              <Button variant="onPhoto" size="sm" onClick={handleSyncStrava} loading={isSyncing}>
+                {!isSyncing && <RefreshCw />} {t('Pobierz ze Stravy')}
+              </Button>
+            )}
+          </>
+        )}
+      </PhotoStart>
 
       <TourAnchor name="running-week">
         <WeeklySummary runs={runs} isLoading={isLoading} />
@@ -283,7 +253,7 @@ export default function RunningPage() {
                 className="group flex w-52 shrink-0 snap-start flex-col rounded-2xl bg-card p-3.5 text-left press-card"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <span className="font-display text-5xl font-bold leading-none tabular-nums">
+                  <span className="num text-5xl">
                     {formatKm(program.targetDistanceKm, program.targetDistanceKm % 1 ? 1 : 0)}
                     <span className="ml-1 font-body text-sm font-semibold text-muted-foreground">km</span>
                   </span>
@@ -374,8 +344,8 @@ export default function RunningPage() {
                   {supportsGeolocation ? t('Rozpocznij bieg') : t('Dodaj bieg')}
                 </Button>
                 {isStravaConnected && (
-                  <Button size="sm" variant="secondary" style={{ color: STRAVA_COLOR }} onClick={handleSyncStrava} disabled={isSyncing}>
-                    {t('Pobierz ze Strava')}
+                  <Button size="sm" variant="onPhoto" onClick={handleSyncStrava} loading={isSyncing}>
+                    {t('Pobierz ze Stravy')}
                   </Button>
                 )}
               </div>

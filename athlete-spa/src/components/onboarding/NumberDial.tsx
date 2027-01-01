@@ -159,7 +159,7 @@ export function NumberDial({
   });
 
   return (
-    <div className="onb-card rounded-3xl px-4 pb-4 pt-7">
+    <div className="onb-card rounded-2xl px-4 pb-4 pt-7">
       <div className="flex items-end justify-center gap-2" aria-live="polite">
         <RollingNumber value={readout} className="num text-[6rem] leading-[0.82]" />
         <span className="pb-1 text-xl font-semibold text-muted-foreground">{unit}</span>

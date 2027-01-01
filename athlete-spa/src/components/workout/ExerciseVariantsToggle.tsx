@@ -32,7 +32,7 @@ export function ExerciseVariantsToggle({ count, expanded, onToggle, loading, err
       }}
       className={cn(
         'row-tap flex min-h-10 w-full shrink-0 items-center justify-center gap-1.5 border-t px-3 text-xs font-medium',
-        error ? 'text-destructive' : active ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:text-foreground',
+        error ? 'text-destructive' : active ? 'bg-primary/10 text-primary' : 'text-muted-foreground',
         className
       )}
     >
@@ -105,7 +105,7 @@ export function wrapExerciseVariantCard({
     // Frames are padding, not rings: a ring paints outside the card and the list clips it at the edges.
     return viewMode === 'grid' ? (
       <div className="flex h-full flex-col gap-1">
-        <div className={cn('min-h-0 flex-1 rounded-[18px] p-0.5', matching ? 'bg-primary' : 'bg-primary/30')}>
+        <div className={cn('min-h-0 flex-1 rounded-2xl p-0.5', matching ? 'bg-primary' : 'bg-primary/30')}>
           {card}
         </div>
         <p className="truncate px-1 text-[11px] text-muted-foreground">
@@ -115,7 +115,7 @@ export function wrapExerciseVariantCard({
     ) : (
       <div className="relative pl-6">
         <span aria-hidden className="absolute -top-2 bottom-0 left-3 w-px bg-border" />
-        {matching ? <div className="rounded-[18px] bg-primary p-0.5">{card}</div> : card}
+        {matching ? <div className="rounded-2xl bg-primary p-0.5">{card}</div> : card}
       </div>
     );
   }

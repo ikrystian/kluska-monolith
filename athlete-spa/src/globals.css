@@ -73,6 +73,8 @@
 }
 
 :root {
+    /* Pomarańcz znaku, ten sam w obu motywach: tylko na zdjęciach i ciemnym tle. */
+    --brand: 16 90% 59%;
   --motion-fast: 200ms;
   --motion-base: 250ms;
   --motion-slow: 300ms;
@@ -192,6 +194,16 @@
  * zostają te same, zmienia się tylko barwa. Wszystkie wartości w HSL (bez
  * funkcji), konsumowane przez tailwind.config.ts. Tokeny --chart-1..5
  * zwalidowane pod CVD (skill dataviz) — nie podmieniać "na oko".
+ * Pozostałe role: --gold to rekordy i trofea, --warning uwaga (np. za mało
+ * danych, przekroczony limit), --success potwierdzenie połączenia, --destructive
+ * usuwanie i błędy.
+ *
+ * Kształt: 4 px znaczniki i słupki, 6 px przyciski i pola, 8 px kafelki ikon,
+ * 12 px elementy wewnątrz kafla, 16 px kafle, 24 px góra arkusza, pełne koło
+ * dla Chip, Pill i awatarów.
+ * Wybór: Tabs zmienia widok ekranu, SegmentedControl jedną z 2–5 opcji w tym
+ * samym widoku, Chip filtruje listę (może być ich dużo i kilka naraz).
+ *
  * Kolejność barw jest ta sama w obu motywach: pomarańcz, neutralny (= --volt),
  * niebieski, żółty, zielony.
  */
@@ -216,9 +228,19 @@
     --input: 35.2 19.5% 70.8%;
     --radius: 0.5rem;
     --strength: 17.2 86.8% 38.6%;
-    --run: 215 76% 50%;
-    --ride: 172 70% 32%;
-    --food: 36 92% 38%;
+    --run: 215 76% 46%;
+    --ride: 172 70% 26%;
+    /* Ciemniejszy niż w ciemnym motywie, żeby jako tekst miał 4.5:1 na kremie. */
+    --food: 36 92% 29%;
+    --food-foreground: 0 0% 100%;
+    --ride-foreground: 0 0% 100%;
+    --success: 152 70% 25%;
+    --success-foreground: 0 0% 100%;
+    --warning: 36 92% 29%;
+    --warning-foreground: 0 0% 100%;
+    --gold: 40 88% 30%;
+    --silver: 215 9% 40%;
+    --bronze: 18 52% 36%;
     --social: 254 64% 57%;
     --chart-1: 17.2 86.8% 38.6%;
     --chart-2: 214.3 9.2% 29.8%;
@@ -262,6 +284,15 @@
     --run: 212 82% 66%;
     --ride: 168 58% 52%;
     --food: 36 86% 62%;
+    --food-foreground: 222 20.8% 9.4%;
+    --ride-foreground: 222 20.8% 9.4%;
+    --success: 155 48% 54%;
+    --success-foreground: 222 20.8% 9.4%;
+    --warning: 36 86% 62%;
+    --warning-foreground: 222 20.8% 9.4%;
+    --gold: 44 90% 60%;
+    --silver: 215 14% 76%;
+    --bronze: 20 52% 56%;
     --social: 256 85% 78%;
     --chart-1: 16.2 92.5% 58.4%;
     --chart-2: 34.8 27% 77.5%;
@@ -403,7 +434,7 @@
     --primary: 220 13% 14%;
     --primary-foreground: 0 0% 100%;
     --ring: 220 13% 14%;
-    --volt: 79 100% 27%;
+    --volt: 79 100% 22%;
     --volt-foreground: 0 0% 100%;
     --lime: 74.6 85.9% 57.8%;
     --lime-foreground: 77 68% 6%;
@@ -498,6 +529,8 @@
     .bg-run,
     .bg-ride,
     .bg-food,
+    .bg-success,
+    .bg-warning,
     .bg-social,
     .bg-foreground,
     [class^="bg-card/"],
@@ -582,6 +615,26 @@ main:has([data-immersive])>#outlet {
   line-height: 1;
 }
 
+/*
+ * Pole dotyku 44 px dla mniejszych kontrolek: niewidoczna nakładka na środku
+ * elementu. Rozmiar rysunku i układ się nie zmieniają.
+ */
+@utility hit {
+  &:not(.absolute, .fixed, .sticky) {
+    position: relative;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    translate: -50% -50%;
+  }
+}
+
 /* Etykieta nad wartością lub sekcją: małe, szerokie wersaliki. */
 .eyebrow {
   font-family: var(--font-sans-stack);
@@ -602,8 +655,17 @@ main:has([data-immersive])>#outlet {
 }
 
 .eyebrow.stat-label-sm {
-  font-size: 0.625rem;
-  letter-spacing: 0.03em;
+  font-size: 0.6875rem;
+  letter-spacing: 0;
+}
+
+/* Trzy liczby obok siebie na 320 px: węższy krój zamiast łamania słowa w środku. */
+@media (max-width: 359px) {
+  .eyebrow.stat-label,
+  .eyebrow.stat-label-sm {
+    font-stretch: 78%;
+    letter-spacing: 0;
+  }
 }
 
 /*
@@ -649,7 +711,7 @@ main:has([data-immersive])>#outlet {
  */
 .photo-scrim {
   background:
-    linear-gradient(to top, hsl(30 12% 4% / 0.94) 0%, hsl(30 12% 4% / 0.62) 34%, hsl(30 12% 4% / 0.12) 68%, hsl(30 12% 4% / 0.38) 100%);
+    linear-gradient(to top, hsl(30 12% 4% / 0.94) 0%, hsl(30 12% 4% / 0.66) 38%, hsl(30 12% 4% / 0.3) 70%, hsl(30 12% 4% / 0.38) 100%);
 }
 
 /* Zdjęcie w części kafla: pełniejsze w prawym górnym rogu, zanika w stronę tekstu. */
@@ -678,6 +740,17 @@ main:has([data-immersive])>#outlet {
   --chart-3: 212 70% 62%;
   --chart-4: 48 95% 51%;
   --chart-5: 155 48% 44%;
+  --food: 36 86% 62%;
+  --food-foreground: 222 20.8% 9.4%;
+  --success: 155 48% 54%;
+  --success-foreground: 222 20.8% 9.4%;
+  --warning: 36 86% 62%;
+  --warning-foreground: 222 20.8% 9.4%;
+  --gold: 44 90% 60%;
+  --silver: 215 14% 76%;
+  --bronze: 20 52% 56%;
+  --volt: 34.8 27% 77.5%;
+  --volt-foreground: 222 20.8% 9.4%;
   color: hsl(var(--foreground));
 }
 
@@ -923,7 +996,7 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
 
         & > h1 {
           margin: 0;
-          font-family: var(--font-headline, 'Figtree Variable', system-ui, sans-serif);
+          font-family: var(--font-headline, 'Archivo Variable', system-ui, sans-serif);
           font-size: clamp(1.75rem, 5vw, 2.25rem);
           font-weight: 800;
           line-height: 1.18;
@@ -977,7 +1050,7 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
     & h4,
     & h5,
     & h6 {
-      font-family: var(--font-headline, 'Figtree Variable', system-ui, sans-serif);
+      font-family: var(--font-headline, 'Archivo Variable', system-ui, sans-serif);
       color: hsl(var(--foreground));
       text-wrap: balance;
       letter-spacing: -0.02em;
@@ -1501,7 +1574,7 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
       -webkit-overflow-scrolling: touch;
 
       & caption {
-        font-family: var(--font-headline, 'Figtree Variable', system-ui, sans-serif);
+        font-family: var(--font-headline, 'Archivo Variable', system-ui, sans-serif);
         font-size: 0.8125rem;
         font-weight: 600;
         text-align: left;
@@ -1815,7 +1888,7 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
       background-color: hsl(var(--card) / 0.4);
 
       & legend {
-        font-family: var(--font-headline, 'Figtree Variable', system-ui, sans-serif);
+        font-family: var(--font-headline, 'Archivo Variable', system-ui, sans-serif);
         font-size: 0.8125rem;
         font-weight: 700;
         text-transform: uppercase;
@@ -2141,24 +2214,10 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
   box-shadow: none;
 }
 
-/*
- * Ustawienia jako spis treści: każda sekcja dostaje numer (01, 02…) przed
- * tytułem, liczony przez CSS, więc kolejność sekcji może się zmieniać
- * (np. bez sekcji zdrowia na webie) bez przepisywania numerów.
- */
-.settings-index {
-  counter-reset: settings-group;
-}
-
-.settings-index .settings-group > h2::before {
-  counter-increment: settings-group;
-  content: counter(settings-group, decimal-leading-zero);
-  font-family: var(--font-display-stack);
-  font-stretch: 68%;
-  font-size: 0.8em;
-  font-weight: 800;
-  color: hsl(var(--primary));
-  font-variant-numeric: tabular-nums;
+/* Na zdjęciu wypełnienie jest zawsze jasne, więc tekst zawsze ciemny, także w jasnym motywie. */
+.on-photo.segmented > :is([aria-checked='true'], [aria-selected='true'], [aria-pressed='true'], [aria-current='page'], [data-state='active']),
+.on-photo .segmented > :is([aria-checked='true'], [aria-selected='true'], [aria-pressed='true'], [aria-current='page'], [data-state='active']) {
+  color: hsl(222 20.8% 9.4%);
 }
 
 /*
@@ -2205,4 +2264,22 @@ html.de-revealed body *:not(.toAnimate):not(.toAnimate *):not(:has(.toAnimate)) 
   .water-wave {
     animation: none;
   }
+}
+
+/* Map zoom buttons follow the theme; the map libraries paint them white. */
+html .mapboxgl-ctrl-group:not(:empty),
+html .maplibregl-ctrl-group:not(:empty) {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  box-shadow: none;
+}
+
+html .mapboxgl-ctrl-group button + button,
+html .maplibregl-ctrl-group button + button {
+  border-top-color: hsl(var(--border));
+}
+
+.dark .mapboxgl-ctrl-group button .mapboxgl-ctrl-icon,
+.dark .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(1);
 }

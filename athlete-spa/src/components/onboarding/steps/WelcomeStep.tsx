@@ -71,11 +71,10 @@ export function WelcomeStep({ name, onNext, onSkip, totalQuestions, compact }: W
       <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
         {compact ? (
           <div className="app-column px-5 pt-[calc(3.5rem+env(safe-area-inset-top))]">
-            <motion.p variants={fadeUp} className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-              <span className="h-px w-5 bg-primary" aria-hidden />
-              {t('Zanim zaczniemy')}
+            <motion.p variants={fadeUp} className="eyebrow">
+                            {t('Zanim zaczniemy')}
             </motion.p>
-            <h1 className="mt-2.5 font-display text-[3.5rem] font-bold uppercase leading-[0.9]">
+            <h1 className="mt-2.5 font-poster break-words text-[2.75rem]">
               <RevealText text={greeting} />
             </h1>
           </div>
@@ -88,7 +87,7 @@ export function WelcomeStep({ name, onNext, onSkip, totalQuestions, compact }: W
               <div className="absolute inset-0 bg-gradient-to-t from-background via-background/30 to-transparent" />
             </div>
             <div className="app-column relative px-5 pb-12 pt-[calc(5.5rem+env(safe-area-inset-top))]">
-              <motion.p variants={fadeUp} className="font-display text-2xl font-semibold uppercase tracking-wide text-lime">
+              <motion.p variants={fadeUp} className="eyebrow">
                 {greeting}
               </motion.p>
               <h1 className="mt-1 font-display text-[clamp(3.25rem,17vw,4.25rem)] font-bold uppercase leading-[0.86] text-white">
@@ -136,7 +135,7 @@ export function WelcomeStep({ name, onNext, onSkip, totalQuestions, compact }: W
             questions: plural(totalQuestions, 'krótkie pytanie', 'krótkie pytania', 'krótkich pytań'),
           })}
         </p>
-        <Button onClick={onNext} size="lg" className="onb-cta h-14 w-full text-base">
+        <Button size="lg" onClick={onNext} className="onb-cta w-full">
           {t('Zaczynamy')}
           <ArrowRight className="onb-cta__arrow" />
         </Button>

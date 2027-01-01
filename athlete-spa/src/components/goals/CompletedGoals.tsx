@@ -9,7 +9,7 @@ export function CompletedGoals({ goals, onMakeTrophy }: { goals: GoalView[]; onM
     <ul className="stagger-rise divide-y divide-border/60 rounded-2xl bg-card">
       {goals.map(goal => (
         <li key={goal.id} className="flex items-center gap-3 p-3.5">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-volt text-volt-foreground">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-lime text-lime-foreground">
             <Check className="h-[18px] w-[18px]" strokeWidth={3.5} />
           </span>
           <span className="min-w-0 flex-1">
@@ -17,7 +17,7 @@ export function CompletedGoals({ goals, onMakeTrophy }: { goals: GoalView[]; onM
             <span className="block truncate text-xs tabular-nums text-muted-foreground">
               {formatNumber(goal.target)} {tv(goal.unit)}
               {goal.completedAt && ` · ${formatDate(new Date(goal.completedAt), 'd MMM yyyy')}`}
-              {goal.pointsAwarded ? ` · ${t('+{points} pkt', { points: goal.pointsAwarded })}` : ''}
+              {goal.pointsAwarded ? ` · ${t('+{points} XP', { points: goal.pointsAwarded })}` : ''}
             </span>
           </span>
           <button

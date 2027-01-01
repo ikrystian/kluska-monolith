@@ -29,7 +29,7 @@ interface SegmentedControlProps<T extends string | number> {
 }
 
 const FRAME = 'segmented flex rounded-md border border-border p-0.5';
-const SEGMENT = 'press flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap font-semibold text-muted-foreground disabled:opacity-40';
+const SEGMENT = 'press hit flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap font-semibold text-muted-foreground disabled:opacity-50';
 const SEGMENT_SIZE = { sm: 'h-8 px-2.5 text-xs', md: 'h-10 px-3 text-[13px]' };
 
 /** The same look for a switch made of links; mark the current one with `aria-current="page"`. */
@@ -71,7 +71,7 @@ export function SegmentedControl<T extends string | number>({
           {dot && <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: dot }} />}
           {Icon && <Icon className={cn('shrink-0', size === 'md' ? 'h-4 w-4' : 'h-3.5 w-3.5')} />}
           {text}
-          {count !== undefined && <span className="text-[11px] tabular-nums opacity-70">{count}</span>}
+          {count !== undefined && <span className="text-[11px] tabular-nums">{count}</span>}
         </button>
       ))}
     </div>

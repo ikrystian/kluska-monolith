@@ -42,7 +42,7 @@ export function ExerciseCardHorizontal({
     <motion.div
       whileTap={{ scale: 0.98 }}
       transition={springPress}
-      className="group flex h-[122px] cursor-pointer items-center gap-3 rounded-2xl bg-card p-2 pr-1 transition-colors active:bg-secondary"
+      className="group flex h-[7.625rem] cursor-pointer overflow-hidden items-center gap-3 rounded-2xl bg-card p-2 pr-1 transition-colors active:bg-secondary"
       onClick={() => onClick?.(exercise)}
     >
       {/* Miniatura */}
@@ -52,13 +52,13 @@ export function ExerciseCardHorizontal({
 
       {/* Treść */}
       <div className="min-w-0 flex-1 py-1">
-        <h3 className="text-sm font-semibold">{getExerciseName(exercise)}</h3>
+        <h3 className="line-clamp-2 break-words text-sm font-semibold leading-snug">{getExerciseName(exercise)}</h3>
         <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">
           {muscles.length ? muscles.map((name) => tv(name)).join(' · ') : t('Brak partii')}
         </p>
         <div className="mt-1.5 flex items-center gap-1.5">
           {typeMeta && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+            <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-foreground">
               <typeMeta.icon className="h-2.5 w-2.5" />
               {typeMeta.short}
             </span>

@@ -17,7 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { formatHours } from '@/components/running/running-format';
 import { FilterChips } from '@/components/ui/filter-chips';
 import { Stat, StatTile } from '@/components/ui/stat';
-import { LoadError } from '@/components/ui/states';
+import { LoadError, NoData } from '@/components/ui/states';
 import {
   localDateKey,
   shiftDateKey,
@@ -47,7 +47,7 @@ import {
 const RANGES = [
   { id: '7', label: t('7 dni'), days: 7 },
   { id: '30', label: t('30 dni'), days: 30 },
-  { id: '90', label: t('3 miesiące'), days: 90 },
+  { id: '90', label: t('90 dni'), days: 90 },
 ] as const;
 
 type RangeId = (typeof RANGES)[number]['id'];
@@ -157,7 +157,7 @@ function BodyCard({ summary, state, showLink }: { summary: HealthSummary | undef
           {state.error && !summary ? (
             <LoadError inline onRetry={state.retry} />
           ) : (
-            <p className="py-2 text-center text-sm text-muted-foreground">{t('Brak zsynchronizowanych pomiarów')}</p>
+            <NoData className="h-24" title={t('Brak zsynchronizowanych pomiarów')} />
           )}
         </div>
       )}

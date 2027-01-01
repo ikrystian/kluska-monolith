@@ -133,9 +133,9 @@ export function runRecordItem(record: RunRecordDetail): RecordItem {
         key: type,
         title: t('Najlepsze średnie tempo'),
         detail: t('Wśród biegów od 3 km'),
-        value: `${formatPaceSec(value)}/km`,
-        gain: `−${clock(gain)}/km`,
-        previous: previousLine(`${formatPaceSec(previous.value)}/km`, previous.date),
+        value: `${formatPaceSec(value)} /km`,
+        gain: `−${clock(gain)} /km`,
+        previous: previousLine(`${formatPaceSec(previous.value)} /km`, previous.date),
       };
     case 'fastest_segment': {
       const km = record.distanceKm ?? 1;
@@ -143,7 +143,7 @@ export function runRecordItem(record: RunRecordDetail): RecordItem {
       return {
         key: `${type}:${km}`,
         title: segmentTitle(km),
-        detail: t('Odcinek {from}–{to} km · {pace}/km', {
+        detail: t('Odcinek {from}–{to} km · {pace} /km', {
           from: formatDecimal(from, 1),
           to: formatDecimal(from + km, 1),
           pace: formatPaceSec(value / km),

@@ -1,17 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  Check,
-  CheckCheck,
-  Compass,
-  Inbox,
-  MessageSquare,
-  ShieldCheck,
-  Sparkles,
-  Zap,
-  SearchX,
-} from 'lucide-react';
+import { Check, CheckCheck, Inbox, ShieldCheck, SearchX } from 'lucide-react';
 import { format, isToday, isYesterday } from 'date-fns';
 import { RowChevron } from '@/components/ui/pill';
 import { Button } from '@/components/ui/button';
@@ -22,14 +11,15 @@ import { EmptyState, sectionTitleClass } from '@/components/ui/section';
 import { lastMessageLabel } from '@/lib/chat/attachments';
 import { cn } from '@/lib/utils';
 import type { Conversation, UserProfile } from '@/lib/chat/types';
-import { LEAD_TRAINER_ID } from '@/lib/chat/constants';
 import { haptic } from '@/lib/haptics';
-import { formatDate, plural, t } from '@/i18n';
+import { formatDate, t } from '@/i18n';
+import { Skeleton } from '@/components/ui/skeleton';
+import { FeaturedTrainerCard } from '@/components/trainers/FeaturedTrainerCard';
 
 const ICEBREAKERS = [
-  t('👋 Cześć Krystian! Chcę skonsultować mój aktualny plan treningowy.'),
-  t('🎯 Od czego najlepiej zacząć powrót do regularnej formy?'),
-  t('🥗 Szukam wskazówek jak dobrać kalorie i makroskładniki pod redukcję.'),
+  t('Cześć! Chcę skonsultować mój aktualny plan treningowy.'),
+  t('Od czego najlepiej zacząć powrót do regularnej formy?'),
+  t('Szukam wskazówek, jak dobrać kalorie i makroskładniki pod redukcję.'),
 ];
 
 function formatChatTime(dateInput: Date | string | number | undefined | null): string {
@@ -153,10 +143,10 @@ export function ConversationList({
           {isLoading && conversations.length === 0 &&
             [0, 1, 2].map(i => (
               <div key={i} className="flex items-center gap-3.5 rounded-2xl bg-card/60 p-3">
-                <span className="h-12 w-12 shrink-0 animate-pulse rounded-full bg-secondary" />
+                <Skeleton className="h-12 w-12 shrink-0 rounded-full" />
                 <div className="flex-1 space-y-2">
-                  <span className="block h-3 w-1/3 animate-pulse rounded bg-secondary" />
-                  <span className="block h-2.5 w-2/3 animate-pulse rounded bg-secondary" />
+                  <Skeleton className="h-3 w-1/3" />
+                  <Skeleton className="h-2.5 w-2/3" />
                 </div>
               </div>
             ))}
@@ -176,7 +166,7 @@ export function ConversationList({
                   onSelect(convo);
                 }}
                 className={cn(
-                  'flex w-full items-center gap-3.5 rounded-2xl border p-3 text-left transition-all press-card',
+                  'flex w-full items-center gap-3.5 rounded-2xl border p-3 text-left press-card',
                   hasUnread
                     ? 'border-primary/30 bg-card'
                     : 'border-transparent bg-card/60 active:bg-secondary/70'
@@ -222,7 +212,7 @@ export function ConversationList({
                     </p>
 
                     {hasUnread && (
-                      <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-primary px-1.5 text-[10px] font-bold text-primary-foreground">
+                      <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground">
                         {convo.unread > 99 ? '99+' : convo.unread}
                       </span>
                     )}
@@ -243,123 +233,39 @@ export function ConversationList({
             />
           )}
 
-          {/* Empty State when 0 conversations exist: PROPOSE LEAD TRAINER 6a5cf516f9fe894c859bb9af */}
+          {/* No conversations yet: the first one can be with the recommended trainer. */}
           {!isLoading && conversations.length === 0 && showLeadTrainerOffer && (
-            <div className="py-2 space-y-4">
-              {/* Proposal Hero Card */}
-              <div className="relative overflow-hidden rounded-2xl bg-card p-4 space-y-4">
-                {/* Header badge */}
-                <div className="flex items-center justify-between gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-bold text-primary-foreground">
-                    <Sparkles className="h-3.5 w-3.5" /> {t('Polecany Trener Główny')}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-volt">
-                    <span className="h-2 w-2 rounded-full bg-volt animate-ping" /> {t('Wolne miejsca')}
-                  </span>
-                </div>
-
-                {/* Trainer identity */}
-                <div className="flex items-center gap-3.5">
-                  <div className="relative">
-                    <TrainerAvatar
-                      trainer={{
-                        // i18n-ignore
-                        name: leadTrainer?.name || 'Krystian',
-                        avatarUrl: leadTrainer?.avatarUrl || '/upload-data/757dc5e5-731e-4b89-b4b7-f546f9bdd290.jpg',
-                      }}
-                      className="h-16 w-16 text-2xl"
-                    />
-                    <span className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full bg-volt text-[10px] font-black text-background ring-2 ring-card">
-                      ✓
-                    </span>
-                  </div>
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <h2 className="font-display text-2xl font-extrabold uppercase leading-none">
-                        {/* i18n-ignore */}
-                        {leadTrainer?.name || 'Krystian'}
-                      </h2>
-                      <ShieldCheck className="h-4 w-4 text-volt shrink-0" />
-                    </div>
-                    <p className="line-clamp-1 text-xs font-medium text-muted-foreground">
-                      {leadTrainer?.trainerCard?.headline || t('To od którego poniedziałku zaczynasz ?')}
-                    </p>
-                    <p className="mt-0.5 text-[11px] font-semibold text-primary">
-                      {leadTrainer?.location ? `${leadTrainer.location} • ` : ''}{plural(8, 'rok doświadczenia', 'lata doświadczenia', 'lat doświadczenia')}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Pitch description */}
-                <p className="text-xs text-muted-foreground leading-relaxed">
-                  {t('Nie masz jeszcze żadnych rozmów. Skorzystaj z bezpośredniego kontaktu z naszym certyfikowanym trenerem, aby skonsultować swój plan, technikę ćwiczeń lub zadać dowolne pytania.')}
-                </p>
-
-                {/* Value perks strip */}
-                <div className="grid grid-cols-3 gap-2 rounded-xl bg-secondary p-2.5 text-center text-[11px]">
-                  <div className="flex flex-col items-center">
-                    <Zap className="h-3.5 w-3.5 text-primary mb-0.5" />
-                    <span className="font-bold text-foreground">{t('Szybka odp.')}</span>
-                    <span className="text-[10px] text-muted-foreground">{t('do 24h')}</span>
-                  </div>
-                  <div className="flex flex-col items-center border-x border-border/60 px-1">
-                    <Sparkles className="h-3.5 w-3.5 text-volt mb-0.5" />
-                    <span className="font-bold text-foreground">{t('Plan 1-na-1')}</span>
-                    <span className="text-[10px] text-muted-foreground">{t('indywidualny')}</span>
-                  </div>
-                  <div className="flex flex-col items-center">
-                    <ShieldCheck className="h-3.5 w-3.5 text-primary mb-0.5" />
-                    <span className="font-bold text-foreground">{t('Certyfikat')}</span>
-                    <span className="text-[10px] text-muted-foreground">{t('zweryfikowany')}</span>
-                  </div>
-                </div>
-
-                {/* Icebreakers / quick questions */}
-                <div className="space-y-1.5 pt-1">
-                  <p className="eyebrow">
-                    {t('Zadaj pierwsze pytanie:')}
-                  </p>
-                  <div className="space-y-1.5">
-                    {ICEBREAKERS.map((text, idx) => (
+            <div className="space-y-6">
+              <EmptyState
+                className="border-t-0"
+                icon={Inbox}
+                title={t('Brak rozmów')}
+                description={t('Napisz do trenera: zapyta o cel i pomoże z planem, techniką albo dietą.')}
+                action={
+                  <Button asChild variant="outline">
+                    <Link to="/athlete/trainers" onClick={() => haptic('tap')}>{t('Wszyscy trenerzy')}</Link>
+                  </Button>
+                }
+              />
+              {leadTrainer && (
+                <FeaturedTrainerCard trainer={leadTrainer} label={t('Polecany trener główny')} onMessage={() => handleStartLead()} busy={isStartingLead}>
+                  <p className="eyebrow mt-4">{t('Zadaj pierwsze pytanie')}</p>
+                  <div className="mt-2 space-y-2">
+                    {ICEBREAKERS.map(text => (
                       <button
-                        key={idx}
+                        key={text}
                         type="button"
                         disabled={isStartingLead}
                         onClick={() => handleStartLead(text)}
                         className="press-card flex min-h-11 w-full items-center justify-between gap-2 rounded-xl bg-secondary px-3 py-2 text-left text-[13px]"
                       >
-                        <span className="line-clamp-1">{text}</span>
-                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-primary" />
+                        <span>{text}</span>
+                        <RowChevron />
                       </button>
                     ))}
                   </div>
-                </div>
-
-                {/* Main Action Button */}
-                <div className="space-y-2 pt-2">
-                  <Button
-                    disabled={isStartingLead}
-                    onClick={() => handleStartLead()}
-                    className="w-full"
-                  >
-                    <MessageSquare />
-                    {t('Rozpocznij czat z Krystianem')}
-                  </Button>
-
-                  <div className="flex items-center justify-between gap-2 pt-1 text-xs">
-                    <Button asChild variant="ghost" size="sm" className="h-8 text-xs text-muted-foreground hover:text-foreground">
-                      <Link to={`/athlete/trainers/${LEAD_TRAINER_ID}`} onClick={() => haptic('tap')}>
-                        {t('Profil trenera')}
-                      </Link>
-                    </Button>
-                    <Button asChild variant="ghost" size="sm" className="h-8 text-xs text-primary font-semibold">
-                      <Link to="/athlete/trainers" onClick={() => haptic('tap')}>
-                        <Compass className="h-3.5 w-3.5" /> {t('Wszyscy trenerzy')}
-                      </Link>
-                    </Button>
-                  </div>
-                </div>
-              </div>
+                </FeaturedTrainerCard>
+              )}
             </div>
           )}
 

@@ -107,7 +107,7 @@ export function KnowledgeSlider() {
                           </div>
 
                           {isRead && (
-                            <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 backdrop-blur-md">
+                            <span className="absolute top-2.5 right-2.5 inline-flex items-center gap-1 rounded-sm bg-black/70 px-1.5 py-1 text-[11px] font-semibold text-white">
                               <CheckCircle2 className="h-3 w-3" />
                               {t('Przeczytany')}
                             </span>

@@ -90,7 +90,7 @@ export function ActiveWorkoutWidget() {
             className="flex min-w-0 flex-1 items-center gap-3 text-left"
             aria-label={t('Wróć do treningu {name}', { name: activeWorkout?.workoutName ?? '' })}
           >
-            <span className="font-display text-[1.75rem] font-bold leading-none tabular-nums">{elapsedTime}</span>
+            <span className="num text-[1.75rem]">{elapsedTime}</span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold leading-tight">
                 {activeWorkout?.workoutName || t('Trening')}

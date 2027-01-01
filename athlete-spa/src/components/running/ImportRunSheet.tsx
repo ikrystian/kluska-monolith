@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FileUp, Loader2 } from 'lucide-react';
+import { FileUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -11,6 +11,8 @@ import { GpxParseError, MAX_GPX_BYTES, parseGpx } from '@/lib/gpx';
 import { haptic } from '@/lib/haptics';
 import { formatDate, formatDecimal, t } from '@/i18n';
 import { formatPace } from './running-format';
+import { Alert } from '@/components/ui/alert';
+import { StatRow } from '@/components/ui/stat';
 
 // Mapbox GL loads only once there is a route to show.
 const RouteMap = lazy(() => import('./RouteMap').then(m => ({ default: m.RouteMap })));
@@ -102,13 +104,10 @@ export function ImportRunSheet({ open, onOpenChange, onSaved }: { open: boolean;
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="bottom"
-        className="mx-auto max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5"
-      >
-        <SheetHeader className="mb-4 text-left">
-          <SheetTitle className="font-headline text-xl">{t('Importuj bieg z pliku')}</SheetTitle>
-          <SheetDescription>{t('Wybierz plik GPX z zegarka lub innej aplikacji. Za importowane biegi nie ma FitCoins.')}</SheetDescription>
+      <SheetContent>
+        <SheetHeader className="mb-4">
+          <SheetTitle>{t('Importuj bieg z pliku')}</SheetTitle>
+          <SheetDescription>{t('Wybierz plik GPX z zegarka lub innej aplikacji. Za importowane biegi nie ma FitCoinów.')}</SheetDescription>
         </SheetHeader>
 
         <input
@@ -133,42 +132,33 @@ export function ImportRunSheet({ open, onOpenChange, onSaved }: { open: boolean;
                 </Suspense>
               </div>
               <p className="text-sm font-semibold">{formatDate(new Date(run.date), 'd MMMM yyyy, HH:mm')}</p>
-              <dl className="grid grid-cols-3 gap-2">
-                {[
-                  { label: t('Dystans'), value: `${formatDecimal(run.distance, 2)} km` },
-                  { label: t('Czas'), value: `${Math.round(run.duration)} min` },
+              <StatRow
+                items={[
+                  { label: t('Dystans'), value: formatDecimal(run.distance, 2), unit: 'km' },
+                  { label: t('Czas'), value: Math.round(run.duration), unit: 'min' },
                   { label: t('Średnie tempo'), value: formatPace(run.avgPace) },
-                ].map(stat => (
-                  <div key={stat.label} className="min-w-0 rounded-xl bg-secondary/60 px-3 py-2.5">
-                    <dt className="truncate text-[11px] text-muted-foreground">{stat.label}</dt>
-                    <dd className="mt-0.5 truncate font-display text-lg font-bold tabular-nums">{stat.value}</dd>
-                  </div>
-                ))}
-              </dl>
+                ]}
+              />
             </>
           )}
 
           {error && (
-            <p role="alert" className="text-sm font-medium text-destructive">
-              {error}
-            </p>
+            <Alert variant="destructive">{error}</Alert>
           )}
 
           {run && (
-            <Button type="button" size="lg" className="h-12 w-full text-base" disabled={busy} onClick={() => void save()}>
-              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+            <Button type="button" className="w-full" onClick={() => void save()} loading={busy}>
               {t('Zapisz bieg')}
             </Button>
           )}
-          <Button
+          <Button loading={busy && !run}
             type="button"
-            size="lg"
             variant={run ? 'secondary' : 'default'}
-            className="h-12 w-full text-base"
+            className="w-full"
             disabled={busy}
             onClick={() => inputRef.current?.click()}
           >
-            {busy && !run ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />}
+            {!(busy && !run) && <FileUp className="h-4 w-4" />}
             {run ? t('Wybierz inny plik') : t('Wybierz plik')}
           </Button>
         </div>

@@ -577,12 +577,12 @@ export function CarouselWorkoutView({
                 type="button"
                 onClick={() => jumpToExercise(idx)}
                 className={cn(
-                  'flex h-8.5 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold tabular-nums transition-all press border',
+                  'flex h-8.5 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs font-semibold tabular-nums press border',
                   isActive
                     ? 'bg-foreground text-background border-foreground shadow-xs font-bold'
                     : isCompleted
-                      ? 'border-volt/40 bg-volt/10 text-volt hover:bg-volt/15'
-                      : 'border-border/60 bg-card text-muted-foreground hover:text-foreground'
+                      ? 'border-volt/40 bg-volt/10 text-volt'
+                      : 'border-border/60 bg-card text-muted-foreground'
                 )}
               >
                 <span className={cn(labels[idx] && !isActive && 'text-primary')}>{labels[idx] ?? `${idx + 1}.`}</span>
@@ -608,7 +608,7 @@ export function CarouselWorkoutView({
                 <button
                   type="button"
                   aria-label={t('Dodaj kolejne ćwiczenie')}
-                  className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-full border border-dashed border-border/80 bg-secondary/50 text-muted-foreground hover:text-foreground transition-colors press"
+                  className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-full border border-dashed border-border/80 bg-secondary/50 text-muted-foreground transition-colors press"
                 >
                   <Plus className="h-4 w-4" />
                 </button>
@@ -649,14 +649,14 @@ export function CarouselWorkoutView({
                   >
                     <div
                       className={cn(
-                        'h-full transition-all duration-300',
+                        'h-full transition-[width,background-color] duration-300',
                         isActive ? 'scale-100 opacity-100' : 'scale-[0.96] opacity-35'
                       )}
                     >
                       <SetInfoSlide
                         exerciseName={
                           exerciseDetails?.name ||
-                          (isLoadingExercises ? t('Ładowanie...') : t('Ćwiczenie'))
+                          (isLoadingExercises ? t('Ładowanie…') : t('Ćwiczenie'))
                         }
                         exerciseDetails={exerciseDetails}
                         setIndex={slide.setIndex}
@@ -729,7 +729,7 @@ export function CarouselWorkoutView({
                 >
                   <div
                     className={cn(
-                      'h-full transition-all duration-300',
+                      'h-full transition-[width,background-color] duration-300',
                       isActive ? 'scale-100 opacity-100' : 'scale-[0.96] opacity-35'
                     )}
                   >
@@ -775,7 +775,7 @@ export function CarouselWorkoutView({
               haptic('tap');
               setOverviewSheetOpen(true);
             }}
-            className="flex-1 h-11 flex items-center justify-center gap-2 px-3 rounded-2xl bg-secondary/70 hover:bg-secondary border border-border/50 text-foreground transition-all press-card"
+            className="flex-1 h-11 flex items-center justify-center gap-2 px-3 rounded-2xl bg-secondary/70 border border-border/50 text-foreground press-card"
           >
             <ListOrdered className="h-4 w-4 text-primary shrink-0" />
             <span className="text-xs font-bold truncate tabular-nums">
@@ -830,7 +830,7 @@ export function CarouselWorkoutView({
                   goToSlide(index);
                 }}
                 className={cn(
-                  'h-1 rounded-full shrink-0 transition-all duration-200',
+                  'h-1 rounded-full shrink-0 transition-[width,background-color] duration-200',
                   index === currentSlideIndex
                     ? 'w-6 bg-primary'
                     : isDone

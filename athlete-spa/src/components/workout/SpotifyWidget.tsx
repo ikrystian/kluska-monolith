@@ -167,7 +167,7 @@ export function SpotifyWidget({ className }: { className?: string }) {
           transition={springPress}
           aria-label={t('Poprzedni utwór lub od początku')}
           onClick={() => sendAction('previous')}
-          className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition-colors"
         >
           <motion.span
             className="grid place-items-center"
@@ -206,7 +206,7 @@ export function SpotifyWidget({ className }: { className?: string }) {
           transition={springPress}
           aria-label={t('Następny utwór')}
           onClick={() => sendAction('next')}
-          className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground transition-colors"
         >
           <motion.span
             className="grid place-items-center"

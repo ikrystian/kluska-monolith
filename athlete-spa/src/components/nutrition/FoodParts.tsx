@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
-import { ArrowLeft, Check, Coffee, Cookie, Loader2, Minus, Moon, Plus, Sun, type LucideIcon } from 'lucide-react';
+import { ChevronLeft, Check, Coffee, Cookie, Loader2, Moon, Plus, Sun, type LucideIcon } from 'lucide-react';
 
-import { Button } from '@/components/ui/button';
 import { SegmentedControl } from '@/components/ui/segmented';
 import { Chip, ChipRow } from '@/components/ui/filter-chips';
 import { RowChevron } from '@/components/ui/pill';
@@ -10,6 +9,7 @@ import { MEAL_TYPES, MEAL_TYPE_LABELS, formatGrams, formatKcal, type DiaryGoal, 
 import { cn } from '@/lib/utils';
 import { photos, PHOTO_FOCUS } from '@/lib/photos';
 import { formatNumber, pluralForm, t, tx } from '@/i18n';
+import { Stepper } from '@/components/ui/stepper';
 
 export const MEAL_TYPE_ICONS: Record<MealType, LucideIcon> = {
     Breakfast: Coffee,
@@ -79,9 +79,9 @@ export function MealTypePicker({ value, onChange, compact }: { value: MealType; 
                         <MealPhoto
                             type={type}
                             muted={!active}
-                            className={cn('aspect-square w-full ring-offset-2 ring-offset-background transition-shadow', active && 'ring-2 ring-food')}
+                            className={cn('aspect-square w-full ring-offset-2 ring-offset-background transition-shadow', active && 'ring-2 ring-foreground')}
                         />
-                        <span className="font-label w-full truncate text-center text-[9.5px] font-bold">{MEAL_TYPE_LABELS[type]}</span>
+                        <span className="w-full truncate text-center text-[11px] font-semibold">{MEAL_TYPE_LABELS[type]}</span>
                     </button>
                 );
             })}
@@ -138,7 +138,7 @@ export function SubHeader({ title, onBack, action }: { title: string; onBack: ()
                 aria-label={t('Wstecz')}
                 className="press -ml-1.5 grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-colors active:bg-secondary"
             >
-                <ArrowLeft className="h-5 w-5" />
+                <ChevronLeft className="h-5 w-5" />
             </button>
             <p className="min-w-0 flex-1 truncate text-[15px] font-semibold">{title}</p>
             {action}
@@ -159,13 +159,13 @@ export function SectionLabel({ children, action }: { children: ReactNode; action
 export function MacroSummary({ calories, protein, carbs, fat }: { calories: number; protein: number; carbs: number; fat: number }) {
     const items = [
         { label: t('Białko'), value: protein },
-        { label: t('Węgle'), value: carbs },
+        { label: t('Węglowodany'), value: carbs },
         { label: t('Tłuszcz'), value: fat },
     ];
     return (
         <div className="flex items-stretch gap-3 rounded-2xl bg-secondary/50 p-3">
             <div className="flex min-w-[5.5rem] flex-col justify-center rounded-xl bg-food/15 px-3 py-2">
-                <span className="font-display text-3xl font-bold leading-none tabular-nums text-food">{Math.round(calories)}</span>
+                <span className="num text-3xl text-food">{Math.round(calories)}</span>
                 <span className="mt-1 text-[11px] font-medium text-muted-foreground">kcal</span>
             </div>
             <div className="grid flex-1 grid-cols-3 gap-2">
@@ -210,7 +210,7 @@ export function GoalImpact({ goal, totals, adding }: { goal?: DiaryGoal | null; 
 
 /** Groups food rows into one card with hairlines between them. */
 export function FoodList({ children, className }: { children: ReactNode; className?: string }) {
-    return <ul className={cn('divide-y divide-border/60 overflow-hidden rounded-lg bg-secondary/40', className)}>{children}</ul>;
+    return <ul className={cn('divide-y divide-border/60 overflow-hidden rounded-2xl bg-card', className)}>{children}</ul>;
 }
 
 /** One tappable food/dish row: name, detail line, calories on the right and a trailing action (a chevron by default). Lives inside a `FoodList`. */
@@ -267,18 +267,17 @@ export function QuickAddButton({ label, busy, added, onClick }: { label: string;
     );
 }
 
+/** Most a single entry may weigh — mirrors the diary API. */
+const MAX_GRAMS = 5000;
+
 const QUICK_AMOUNTS = [50, 100, 150, 200, 250];
 
 /** Big gram counter: type the weight, nudge it by 10 g or pick a common amount. */
 export function GramsStepper({ value, onChange }: { value: string; onChange: (amount: string) => void }) {
     const grams = Number(value.replace(',', '.')) || 0;
-    const step = (delta: number) => onChange(String(Math.min(5000, Math.max(5, Math.round((grams + delta) / 5) * 5))));
     return (
-        <div className="rounded-2xl bg-secondary/40 p-3">
-            <div className="flex items-center gap-3">
-                <Button type="button" variant="secondary" size="icon" className="rounded-full bg-background/70" onClick={() => step(-10)} aria-label={t('Mniej')}>
-                    <Minus className="h-4 w-4" />
-                </Button>
+        <div className="space-y-3">
+            <Stepper size="lg" label={t('Ilość w gramach')} value={grams} min={5} max={MAX_GRAMS} step={10} onChange={(next) => onChange(String(next))}>
                 <label className="flex min-w-0 flex-1 items-baseline justify-center gap-1">
                     <input
                         type="text"
@@ -289,27 +288,16 @@ export function GramsStepper({ value, onChange }: { value: string; onChange: (am
                         onFocus={(event) => event.target.select()}
                         aria-label={t('Ilość w gramach')}
                         style={{ width: `${Math.max(2, value.length) + 0.5}ch` }}
-                        className="bg-transparent text-center font-display text-4xl font-bold tabular-nums outline-none"
+                        className="bg-transparent text-center num text-[2.5rem] outline-none"
                     />
                     <span className="text-sm font-medium text-muted-foreground">g</span>
                 </label>
-                <Button type="button" variant="secondary" size="icon" className="rounded-full bg-background/70" onClick={() => step(10)} aria-label={t('Więcej')}>
-                    <Plus className="h-4 w-4" />
-                </Button>
-            </div>
-            <div className="mt-3 grid grid-cols-5 gap-1.5">
+            </Stepper>
+            <div className="grid grid-cols-5 gap-1.5">
                 {QUICK_AMOUNTS.map((quick) => (
-                    <button
-                        key={quick}
-                        type="button"
-                        onClick={() => onChange(String(quick))}
-                        className={cn(
-                            'press rounded-xl py-1.5 text-xs font-semibold transition-colors',
-                            grams === quick ? 'bg-foreground text-background' : 'bg-background/60 text-muted-foreground'
-                        )}
-                    >
+                    <Chip key={quick} className="px-2 tabular-nums" active={grams === quick} onClick={() => onChange(String(quick))}>
                         {quick} g
-                    </button>
+                    </Chip>
                 ))}
             </div>
         </div>
@@ -317,8 +305,6 @@ export function GramsStepper({ value, onChange }: { value: string; onChange: (am
 }
 
 const QUICK_UNITS = [0.5, 1, 2, 3];
-/** Most a single entry may weigh — mirrors the diary API. */
-const MAX_GRAMS = 5000;
 
 /** Picks how the amount is measured: in grams or in one of the product's household units. */
 export function UnitPicker({ servings, value, onChange }: { servings: FoodServing[]; value: number | null; onChange: (index: number | null) => void }) {
@@ -339,13 +325,9 @@ export function UnitPicker({ servings, value, onChange }: { servings: FoodServin
 export function UnitStepper({ value, onChange, serving }: { value: string; onChange: (count: string) => void; serving: FoodServing }) {
     const count = Number(value.replace(',', '.')) || 0;
     const maxCount = Math.floor((MAX_GRAMS / serving.grams) * 2) / 2;
-    const step = (delta: number) => onChange(String(Math.min(maxCount, Math.max(0.5, Math.round((count + delta) * 2) / 2))));
     return (
-        <div className="rounded-2xl bg-secondary/40 p-3">
-            <div className="flex items-center gap-3">
-                <Button type="button" variant="secondary" size="icon" className="rounded-full bg-background/70" onClick={() => step(-0.5)} disabled={count <= 0.5} aria-label={t('Mniej')}>
-                    <Minus className="h-4 w-4" />
-                </Button>
+        <div className="space-y-3">
+            <Stepper size="lg" label={serving.label} value={count} min={0.5} max={maxCount} step={0.5} onChange={(next) => onChange(String(next))}>
                 <div className="min-w-0 flex-1 text-center">
                     <input
                         type="text"
@@ -356,29 +338,18 @@ export function UnitStepper({ value, onChange, serving }: { value: string; onCha
                         onFocus={(event) => event.target.select()}
                         aria-label={t('Liczba: {unit}', { unit: serving.label })}
                         style={{ width: `${Math.max(2, value.length) + 0.5}ch` }}
-                        className="bg-transparent text-center font-display text-4xl font-bold leading-none tabular-nums outline-none"
+                        className="bg-transparent text-center num text-[2.5rem] outline-none"
                     />
                     <p className="mt-1 truncate text-xs text-muted-foreground">
                         {serving.label} · {t('≈ {grams} g', { grams: formatNumber(Math.round(count * serving.grams)) })}
                     </p>
                 </div>
-                <Button type="button" variant="secondary" size="icon" className="rounded-full bg-background/70" onClick={() => step(0.5)} disabled={count >= maxCount} aria-label={t('Więcej')}>
-                    <Plus className="h-4 w-4" />
-                </Button>
-            </div>
-            <div className="mt-3 grid grid-cols-4 gap-1.5">
+            </Stepper>
+            <div className="grid grid-cols-4 gap-1.5">
                 {QUICK_UNITS.map((quick) => (
-                    <button
-                        key={quick}
-                        type="button"
-                        onClick={() => onChange(String(quick))}
-                        className={cn(
-                            'press rounded-xl py-1.5 text-xs font-semibold transition-colors',
-                            count === quick ? 'bg-foreground text-background' : 'bg-background/60 text-muted-foreground'
-                        )}
-                    >
+                    <Chip key={quick} className="px-2 tabular-nums" active={count === quick} onClick={() => onChange(String(quick))}>
                         {formatNumber(quick)}×
-                    </button>
+                    </Chip>
                 ))}
             </div>
         </div>
@@ -391,38 +362,23 @@ export const formatServings = (n: number) => formatNumber(n, { maximumFractionDi
 
 /** Big portion counter with ± in half-serving steps and quick picks. */
 export function ServingsStepper({ value, onChange, detail }: { value: number; onChange: (servings: number) => void; detail?: string }) {
-    const step = (delta: number) => onChange(Math.min(10, Math.max(0.5, Math.round((value + delta) * 2) / 2)));
     return (
-        <div className="rounded-2xl bg-secondary/40 p-3">
-            <div className="flex items-center gap-3">
-                <Button type="button" variant="secondary" size="icon" className="rounded-full bg-background/70" onClick={() => step(-0.5)} disabled={value <= 0.5} aria-label={t('Mniej')}>
-                    <Minus className="h-4 w-4" />
-                </Button>
+        <div className="space-y-3">
+            <Stepper size="lg" label={t('Porcje')} value={value} min={0.5} max={10} step={0.5} onChange={onChange}>
                 <div className="min-w-0 flex-1 text-center">
-                    <span className="font-display text-4xl font-bold leading-none tabular-nums">{formatServings(value)}</span>
+                    <span className="num text-[2.5rem]">{formatServings(value)}</span>
                     <p className="mt-1 text-xs text-muted-foreground">
                         {/* A fractional count (1,5 porcji) always takes the genitive plural. */}
                         {pluralForm(Number.isInteger(value) ? value : 5, 'porcja', 'porcje', 'porcji')}
                         {detail ? ` · ${detail}` : ''}
                     </p>
                 </div>
-                <Button type="button" variant="secondary" size="icon" className="rounded-full bg-background/70" onClick={() => step(0.5)} disabled={value >= 10} aria-label={t('Więcej')}>
-                    <Plus className="h-4 w-4" />
-                </Button>
-            </div>
-            <div className="mt-3 grid grid-cols-4 gap-1.5">
+            </Stepper>
+            <div className="grid grid-cols-4 gap-1.5">
                 {QUICK_SERVINGS.map((quick) => (
-                    <button
-                        key={quick}
-                        type="button"
-                        onClick={() => onChange(quick)}
-                        className={cn(
-                            'press rounded-xl py-1.5 text-xs font-semibold transition-colors',
-                            value === quick ? 'bg-foreground text-background' : 'bg-background/60 text-muted-foreground'
-                        )}
-                    >
+                    <Chip key={quick} className="px-2 tabular-nums" active={value === quick} onClick={() => onChange(quick)}>
                         {formatServings(quick)}×
-                    </button>
+                    </Chip>
                 ))}
             </div>
         </div>

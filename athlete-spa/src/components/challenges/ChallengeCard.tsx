@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Check, Clock, Loader2, Quote, RotateCcw, X } from 'lucide-react';
+import { Check, Clock, Quote, RotateCcw, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { SocialAvatar, socialName } from '@/components/social/SocialAvatar';
@@ -83,7 +83,7 @@ export function ChallengeCard({ challenge, myId, onRematch }: ChallengeCardProps
   const lead = bucket === 'active' ? leadLine(sides) : null;
 
   return (
-    <li className={cn('overflow-hidden rounded-2xl bg-card', bucket === 'closed' && 'opacity-60')}>
+    <li className={cn('overflow-hidden rounded-2xl bg-card', bucket === 'closed' && 'opacity-90')}>
       <Link
         to={challengeHref(challenge.id)}
         className="block p-4 transition-colors active:bg-secondary/40"
@@ -103,7 +103,7 @@ export function ChallengeCard({ challenge, myId, onRematch }: ChallengeCardProps
           <div className="mt-3.5">
             <p className="eyebrow">{t('Kto pierwszy przebiegnie')}</p>
             <div className="mt-0.5 flex items-end justify-between gap-3">
-              <p className="font-display text-5xl font-bold leading-none tabular-nums">
+              <p className="num text-5xl">
                 {target}
                 <span className="ml-1 font-body text-base font-semibold text-muted-foreground">km</span>
               </p>
@@ -132,7 +132,7 @@ export function ChallengeCard({ challenge, myId, onRematch }: ChallengeCardProps
 
         {bucket === 'finished' && (
           <div className="mt-3 flex items-end justify-between gap-3">
-            <p className="font-display text-3xl font-bold leading-none tabular-nums">
+            <p className="num text-3xl">
               {formatChallengeKm(sides.me.km)}
               <span className="mx-1.5 text-muted-foreground">:</span>
               {formatChallengeKm(sides.opponent.km)}
@@ -153,23 +153,23 @@ export function ChallengeCard({ challenge, myId, onRematch }: ChallengeCardProps
 
       {bucket === 'invite' && (
         <div className="flex gap-2 border-t border-border/60 px-4 py-3">
-          <Button
+          <Button loading={isPending(challenge.id, 'accept')}
             size="sm"
             className="flex-1"
             disabled={busy}
             onClick={() => respond(challenge.id, 'accept')}
           >
-            {isPending(challenge.id, 'accept') ? <Loader2 className="animate-spin" /> : <Check />}
-            {t('Przyjmuję')}
+            {!isPending(challenge.id, 'accept') && <Check />}
+            {t('Przyjmij')}
           </Button>
-          <Button
+          <Button loading={isPending(challenge.id, 'decline')}
             size="sm"
             variant="secondary"
             className="flex-1"
             disabled={busy}
             onClick={() => respond(challenge.id, 'decline')}
           >
-            {isPending(challenge.id, 'decline') ? <Loader2 className="animate-spin" /> : <X />}
+            {!isPending(challenge.id, 'decline') && <X />}
             {t('Odrzuć')}
           </Button>
         </div>
@@ -181,10 +181,7 @@ export function ChallengeCard({ challenge, myId, onRematch }: ChallengeCardProps
             size="sm"
             variant="ghost"
             className="w-full text-muted-foreground"
-            disabled={busy}
-            onClick={() => respond(challenge.id, 'cancel')}
-          >
-            {busy ? <Loader2 className="animate-spin" /> : <X />}
+            onClick={() => respond(challenge.id, 'cancel')} loading={busy}>{!busy && <X />}
             {t('Wycofaj wyzwanie')}
           </Button>
         </div>
@@ -199,7 +196,7 @@ export function ChallengeCard({ challenge, myId, onRematch }: ChallengeCardProps
             onClick={() => onRematch(opponent.userId, challenge.targetKm)}
           >
             <RotateCcw />
-            {result === 'loss' ? t('Rewanż') : t('Jeszcze raz')}
+            {t('Rewanż')}
           </Button>
         </div>
       )}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dark theme of the app (src/globals.css, default colour scheme). -->
+<resources>
+    <color name="widget_background">#FF20232A</color>
+    <color name="widget_surface">#FF353B45</color>
+    <color name="widget_accent">#FFF76833</color>
+    <color name="widget_on_accent">#FF13161D</color>
+    <color name="widget_text">#FFEDE0D0</color>
+    <color name="widget_text_muted">#FFA9A79F</color>
+    <color name="widget_food">#FFF1AF4B</color>
+    <color name="widget_result">#FFD5C8B6</color>
+</resources>

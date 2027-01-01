@@ -139,11 +139,10 @@ export function SummaryStep({ data, onEdit }: SummaryStepProps) {
     <div>
       <div className="mb-6">
         <DoneBadge />
-        <Rise className="mt-5 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-volt">
-          <span className="h-px w-5 bg-volt" aria-hidden />
-          {t('Profil gotowy')}
+        <Rise className="mt-5 eyebrow">
+                    {t('Profil gotowy')}
         </Rise>
-        <h1 className="mt-2.5 font-display text-[3.25rem] font-bold uppercase leading-[0.9]">
+        <h1 className="mt-2.5 font-poster break-words text-[2.75rem]">
           <RevealText text={firstName ? t('Gotowe, {name}!', { name: firstName }) : tc('profil', 'Gotowe!')} delay={0.15} />
         </h1>
         <Rise className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
@@ -169,8 +168,8 @@ export function SummaryStep({ data, onEdit }: SummaryStepProps) {
       </Rise>
 
       {bmi !== null && age !== null && (
-        <Rise className="mt-2.5 rounded-2xl bg-lime/15 p-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-volt">{t('Już coś o Tobie wiemy')}</p>
+        <Rise className="mt-2.5 rounded-2xl bg-card p-4">
+          <p className="eyebrow">{t('Już coś o Tobie wiemy')}</p>
           <div className="mt-2.5 flex gap-5">
             <span className="flex items-center gap-2 text-sm">
               <Activity className="h-4 w-4 text-volt" aria-hidden />
@@ -180,7 +179,7 @@ export function SummaryStep({ data, onEdit }: SummaryStepProps) {
             <span className="flex items-center gap-2 text-sm">
               <HeartPulse className="h-4 w-4 text-volt" aria-hidden />
               <span className="text-muted-foreground">{t('Tętno maks.')}</span>
-              <span className="font-semibold">{t('ok. {bpm}', { bpm: 220 - age })}</span>
+              <span className="font-semibold">{t('ok. {bpm} ud./min', { bpm: 220 - age })}</span>
             </span>
           </div>
         </Rise>

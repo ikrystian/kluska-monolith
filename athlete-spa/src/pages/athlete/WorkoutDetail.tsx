@@ -4,7 +4,7 @@ import { useDoc, useUser, useCreateDoc } from '@/lib/db-hooks';
 import { Workout, type ExerciseSeries } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Calendar, ChevronDown, Copy, Dumbbell, Edit, Flame, Lightbulb, Play } from 'lucide-react';
+import { Calendar, ChevronDown, Copy, Dumbbell, Edit, Flame, Play } from 'lucide-react';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import { useToast } from '@/hooks/use-toast';
 import { supersetLabels } from '@/lib/superset';
@@ -15,9 +15,13 @@ import { resolveWorkoutImageUrl } from '@/components/workout/template-meta';
 import {
     exerciseCount, exerciseTypeInfo, levelColor, levelLabel, seriesTarget, topWeight, totalSets,
 } from '@/components/workouts/workout-format';
-import { SectionHeader } from '@/components/ui/section';
-import { NotFound } from '@/components/ui/states';
+import { SectionHeader, ScreenTitle } from '@/components/ui/section';
+import { NotFound, ScreenLoadError } from '@/components/ui/states';
 import { plural, t, tv } from '@/i18n';
+import { Note } from '@/components/ui/note';
+import { rirText } from '@/components/workout/RirPicker';
+import { PhotoBackdrop } from '@/components/ui/photo-banner';
+import { gymPhotoForName } from '@/lib/photos';
 
 export default function WorkoutDetailsPage() {
     const params = useParams<{ id: string }>();
@@ -29,7 +33,7 @@ export default function WorkoutDetailsPage() {
     const [isCopying, setIsCopying] = useState(false);
     const [isScheduleOpen, setIsScheduleOpen] = useState(false);
 
-    const { data: workout, isLoading } = useDoc<Workout>('workouts', id);
+    const { data: workout, isLoading, error, refetch } = useDoc<Workout>('workouts', id);
     const { createDoc } = useCreateDoc();
 
     // Check if user owns this workout
@@ -54,18 +58,11 @@ export default function WorkoutDetailsPage() {
             delete (workoutCopy as any).id;
 
             const result = await createDoc('workouts', workoutCopy);
-            toast({
-                title: t('Sukces'),
-                description: t('Utworzono kopię treningu'),
-            });
+            toast({ title: t('Utworzono kopię treningu'), variant: 'success' });
             navigate(`/athlete/workouts/${result.id}/edit`);
         } catch (error) {
             console.error('Error copying workout:', error);
-            toast({
-                title: t('Błąd'),
-                description: t('Nie udało się skopiować treningu'),
-                variant: 'destructive',
-            });
+            toast({ title: t('Nie udało się skopiować treningu'), variant: 'destructive' });
         } finally {
             setIsCopying(false);
         }
@@ -74,7 +71,7 @@ export default function WorkoutDetailsPage() {
     if (isLoading) {
         return (
             <div className="page space-y-6">
-                <Skeleton className="h-72 w-full rounded-2xl" />
+                <Skeleton className="-mx-4 -mt-2 h-[22rem] w-auto rounded-none" />
                 <Skeleton className="h-16 w-full rounded-2xl" />
                 <Skeleton className="h-24 w-full rounded-2xl" />
                 <Skeleton className="h-24 w-full rounded-2xl" />
@@ -82,9 +79,10 @@ export default function WorkoutDetailsPage() {
         );
     }
 
-    if (!workout) {
-        return (
-            <NotFound
+if (error && !workout) return <ScreenLoadError onRetry={refetch} />;
+
+        if (!workout) {
+        return (            <NotFound
                 icon={Dumbbell}
                 title={t('Nie znaleziono treningu')}
                 description={t('Trening o podanym ID nie istnieje lub został usunięty.')}
@@ -103,15 +101,15 @@ export default function WorkoutDetailsPage() {
     return (
         <div className="page space-y-6">
             {/* Hero: what it is, and the one thing to do with it */}
-            <section data-tour="workout-hero" className="overflow-hidden rounded-2xl bg-primary text-primary-foreground ring-1 ring-inset ring-white/10">
-                {coverUrl && <img src={coverUrl} alt="" className="h-40 w-full object-cover" />}
-                <div className="p-4">
-                    <p className="text-[13px] font-semibold opacity-80">
+            <section data-tour="workout-hero" className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900">
+                <PhotoBackdrop src={coverUrl ?? gymPhotoForName(workout.name)} eager />
+                <div className="flex min-h-[22rem] flex-col justify-end px-5 pb-6 pt-16">
+                    <p className="eyebrow">
                         {levelLabel(workout.level)}
                         {isPublic ? ` · ${t('Publiczny')}` : ''}
                     </p>
-                    <h1 className="mt-1 line-clamp-2 font-display text-[3.25rem] font-bold uppercase leading-[0.95]">{workout.name}</h1>
-                    <p className="mt-1.5 text-sm font-medium opacity-80">
+                    <ScreenTitle as="h1" className="mt-1">{workout.name}</ScreenTitle>
+                    <p className="mt-1.5 text-sm font-medium text-foreground/85">
                         {t('{minutes} min · {exercises} ćw. · {sets}', {
                             minutes: workout.durationMinutes,
                             exercises: workout.exerciseSeries.length,
@@ -120,7 +118,7 @@ export default function WorkoutDetailsPage() {
                     </p>
                     <Button
                         onClick={() => navigate(hasActiveWorkout ? `/athlete/log?logId=${activeWorkout?.id}` : `/athlete/log?workoutId=${id}`)}
-                        className="mt-4 w-full bg-primary-foreground text-primary active:bg-primary-foreground/85"
+                        className="mt-5 w-full"
                     >
                         <Play className="fill-current" />
                         {hasActiveWorkout ? t('Wróć do treningu w toku') : t('Rozpocznij trening')}
@@ -133,7 +131,6 @@ export default function WorkoutDetailsPage() {
                 <div className="grid grid-cols-2 gap-2.5">
                     <Button
                         variant="secondary"
-                        className="h-11"
                         onClick={() => setIsScheduleOpen(true)}
                     >
                         <Calendar className="h-4 w-4" /> {t('Zaplanuj')}
@@ -141,20 +138,19 @@ export default function WorkoutDetailsPage() {
                     {canEdit ? (
                         <Button
                             variant="outline"
-                            className="h-11"
-                            onClick={() => navigate(`/athlete/workouts/${id}/edit`)}
+                                onClick={() => navigate(`/athlete/workouts/${id}/edit`)}
                         >
                             <Edit className="h-4 w-4" /> {t('Edytuj')}
                         </Button>
                     ) : (
                         <Button
                             variant="outline"
-                            className="h-11"
-                            onClick={handleCopyAndEdit}
-                            disabled={isCopying || !user}
+                                onClick={handleCopyAndEdit}
+                            disabled={!user}
+                            loading={isCopying}
                         >
-                            <Copy className="h-4 w-4" />
-                            {isCopying ? t('Kopiowanie…') : t('Kopiuj i edytuj')}
+                            {!isCopying && <Copy className="h-4 w-4" />}
+                            {t('Kopiuj i edytuj')}
                         </Button>
                     )}
                 </div>
@@ -200,7 +196,7 @@ function ExerciseRow({ series, index, label, color }: { series: ExerciseSeries; 
                 type="button"
                 onClick={() => setOpen(o => !o)}
                 aria-expanded={open}
-                className="flex w-full items-center gap-3 p-3 text-left transition-colors hover:bg-secondary/40"
+                className="flex w-full items-center gap-3 p-3 text-left transition-colors"
             >
                 <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl bg-secondary/60">
                     {media ? (
@@ -259,8 +255,8 @@ function ExerciseRow({ series, index, label, color }: { series: ExerciseSeries; 
                                 </span>
                                 <span>
                                     {set.weight
-                                        ? set.weightUnit === 'rpe' ? `RPE ${set.weight}` : `${set.weight} kg`
-                                        : set.rpe ? `RPE ${set.rpe}` : ''}
+                                        ? set.weightUnit === 'rpe' ? rirText(set.weight) : `${set.weight} kg`
+                                        : set.rpe ? rirText(set.rpe) : ''}
                                 </span>
                                 <span className="text-right text-muted-foreground">
                                     {set.restTimeSeconds ? `${set.restTimeSeconds} s` : '–'}
@@ -269,10 +265,7 @@ function ExerciseRow({ series, index, label, color }: { series: ExerciseSeries; 
                         ))}
                     </div>
                     {series.tip && (
-                        <div className="flex gap-2 rounded-xl border border-food/20 bg-food/10 p-3 text-sm text-food">
-                            <Lightbulb className="mt-0.5 h-4 w-4 shrink-0" />
-                            <p>{series.tip}</p>
-                        </div>
+                        <Note kind="tip">{series.tip}</Note>
                     )}
                 </div>
             )}

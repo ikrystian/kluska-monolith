@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Light theme of the app (src/globals.css, default colour scheme); values-night holds the dark one. -->
 <resources>
-    <color name="widget_background">#F2161618</color>
-    <color name="widget_surface">#FF2A2A2E</color>
-    <color name="widget_accent">#FFFF6A29</color>
-    <color name="widget_text">#FFFFFFFF</color>
-    <color name="widget_text_muted">#FFA1A1AA</color>
+    <color name="widget_background">#FFFDFAF5</color>
+    <color name="widget_surface">#FFE9DFD2</color>
+    <color name="widget_accent">#FFB83E0D</color>
+    <color name="widget_on_accent">#FFFFFFFF</color>
+    <color name="widget_text">#FF20232A</color>
+    <color name="widget_text_muted">#FF545B66</color>
+    <color name="widget_food">#FF8E5806</color>
+    <color name="widget_result">#FF454B53</color>
 </resources>

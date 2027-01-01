@@ -2,11 +2,12 @@
 
 import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
-import { Pause, Play, Timer, ArrowRight, Trophy, Flame, Dumbbell } from 'lucide-react';
+import { Pause, Play, ArrowRight, Trophy, Dumbbell } from 'lucide-react';
 import { useRestTimer } from '@/hooks/useRestTimer';
-import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
 import { t, tc } from '@/i18n';
+import { RestRing } from '@/components/ui/rest-ring';
+import { DoneMark } from '@/components/ui/done-mark';
 
 export interface RestTimerSlideProps {
   restTimeSeconds: number;
@@ -90,106 +91,47 @@ export function RestTimerSlide({
     addTime(seconds);
   };
 
-  const radius = 78;
-  const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference * (1 - Math.min(1, Math.max(0, progress)));
-
   const isWorkoutEnd = nextSetInfo === null;
 
   return (
     <div className="flex h-full flex-col justify-between overflow-hidden rounded-2xl bg-card p-4">
       {/* Header */}
       <div className="text-center pt-1">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary/80 text-xs font-semibold text-muted-foreground">
-          <Timer className="h-3.5 w-3.5 text-primary" />
-          <span>{isWorkoutEnd ? t('Trening zakończony!') : t('Przerwa między seriami')}</span>
-        </div>
+        <p className="eyebrow">{isWorkoutEnd ? t('Trening zakończony!') : t('Przerwa między seriami')}</p>
         <p className="mt-1 text-xs text-muted-foreground">
           {isWorkoutEnd
-            ? t('Zaliczyłeś wszystkie serie dzisiejszego treningu!')
+            ? t('Wszystkie serie dzisiejszego treningu zrobione!')
             : t('Zregeneruj siły, napij się wody i przygotuj do kolejnej serii')}
         </p>
       </div>
 
-      {/* Radial Glowing Timer */}
+      {/* Break ring */}
       <div className="relative flex flex-col items-center justify-center my-auto py-2">
-        <div className="relative flex items-center justify-center">
-          <svg className="w-52 h-52 sm:w-56 sm:h-56 -rotate-90">
-            {/* Background ring */}
-            <circle
-              cx="104"
-              cy="104"
-              r={radius}
-              stroke="currentColor"
-              strokeWidth="9"
-              fill="none"
-              className="text-secondary/50"
-            />
-            {/* Active animated countdown ring with neon glow */}
-            <circle
-              cx="104"
-              cy="104"
-              r={radius}
-              stroke="currentColor"
-              strokeWidth="9"
-              fill="none"
-              strokeLinecap="round"
-              className={cn(
-                'transition-all duration-1000 ease-linear',
-                isComplete
-                  ? 'text-volt drop-shadow-[0_0_12px_rgba(200,255,0,0.6)]'
-                  : 'text-primary drop-shadow-[0_0_12px_rgba(235,90,30,0.4)]'
-              )}
-              style={{
-                strokeDasharray: circumference,
-                strokeDashoffset,
-              }}
-            />
-          </svg>
-
-          {/* Time & status inside ring */}
-          <div className="absolute inset-0 flex flex-col items-center justify-center">
-            {isWorkoutEnd ? (
-              <div className="flex flex-col items-center">
-                <Trophy className="h-12 w-12 text-volt animate-bounce mb-1" />
-                <span className="font-display text-4xl font-bold uppercase tracking-wide text-foreground">
-                  {t('Gotowe!')}
-                </span>
-                <span className="text-xs font-semibold text-volt mt-1">{t('100% zrobione')}</span>
-              </div>
-            ) : (
-              <>
-                <span className="font-display text-6xl font-bold tabular-nums text-foreground tracking-tight">
-                  {formatTime(timeRemaining)}
-                </span>
-                <span className="text-xs font-semibold mt-1">
-                  {isComplete ? (
-                    <span className="text-volt font-bold flex items-center gap-1">
-                      <Flame className="h-3.5 w-3.5" /> {t('Gotowy do serii!')}
-                    </span>
-                  ) : isRunning ? (
-                    <span className="text-muted-foreground">{t('Odpoczynek')}</span>
-                  ) : (
-                    <span className="text-amber-500 font-bold">{tc('stan licznika', 'Pauza')}</span>
-                  )}
-                </span>
-              </>
-            )}
+        {isWorkoutEnd ? (
+          <div className="flex flex-col items-center gap-3">
+            <DoneMark size="lg" />
+            <span className="font-poster text-4xl">{t('Gotowe!')}</span>
           </div>
-        </div>
+        ) : (
+          <RestRing progress={isComplete ? 1 : progress} closing={isComplete || timeRemaining <= 5}>
+            <p className="num text-[4.5rem]">{formatTime(timeRemaining)}</p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {isComplete ? t('Gotowy do serii!') : isRunning ? t('Przerwa') : tc('stan licznika', 'Pauza')}
+            </p>
+          </RestRing>
+        )}
 
         {/* Quick timer adjustment controls */}
         {!isWorkoutEnd && (
           <div className="flex items-center justify-center gap-2 mt-4">
-            <Button
+            <Button size="sm"
               type="button"
               variant="secondary"
-              size="sm"
-              className="h-9 px-3 text-xs font-semibold tabular-nums press"
+              className="px-3 text-xs tabular-nums press"
               onClick={() => handleAddTime(-15)}
               disabled={isComplete}
             >
-              -15s
+              −15 s
             </Button>
             <Button
               type="button"
@@ -202,25 +144,23 @@ export function RestTimerSlide({
             >
               {isRunning ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5 fill-current " />}
             </Button>
-            <Button
+            <Button size="sm"
               type="button"
               variant="secondary"
-              size="sm"
-              className="h-9 px-3 text-xs font-semibold tabular-nums press"
+              className="px-3 text-xs tabular-nums press"
               onClick={() => handleAddTime(15)}
               disabled={isComplete}
             >
-              +15s
+              +15 s
             </Button>
-            <Button
+            <Button size="sm"
               type="button"
               variant="secondary"
-              size="sm"
-              className="h-9 px-3 text-xs font-semibold tabular-nums press"
+              className="px-3 text-xs tabular-nums press"
               onClick={() => handleAddTime(30)}
               disabled={isComplete}
             >
-              +30s
+              +30 s
             </Button>
           </div>
         )}
@@ -229,13 +169,13 @@ export function RestTimerSlide({
       {/* Next Set Preview Card */}
       <div className="pt-2">
         {nextSetInfo ? (
-          <div className="rounded-xl bg-secondary p-3.5 transition-all">
+          <div className="rounded-xl bg-secondary p-3.5 transition-colors">
             <div className="flex items-center justify-between gap-2 mb-1">
-              <span className="text-[11px] font-bold tracking-wider uppercase text-muted-foreground flex items-center gap-1">
+              <span className="eyebrow flex items-center gap-1">
                 <Dumbbell className="h-3.5 w-3.5 text-primary" />
                 {nextSetInfo.isNewExercise ? t('Następne ćwiczenie') : t('Następna seria')}
               </span>
-              <span className="text-xs font-semibold text-primary tabular-nums">
+              <span className="text-xs font-semibold text-muted-foreground tabular-nums">
                 {nextSetInfo.totalSetsInExercise
                   ? t('Seria {number}/{total}', { number: nextSetInfo.setNumber, total: nextSetInfo.totalSetsInExercise })
                   : t('Seria {number}', { number: nextSetInfo.setNumber })}
@@ -283,8 +223,7 @@ export function RestTimerSlide({
           <Button
             type="button"
             size="lg"
-            variant="volt"
-            className="w-full h-13 text-base font-bold"
+            className="w-full"
             onClick={onFinishWorkout || handleSkip}
           >
             <span className="flex items-center gap-2">
@@ -296,8 +235,7 @@ export function RestTimerSlide({
           <Button
             type="button"
             size="lg"
-            variant="volt"
-            className="w-full h-13 text-base font-bold"
+            className="w-full"
             onClick={handleSkip}
           >
             <span className="flex items-center gap-2">

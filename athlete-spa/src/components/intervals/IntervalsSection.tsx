@@ -29,6 +29,8 @@ import {
 import { IntervalEditorSheet, type IntervalDraft } from './IntervalEditorSheet';
 import { IntervalStructure } from './IntervalStructure';
 import { SEGMENT_FILL } from './interval-colors';
+import { SectionAction } from '@/components/ui/section';
+import { ActiveSessionCard } from '@/components/workout/ActiveSessionCard';
 
 
 /** The whole session as one strip: every segment as wide as it is long. */
@@ -100,7 +102,7 @@ function TimerProgressSection({ progress, workTotal }: { progress: TimerProgress
                   {data.completed ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : <Flag className="h-3.5 w-3.5" />}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[14px] font-semibold capitalize leading-tight">{formatDate(new Date(log.endTime ?? log.startTime ?? 0), 'EEE, d MMM')}</span>
+                  <span className="block text-[14px] font-semibold capitalize leading-tight">{formatDate(new Date(log.endTime ?? log.startTime ?? 0), 'd MMM')}</span>
                   <span className="mt-0.5 block truncate text-xs text-muted-foreground">
                     {[
                       t('{done}/{total} interwałów', { done: data.workDone, total: data.workTotal || workTotal }),
@@ -119,7 +121,7 @@ function TimerProgressSection({ progress, workTotal }: { progress: TimerProgress
         })}
       </ul>
       {progress.count > latest.length && (
-        <Link to="/athlete/history?filter=interval" className="mt-1 inline-flex items-center gap-1 py-2 text-sm font-semibold text-primary">
+        <Link to="/athlete/history?filter=interval" className="press hit font-label mt-1 inline-flex items-center gap-1 py-2 text-[11px] font-semibold text-muted-foreground">
           {t('Wszystkie sesje ({count})', { count: progress.count })} <ChevronRight className="h-4 w-4" />
         </Link>
       )}
@@ -148,7 +150,7 @@ function IntervalDetailSheet({
   const stats = config ? intervalStats(config) : null;
   return (
     <Sheet open={!!entry} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom">
+      <SheetContent>
         {entry && config && stats && (
           <>
             <SheetHeader>
@@ -156,7 +158,7 @@ function IntervalDetailSheet({
                 {entry.tag}
                 {entry.preset && entry.doc ? ` · ${t('Twoja wersja')}` : ''}
               </p>
-              <SheetTitle className="font-display text-[2rem] font-extrabold uppercase leading-none">{config.name}</SheetTitle>
+              <SheetTitle>{config.name}</SheetTitle>
               {config.description ? <SheetDescription>{config.description}</SheetDescription> : <SheetDescription className="sr-only">{intervalFormula(config)}</SheetDescription>}
             </SheetHeader>
 
@@ -181,7 +183,7 @@ function IntervalDetailSheet({
 
             {progress && <TimerProgressSection progress={progress} workTotal={stats.workCount} />}
 
-            <Button size="lg" className="mt-5 h-14 w-full text-base" onClick={() => onStart(entry)}>
+            <Button className="mt-5 w-full" onClick={() => onStart(entry)}>
               <Play className="fill-current" /> {t('Start')}
             </Button>
             <div className="mt-2 grid grid-cols-2 gap-2">
@@ -217,17 +219,12 @@ export function UnfinishedIntervalBanner() {
   const active = useActiveInterval();
   if (!active) return null;
   return (
-    <Link to={RESUME_INTERVAL_PATH} className="flex items-center gap-3 rounded-2xl bg-primary px-4 py-3 text-primary-foreground press">
-      <Timer className="h-5 w-5 shrink-0" />
-      <span className="min-w-0 flex-1">
-        <span className="block text-[11px] font-semibold uppercase tracking-wide opacity-80">
-          {active.status === 'done' ? t('Niezapisane interwały') : t('Niezakończone interwały')}
-        </span>
-        <span className="block truncate text-[15px] font-bold">{active.name}</span>
-      </span>
-      <span className="text-sm font-semibold">{active.status === 'done' ? t('Zapisz') : t('Wróć')}</span>
-      <ChevronRight className="h-4 w-4 shrink-0" />
-    </Link>
+    <ActiveSessionCard
+      to={RESUME_INTERVAL_PATH}
+      icon={Timer}
+      label={active.status === 'done' ? t('Niezapisane interwały') : t('Interwały w toku')}
+      title={active.name}
+    />
   );
 }
 
@@ -282,7 +279,7 @@ export function IntervalsSection({ renderHeader }: { renderHeader: (props: { cou
       setSelectedKey(null);
       refetch();
     } catch {
-      toast({ title: t('Błąd'), description: t('Nie udało się usunąć interwału.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się usunąć interwału'), variant: 'destructive' });
     }
   };
 
@@ -291,13 +288,9 @@ export function IntervalsSection({ renderHeader }: { renderHeader: (props: { cou
       {renderHeader({
         count: entries.length,
         action: (
-          <button
-            type="button"
-            onClick={() => openEditor({ config: blankInterval(), title: t('Nowy interwał') })}
-            className="press -my-3 inline-flex items-center gap-1 py-3 text-sm font-semibold text-primary transition-opacity active:opacity-70"
-          >
+          <SectionAction onClick={() => openEditor({ config: blankInterval(), title: t('Nowy interwał') })}>
             <Plus className="h-4 w-4" /> {t('Nowy')}
-          </button>
+          </SectionAction>
         ),
       })}
 

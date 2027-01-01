@@ -78,7 +78,7 @@ export function PetProfileSheet({ open, onOpenChange, state, pet, busy, onRename
         <SheetHeader>
           {draft === null ? (
             <div className="flex items-center gap-1">
-              <SheetTitle className="font-poster min-w-0 truncate pt-1 text-[2.25rem] leading-none">{pet.name}</SheetTitle>
+              <SheetTitle className="min-w-0 truncate">{pet.name}</SheetTitle>
               <Button size="icon" variant="ghost" className="shrink-0" aria-label={t('Zmień imię')} onClick={() => setDraft(pet.name)}>
                 <Pencil />
               </Button>

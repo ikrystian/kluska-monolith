@@ -9,7 +9,7 @@ export function SocialAvatar({ user, className }: { user?: Partial<SocialUserSum
   if (!user) {
     return (
       <Avatar className={cn('h-10 w-10', className)}>
-        <AvatarFallback className="bg-secondary font-semibold text-primary">?</AvatarFallback>
+        <AvatarFallback className="bg-secondary font-semibold text-foreground">?</AvatarFallback>
       </Avatar>
     );
   }
@@ -18,7 +18,7 @@ export function SocialAvatar({ user, className }: { user?: Partial<SocialUserSum
   return (
     <Avatar className={cn('h-10 w-10', className)}>
       {src && <AvatarImage src={src} alt={name} className="object-cover" />}
-      <AvatarFallback className="bg-secondary font-semibold text-primary">
+      <AvatarFallback className="bg-secondary font-semibold text-foreground">
         {name.charAt(0).toUpperCase()}
       </AvatarFallback>
     </Avatar>

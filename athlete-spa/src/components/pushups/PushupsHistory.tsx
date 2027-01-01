@@ -12,6 +12,8 @@ import { cn } from '@/lib/utils';
 import type { PushupSession } from '@/models/types';
 import { FEEDBACK_LABELS, KIND_LABELS, formatClock, levelLabel, sessionTitle } from './pushups-format';
 import { formatDate, pluralForm, t } from '@/i18n';
+import { LoadMore } from '@/components/ui/states';
+import { weekdayLabel } from '@/lib/weekdays';
 
 const PAGE_SIZE = 20;
 
@@ -51,7 +53,7 @@ function SessionSheet({
       onDeleted();
     } catch {
       haptic('warning');
-      toast({ title: t('Błąd'), description: t('Nie udało się usunąć wpisu.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się usunąć wpisu'), variant: 'destructive' });
     }
   };
 
@@ -60,15 +62,12 @@ function SessionSheet({
   return (
     <>
       <Sheet open={session !== null} onOpenChange={onOpenChange}>
-        <SheetContent
-          side="bottom"
-          className="mx-auto max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5"
-        >
+        <SheetContent>
           {session && (
             <>
-              <SheetHeader className="text-left">
+              <SheetHeader>
                 <p className="eyebrow">{KIND_LABELS[session.kind]}</p>
-                <SheetTitle className="font-display text-[1.75rem] font-extrabold uppercase leading-none">{sessionTitle(session)}</SheetTitle>
+                <SheetTitle>{sessionTitle(session)}</SheetTitle>
                 <SheetDescription className="first-letter:uppercase">{formatDate(session.date, 'EEEE, d MMMM yyyy · HH:mm')}</SheetDescription>
               </SheetHeader>
 
@@ -134,8 +133,8 @@ function SessionSheet({
       <ConfirmDialog
         open={confirm}
         onOpenChange={setConfirm}
-        title={t('Usunąć ten wpis?')}
-        description={t('Tej operacji nie można cofnąć.')}
+        title={t('Usunąć wpis?')}
+        description={t('Tego nie da się cofnąć.')}
         confirmLabel={t('Usuń')}
         busy={isLoading}
         keepOpen
@@ -164,7 +163,7 @@ export function PushupsHistory({ sessions, onChanged }: { sessions: PushupSessio
 
   return (
     <section>
-      <SectionHeader kicker={t('Dziennik')} title={t('Historia')} />
+      <SectionHeader title={t('Historia')} />
       <div className="space-y-6">
         {groups.map(group => (
           <div key={group.month}>
@@ -182,7 +181,7 @@ export function PushupsHistory({ sessions, onChanged }: { sessions: PushupSessio
                   >
                     <div className="w-12 shrink-0 text-center">
                       <p className="num text-[2.25rem]">{formatDate(session.date, 'd')}</p>
-                      <p className="font-label mt-1 text-[10px] font-bold text-muted-foreground">{formatDate(session.date, 'EEE')}</p>
+                      <p className="font-label mt-1 text-[11px] font-bold text-muted-foreground">{weekdayLabel(new Date(session.date))}</p>
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
@@ -220,7 +219,7 @@ export function PushupsHistory({ sessions, onChanged }: { sessions: PushupSessio
                         <p className={cn('num text-[2rem]', session.kind === 'test' && 'text-volt')}>
                           {session.kind === 'test' ? session.maxSet : session.total}
                         </p>
-                        <p className="font-label mt-1 text-[9px] font-bold text-muted-foreground">
+                        <p className="font-label mt-1 text-[11px] font-bold text-muted-foreground">
                           {session.kind === 'test' ? t('max') : pluralForm(session.total, 'pompka', 'pompki', 'pompek')}
                         </p>
                       </div>
@@ -234,9 +233,7 @@ export function PushupsHistory({ sessions, onChanged }: { sessions: PushupSessio
         ))}
       </div>
       {sessions.length > limit && (
-        <Button variant="outline" className="mt-4 w-full" onClick={() => setLimit(value => value + PAGE_SIZE)}>
-          {t('Pokaż starsze ({count})', { count: sessions.length - limit })}
-        </Button>
+        <LoadMore onClick={() => setLimit(value => value + PAGE_SIZE)} count={sessions.length - limit} />
       )}
 
       <SessionSheet

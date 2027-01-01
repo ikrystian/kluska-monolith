@@ -1,14 +1,5 @@
-import { AlertTriangle, Bot, Dumbbell, Flame } from 'lucide-react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { Bot, Dumbbell, Flame } from 'lucide-react';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { plural } from '@/lib/plural';
 import { t } from '@/i18n';
 
@@ -28,24 +19,22 @@ const losses = [
 /** Speed bump before skipping: explains what the athlete loses, but lets them go. */
 export function SkipOnboardingDialog({ open, onOpenChange, onConfirmSkip, remainingSteps }: SkipOnboardingDialogProps) {
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent className="gap-5">
-        <AlertDialogHeader className="space-y-3">
-          <span className="grid h-12 w-12 place-items-center text-food">
-            <AlertTriangle className="h-6 w-6" />
-          </span>
-          <AlertDialogTitle className="font-display text-[2rem] font-bold uppercase leading-[0.95]">
-            {t('Na pewno pominąć?')}
-          </AlertDialogTitle>
-          <AlertDialogDescription className="text-[15px] leading-relaxed">
-            {t('Te dane są dość potrzebne — bez nich aplikacja działa trochę na ślepo:')}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-
+    <ConfirmDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t('Pominąć pytania?')}
+      description={t('Te dane są dość potrzebne — bez nich aplikacja działa trochę na ślepo:')}
+      destructive={false}
+      confirmLabel={t('Dokończę teraz')}
+      onConfirm={() => onOpenChange(false)}
+      extra={{ label: t('Pomiń mimo to'), onClick: onConfirmSkip }}
+      cancelLabel={null}
+    >
+      <div className="space-y-4">
         <ul className="stagger-rise space-y-2.5">
           {losses.map(({ icon: Icon, text }) => (
             <li key={text} className="flex items-start gap-3 rounded-xl bg-secondary/60 p-3">
-              <Icon className="mt-0.5 h-4 w-4 shrink-0 text-food" aria-hidden />
+              <Icon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
               <span className="text-sm leading-snug">{text}</span>
             </li>
           ))}
@@ -58,23 +47,8 @@ export function SkipOnboardingDialog({ open, onOpenChange, onConfirmSkip, remain
             })}
           </p>
         )}
-
-        <AlertDialogFooter className="flex-col gap-2">
-          <AlertDialogCancel className="m-0 w-full border-0 bg-primary text-primary-foreground active:bg-primary/85 active:text-primary-foreground">
-            {t('Dokończę teraz')}
-          </AlertDialogCancel>
-          <AlertDialogAction
-            variant="ghost"
-            onClick={onConfirmSkip}
-            className="m-0 w-full text-muted-foreground"
-          >
-            {t('Pomiń mimo to')}
-          </AlertDialogAction>
-          <p className="pt-1 text-center text-xs text-muted-foreground">
-            {t('Profil uzupełnisz później z ekranu głównego.')}
-          </p>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+        <p className="text-xs text-muted-foreground">{t('Profil uzupełnisz później z ekranu głównego.')}</p>
+      </div>
+    </ConfirmDialog>
   );
 }

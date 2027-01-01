@@ -40,7 +40,7 @@ export function ExercisesListView(props: ExercisesListViewProps) {
   const showOwnerBadge = props.showOwnerBadge ?? defaults.showOwnerBadge ?? false;
   const showBulkDelete = props.showBulkDelete ?? defaults.showBulkDelete ?? false;
   const groupVariants = props.groupVariants ?? defaults.groupVariants ?? false;
-  const title = props.title ?? defaults.title ?? t('Biblioteka Ćwiczeń');
+  const title = props.title ?? defaults.title ?? t('Biblioteka ćwiczeń');
   const emptyMessage = props.emptyMessage ?? defaults.emptyMessage ?? t('Nie znaleziono żadnych ćwiczeń.');
 
   const { user } = useUser();
@@ -170,7 +170,7 @@ export function ExercisesListView(props: ExercisesListViewProps) {
           imageHint: data.name.toLowerCase(),
         };
         await updateDoc('exercises', selectedExercise.id, updatedData);
-        toast({ title: t('Sukces!'), description: t('Ćwiczenie zostało zaktualizowane.') });
+        toast({ title: t('Ćwiczenie zostało zaktualizowane'), variant: 'success' });
       } else {
         const newExerciseData = {
           name: data.name,
@@ -186,7 +186,7 @@ export function ExercisesListView(props: ExercisesListViewProps) {
           ownerId: role === 'admin' ? 'public' : user.uid,
         };
         await createDoc('exercises', newExerciseData);
-        toast({ title: t('Sukces!'), description: t('Nowe ćwiczenie zostało dodane.') });
+        toast({ title: t('Nowe ćwiczenie zostało dodane'), variant: 'success' });
       }
       if (groupVariants && selectedExercise?.variantOf) {
         variants.retry(selectedExercise.variantOf);
@@ -195,11 +195,7 @@ export function ExercisesListView(props: ExercisesListViewProps) {
       setSelectedExercise(null);
       refetchExercises();
     } catch (error) {
-      toast({
-        title: t('Błąd'),
-        description: error instanceof Error ? error.message : t('Nie udało się zapisać ćwiczenia.'),
-        variant: 'destructive',
-      });
+      toast({ title: error instanceof Error ? error.message : t('Nie udało się zapisać ćwiczenia'), variant: 'destructive' });
     } finally {
       setIsSubmitting(false);
     }
@@ -211,7 +207,7 @@ export function ExercisesListView(props: ExercisesListViewProps) {
 
     try {
       await deleteDoc('exercises', selectedExercise.id);
-      toast({ title: t('Sukces!'), description: t('Ćwiczenie zostało usunięte.') });
+      toast({ title: t('Ćwiczenie zostało usunięte'), variant: 'success' });
       if (groupVariants && selectedExercise.variantOf) {
         variants.retry(selectedExercise.variantOf);
       }
@@ -219,11 +215,7 @@ export function ExercisesListView(props: ExercisesListViewProps) {
       setDeleteDialogOpen(false);
       refetchExercises();
     } catch (error) {
-      toast({
-        title: t('Błąd'),
-        description: error instanceof Error ? error.message : t('Nie udało się usunąć ćwiczenia.'),
-        variant: 'destructive',
-      });
+      toast({ title: error instanceof Error ? error.message : t('Nie udało się usunąć ćwiczenia'), variant: 'destructive' });
     } finally {
       setIsSubmitting(false);
     }
@@ -236,21 +228,17 @@ export function ExercisesListView(props: ExercisesListViewProps) {
     try {
       await Promise.all(allExercises.map((ex) => deleteDoc('exercises', ex.id)));
       toast({
-        title: t('Sukces!'),
-        description: t('Usunięto {count} {exercises}.', {
+        title: t('Usunięto {count} {exercises}', {
           count: allExercises.length,
           exercises: pluralForm(allExercises.length, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń'),
         }),
+        variant: 'success',
       });
       if (groupVariants) variants.reset();
       setBulkDeleteDialogOpen(false);
       refetchExercises();
     } catch (error) {
-      toast({
-        title: t('Błąd'),
-        description: error instanceof Error ? error.message : t('Nie udało się usunąć ćwiczeń.'),
-        variant: 'destructive',
-      });
+      toast({ title: error instanceof Error ? error.message : t('Nie udało się usunąć ćwiczeń'), variant: 'destructive' });
     } finally {
       setIsSubmitting(false);
     }
@@ -274,10 +262,10 @@ export function ExercisesListView(props: ExercisesListViewProps) {
             trailing={
               <div data-tour="exercises-tools" className="flex flex-shrink-0 items-center gap-2">
                 {showBulkDelete && allExercises && allExercises.length > 0 && (
-                  <Button
+                  <Button size="sm"
                     onClick={() => setBulkDeleteDialogOpen(true)}
                     variant="destructive"
-                    className="h-10 rounded-full"
+                    className="rounded-full"
                   >
                     <Trash2 className="h-4 w-4" />
                     <span className="sr-only">{t('Usuń wszystkie ({count})', { count: allExercises.length })}</span>
@@ -344,7 +332,7 @@ export function ExercisesListView(props: ExercisesListViewProps) {
               canCreate && (
                 <Button variant="outline" size="sm" onClick={handleCreate}>
                   <PlusCircle />
-                  {t('Dodaj Ćwiczenie')}
+                  {t('Dodaj ćwiczenie')}
                 </Button>
               )
             }
@@ -394,8 +382,8 @@ export function ExercisesListView(props: ExercisesListViewProps) {
           setDeleteDialogOpen(open);
           if (!open) setSelectedExercise(null);
         }}
-        title={t('Czy na pewno chcesz usunąć to ćwiczenie?')}
-        description={tx('Tej operacji nie można cofnąć. To spowoduje trwałe usunięcie ćwiczenia <b>"{name}"</b> z bazy danych.', {
+        title={t('Usunąć ćwiczenie?')}
+        description={tx('<b>„{name}”</b> zniknie z bazy ćwiczeń. Tego nie da się cofnąć.', {
           name: selectedExercise?.name ?? '',
           b: (children) => <span className="font-semibold">{children}</span>,
         })}
@@ -409,8 +397,8 @@ export function ExercisesListView(props: ExercisesListViewProps) {
       <ConfirmDialog
         open={isBulkDeleteDialogOpen}
         onOpenChange={setBulkDeleteDialogOpen}
-        title={t('Czy na pewno chcesz usunąć WSZYSTKIE ćwiczenia?')}
-        description={tx('Tej operacji nie można cofnąć. To spowoduje trwałe usunięcie <b>{count} {exercises}</b> z bazy danych.', {
+        title={t('Usunąć wszystkie ćwiczenia?')}
+        description={tx('Z bazy zniknie <b>{count} {exercises}</b>. Tego nie da się cofnąć.', {
           count: allExercises?.length || 0,
           exercises: pluralForm(allExercises?.length || 0, 'ćwiczenia', 'ćwiczeń', 'ćwiczeń'),
           b: (children) => <span className="font-semibold">{children}</span>,

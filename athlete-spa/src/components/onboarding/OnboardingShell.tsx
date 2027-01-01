@@ -193,13 +193,12 @@ export function StepHeading({
 }) {
   return (
     <div className={cn('mb-7', className)}>
-      <Rise className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-primary">
-        <span className="h-px w-5 bg-primary" aria-hidden />
-        <span>
+      <Rise className="eyebrow flex items-center gap-2">
+                <span>
           {tx('Pytanie {step} z {total}', { step: <RollingNumber value={String(step)} />, total })}
         </span>
       </Rise>
-      <h1 className="mt-2.5 font-display text-[2.875rem] font-bold uppercase leading-[0.92]">
+      <h1 className="mt-2.5 font-poster break-words text-[2.75rem]">
         <RevealText text={title} />
       </h1>
       {subtitle && <Rise className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{subtitle}</Rise>}

@@ -3,7 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Check, Loader2, MailCheck, MapPin } from 'lucide-react';
+import { Check, MailCheck, MapPin } from 'lucide-react';
 import { Facebook, Instagram, Twitter } from '@/components/ui/social-icons';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,6 +21,8 @@ import { cn } from '@/lib/utils';
 import type { Gender, TrainingLevelType } from '@/models/types/user';
 import type { BodyMeasurement, UserProfile } from '@/lib/types';
 import { formatDecimal, t } from '@/i18n';
+import { choiceClass } from '@/components/ui/choice-card';
+import { Label } from '@/components/ui/label';
 
 const optionalUrl = z.string().trim().url(t('Podaj pełny adres, np. https://…')).or(z.literal(''));
 
@@ -108,11 +110,11 @@ function EmailSection({ userProfile }: { userProfile: UserProfile }) {
   if (userProfile.googleLinked) {
     return (
       <SettingsGroup
-        title={t('Adres email')}
-        footer={t('Konto jest połączone z Google, więc adres email nie może zostać zmieniony.')}
+        title={t('Adres e-mail')}
+        footer={t('Konto jest połączone z Google, więc adres e-mail nie może zostać zmieniony.')}
       >
         <div className="p-4">
-          <Input value={userProfile.email} readOnly disabled aria-label={t('Adres email')} />
+          <Input value={userProfile.email} readOnly disabled aria-label={t('Adres e-mail')} />
         </div>
       </SettingsGroup>
     );
@@ -121,7 +123,7 @@ function EmailSection({ userProfile }: { userProfile: UserProfile }) {
   const send = async () => {
     const email = value.trim();
     if (!z.string().email().safeParse(email).success) {
-      setError(t('Nieprawidłowy adres email.'));
+      setError(t('Nieprawidłowy adres e-mail.'));
       return;
     }
     setError('');
@@ -156,9 +158,9 @@ function EmailSection({ userProfile }: { userProfile: UserProfile }) {
       const response = await apiFetch('/api/account/email', { method: 'DELETE' });
       if (!response.ok) throw new Error();
       await refetch();
-      toast({ title: t('Anulowano zmianę adresu.') });
+      toast({ title: t('Anulowano zmianę adresu') });
     } catch {
-      toast({ title: t('Błąd!'), description: t('Nie udało się anulować zmiany.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się anulować zmiany'), variant: 'destructive' });
     } finally {
       setBusy(false);
     }
@@ -167,11 +169,11 @@ function EmailSection({ userProfile }: { userProfile: UserProfile }) {
   return (
     <SettingsGroup
       tour="profile-email"
-      title={t('Adres email')}
+      title={t('Adres e-mail')}
       footer={t('Adres zmieni się dopiero po kliknięciu linku w wiadomości wysłanej na nowy adres.')}
     >
       <div className="space-y-3 p-4">
-        <Input value={userProfile.email} readOnly disabled aria-label={t('Adres email')} />
+        <Input value={userProfile.email} readOnly disabled aria-label={t('Adres e-mail')} />
 
         {userProfile.pendingEmail && (
           <div className="flex items-start gap-3 rounded-xl bg-secondary/60 p-3">
@@ -182,7 +184,7 @@ function EmailSection({ userProfile }: { userProfile: UserProfile }) {
                 type="button"
                 onClick={cancel}
                 disabled={busy}
-                className="press mt-1 text-xs font-semibold text-muted-foreground underline-offset-2 hover:underline disabled:opacity-50"
+                className="press hit mt-1 text-xs font-semibold text-muted-foreground underline-offset-2 disabled:opacity-50"
               >
                 {t('Anuluj zmianę')}
               </button>
@@ -194,8 +196,8 @@ function EmailSection({ userProfile }: { userProfile: UserProfile }) {
           <Input
             type="email"
             autoComplete="off"
-            placeholder={t('Nowy adres email')}
-            aria-label={t('Nowy adres email')}
+            placeholder={t('Nowy adres e-mail')}
+            aria-label={t('Nowy adres e-mail')}
             value={value}
             onChange={e => {
               setValue(e.target.value);
@@ -209,14 +211,12 @@ function EmailSection({ userProfile }: { userProfile: UserProfile }) {
             }}
           />
           {error && <p className="text-sm font-medium text-destructive">{error}</p>}
-          <Button
+          <Button size="sm"
             type="button"
             variant="secondary"
-            className="h-10 w-full font-semibold"
+            className="w-full"
             disabled={busy || !value.trim()}
-            onClick={send}
-          >
-            {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+            onClick={send} loading={busy}>
             {t('Wyślij link potwierdzający')}
           </Button>
         </div>
@@ -275,7 +275,7 @@ function ProfileEditForm({ userProfile, measuredWeight }: { userProfile: UserPro
       toast({ title: t('Zapisano'), description: t('Twój profil został zaktualizowany.') });
       navigate('/athlete/you');
     } catch {
-      toast({ title: t('Błąd!'), description: t('Nie udało się zaktualizować profilu.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się zaktualizować profilu'), variant: 'destructive' });
     }
   };
 
@@ -355,7 +355,7 @@ function ProfileEditForm({ userProfile, measuredWeight }: { userProfile: UserPro
               />
               {knownWeight !== undefined ? (
                 <div className="space-y-2">
-                  <p className="text-sm font-medium leading-none">{t('Waga')} (kg)</p>
+                  <Label>{t('Waga')} (kg)</Label>
                   <Input value={formatDecimal(knownWeight, 1)} readOnly disabled aria-label={t('Waga')} />
                 </div>
               ) : (
@@ -377,7 +377,7 @@ function ProfileEditForm({ userProfile, measuredWeight }: { userProfile: UserPro
             {knownWeight !== undefined && (
               <p className="-mt-2 text-xs text-muted-foreground">
                 {t('Waga aktualizuje się na podstawie pomiarów.')}{' '}
-                <Link to="/athlete/measurements" className="font-semibold text-primary underline-offset-2 hover:underline">
+                <Link to="/athlete/measurements" className="font-semibold text-primary underline-offset-2">
                   {t('Dodaj pomiar')}
                 </Link>
               </p>
@@ -402,15 +402,15 @@ function ProfileEditForm({ userProfile, measuredWeight }: { userProfile: UserPro
                             field.onChange(level.value);
                           }}
                           className={cn(
-                            'press-card flex w-full items-center gap-3 rounded-xl p-3 text-left ring-1 transition-colors',
-                            selected ? 'bg-primary/15 ring-primary' : 'bg-secondary/60 ring-transparent'
+                            'press-card flex w-full items-center gap-3 p-3 text-left',
+                            choiceClass(selected)
                           )}
                         >
                           <span className="min-w-0 flex-1">
                             <span className="block text-sm font-semibold">{level.label}</span>
                             <span className="mt-0.5 block text-xs text-muted-foreground">{level.description}</span>
                           </span>
-                          {selected && <Check className="h-4 w-4 shrink-0 text-primary" strokeWidth={3} />}
+                          {selected && <Check className="h-4 w-4 shrink-0" strokeWidth={3} />}
                         </button>
                       );
                     })}
@@ -470,7 +470,7 @@ function ProfileEditForm({ userProfile, measuredWeight }: { userProfile: UserPro
           <Button
             type="button"
             variant="secondary"
-            className="h-11 flex-1 font-semibold"
+            className="flex-1"
             onClick={() => navigate('/athlete/you')}
           >
             {t('Anuluj')}
@@ -478,10 +478,8 @@ function ProfileEditForm({ userProfile, measuredWeight }: { userProfile: UserPro
           <Button
             type="submit"
             data-tour="profile-save"
-            className="h-11 flex-[2] font-semibold"
-            disabled={form.formState.isSubmitting || !form.formState.isDirty}
-          >
-            {form.formState.isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+            className="flex-[2]"
+            disabled={!form.formState.isDirty} loading={form.formState.isSubmitting}>
             {t('Zapisz zmiany')}
           </Button>
         </div>

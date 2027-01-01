@@ -55,7 +55,7 @@ function XpCounter({ xp, reduceMotion }: { xp: number; reduceMotion: boolean }) 
   }, [xp, reduceMotion]);
 
   return (
-    <span className="font-display text-4xl font-bold tabular-nums leading-none">
+    <span className="num text-4xl">
       <span aria-hidden>+{value} XP</span>
       <span className="sr-only">+{xp} XP</span>
     </span>
@@ -214,7 +214,7 @@ export function CelebrationPopup({
                 {item.kind === 'achievement' && item.rarity && (
                   <p className="text-sm font-semibold" style={{ color }}>
                     {rarityOf(item.rarity).label}
-                    {item.badgeName && ` · ${t('Odznaka: {name}', { name: item.badgeName })}`}
+                    {item.badgeName && ` · ${t('Osiągnięcie: {name}', { name: item.badgeName })}`}
                   </p>
                 )}
               </motion.div>
@@ -231,7 +231,7 @@ export function CelebrationPopup({
                   {items.map((entry, position) => (
                     <span
                       key={entry.key}
-                      className={cn('h-1.5 rounded-full transition-all', position === index ? 'w-6' : 'w-1.5 bg-foreground/25')}
+                      className={cn('h-1.5 rounded-full transition-[width,background-color]', position === index ? 'w-6' : 'w-1.5 bg-foreground/25')}
                       style={position === index ? { background: color } : undefined}
                     />
                   ))}

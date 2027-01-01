@@ -25,7 +25,7 @@ function recapRows({ totals }: Recap): { label: string; value: string }[] {
   return [
     { label: t('Treningi'), value: totals.workouts > 0 ? String(totals.workouts) : '' },
     { label: t('Czas'), value: totals.minutes > 0 ? recapDuration(totals.minutes) : '' },
-    { label: t('Tonaż'), value: totals.volume > 0 ? `${volume.value} ${volume.unit}` : '' },
+    { label: t('Objętość'), value: totals.volume > 0 ? `${volume.value} ${volume.unit}` : '' },
     { label: t('Bieganie'), value: totals.runKm > 0 ? `${formatNumber(totals.runKm)} km` : '' },
     { label: t('Rower'), value: totals.rideKm > 0 ? `${formatNumber(totals.rideKm)} km` : '' },
     { label: t('Rekordy'), value: totals.records > 0 ? String(totals.records) : '' },

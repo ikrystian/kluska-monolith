@@ -43,6 +43,31 @@ export function LoadError({ onRetry, title, description, inline, className }: Lo
   );
 }
 
+/** `LoadError` for a screen that has nothing else to show. */
+export function ScreenLoadError({ onRetry, title }: { onRetry: () => void; title?: string }) {
+  return (
+    <div className="page">
+      <LoadError onRetry={onRetry} title={title} />
+    </div>
+  );
+}
+
+interface Read {
+  data: unknown;
+  error: unknown;
+  refetch: () => void;
+}
+
+/**
+ * Retry for the reads that failed with nothing cached to show instead, or
+ * `null` when there is none. Check it before the empty state: a failed read
+ * and "nothing here yet" look the same to `data`.
+ */
+export function failedReads(...reads: Read[]): (() => void) | null {
+  const failed = reads.filter(read => read.error && (read.data === null || read.data === undefined));
+  return failed.length > 0 ? () => failed.forEach(read => read.refetch()) : null;
+}
+
 interface NotFoundProps {
   title: string;
   description?: ReactNode;
@@ -66,6 +91,34 @@ export function NotFound({ title, description, backTo, backLabel, icon = SearchX
         }
       />
     </div>
+  );
+}
+
+/** A search or a set of filters that matched nothing: always the same words and the same way out. */
+export function NoResults({ query, onClear, className }: { query?: string; onClear?: () => void; className?: string }) {
+  return (
+    <EmptyState
+      icon={SearchX}
+      className={className}
+      title={t('Nic nie znaleziono')}
+      description={query ? t('Brak wyników dla „{query}”.', { query }) : t('Zmień filtry albo szukaną frazę.')}
+      action={
+        onClear && (
+          <Button variant="outline" size="sm" onClick={onClear}>
+            {t('Wyczyść filtry')}
+          </Button>
+        )
+      }
+    />
+  );
+}
+
+/** Next part of a long list. */
+export function LoadMore({ onClick, loading, count, className }: { onClick: () => void; loading?: boolean; /** How many are still hidden. */ count?: number; className?: string }) {
+  return (
+    <Button type="button" variant="outline" className={cn('w-full', className)} loading={loading} onClick={onClick}>
+      {count ? t('Pokaż więcej ({count})', { count }) : t('Pokaż więcej')}
+    </Button>
   );
 }
 

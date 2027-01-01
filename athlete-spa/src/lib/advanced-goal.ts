@@ -89,14 +89,14 @@ export function progressiveFinalPace(goal: Extract<AdvancedGoalTarget, { kind: '
 export function describeGoal(goal: AdvancedGoalTarget): string {
   switch (goal.kind) {
     case 'distance_time':
-      return t('{distance} km w {time} · {pace}/km', {
+      return t('{distance} km w {time} · {pace} /km', {
         distance: formatGoalKm(goal.distanceKm),
         time: formatDurationS(goal.targetTimeS),
         pace: formatPaceS(goal.targetTimeS / goal.distanceKm),
       });
     case 'steady_pace':
       return goal.targetPaceSPerKm
-        ? t('{minutes} min równo · {pace}/km', { minutes: goal.durationMin, pace: formatPaceS(goal.targetPaceSPerKm) })
+        ? t('{minutes} min równo · {pace} /km', { minutes: goal.durationMin, pace: formatPaceS(goal.targetPaceSPerKm) })
         : t('{minutes} min równym tempem', { minutes: goal.durationMin });
     case 'negative_split':
       return goal.targetTimeS
@@ -106,7 +106,7 @@ export function describeGoal(goal: AdvancedGoalTarget): string {
           })
         : t('{distance} km negatywnym splitem', { distance: formatGoalKm(goal.distanceKm) });
     case 'progressive':
-      return t('{distance} km progresywnie · {start} → {end}/km', {
+      return t('{distance} km progresywnie · {start} → {end} /km', {
         distance: formatGoalKm(goal.distanceKm),
         start: formatPaceS(goal.startPaceSPerKm),
         end: formatPaceS(progressiveFinalPace(goal)),

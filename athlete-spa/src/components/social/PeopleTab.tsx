@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { Check, Footprints, Loader2, MapPin, MoreHorizontal, User, UserMinus, Users, X } from 'lucide-react';
+import { Check, Footprints, MapPin, MoreHorizontal, User, UserMinus, Users, X } from 'lucide-react';
 import { RowChevron } from '@/components/ui/pill';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -22,12 +22,13 @@ import { ChallengeSheet } from '@/components/challenges/ChallengeSheet';
 import { SearchField } from '@/components/ui/search-field';
 import { FilterChips, type FilterChip } from '@/components/ui/filter-chips';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { LoadError } from '@/components/ui/states';
+import { LoadError, NoResults } from '@/components/ui/states';
 import { FriendButton } from './FriendButton';
 import { SocialAvatar, socialName } from './SocialAvatar';
 import { SocialSection } from './SocialSection';
 import { timeAgo } from './social-format';
 import { formatDate, localeTag, t } from '@/i18n';
+import { EmptyState } from '@/components/ui/section';
 
 const OTHERS_PREVIEW = 8;
 type PeopleFilter = 'all' | 'friends' | 'nearby' | 'invites';
@@ -108,9 +109,7 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
       ) : term ? (
         <SocialSection title={t('Wyniki wyszukiwania')} count={results.length}>
           {results.length === 0 ? (
-            <p className="rounded-2xl bg-card p-4 text-sm text-muted-foreground">
-              {t('Nikt nie pasuje do „{query}”.', { query: search.trim() })}
-            </p>
+            <NoResults query={search.trim()} onClear={() => setSearch('')} />
           ) : (
             <PersonList>
               {results.map(a => (
@@ -136,14 +135,10 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
                       meta={timeAgo(invite.since)}
                       stacked
                     >
-                      <Button
-                        size="sm"
-                        className="h-10 flex-1 gap-1.5"
-                        disabled={busy}
-                        onClick={() => accept(invite.friendshipId)}
-                      >
-                        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-                        {t('Akceptuj')}
+                      <Button size="sm"
+                        className="flex-1"
+                        onClick={() => accept(invite.friendshipId)} loading={busy}>{!busy && <Check className="h-4 w-4" />}
+                        {t('Przyjmij')}
                       </Button>
                       <Button
                         size="icon"
@@ -174,7 +169,7 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
                       type="button"
                       disabled={!a.nickname}
                       onClick={() => onProfileClick(a.userId)}
-                      className="press-card flex w-full min-w-0 flex-col items-center transition-opacity enabled:hover:opacity-80"
+                      className="press-card flex w-full min-w-0 flex-col items-center transition-opacity "
                     >
                       <SocialAvatar user={a} className="h-20 w-20" />
                       <p className="mt-2.5 flex w-full items-center justify-center gap-0.5 text-sm font-semibold">
@@ -198,12 +193,7 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
           {showFriends && (
             <SocialSection title={t('Twoi znajomi')} count={friends.length} tour="people-friends">
               {friends.length === 0 ? (
-                <div className="flex items-center gap-3 rounded-2xl bg-card p-4">
-                  <Users className="h-5 w-5 shrink-0 text-muted-foreground" />
-                  <p className="text-sm text-muted-foreground">
-                    {t('Nie masz jeszcze znajomych. Zaproś kogoś z listy poniżej albo wyszukaj po nicku.')}
-                  </p>
-                </div>
+                <EmptyState icon={Users} title={t('Nie masz jeszcze znajomych')} description={t('Zaproś kogoś z listy poniżej albo wyszukaj po nicku.')} />
               ) : (
                 <PersonList>
                   {friends.map(friend => (
@@ -270,14 +260,13 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
                     onProfileClick={onProfileClick}
                     meta={t('Wysłano {time}', { time: timeAgo(invite.since) })}
                   >
-                    <Button
-                      size="sm"
+                    <Button loading={pendingKey === invite.friendshipId} size="sm"
                       variant="outline"
-                      className="h-9"
+                      
                       disabled={pendingKey === invite.friendshipId}
                       onClick={() => remove(invite.friendshipId, t('Zaproszenie anulowane'))}
                     >
-                      {pendingKey === invite.friendshipId ? <Loader2 className="h-4 w-4 animate-spin" /> : t('Anuluj')}
+                      {t('Anuluj')}
                     </Button>
                   </PersonRow>
                 ))}
@@ -295,7 +284,7 @@ export function PeopleTab({ onProfileClick }: PeopleTabProps) {
                 ))}
               </PersonList>
               {!showAllOthers && others.length > OTHERS_PREVIEW && (
-                <Button variant="ghost" className="mt-2 h-11 w-full" onClick={() => setShowAllOthers(true)}>
+                <Button variant="ghost" className="mt-2 w-full" onClick={() => setShowAllOthers(true)}>
                   {t('Pokaż wszystkich ({count})', { count: others.length })}
                 </Button>
               )}
@@ -351,7 +340,7 @@ function PersonRow({
         type="button"
         disabled={!user.nickname}
         onClick={() => onProfileClick(user.userId)}
-        className="flex min-w-0 flex-1 items-center gap-3 text-left transition-opacity enabled:hover:opacity-80"
+        className="flex min-w-0 flex-1 items-center gap-3 text-left transition-opacity "
         aria-label={user.nickname ? t('Zobacz profil {name}', { name: socialName(user) }) : undefined}
       >
         <SocialAvatar user={user} className="h-11 w-11 shrink-0" />

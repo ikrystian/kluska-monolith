@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { format } from 'date-fns';
-import { ChevronDown, Eye, ImagePlus, Loader2, Minus, Plus, X } from 'lucide-react';
+import { Eye, ImagePlus, X } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,10 +9,13 @@ import { UnreadablePhotoError, uploadClientFiles } from '@/lib/upload';
 import { useCreateDoc } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { haptic } from '@/lib/haptics';
-import { cn } from '@/lib/utils';
 import type { BodyMeasurement } from '@/lib/types';
 import { formatDecimal, t } from '@/i18n';
 import { CIRCUMFERENCES, seriesOf, type CircumferenceKey } from './measurement-utils';
+import { Alert } from '@/components/ui/alert';
+import { Stepper } from '@/components/ui/stepper';
+import { Label } from '@/components/ui/label';
+import { Disclosure } from '@/components/ui/disclosure';
 
 const PRIMARY: CircumferenceKey[] = ['waist', 'chest', 'biceps', 'hips', 'thigh'];
 const SECONDARY: CircumferenceKey[] = ['calf', 'neck'];
@@ -160,7 +163,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
     const meta = CIRCUMFERENCES.find(c => c.key === key)!;
     return (
       <label key={key} className="block">
-        <span className="mb-1 block eyebrow">{meta.label}</span>
+        <Label asChild className="mb-2 block"><span>{meta.label}</span></Label>
         <Input
           inputMode="decimal"
           placeholder={hint(key)}
@@ -174,23 +177,17 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="bottom"
-        className="mx-auto max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5"
-      >
-        <SheetHeader className="mb-5 text-left">
-          <SheetTitle className="font-headline text-2xl font-bold">{t('Nowy pomiar')}</SheetTitle>
-          <SheetDescription>{t('Wpisz tylko to, co zmierzyłeś — resztę możesz pominąć.')}</SheetDescription>
+      <SheetContent>
+        <SheetHeader className="mb-5">
+          <SheetTitle>{t('Nowy pomiar')}</SheetTitle>
+          <SheetDescription>{t('Wpisz zmierzone wartości — resztę możesz pominąć.')}</SheetDescription>
         </SheetHeader>
 
         <div className="space-y-6">
           {/* Weight */}
           <div>
-            <p className="mb-2 eyebrow">{t('Waga')}</p>
-            <div className="flex items-center gap-3">
-              <Button type="button" variant="outline" size="icon" className="h-12 w-12 shrink-0 rounded-full" aria-label={t('Zmniejsz wagę o 0,1 kg')} onClick={() => nudgeWeight(-0.1)}>
-                <Minus className="h-5 w-5" />
-              </Button>
+            <Label asChild className="mb-2 block"><p>{t('Waga')}</p></Label>
+            <Stepper size="lg" label={t('Waga')} value={Number(weight.replace(',', '.')) || latestWeight || 0} step={0.1} max={500} onChange={next => setWeight(formatDecimal(next, 1))}>
               <div className="relative flex-1">
                 <Input
                   inputMode="decimal"
@@ -198,29 +195,18 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
                   onChange={e => setWeight(e.target.value)}
                   placeholder={formatDecimal(latestWeight || 0, 1)}
                   aria-label={t('Waga w kilogramach')}
-                  className="h-16 rounded-2xl pr-12 text-center font-display text-5xl font-bold tabular-nums"
+                  className="num h-16 pr-12 text-center text-5xl"
                 />
                 <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-muted-foreground">kg</span>
               </div>
-              <Button type="button" variant="outline" size="icon" className="h-12 w-12 shrink-0 rounded-full" aria-label={t('Zwiększ wagę o 0,1 kg')} onClick={() => nudgeWeight(0.1)}>
-                <Plus className="h-5 w-5" />
-              </Button>
-            </div>
+            </Stepper>
           </div>
 
           {/* Circumferences */}
           <div>
-            <p className="mb-2 eyebrow">{t('Obwody (cm)')}</p>
+            <Label asChild className="mb-2 block"><p>{t('Obwody (cm)')}</p></Label>
             <div className="grid grid-cols-2 gap-3">{PRIMARY.map(field)}</div>
-            <button
-              type="button"
-              onClick={() => setShowMore(s => !s)}
-              aria-expanded={showMore}
-              className="press mt-3 inline-flex items-center gap-1 text-sm font-semibold text-primary"
-            >
-              {t('Więcej obwodów')} <ChevronDown className={cn('h-4 w-4 transition-transform', showMore && 'rotate-180')} />
-            </button>
-            {showMore && <div className="mt-3 grid grid-cols-2 gap-3">{SECONDARY.map(field)}</div>}
+            <Disclosure label={t('Więcej obwodów')} open={showMore} onOpenChange={setShowMore} className="mt-2"><div className="grid grid-cols-2 gap-3">{SECONDARY.map(field)}</div></Disclosure>
           </div>
 
           {/* Photos */}
@@ -234,7 +220,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
                     type="button"
                     onClick={() => removePhoto(i)}
                     aria-label={t('Usuń zdjęcie {index}', { index: i + 1 })}
-                    className="press absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-black/60 text-white"
+                    className="press hit absolute right-1 top-1 grid h-7 w-7 place-items-center rounded-full bg-black/60 text-white"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -244,7 +230,7 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
                 <button
                   type="button"
                   onClick={() => fileInput.current?.click()}
-                  className="grid aspect-[3/4] place-items-center rounded-xl border-2 border-dashed border-border text-muted-foreground transition-colors hover:border-primary hover:text-primary press"
+                  className="grid aspect-[3/4] place-items-center rounded-xl border-2 border-dashed border-border text-muted-foreground transition-colors press"
                   aria-label={t('Dodaj zdjęcia')}
                 >
                   <ImagePlus className="h-6 w-6" />
@@ -287,13 +273,10 @@ export function AddMeasurementSheet({ open, onOpenChange, ownerId, measurements,
           </div>
 
           {error && (
-            <p role="alert" className="rounded-xl bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">
-              {error}
-            </p>
+            <Alert variant="destructive">{error}</Alert>
           )}
 
-          <Button className="h-12 w-full text-base" onClick={submit} disabled={saving}>
-            {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+          <Button className="w-full" onClick={submit} loading={saving}>
             {t('Zapisz pomiar')}
           </Button>
         </div>

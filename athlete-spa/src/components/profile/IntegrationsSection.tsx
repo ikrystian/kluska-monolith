@@ -1,8 +1,9 @@
+import { cn } from '@/lib/utils';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import { Browser } from '@capacitor/browser';
-import { Activity, LayoutPanelTop, Loader2, Music2 } from 'lucide-react';
+import { Activity, LayoutPanelTop, Music2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
@@ -123,9 +124,9 @@ export function IntegrationsSection({
     if (result === 'connected') {
       if (integration === 'strava') void onStravaChangedRef.current();
       else void refetchSpotifyStatus();
-      toast({ title: t('Sukces!'), description: t('Połączono z kontem {label}.', { label }) });
+      toast({ title: t('Połączono z kontem {label}', { label }), variant: 'success' });
     } else {
-      toast({ title: t('Błąd!'), description: failureMessage(label, reason), variant: 'destructive' });
+      toast({ title: failureMessage(label, reason), variant: 'destructive' });
     }
 
     setSearchParams(
@@ -164,9 +165,9 @@ export function IntegrationsSection({
         setSpotifyWidgetOn(false);
         setSpotifyWidgetEnabled(false);
       }
-      toast({ title: t('Sukces!'), description: t('{label} — konto odłączone.', { label }) });
+      toast({ title: t('{label} — konto odłączone', { label }), variant: 'success' });
     } catch {
-      toast({ title: t('Błąd!'), description: t('Nie udało się odłączyć {label}.', { label }), variant: 'destructive' });
+      toast({ title: t('Nie udało się odłączyć {label}', { label }), variant: 'destructive' });
     } finally {
       setDisconnecting(null);
     }
@@ -176,15 +177,15 @@ export function IntegrationsSection({
     if (loading) return <Skeleton className="h-8 w-20 rounded-full" />;
     if (connected) {
       return (
-        <Button
+        <Button loading={disconnecting === provider}
           type="button"
           variant="outline"
           size="sm"
-          className="h-8"
+          className="hit"
           disabled={disconnecting === provider}
           onClick={() => handleDisconnect(provider)}
         >
-          {disconnecting === provider && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+          
           {t('Odłącz')}
         </Button>
       );
@@ -193,7 +194,7 @@ export function IntegrationsSection({
       <Button
         type="button"
         size="sm"
-        className="h-8 text-white hover:opacity-90"
+        className={cn('hit', provider === 'spotify' ? 'text-black' : 'text-white')}
         style={{ backgroundColor: color }}
         onClick={() => openConnect(provider)}
       >

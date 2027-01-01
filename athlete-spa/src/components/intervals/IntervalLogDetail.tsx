@@ -116,7 +116,7 @@ export function IntervalLogDetail({ log, isOwn, athleteName }: { log: WorkoutLog
           <RunStrip data={data} />
         </div>
         <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
-          <dt className="text-muted-foreground">{t('Odpoczynek')}</dt>
+          <dt className="text-muted-foreground">{t('Przerwa')}</dt>
           <dd className="num text-right">{formatDuration(data.restSec)}</dd>
           {!!data.pausedSec && data.pausedSec > 0 && (
             <>
@@ -193,7 +193,7 @@ export function IntervalLogDetail({ log, isOwn, athleteName }: { log: WorkoutLog
       </section>
 
       {isOwn && (
-        <Button asChild className="h-12 w-full gap-2 text-sm font-bold">
+        <Button asChild className="w-full text-sm">
           <Link to={intervalRepeatPath(log)}>
             <RotateCcw className="h-4 w-4" /> {t('Powtórz interwały')}
           </Link>

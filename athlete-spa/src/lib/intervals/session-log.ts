@@ -19,9 +19,9 @@ export const repeatWorkoutPath = (log: Pick<WorkoutLog, 'id' | 'interval'>) =>
   isIntervalLog(log) ? intervalRepeatPath(log) : `/athlete/log?historyId=${log.id}`;
 
 export const EFFORT_LABELS: Record<IntervalEffort, string> = {
-  easy: t('Lekko'),
+  easy: t('Za łatwo'),
   ok: t('W sam raz'),
-  hard: t('Ciężko'),
+  hard: t('Za trudno'),
 };
 
 /** Per-segment bookkeeping of a run: how long each segment actually ran and whether it reached its end. */

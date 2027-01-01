@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Footprints, Plus, Trophy, UserPlus } from 'lucide-react';
+import { Footprints, Plus, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, SectionHeader } from '@/components/ui/section';
@@ -19,6 +19,7 @@ import { ChallengeSheet } from '@/components/challenges/ChallengeSheet';
 import { LoadError } from '@/components/ui/states';
 import { plural, t, tc } from '@/i18n';
 import { photos } from '@/lib/photos';
+import { PhotoStart } from '@/components/ui/photo-start';
 
 const HISTORY_PREVIEW = 5;
 
@@ -79,41 +80,40 @@ export default function ChallengesPage() {
 
   return (
     <div className="page space-y-6">
-      <section className="grid grid-cols-[1fr_auto] gap-2.5">
-        <button
-          type="button"
+      <>
+        <PhotoStart
+          tour="challenges-new"
+          photo={photos.runStreet}
+          eyebrow={t('Wyścig ze znajomym')}
+          title={t('Wyzwij')}
+          icon={Plus}
           onClick={() => openSheet()}
-          data-tour="challenges-new"
-          className="flex min-w-0 items-center justify-between gap-3 rounded-2xl bg-lime p-4 text-left text-lime-foreground ring-1 ring-inset ring-white/10 press-card"
-        >
-          <span className="min-w-0">
-            <span className="block text-[13px] font-semibold opacity-75">{t('Wyścig ze znajomym')}</span>
-            <span className="mt-0.5 block font-display text-[2.25rem] font-bold uppercase leading-none">{t('Wyzwij')}</span>
-          </span>
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-lime-foreground text-lime">
-            <Plus className="h-5 w-5" />
-          </span>
-        </button>
+        />
         <div
-          className="flex w-[6.5rem] flex-col justify-center rounded-2xl bg-card px-3 text-center"
+          className="flex items-center justify-between gap-3 border-y border-border py-3 [&[hidden]]:hidden"
           data-tour="challenges-record"
+          hidden={Boolean(error && !challenges)}
           aria-label={t('Bilans: {wins}, {draws}, {losses}', {
             wins: plural(record.win, 'wygrana', 'wygrane', 'wygranych'),
             draws: plural(record.draw, 'remis', 'remisy', 'remisów'),
             losses: plural(record.loss, 'przegrana', 'przegrane', 'przegranych'),
           })}
         >
-          <Trophy className="mx-auto h-4 w-4 text-food" />
-          <p className="mt-1 font-display text-[1.75rem] font-bold leading-none tabular-nums">
-            {record.win}
+          
+          {isLoading && !challenges ? (
+            <Skeleton className="h-7 w-16" />
+          ) : (
+            <p className="num order-last text-[1.75rem]">
+              {record.win}
             <span className="text-muted-foreground">–</span>
             {record.draw}
             <span className="text-muted-foreground">–</span>
             {record.loss}
-          </p>
-          <p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{t('W – R – P')}</p>
+            </p>
+          )}
+          <p className="eyebrow">{t('Wygrane – remisy – przegrane')}</p>
         </div>
-      </section>
+      </>
 
       {error && !challenges ? (
         <LoadError onRetry={() => mutate()} title={t('Nie udało się wczytać wyzwań')} />

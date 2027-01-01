@@ -9,20 +9,13 @@
   --og-label-3: hsl(var(--muted-foreground) / 0.55);
   --og-sep: hsl(var(--border) / 0.7);
   --og-acc: hsl(var(--primary));
-  --og-green-ink: #1a7f37;
-  --og-orange-ink: #c93400;
-  --og-red: #d70015;
-  --og-orange: #e06500;
-  --og-yellow: #d99b00;
+  --og-green-ink: hsl(var(--volt));
+  --og-orange-ink: hsl(var(--food));
+  /* Fatigue uses the colours of `getReadinessColor`, so the body reads the same on every screen. */
+  --og-red: hsl(var(--primary));
+  --og-orange: color-mix(in srgb, hsl(var(--primary)) 50%, hsl(var(--food)));
+  --og-yellow: hsl(var(--food));
   --og-gold-ink: hsl(var(--food));
-}
-
-.dark .og-card {
-  --og-green-ink: #30d158;
-  --og-orange-ink: #ff9f0a;
-  --og-red: #ff453a;
-  --og-orange: #ff9f0a;
-  --og-yellow: #ffd60a;
 }
 
 /* Body map */
@@ -334,7 +327,7 @@
 }
 
 .og-slegend li.muted {
-  opacity: 0.6;
+  color: hsl(var(--muted-foreground));
 }
 
 .og-slegend-m {
@@ -451,14 +444,14 @@
 .og-fends {
   display: flex;
   justify-content: space-between;
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   color: var(--og-label-3);
   margin-top: 3px;
 }
 
 .og-fzones {
   display: flex;
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   color: var(--og-label-2);
   line-height: 1.2;
 }

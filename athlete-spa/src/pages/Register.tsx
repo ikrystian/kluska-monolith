@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Loader2, Lock, Mail, MailCheck, ShieldCheck, User } from 'lucide-react';
+import { ArrowRight, Lock, Mail, MailCheck, ShieldCheck, User } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth, ONBOARDING_PENDING_KEY } from '@/contexts/AuthContext';
 import { apiFetch, getApiBaseUrl } from '@/lib/api-client';
@@ -32,7 +32,7 @@ function passwordScore(password: string) {
 const STRENGTH = [
   { label: t('Za krótkie'), color: 'bg-destructive' },
   { label: t('Słabe'), color: 'bg-destructive' },
-  { label: t('Może być'), color: 'bg-chart-5' },
+  { label: t('Może być'), color: 'bg-gold' },
   { label: t('Dobre'), color: 'bg-volt' },
   { label: t('Mocne'), color: 'bg-volt' },
 ];
@@ -148,7 +148,7 @@ export default function RegisterPage() {
           <p className="text-center text-sm text-muted-foreground">
             <Link
               to={isGuestUpgrade ? '/athlete/dashboard' : '/login'}
-              className="font-semibold text-primary underline-offset-4 hover:underline"
+              className="font-semibold text-primary underline-offset-4"
             >
               {isGuestUpgrade ? t('Wróć do aplikacji') : t('Przejdź do logowania')}
             </Link>
@@ -184,7 +184,7 @@ export default function RegisterPage() {
       footer={
         isGuestUpgrade ? (
           <p className="text-center text-sm text-muted-foreground">
-            <Link to="/athlete/dashboard" className="font-semibold text-primary underline-offset-4 hover:underline">
+            <Link to="/athlete/dashboard" className="font-semibold text-primary underline-offset-4">
               {t('Wróć do aplikacji')}
             </Link>
           </p>
@@ -211,7 +211,7 @@ export default function RegisterPage() {
                 href={`${getApiBaseUrl()}/regulamin`}
                 target="_blank"
                 rel="noreferrer"
-                className="font-semibold text-primary underline-offset-4 hover:underline"
+                className="font-semibold text-primary underline-offset-4"
               >
                 {children}
               </a>
@@ -221,7 +221,7 @@ export default function RegisterPage() {
                 href={`${getApiBaseUrl()}/polityka-prywatnosci`}
                 target="_blank"
                 rel="noreferrer"
-                className="font-semibold text-primary underline-offset-4 hover:underline"
+                className="font-semibold text-primary underline-offset-4"
               >
                 {children}
               </a>
@@ -252,7 +252,7 @@ export default function RegisterPage() {
         />
         <AuthField
           id="email"
-          label={t('Email')}
+          label={t('E-mail')}
           icon={Mail}
           type="email"
           inputMode="email"
@@ -299,13 +299,13 @@ export default function RegisterPage() {
               className="mt-0.5"
             />
             <label htmlFor="acceptTerms" className="cursor-pointer text-sm leading-snug text-muted-foreground">
-              {tx('Akceptuję <terms>regulamin</terms> i zapoznałem(-am) się z <privacy>polityką prywatności</privacy>.', {
+              {tx('Akceptuję <terms>regulamin</terms> i <privacy>politykę prywatności</privacy>.', {
                 terms: (children) => (
                   <a
                     href={`${getApiBaseUrl()}/regulamin`}
                     target="_blank"
                     rel="noreferrer"
-                    className="font-semibold text-primary underline-offset-4 hover:underline"
+                    className="font-semibold text-primary underline-offset-4"
                   >
                     {children}
                   </a>
@@ -315,7 +315,7 @@ export default function RegisterPage() {
                     href={`${getApiBaseUrl()}/polityka-prywatnosci`}
                     target="_blank"
                     rel="noreferrer"
-                    className="font-semibold text-primary underline-offset-4 hover:underline"
+                    className="font-semibold text-primary underline-offset-4"
                   >
                     {children}
                   </a>
@@ -326,18 +326,11 @@ export default function RegisterPage() {
           {errors.terms && <p className="text-xs font-medium text-destructive">{errors.terms}</p>}
         </div>
 
-        <Button type="submit" className="h-[3.25rem] w-full text-base font-bold" disabled={isLoading}>
-          {isLoading ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              {t('Zapisywanie...')}
-            </>
-          ) : (
-            <>
+        <Button loading={isLoading} type="submit" className="w-full" disabled={isLoading}>
+          <>
               {isGuestUpgrade ? t('Zabezpiecz konto') : t('Załóż konto')}
               <ArrowRight className="h-4 w-4" />
             </>
-          )}
         </Button>
       </form>
     </AuthShell>

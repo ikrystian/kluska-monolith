@@ -74,12 +74,12 @@ export function WorkoutOverviewSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="flex h-[82dvh] flex-col p-0">
+      <SheetContent className="gap-0 p-0">
         {/* Header */}
         <div className="p-4 border-b border-border/60">
-          <SheetHeader className="text-left space-y-1">
+          <SheetHeader>
             <div className="flex items-center justify-between">
-              <SheetTitle className="text-lg font-bold">{t('Przegląd treningu')}</SheetTitle>
+              <SheetTitle>{t('Przegląd treningu')}</SheetTitle>
               <span className="text-xs font-bold text-primary tabular-nums">
                 {t('{done}/{total} serii', { done: completedSets, total: totalSets })}
               </span>
@@ -102,7 +102,7 @@ export function WorkoutOverviewSheet({
               <Fragment key={ex.exerciseId || exIndex}>
               <div
                 className={cn(
-                  'rounded-2xl border p-3.5 transition-all',
+                  'rounded-2xl border p-3.5 transition-colors',
                   isCurrentExercise
                     ? 'border-primary/50 bg-secondary/30'
                     : 'border-border/60 bg-card'
@@ -124,7 +124,7 @@ export function WorkoutOverviewSheet({
                       {isAllDone ? <Check className="h-3.5 w-3.5" /> : exIndex + 1}
                     </span>
                     <SupersetBadge label={ex.supersetLabel} />
-                    <h3 className="font-display text-base font-bold uppercase tracking-tight truncate text-foreground">
+                    <h3 className="truncate text-[15px] font-bold leading-snug">
                       {ex.name}
                     </h3>
                   </div>
@@ -140,10 +140,10 @@ export function WorkoutOverviewSheet({
                           haptic('tap');
                           onRemoveExercise(exIndex);
                         }}
-                        className="press ml-1 p-1 text-muted-foreground hover:text-destructive rounded-lg transition-colors"
+                        className="press hit ml-1 grid h-10 w-10 shrink-0 place-items-center text-muted-foreground rounded-full transition-colors"
                         aria-label={t('Usuń {name}', { name: ex.name })}
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-4 w-4" />
                       </button>
                     )}
                   </div>
@@ -161,12 +161,12 @@ export function WorkoutOverviewSheet({
                         type="button"
                         onClick={() => handleSelectSet(exIndex, setIdx)}
                         className={cn(
-                          'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold tabular-nums transition-all press border',
+                          'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold tabular-nums press border',
                           set.completed
                             ? 'border-volt/30 bg-volt/15 text-volt'
                             : isCurrent
                               ? 'border-primary bg-primary/10 text-primary ring-1 ring-primary'
-                              : 'border-border/60 bg-secondary/50 text-muted-foreground hover:text-foreground'
+                              : 'border-border/60 bg-secondary/50 text-muted-foreground'
                         )}
                       >
                         <span>S{setIdx + 1}</span>
@@ -199,7 +199,7 @@ export function WorkoutOverviewSheet({
             <AddExerciseSheet
               onAddExercise={onAddExercise}
               trigger={
-                <Button type="button" variant="outline" className="flex-1 h-11 gap-1.5 font-semibold text-xs">
+                <Button type="button" variant="outline" className="flex-1 text-xs">
                   <Plus className="h-4 w-4" />
                   {t('Dodaj ćwiczenie')}
                 </Button>
@@ -210,12 +210,11 @@ export function WorkoutOverviewSheet({
           {onFinishWorkout && (
             <Button
               type="button"
-              variant="volt"
-              onClick={() => {
+                            onClick={() => {
                 onOpenChange(false);
                 onFinishWorkout();
               }}
-              className="flex-1 h-11 font-bold text-xs"
+              className="flex-1 text-xs"
             >
               {t('Zakończ trening')}
             </Button>

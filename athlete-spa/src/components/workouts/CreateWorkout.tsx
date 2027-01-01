@@ -56,14 +56,14 @@ export function CreateWorkout({ redirectPath }: { redirectPath: string }) {
       });
       if (status === 'published') {
         clearDraft();
-        toast({ title: t('Sukces'), description: t('Trening został opublikowany.') });
+        toast({ title: t('Trening został opublikowany'), variant: 'success' });
         navigate(redirectPath);
       } else {
         toast({ title: t('Zapisano szkic'), description: t('Trening został zapisany jako szkic.') });
       }
     } catch (error) {
       console.error(error);
-      toast({ title: t('Błąd'), description: t('Nie udało się zapisać treningu.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się zapisać treningu'), variant: 'destructive' });
     }
   };
 
@@ -107,7 +107,7 @@ export function CreateWorkout({ redirectPath }: { redirectPath: string }) {
               <button
                 type="button"
                 onClick={() => setDiscardOpen(true)}
-                className="press -my-2 shrink-0 py-2 font-semibold text-destructive active:opacity-70"
+                className="press -my-2 shrink-0 py-2 font-semibold text-destructive"
               >
                 {t('Odrzuć szkic')}
               </button>

@@ -25,12 +25,14 @@ import { SetType, type Exercise } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { plural, t } from '@/i18n';
 import type { SetFormValues, WorkoutForm } from './schema';
+import { Disclosure } from '@/components/ui/disclosure';
+import { rpeToRir } from '@/components/workout/RirPicker';
 
 type WeightUnit = 'kg' | 'rpe';
 
 const WEIGHT_UNITS = [
   { value: 'kg', label: 'KG' },
-  { value: 'rpe', label: 'RPE' },
+  { value: 'rpe', label: 'RIR' },
 ] as const;
 
 /** Shared by the labels row and every set row: number, type, then the values. */
@@ -173,7 +175,7 @@ export function ExerciseSeriesItem({
     '#',
     t('Typ'),
     ...(isWeighted
-      ? [weightUnit === 'kg' ? 'Kg' : 'RPE', t('Powt.')]
+      ? [weightUnit === 'kg' ? 'Kg' : 'RIR', t('Powt.')]
       : [exerciseType === 'reps' ? t('Powt.') : t('Czas (s)')]),
     t('Przerwa (s)'),
   ];
@@ -188,7 +190,7 @@ export function ExerciseSeriesItem({
       <div className="flex items-center gap-1 p-2 pl-4">
         <CollapsibleTrigger asChild>
           <button type="button" className="flex min-h-12 min-w-0 flex-1 items-center gap-3 text-left">
-            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-bold text-foreground">
               {supersetLabel ?? index + 1}
             </span>
             <span className="min-w-0 flex-1">
@@ -317,11 +319,16 @@ export function ExerciseSeriesItem({
                         <SetInput
                           inputMode="decimal"
                           step="0.5"
-                          min="1"
-                          max="10"
-                          placeholder="7"
-                          aria-label="RPE"
-                          {...form.register(`${setPath}.rpe`)}
+                          min="0"
+                          max="9"
+                          placeholder="3"
+                          aria-label={t('RIR · zapas powtórzeń')}
+                          // Stored as RPE, shown as reps in reserve like everywhere else.
+                          value={form.watch(`${setPath}.rpe`) ? rpeToRir(Number(form.watch(`${setPath}.rpe`))) : ''}
+                          onChange={event => {
+                            const rir = event.target.value;
+                            form.setValue(`${setPath}.rpe`, rir === '' ? undefined : 10 - Math.min(9, Math.max(0, Number(rir))), { shouldDirty: true, shouldValidate: true });
+                          }}
                         />
                       )}
                       {exerciseType === 'duration' ? (
@@ -379,23 +386,19 @@ export function ExerciseSeriesItem({
         )}
 
         {exerciseId && (
-          <Collapsible open={notesOpen} onOpenChange={setNotesOpen}>
-            <CollapsibleTrigger asChild>
-              <button type="button" className="press flex min-h-10 w-full items-center gap-2 text-left text-sm text-muted-foreground">
-                <NotebookPen className="h-4 w-4" />
-                <span className="flex-1">{t('Tempo i wskazówka')}</span>
-                <ChevronDown className={cn('h-4 w-4 transition-transform', notesOpen && 'rotate-180')} />
-              </button>
-            </CollapsibleTrigger>
-            <CollapsibleContent className="space-y-4 pt-2">
+          <Disclosure
+            open={notesOpen}
+            onOpenChange={setNotesOpen}
+            label={<><NotebookPen /> {t('Tempo i wskazówka')}</>}
+            contentClassName="space-y-4"
+          >
               <FormFieldWithValidation label={t('Tempo (np. 3-0-1-0)')} error={errors?.tempo?.message}>
                 <Input {...form.register(`${path}.tempo`)} placeholder="3-0-1-0" />
               </FormFieldWithValidation>
               <FormFieldWithValidation label={t('Wskazówka (Tip)')} error={errors?.tip?.message}>
-                <Input {...form.register(`${path}.tip`)} placeholder={t('Wskazówki dla ćwiczącego...')} />
+                <Input {...form.register(`${path}.tip`)} placeholder={t('Wskazówki dla ćwiczącego…')} />
               </FormFieldWithValidation>
-            </CollapsibleContent>
-          </Collapsible>
+          </Disclosure>
         )}
       </CollapsibleContent>
     </Collapsible>

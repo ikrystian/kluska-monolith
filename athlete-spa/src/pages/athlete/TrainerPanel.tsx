@@ -13,14 +13,13 @@ import {
   type PanelSession,
 } from '@/components/trainer-panel/panel-data';
 import { Skeleton } from '@/components/ui/skeleton';
-import { PhotoBackdrop } from '@/components/ui/photo-banner';
 import { useToast } from '@/hooks/use-toast';
 import { apiFetch } from '@/lib/api-client';
 import { RUN_LIST_OMIT, useCollection, useUpdateDoc, useUser } from '@/lib/db-hooks';
 import { haptic } from '@/lib/haptics';
 import type { TrainerRequest } from '@/lib/types';
 import { t } from '@/i18n';
-import { photos } from '@/lib/photos';
+import { failedReads, ScreenLoadError } from '@/components/ui/states';
 
 interface PanelPlan {
   id: string;
@@ -40,6 +39,7 @@ export default function TrainerPanelPage() {
   const {
     data: athletes,
     isLoading: athletesLoading,
+    error: athletesError,
     refetch: refetchAthletes,
   } = useCollection<PanelAthlete>(user ? 'users' : null, { role: 'athlete', trainerId: user?.uid });
 
@@ -140,11 +140,7 @@ export default function TrainerPanelPage() {
       toast({ title: t('Sportowiec przyjęty'), description: t('{name} jest teraz na Twojej liście.', { name: request.athleteName }) });
       refetchAll();
     } catch (error) {
-      toast({
-        title: t('Błąd'),
-        description: error instanceof Error ? error.message : t('Nie udało się przyjąć zapytania.'),
-        variant: 'destructive',
-      });
+      toast({ title: error instanceof Error ? error.message : t('Nie udało się przyjąć zapytania'), variant: 'destructive' });
     } finally {
       setBusyId(null);
     }
@@ -156,22 +152,20 @@ export default function TrainerPanelPage() {
       await updateDoc('trainerRequests', request.id, { status: 'rejected' });
       refetchRequests();
     } catch {
-      toast({ title: t('Błąd'), description: t('Nie udało się odrzucić zapytania.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się odrzucić zapytania'), variant: 'destructive' });
     } finally {
       setBusyId(null);
     }
   };
 
+  const retry = failedReads({ data: athletes, error: athletesError, refetch: refetchAthletes });
+  if (retry) return <ScreenLoadError onRetry={retry} />;
+
   return (
     <div className="page space-y-6 pb-24">
-      <header data-tour="panel-hero" className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900">
-        <PhotoBackdrop src={photos.boxing} eager />
-        <div className="flex min-h-[17rem] flex-col justify-end px-5 pb-5 pt-16">
-          <p className="eyebrow">{t('Dla trenera')}</p>
-          <h1 className="font-poster mt-2 text-[3.25rem]">{t('Panel trenera')}</h1>
-          <p className="font-deck mt-2 text-[1.125rem] leading-snug text-foreground/85">{t('Podopieczni, harmonogram i zapytania w jednym miejscu.')}</p>
-        </div>
-      </header>
+      <p data-tour="panel-hero" className="font-deck text-[1.0625rem] leading-snug text-muted-foreground">
+        {t('Podopieczni, harmonogram i zapytania w jednym miejscu.')}
+      </p>
 
       <PanelStatsGrid stats={stats} />
       <InquiriesSection requests={pending} busyId={busyId} onAccept={accept} onReject={reject} />
@@ -184,7 +178,7 @@ export default function TrainerPanelPage() {
 function PanelSkeleton() {
   return (
     <div className="page space-y-6">
-      <Skeleton className="h-16 rounded-2xl" />
+      <Skeleton className="-mx-4 -mt-2 h-[18.75rem] w-auto rounded-none" />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
         {Array.from({ length: 6 }, (_, index) => (
           <Skeleton key={index} className="h-28 rounded-2xl" />

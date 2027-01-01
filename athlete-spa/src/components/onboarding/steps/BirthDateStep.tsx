@@ -134,7 +134,7 @@ export function BirthDateStep({ value, onChange }: BirthDateStepProps) {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, scale: 0.97 }}
               transition={{ type: 'spring', stiffness: 340, damping: 24 }}
-              className="onb-card relative overflow-hidden rounded-3xl px-5 py-6"
+              className="onb-card relative overflow-hidden rounded-2xl px-5 py-6"
             >
               <span aria-hidden className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary/15 blur-2xl" />
               <div className="relative flex items-end gap-2">
@@ -170,7 +170,7 @@ export function BirthDateStep({ value, onChange }: BirthDateStepProps) {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="flex items-center gap-3 rounded-3xl border border-dashed border-border px-5 py-6 text-sm text-muted-foreground"
+              className="flex items-center gap-3 rounded-2xl border border-dashed border-border px-5 py-6 text-sm text-muted-foreground"
             >
               <Cake className="h-5 w-5 shrink-0 text-primary" aria-hidden />
               {t('Wybierz dzień, miesiąc i rok — wiek policzymy sami.')}

@@ -28,9 +28,9 @@ export const EQUATOR_KM = 40_075;
 
 /** Each activity keeps one colour everywhere in the summary. */
 export const SUMMARY_COLORS = {
-  running: 'hsl(var(--chart-2))',
-  strength: 'hsl(var(--chart-1))',
-  workouts: 'hsl(var(--chart-3))',
+  running: 'hsl(var(--run))',
+  strength: 'hsl(var(--strength))',
+  workouts: 'hsl(var(--primary))',
 } as const;
 
 /* ---------- Formatting ---------- */
@@ -174,7 +174,7 @@ export function TimeSplit({
     <div className="rounded-2xl bg-card p-4">
       <div className="flex items-baseline justify-between gap-2">
         <p className="eyebrow">{t('Czas aktywności')}</p>
-        <p className="font-display text-2xl font-bold tabular-nums">{formatMinutes(total)}</p>
+        <p className="num text-2xl">{formatMinutes(total)}</p>
       </div>
       <div className="mt-3 flex h-3 gap-0.5 overflow-hidden rounded-full">
         {parts.map(p => (
@@ -216,7 +216,7 @@ const GRANULARITY = {
   day: {
     start: (d: Date) => startOfDay(d),
     next: (d: Date) => addDays(d, 1),
-    tick: (d: Date) => formatDate(d, 'd.MM'),
+    tick: (d: Date) => formatDate(d, 'd MMM'),
     full: (d: Date) => formatDate(d, 'EEEE, d MMMM yyyy'),
     noun: t('dzień'),
   },
@@ -254,7 +254,7 @@ function pickGranularity(from: Date, to: Date): Granularity {
 
 const METRICS = {
   km: { label: t('Kilometry'), unit: 'km', color: SUMMARY_COLORS.running, digits: 1 },
-  tons: { label: t('Tony'), unit: 't', color: SUMMARY_COLORS.strength, digits: 1 },
+  tons: { label: t('Objętość'), unit: 't', color: SUMMARY_COLORS.strength, digits: 1 },
   sessions: { label: t('Treningi'), unit: '', color: SUMMARY_COLORS.workouts, digits: 0 },
 } as const;
 
@@ -275,7 +275,7 @@ function TrendTooltip({ active, payload, metric }: { active?: boolean; payload?:
   const m = METRICS[metric];
   return (
     <div className="rounded-xl border border-border/60 bg-background px-3 py-2 text-xs">
-      <p className="font-semibold capitalize">{bucket.full}</p>
+      <p className="font-semibold first-letter:uppercase">{bucket.full}</p>
       <p className="mt-1 flex items-center gap-1.5">
         <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: m.color }} />
         <span className="tabular-nums">

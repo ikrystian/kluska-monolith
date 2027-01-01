@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
 import { ONBOARDING_PENDING_KEY, ONBOARDING_SKIPPED_KEY } from '@/contexts/AuthContext';
 import type { UserProfile } from '@/lib/types';
 import { t } from '@/i18n';
+import { Note } from '@/components/ui/note';
+import { RowChevron } from '@/components/ui/pill';
 
 function readSkipped() {
   try {
@@ -29,16 +30,10 @@ export function CompleteProfileCard({ profile }: { profile: UserProfile | null |
   };
 
   return (
-    <button
-      type="button"
-      onClick={resume}
-      className="row-tap flex w-full items-center gap-4 border-l-[3px] border-primary py-1.5 pl-4 text-left"
-    >
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-[16px] font-semibold leading-tight">{t('Uzupełnij swój profil')}</span>
-        <span className="font-deck mt-0.5 block truncate text-[15px] text-muted-foreground">{t('Minuta, a kalorie i plany dopasujemy do Ciebie')}</span>
-      </span>
-      <ArrowRight className="h-5 w-5 shrink-0 text-primary" />
+    <button type="button" onClick={resume} className="press-card block w-full text-left">
+      <Note title={t('Uzupełnij swój profil')} action={<RowChevron className="self-center" />}>
+        {t('Minuta, a kalorie i plany dopasujemy do Ciebie')}
+      </Note>
     </button>
   );
 }

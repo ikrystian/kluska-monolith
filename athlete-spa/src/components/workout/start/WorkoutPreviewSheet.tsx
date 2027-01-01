@@ -20,9 +20,9 @@ export function WorkoutPreviewSheet({ trigger, title, description, exerciseSerie
   return (
     <Sheet>
       <SheetTrigger asChild>{trigger}</SheetTrigger>
-      <SheetContent side="bottom" className="template-preview-sheet flex flex-col">
+      <SheetContent className="template-preview-sheet flex flex-col">
         <SheetHeader>
-          <SheetTitle className="font-display text-[2rem] font-bold uppercase leading-none">{title}</SheetTitle>
+          <SheetTitle>{title}</SheetTitle>
           <SheetDescription>{description}</SheetDescription>
         </SheetHeader>
         <div className="no-scrollbar mt-2 min-h-0 flex-1 overflow-y-auto">

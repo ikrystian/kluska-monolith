@@ -55,10 +55,25 @@ export const WORKOUT_LOG_LIST_OMIT = [
   'mainMuscleGroups.imageUrl',
 ].map((field) => `exercises.exercise.${field}`);
 
+/** A read the server answered with an error; the status tells "gone" from "broken". */
+export class HttpError extends Error {
+  constructor(readonly status: number, statusText: string) {
+    super(`Failed to fetch: ${statusText || status}`);
+  }
+}
+
+/**
+ * The thing does not exist or is not this athlete's to see. Any other error
+ * (server down, no network) means we simply do not know.
+ */
+export function isMissing(error: unknown): boolean {
+  return error instanceof HttpError && [400, 403, 404].includes(error.status);
+}
+
 export async function swrFetcher(url: string) {
   const response = await apiFetch(url);
   if (!response.ok) {
-    throw new Error(`Failed to fetch: ${response.statusText}`);
+    throw new HttpError(response.status, response.statusText);
   }
   const result = await response.json();
   return result.data;
@@ -68,7 +83,7 @@ export async function swrFetcher(url: string) {
 export async function jsonFetcher<T = unknown>(url: string): Promise<T> {
   const response = await apiFetch(url);
   if (!response.ok) {
-    throw new Error(`Failed to fetch: ${response.statusText}`);
+    throw new HttpError(response.status, response.statusText);
   }
   return response.json();
 }
@@ -136,6 +151,10 @@ export function useCollection<T>(
 
 /**
  * Hook to fetch a single document from MongoDB via API
+ *
+ * `error` is set only when the read failed. A document that does not exist is
+ * `data: null` without an error, so a screen shows `LoadError` for the first
+ * and `NotFound` for the second.
  */
 export function useDoc<T>(
   collection: string | null,
@@ -157,7 +176,7 @@ export function useDoc<T>(
       data: doc,
       // Something saved here a moment ago is known in full before the server has it.
       isLoading: isLoading && !doc,
-      error: error instanceof Error ? error : error ? new Error('Unknown error') : null,
+      error: isMissing(error) ? null : error instanceof Error ? error : error ? new Error('Unknown error') : null,
     };
   }, [data, id, unsent, isLoading, error]);
 

@@ -60,7 +60,7 @@ export function ExerciseThumb({ exercise, iconClassName }: { exercise: Exercise;
 
   if (isVideoUrl(url)) {
     return (
-      <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#2B3138] to-[#202329]">
+      <div className="absolute inset-0 flex items-center justify-center bg-neutral-900">
         <PlayCircle className={cn('h-8 w-8 text-white/80', iconClassName)} />
       </div>
     );
@@ -106,7 +106,7 @@ export function FavoriteButton({
       aria-pressed={active}
       aria-label={active ? t('Usuń z ulubionych') : t('Dodaj do ulubionych')}
       title={active ? t('Usuń z ulubionych') : t('Dodaj do ulubionych')}
-      className={cn('h-8 w-8 flex-shrink-0 rounded-full', className)}
+      className={cn('hit h-9 w-9 flex-shrink-0 rounded-full', className)}
       onClick={(e) => {
         e.stopPropagation();
         onToggle();
@@ -144,20 +144,22 @@ export function ExerciseActionsMenu({
     <div onClick={(e) => e.stopPropagation()}>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon" className={cn('h-8 w-8 flex-shrink-0 rounded-full', triggerClassName)}>
+          <Button variant="ghost" size="icon" className={cn('hit h-9 w-9 flex-shrink-0 rounded-full', triggerClassName)}>
             <MoreVertical className="h-4 w-4" />
             <span className="sr-only">{t('Akcje')}</span>
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={() => void copyId(exercise)}>
-            <Copy className="h-4 w-4" />
-            <span>{t('Kopiuj ID')}</span>
-          </DropdownMenuItem>
+          {import.meta.env.DEV && (
+            <DropdownMenuItem onClick={() => void copyId(exercise)}>
+              <Copy className="h-4 w-4" />
+              <span>Kopiuj ID</span>
+            </DropdownMenuItem>
+          )}
           {showProgress && (
             <DropdownMenuItem onClick={() => onShowProgress(exercise)}>
               <ChartIcon className="h-4 w-4" />
-              <span>{t('Zobacz Postęp')}</span>
+              <span>{t('Zobacz postęp')}</span>
             </DropdownMenuItem>
           )}
           {canEdit && (

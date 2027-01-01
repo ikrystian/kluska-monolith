@@ -8,7 +8,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { Skeleton } from '@/components/ui/skeleton';
 import { SegmentedControl } from '@/components/ui/segmented';
 import { EmptyState } from '@/components/ui/section';
-import { LoadError } from '@/components/ui/states';
+import { LoadError, LoadMore } from '@/components/ui/states';
 import { Button } from '@/components/ui/button';
 import { useNotifications, type Notification } from '@/lib/hooks/useNotifications';
 import { NotificationItem } from './NotificationItem';
@@ -76,14 +76,14 @@ export function NotificationBell() {
             >
                 <Bell className="h-[22px] w-[22px]" />
                 {unreadCount > 0 && (
-                    <span className="absolute right-2 top-2 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold leading-none text-primary-foreground ring-2 ring-background">
+                    <span className="absolute right-2 top-2 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[11px] font-bold leading-none text-primary-foreground ring-2 ring-background">
                         {badge}
                     </span>
                 )}
             </button>
 
             <Sheet open={open} onOpenChange={handleOpenChange}>
-                <SheetContent side="bottom" className="flex h-[82dvh] flex-col gap-0 overflow-hidden px-0 pb-0">
+                <SheetContent size="full" className="gap-0 overflow-hidden px-0 pb-0">
                     <SheetHeader className="px-5">
                         <SheetTitle>{t('Powiadomienia')}</SheetTitle>
                         <SheetDescription>
@@ -107,7 +107,7 @@ export function NotificationBell() {
                             <button
                                 type="button"
                                 onClick={markAllAsRead}
-                                className="press -mr-2 flex h-10 items-center gap-1.5 rounded-full px-2 text-[13px] font-semibold text-primary"
+                                className="press hit font-label flex items-center gap-1 py-2 text-[11px] font-semibold text-muted-foreground"
                             >
                                 <CheckCheck className="h-4 w-4" />
                                 {t('Oznacz wszystkie')}
@@ -178,15 +178,7 @@ export function NotificationBell() {
 
                                 {hasMore && (
                                     <div className="px-5 pt-3">
-                                        <button
-                                            type="button"
-                                            onClick={loadMore}
-                                            disabled={isLoadingMore}
-                                            className="press flex h-11 w-full items-center justify-center gap-2 rounded-full bg-secondary text-sm font-semibold disabled:opacity-60"
-                                        >
-                                            {isLoadingMore && <Loader2 className="h-4 w-4 animate-spin" />}
-                                            {t('Pokaż starsze')}
-                                        </button>
+                                        <LoadMore onClick={loadMore} loading={isLoadingMore} />
                                     </div>
                                 )}
                             </>

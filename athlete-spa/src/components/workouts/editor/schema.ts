@@ -21,7 +21,7 @@ const setSchema = z
     // An RPE field left empty is "not given", not zero: a set switched to RPE and back to kg keeps one.
     rpe: z.preprocess(
       value => (value === '' || value === null ? undefined : value),
-      z.coerce.number().min(1, t('RPE minimum 1')).max(10, t('RPE maksimum 10')).optional()
+      z.coerce.number().min(1, t('RIR: najwyżej 9')).max(10, t('RIR: najmniej 0')).optional()
     ),
     duration: z.coerce.number().min(0, t('Minimum 0 sekund')).max(3600, t('Maksymalnie 1 godzina')).optional(),
     restTimeSeconds: z.coerce.number().min(0, t('Przerwa nie może być ujemna')).max(600, t('Maksymalnie 10 minut przerwy')),
@@ -29,7 +29,7 @@ const setSchema = z
   })
   .refine(
     set => !(set.weightUnit === 'rpe' && !set.rpe) && !(set.weightUnit === 'kg' && set.weight === undefined),
-    { message: t('Podaj wartość dla wybranej jednostki (kg lub RPE)') }
+    { message: t('Podaj wartość dla wybranej jednostki (kg lub RIR)') }
   );
 
 export const seriesSchema = z.object({

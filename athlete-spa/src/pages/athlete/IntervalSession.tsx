@@ -1,19 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useSWRConfig } from 'swr';
-import { Check, Flag, Loader2, Pause, Play, RotateCcw, SkipBack, SkipForward, Volume2, VolumeX, X } from 'lucide-react';
+import { Check, Flag, Pause, Play, RotateCcw, SkipBack, SkipForward, Volume2, VolumeX, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { useCreateDoc, useDoc, useUser } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { useIntervalTimers } from '@/hooks/useIntervalTimers';
@@ -38,6 +28,9 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import type { IntervalConfig, IntervalEffort, WorkoutLog } from '@/models/types';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
+import { Skeleton } from '@/components/ui/skeleton';
+import { SegmentedControl } from '@/components/ui/segmented';
+import { NotFound } from '@/components/ui/states';
 
 const BACK_PATH = '/athlete/log';
 const TICK_MS = 100;
@@ -532,44 +525,32 @@ export default function IntervalSessionPage() {
       }
     } catch {
       haptic('warning');
-      toast({ title: t('Błąd'), description: t('Nie udało się zapisać treningu.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się zapisać treningu'), variant: 'destructive' });
     }
   };
 
   /* ---------- Render ---------- */
 
   const conflictDialog = (
-    <AlertDialog open={!!conflict}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t('Masz niezakończone interwały')}</AlertDialogTitle>
-          <AlertDialogDescription>
-            {t('„{name}” czeka w połowie. Wrócić do niego czy zacząć „{next}” od nowa?', { name: conflict?.name ?? '', next: meta?.name ?? '' })}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel
-            onClick={() => {
-              const next = meta;
-              setConflict(null);
-              clearActiveInterval();
-              if (next) begin(next);
-            }}
-          >
-            {t('Zacznij nowe')}
-          </AlertDialogCancel>
-          <AlertDialogAction
-            onClick={() => {
-              const active = conflict;
-              setConflict(null);
-              if (active) restore(active);
-            }}
-          >
-            {t('Wróć do niego')}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      open={!!conflict}
+      title={t('Masz niezakończone interwały')}
+      description={t('„{name}” czeka w połowie. Wrócić do niego czy zacząć „{next}” od nowa?', { name: conflict?.name ?? '', next: meta?.name ?? '' })}
+      destructive={false}
+      confirmLabel={t('Wróć do niego')}
+      onConfirm={() => {
+        const active = conflict;
+        setConflict(null);
+        if (active) restore(active);
+      }}
+      cancelLabel={t('Zacznij nowe')}
+      onCancel={() => {
+        const next = meta;
+        setConflict(null);
+        clearActiveInterval();
+        if (next) begin(next);
+      }}
+    />
   );
 
   const discardDialog = (
@@ -589,11 +570,13 @@ export default function IntervalSessionPage() {
       <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-background p-6 text-center">
         {missing ? (
           <>
-            <p className="text-[15px] font-semibold">{t('Nie znaleziono interwału.')}</p>
-            <Button onClick={() => navigate(BACK_PATH, { replace: true })}>{t('Wróć')}</Button>
+            <NotFound title={t('Nie znaleziono interwału')} backTo={BACK_PATH} backLabel={t('Wróć do treningów')} />
           </>
         ) : (
-          <Loader2 className="h-7 w-7 animate-spin text-muted-foreground" />
+          <div className="w-full max-w-md space-y-4" role="status" aria-label={t('Wczytywanie…')}>
+              <Skeleton className="mx-auto h-10 w-2/3" />
+              <Skeleton className="h-48 w-full rounded-2xl" />
+            </div>
         )}
         {conflictDialog}
       </div>
@@ -650,24 +633,16 @@ export default function IntervalSessionPage() {
           </p>
 
           <h2 className="eyebrow mt-6">{t('Jak było?')}</h2>
-          <div role="radiogroup" aria-label={t('Jak było?')} className="mt-2 grid grid-cols-3 divide-x divide-border border-y border-border">
-            {(['easy', 'ok', 'hard'] as const).map(value => (
-              <button
-                key={value}
-                type="button"
-                role="radio"
-                aria-checked={effort === value}
-                onClick={() => {
-                  setEffort(value);
-                  haptic('tap');
-                }}
-                className={cn('relative py-3 text-sm font-semibold transition-colors', effort === value ? 'text-foreground' : 'text-muted-foreground active:bg-secondary')}
-              >
-                {effort === value && <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] bg-primary" />}
-                {EFFORT_LABELS[value]}
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            className="mt-2"
+            label={t('Jak było?')}
+            options={(['easy', 'ok', 'hard'] as const).map(value => ({ value, label: EFFORT_LABELS[value] }))}
+            value={effort}
+            onChange={value => {
+              setEffort(value);
+              haptic('tap');
+            }}
+          />
           <Textarea
             value={notes}
             onChange={event => setNotes(event.target.value)}
@@ -678,8 +653,7 @@ export default function IntervalSessionPage() {
           />
         </main>
         <div className="grid shrink-0 gap-2 border-t border-border px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3">
-          <Button size="lg" className="h-14 text-base" disabled={saving || !user || summary.workSec === 0} onClick={() => void save()}>
-            {saving && <Loader2 className="animate-spin" />}
+          <Button size="lg" disabled={!user || summary.workSec === 0} onClick={() => void save()} loading={saving}>
             {t('Zapisz trening')}
           </Button>
           <div className="grid grid-cols-2 gap-2">
@@ -797,29 +771,17 @@ export default function IntervalSessionPage() {
         </button>
       </div>
 
-      <AlertDialog open={confirmQuit} onOpenChange={setConfirmQuit}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('Zakończyć interwały?')}</AlertDialogTitle>
-            <AlertDialogDescription>{t('Możesz zapisać to, co już zrobione, albo odrzucić sesję.')}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter className="gap-2">
-            <AlertDialogAction onClick={endEarly}>{t('Zakończ i podsumuj')}</AlertDialogAction>
-            <AlertDialogAction
-              onClick={event => {
-                event.preventDefault();
-                setConfirmQuit(false);
-                setConfirmDiscard(true);
-              }}
-              variant="ghost"
-              className="text-destructive"
-            >
-              {t('Odrzuć sesję')}
-            </AlertDialogAction>
-            <AlertDialogCancel>{t('Kontynuuj')}</AlertDialogCancel>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={confirmQuit}
+        onOpenChange={setConfirmQuit}
+        title={t('Zakończyć interwały?')}
+        description={t('Możesz zapisać to, co już zrobione, albo odrzucić sesję.')}
+        confirmLabel={t('Zakończ i podsumuj')}
+        destructive={false}
+        onConfirm={endEarly}
+        extra={{ label: t('Odrzuć sesję'), destructive: true, onClick: () => setConfirmDiscard(true) }}
+        cancelLabel={t('Kontynuuj')}
+      />
       {discardDialog}
       {conflictDialog}
     </div>

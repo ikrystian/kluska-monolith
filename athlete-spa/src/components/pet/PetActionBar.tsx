@@ -37,7 +37,7 @@ export function PetActionBar({ item, state, pet, busy, onUse, onBuy, onRestock, 
   const currentBackground = item.decor === 'background' && active;
 
   let note = itemEffect(item) || tv(item.description);
-  if (!owned && missing > 0) note = t('Brakuje {amount} FitCoins', { amount: formatNumber(missing) });
+  if (!owned && missing > 0) note = t('Brakuje {amount} FitCoinów', { amount: formatNumber(missing) });
   else if (owned && !fits) note = t('{name} ma już pełny brzuszek', { name: pet.name });
   else if (currentBackground) note = t('To tło jest teraz w pokoju');
 
@@ -57,10 +57,10 @@ export function PetActionBar({ item, state, pet, busy, onUse, onBuy, onRestock, 
           {item.category === 'food' && (
             <Button
               variant="secondary"
-              className="h-12 shrink-0 gap-1 px-3 text-sm tabular-nums"
+              className="shrink-0 gap-1 px-3 text-sm tabular-nums"
               disabled={busy || missing > 0}
               onClick={onRestock}
-              aria-label={t('Dokup: {name} za {price} FitCoins', { name: tv(item.name), price: item.price })}
+              aria-label={t('Dokup: {name} za {price} FitCoinów', { name: tv(item.name), price: item.price })}
             >
               <Plus /> {formatNumber(item.price)}
             </Button>
@@ -76,7 +76,7 @@ export function PetActionBar({ item, state, pet, busy, onUse, onBuy, onRestock, 
           className="shrink-0 flex-col gap-0.5 px-4"
           disabled={busy || missing > 0}
           onClick={onBuy}
-          aria-label={t('{action}: {name} za {price} FitCoins', { action: label.buy, name: tv(item.name), price: item.price })}
+          aria-label={t('{action}: {name} za {price} FitCoinów', { action: label.buy, name: tv(item.name), price: item.price })}
         >
           <span className="text-[11px] font-semibold leading-none">{label.buy}</span>
           <span className="flex items-center gap-1 text-[15px] font-bold leading-none tabular-nums">

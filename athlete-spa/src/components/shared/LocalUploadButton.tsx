@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { Loader2, Upload } from 'lucide-react';
+import { Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { uploadClientFiles, type UploadedFile } from '@/lib/upload';
 import { t } from '@/i18n';
@@ -52,11 +52,9 @@ export function LocalUploadButton({
         type="button"
         variant="outline"
         className="w-full"
-        disabled={disabled || busy}
-        onClick={() => inputRef.current?.click()}
-      >
-        {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-        {busy ? t('Przesyłanie...') : label}
+        disabled={disabled}
+        onClick={() => inputRef.current?.click()} loading={busy}>{!busy && <Upload className="h-4 w-4" />}
+        {busy ? t('Przesyłanie…') : label}
       </Button>
       <input
         ref={inputRef}

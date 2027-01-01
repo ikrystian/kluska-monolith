@@ -9,8 +9,9 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-import { Section } from '@/components/trainers/TrainerProfileSections';
+import { Section, Testimonials, type Testimonial } from '@/components/trainers/TrainerProfileSections';
 import { formatDate, formatDecimal, plural, t } from '@/i18n';
+import { EmptyState } from '@/components/ui/section';
 
 interface TrainerReview {
   id: string;
@@ -48,7 +49,7 @@ function Stars({ value, className }: { value: number; className?: string }) {
  * Opinie o trenerze. Każdy je widzi; dodać (albo zmienić) może tylko podopieczny
  * przypisany do tego trenera.
  */
-export function TrainerReviews({ trainerId, canReview }: { trainerId: string; canReview: boolean }) {
+export function TrainerReviews({ trainerId, canReview, testimonials = [] }: { trainerId: string; canReview: boolean; /** Quotes the trainer put on the card; they close the same section. */ testimonials?: Testimonial[] }) {
   const { data, mutate, isLoading } = useSWR<ReviewsResponse>(reviewsKey(trainerId), jsonFetcher);
   const { toast } = useToast();
   const mine = data?.reviews.find(review => review.mine);
@@ -92,7 +93,7 @@ export function TrainerReviews({ trainerId, canReview }: { trainerId: string; ca
   };
 
   return (
-    <Section title={t('Co mówią podopieczni')}>
+    <Section title={t('Opinie podopiecznych')}>
       {data && data.count > 0 && data.average !== null && (
         <div className="mb-4 flex items-end gap-3">
           <span className="num text-[3.25rem]">{formatDecimal(data.average, 1)}</span>
@@ -154,10 +155,8 @@ export function TrainerReviews({ trainerId, canReview }: { trainerId: string; ca
 
       {isLoading && !data && <Skeleton className="h-24 rounded-md" />}
 
-      {data && data.reviews.length === 0 && (
-        <p className="font-deck text-[1.0625rem] leading-snug text-muted-foreground">
-          {t('Nie ma jeszcze opinii o tym trenerze.')}
-        </p>
+      {data && data.reviews.length === 0 && testimonials.length === 0 && (
+        <EmptyState title={t('Brak opinii')} description={t('Nie ma jeszcze opinii o tym trenerze.')} />
       )}
 
       {data && data.reviews.length > 0 && (
@@ -177,6 +176,13 @@ export function TrainerReviews({ trainerId, canReview }: { trainerId: string; ca
             </li>
           ))}
         </ul>
+      )}
+
+      {testimonials.length > 0 && (
+        <div className={cn(data && data.reviews.length > 0 && 'mt-5')}>
+          <p className="eyebrow mb-3">{t('Wybrane przez trenera')}</p>
+          <Testimonials items={testimonials} />
+        </div>
       )}
     </Section>
   );

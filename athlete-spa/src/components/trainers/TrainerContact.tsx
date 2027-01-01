@@ -53,7 +53,7 @@ export function ContactActions({ trainerId, isMine, pending, card, onInquire, co
         {pending ? <CheckCircle2 className="h-4 w-4 shrink-0" /> : <Send className="h-4 w-4 shrink-0" />}
         <span className="truncate">{label}</span>
       </Button>
-      <Button asChild variant="outline" className={cn(height, 'shrink-0 px-4')} aria-label={t('Napisz na czacie')}>
+      <Button asChild variant="outline" className={cn(height, 'shrink-0 px-4')} aria-label={t('Napisz do trenera')}>
         <Link to={chat}>
           <MessageSquare className="h-4 w-4" />
           <span className={cn('ml-2', pending ? '' : 'hidden')}>{t('Czat')}</span>

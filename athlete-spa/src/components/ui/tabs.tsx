@@ -14,7 +14,8 @@ const TabsList = React.forwardRef<
   <TabsPrimitive.List
     ref={ref}
     className={cn(
-      "inline-flex h-11 items-stretch justify-center border-b border-border text-muted-foreground",
+      // Labels keep a gap and scroll sideways when they do not fit, instead of running into each other.
+      "no-scrollbar flex h-11 w-full items-stretch gap-4 overflow-x-auto text-muted-foreground shadow-[inset_0_-1px_0_hsl(var(--border))]",
       className
     )}
     {...props}
@@ -29,7 +30,7 @@ const TabsTrigger = React.forwardRef<
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      "font-label -mb-px inline-flex items-center justify-center whitespace-nowrap border-b-2 border-transparent px-3 text-[11px] font-bold ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 active:text-foreground data-[state=active]:border-foreground data-[state=active]:text-foreground",
+      "font-label inline-flex flex-auto items-center justify-center whitespace-nowrap border-b-2 border-transparent px-0.5 text-[11px] font-bold ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 active:text-foreground data-[state=active]:border-foreground data-[state=active]:text-foreground",
       className
     )}
     {...props}

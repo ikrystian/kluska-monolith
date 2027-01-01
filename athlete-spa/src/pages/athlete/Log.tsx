@@ -5,7 +5,7 @@ import { useState, useEffect, useMemo, useRef, useCallback, memo, Fragment, type
 import { useForm, useFieldArray, useWatch, FormProvider, useFormContext, type Control, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { PlusCircle, Trash2, Copy, Loader2, ArrowLeft, ArrowRight, Play, ChevronDown, LayoutList, GalleryHorizontal, Check, Timer, AlertCircle, Minus, Plus, X, House, Flame } from 'lucide-react';
+import { PlusCircle, Trash2, Copy, ChevronLeft, ArrowRight, Play, ChevronDown, LayoutList, GalleryHorizontal, Check, Timer, AlertCircle, Minus, Plus, X, House, Flame } from 'lucide-react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { Button } from '@/components/ui/button';
@@ -58,7 +58,6 @@ import { haptic } from '@/lib/haptics';
 import { prepareWorkoutNotification } from '@/lib/workout-notification';
 import { isSpotifyWidgetEnabled } from '@/lib/app-permissions';
 import { PlateCalculator } from '@/components/workout/PlateCalculator';
-import { rpeToRir } from '@/components/workout/RpeSelector';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ExerciseHistoryBadge } from '@/components/workout/ExerciseProgressIndicator';
 import { SpotifyWidget } from '@/components/workout/SpotifyWidget';
@@ -66,7 +65,7 @@ import { ExerciseThumb } from '@/components/shared/exercises/ExerciseCardParts';
 import { AddExerciseSheet } from '@/components/workout/AddExerciseSheet';
 import { EmptyWorkout } from '@/components/workout/EmptyWorkout';
 import { exercisesLabel } from '@/lib/plural';
-import { formatDate, t, tv } from '@/i18n';
+import { formatDate, t, tv, formatNumber } from '@/i18n';
 import { CarouselWorkoutView } from '@/components/workout/CarouselWorkoutView';
 import { SetActionsSheet, SetNumberMark } from '@/components/workout/SetActionsSheet';
 import { SET_NOTE_MAX_LENGTH, describeSet, dropSetFrom } from '@/lib/set-actions';
@@ -81,6 +80,8 @@ import { uploadClientFiles } from '@/lib/upload';
 import { SegmentedControl } from '@/components/ui/segmented';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Progress } from '@/components/ui/progress';
+import { Skeleton } from '@/components/ui/skeleton';
+import { RirPicker, rpeToRir } from '@/components/workout/RirPicker';
 
 /** The photo is an extra: past this the workout is saved without it. */
 const PHOTO_TIMEOUT_MS = 45_000;
@@ -201,7 +202,7 @@ function ElapsedClock({ startTime }: { startTime: Date }) {
     return () => clearInterval(id);
   }, []);
   const seconds = Math.max(0, Math.round((Date.now() - startTime.getTime()) / 1000));
-  return <span className="font-display text-[1.875rem] font-bold leading-none tabular-nums">{formatSeconds(seconds)}</span>;
+  return <span className="num text-[1.875rem]">{formatSeconds(seconds)}</span>;
 }
 
 /**
@@ -230,7 +231,7 @@ function RestCountdown({ deadline, totalDuration, children }: { deadline: number
       {/* Moves for the whole rest, so it scales (compositor only) instead of changing width (layout every frame). */}
       <div className="absolute inset-0 origin-left bg-black/15 transition-transform duration-1000 ease-linear" style={{ transform: `scaleX(${progress})` }} />
       <div className="relative flex items-center gap-2 py-2 pl-4 pr-2">
-        <span className="font-display text-[2.5rem] font-bold leading-none tabular-nums">{formatSeconds(remaining)}</span>
+        <span className="num text-[2.5rem]">{formatSeconds(remaining)}</span>
         {children}
       </div>
     </div>
@@ -367,7 +368,7 @@ function WorkoutBuilderView({ initialData, onStart, onCancel }: { initialData: L
             aria-label={t('Wróć')}
             className="press -ml-2 grid h-11 w-11 shrink-0 place-items-center rounded-full active:bg-secondary"
           >
-            <ArrowLeft className="h-5 w-5" />
+            <ChevronLeft className="h-5 w-5" />
           </button>
           <FormField
             control={form.control}
@@ -401,14 +402,14 @@ function WorkoutBuilderView({ initialData, onStart, onCancel }: { initialData: L
                   return (
                     <motion.div key={field.id} {...listItemMotion}>
                       <div className="flex items-center gap-3 py-2.5 pl-3.5 pr-1.5">
-                        <span className="w-5 shrink-0 text-center font-display text-xl font-bold tabular-nums text-muted-foreground">
+                        <span className="w-5 shrink-0 text-center num text-xl text-muted-foreground">
                           {index + 1}
                         </span>
                         <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-secondary">
                           {exerciseDetails && <ExerciseThumb exercise={exerciseDetails} iconClassName="h-5 w-5" />}
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="line-clamp-2 text-[15px] font-semibold leading-tight">{exerciseDetails?.name || (isLoadingExercises ? t('Ładowanie...') : t('Nieznane ćwiczenie'))}</p>
+                          <p className="line-clamp-2 text-[15px] font-semibold leading-tight">{exerciseDetails?.name || (isLoadingExercises ? t('Ładowanie…') : t('Nieznane ćwiczenie'))}</p>
                           <SupersetBadge label={builderLabels[index]} className="mt-1" />
                           <p className="truncate text-xs text-muted-foreground">
                             {exerciseDetails?.mainMuscleGroups?.map(mg => tv(mg.name)).join(', ') || t('Ogólnorozwojowe')}
@@ -471,7 +472,7 @@ function ExerciseRail({ statuses, activeIndex, onSelect }: {
               aria-label={t('Ćwiczenie {number}: {name}', { number: i + 1, name: status.name })}
               aria-current={isActive}
               className={cn(
-                'flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full font-display text-lg font-bold tabular-nums transition-colors press',
+                'flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full num text-lg transition-colors press',
                 isActive
                   ? 'bg-foreground px-3.5 text-background'
                   : status.isComplete
@@ -837,11 +838,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
 
     if (invalidExercises.length > 0) {
       console.error('Invalid exercises found (missing exerciseId):', invalidExercises);
-      toast({
-        title: t('Błąd'),
-        description: t('Niektóre ćwiczenia nie mają prawidłowych identyfikatorów. Spróbuj dodać je ponownie.'),
-        variant: 'destructive',
-      });
+      toast({ title: t('Niektóre ćwiczenia nie mają prawidłowych identyfikatorów. Spróbuj dodać je ponownie.'), variant: 'destructive' });
       onFinishWorkout();
       return;
     }
@@ -1027,11 +1024,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
 
     if (saved.state === 'refused') {
       console.error('Error saving workout:', saved.status, saved.message);
-      toast({
-        title: t('Błąd'),
-        description: t('Nie udało się zapisać treningu.'),
-        variant: 'destructive',
-      });
+      toast({ title: t('Nie udało się zapisać treningu'), variant: 'destructive' });
       return;
     }
 
@@ -1047,7 +1040,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
 
     const archivedPlan = (saved.data as { archivedPlan?: { name?: string } } | undefined)?.archivedPlan;
     toast({
-      title: archivedPlan ? t('Plan ukończony!') : t('Trening Zapisany!'),
+      title: archivedPlan ? t('Plan ukończony!') : t('Trening zapisany!'),
       description: archivedPlan
         ? t('Plan „{name}” trafił do archiwum w zakładce „Mój program”.', { name: archivedPlan.name ?? '' })
         : t('{name} został zapisany w Twojej historii.', { name: data.workoutName }),
@@ -1120,8 +1113,8 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
           }, (errors) => {
             console.error("Validation errors:", errors);
             toast({
-              title: t('Błąd walidacji'),
-              description: t('Sprawdź czy wszystkie wymagane pola są wypełnione poprawnie.'),
+              title: t('Nie zapisano treningu'),
+              description: t('Uzupełnij pola zaznaczone na czerwono.'),
               variant: "destructive",
             });
           })} className="flex flex-col h-full">
@@ -1135,7 +1128,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                     haptic('tap');
                     setIsHeaderExpanded(expanded => !expanded);
                   }}
-                  className="min-w-0 flex-1 text-left active:opacity-70"
+                  className="min-w-0 flex-1 press text-left"
                   aria-expanded={isHeaderExpanded}
                   aria-label={t('Ustawienia treningu')}
                 >
@@ -1160,7 +1153,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                 />
 
                 <ElapsedClock startTime={startTime} />
-                <Button type="submit" size="sm" variant="volt">
+                <Button type="submit" size="sm">
                   {t('Zakończ')}
                 </Button>
               </div>
@@ -1243,7 +1236,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                       disabled={activeExerciseIndex === 0 || fields.length === 0}
                       onClick={() => setActiveExerciseIndex(prev => prev - 1)}
                     >
-                      <ArrowLeft className="h-5 w-5" />
+                      <ChevronLeft className="h-5 w-5" />
                     </Button>
 
                     <AddExerciseSheet onAddExercise={handleAddExercise} />
@@ -1254,7 +1247,7 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
                       aria-label={t('Następne ćwiczenie')}
                       disabled={activeExerciseIndex === fields.length - 1 || fields.length === 0}
                       onClick={() => setActiveExerciseIndex(prev => prev + 1)}
-                      className="h-11 min-w-0 flex-1 justify-between gap-2 px-3 text-sm"
+                      className="min-w-0 flex-1 justify-between px-3 text-sm"
                     >
                       <span className="truncate">
                         {exerciseNameAt(activeExerciseIndex + 1) ?? t('To ostatnie')}
@@ -1313,15 +1306,13 @@ function ActiveWorkoutView({ initialWorkout, onFinishWorkout, initialLogId, sour
 }
 
 const SET_CONFETTI_COLORS = [
-  '#a3e635', // bright lime
-  '#f97316', // vivid orange
-  '#3b82f6', // electric blue
-  '#facc15', // gold
-  '#ec4899', // magenta
-  '#10b981', // emerald
+  'hsl(var(--lime))',
+  'hsl(var(--primary))',
+  'hsl(var(--run))',
+  'hsl(var(--gold))',
+  'hsl(var(--social))',
+  'hsl(var(--success))',
 ];
-
-const RIR_OPTIONS = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4] as const;
 
 interface ConfettiParticle {
   x: number;
@@ -1471,14 +1462,7 @@ function RirButton({
   isActive: boolean;
 }) {
   const [open, setOpen] = useState(false);
-  const hasValue = value !== undefined && value !== null && Number(value) > 0;
-  const rir = hasValue ? Math.max(0, Math.round((10 - Number(value)) * 10) / 10) : null;
-
-  const handleSelectRir = (nextRir: number) => {
-    haptic('tap');
-    onChange(rir === nextRir ? undefined : 10 - nextRir);
-    setOpen(false);
-  };
+  const rir = value ? rpeToRir(Number(value)) : null;
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -1493,7 +1477,7 @@ function RirButton({
           className={cn(
             'flex h-11 w-full flex-col items-center justify-center rounded-xl transition-[transform,background-color,border-color] press',
             rir !== null
-              ? 'bg-primary/15 text-primary ring-1 ring-primary/30'
+              ? 'bg-secondary text-foreground'
               : isActive
                 ? 'border border-border/80 bg-background text-muted-foreground'
                 : 'bg-secondary text-muted-foreground'
@@ -1501,66 +1485,27 @@ function RirButton({
         >
           {rir !== null ? (
             <>
-              <span className="font-display text-base font-bold leading-none tabular-nums">{rir}</span>
-              <span className="mt-0.5 text-[8px] font-bold uppercase leading-none tracking-wider opacity-75">RIR</span>
+              <span className="num text-lg">{formatNumber(rir)}</span>
+              <span className="text-[11px] font-semibold leading-none">RIR</span>
             </>
           ) : (
-            <span className="text-[11px] font-semibold uppercase tracking-wide">RIR</span>
+            <span className="text-[11px] font-semibold">RIR</span>
           )}
         </button>
       </PopoverTrigger>
       <PopoverContent
         align="end"
         side="top"
-        className="w-64 p-3"
+        className="w-72 p-3"
         onPointerDown={(e) => e.stopPropagation()}
       >
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <div>
-            <p className="text-xs font-semibold">{t('RIR (powtórzenia w zapasie)')}</p>
-            <p className="text-[11px] text-muted-foreground">
-              {rir !== null ? rpeToRir(10 - rir) : t('Ile powtórzeń zostało?')}
-            </p>
-          </div>
-          {rir !== null && (
-            <button
-              type="button"
-              onClick={() => {
-                haptic('tap');
-                onChange(undefined);
-                setOpen(false);
-              }}
-              className="press rounded-lg px-2 py-1 text-[11px] font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
-            >
-              {t('Wyczyść')}
-            </button>
-          )}
-        </div>
-        <div className="grid grid-cols-3 gap-1.5">
-          {RIR_OPTIONS.map((option) => {
-            const selected = rir === option;
-            return (
-              <button
-                key={option}
-                type="button"
-                onClick={() => handleSelectRir(option)}
-                className={cn(
-                  'flex h-10 flex-col items-center justify-center rounded-xl border text-sm font-bold tabular-nums transition-all press',
-                  selected
-                    ? 'border-foreground bg-foreground text-background'
-                    : 'border-border/60 bg-secondary/40 text-foreground hover:bg-secondary'
-                )}
-              >
-                <span className="leading-none">{option}</span>
-                {option === 0 && (
-                  <span className={cn('mt-0.5 text-[9px] font-medium leading-none', selected ? 'text-background/85' : 'text-muted-foreground')}>
-                    {t('upadek')}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+        <RirPicker
+          value={value}
+          onChange={next => {
+            onChange(next);
+            setOpen(false);
+          }}
+        />
       </PopoverContent>
     </Popover>
   );
@@ -1647,7 +1592,7 @@ function SetStepperInput({
           onChange(e);
           onStep();
         }}
-        className="h-full w-full min-w-0 rounded-none border-0 bg-transparent px-0 text-center font-display text-[1.125rem] font-bold leading-none tabular-nums focus-visible:border-0 sm:text-[1.375rem] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        className="h-full w-full min-w-0 rounded-none border-0 bg-transparent px-0 text-center num text-[1.125rem] focus-visible:border-0 sm:text-[1.375rem] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
       <button
         type="button"
@@ -1968,7 +1913,7 @@ const ExerciseCard = memo(function ExerciseCard({ index, exerciseDetails, onRemo
 
   const inputClass = (isActive: boolean, hasError: boolean, isCompleted: boolean) =>
     cn(
-      'h-11 rounded-xl px-1 text-center font-display text-[1.5rem] font-bold tabular-nums',
+      'h-11 rounded-xl px-1 text-center num text-[1.5rem]',
       isCompleted && 'bg-transparent',
       isActive && 'bg-background ring-1 ring-primary/60',
       hasError && 'ring-1 ring-destructive'
@@ -2027,7 +1972,7 @@ const ExerciseCard = memo(function ExerciseCard({ index, exerciseDetails, onRemo
       <div className="flex items-start gap-1 pb-3 pt-1">
         <div className="min-w-0 flex-1">
           <h2 className="line-clamp-2 font-display text-xl font-bold uppercase leading-[1]">
-            {exerciseDetails?.name || (isLoadingExercises ? t('Ładowanie...') : t('Wybierz ćwiczenie'))}
+            {exerciseDetails?.name || (isLoadingExercises ? t('Ładowanie…') : t('Wybierz ćwiczenie'))}
           </h2>
           {(tempo || exerciseHistory) && (
             <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-muted-foreground">
@@ -2046,7 +1991,7 @@ const ExerciseCard = memo(function ExerciseCard({ index, exerciseDetails, onRemo
             aria-label={t('Dodaj serie rozgrzewkowe')}
             title={t('Dodaj serie rozgrzewkowe')}
             onClick={handleAddWarmup}
-            className="press grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-border/60 text-food active:bg-secondary"
+            className="press hit grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-border/60 text-food active:bg-secondary"
           >
             <Flame className="h-4 w-4" />
           </button>
@@ -2054,7 +1999,7 @@ const ExerciseCard = memo(function ExerciseCard({ index, exerciseDetails, onRemo
         {exerciseType === 'weight' && <PlateCalculator targetWeight={heaviestPlannedWeight} />}
         <ConfirmDialog
           trigger={
-            <button type="button" aria-label={t('Usuń ćwiczenie')} className="press grid h-9 w-9 shrink-0 place-items-center rounded-xl text-muted-foreground active:bg-secondary">
+            <button type="button" aria-label={t('Usuń ćwiczenie')} className="press hit grid h-10 w-10 shrink-0 place-items-center rounded-xl text-muted-foreground active:bg-secondary">
               <Trash2 className="h-4 w-4" />
             </button>
           }
@@ -2078,7 +2023,7 @@ const ExerciseCard = memo(function ExerciseCard({ index, exerciseDetails, onRemo
               type="button"
               aria-label={t('Skróć przerwę o 15 sekund')}
               onClick={() => handleRestChange(-15)}
-              className="press grid h-8 w-8 place-items-center rounded-lg text-muted-foreground active:bg-background"
+              className="press hit grid h-8 w-8 place-items-center rounded-lg text-muted-foreground active:bg-background"
             >
               <Minus className="h-3.5 w-3.5" />
             </button>
@@ -2087,7 +2032,7 @@ const ExerciseCard = memo(function ExerciseCard({ index, exerciseDetails, onRemo
               type="button"
               aria-label={t('Wydłuż przerwę o 15 sekund')}
               onClick={() => handleRestChange(15)}
-              className="press grid h-8 w-8 place-items-center rounded-lg text-muted-foreground active:bg-background"
+              className="press hit grid h-8 w-8 place-items-center rounded-lg text-muted-foreground active:bg-background"
             >
               <Plus className="h-3.5 w-3.5" />
             </button>
@@ -2099,12 +2044,15 @@ const ExerciseCard = memo(function ExerciseCard({ index, exerciseDetails, onRemo
 
       <div className="rounded-xl bg-card p-1.5">
         {/* Column labels mirror the set rows below */}
-        <div className={cn('font-label grid items-center gap-1 px-0.5 pb-1.5 pt-1 text-center text-[9px] font-bold tracking-[0.02em] text-muted-foreground [&>span]:truncate', gridColumns)}>
+        <div className={cn('font-label grid items-center gap-1 px-0.5 pb-1.5 pt-1 text-center text-[11px] font-bold tracking-[0.02em] text-muted-foreground [&>span]:truncate', gridColumns)}>
           <span title={t('Seria')}>
             <span aria-hidden>#</span>
             <span className="sr-only">{t('Seria')}</span>
           </span>
-          <span>{t('Ostatnio')}</span>
+          <span title={t('Ostatnio')}>
+            <span aria-hidden>{t('Ost.')}</span>
+            <span className="sr-only">{t('Ostatnio')}</span>
+          </span>
           {exerciseType === 'weight' ? (
             <>
               <span>kg</span>
@@ -2416,7 +2364,7 @@ export default function LogWorkoutPage() {
   const [planDay, setPlanDay] = useState<PlanDayRef | null>(null);
   const { data: fetchedWorkout, error: workoutError } = useDoc<Workout>('workouts', workoutId);
   const { data: specificWorkoutLog } = useDoc<WorkoutLog>('workoutLogs', logId);
-  const { data: fetchedLog, error: repeatedLogError } = useDoc<WorkoutLog>('workoutLogs', historyId);
+  const { data: fetchedLog, error: repeatedLogError, isLoading: isLoadingRepeated } = useDoc<WorkoutLog>('workoutLogs', historyId);
   // Without a network the template or workout is taken from the list it was opened from.
   const preselectedWorkout = useMemo(
     () => fetchedWorkout ?? (workoutError ? findCachedDoc<Workout>('workouts', workoutId) : null),
@@ -2636,7 +2584,7 @@ export default function LogWorkoutPage() {
 
   const handleStartEmpty = () =>
     handleStartBuilder({
-      workoutName: t('Trening {date}', { date: formatDate(new Date(), 'd.MM') }),
+      workoutName: t('Trening {date}', { date: formatDate(new Date(), 'd MMMM') }),
       exerciseSeries: [],
       level: TrainingLevel.Intermediate
     });
@@ -2686,10 +2634,12 @@ export default function LogWorkoutPage() {
     )
   }
 
-  if (historyId && !repeatedLogError) {
+  if (historyId && (isLoadingRepeated || repeatedLog)) {
     return (
-      <div className="flex h-full items-center justify-center">
-        <Loader2 className="h-7 w-7 animate-spin text-muted-foreground" />
+      <div className="page space-y-4" aria-busy="true">
+        <Skeleton className="h-10 w-2/3" />
+        <Skeleton className="h-40 w-full rounded-2xl" />
+        <Skeleton className="h-40 w-full rounded-2xl" />
       </div>
     );
   }

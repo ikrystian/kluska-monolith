@@ -1,5 +1,4 @@
 import { useState, type ReactNode } from 'react';
-import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SegmentedControl } from '@/components/ui/segmented';
@@ -14,6 +13,7 @@ import { REMINDER_INTERVALS, getWaterReminderSettings, setWaterReminderSettings 
 import { haptic } from '@/lib/haptics';
 import { isLocalRemindersSupported, syncWaterReminders } from '@/lib/local-reminders';
 import { formatNumber, plural, t } from '@/i18n';
+import { Label } from '@/components/ui/label';
 
 interface HydrationSettingsSheetProps {
   open: boolean;
@@ -36,7 +36,7 @@ function Group({ label, children }: { label: string; children: ReactNode }) {
 export function HydrationSettingsSheet({ open, onOpenChange, ...props }: HydrationSettingsSheetProps) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" onOpenAutoFocus={event => event.preventDefault()}>
+      <SheetContent onOpenAutoFocus={event => event.preventDefault()}>
         <SettingsForm {...props} onClose={() => onOpenChange(false)} />
       </SheetContent>
     </Sheet>
@@ -80,7 +80,7 @@ function SettingsForm({ hydration, reminderState, onClose }: Omit<HydrationSetti
 
   const timeField = (key: 'from' | 'to', label: string) => (
     <label className="min-w-0 flex-1">
-      <span className="mb-1 block text-xs font-semibold text-muted-foreground">{label}</span>
+      <Label asChild className="mb-2 block"><span>{label}</span></Label>
       <Input
         type="time"
         value={minutesToTime(reminders[key])}
@@ -95,7 +95,7 @@ function SettingsForm({ hydration, reminderState, onClose }: Omit<HydrationSetti
 
   return (
     <div className="space-y-6">
-      <SheetHeader className="text-left">
+      <SheetHeader>
         <SheetTitle>{t('Ustawienia nawodnienia')}</SheetTitle>
         <SheetDescription className="sr-only">{t('Cel, porcje i przypomnienia')}</SheetDescription>
       </SheetHeader>
@@ -182,8 +182,7 @@ function SettingsForm({ hydration, reminderState, onClose }: Omit<HydrationSetti
         )}
       </Group>
 
-      <Button type="button" className="w-full" onClick={() => void save()} disabled={isSaving || invalidWindow}>
-        {isSaving && <Loader2 className="animate-spin" />}
+      <Button type="button" className="w-full" onClick={() => void save()} disabled={invalidWindow} loading={isSaving}>
         {t('Zapisz')}
       </Button>
     </div>

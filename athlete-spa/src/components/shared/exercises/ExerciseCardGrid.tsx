@@ -46,7 +46,7 @@ export function ExerciseCardGrid({
     >
       {/* Media */}
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted">
-        <div className="absolute inset-0 transition-transform duration-300 group-hover:scale-105">
+        <div className="absolute inset-0 transition-transform duration-300">
           <ExerciseThumb exercise={exercise} iconClassName="h-10 w-10" />
         </div>
 
@@ -62,8 +62,8 @@ export function ExerciseCardGrid({
             <FavoriteButton
               active={isFavorite}
               onToggle={() => onToggleFavorite(exercise)}
-              className="bg-card h-7 w-7 hover:bg-background/80"
-              iconClassName="h-3.5 w-3.5"
+              className="bg-card h-9 w-9"
+              iconClassName="h-4 w-4"
             />
           )}
           <ExerciseActionsMenu
@@ -74,7 +74,7 @@ export function ExerciseCardGrid({
             onEdit={onEdit}
             onDelete={onDelete}
             onShowProgress={onShowProgress}
-            triggerClassName="bg-card h-7 w-7 hover:bg-background/80"
+            triggerClassName="bg-card h-9 w-9"
           />
         </div>
 

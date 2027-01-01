@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Navigate, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { refreshAllVisible } from '@/lib/cache-invalidation';
-import { Loader2 } from 'lucide-react';
+import { Loader2, UserX } from 'lucide-react';
 import { AppHeader } from '@/components/header';
 import { useUser } from '@/lib/db-hooks';
 import { BottomNav } from '@/components/bottom-nav';
@@ -19,6 +19,8 @@ import { StatsWidgetBridge } from '@/components/rewards/StatsWidgetBridge';
 import { UserProfileProvider, useUserProfile } from '@/contexts/UserProfileContext';
 import { useAuth, ONBOARDING_PENDING_KEY, ONBOARDING_SKIPPED_KEY } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/section';
+import { LoadError } from '@/components/ui/states';
 import { AnimatedOutlet } from '@/components/motion';
 import { useAndroidBackButton } from '@/hooks/useAndroidBackButton';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
@@ -43,24 +45,29 @@ function WrongRoleScreen() {
   const navigate = useNavigate();
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-4 p-6 text-center">
-      <p className="text-lg font-semibold">{t('Ten panel jest przeznaczony dla kont sportowców i trenerów.')}</p>
-      <p className="text-muted-foreground">{t('Zaloguj się na konto sportowca lub trenera, aby kontynuować.')}</p>
-      <Button
-        onClick={() => {
-          logout();
-          navigate('/login');
-        }}
-      >
-        {t('Wyloguj się')}
-      </Button>
+    <div className="page flex min-h-dvh flex-col justify-center">
+      <EmptyState
+        icon={UserX}
+        title={t('Inne konto')}
+        description={t('Ten panel jest przeznaczony dla kont sportowców i trenerów.')}
+        action={
+          <Button
+            onClick={() => {
+              logout();
+              navigate('/login');
+            }}
+          >
+            {t('Wyloguj się')}
+          </Button>
+        }
+      />
     </div>
   );
 }
 
 function AthleteLayoutContent() {
   const { user, isUserLoading } = useUser();
-  const { userProfile, isLoading: isProfileLoading } = useUserProfile();
+  const { userProfile, isLoading: isProfileLoading, error: profileError, refetch: refetchProfile } = useUserProfile();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -146,6 +153,15 @@ function AthleteLayoutContent() {
     return null;
   }
 
+  // Without the profile the role is unknown, which is not the same as a wrong one.
+  if (!userProfile && profileError) {
+    return (
+      <div className="page flex min-h-dvh flex-col justify-center">
+        <LoadError onRetry={refetchProfile} />
+      </div>
+    );
+  }
+
   if (userProfile?.role !== 'athlete' && userProfile?.role !== 'trainer') {
     return <WrongRoleScreen />;
   }
@@ -183,7 +199,10 @@ function AthleteLayoutContent() {
         {isTablet && <SidePane path={getSidePanePath(location.pathname)} />}
         <main
           ref={setChromeRoot}
-          className="group/chrome app-column relative flex h-dvh flex-col overflow-hidden bg-background"
+          className={cn(
+            'group/chrome app-column relative flex h-dvh flex-col overflow-hidden bg-background',
+            isActiveWorkoutSession ? '[--content-top:env(safe-area-inset-top)]' : '[--content-top:var(--app-top)]'
+          )}
         >
           {snow && <WinterAmbientGlow />}
           {!isActiveWorkoutSession && <AppHeader />}
@@ -197,10 +216,10 @@ function AthleteLayoutContent() {
             ref={scrollRef}
             id="outlet"
             className={cn(
-              'relative z-10 min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-[var(--outlet-clearance)]',
+              'relative z-10 min-h-0 flex-1 overflow-y-auto overflow-x-hidden pb-[var(--outlet-clearance)] pt-[var(--content-top)] [#offline-strip~&]:pt-0',
               isActiveWorkoutSession
-                ? 'pt-[env(safe-area-inset-top)] [--outlet-clearance:env(safe-area-inset-bottom)]'
-                : 'pt-[var(--app-top)] [--outlet-clearance:var(--app-bottom)] has-[~#mini-player]:[--outlet-clearance:calc(var(--app-bottom)+4rem)]'
+                ? '[--outlet-clearance:env(safe-area-inset-bottom)]'
+                : '[--outlet-clearance:var(--app-bottom)] has-[~#mini-player]:[--outlet-clearance:calc(var(--app-bottom)+4rem)]'
             )}
           >
             {/* h-full so pages that build their own internal scroll region

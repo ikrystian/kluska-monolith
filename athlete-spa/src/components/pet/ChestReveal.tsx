@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { haptic } from '@/lib/haptics';
 import type { ChestLoot } from '@/models/types/pet';
-import { formatNumber, t, tv } from '@/i18n';
+import { t, tv, plural } from '@/i18n';
 import { ChestArt, type ChestState } from './ChestArt';
 import { CoinStackArt, ItemArt } from './ItemArt';
 import { FurnitureThumb, RoomThumb } from './PetRoom';
@@ -65,7 +65,7 @@ export function ChestReveal({ loot, onClose }: { loot: ChestLoot; onClose: () =>
         <motion.div className="mt-6 w-full" initial={false} animate={{ opacity: shown ? 1 : 0, y: shown ? 0 : 12 }} transition={{ delay: shown ? 0.25 : 0 }}>
           <p className="eyebrow">{t('W skrzyni było')}</p>
           <p className="font-poster mt-2 text-[2.5rem]">
-            {loot.kind === 'coins' ? `${formatNumber(loot.amount)} FitCoins` : `${tv(loot.name)}${loot.qty > 1 ? ` ×${loot.qty}` : ''}`}
+            {loot.kind === 'coins' ? plural(loot.amount, 'FitCoin', 'FitCoiny', 'FitCoinów') : `${tv(loot.name)}${loot.qty > 1 ? ` ×${loot.qty}` : ''}`}
           </p>
           <Button className="mt-5 w-full" onClick={onClose} disabled={!shown}>
             {loot.kind === 'coins' ? t('Super') : t('Zobacz na półce')}

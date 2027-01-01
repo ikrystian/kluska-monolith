@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { CloudDownload, Film, Loader2, Trash2 } from 'lucide-react';
+import { CloudDownload, Film, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Switch } from '@/components/ui/switch';
@@ -113,14 +113,14 @@ export function OfflineDataSection() {
         description={meta?.withAnimations ? t('{status} · z animacjami', { status }) : status}
         disabled={!ready}
         control={
-          <Button
+          <Button loading={downloading}
             type="button"
             size="sm"
             variant={meta ? 'secondary' : 'default'}
             disabled={!ready || downloading}
             onClick={() => void downloadOfflineExercises({ withAnimations })}
           >
-            {downloading ? <Loader2 className="h-4 w-4 animate-spin" /> : meta ? t('Aktualizuj') : t('Pobierz')}
+            {meta ? t('Aktualizuj') : t('Pobierz')}
           </Button>
         }
       />

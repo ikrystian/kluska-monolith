@@ -11,6 +11,7 @@ import { ThemeProvider } from '@/components/theme-provider';
 import { useTheme } from 'next-themes';
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { Toaster } from 'react-hot-toast';
+import { t } from '@/i18n';
 import { FullScreenFallback } from '@/components/route-fallback';
 import { NativePushBridge } from '@/components/native-push-bridge';
 import { NativeRunBridge } from '@/components/native-run-bridge';
@@ -29,6 +30,7 @@ import { RequireRole } from '@/components/role-gate';
 import DashboardPage from '@/pages/athlete/Dashboard';
 import { useHalloween } from '@/hooks/useHalloween';
 import { useSnow } from '@/hooks/useSnow';
+import { toast } from '@/hooks/use-toast';
 
 // On screen 12 days a year — no reason for everyone to download it at startup.
 const HalloweenScene = lazy(() =>
@@ -126,6 +128,15 @@ function LegacyProfileRedirect() {
 }
 
 /** `/athlete/calendar` merged into `/athlete/history`; preserves `?date=` and other query params. */
+/** An address that leads nowhere opens the home screen and says why. */
+function UnknownAddress() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    if (pathname !== '/') toast({ id: 'unknown-address', title: t('Nie ma takiego ekranu'), description: t('Otwieramy stronę główną.') });
+  }, [pathname]);
+  return <Navigate to="/athlete/dashboard" replace />;
+}
+
 function LegacyCalendarRedirect() {
   const { search } = useLocation();
   return <Navigate to={{ pathname: '/athlete/history', search }} replace />;
@@ -296,7 +307,7 @@ export default function App() {
                 <Route path="workouts/:id/edit" element={<WorkoutEditPage />} />
               </Route>
 
-              <Route path="*" element={<Navigate to="/athlete/dashboard" replace />} />
+              <Route path="*" element={<UnknownAddress />} />
             </Routes>
           </Suspense>
           <HalloweenOverlay />

@@ -6,7 +6,7 @@ import { IntervalsSection, UnfinishedIntervalBanner } from '@/components/interva
 import { StartRunDialog } from '@/components/running/StartRunDialog';
 import { TourAnchor } from '@/components/tour/TourAnchor';
 import { Button } from '@/components/ui/button';
-import { EmptyState, SectionHeader } from '@/components/ui/section';
+import { EmptyState, SectionHeader, GroupHeader } from '@/components/ui/section';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Skeleton } from '@/components/ui/skeleton';
 import { MuscleRecovery } from '@/components/workout/MuscleRecovery';
@@ -27,6 +27,7 @@ import { PlanCarousel, PlanCoverCard } from './PlanCovers';
 import { PlanStagesAccordion } from './PlanWeekDays';
 import { RowAction, RowButton, RowList } from './TrainingRow';
 import { WorkoutPreviewSheet } from './WorkoutPreviewSheet';
+import { LoadError } from '@/components/ui/states';
 
 /** The screen shows a few of each; the rest is one tap away on its own screen. */
 const TEMPLATES_LIMIT = 3;
@@ -90,7 +91,7 @@ export function TrainingStart({ onStartWorkout, onRepeatWorkout, onStartEmpty }:
   );
 
   // Workout templates (user's own + public)
-  const { data: workoutTemplates, isLoading: templatesLoading } = useCollection<Workout>(
+  const { data: workoutTemplates, isLoading: templatesLoading, error: templatesError, refetch: refetchTemplates } = useCollection<Workout>(
     user?.uid ? 'workouts' : null,
     user?.uid ? { $or: [{ ownerId: 'public' }, { ownerId: user.uid }] } : undefined
   );
@@ -237,7 +238,7 @@ export function TrainingStart({ onStartWorkout, onRepeatWorkout, onStartEmpty }:
             )}
             {otherPlans.length > 0 && (
               <div>
-                <h3 className="eyebrow mb-2">{t('Twoje')}</h3>
+                <GroupHeader title={t('Twoje')} />
                 <PlanCarousel
                   plans={otherPlans}
                   renderPlan={plan => (
@@ -245,7 +246,7 @@ export function TrainingStart({ onStartWorkout, onRepeatWorkout, onStartEmpty }:
                       <SheetTrigger asChild>
                         <PlanCoverCard plan={plan} facts={plural(plan.stages?.length || 0, 'etap', 'etapy', 'etapów')} action={t('Wybierz trening')} />
                       </SheetTrigger>
-                      <SheetContent side="bottom" className="h-[85dvh]">
+                      <SheetContent size="full">
                         <SheetHeader>
                           <SheetTitle>{plan.name}</SheetTitle>
                           <SheetDescription>{t('Wybierz trening z planu.')}</SheetDescription>
@@ -260,7 +261,7 @@ export function TrainingStart({ onStartWorkout, onRepeatWorkout, onStartEmpty }:
             )}
             {availablePublicPlans.length > 0 && (
               <div data-tour="log-public-plans">
-                <h3 className="eyebrow mb-2">{t('Plany publiczne')}</h3>
+                <GroupHeader title={t('Plany publiczne')} />
                 {shownPublicPlans.length > 0 ? (
                   <PlanCarousel
                     plans={shownPublicPlans}
@@ -313,7 +314,7 @@ export function TrainingStart({ onStartWorkout, onRepeatWorkout, onStartEmpty }:
                         leading={
                           <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-lg bg-secondary">
                             <span className="num text-[1.25rem]">{formatDate(logDate(log), 'd')}</span>
-                            <span className="mt-0.5 text-[10px] font-semibold uppercase leading-none text-muted-foreground">{formatDate(logDate(log), 'LLL')}</span>
+                            <span className="mt-0.5 text-[11px] font-semibold uppercase leading-none text-muted-foreground">{formatDate(logDate(log), 'LLL')}</span>
                           </span>
                         }
                         name={log.workoutName}
@@ -339,6 +340,8 @@ export function TrainingStart({ onStartWorkout, onRepeatWorkout, onStartEmpty }:
         />
         {templatesPending ? (
           <ListSkeleton />
+        ) : templatesError && !workoutTemplates ? (
+          <LoadError inline onRetry={() => void refetchTemplates()} title={t('Nie udało się wczytać szablonów')} />
         ) : templates.length === 0 ? (
           <EmptyState
             className="border-t-0 pt-0"

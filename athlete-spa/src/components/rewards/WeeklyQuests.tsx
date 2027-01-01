@@ -19,7 +19,7 @@ export function WeeklyQuests({ quests }: { quests: Quest[] }) {
           <span
             className={cn(
               'grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold tabular-nums',
-              quest.completed ? 'bg-volt text-volt-foreground' : 'bg-secondary text-muted-foreground'
+              quest.completed ? 'bg-lime text-lime-foreground' : 'bg-secondary text-muted-foreground'
             )}
           >
             {quest.completed ? <Check className="h-[18px] w-[18px]" strokeWidth={3.5} /> : `${Math.round((quest.progress / quest.target) * 100)}%`}

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import toast from 'react-hot-toast';
-import { FileText, Loader2, Paperclip, Send, X } from 'lucide-react';
+import { toast } from '@/hooks/use-toast';
+import { FileText, Paperclip, Send, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ATTACHMENT_ACCEPT, isPhoto, MAX_ATTACHMENTS, prepareAttachment } from '@/lib/chat/attachments';
 import { haptic } from '@/lib/haptics';
@@ -61,7 +61,11 @@ export function MessageInput({ onSendMessage }: MessageInputProps) {
 
     const free = MAX_ATTACHMENTS - files.length;
     if (picked.length > free) {
-      toast.error(t('Do jednej wiadomości możesz dodać najwyżej {max} plików.', { max: MAX_ATTACHMENTS }), { id: 'chat-files' });
+      toast({
+        title: t('Do jednej wiadomości możesz dodać najwyżej {max} plików', { max: MAX_ATTACHMENTS }),
+        id: 'chat-files',
+        variant: 'destructive',
+      });
     }
     setIsPreparing(true);
     try {
@@ -71,7 +75,7 @@ export function MessageInput({ onSendMessage }: MessageInputProps) {
           const ready = await prepareAttachment(file);
           setFiles(current => [...current, ready]);
         } catch (error) {
-          toast.error(error instanceof Error ? error.message : t('Nie udało się dodać pliku.'));
+          toast({ title: error instanceof Error ? error.message : t('Nie udało się dodać pliku'), variant: 'destructive' });
         }
       }
     } finally {
@@ -93,7 +97,11 @@ export function MessageInput({ onSendMessage }: MessageInputProps) {
       .catch(error => {
         setMessage(current => current || clean);
         setFiles(current => (current.length > 0 ? current : files));
-        toast.error(error instanceof Error ? error.message : t('Nie udało się wysłać wiadomości.'), { id: 'chat-send' });
+        toast({
+          title: t('Nie udało się wysłać wiadomości'),
+          id: 'chat-send',
+          variant: 'destructive',
+        });
       })
       .finally(() => setIsUploading(false));
   };
@@ -121,9 +129,7 @@ export function MessageInput({ onSendMessage }: MessageInputProps) {
             disabled={isBusy || files.length >= MAX_ATTACHMENTS}
             onClick={() => fileRef.current?.click()}
             aria-label={t('Dodaj zdjęcie lub dokument')}
-            className="h-11 w-11 shrink-0 rounded-2xl press"
-          >
-            {isPreparing ? <Loader2 className="h-5 w-5 animate-spin" /> : <Paperclip className="h-5 w-5" />}
+            className="h-11 w-11 shrink-0 rounded-2xl press" loading={isPreparing}>{!isPreparing && <Paperclip className="h-5 w-5" />}
           </Button>
           <input
             ref={inputRef}
@@ -134,16 +140,14 @@ export function MessageInput({ onSendMessage }: MessageInputProps) {
             autoComplete="off"
             enterKeyHint="send"
             maxLength={MAX_LENGTH}
-            className="h-11 min-w-0 flex-1 rounded-2xl border border-border/70 bg-card px-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+            className="h-11 min-w-0 flex-1 rounded-md border border-transparent bg-card px-4 text-base text-foreground placeholder:text-muted-foreground focus:border-primary/60 focus:outline-none"
           />
           <Button
             type="submit"
             size="icon"
             disabled={isBusy || (!message.trim() && files.length === 0)}
             aria-label={isUploading ? t('Wysyłanie') : t('Wyślij wiadomość')}
-            className="h-11 w-11 shrink-0 rounded-2xl press"
-          >
-            {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+            className="h-11 w-11 shrink-0 rounded-2xl press" loading={isUploading}>{!isUploading && <Send className="h-4 w-4" />}
           </Button>
         </div>
       </form>

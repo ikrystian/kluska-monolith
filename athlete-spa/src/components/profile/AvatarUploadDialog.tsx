@@ -3,7 +3,7 @@
 import { useState, useRef, useCallback } from 'react';
 import ReactCrop, { Crop, PixelCrop, centerCrop, makeAspectCrop } from 'react-image-crop';
 import 'react-image-crop/dist/ReactCrop.css';
-import { Camera, Loader2, Upload, X } from 'lucide-react';
+import { Camera, Upload, X } from 'lucide-react';
 import {
     Dialog,
     DialogContent,
@@ -141,11 +141,7 @@ export function AvatarUploadDialog({
         const croppedFile = await getCroppedImg();
         if (!croppedFile) {
             setIsProcessing(false);
-            toast({
-                title: t('Błąd'),
-                description: t('Nie udało się przetworzyć obrazu.'),
-                variant: 'destructive',
-            });
+            toast({ title: t('Nie udało się przetworzyć obrazu'), variant: 'destructive' });
             return;
         }
 
@@ -169,10 +165,7 @@ export function AvatarUploadDialog({
 
             onUploadComplete(avatarUrl);
             handleClose();
-            toast({
-                title: t('Sukces!'),
-                description: t('Twój avatar został zaktualizowany.'),
-            });
+            toast({ title: t('Twój awatar został zaktualizowany'), variant: 'success' });
         } catch (error: any) {
             toast({
                 title: t('Błąd przesyłania'),
@@ -191,7 +184,7 @@ export function AvatarUploadDialog({
         <Dialog open={open} onOpenChange={handleClose}>
             <DialogContent >
                 <DialogHeader>
-                    <DialogTitle className="font-headline">{t('Zmień zdjęcie profilowe')}</DialogTitle>
+                    <DialogTitle>{t('Zmień zdjęcie profilowe')}</DialogTitle>
                     <DialogDescription>
                         {t('Wybierz i przytnij zdjęcie do odpowiedniego rozmiaru.')}
                     </DialogDescription>
@@ -204,7 +197,7 @@ export function AvatarUploadDialog({
                                 <div className="relative h-32 w-32 rounded-full overflow-hidden border-2 border-muted">
                                     <img
                                         src={currentAvatarUrl}
-                                        alt={t('Aktualny avatar')}
+                                        alt={t('Aktualny awatar')}
                                         className="h-full w-full object-cover"
                                     />
                                 </div>
@@ -261,17 +254,15 @@ export function AvatarUploadDialog({
                     )}
                 </div>
 
-                <DialogFooter className="gap-2">
-                    <Button variant="secondary" onClick={handleClose} disabled={isLoading}>
-                        {t('Anuluj')}
-                    </Button>
+                <DialogFooter>
                     <Button
                         onClick={handleUpload}
-                        disabled={!completedCrop || isLoading}
-                    >
-                        {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+                        disabled={!completedCrop} loading={isLoading}>
                         <Camera className="h-4 w-4" />
-                        {t('Zapisz avatar')}
+                        {t('Zapisz awatar')}
+                    </Button>
+                    <Button variant="outline" onClick={handleClose} disabled={isLoading}>
+                        {t('Anuluj')}
                     </Button>
                 </DialogFooter>
             </DialogContent>

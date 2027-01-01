@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { LegalFooter } from '@/components/auth/LegalFooter';
 import { PageTransition } from '@/components/motion';
-import { segmentedLinks } from '@/components/ui/segmented';
+import { segmentedLinks, SegmentedControl } from '@/components/ui/segmented';
 import { cn } from '@/lib/utils';
 import { getLanguage, LANGUAGES, setLanguage, t } from '@/i18n';
 import gymPhoto from '@/assets/auth-gym.jpg';
@@ -27,8 +27,8 @@ function Brand({ title, accent }: { title: string; accent: string }) {
     <div className="flex items-end gap-3">
       <div className="min-w-0 flex-1">
         {/* Logo orange in both themes: it sits on the photo, where the light theme's darker primary is hard to read. */}
-        <p className="text-xl font-semibold text-[#F76833]">#leniwakluska</p>
-        <h2 className="mt-0.5 font-display text-[3.5rem] font-bold uppercase leading-[0.92] text-white">
+        <p className="text-xl font-semibold text-brand">#leniwakluska</p>
+        <h2 className="font-poster mt-0.5 pt-0.5 text-[clamp(2.25rem,11vw,3.25rem)] text-white [overflow-wrap:anywhere]">
           {title}
           <br />
           {accent}
@@ -36,7 +36,7 @@ function Brand({ title, accent }: { title: string; accent: string }) {
       </div>
       {/* Same dark tile as the launcher icon (assets/logo.png), so the mark
           reads as the app's icon rather than a loose illustration. */}
-      <span className="grid h-36 w-36 shrink-0 place-items-center rounded-2xl border border-[#3F444C] bg-[#202329] p-1 ">
+      <span className="grid h-24 w-24 shrink-0 place-items-center rounded-2xl border border-white/20 bg-neutral-900 p-1">
         <img src={logoMark} alt="" className="h-full w-full object-contain" decoding="async" />
       </span>
     </div>
@@ -71,29 +71,14 @@ function AuthTabs({ active }: { active: 'login' | 'register' }) {
 function LanguageSwitch() {
   const active = getLanguage();
   return (
-    <div
-      role="radiogroup"
-      aria-label={t('Język aplikacji')}
-      className="absolute -top-12 right-0 flex gap-0.5 rounded-full bg-black/45 p-0.5 ring-1 ring-white/15 backdrop-blur-sm"
-    >
-      {LANGUAGES.map(({ id, label, short }) => (
-        <button
-          key={id}
-          type="button"
-          role="radio"
-          aria-checked={id === active}
-          aria-label={label}
-          lang={id}
-          onClick={() => setLanguage(id)}
-          className={cn(
-            'press h-8 min-w-10 rounded-full px-2.5 text-xs font-semibold transition-colors',
-            id === active ? 'bg-white text-black' : 'text-white/75 hover:text-white',
-          )}
-        >
-          {short}
-        </button>
-      ))}
-    </div>
+    <SegmentedControl
+      size="sm"
+      className="on-photo absolute -top-12 right-0 bg-black/45 backdrop-blur-sm"
+      label={t('Język aplikacji')}
+      options={LANGUAGES.map(({ id, label, short }) => ({ value: id, label: short, ariaLabel: label }))}
+      value={active}
+      onChange={setLanguage}
+    />
   );
 }
 
@@ -151,7 +136,7 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(
 
     return (
       <div className="grid gap-2">
-        <Label htmlFor={inputId} className="sr-only">
+        <Label htmlFor={inputId}>
           {label}
         </Label>
         <div className="group relative">

@@ -4,8 +4,8 @@ import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
 import { SEGMENT_LABELS, formatStepLength, stepLabel } from '@/lib/intervals/timeline';
 
-/** Colour of a step kind: work wears the action colour, rest the result colour. */
-export const KIND_DOT: Record<IntervalStepKind, string> = { work: 'bg-primary', rest: 'bg-volt' };
+/** Colour of a step kind: work wears the action colour, rest stays neutral. */
+export const KIND_DOT: Record<IntervalStepKind, string> = { work: 'bg-primary', rest: 'bg-muted-foreground/60' };
 
 function StructureRow({ dot, label, value }: { dot?: string; label: ReactNode; value: string }) {
   return (

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bell, Loader2 } from 'lucide-react';
+import { Bell } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -104,14 +104,14 @@ export function ChatPushBanner() {
             {t('Włącz powiadomienia push, aby dostawać alerty o nowych wiadomościach.')}
           </p>
         </div>
-        <Button
+        <Button loading={isEnabling}
           type="button"
           size="sm"
           onClick={handleEnable}
           disabled={isEnabling}
-          className="h-8 shrink-0 px-3 text-xs font-semibold"
+          className="hit shrink-0"
         >
-          {isEnabling ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t('Włącz')}
+          {t('Włącz')}
         </Button>
       </div>
     </div>

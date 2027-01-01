@@ -31,19 +31,10 @@ import { MultiSelect } from '@/components/ui/multi-select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import {
-  Loader2,
-  Dumbbell,
-  Repeat,
-  Timer,
-  Check,
-  Upload,
-  Sparkles,
-  Link,
-  X,
-} from 'lucide-react';
+import { Dumbbell, Repeat, Timer, Check, Upload, Sparkles, Link, X } from 'lucide-react';
 import { ExerciseFormData } from './types';
 import { t } from '@/i18n';
+import { choiceClass } from '@/components/ui/choice-card';
 
 const exerciseSchema = z.object({
   name: z.string().min(1, t('Nazwa jest wymagana.')),
@@ -180,11 +171,7 @@ export function ExerciseFormDialog({
   const handleGenerateImage = async () => {
     const exerciseName = form.getValues('name')?.trim();
     if (!exerciseName) {
-      toast({
-        title: t('Błąd'),
-        description: t('Wprowadź najpierw nazwę ćwiczenia.'),
-        variant: "destructive"
-      });
+      toast({ title: t('Wprowadź najpierw nazwę ćwiczenia'), variant: "destructive" });
       return;
     }
     const rawCurrentImage = (uploadedImageUrl || form.getValues('mediaUrl') || '').trim();
@@ -193,13 +180,9 @@ export function ExerciseFormDialog({
       const imageUrl = await generateAiImage(exerciseName, currentImageUrl);
       setUploadedImageUrl(imageUrl);
       form.setValue('mediaUrl', imageUrl, { shouldDirty: true, shouldValidate: true });
-      toast({ title: t('Sukces!'), description: t('Obrazek został wygenerowany.') });
+      toast({ title: t('Obrazek został wygenerowany'), variant: 'success' });
     } catch (error) {
-      toast({
-        title: t('Błąd'),
-        description: t('Nie udało się wygenerować obrazka.'),
-        variant: "destructive"
-      });
+      toast({ title: t('Nie udało się wygenerować obrazka'), variant: "destructive" });
     }
   };
 
@@ -212,10 +195,10 @@ export function ExerciseFormDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
+      <DialogContent>
         <DialogHeader>
-          <DialogTitle className="font-headline">
-            {isEditMode ? t('Edytuj Ćwiczenie') : t('Dodaj Nowe Ćwiczenie')}
+          <DialogTitle>
+            {isEditMode ? t('Edytuj ćwiczenie') : t('Dodaj nowe ćwiczenie')}
           </DialogTitle>
           <DialogDescription>
             {isEditMode ? t('Zaktualizuj szczegóły tego ćwiczenia.') : t('Wprowadź szczegóły nowego ćwiczenia.')}
@@ -293,7 +276,7 @@ export function ExerciseFormDialog({
                             aria-pressed={selected}
                             disabled={isSubmitting}
                             onClick={() => field.onChange(value)}
-                            className={cn('press flex items-start gap-3 rounded-2xl border p-3 text-left', selected ? 'border-foreground' : 'border-border')}
+                            className={cn('press-card flex items-start gap-3 p-3 text-left', choiceClass(selected))}
                           >
                             <span
                               className={cn(
@@ -358,7 +341,7 @@ export function ExerciseFormDialog({
                 )}
 
                 <Tabs value={imageSourceTab} onValueChange={setImageSourceTab} className="w-full">
-                  <TabsList className="grid w-full grid-cols-3">
+                  <TabsList className="w-full">
                     <TabsTrigger value="upload" className="text-xs">
                       <Upload className="h-3 w-3 mr-1" />
                       {t('Prześlij')}
@@ -383,15 +366,11 @@ export function ExerciseFormDialog({
                         if (files.length > 0) {
                           setUploadedImageUrl(files[0].url);
                           form.setValue('mediaUrl', files[0].url);
-                          toast({ title: t('Sukces!'), description: t('Obrazek został przesłany.') });
+                          toast({ title: t('Obrazek został przesłany'), variant: 'success' });
                         }
                       }}
                       onError={(error) => {
-                        toast({
-                          title: t('Błąd'),
-                          description: t('Nie udało się przesłać obrazka: {error}', { error: error.message }),
-                          variant: "destructive"
-                        });
+                        toast({ title: t('Nie udało się przesłać obrazka: {error}', { error: error.message }), variant: "destructive" });
                       }}
                     />
                     <p className="mt-2 text-xs text-muted-foreground">
@@ -404,24 +383,17 @@ export function ExerciseFormDialog({
                       <p className="text-xs text-muted-foreground">
                         {t('Wygeneruj obrazek na podstawie nazwy ćwiczenia używając AI.')}
                       </p>
-                      <Button
+                      <Button loading={isGeneratingImage}
                         type="button"
                         variant="outline"
                         className="w-full"
                         onClick={handleGenerateImage}
                         disabled={isGeneratingImage || isSubmitting}
                       >
-                        {isGeneratingImage ? (
-                          <>
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                            {t('Generowanie...')}
-                          </>
-                        ) : (
-                          <>
+                        <>
                             <Sparkles className="h-4 w-4" />
                             {t('Wygeneruj obrazek')}
                           </>
-                        )}
                       </Button>
                     </div>
                   </TabsContent>
@@ -455,14 +427,13 @@ export function ExerciseFormDialog({
               </FormItem>
             )}
 
-            <DialogFooter className="pt-4 gap-2 flex flex-row-reverse">
+            <DialogFooter className="pt-4">
+              <Button type="submit" loading={isSubmitting}>
+                {isEditMode ? t('Zapisz zmiany') : t('Dodaj ćwiczenie')}
+              </Button>
               <DialogClose asChild>
                 <Button type="button" variant="secondary" disabled={isSubmitting}>{t('Anuluj')}</Button>
               </DialogClose>
-              <Button type="submit" disabled={isSubmitting}>
-                {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
-                {isEditMode ? t('Zapisz zmiany') : t('Dodaj ćwiczenie')}
-              </Button>
             </DialogFooter>
           </form>
         </Form>

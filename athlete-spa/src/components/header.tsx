@@ -68,7 +68,7 @@ export function AppHeader() {
     <>
       <header
         className={cn(
-          'app-column fixed inset-x-0 top-0 z-30 h-[var(--app-top)] border-b border-border bg-background/95 pt-[env(safe-area-inset-top)] transition-transform duration-300 ease-out',
+          'app-column fixed inset-x-0 top-0 z-30 h-[var(--app-top)] border-b border-border bg-background/95 pt-[env(safe-area-inset-top)] transition-transform duration-300 ease-out [&:has(~#offline-strip)]:translate-y-0!',
           snow && 'border-b border-sky-300/30 bg-gradient-to-b from-sky-200/20 via-background/90 to-background/90 dark:border-sky-200/15 dark:from-sky-300/[0.08]',
           !keepHeaderVisible && !appSearch.searching && 'group-data-[chrome=hidden]/chrome:-translate-y-full group-data-[chrome=bottom]/chrome:-translate-y-full'
         )}
@@ -86,15 +86,9 @@ export function AppHeader() {
               </button>
             )}
 
-            <h1 className={cn('flex min-w-0 flex-1 items-baseline gap-2', isRoot && 'pl-2')}>
+            <h1 className={cn('@container flex min-w-0 flex-1 items-center', isRoot && 'ml-2')}>
               {screenTitle && (
-                <span
-                  className={cn(
-                    'font-poster inline-flex min-w-0 items-center gap-1.5 text-[1.875rem]',
-                    // The wordmark shrinks to fit beside the three actions on narrow phones instead of being cut.
-                    isToday && 'text-[clamp(1.125rem,calc((100vw-160px)/6.3),1.875rem)]'
-                  )}
-                >
+                <span className="inline-flex min-w-0 items-center gap-1.5">
                   {/* Keyed so a new screen always opens on its title, never mid-logo. */}
                   <BrandTitle key={`${pathname}:${screenTitle}`} text={screenTitle} />
                   {snow && <FrostSparkle className="h-3.5 w-3.5 shrink-0 text-sky-400/80 dark:text-sky-200/80" />}
@@ -133,7 +127,7 @@ export function AppHeader() {
                     </AvatarFallback>
                   </Avatar>
                   {level ? (
-                    <span className="absolute -bottom-1 -right-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-lime px-1 text-[10px] font-bold leading-none tabular-nums text-lime-foreground ring-2 ring-background">
+                    <span className="absolute -bottom-1 -right-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-lime px-1 text-[11px] font-bold leading-none tabular-nums text-lime-foreground ring-2 ring-background">
                       {level}
                     </span>
                   ) : null}

@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useSWRConfig } from 'swr';
-import { Camera, Loader2, Send } from 'lucide-react';
+import { Camera, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { apiFetch } from '@/lib/api-client';
@@ -48,11 +48,7 @@ export function StatusComposer({ meSummary, onCreatePost }: { meSummary?: Social
       await mutate(SOCIAL_KEYS.statuses);
     } catch (error) {
       console.error('Failed to post status:', error);
-      toast({
-        title: t('Błąd'),
-        description: t('Nie udało się opublikować statusu. Spróbuj ponownie.'),
-        variant: 'destructive',
-      });
+      toast({ title: t('Nie udało się opublikować statusu. Spróbuj ponownie.'), variant: 'destructive' });
     } finally {
       setIsPosting(false);
     }
@@ -114,8 +110,7 @@ export function StatusComposer({ meSummary, onCreatePost }: { meSummary?: Social
           </div>
           <div className="mt-3 flex items-center justify-end gap-3">
             <span className={cn('text-xs tabular-nums', remaining < 20 ? 'text-primary' : 'text-muted-foreground')}>{remaining}</span>
-            <Button type="submit" size="sm" disabled={!trimmed || isPosting} className="h-10 gap-1.5 px-4">
-              {isPosting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+            <Button size="sm" type="submit" disabled={!trimmed} className="px-4" loading={isPosting}>{!isPosting && <Send className="h-4 w-4" />}
               {t('Opublikuj')}
             </Button>
           </div>

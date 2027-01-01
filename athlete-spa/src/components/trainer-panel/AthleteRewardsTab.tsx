@@ -15,8 +15,8 @@ export function AthleteRewardsTab({ gamification }: { gamification: AthleteProfi
       <div className="space-y-2.5">
         <LevelCard gamification={gamification} />
         <div className="grid grid-cols-2 gap-2.5">
-          <StatTile icon={Coins} color="hsl(var(--food))" value={fmtNumber(gamification.currentFitCoins)} label="FitCoins" />
-          <StatTile icon={Star} color="hsl(var(--primary))" value={fmtNumber(gamification.totalPointsEarned)} label={t('Zdobyte punkty')} />
+          <StatTile icon={Coins} color="hsl(var(--food))" value={fmtNumber(gamification.currentFitCoins)} label={t('FitCoiny')} />
+          <StatTile icon={Star} color="hsl(var(--primary))" value={fmtNumber(gamification.totalPointsEarned)} label={t('Zdobyte XP')} />
         </div>
       </div>
       {badges.length > 0 ? (

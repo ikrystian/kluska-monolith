@@ -16,8 +16,7 @@ import {
   Trash2,
   Users,
 } from 'lucide-react';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { EmptyState, SectionHeader } from '@/components/ui/section';
+import { EmptyState, SectionHeader, ScreenTitle } from '@/components/ui/section';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useCollection, useCreateDoc, useDeleteDoc, useDoc, useUpdateDoc, useUser } from '@/lib/db-hooks';
 import { buildTrainerPlanCopy, findActivePublicPlan, planDayKey, planProgress } from '@/lib/public-plan';
@@ -25,21 +24,23 @@ import type { PlanDayRef, TrainingPlan, UserProfile, Workout, WorkoutLog } from 
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
-import { supersetLabels } from '@/lib/superset';
-import { SupersetBadge } from '@/components/workout/SupersetMarks';
 import { cn } from '@/lib/utils';
 import { TrainerAvatar } from '@/components/trainers/TrainerAvatar';
-import { PlanImageBanner, PlanImageThumb } from '@/components/workout/PlanImage';
 import { StartPublicPlanSheet } from '@/components/workout/PublicPlans';
 import { PlanBento } from '@/components/workout/start/PlanBento';
-import { exerciseCount, levelColor, levelLabel, seriesTarget, topWeight } from '@/components/workouts/workout-format';
+import { exerciseCount, levelLabel } from '@/components/workouts/workout-format';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { StatRow } from '@/components/ui/stat';
 import { Progress } from '@/components/ui/progress';
-import { Pill, RowChevron } from '@/components/ui/pill';
+import { RowChevron } from '@/components/ui/pill';
 import { formatDate, pluralForm, t, tc } from '@/i18n';
+import { failedReads, ScreenLoadError } from '@/components/ui/states';
+import { PlanPoster, PlanThumb } from '@/components/workout/start/PlanCovers';
+import { WorkoutExercisesPreview } from '@/components/workout/TemplateCards';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { WEEKDAYS_SHORT } from '@/lib/weekdays';
 
-const DAY_LABELS = [t('Pn'), t('Wt'), t('Śr'), t('Cz'), t('Pt'), t('So'), t('Nd')];
+const DAY_LABELS = WEEKDAYS_SHORT;
 
 const isWorkout = (day: unknown): day is Workout => typeof day === 'object' && day !== null;
 
@@ -108,65 +109,39 @@ function PlanDayDialog({
     });
   };
   return (
-    <Dialog open={!!workout} onOpenChange={open => !open && onClose()}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto">
+    <Sheet open={!!workout} onOpenChange={open => !open && onClose()}>
+      <SheetContent className="flex flex-col">
         {workout && (
           <>
-            <DialogHeader>
-              <DialogTitle className="font-headline">{workout.name}</DialogTitle>
-              <DialogDescription>
+            <SheetHeader>
+              <SheetTitle>{workout.name}</SheetTitle>
+              <SheetDescription>
                 {levelLabel(workout.level)} · {workout.durationMinutes} min · {exerciseCount(workout.exerciseSeries?.length ?? 0)}
-              </DialogDescription>
-            </DialogHeader>
-            <ul className="space-y-2">
-              {(workout.exerciseSeries ?? []).map((series, i, all) => {
-                const target = seriesTarget(series);
-                const weight = topWeight(series);
-                return (
-                  <li key={i} className="rounded-xl bg-secondary/40 p-3">
-                    <p className="flex items-center gap-2 text-sm font-semibold">
-                      <SupersetBadge label={supersetLabels(all)[i]} />
-                      <span className="min-w-0">{series.exercise.name}</span>
-                    </p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      {target.sets} × {target.value} {target.unit}
-                      {weight !== null && ` · ${t('do {weight} kg', { weight })}`}
-                      {series.tempo && ` · ${t('tempo {tempo}', { tempo: series.tempo })}`}
-                    </p>
-                    {series.tip && <p className="mt-1 text-xs italic text-muted-foreground">{series.tip}</p>}
-                  </li>
-                );
-              })}
-            </ul>
-            <Button className="mt-2 h-11 w-full" onClick={startWorkout}>
-              {selected?.archived ? (
-                <>
-                  <RotateCcw className="h-4 w-4" /> {t('Powtórz trening')}
-                </>
-              ) : (
-                <>
-                  <Play className="h-4 w-4 fill-current" /> {t('Rozpocznij trening')}
-                </>
-              )}
+              </SheetDescription>
+            </SheetHeader>
+            <div className="no-scrollbar mt-2 min-h-0 flex-1 overflow-y-auto">
+              <WorkoutExercisesPreview exerciseSeries={workout.exerciseSeries} />
+            </div>
+            <Button className="mt-4 w-full shrink-0" onClick={startWorkout}>
+              {selected?.archived ? <RotateCcw /> : <Play className="fill-current" />}
+              {selected?.archived ? t('Powtórz trening') : t('Rozpocznij trening')}
             </Button>
           </>
         )}
-      </DialogContent>
-    </Dialog>
+      </SheetContent>
+    </Sheet>
   );
 }
 
 function StageBlock({
   stage,
   index,
-  color,
   defaultOpen,
   completedDays,
   onOpenWorkout,
 }: {
   stage: TrainingPlan['stages'][number];
   index: number;
-  color: string;
   defaultOpen: boolean;
   completedDays?: Set<string>;
   onOpenWorkout: (workout: Workout, position: { stage: number; week: number; day: number }) => void;
@@ -181,8 +156,7 @@ function StageBlock({
         className="flex w-full items-center gap-3 p-3 text-left"
       >
         <span
-          className="grid h-8 w-8 shrink-0 place-items-center font-display text-lg font-bold tabular-nums"
-          style={{ color }}
+          className="grid h-8 w-8 shrink-0 place-items-center num text-lg"
         >
           {index + 1}
         </span>
@@ -209,13 +183,12 @@ function StageBlock({
                     <span
                       className={cn(
                         'flex h-12 flex-col items-center justify-center rounded-xl text-[11px] font-bold',
-                        workout ? 'text-primary-foreground' : 'bg-secondary/60 text-muted-foreground',
-                        done && 'ring-2 ring-inset ring-white/50'
+                        workout ? 'bg-foreground text-background' : 'bg-background/40 text-muted-foreground',
+                        done && 'bg-lime text-lime-foreground'
                       )}
-                      style={workout ? { backgroundColor: color } : undefined}
                       title={workout?.name ?? tc('dzień w planie', 'Odpoczynek')}
                     >
-                      <span className="opacity-80">{DAY_LABELS[di]}</span>
+                      <span>{DAY_LABELS[di]}</span>
                       {workout ? (
                         done ? <CheckCircle2 className="mt-0.5 h-3.5 w-3.5" /> : <Dumbbell className="mt-0.5 h-3.5 w-3.5" />
                       ) : (
@@ -323,29 +296,22 @@ function PlanCard({
   archiving: boolean;
   onArchive: () => Promise<void>;
 }) {
-  const color = levelColor(plan.level);
   const progress = planProgress(plan, completedDays);
   const percent = progress.total ? Math.round((progress.done / progress.total) * 100) : 0;
   const [openWorkout, setOpenWorkout] = useState<{ workout: Workout; planDay: PlanDayRef } | null>(null);
 
   return (
     <article className="overflow-hidden rounded-2xl bg-card">
-      <PlanImageBanner imageUrl={plan.imageUrl} planName={plan.name} />
-      <header className="relative overflow-hidden bg-primary p-5 text-primary-foreground">
-        <div className="relative">
-          <Pill className="bg-primary-foreground/20 backdrop-blur-sm">{levelLabel(plan.level)}</Pill>
-          <h2 className="mt-3 font-display text-4xl font-bold uppercase leading-tight">{plan.name}</h2>
-          {plan.description && <p className="mt-1 line-clamp-2 text-sm text-primary-foreground/80">{plan.description}</p>}
-          {progress.total > 0 && (
-            <div className="mt-3">
-              <Progress aria-hidden className="bg-primary-foreground/25" indicatorClassName="bg-primary-foreground" value={percent} />
-              <p className="mt-1.5 text-xs font-semibold opacity-90">
-                {t('Wykonano {done} z {total} treningów', { done: progress.done, total: progress.total })}
-              </p>
-            </div>
-          )}
-        </div>
-      </header>
+      <PlanPoster plan={plan}>
+        {progress.total > 0 && (
+          <span className="mt-4 block border-t border-white/25 pt-3">
+            <Progress aria-hidden className="bg-white/25" indicatorClassName="bg-white" value={percent} />
+            <span className="mt-2 block text-[13px] font-semibold">
+              {t('Wykonano {done} z {total} treningów', { done: progress.done, total: progress.total })}
+            </span>
+          </span>
+        )}
+      </PlanPoster>
 
       <PlanStatsStrip plan={plan} />
 
@@ -355,7 +321,6 @@ function PlanCard({
             key={i}
             stage={stage}
             index={i}
-            color={color}
             defaultOpen={plan.stages.length === 1 && i === 0}
             completedDays={completedDays}
             onOpenWorkout={(workout, position) => setOpenWorkout({ workout, planDay: { planId: plan.id, ...position } })}
@@ -386,14 +351,7 @@ function ActivePublicPlanCard({
   return (
     <div className="overflow-hidden rounded-2xl bg-card">
       <Link to="/athlete/log" className="row-tap flex items-center gap-3 px-3.5 py-3">
-        <PlanImageThumb
-          imageUrl={plan.imageUrl}
-          fallback={
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
-              <Calendar className="h-5 w-5" />
-            </span>
-          }
-        />
+        <PlanThumb plan={plan} />
         <span className="min-w-0 flex-1">
           <span className="block eyebrow">{t('Twój aktywny plan')}</span>
           <span className="block truncate text-[15px] font-semibold leading-tight">{plan.name}</span>
@@ -426,7 +384,6 @@ function ArchivedPlanCard({
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [openWorkout, setOpenWorkout] = useState<{ workout: Workout; archived: true } | null>(null);
 
-  const color = levelColor(plan.level);
   const progress = planProgress(plan, completedDays);
   const percent = progress.total ? Math.round((progress.done / progress.total) * 100) : 0;
   const finishedDateRaw = plan.completedAt ?? plan.updatedAt;
@@ -435,20 +392,10 @@ function ArchivedPlanCard({
 
   return (
     <article className="overflow-hidden rounded-2xl bg-card">
-      <PlanImageBanner imageUrl={plan.imageUrl} planName={plan.name} />
+      <PlanPoster plan={plan} label={plan.assignedFromTrainerId ? t('Plan od trenera') : t('Plan publiczny')} />
       <header className="p-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <Pill>
-            {plan.assignedFromTrainerId ? t('Plan od trenera') : t('Plan publiczny')}
-          </Pill>
-          <Pill className="text-muted-foreground">{levelLabel(plan.level)}</Pill>
-        </div>
-
-        <h2 className="mt-2.5 font-display text-3xl font-bold uppercase leading-tight">{plan.name}</h2>
-        {plan.description && <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{plan.description}</p>}
-
         {(startedLabel || finishedLabel) && (
-          <p className="mt-2 text-xs text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {startedLabel && t('Rozpoczęto {date}', { date: startedLabel })}
             {startedLabel && finishedLabel && ' · '}
             {finishedLabel && t('Zakończono {date}', { date: finishedLabel })}
@@ -491,8 +438,7 @@ function ArchivedPlanCard({
                 key={i}
                 stage={stage}
                 index={i}
-                color={color}
-                defaultOpen={plan.stages.length === 1 && i === 0}
+                    defaultOpen={plan.stages.length === 1 && i === 0}
                 completedDays={completedDays}
                 onOpenWorkout={workout => setOpenWorkout({ workout, archived: true })}
               />
@@ -549,12 +495,12 @@ export default function AthleteWorkoutPlansPage() {
     setSearchParams(next === 'archived' ? { tab: 'archived' } : {}, { replace: true });
   };
 
-  const { data: userProfile, isLoading: profileLoading } = useDoc<UserProfile>(user ? 'users' : null, user?.uid || null);
+  const { data: userProfile, isLoading: profileLoading, error: profileError, refetch: refetchProfile } = useDoc<UserProfile>(user ? 'users' : null, user?.uid || null);
   const { data: trainer, isLoading: trainerLoading } = useDoc<UserProfile>(
     userProfile?.trainerId ? 'users' : null,
     userProfile?.trainerId || null
   );
-  const { data: plans, isLoading: plansLoading } = useCollection<TrainingPlan>(
+  const { data: plans, isLoading: plansLoading, error: plansError, refetch: refetchPlans } = useCollection<TrainingPlan>(
     user?.uid ? 'workoutPlans' : null,
     { assignedAthleteIds: { $in: [user?.uid] } }
   );
@@ -626,7 +572,7 @@ export default function AthleteWorkoutPlansPage() {
       toast({ title: t('Plan przeniesiony do archiwum') });
     } catch (error) {
       console.error('Failed to archive public plan:', error);
-      toast({ title: t('Błąd'), description: t('Nie udało się zakończyć planu.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się zakończyć planu'), variant: 'destructive' });
     } finally {
       setBusyPlanId(null);
     }
@@ -651,7 +597,7 @@ export default function AthleteWorkoutPlansPage() {
       toast({ title: t('Plan przeniesiony do archiwum') });
     } catch (error) {
       console.error('Failed to archive assigned plan:', error);
-      toast({ title: t('Błąd'), description: t('Nie udało się zakończyć planu.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się zakończyć planu'), variant: 'destructive' });
     } finally {
       setBusyPlanId(null);
     }
@@ -664,7 +610,7 @@ export default function AthleteWorkoutPlansPage() {
       toast({ title: t('Usunięto z archiwum') });
     } catch (error) {
       console.error('Failed to delete archived plan:', error);
-      toast({ title: t('Błąd'), description: t('Nie udało się usunąć planu z archiwum.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się usunąć planu z archiwum'), variant: 'destructive' });
     } finally {
       setBusyPlanId(null);
     }
@@ -695,15 +641,17 @@ export default function AthleteWorkoutPlansPage() {
     <PublicPlansSection plans={publicPlans} onSelect={setPlanToStart} />
   ) : null;
 
+  const retry = failedReads({ data: plans, error: plansError, refetch: refetchPlans }, { data: userProfile, error: profileError, refetch: refetchProfile });
+  if (retry) return <ScreenLoadError onRetry={retry} />;
+
   return (
     <div className={SHELL}>
       <Tabs value={tab} onValueChange={setTab} className="space-y-5">
-        <TabsList data-tour="workoutplans-tabs" className="grid w-full grid-cols-2">
+        <TabsList data-tour="workoutplans-tabs" className="w-full">
           <TabsTrigger value="active">{t('Aktywne')}</TabsTrigger>
           <TabsTrigger value="archived">
-            {archivedPlans.length > 0
-              ? t('Archiwalne programy ({count})', { count: archivedPlans.length })
-              : t('Archiwalne programy')}
+            {t('Archiwum')}
+            {archivedPlans.length > 0 && <span className="num ml-1.5 text-muted-foreground">{archivedPlans.length}</span>}
           </TabsTrigger>
         </TabsList>
 
@@ -712,16 +660,16 @@ export default function AthleteWorkoutPlansPage() {
             <>
               {activePublicCard}
               {publicPlansSection}
-              <section data-tour="workoutplans-coach" className="relative overflow-hidden rounded-2xl bg-primary p-6 text-primary-foreground ring-1 ring-inset ring-white/10">
+              <section data-tour="workoutplans-coach" className="rounded-2xl bg-card p-5">
                 <div className="relative">
-                  <p className="text-xs font-semibold text-primary-foreground/75">{t('Profesjonalne wsparcie')}</p>
-                  <h2 className="mt-2 font-display text-5xl font-bold uppercase leading-[1.05]">{t('Plan szyty na miarę')}</h2>
-                  <p className="mt-2 max-w-sm text-sm text-primary-foreground/85">
+                  <p className="eyebrow">{t('Profesjonalne wsparcie')}</p>
+                  <ScreenTitle className="mt-2">{t('Plan szyty na miarę')}</ScreenTitle>
+                  <p className="mt-2 max-w-sm text-sm text-muted-foreground">
                     {t('Programy przygotowują certyfikowani trenerzy. Wybierz trenera, a plan pojawi się tutaj.')}
                   </p>
-                  <Button asChild className="mt-5 h-11 bg-primary-foreground px-6 font-bold text-primary hover:bg-white/90">
+                  <Button asChild className="mt-5">
                     <Link to="/athlete/trainers">
-                      <Users className="h-4 w-4" /> {t('Znajdź trenera')}
+                      <Users className="h-4 w-4" /> {t('Trenerzy')}
                     </Link>
                   </Button>
                 </div>

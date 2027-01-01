@@ -2,10 +2,9 @@ import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import useSWR from 'swr';
 import { Calendar, Footprints, Heart, Image as ImageIcon, Lock, MapPin, Share2, UserX } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { EmptyState, SectionHeader } from '@/components/ui/section';
+import { EmptyState, SectionHeader, ScreenTitle } from '@/components/ui/section';
 import { Facebook, Instagram, Twitter } from '@/components/ui/social-icons';
 import { ChallengeSheet } from '@/components/challenges/ChallengeSheet';
 import {
@@ -29,12 +28,15 @@ import { toast } from '@/hooks/use-toast';
 import { getApiBaseUrl } from '@/lib/api-client';
 import { useAthleteProfile } from '@/lib/athlete-profile';
 import { copyToClipboard } from '@/lib/clipboard';
-import { jsonFetcher, useUser } from '@/lib/db-hooks';
+import { jsonFetcher, useUser, isMissing } from '@/lib/db-hooks';
 import { useAthletes, type SocialUserSummary } from '@/lib/friends';
 import { fmtNumber } from '@/components/dashboard/summary-visuals';
-import { NotFound } from '@/components/ui/states';
+import { NotFound, ScreenLoadError } from '@/components/ui/states';
 import { ATHLETE_LEVEL_LABEL } from '@/components/workouts/workout-format';
 import { formatDate, plural, t } from '@/i18n';
+import { PhotoBackdrop } from '@/components/ui/photo-banner';
+import { gymPhotoForName } from '@/lib/photos';
+import { Pill } from '@/components/ui/pill';
 
 interface ProfilePost {
   id: string;
@@ -89,7 +91,7 @@ export default function AthletePublicProfilePage() {
 
   // Either half may be missing: no social profile yet, or no training profile (e.g. a trainer).
   const social = useSWR<SocialProfileResponse>(userId ? `/api/social/profile/${userId}` : null, jsonFetcher);
-  const { profile: full, hidden, isLoading: trainingLoading } = useAthleteProfile(userId);
+  const { profile: full, hidden, error: trainingError, isLoading: trainingLoading, retry: retryTraining } = useAthleteProfile(userId);
   // The athlete list already knows our relation to this person (friends / invited / none).
   const { data: athletes } = useAthletes(!isMe);
   const athlete = useMemo(() => athletes?.find(a => a.userId === userId), [athletes, userId]);
@@ -97,6 +99,18 @@ export default function AthletePublicProfilePage() {
   const socialData = social.data;
 
   if ((social.isLoading && !socialData) || (trainingLoading && !full && !hidden)) return <ProfileSkeleton />;
+
+  const failures = [social.error, trainingError].filter(error => error && !isMissing(error));
+  if (!socialData && !full && !hidden && failures.length > 0) {
+    return (
+      <ScreenLoadError
+        onRetry={() => {
+          void social.mutate();
+          retryTraining();
+        }}
+      />
+    );
+  }
 
   if (!userId || (!socialData && !full && !hidden)) {
     return (
@@ -139,49 +153,54 @@ export default function AthletePublicProfilePage() {
       }
     }
     if (await copyToClipboard(url)) toast({ title: t('Skopiowano link do profilu') });
-    else toast({ title: t('Błąd'), description: t('Nie udało się skopiować linku do schowka.'), variant: 'destructive' });
+    else toast({ title: t('Nie udało się skopiować linku do schowka'), variant: 'destructive' });
   };
 
   return (
     <div className="page space-y-6 pb-8">
-      <section data-tour="profile-hero" className="flex flex-col items-center pt-2 text-center">
-        <SocialAvatar user={summary} className="h-24 w-24 text-3xl" />
-        <h2 className="mt-3 max-w-full truncate font-headline text-2xl font-bold">{title}</h2>
-        {nickname && name && name !== nickname && <p className="max-w-full truncate text-sm text-muted-foreground">{name}</p>}
+      <section data-tour="profile-hero" className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900">
+        <PhotoBackdrop src={gymPhotoForName(userId)} eager />
+        <div className="flex min-h-[20rem] flex-col justify-end px-5 pb-6 pt-16">
+          <SocialAvatar user={summary} className="h-20 w-20 text-3xl" />
+          <ScreenTitle className="mt-3 max-w-full">{title}</ScreenTitle>
+          {nickname && name && name !== nickname && <p className="truncate text-sm text-foreground/85">{name}</p>}
 
-        <div className="mt-1.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
-          {location && (
-            <span className="flex items-center gap-1">
-              <MapPin className="h-3.5 w-3.5" />
-              {location}
-            </span>
-          )}
-          {!Number.isNaN(joined.getTime()) && (
-            <span className="flex items-center gap-1">
-              <Calendar className="h-3.5 w-3.5" />
-              {t('Z nami od {date}', { date: formatDate(joined, 'd MMMM yyyy') })}
-            </span>
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-foreground/85">
+            {location && (
+              <span className="flex items-center gap-1">
+                <MapPin className="h-3.5 w-3.5" />
+                {location}
+              </span>
+            )}
+            {!Number.isNaN(joined.getTime()) && (
+              <span className="flex items-center gap-1">
+                <Calendar className="h-3.5 w-3.5" />
+                {t('Z nami od {date}', { date: formatDate(joined, 'd MMMM yyyy') })}
+              </span>
+            )}
+          </div>
+
+          {(isMe || levelLabel) && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {levelLabel && <Pill className="bg-black/60 text-white">{levelLabel}</Pill>}
+              {isMe && <Pill className="bg-black/60 text-white">{t('To Twój profil')}</Pill>}
+            </div>
           )}
         </div>
+      </section>
 
-        {(isMe || levelLabel) && (
-          <div className="mt-3 flex flex-wrap justify-center gap-2">
-            {levelLabel && <Badge variant="secondary" className="px-3 py-1.5 text-xs">{levelLabel}</Badge>}
-            {isMe && <Badge variant="secondary" className="px-3 py-1.5 text-xs">{t('To Twój profil')}</Badge>}
-          </div>
-        )}
+      <section>
+        {bio && <p className="mb-4 text-[15px] leading-relaxed">{bio}</p>}
 
-        {bio && <p className="mt-3 max-w-sm text-[15px] leading-relaxed">{bio}</p>}
-
-        <div data-tour="profile-actions" className="mt-4 flex flex-wrap items-center justify-center gap-2">
+        <div data-tour="profile-actions" className="flex flex-wrap items-center gap-2">
           {!isMe && athlete && <FriendButton athlete={athlete} />}
           {!isMe && athlete?.relation === 'friends' && (
-            <Button size="sm" className="h-9 gap-1.5" onClick={() => setChallengeOpen(true)}>
+            <Button size="sm" onClick={() => setChallengeOpen(true)}>
               <Footprints className="h-4 w-4" />
               {t('Wyzwij')}
             </Button>
           )}
-          <Button size="sm" variant="outline" className="h-9 gap-1.5" onClick={handleShare}>
+          <Button size="sm" variant="outline" onClick={handleShare}>
             <Share2 className="h-4 w-4" />
             {t('Udostępnij')}
           </Button>
@@ -192,7 +211,7 @@ export default function AthletePublicProfilePage() {
               target="_blank"
               rel="noopener noreferrer"
               aria-label={label}
-              className="press grid h-9 w-9 place-items-center rounded-full bg-secondary"
+              className="press hit grid h-10 w-10 place-items-center rounded-full bg-secondary"
             >
               <Icon className="h-4 w-4" />
             </a>
@@ -280,7 +299,7 @@ export default function AthletePublicProfilePage() {
           <FavoriteGymsSection gyms={full.favoriteGyms} />
           {full.gamification.currentFitCoins > 0 && (
             <p className="text-center text-xs text-muted-foreground">
-              {t('{coins} FitCoins · zdobyte punkty: {points}', {
+              {t('{coins} FitCoinów · {points} XP', {
                 coins: fmtNumber(full.gamification.currentFitCoins),
                 points: fmtNumber(full.gamification.totalPointsEarned),
               })}

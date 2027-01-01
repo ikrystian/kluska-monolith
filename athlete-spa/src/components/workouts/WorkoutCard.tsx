@@ -45,6 +45,7 @@ export function WorkoutActionMenu({
   onDuplicate,
   onDelete,
   className,
+  plain,
 }: {
   workout: Workout;
   isOwner?: boolean;
@@ -53,6 +54,8 @@ export function WorkoutActionMenu({
   onDuplicate?: (w: Workout) => void;
   onDelete?: (w: Workout) => void;
   className?: string;
+  /** On the card itself instead of over its photo. */
+  plain?: boolean;
 }) {
   return (
     <div
@@ -67,7 +70,7 @@ export function WorkoutActionMenu({
           <button
             type="button"
             aria-label={t('Więcej opcji')}
-            className="grid h-8 w-8 place-items-center rounded-full bg-black/45 text-white/90 backdrop-blur-md transition-colors hover:bg-black/70 hover:text-white press"
+            className={cn('hit grid h-9 w-9 place-items-center rounded-full press', plain ? 'text-muted-foreground' : 'bg-black/45 text-white/90 backdrop-blur-md')}
           >
             <MoreVertical className="h-4 w-4" />
           </button>
@@ -190,18 +193,18 @@ export function WorkoutGridCard({
           src={coverUrl}
           alt=""
           loading="lazy"
-          className="h-full w-full select-none object-cover transition-transform duration-300 group-hover:scale-105"
+          className="h-full w-full select-none object-cover transition-transform duration-300"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-card via-black/35 to-black/50" />
 
         {/* Top Badges */}
         <div className="absolute left-2.5 top-2.5 flex flex-wrap items-center gap-1.5">
-          <span className="font-label inline-flex items-center gap-1 rounded-sm bg-black/60 px-1.5 py-1 text-[10px] font-bold text-white backdrop-blur-md">
+          <span className="font-label inline-flex items-center gap-1 rounded-sm bg-black/60 px-1.5 py-1 text-[11px] font-bold text-white backdrop-blur-md">
             <span className="h-2 w-[3px]" style={{ backgroundColor: meta.accent }} />
             {meta.label}
           </span>
           {isOwner && (
-            <span className="font-label rounded-sm bg-white px-1.5 py-0.5 text-[10px] font-bold text-black backdrop-blur-sm">
+            <span className="font-label rounded-sm bg-white px-1.5 py-0.5 text-[11px] font-bold text-black backdrop-blur-sm">
               {t('Mój')}
             </span>
           )}
@@ -267,7 +270,7 @@ export function WorkoutGridCard({
 
         {/* Footer with last session and quick start */}
         <div className="mt-3.5 flex items-center justify-between border-t border-border/40 pt-2.5">
-          <span className="truncate text-[11px] font-medium text-muted-foreground/80">
+          <span className="truncate text-[11px] font-medium text-muted-foreground">
             {last ? t('Ostatnio {day}', { day: relativeDay(new Date(last.endTime)) }) : t('Jeszcze nie robiony')}
           </span>
 
@@ -282,9 +285,9 @@ export function WorkoutGridCard({
               size="sm"
               onClick={startAction}
               disabled={exCount === 0}
-              className="h-8 gap-1.5 px-3 text-xs font-bold"
+              className="hit"
             >
-              <Play className="h-3.5 w-3.5 fill-current" /> {t('Trenuj')}
+              <Play className="h-3.5 w-3.5 fill-current" /> {t('Start')}
             </Button>
           </div>
         </div>
@@ -344,7 +347,7 @@ export function WorkoutListRow({
           src={coverUrl}
           alt=""
           loading="lazy"
-          className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+          className="h-full w-full object-cover transition-transform duration-200"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
         <span
@@ -356,7 +359,7 @@ export function WorkoutListRow({
 
       {/* Info */}
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground">
+        <div className="flex items-center gap-1.5 overflow-hidden whitespace-nowrap text-xs font-semibold text-muted-foreground">
           <span className="font-bold text-foreground">{meta.label}</span>
           <span>·</span>
           <span className="flex items-center gap-1">
@@ -366,7 +369,7 @@ export function WorkoutListRow({
           <span>·</span>
           <span>{workout.durationMinutes} min</span>
           {isOwner && (
-            <span className="font-label rounded-sm bg-primary px-1 py-0.5 text-[9px] font-bold text-primary-foreground">
+            <span className="font-label rounded-sm bg-primary px-1 py-0.5 text-[11px] font-bold text-primary-foreground">
               {t('Mój')}
             </span>
           )}
@@ -381,7 +384,7 @@ export function WorkoutListRow({
           {preview.length > 0 ? preview.join(' · ') : `${exerciseCount(exCount)} · ${plural(sets, 'seria', 'serie', 'serii')}`}
         </p>
 
-        <p className="mt-0.5 text-[11px] text-muted-foreground/80">
+        <p className="mt-0.5 text-[11px] text-muted-foreground">
           {last ? t('Ostatnio {day}', { day: relativeDay(new Date(last.endTime)) }) : t('Jeszcze nie robiony')}
         </p>
       </div>
@@ -405,6 +408,7 @@ export function WorkoutListRow({
         </button>
 
         <WorkoutActionMenu
+          plain
           workout={workout}
           isOwner={isOwner}
           onStart={onStart}

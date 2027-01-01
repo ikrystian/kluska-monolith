@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ImageOff, ImagePlus, Loader2, Trash2 } from 'lucide-react';
+import { ImageOff, ImagePlus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
@@ -55,9 +55,8 @@ export function CoverField({ value, onChange, onUploadingChange, invalid }: Cove
       )}
 
       <div className="flex gap-2">
-        <Button type="button" variant="secondary" className="flex-1" disabled={uploading} onClick={() => fileRef.current?.click()}>
-          {uploading ? <Loader2 className="animate-spin" /> : <ImagePlus />}
-          {uploading ? t('Przesyłanie...') : value ? t('Zmień zdjęcie') : t('Dodaj zdjęcie')}
+        <Button type="button" variant="secondary" className="flex-1" onClick={() => fileRef.current?.click()} loading={uploading}>{!uploading && <ImagePlus />}
+          {uploading ? t('Przesyłanie…') : value ? t('Zmień zdjęcie') : t('Dodaj zdjęcie')}
         </Button>
         {value && (
           <Button type="button" variant="secondary" size="icon" className="h-12 w-12 shrink-0" disabled={uploading} onClick={() => onChange('')} aria-label={t('Usuń zdjęcie')}>

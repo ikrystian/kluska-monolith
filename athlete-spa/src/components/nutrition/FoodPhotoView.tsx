@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Camera, ImageIcon, Loader2, PencilLine, Plus, RotateCcw, Sparkles, X } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { toast } from '@/hooks/use-toast';
 
 import { apiFetch } from '@/lib/api-client';
 import { haptic } from '@/lib/haptics';
@@ -10,6 +10,7 @@ import { MacroSummary, SectionLabel, ServingsStepper } from '@/components/nutrit
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatNumber, getLanguage, t } from '@/i18n';
+import { Alert } from '@/components/ui/alert';
 
 /** One ingredient as returned by /api/athlete/nutrition/photo: estimated weight, nutrition per 100 g. */
 interface PhotoIngredient {
@@ -108,7 +109,7 @@ export function FoodPhotoView({ onManual, ...rest }: FoodPhotoViewProps) {
             setPhoto(shot);
             void analyze(shot);
         } catch {
-            if (request.current === id) toast.error(t('Nie udało się odczytać tego zdjęcia. Wybierz inne.'));
+            if (request.current === id) toast({ title: t('Nie udało się odczytać tego zdjęcia. Wybierz inne.'), variant: 'destructive' });
         }
     };
 
@@ -159,7 +160,7 @@ export function FoodPhotoView({ onManual, ...rest }: FoodPhotoViewProps) {
                     )}
 
                     {error && (
-                        <div role="alert" className="space-y-2.5 rounded-2xl bg-destructive/10 px-4 py-3 text-center">
+                        <Alert variant="destructive" className="space-y-2.5 text-center">
                             <p className="text-sm text-destructive">{error.message}</p>
                             <div className="flex flex-wrap justify-center gap-2">
                                 {photo && error.canRetry && (
@@ -173,7 +174,7 @@ export function FoodPhotoView({ onManual, ...rest }: FoodPhotoViewProps) {
                                     {t('Wpisz kalorie ręcznie')}
                                 </Button>
                             </div>
-                        </div>
+                        </Alert>
                     )}
 
                     {!isAnalyzing && pickers}
@@ -245,7 +246,7 @@ function DishEstimate({
             onSaved((await response.json()).entry);
         } catch {
             saving.current = false;
-            toast.error(t('Nie udało się zapisać wpisu. Spróbuj ponownie.'));
+            toast({ title: t('Nie udało się zapisać wpisu. Spróbuj ponownie.'), variant: 'destructive' });
         } finally {
             setIsSaving(false);
         }
@@ -288,7 +289,7 @@ function DishEstimate({
                                         }}
                                         onFocus={(event) => event.target.select()}
                                         aria-label={t('{name}: waga w gramach', { name: item.name })}
-                                        className="w-10 bg-transparent text-right font-display text-lg font-bold leading-none tabular-nums outline-none"
+                                        className="w-10 bg-transparent text-right num text-lg outline-none"
                                     />
                                     <span className="text-xs text-muted-foreground">g</span>
                                 </label>
@@ -317,8 +318,7 @@ function DishEstimate({
 
             {/* Stays in view under a long ingredient list; covers the sheet's own bottom padding so nothing shows through below it. */}
             <div className="sticky bottom-[calc(-1.25rem-env(safe-area-inset-bottom))] -mx-5 -mb-[calc(1.25rem+env(safe-area-inset-bottom))] mt-auto border-t border-border/50 bg-popover px-5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] pt-3">
-                <Button className="h-12 w-full text-[15px]" onClick={handleSave} disabled={!valid || isSaving}>
-                    {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                <Button className="w-full" onClick={handleSave} disabled={!valid} loading={isSaving}>{!isSaving && <Plus className="h-4 w-4" />}
                     {t('Dodaj · {kcal} kcal', { kcal: formatKcal(added.calories) })}
                 </Button>
             </div>

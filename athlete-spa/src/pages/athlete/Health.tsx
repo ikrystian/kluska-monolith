@@ -14,6 +14,7 @@ import { haptic } from '@/lib/haptics';
 import { invalidateHealthReads, syncHealth } from '@/lib/health-sync';
 import { t } from '@/i18n';
 import type { HealthStatus, HealthSummary } from '@/models/types';
+import { ScreenLoadError } from '@/components/ui/states';
 
 const SETTINGS_PATH = '/athlete/settings';
 const WARNING_COLOR = 'hsl(var(--food))';
@@ -42,7 +43,7 @@ function hasNoData(summary: HealthSummary): boolean {
 export default function HealthPage() {
   const { user, isUserLoading } = useAuth();
   const { toast } = useToast();
-  const { data: status, isLoading } = useHealthStatus();
+  const { data: status, isLoading, error, mutate } = useHealthStatus();
   const connected = hasHealthSource(status);
   // Same request as the overview below makes, so this costs nothing extra.
   const { data: summary } = useHealthSummary({ enabled: connected });
@@ -102,7 +103,9 @@ export default function HealthPage() {
     );
   }
 
-  // The request failed, the feature is switched off, or this account is not served: nothing to act on.
+  if (!status && error) return <ScreenLoadError onRetry={() => void mutate()} />;
+
+  // The feature is switched off, or this account is not served: nothing to act on.
   if (!status?.available) {
     return (
       <div className="page">

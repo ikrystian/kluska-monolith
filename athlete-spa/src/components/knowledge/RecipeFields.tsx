@@ -47,7 +47,7 @@ export function RecipeFields() {
 
   return (
     <section data-tour="kze-recipe" className="space-y-4">
-      <SectionHeader title={t('Przepis')} note={t('Kalorie i makro podaj na jedną porcję. Dzięki nim danie trafi do dzienniczka jednym dotknięciem.')} />
+      <SectionHeader title={t('Przepis')} note={t('Kalorie i makro podaj na jedną porcję. Dzięki nim danie trafi do dziennika jednym dotknięciem.')} />
       {numbers(MACROS)}
       {numbers(COOKING)}
 
@@ -95,7 +95,7 @@ export function RecipeFields() {
         name="dishName"
         render={({ field }) => (
           <FormItem>
-            <FormLabel>{t('Nazwa dania w dzienniczku')}</FormLabel>
+            <FormLabel>{t('Nazwa dania w dzienniku')}</FormLabel>
             <FormControl><Input {...field} placeholder={form.watch('title') || t('Taka jak tytuł artykułu')} /></FormControl>
             <FormMessage />
           </FormItem>

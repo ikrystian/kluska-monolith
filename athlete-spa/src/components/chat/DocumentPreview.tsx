@@ -6,6 +6,7 @@ import { downloadUrl, extensionOf, formatFileSize, openDownload } from '@/lib/ch
 import { decodeText, parseCsv, readSheets, wordToPage, type SheetTable } from '@/lib/chat/document-content';
 import type { Attachment } from '@/lib/chat/types';
 import { t } from '@/i18n';
+import { EmptyState } from '@/components/ui/section';
 
 const PdfPages = lazy(() => import('./PdfPages'));
 
@@ -107,7 +108,7 @@ export default function DocumentPreview({ attachment, onClose }: { attachment: A
       <DialogContent className="inset-0 flex h-[100dvh] max-h-none max-w-none flex-col gap-0 overflow-hidden rounded-none p-0 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] [&>span:first-child]:hidden [&>button:last-child]:top-[calc(0.75rem+env(safe-area-inset-top))]">
         <header className="flex min-h-[3.75rem] shrink-0 items-center gap-2 border-b border-border/60 pl-4 pr-14">
           <div className="min-w-0 flex-1">
-            <DialogTitle className="truncate text-sm">{name}</DialogTitle>
+            <DialogTitle className="truncate">{name}</DialogTitle>
             <DialogDescription className="text-[11px]">{formatFileSize(size)}</DialogDescription>
           </div>
           <a
@@ -124,12 +125,12 @@ export default function DocumentPreview({ attachment, onClose }: { attachment: A
 
         <div className="min-h-0 flex-1">
           {failed ? (
-            <div className="grid h-full place-items-center p-6 text-center">
-              <div>
-                <FileWarning className="mx-auto h-10 w-10 text-muted-foreground" />
-                <p className="mt-3 text-sm font-semibold">{t('Nie udało się pokazać tego dokumentu')}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{t('Możesz go pobrać i otworzyć w innej aplikacji.')}</p>
-              </div>
+            <div className="p-4">
+              <EmptyState
+                icon={FileWarning}
+                title={t('Nie udało się pokazać tego dokumentu')}
+                description={t('Możesz go pobrać i otworzyć w innej aplikacji.')}
+              />
             </div>
           ) : !content ? (
             <Loading />

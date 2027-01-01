@@ -4,7 +4,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { format } from 'date-fns';
-import { Loader2 } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -16,13 +15,20 @@ import { haptic } from '@/lib/haptics';
 import { formatPace } from './running-format';
 import { t } from '@/i18n';
 
+/** Pole czasu: puste znaczy zero, a o brak czasu pyta reguła całego formularza. */
+const whole = (max: number) =>
+  z.preprocess(
+    value => (value === undefined || value === '' ? 0 : value),
+    z.coerce.number({ error: t('Podaj liczbę') }).int(t('Podaj liczbę')).min(0, t('Podaj liczbę')).max(max, t('Najwyżej {max}', { max }))
+  );
+
 const runSchema = z
   .object({
     date: z.string().min(1, t('Podaj datę.')),
-    distance: z.coerce.number().positive(t('Dystans musi być liczbą dodatnią.')),
-    hours: z.coerce.number().int().min(0).max(48),
-    minutes: z.coerce.number().int().min(0).max(59, t('Max 59.')),
-    seconds: z.coerce.number().int().min(0).max(59, t('Max 59.')),
+    distance: z.coerce.number({ error: t('Podaj dystans') }).positive(t('Podaj dystans')),
+    hours: whole(48),
+    minutes: whole(59),
+    seconds: whole(59),
     notes: z.string().optional(),
   })
   .refine(v => v.hours * 3600 + v.minutes * 60 + v.seconds > 0, {
@@ -89,7 +95,7 @@ export function ManualRunSheet({
     } catch (error) {
       console.error('Error saving run:', error);
       haptic('warning');
-      toast({ title: t('Błąd'), description: t('Nie udało się zapisać biegu.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się zapisać biegu'), variant: 'destructive' });
     }
   };
 
@@ -105,7 +111,7 @@ export function ManualRunSheet({
               inputMode="numeric"
               min={0}
               placeholder={placeholder}
-              className="h-12 rounded-xl text-center text-lg font-semibold tabular-nums"
+              className="text-center text-lg font-semibold tabular-nums"
               aria-label={label}
               {...field}
               value={(field.value as number | undefined) ?? ''}
@@ -119,12 +125,9 @@ export function ManualRunSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="bottom"
-        className="mx-auto max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5"
-      >
-        <SheetHeader className="mb-4 text-left">
-          <SheetTitle className="font-headline text-xl">{t('Dodaj bieg ręcznie')}</SheetTitle>
+      <SheetContent>
+        <SheetHeader className="mb-4">
+          <SheetTitle>{t('Dodaj bieg ręcznie')}</SheetTitle>
           <SheetDescription>{t('Dla biegów z zegarka lub bieżni, bez nagrywania trasy.')}</SheetDescription>
         </SheetHeader>
 
@@ -143,7 +146,7 @@ export function ManualRunSheet({
                         inputMode="decimal"
                         step="0.01"
                         placeholder={t('5,00')}
-                        className="h-14 rounded-xl pr-12 font-display text-4xl font-bold tabular-nums"
+                        className="h-14 rounded-xl pr-12 num text-4xl"
                         {...field}
                         value={(field.value as number | undefined) ?? ''}
                       />
@@ -173,7 +176,7 @@ export function ManualRunSheet({
 
             <div className="flex items-center justify-between rounded-2xl bg-secondary/60 px-4 py-3">
               <span className="text-sm text-muted-foreground">{t('Średnie tempo')}</span>
-              <span className="font-display text-2xl font-bold tabular-nums">{formatPace(previewPace)}</span>
+              <span className="num text-2xl">{formatPace(previewPace)}</span>
             </div>
 
             <FormField
@@ -197,15 +200,14 @@ export function ManualRunSheet({
                 <FormItem>
                   <FormLabel>{t('Notatki (opcjonalnie)')}</FormLabel>
                   <FormControl>
-                    <Textarea placeholder={t('Jak się czułeś/aś? Jaka była pogoda?')} className="rounded-xl" {...field} />
+                    <Textarea placeholder={t('Samopoczucie, pogoda, trasa…')} className="rounded-xl" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
-            <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={isLoading}>
-              {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+            <Button type="submit" className="w-full" loading={isLoading}>
               {t('Zapisz bieg')}
             </Button>
           </form>

@@ -4,16 +4,10 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Upload, X, Loader2 } from 'lucide-react';
+import { Upload, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { UnreadablePhotoError, uploadClientFiles } from '@/lib/upload';
@@ -120,10 +114,7 @@ export function CreatePostDialog({ open, onOpenChange, authorNickname, onSuccess
         likesCount: 0,
       });
 
-      toast({
-        title: t('Sukces!'),
-        description: t('Twój post został utworzony.'),
-      });
+      toast({ title: t('Twój post został utworzony'), variant: 'success' });
 
       // Reset form
       form.reset();
@@ -133,9 +124,7 @@ export function CreatePostDialog({ open, onOpenChange, authorNickname, onSuccess
     } catch (error) {
       console.error('Error creating post:', error);
       toast({
-        title: t('Błąd'),
-        description:
-          error instanceof UnplayableVideoError
+        title: error instanceof UnplayableVideoError
             ? t('Nie można odtworzyć tego filmu. Zapisz go jako MP4 (H.264) i spróbuj ponownie.')
             : error instanceof UnreadablePhotoError
               ? error.message
@@ -229,7 +218,7 @@ export function CreatePostDialog({ open, onOpenChange, authorNickname, onSuccess
                 <FormItem>
                   <FormControl>
                     <Textarea
-                      placeholder={t('Napisz opis...')}
+                      placeholder={t('Napisz opis…')}
                       className="resize-none"
                       rows={3}
                       {...field}
@@ -243,8 +232,12 @@ export function CreatePostDialog({ open, onOpenChange, authorNickname, onSuccess
               )}
             />
 
-            {/* Submit Button */}
-            <div className="flex justify-end gap-2">
+            <DialogFooter>
+              <Button
+                type="submit"
+                disabled={!selectedFile} loading={isUploading}>
+                {t('Utwórz post')}
+              </Button>
               <Button
                 type="button"
                 variant="outline"
@@ -253,14 +246,7 @@ export function CreatePostDialog({ open, onOpenChange, authorNickname, onSuccess
               >
                 {t('Anuluj')}
               </Button>
-              <Button
-                type="submit"
-                disabled={!selectedFile || isUploading}
-              >
-                {isUploading && <Loader2 className="h-4 w-4 animate-spin" />}
-                {isUploading ? t('Tworzenie...') : t('Utwórz post')}
-              </Button>
-            </div>
+            </DialogFooter>
           </form>
         </Form>
       </DialogContent>

@@ -1,7 +1,9 @@
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import useSWR from 'swr';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { jsonFetcher } from '@/lib/db-hooks';
 import { t } from '@/i18n';
+import { Skeleton } from '@/components/ui/skeleton';
 
 /** Avatars of athletes who listed this gym among their favourites. */
 export function GymFavorites({ gymId }: { gymId: string }) {
@@ -11,7 +13,7 @@ export function GymFavorites({ gymId }: { gymId: string }) {
   );
   const favorites = data ?? [];
 
-  if (isLoading) return <div className="h-6 w-20 animate-pulse rounded bg-muted" />;
+  if (isLoading) return <Skeleton className="h-6 w-20" />;
   if (favorites.length === 0) return null;
 
   return (
@@ -20,13 +22,10 @@ export function GymFavorites({ gymId }: { gymId: string }) {
       <div className="flex -space-x-2 overflow-hidden">
         {favorites.slice(0, 8).map(user => (
           <div key={user._id} className="inline-block h-7 w-7 rounded-full ring-2 ring-card" title={user.name}>
-            {user.avatarUrl ? (
-              <img src={resolveMediaUrl(user.avatarUrl)} alt={user.name} className="h-full w-full rounded-full object-cover" />
-            ) : (
-              <div className="flex h-full w-full items-center justify-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
-                {user.name.charAt(0).toUpperCase()}
-              </div>
-            )}
+            <Avatar className="h-7 w-7">
+              <AvatarImage src={resolveMediaUrl(user.avatarUrl ?? undefined)} alt={user.name} />
+              <AvatarFallback className="text-[11px]">{user.name.charAt(0).toUpperCase()}</AvatarFallback>
+            </Avatar>
           </div>
         ))}
         {favorites.length > 8 && (

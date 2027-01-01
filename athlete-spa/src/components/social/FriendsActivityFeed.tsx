@@ -11,6 +11,7 @@ import { resolveStoredImageUrl } from '@/lib/upload';
 import { useFriends, useFriendsActivity, type FriendActivityItem } from '@/lib/friends';
 import { SocialAvatar, socialName } from './SocialAvatar';
 import { dateLocale, formatDecimal, plural, t } from '@/i18n';
+import { LoadError } from '@/components/ui/states';
 
 function formatDuration(minutes?: number): string | null {
   if (!minutes) return null;
@@ -106,7 +107,7 @@ export function FriendActivityRow({ item }: { item: FriendActivityItem }) {
 
 /** Dashboard feed of accepted friends' recent workouts, runs and statuses. */
 export function FriendsActivityFeed({ limit = 5 }: { limit?: number }) {
-  const { data: activity, isLoading } = useFriendsActivity();
+  const { data: activity, isLoading, error, mutate } = useFriendsActivity();
   const { data: friends } = useFriends();
 
   if (isLoading && !activity) {
@@ -118,6 +119,8 @@ export function FriendsActivityFeed({ limit = 5 }: { limit?: number }) {
       </div>
     );
   }
+
+  if (error && !activity) return <LoadError inline onRetry={() => void mutate()} />;
 
   const hasFriends = (friends?.friends.length ?? 0) > 0;
   const pendingInvites = friends?.incoming.length ?? 0;

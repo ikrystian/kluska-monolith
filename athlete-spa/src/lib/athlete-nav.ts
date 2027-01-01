@@ -109,7 +109,7 @@ export const athleteNavItems: NavEntry[] = [
       { href: '/athlete/running', label: t('Bieganie'), icon: Footprints, color: 'hsl(var(--run))', description: t('Biegi z GPS i Stravy'), keywords: [t('bieg'), 'strava', 'gps', t('trasa'), t('wyzwania')] },
       { href: '/athlete/cycling', label: t('Rower'), icon: Bike, color: 'hsl(var(--ride))', description: t('Rower stacjonarny i jazdy'), keywords: [t('rower'), t('rowerek'), t('stacjonarny'), t('spinning'), t('kolarstwo'), t('jazda')] },
       { href: '/athlete/pushups', label: t('Pompki'), icon: BicepsFlexed, description: t('Plan od zera do 100 pompek'), keywords: [t('pompki'), 'push-ups', 'pushups', t('100 pompek'), t('test'), t('licznik'), t('plan'), t('klatka'), t('wyzwanie')] },
-      { href: '/athlete/history', label: t('Historia i kalendarz'), icon: CalendarDays, color: 'hsl(var(--social))', description: t('Treningi, biegi, rower, zaplanowane i z trenerem'), keywords: [t('dziennik'), t('log'), t('poprzednie'), t('kalendarz'), t('terminarz'), t('harmonogram'), t('plan'), t('treningi'), t('sesje')] },
+      { href: '/athlete/history', label: t('Historia'), icon: CalendarDays, color: 'hsl(var(--social))', description: t('Treningi, biegi, rower, zaplanowane i z trenerem'), keywords: [t('dziennik'), t('log'), t('poprzednie'), t('kalendarz'), t('terminarz'), t('harmonogram'), t('plan'), t('treningi'), t('sesje')] },
     ],
   },
   {
@@ -117,7 +117,7 @@ export const athleteNavItems: NavEntry[] = [
     icon: CalendarDays,
     color: 'hsl(var(--food))',
     items: [
-      { href: '/athlete/nutrition', label: t('Kalorie'), icon: NotebookPen, color: 'hsl(var(--food))', description: t('Dziennik posiłków i makro'), keywords: [t('jedzenie'), t('posiłki'), t('makro'), 'kcal', t('białko'), t('dieta')] },
+      { href: '/athlete/nutrition', label: t('Dziennik'), icon: NotebookPen, color: 'hsl(var(--food))', description: t('Dziennik posiłków i makro'), keywords: [t('jedzenie'), t('posiłki'), t('makro'), 'kcal', t('białko'), t('dieta')] },
       { href: '/athlete/hydration', label: t('Nawodnienie'), icon: Droplets, color: 'hsl(var(--run))', description: t('Woda i inne napoje na dziś'), keywords: [t('woda'), t('picie'), t('napoje'), t('szklanka'), t('przypomnienia'), t('kawa'), t('herbata')] },
       { href: '/athlete/shopping-list', label: t('Lista zakupów'), icon: ShoppingCart, color: 'hsl(var(--food))', description: t('Składniki z przepisów i własne pozycje'), keywords: [t('zakupy'), t('sklep'), t('składniki'), t('przepisy'), t('produkty'), t('lista')] },
       { href: '/athlete/habits', label: t('Nawyki'), icon: CheckSquare, color: 'hsl(var(--chart-5))', description: t('Codzienne nawyki i serie'), keywords: [t('rutyna'), t('woda'), t('sen'), t('codziennie')] },
@@ -134,7 +134,7 @@ export const athleteNavItems: NavEntry[] = [
       { href: '/athlete/measurements', label: t('Pomiary'), icon: Ruler, color: 'hsl(var(--ride))', description: t('Waga, obwody i zdjęcia'), keywords: [t('waga'), t('obwody'), t('sylwetka'), t('zdjęcia')] },
       { href: '/athlete/health', label: t('Zdrowie'), icon: Activity, color: 'hsl(var(--chart-5))', description: t('Kroki, sen, tętno'), keywords: [t('kroki'), t('sen'), t('tętno'), t('puls'), t('kalorie'), t('regeneracja'), t('zegarek'), 'hrv', 'google health', 'health connect', 'fitbit', 'pixel watch'] },
       { href: '/athlete/goals', label: t('Cele i nagrody'), icon: Trophy, color: 'hsl(var(--food))', description: t('Cele, osiągnięcia, nagrody i ranking'), keywords: [t('cele'), t('osiągnięcia'), t('odznaki'), t('trofea'), t('nagrody'), t('grywalizacja'), t('gamification'), 'fitcoins', t('poziom'), 'xp', t('ranking')] },
-      { href: '/athlete/pet', label: t('Zwierzak'), icon: PawPrint, color: 'hsl(var(--social))', description: t('Pupil, sklep i ubranka za FitCoins'), keywords: [t('zwierzak'), t('pupil'), t('chomik'), t('lis'), t('niedźwiadek'), t('sarenka'), t('mrówkojad'), t('sklep'), t('karmienie'), 'fitcoins', 'tamagotchi'] },
+      { href: '/athlete/pet', label: t('Zwierzak'), icon: PawPrint, color: 'hsl(var(--social))', description: t('Pupil, sklep i ubranka za FitCoiny'), keywords: [t('zwierzak'), t('pupil'), t('chomik'), t('lis'), t('niedźwiadek'), t('sarenka'), t('mrówkojad'), t('sklep'), t('karmienie'), 'fitcoins', 'tamagotchi'] },
     ],
   },
   {
@@ -144,11 +144,11 @@ export const athleteNavItems: NavEntry[] = [
     items: [
       { href: '/athlete/workout-plans', label: t('Mój program'), icon: Layers, color: 'hsl(var(--strength))', description: t('Program od trenera'), keywords: [t('plan'), t('trener'), t('etapy')] },
       { href: '/athlete/chat', label: t('Czat'), icon: MessageSquare, color: 'hsl(var(--run))', description: t('Rozmowy z trenerem'), keywords: [t('wiadomości'), t('trener'), t('rozmowa')] },
-      { href: '/athlete/trainers', label: t('Znajdź trenera'), icon: Users, description: t('Trenerzy osobiści'), keywords: [t('trenerzy'), t('coach'), t('współpraca'), t('personalny')] },
+      { href: '/athlete/trainers', label: t('Trenerzy'), icon: Users, description: t('Trenerzy osobiści'), keywords: [t('trenerzy'), t('coach'), t('współpraca'), t('personalny')] },
     ],
   },
   {
-    label: t('Społeczność'),
+    label: t('Ekipa'),
     icon: Users2,
     color: 'hsl(var(--social))',
     items: [
@@ -159,12 +159,12 @@ export const athleteNavItems: NavEntry[] = [
     ],
   },
   {
-    // Not "Odkrywaj": that is already a destination in Społeczność.
+    // Not "Odkrywaj": that is already a destination in Ekipa.
     label: t('Wiedza i miejsca'),
     icon: Compass,
     color: 'hsl(var(--run))',
     items: [
-      { href: '/athlete/knowledge-zone', label: t('Strefa wiedzy'), icon: BookOpen, color: 'hsl(var(--run))', description: t('Artykuły i porady'), keywords: [t('artykuły'), t('porady'), t('blog'), t('wiedza')] },
+      { href: '/athlete/knowledge-zone', label: t('Baza wiedzy'), icon: BookOpen, color: 'hsl(var(--run))', description: t('Artykuły i porady'), keywords: [t('artykuły'), t('porady'), t('blog'), t('wiedza')] },
       { href: '/athlete/map', label: t('Mapa siłowni'), icon: Map, color: 'hsl(var(--strength))', description: t('Siłownie w okolicy'), keywords: [t('siłownie'), t('gym'), t('mapa')] },
       { href: '/athlete/whats-new', label: t('Nowości'), icon: Sparkles, color: 'hsl(var(--food))', description: t('Co nowego w aplikacji'), keywords: [t('nowe funkcje'), t('aktualizacje'), t('zmiany'), t('co nowego'), 'changelog'] },
       { href: '/athlete/shop', label: t('Sklep'), icon: ShoppingBag, color: 'hsl(var(--chart-5))', description: t('Bluzy i koszulki leniwakluska'), keywords: [t('sklep'), t('merch'), t('bluzy'), t('bluza'), t('koszulki'), t('koszulka'), t('ubrania'), t('odzież'), t('t-shirt'), t('hoodie'), t('zakupy')] },
@@ -301,6 +301,8 @@ const EXTRA_TITLES: { match: RegExp; title: string }[] = [
   { match: /^\/athlete\/trainers\/[^/]+$/, title: t('Trener') },
   { match: /^\/athlete\/trainer-panel\/[^/]+$/, title: t('Podopieczny') },
   { match: /^\/athlete\/social\/profile\/[^/]+$/, title: t('Profil') },
+  { match: /^\/athlete\/social\/profile\/[^/]+\/achievements$/, title: t('Osiągnięcia') },
+  { match: /^\/athlete\/surveys\/[^/]+$/, title: t('Ankieta') },
   { match: /^\/athlete\/challenges\/[^/]+$/, title: t('Wyzwanie') },
   { match: /^\/athlete\/templates$/, title: t('Szablony') },
   { match: /^\/athlete\/history\/[^/]+$/, title: t('Trening') },

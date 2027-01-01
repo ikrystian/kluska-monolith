@@ -4,16 +4,9 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { useUpdateDoc } from '@/lib/db-hooks';
@@ -62,20 +55,13 @@ export function EditPostDialog({ open, onOpenChange, post, onSuccess }: EditPost
                 description: data.description,
             });
 
-            toast({
-                title: t('Sukces!'),
-                description: t('Twój post został zaktualizowany.'),
-            });
+            toast({ title: t('Twój post został zaktualizowany'), variant: 'success' });
 
             onOpenChange(false);
             onSuccess?.();
         } catch (error) {
             console.error('Error updating post:', error);
-            toast({
-                title: t('Błąd'),
-                description: t('Nie udało się zaktualizować posta. Spróbuj ponownie.'),
-                variant: 'destructive',
-            });
+            toast({ title: t('Nie udało się zaktualizować posta. Spróbuj ponownie.'), variant: 'destructive' });
         }
     };
 
@@ -90,7 +76,7 @@ export function EditPostDialog({ open, onOpenChange, post, onSuccess }: EditPost
         <Dialog open={open} onOpenChange={handleOpenChange}>
             <DialogContent >
                 <DialogHeader>
-                    <DialogTitle>{t('Edytuj Post')}</DialogTitle>
+                    <DialogTitle>{t('Edytuj post')}</DialogTitle>
                     <DialogDescription>
                         {t('Zmień opis swojego posta.')}
                     </DialogDescription>
@@ -100,7 +86,7 @@ export function EditPostDialog({ open, onOpenChange, post, onSuccess }: EditPost
                     <div className="space-y-4">
                         {/* Current photo or video */}
                         <div className="relative">
-                            <PostThumbnail post={post} className="w-full h-48 rounded-lg" />
+                            <PostThumbnail post={post} className="w-full h-48 rounded-xl" />
                         </div>
 
                         <Form {...form}>
@@ -113,7 +99,7 @@ export function EditPostDialog({ open, onOpenChange, post, onSuccess }: EditPost
                                         <FormItem>
                                             <FormControl>
                                                 <Textarea
-                                                    placeholder={t('Napisz opis...')}
+                                                    placeholder={t('Napisz opis…')}
                                                     className="resize-none"
                                                     rows={3}
                                                     {...field}
@@ -127,8 +113,11 @@ export function EditPostDialog({ open, onOpenChange, post, onSuccess }: EditPost
                                     )}
                                 />
 
-                                {/* Submit Button */}
-                                <div className="flex justify-end gap-2">
+                                <DialogFooter>
+                                    <Button
+                                        type="submit" loading={isLoading}>
+                                        {t('Zapisz zmiany')}
+                                    </Button>
                                     <Button
                                         type="button"
                                         variant="outline"
@@ -137,14 +126,7 @@ export function EditPostDialog({ open, onOpenChange, post, onSuccess }: EditPost
                                     >
                                         {t('Anuluj')}
                                     </Button>
-                                    <Button
-                                        type="submit"
-                                        disabled={isLoading}
-                                    >
-                                        {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-                                        {isLoading ? t('Zapisywanie...') : t('Zapisz zmiany')}
-                                    </Button>
-                                </div>
+                                </DialogFooter>
                             </form>
                         </Form>
                     </div>

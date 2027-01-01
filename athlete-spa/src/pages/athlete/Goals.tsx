@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import toast from 'react-hot-toast';
+import { toast } from '@/hooks/use-toast';
 import { CalendarCheck, Plus, Target, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { EmptyState, SectionHeader } from '@/components/ui/section';
+import { EmptyState, SectionHeader, SectionAction } from '@/components/ui/section';
 import { useCollection, useUser } from '@/lib/db-hooks';
 import { haptic } from '@/lib/haptics';
 import { formatNumber, plural, t, tv, tx } from '@/i18n';
@@ -36,13 +36,9 @@ const isGoalsTab = (value: string | null): value is GoalsTab => TABS.includes(va
 
 function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="press -my-2 flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold text-primary active:opacity-70"
-    >
+    <SectionAction onClick={onClick}>
       <Plus className="h-4 w-4" /> {label}
-    </button>
+    </SectionAction>
   );
 }
 
@@ -83,17 +79,15 @@ export default function GoalsAndRewardsPage() {
       const result = await checkin();
       if (result.points > 0) {
         haptic('impact');
-        toast.success(
-          t('Check-in udany! +{points} pkt · seria: {days}', {
+        toast({ title: t('Check-in udany! +{points} XP · seria: {days}', {
             points: result.points,
             days: plural(result.streak, 'dzień', 'dni', 'dni'),
-          })
-        );
+          }), variant: 'success' });
       } else {
-        toast(t('Dzisiejszy check-in masz już za sobą.'));
+        toast({ title: t('Dzisiejszy check-in masz już za sobą') });
       }
     } catch {
-      toast.error(t('Nie udało się zapisać check-inu.'));
+      toast({ title: t('Nie udało się zapisać check-inu'), variant: 'destructive' });
     }
   };
 
@@ -116,9 +110,9 @@ export default function GoalsAndRewardsPage() {
     try {
       const result = await completeGoal(goal.id);
       // Sam cel i nowe osiągnięcia świętuje CelebrationHost.
-      if (result.levelUp) toast.success(t('Awans na poziom {level}', { level: result.level }));
+      if (result.levelUp) toast({ title: t('Awans na poziom {level}', { level: result.level }), variant: 'success' });
     } catch (cause) {
-      toast.error(errorMessage(cause, t('Nie udało się zamknąć celu.')));
+      toast({ title: errorMessage(cause, t('Nie udało się zamknąć celu')), variant: 'destructive' });
     } finally {
       setCompletingId(null);
     }
@@ -129,9 +123,9 @@ export default function GoalsAndRewardsPage() {
     try {
       await deleteGoal(goalToDelete.id);
       haptic('impact');
-      toast.success(t('Cel usunięty'));
+      toast({ title: t('Cel usunięty'), variant: 'success' });
     } catch (cause) {
-      toast.error(errorMessage(cause, t('Nie udało się usunąć celu.')));
+      toast({ title: errorMessage(cause, t('Nie udało się usunąć celu')), variant: 'destructive' });
     } finally {
       setGoalToDelete(null);
     }
@@ -171,11 +165,11 @@ export default function GoalsAndRewardsPage() {
 
       <Button variant="outline" className="w-full" data-tour="goals-checkin" onClick={() => void handleCheckin()}>
         <CalendarCheck className="h-4 w-4" />
-        {t('Dzienny Check-in')}
+        {t('Dzienny check-in')}
       </Button>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-5">
-        <TabsList data-tour="goals-tabs" className="grid w-full grid-cols-4">
+        <TabsList data-tour="goals-tabs" className="w-full">
           <TabsTrigger value="goals">{t('Cele')}</TabsTrigger>
           <TabsTrigger value="achievements">{t('Osiągnięcia')}</TabsTrigger>
           <TabsTrigger value="rewards">{t('Nagrody')}</TabsTrigger>
@@ -279,10 +273,10 @@ export default function GoalsAndRewardsPage() {
 
         <TabsContent value="rewards" data-tour="goals-rewards" className="mt-0 space-y-4">
           <SectionHeader
-            title={t('Dostępne Nagrody')}
+            title={t('Dostępne nagrody')}
             action={
               <span className="text-sm text-muted-foreground">
-                {tx('Twoje FitCoins: <b>{count}</b>', {
+                {tx('Twoje FitCoiny: <b>{count}</b>', {
                   count: stats?.currentFitCoins ?? overview.profile.currentFitCoins,
                   b: c => <span className="font-bold text-food">{c}</span>,
                 })}
@@ -315,11 +309,11 @@ export default function GoalsAndRewardsPage() {
         goal={editing}
         onCreate={async input => {
           await createGoal(input);
-          toast.success(t('Cel ustawiony'));
+          toast({ title: t('Cel ustawiony'), variant: 'success' });
         }}
         onUpdate={async (id, input) => {
           await updateGoal(id, input);
-          toast.success(t('Cel zapisany'));
+          toast({ title: t('Cel zapisany'), variant: 'success' });
         }}
       />
 
@@ -332,7 +326,7 @@ export default function GoalsAndRewardsPage() {
           ownerId={user.uid}
           prefill={trophyPrefill}
           onSaved={() => {
-            toast.success(t('Trofeum dodane'));
+            toast({ title: t('Trofeum dodane'), variant: 'success' });
             refetchTrophies();
           }}
         />
@@ -347,7 +341,7 @@ export default function GoalsAndRewardsPage() {
       <ConfirmDialog
         open={goalToDelete !== null}
         onOpenChange={open => !open && setGoalToDelete(null)}
-        title={t('Usunąć ten cel?')}
+        title={t('Usunąć cel?')}
         description={t('„{title}” zniknie razem z historią postępu. Tego nie da się cofnąć.', { title: goalToDelete?.title ?? '' })}
         confirmLabel={t('Usuń cel')}
         onConfirm={() => void handleDelete()}

@@ -30,7 +30,7 @@ function Caption({ text, side }: { text: string; side: 'left' | 'right' }) {
   return (
     <span
       className={cn(
-        'font-label pointer-events-none absolute top-2.5 rounded-sm bg-black/60 px-1.5 py-1 text-[10px] font-bold text-white backdrop-blur-sm',
+        'font-label pointer-events-none absolute top-2.5 rounded-sm bg-black/60 px-1.5 py-1 text-[11px] font-bold text-white backdrop-blur-sm',
         side === 'left' ? 'left-3' : 'right-3'
       )}
     >
@@ -94,7 +94,7 @@ function Slider({ before, after }: { before?: BodyMeasurement; after?: BodyMeasu
       <Caption text={t('Po')} side="right" />
 
       <div className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-white shadow-[0_0_12px_rgba(0,0,0,0.5)]" style={{ left: `${pos}%` }}>
-        <span className="absolute top-1/2 grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-primary">
+        <span className="absolute top-1/2 grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-black">
           <ChevronsLeftRight className="h-4 w-4" />
         </span>
       </div>
@@ -144,7 +144,6 @@ export function PhotoComparison({ measurements }: { measurements: BodyMeasuremen
   return (
     <section>
       <SectionHeader
-        kicker={t('Sylwetka')}
         title={t('Przed i po')}
         action={
           withPhotos.length > 1 ? (

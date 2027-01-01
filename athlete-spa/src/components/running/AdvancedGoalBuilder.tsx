@@ -1,4 +1,4 @@
-import { useState, type ComponentProps, type ReactNode } from 'react';
+import { useState, type ComponentProps } from 'react';
 import { AudioLines, ChartNoAxesColumnIncreasing, MoveRight, Timer, TrendingUp, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -25,6 +25,8 @@ import {
   type AdvancedGoalTarget,
 } from '@/lib/advanced-goal';
 import { t } from '@/i18n';
+import { GroupHeader } from '@/components/ui/section';
+import { choiceClass } from '@/components/ui/choice-card';
 
 const KIND_ICONS: Record<AdvancedGoalKind, LucideIcon> = {
   distance_time: Timer,
@@ -43,10 +45,6 @@ const TIME_STEP_S = 30;
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const roundTo = (value: number, step: number) => Math.round(value / step) * step;
-
-const SectionLabel = ({ children }: { children: ReactNode }) => (
-  <p className="eyebrow">{children}</p>
-);
 
 function OptionChips<T extends number | string>({
   options,
@@ -86,7 +84,7 @@ function StepperRow({ label, ...stepper }: ComponentProps<typeof Stepper>) {
 function DistancePicker({ value, onChange }: { value: number; onChange: (km: number) => void }) {
   return (
     <div className="space-y-2">
-      <SectionLabel>{t('Dystans')}</SectionLabel>
+      <GroupHeader title={t('Dystans')} />
       <OptionChips label={t('Dystans')} options={DISTANCE_PRESETS_KM} value={value} onChange={onChange} format={(km) => `${formatGoalKm(km)} km`} />
       <StepperRow
         label={t('Dystans (km)')}
@@ -187,21 +185,21 @@ export function AdvancedGoalBuilder({ onStart }: AdvancedGoalBuilderProps) {
   const summaryDetail = (() => {
     switch (target.kind) {
       case 'distance_time':
-        return t('Średnie tempo {pace}/km przez cały dystans.', { pace: formatPaceS(targetPaceOf(target) ?? 0) });
+        return t('Średnie tempo {pace} /km przez cały dystans.', { pace: formatPaceS(targetPaceOf(target) ?? 0) });
       case 'steady_pace':
         return target.targetPaceSPerKm
-          ? t('Każdy kilometr jak najbliżej {pace}/km.', { pace: formatPaceS(target.targetPaceSPerKm) })
+          ? t('Każdy kilometr jak najbliżej {pace} /km.', { pace: formatPaceS(target.targetPaceSPerKm) })
           : t('Trener pilnuje, żeby kolejne kilometry nie odjeżdżały od Twojej średniej.');
       case 'negative_split': {
         if (!target.targetTimeS) return t('Druga połowa dystansu szybciej niż pierwsza.');
         const pace = target.targetTimeS / target.distanceKm;
-        return t('Pierwsza połowa ok. {first}/km, druga ok. {second}/km.', {
+        return t('Pierwsza połowa ok. {first} /km, druga ok. {second} /km.', {
           first: formatPaceS(pace * 1.015),
           second: formatPaceS(pace * 0.985),
         });
       }
       case 'progressive':
-        return t('Start {start}/km, ostatni km {end}/km.', {
+        return t('Start {start} /km, ostatni km {end} /km.', {
           start: formatPaceS(target.startPaceSPerKm),
           end: formatPaceS(progressiveFinalPace(target)),
         });
@@ -221,8 +219,8 @@ export function AdvancedGoalBuilder({ onStart }: AdvancedGoalBuilderProps) {
               onClick={() => setKind(option)}
               aria-pressed={selected}
               className={cn(
-                'flex flex-col items-start gap-2 rounded-2xl border p-3.5 text-left transition-colors press-card',
-                selected ? 'border-primary bg-primary/5' : 'border-border/60 hover:border-primary/30'
+                'flex flex-col items-start gap-2 p-3.5 text-left press-card',
+                choiceClass(selected)
               )}
             >
               <Icon className={cn('h-5 w-5', selected ? 'text-primary' : 'text-muted-foreground')} />
@@ -239,7 +237,7 @@ export function AdvancedGoalBuilder({ onStart }: AdvancedGoalBuilderProps) {
         <>
           <DistancePicker value={distanceKm} onChange={changeDistance} />
           <div className="space-y-2">
-            <SectionLabel>{t('Czas docelowy')}</SectionLabel>
+            <GroupHeader title={t('Czas docelowy')} />
             <TimeAndPace distanceKm={distanceKm} timeS={timeS} onTimeChange={setTimeS} />
           </div>
         </>
@@ -248,7 +246,7 @@ export function AdvancedGoalBuilder({ onStart }: AdvancedGoalBuilderProps) {
       {kind === 'steady_pace' && (
         <>
           <div className="space-y-2">
-            <SectionLabel>{t('Czas biegu')}</SectionLabel>
+            <GroupHeader title={t('Czas biegu')} />
             <OptionChips
               label={t('Czas trwania')}
               options={DURATION_PRESETS_MIN}
@@ -258,7 +256,7 @@ export function AdvancedGoalBuilder({ onStart }: AdvancedGoalBuilderProps) {
             />
           </div>
           <div className="space-y-2">
-            <SectionLabel>{t('Tempo')}</SectionLabel>
+            <GroupHeader title={t('Tempo')} />
             <OptionChips
               label={t('Tempo')}
               options={['free', 'set']}
@@ -276,7 +274,7 @@ export function AdvancedGoalBuilder({ onStart }: AdvancedGoalBuilderProps) {
           <DistancePicker value={distanceKm} onChange={changeDistance} />
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <SectionLabel>{t('Cel czasowy')}</SectionLabel>
+              <GroupHeader title={t('Cel czasowy')} />
               <Switch checked={negativeTimed} onCheckedChange={setNegativeTimed} aria-label={t('Cel czasowy')} />
             </div>
             {negativeTimed && <TimeAndPace distanceKm={distanceKm} timeS={timeS} onTimeChange={setTimeS} />}
@@ -288,11 +286,11 @@ export function AdvancedGoalBuilder({ onStart }: AdvancedGoalBuilderProps) {
         <>
           <DistancePicker value={distanceKm} onChange={changeDistance} />
           <div className="space-y-2">
-            <SectionLabel>{t('Tempo startowe')}</SectionLabel>
+            <GroupHeader title={t('Tempo startowe')} />
             <PaceStepper label={t('Pierwszy km (/km)')} value={startPaceS} onChange={setStartPaceS} />
           </div>
           <div className="space-y-2">
-            <SectionLabel>{t('Przyspieszenie co kilometr')}</SectionLabel>
+            <GroupHeader title={t('Przyspieszenie co kilometr')} />
             <OptionChips label={t('Przyspieszenie co kilometr')} options={STEP_PRESETS_S} value={stepS} onChange={setStepS} format={(s) => `−${s} s`} />
           </div>
         </>

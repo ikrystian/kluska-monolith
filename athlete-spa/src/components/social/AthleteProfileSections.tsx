@@ -17,6 +17,7 @@ import { resolveStoredImageUrl } from '@/lib/upload';
 import { cn } from '@/lib/utils';
 import { formatDate, formatDecimal, plural, pluralForm, t } from '@/i18n';
 import type { ProfileWorkoutSession } from '@/lib/opengym-stats/types';
+import { IconTile } from '@/components/ui/icon-tile';
 
 /** Response of GET /api/public/profile/:id (loaded through `useAthleteProfile`). */
 export interface AthleteProfileData {
@@ -158,7 +159,7 @@ export function StatsGrid({ data }: { data: AthleteProfileData }) {
       <StatRow
         className="border-b-0"
         items={[
-          { label: t('Podniesiony ciężar'), value: <Tonnes kg={stats.totalTonnage} digits={1} />, unit: 't' },
+          { label: t('Objętość'), value: <Tonnes kg={stats.totalTonnage} digits={1} />, unit: 't' },
           { label: t('Najlepszy trening'), value: <Tonnes kg={stats.bestWorkoutTonnage} digits={2} />, unit: 't' },
           { label: t('Rekordy'), value: <CountUp value={stats.personalRecordsCount} /> },
         ]}
@@ -307,9 +308,7 @@ export function RecentWorkoutsSection({ workouts }: { workouts: AthleteProfileDa
       <ul className={LIST}>
         {workouts.map((workout, i) => (
           <li key={i} className="flex items-center gap-3 px-4 py-3">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-primary border border-border">
-              <CalendarCheck className="h-4 w-4" />
-            </span>
+            <IconTile icon={CalendarCheck} color="hsl(var(--primary))" size="md" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{workout.name}</p>
               <p className="text-xs text-muted-foreground">
@@ -425,8 +424,9 @@ export function PhotoGrid({ photos, name }: { photos: { id: string; imageUrl?: s
       </ul>
       <ImageLightbox images={images} index={index} onIndexChange={setIndex} title={t('Zdjęcia: {name}', { name })} />
       <Dialog open={!!video} onOpenChange={open => !open && setVideo(null)}>
-        <DialogContent className="max-w-lg">
-          <DialogTitle className="pr-8 text-base">{video?.description || t('Film z treningu')}</DialogTitle>
+        {/* The same dark frame as an enlarged photo. */}
+        <DialogContent className="max-w-3xl border-0 bg-black/95 p-0">
+          <DialogTitle className="sr-only">{video?.description || t('Film z treningu')}</DialogTitle>
           {video && <PostMedia post={video} className="max-h-[70vh] w-full rounded-lg" />}
         </DialogContent>
       </Dialog>

@@ -13,7 +13,7 @@ import { RIDE_COLOR, RIDE_TYPE_LABEL, speedValue } from '@/components/cycling/cy
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { StatTile } from '@/components/ui/stat';
 import { SectionHeader } from '@/components/ui/section';
-import { NotFound } from '@/components/ui/states';
+import { NotFound, ScreenLoadError } from '@/components/ui/states';
 import { formatNumber, t } from '@/i18n';
 
 /** One ride: every metric that was entered, nothing more. Outdoor rides will add the route map here. */
@@ -24,9 +24,9 @@ export default function CyclingDetailPage() {
   const { deleteDoc, isLoading: isDeleting } = useDeleteDoc();
   const [confirmOpen, setConfirmOpen] = useState(false);
 
-  const { data: session, isLoading } = useDoc<CyclingSession>('cyclingSessions', sessionId ?? null);
+  const { data: session, isLoading, error, refetch } = useDoc<CyclingSession>('cyclingSessions', sessionId ?? null);
   const title = useMemo(() => (session ? session.name || RIDE_TYPE_LABEL[session.rideType ?? 'stationary'] : null), [session]);
-  useHeaderTitle(title);
+  useHeaderTitle(title ?? t('Jazda'));
 
   if (isLoading) {
     return (
@@ -41,7 +41,9 @@ export default function CyclingDetailPage() {
     );
   }
 
-  if (!session) {
+if (error && !session) return <ScreenLoadError onRetry={refetch} />;
+
+    if (!session) {
     return (
       <NotFound
         icon={Bike}
@@ -59,8 +61,8 @@ export default function CyclingDetailPage() {
     ...(session.avgPower ? [{ icon: Zap, label: t('Śr. moc'), value: String(Math.round(session.avgPower)), unit: 'W' }] : []),
     ...(session.maxPower ? [{ icon: Zap, label: t('Maks. moc'), value: String(Math.round(session.maxPower)), unit: 'W' }] : []),
     ...(session.avgCadence ? [{ icon: Activity, label: t('Śr. kadencja'), value: String(Math.round(session.avgCadence)), unit: 'rpm' }] : []),
-    ...(session.avgHeartRate ? [{ icon: HeartPulse, label: t('Śr. tętno'), value: String(Math.round(session.avgHeartRate)), unit: 'bpm' }] : []),
-    ...(session.maxHeartRate ? [{ icon: HeartPulse, label: t('Maks. tętno'), value: String(Math.round(session.maxHeartRate)), unit: 'bpm' }] : []),
+    ...(session.avgHeartRate ? [{ icon: HeartPulse, label: t('Śr. tętno'), value: String(Math.round(session.avgHeartRate)), unit: t('ud./min') }] : []),
+    ...(session.maxHeartRate ? [{ icon: HeartPulse, label: t('Maks. tętno'), value: String(Math.round(session.maxHeartRate)), unit: t('ud./min') }] : []),
     ...(session.calories ? [{ icon: Flame, label: t('Kalorie'), value: formatNumber(Math.round(session.calories)), unit: 'kcal' }] : []),
     ...(session.resistance ? [{ icon: SlidersHorizontal, label: t('Poziom oporu'), value: formatNumber(session.resistance) }] : []),
     ...(session.elevationGain ? [{ icon: Mountain, label: t('Przewyższenie'), value: String(Math.round(session.elevationGain)), unit: 'm' }] : []),
@@ -75,7 +77,7 @@ export default function CyclingDetailPage() {
     } catch (error) {
       console.error('Error deleting ride:', error);
       haptic('warning');
-      toast({ title: t('Błąd'), description: t('Nie udało się usunąć jazdy.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się usunąć jazdy'), variant: 'destructive' });
     }
   };
 
@@ -106,8 +108,8 @@ export default function CyclingDetailPage() {
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        title={t('Usunąć tę jazdę?')}
-        description={t('Tej operacji nie można cofnąć.')}
+        title={t('Usunąć jazdę?')}
+        description={t('Tego nie da się cofnąć.')}
         confirmLabel={t('Usuń')}
         busy={isDeleting}
         onConfirm={handleDelete}

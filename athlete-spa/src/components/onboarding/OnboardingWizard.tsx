@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { ArrowRight, Check, Loader2 } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useOnboarding, type OnboardingStep } from '@/hooks/useOnboarding';
 import { useIsTablet } from '@/hooks/useIsTablet';
@@ -134,25 +134,14 @@ export function OnboardingWizard({ initialName = '' }: OnboardingWizardProps) {
   })();
 
   const footer = isSummary ? (
-    <Button
+    <Button size="lg"
       onClick={submitOnboarding}
-      disabled={isSubmitting}
-      variant="volt"
-      size="lg"
-      data-tone="lime"
-      className="onb-cta h-14 w-full text-base"
+      loading={isSubmitting}
+      className="onb-cta w-full"
     >
-      {isSubmitting ? (
-        <>
-          <Loader2 className="animate-spin" />
-          {t('Zapisywanie…')}
-        </>
-      ) : (
-        <>
           {t('Zaczynamy trenować')}
           <ArrowRight className="onb-cta__arrow" />
-        </>
-      )}
+
     </Button>
   ) : (
     // A short pop the moment the answer becomes valid: "you can go on now".
@@ -161,7 +150,7 @@ export function OnboardingWizard({ initialName = '' }: OnboardingWizardProps) {
       animate={canProceed ? { scale: [1, 1.035, 1] } : { scale: 1 }}
       transition={{ duration: 0.3, ease: EASE }}
     >
-      <Button onClick={goNext} disabled={!canProceed} size="lg" className="onb-cta h-14 w-full text-base">
+      <Button size="lg" onClick={goNext} disabled={!canProceed} className="onb-cta w-full">
         {isEditingFromSummary ? (
           <>
             <Check />

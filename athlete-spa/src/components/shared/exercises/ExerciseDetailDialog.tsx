@@ -172,7 +172,7 @@ export function ExerciseDetailBody({ exercise }: { exercise: Exercise }) {
                     <ol className="space-y-3">
                         {steps.map((step, idx) => (
                             <li key={idx} className="flex gap-3 text-sm leading-relaxed">
-                                <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
+                                <span className="flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-foreground">
                                     {idx + 1}
                                 </span>
                                 <span className="pt-0.5">{step}</span>
@@ -187,6 +187,7 @@ export function ExerciseDetailBody({ exercise }: { exercise: Exercise }) {
             </section>
 
             {/* ID — do wyszukiwania i przekazywania konkretnego ćwiczenia */}
+            {import.meta.env.DEV && (
             <section className="flex items-center gap-2 rounded-2xl bg-secondary py-1.5 pl-4 pr-1.5 text-xs">
                 {/* i18n-ignore */}
                 <span className="font-medium text-muted-foreground">ID</span>
@@ -196,6 +197,7 @@ export function ExerciseDetailBody({ exercise }: { exercise: Exercise }) {
                     {t('Kopiuj')}
                 </Button>
             </section>
+            )}
         </div>
     );
 }
@@ -223,7 +225,7 @@ export function ExerciseDetailDialog({
                 </span>
             )}
             <div className="flex items-start justify-between gap-2">
-                <SheetTitle className="font-display text-[2rem] font-bold uppercase leading-none">{getExerciseName(exercise)}</SheetTitle>
+                <SheetTitle>{getExerciseName(exercise)}</SheetTitle>
                 {onToggleFavorite && (
                     <FavoriteButton
                         active={isFavorite}
@@ -266,7 +268,7 @@ export function ExerciseDetailDialog({
 
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
-            <SheetContent side="bottom" className="z-[60] flex flex-col gap-0 overflow-hidden p-0 [&>button]:z-10">
+            <SheetContent className="z-[60] flex flex-col gap-0 overflow-hidden p-0 [&>button]:z-10">
                 {scrollBody}
                 {actions}
             </SheetContent>

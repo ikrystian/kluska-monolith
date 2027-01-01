@@ -17,7 +17,7 @@ const GEOCODE_DELAY_MS = 1000;
  * background (once — results are cached) and appear as they resolve.
  */
 export function useGymPoints() {
-  const { data, isLoading } = useSWR<Gym[]>('/api/gyms', jsonFetcher);
+  const { data, error, isLoading, mutate } = useSWR<Gym[]>('/api/gyms', jsonFetcher);
   const gyms = data ?? EMPTY_GYMS;
   const [resolved, setResolved] = useState<Record<string, Coords>>({});
 
@@ -61,5 +61,5 @@ export function useGymPoints() {
     });
   }, [gyms, resolved]);
 
-  return { gyms, points, isLoading };
+  return { gyms, points, isLoading, failed: Boolean(error) && !data, refetch: () => void mutate() };
 }

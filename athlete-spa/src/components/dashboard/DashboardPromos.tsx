@@ -164,7 +164,7 @@ function CtaPill({ tone, children }: { tone: PromoTone | 'photo'; children: Reac
   return (
     <span
       className={cn(
-        'mt-3 inline-flex h-9 items-center gap-0.5 self-start rounded-full pl-3.5 pr-2.5 text-sm font-semibold',
+        'mt-3 inline-flex h-10 items-center gap-0.5 self-start rounded-md pl-3.5 pr-2.5 text-sm font-semibold',
         tone === 'photo' ? 'bg-white text-black' : CTA_PILL[tone]
       )}
     >
@@ -250,7 +250,7 @@ function MediaPromo({
         <span className="mt-0.5 line-clamp-2 text-[17px] font-semibold leading-tight">{title}</span>
         {text && <span className="mt-1 line-clamp-2 text-xs text-muted-foreground">{text}</span>}
         <span className="mt-auto flex items-end justify-between gap-2 pt-2.5">
-          {price ? <span className="font-display text-[1.75rem] font-bold leading-none tabular-nums">{price}</span> : <span />}
+          {price ? <span className="num text-[1.75rem]">{price}</span> : <span />}
           <span className="flex shrink-0 items-center gap-0.5 text-sm font-semibold text-primary">
             {cta}
             <ChevronRight className="h-4 w-4" />

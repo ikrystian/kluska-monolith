@@ -317,7 +317,7 @@ export function MusclesSection({
                   setWeekOffset((o) => o - 1);
                   reset();
                 }}
-                className="press grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+                className="press grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -332,7 +332,7 @@ export function MusclesSection({
                   setWeekOffset((o) => Math.min(0, o + 1));
                   reset();
                 }}
-                className="press grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition hover:bg-secondary hover:text-foreground disabled:opacity-30"
+                className="press grid h-8 w-8 place-items-center rounded-lg text-muted-foreground transition disabled:opacity-30"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -352,7 +352,7 @@ export function MusclesSection({
                   }}
                   className={cn(
                     'press inline-flex h-7 items-center gap-1 rounded-lg bg-secondary px-2.5 text-xs font-semibold transition',
-                    on ? 'text-food' : 'text-muted-foreground hover:text-foreground'
+                    on ? 'text-food' : 'text-muted-foreground'
                   )}
                 >
                   <Gauge className="h-3.5 w-3.5" />
@@ -385,7 +385,7 @@ export function MusclesSection({
                   type="button"
                   aria-expanded={more}
                   onClick={() => setMore((v) => !v)}
-                  className="press mt-1.5 inline-flex w-full items-center justify-center gap-1 rounded-xl bg-secondary/60 py-2 text-xs font-semibold text-foreground transition hover:bg-secondary"
+                  className="press mt-1.5 inline-flex w-full items-center justify-center gap-1 rounded-xl bg-secondary/60 py-2 text-xs font-semibold text-foreground transition"
                 >
                   <span>{more ? t('Pokaż mniej') : t('Pokaż więcej')}</span>
                   {more ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
@@ -410,7 +410,7 @@ export function MusclesSection({
                 type="button"
                 aria-expanded={missOpen}
                 onClick={() => setMissOpen((o) => !o)}
-                className="mt-2 flex min-h-11 w-full items-center gap-2 border-t border-border/60 text-left text-xs text-muted-foreground transition hover:text-foreground"
+                className="mt-2 flex min-h-11 w-full items-center gap-2 border-t border-border/60 text-left text-xs text-muted-foreground transition"
               >
                 <span className="flex-1">
                   {on ? t('Brak ciężkich serii w tym okresie') : t('Nietrenowane w tym okresie')}
@@ -456,7 +456,7 @@ export function MusclesSection({
 
           {etas.length > 0 && (
             <div className="og-rec-etas">
-              <div className="mb-0.5 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="eyebrow mb-0.5">
                 {t('Znów gotowe')}
               </div>
               {etas.map((e) => (
@@ -674,9 +674,9 @@ export function EffortSection({
         value={win}
         onChange={setWin}
         options={[
-          { value: 30, label: t('30d') },
-          { value: 90, label: t('90d') },
-          { value: 365, label: t('1R') },
+          { value: 30, label: t('30 dni') },
+          { value: 90, label: t('90 dni') },
+          { value: 365, label: t('Rok') },
           { value: 0, label: t('Wszystko') },
         ]}
       />
@@ -686,7 +686,7 @@ export function EffortSection({
       ) : (
         <>
           <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-            <span className="font-display text-[1.75rem] font-bold leading-none tabular-nums">
+            <span className="num text-[1.75rem]">
               {sum.avg == null
                 ? '–'
                 : `${fmtNum(toScale(kind, sum.avg) ?? sum.avg)} ${hd}`}

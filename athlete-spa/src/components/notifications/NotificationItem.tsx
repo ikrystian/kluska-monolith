@@ -25,6 +25,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { differenceInMinutes, format, isToday, isYesterday } from 'date-fns';
 import { formatDate, t } from '@/i18n';
+import { weekdayLabel } from '@/lib/weekdays';
 
 interface NotificationItemProps {
     notification: Notification;
@@ -72,7 +73,7 @@ function timeLabel(date: Date, now = new Date()): string {
         return t('{hours} godz.', { hours: Math.floor(minutes / 60) });
     }
     if (isYesterday(date)) return format(date, 'HH:mm');
-    if (now.getTime() - date.getTime() < 7 * 86_400_000) return formatDate(date, 'EEE');
+    if (now.getTime() - date.getTime() < 7 * 86_400_000) return weekdayLabel(date);
     return formatDate(date, date.getFullYear() === now.getFullYear() ? 'd MMM' : 'd MMM yyyy');
 }
 
@@ -90,9 +91,9 @@ export function NotificationItem({ notification, onRead, onClick }: Notification
     const content = (
         <>
             {actor ? (
-                <Avatar className={cn('h-10 w-10 shrink-0 rounded-xl', !unread && 'opacity-60')}>
+                <Avatar className={cn('h-10 w-10 shrink-0', !unread && 'opacity-60')}>
                     {actor.avatarUrl && <AvatarImage src={resolveMediaUrl(actor.avatarUrl)} alt={actor.name} className="object-cover" />}
-                    <AvatarFallback className="rounded-xl bg-secondary text-sm font-bold">
+                    <AvatarFallback className="bg-secondary text-sm font-bold">
                         {actor.name.trim().charAt(0).toUpperCase()}
                     </AvatarFallback>
                 </Avatar>

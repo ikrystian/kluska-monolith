@@ -17,11 +17,12 @@ import {
   type ChartPoint,
   type ReadState,
 } from './health-ui';
+import { NoData } from '@/components/ui/states';
 
 type RecoveryField = 'restingHr' | 'hrvMs';
 
 const METRICS: { field: RecoveryField; label: string; unit: string; color: string }[] = [
-  { field: 'restingHr', label: t('Tętno spoczynkowe'), unit: 'bpm', color: 'hsl(var(--chart-1))' },
+  { field: 'restingHr', label: t('Tętno spoczynkowe'), unit: t('ud./min'), color: 'hsl(var(--chart-1))' },
   { field: 'hrvMs', label: t('Zmienność tętna (HRV)'), unit: 'ms', color: 'hsl(var(--chart-2))' },
 ];
 
@@ -46,7 +47,7 @@ function RecoveryMetric({ label, unit, color, points }: { label: string; unit: s
         <p className="eyebrow">{label}</p>
         {latest && <p className="shrink-0 text-xs text-muted-foreground">{relativeDays(daysSince(dateFromKey(latest.key)))}</p>}
       </div>
-      <p className="mt-1.5 font-display text-3xl font-bold leading-none tabular-nums">
+      <p className="mt-1.5 num text-3xl">
         {latest ? formatCount(latest.value) : NO_VALUE}
         {latest && <span className="ml-1 font-body text-sm font-semibold text-muted-foreground">{unit}</span>}
       </p>
@@ -91,7 +92,7 @@ function RecoveryMetric({ label, unit, color, points }: { label: string; unit: s
           </div>
         </>
       ) : (
-        <p className="mt-1.5 text-xs text-muted-foreground">{t('Brak danych w tym okresie')}</p>
+        <NoData className="h-24" />
       )}
     </div>
   );

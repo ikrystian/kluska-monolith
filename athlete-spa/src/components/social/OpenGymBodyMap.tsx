@@ -14,6 +14,7 @@ import {
   type LevelThreshold,
   type MuscleSlug,
 } from '@/lib/opengym-stats/muscles';
+import { Skeleton } from '@/components/ui/skeleton';
 
 let CACHE: BodyGeometry | null = null;
 let PENDING: Promise<BodyGeometry> | null = null;
@@ -135,7 +136,7 @@ export function OpenGymBodyMap({
           />
         </>
       ) : (
-        <div className="og-bm-ph animate-pulse rounded-xl bg-secondary/40" aria-hidden="true" />
+        <Skeleton className="og-bm-ph rounded-xl" />
       )}
     </div>
   );

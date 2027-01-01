@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ReactCrop, { centerCrop, convertToPixelCrop, type Crop, type PixelCrop } from 'react-image-crop';
 import 'react-image-crop/dist/ReactCrop.css';
-import { Check, Loader2 } from 'lucide-react';
+import { Check } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -125,11 +125,7 @@ export function ImageCropDialog({
       onConfirm(new File([blob], `${baseName}-kadr.jpg`, { type: 'image/jpeg' }));
     } catch (error) {
       console.error('Error cropping image:', error);
-      toast({
-        title: t('Błąd'),
-        description: t('Nie udało się przetworzyć obrazu.'),
-        variant: 'destructive',
-      });
+      toast({ title: t('Nie udało się przetworzyć obrazu'), variant: 'destructive' });
     } finally {
       setIsProcessing(false);
     }
@@ -140,7 +136,7 @@ export function ImageCropDialog({
       {/* No autofocus: it would land on "Anuluj", so a stray Enter would drop the photo. */}
       <DialogContent  onOpenAutoFocus={e => e.preventDefault()}>
         <DialogHeader>
-          <DialogTitle className="font-headline">{title}</DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
@@ -167,13 +163,12 @@ export function ImageCropDialog({
           )}
         </div>
 
-        <DialogFooter className="gap-2">
-          <Button type="button" variant="secondary" onClick={onCancel} disabled={isProcessing}>
-            {t('Anuluj')}
-          </Button>
-          <Button type="button" onClick={handleConfirm} disabled={!completedCrop || isProcessing}>
-            {isProcessing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
+        <DialogFooter>
+          <Button type="button" onClick={handleConfirm} disabled={!completedCrop} loading={isProcessing}>{!isProcessing && <Check className="h-4 w-4" />}
             {t('Zatwierdź kadr')}
+          </Button>
+          <Button type="button" variant="outline" onClick={onCancel} disabled={isProcessing}>
+            {t('Anuluj')}
           </Button>
         </DialogFooter>
       </DialogContent>

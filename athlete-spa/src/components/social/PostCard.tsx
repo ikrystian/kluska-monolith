@@ -50,11 +50,7 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
     try {
       await onLike(post.id);
     } catch (error) {
-      toast({
-        title: t('Błąd'),
-        description: t('Nie udało się polubić posta.'),
-        variant: 'destructive',
-      });
+      toast({ title: t('Nie udało się polubić posta'), variant: 'destructive' });
     } finally {
       setIsLiking(false);
     }
@@ -95,7 +91,7 @@ export function PostCard({ post, onLike, onEdit, onDelete, onProfileClick }: Pos
       <div className="flex items-center gap-2 py-3 pl-4 pr-2">
         <button
           type="button"
-          className="flex min-w-0 flex-1 items-center gap-3 text-left transition-opacity hover:opacity-80"
+          className="flex min-w-0 flex-1 items-center gap-3 text-left transition-opacity"
           onClick={() => onProfileClick(post.authorId)}
         >
           <SocialAvatar

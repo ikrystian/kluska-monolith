@@ -17,7 +17,7 @@ import type { PlannedWorkout, WorkoutLog } from '@/lib/types';
 import type { RunActivity } from '@/components/running/running-format';
 import { rideTitle, type RideActivity } from '@/components/cycling/cycling-format';
 import type { CalendarEvent } from '@/components/schedule/FullCalendarWrapper';
-import type { TrainingSessionData } from '@/components/schedule/SessionDetailsDialog';
+import type { TrainingSessionData } from '@/components/schedule/SessionSheet';
 import { KIND_COLOR, type AgendaEvent } from '@/components/schedule/agenda';
 import { formatDate, t } from '@/i18n';
 

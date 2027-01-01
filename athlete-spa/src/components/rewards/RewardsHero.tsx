@@ -62,14 +62,14 @@ export function RewardsHero({ overview }: { overview: RewardsOverview }) {
             value: `${profile.achievementCount}/${profile.achievementTotal}`,
             label: t('Osiągnięcia'),
           },
-          { icon: Coins, color: 'hsl(var(--food))', value: formatNumber(profile.currentFitCoins, 0), label: 'FitCoins' },
+          { icon: Coins, color: 'hsl(var(--food))', value: formatNumber(profile.currentFitCoins, 0), label: t('FitCoiny') },
         ]}
       />
 
       <div className="pt-3.5">
         <p className="eyebrow">{t('Twój dorobek')}</p>
         <div className="mt-2 grid grid-cols-3 gap-3">
-          <Stat size="sm" value={volume.value} unit={volume.unit} label={t('Podniesione')} />
+          <Stat size="sm" value={volume.value} unit={volume.unit} label={t('Objętość')} />
           <Stat size="sm" value={formatNumber(stats.trainingCount ?? stats.workoutCount + stats.runCount, 0)} label={t('Treningi')} />
           <Stat size="sm" value={formatNumber(stats.prCount, 0)} label={t('Rekordy')} />
         </div>
@@ -80,7 +80,7 @@ export function RewardsHero({ overview }: { overview: RewardsOverview }) {
         replace
         className="row-tap mt-3 flex items-center justify-between border-y border-border py-3 text-sm font-semibold"
       >
-        {t('Wymień FitCoins na nagrody i zobacz ranking')}
+        {t('Wymień FitCoiny na nagrody i zobacz ranking')}
         <RowChevron />
       </Link>
     </section>

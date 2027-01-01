@@ -1,7 +1,7 @@
 @import 'intro.js/introjs.css';
 
 /*
- * Intro.js in the "Sztanga" design system. Loaded with the library, only when
+ * Intro.js in the "Magazyn" design system. Loaded with the library, only when
  * a tour actually runs. Colours come from the app tokens, so the card follows
  * the light and dark theme like any other surface.
  */
@@ -23,11 +23,12 @@
 .introjs-tooltip.app-tour {
   box-sizing: border-box;
   width: min(20rem, calc(100vw - 2rem));
+  /* `keepOnScreen` in engine.ts moves the card with `translate`. */
   min-width: 0;
   max-width: none;
   overflow: hidden;
   border: 1px solid hsl(var(--border));
-  border-radius: 1.25rem;
+  border-radius: 1rem;
   background-color: hsl(var(--popover));
   background-image: var(--tile-scrim);
   color: hsl(var(--popover-foreground));
@@ -64,12 +65,10 @@
 .app-tour .introjs-tooltip-title {
   width: auto;
   min-height: 0;
-  font-family: var(--font-display-stack);
-  font-size: 1.625rem;
+  font-size: 1.25rem;
   font-weight: 700;
-  line-height: 1;
+  line-height: 1.25;
   letter-spacing: 0;
-  text-transform: uppercase;
   text-wrap: balance;
   color: inherit;
 }
@@ -141,7 +140,7 @@
   min-width: 5.5rem;
   padding: 0 1.125rem;
   border: 0;
-  border-radius: 999px;
+  border-radius: 0.375rem;
   background: var(--surface-shade), hsl(var(--primary));
   color: hsl(var(--primary-foreground));
   font-size: 0.9375rem;

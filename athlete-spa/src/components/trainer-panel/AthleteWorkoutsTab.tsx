@@ -3,10 +3,9 @@ import { Dumbbell } from 'lucide-react';
 import { HistoryRow } from '@/components/history/HistoryRow';
 import { groupByMonth, runItem, workoutItem, type HistoryItem } from '@/components/history/history-model';
 import { fromSession, fromStrava, type RunActivity } from '@/components/running/running-format';
-import { Button } from '@/components/ui/button';
 import { EmptyState, SectionHeader } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
-import { LoadError } from '@/components/ui/states';
+import { LoadError, LoadMore } from '@/components/ui/states';
 import { RUN_LIST_OMIT, useCollection } from '@/lib/db-hooks';
 import type { RunningSession, StravaActivity, WorkoutLog } from '@/lib/types';
 import { t } from '@/i18n';
@@ -77,9 +76,7 @@ export function AthleteWorkoutsTab({ athleteId }: { athleteId: string }) {
         </section>
       ))}
       {items.length > limit && (
-        <Button variant="secondary" className="w-full" onClick={() => setLimit(value => value + PAGE_SIZE)}>
-          {t('Pokaż więcej')}
-        </Button>
+        <LoadMore onClick={() => setLimit(value => value + PAGE_SIZE)} />
       )}
     </div>
   );

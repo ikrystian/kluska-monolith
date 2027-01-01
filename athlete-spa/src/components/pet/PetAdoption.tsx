@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import toast from 'react-hot-toast';
+import { toast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { haptic } from '@/lib/haptics';
@@ -9,6 +9,8 @@ import { t, tv } from '@/i18n';
 import { PetAvatar } from './PetAvatar';
 import { PET_IN_ROOM, PetRoom } from './PetRoom';
 import { STAGE_ROOM, StageBubble, StageFrame } from './PetStage';
+import { Label } from '@/components/ui/label';
+import { choiceClass } from '@/components/ui/choice-card';
 
 interface PetAdoptionProps {
   state: PetState;
@@ -32,7 +34,7 @@ export function PetAdoption({ state, first, onAdopt, onCancel }: PetAdoptionProp
       haptic('celebrate');
     } catch (error) {
       haptic('warning');
-      toast.error(error instanceof Error ? error.message : t('Nie udało się adoptować'));
+      toast({ title: error instanceof Error ? error.message : t('Nie udało się adoptować'), variant: 'destructive' });
       setBusy(false);
     }
   };
@@ -78,7 +80,7 @@ export function PetAdoption({ state, first, onAdopt, onCancel }: PetAdoptionProp
                   setSpecies(entry.key);
                   haptic('tap');
                 }}
-                className={cn('press-card grid place-items-center overflow-hidden rounded-lg bg-card pb-1.5 ring-2 ring-inset ring-transparent', active && 'ring-primary')}
+                className={cn('press-card grid place-items-center overflow-hidden pb-1.5', choiceClass(active))}
               >
                 <PetAvatar species={entry.key} stage="baby" size={62} still />
               </button>
@@ -87,9 +89,9 @@ export function PetAdoption({ state, first, onAdopt, onCancel }: PetAdoptionProp
         </div>
 
         <div className="space-y-2">
-          <label htmlFor="pet-name" className="text-sm font-semibold">
+          <Label htmlFor="pet-name">
             {t('Jak ma na imię?')}
-          </label>
+          </Label>
           <Input id="pet-name" value={name} maxLength={20} autoComplete="off" placeholder={t('np. Kluska')} onChange={event => setName(event.target.value)} />
         </div>
 
@@ -106,7 +108,7 @@ export function PetAdoption({ state, first, onAdopt, onCancel }: PetAdoptionProp
 
         <p className="text-sm leading-snug text-muted-foreground">
           {first
-            ? t('Za każdy trening i bieg dostajesz FitCoins. Karmisz nimi pupila, a on rośnie razem z Twoją formą.')
+            ? t('Za każdy trening i bieg dostajesz FitCoiny. Karmisz nimi pupila, a on rośnie razem z Twoją formą.')
             : t('Twój Mistrz zostaje w drużynie. Nowy maluch zaczyna od zera.')}
         </p>
       </form>

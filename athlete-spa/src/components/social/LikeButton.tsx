@@ -26,7 +26,7 @@ export function LikeButton({ liked, count, disabled, onClick }: LikeButtonProps)
       aria-label={`${liked ? t('Cofnij polubienie') : t('Polub')} · ${plural(count, 'osoba lubi to', 'osoby lubią to', 'osób lubi to')}`}
       className={cn(
         'press flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-full px-2.5 text-sm font-semibold disabled:opacity-60',
-        liked ? 'text-primary' : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
+        liked ? 'text-primary' : 'text-muted-foreground'
       )}
     >
       <Heart className={cn('h-5 w-5 transition-transform', liked && 'fill-current')} />
@@ -88,7 +88,7 @@ export function FeedLikeButton({ type, item, className }: { type: LikeTargetType
     } catch (error) {
       console.error('Failed to like:', error);
       void patch(before);
-      toast({ title: t('Błąd'), description: t('Nie udało się zapisać polubienia.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się zapisać polubienia'), variant: 'destructive' });
     } finally {
       setIsSaving(false);
     }

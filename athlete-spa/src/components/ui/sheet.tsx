@@ -36,15 +36,21 @@ const sheetVariants = cva(
   {
     variants: {
       side: {
-        top: "inset-x-0 top-0 mx-auto max-w-[480px] rounded-b-3xl data-[state=open]:slide-in-from-top data-[state=closed]:slide-out-to-top",
+        top: "inset-x-0 top-0 mx-auto max-w-[var(--column-max,540px)] rounded-b-3xl data-[state=open]:slide-in-from-top data-[state=closed]:slide-out-to-top",
         bottom:
-          "inset-x-0 bottom-0 mx-auto max-h-[92dvh] max-w-[480px] overflow-y-auto overscroll-contain rounded-t-3xl pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-7 data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom",
+          "inset-x-0 bottom-0 mx-auto max-h-[92dvh] max-w-[var(--column-max,540px)] overflow-y-auto overscroll-contain rounded-t-3xl pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-7 data-[state=open]:slide-in-from-bottom data-[state=closed]:slide-out-to-bottom",
         left: "inset-y-0 left-0 h-full w-3/4 data-[state=open]:slide-in-from-left data-[state=closed]:slide-out-to-left",
         right: "inset-y-0 right-0 h-full w-3/4 data-[state=open]:slide-in-from-right data-[state=closed]:slide-out-to-right",
+      },
+      /** `full` keeps the sheet at its tallest, for lists and searches that would jump as they fill. */
+      size: {
+        auto: "",
+        full: "flex h-[92dvh] flex-col",
       },
     },
     defaultVariants: {
       side: "bottom",
+      size: "auto",
     },
   }
 )
@@ -56,19 +62,19 @@ interface SheetContentProps
 const SheetContent = React.forwardRef<
   React.ElementRef<typeof SheetPrimitive.Content>,
   SheetContentProps
->(({ side = "bottom", className, children, ...props }, ref) => (
+>(({ side = "bottom", size, className, children, ...props }, ref) => (
   <SheetPortal>
     <SheetOverlay />
     <SheetPrimitive.Content
       ref={ref}
-      className={cn(sheetVariants({ side }), className)}
+      className={cn(sheetVariants({ side, size }), className)}
       {...props}
     >
       {side === "bottom" && (
         <span aria-hidden className="absolute left-1/2 top-2.5 h-1 w-9 -translate-x-1/2 rounded-full bg-foreground/20" />
       )}
       {children}
-      <SheetPrimitive.Close className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-secondary text-muted-foreground press focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none">
+      <SheetPrimitive.Close className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-secondary text-muted-foreground hit press focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none">
         <X className="h-4 w-4" />
         <span className="sr-only">{t("Zamknij")}</span>
       </SheetPrimitive.Close>

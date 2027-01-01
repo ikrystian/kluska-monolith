@@ -9,6 +9,7 @@ import {
   type ChallengeResult,
   type ChallengeSides,
 } from '@/lib/challenges';
+import { Progress } from '@/components/ui/progress';
 
 /** Shared pieces of the running-challenge screens: race lanes, lead line, result badge. */
 
@@ -80,23 +81,11 @@ export function RaceBars({ sides, targetKm, className }: { sides: ChallengeSides
                 {formatChallengeKm(targetKm)} km
               </span>
             </div>
-            <div
-              className="h-2 overflow-hidden rounded-full bg-secondary"
-              role="progressbar"
-              aria-label={t('{name}: {done} z {total} km', {
+            <Progress size="lg" value={pct} color={lane.color} aria-label={t('{name}: {done} z {total} km', {
                 name: lane.label,
                 done: formatChallengeKm(lane.km),
                 total: formatChallengeKm(targetKm),
-              })}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(pct)}
-            >
-              <div
-                className="h-full rounded-full transition-[width] duration-300 ease-out"
-                style={{ width: `${pct}%`, backgroundColor: lane.color }}
-              />
-            </div>
+              })} />
           </div>
         );
       })}
@@ -224,16 +213,6 @@ export function ResultBadge({ result, className }: { result: ChallengeResult; cl
     >
       {view.icon && <Trophy className="h-3.5 w-3.5" />}
       {view.label}
-    </span>
-  );
-}
-
-/** A small "me vs opponent" avatar pair. */
-export function VersusAvatars({ sides, className }: { sides: ChallengeSides; className?: string }) {
-  return (
-    <span className={cn('flex shrink-0 -space-x-3', className)}>
-      <SocialAvatar user={sides.opponent.user} className="h-11 w-11 border-2 border-card" />
-      <SocialAvatar user={sides.me.user} className="h-11 w-11 border-2 border-card" />
     </span>
   );
 }

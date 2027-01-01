@@ -44,7 +44,7 @@ function GoalsSection({ athleteId }: { athleteId: string }) {
     <section>
       <SectionHeader title={t('Aktywne cele')} />
       {goals.length === 0 ? (
-        <EmptyState icon={Target} description={t('Brak aktywnych celów.')} />
+        <EmptyState icon={Target} title={t('Brak aktywnych celów')} />
       ) : (
         <ul className="stagger-rise divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
           {goals.map(goal => (
@@ -82,7 +82,7 @@ function MeasurementsSection({ athleteId }: { athleteId: string }) {
     <section>
       <SectionHeader title={t('Pomiary')} />
       {entries.length === 0 ? (
-        <EmptyState icon={Ruler} description={t('Brak udostępnionych pomiarów.')} />
+        <EmptyState icon={Ruler} title={t('Brak udostępnionych pomiarów')} />
       ) : (
         <ul className="stagger-rise divide-y divide-border/60 overflow-hidden rounded-2xl bg-card">
           {entries.map(entry => {

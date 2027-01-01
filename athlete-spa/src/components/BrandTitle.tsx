@@ -20,6 +20,9 @@ function splitLetters(text: string): string[] {
 }
 
 /**
+ * The size follows the width of the nearest `@container`, so a long name gets
+ * smaller type instead of losing its end.
+ *
  * The "#title" of a screen, which periodically vanishes letter by letter from the end,
  * gives way to the logo for a few seconds, then types itself back in.
  */
@@ -41,12 +44,15 @@ export function BrandTitle({ text }: { text: string }) {
   }, [logoPhase, reduceMotion, lettersMs]);
 
   return (
-    <span className="relative inline-flex min-w-0 items-center">
+    <span
+      className="font-poster relative inline-flex min-w-0 items-center"
+      style={{ fontSize: `clamp(1.125rem, calc(100cqw / ${(letters.length * 0.56).toFixed(2)}), 1.875rem)` }}
+    >
       <span className="sr-only">#{text}</span>
       {/* The ellipsis of a cut title takes this element's color, so it leaves and returns with the letters. */}
       <span
         aria-hidden
-        className={cn('truncate transition-colors', showLogo && 'text-transparent')}
+        className={cn('-my-[0.2em] truncate py-[0.2em] transition-colors', showLogo && 'text-transparent')}
         style={{ transitionDuration: `${LETTER_MS}ms`, transitionDelay: showLogo ? '0ms' : `${LOGO_MS + lettersMs - LETTER_MS}ms` }}
       >
         {letters.map((letter, i) => (
@@ -71,7 +77,7 @@ export function BrandTitle({ text }: { text: string }) {
       <span
         aria-hidden
         className={cn(
-          'pointer-events-none absolute left-0 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-lg bg-[#202329] p-0.5 transition-[opacity,scale] ease-out dark:bg-transparent dark:p-0',
+          'pointer-events-none absolute left-0 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-lg bg-neutral-900 p-0.5 transition-[opacity,scale] ease-out dark:bg-transparent dark:p-0',
           showLogo ? 'scale-100 opacity-100' : 'scale-50 opacity-0'
         )}
         style={{ transitionDuration: `${LOGO_MS}ms`, transitionDelay: showLogo ? `${lettersMs}ms` : '0ms' }}

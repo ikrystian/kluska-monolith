@@ -7,6 +7,8 @@ import { photos, PHOTO_FOCUS } from '@/lib/photos';
 import { cn } from '@/lib/utils';
 import type { DiaryGoal, DiaryTotals } from '@/lib/nutrition';
 import { localeTag, t } from '@/i18n';
+import { Progress } from '@/components/ui/progress';
+import { Button } from '@/components/ui/button';
 
 /**
  * Food today: a meal photo as the cover with the calories left set big on it
@@ -20,9 +22,9 @@ export function NutritionToday({ totals, goal }: { totals: DiaryTotals; goal: Di
 
   return (
     <section>
-      <SectionHeader title={t('Jedzenie')} href="/athlete/nutrition" linkLabel={t('Dzienniczek')} />
+      <SectionHeader title={t('Jedzenie')} href="/athlete/nutrition" linkLabel={t('Dziennik')} />
 
-      <div className="on-photo relative isolate overflow-hidden rounded-xl bg-neutral-900">
+      <div className="on-photo relative isolate overflow-hidden rounded-2xl bg-neutral-900">
         <img
           src={photos.bowlDark}
           alt=""
@@ -33,7 +35,7 @@ export function NutritionToday({ totals, goal }: { totals: DiaryTotals; goal: Di
         <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-black/85 via-black/55 to-black/10" />
 
         <div className="flex min-h-[12.5rem] flex-col justify-between p-4">
-          <Link to="/athlete/nutrition" className="block active:opacity-80">
+          <Link to="/athlete/nutrition" className="press-card block">
             <span className="flex items-center justify-between gap-2">
               <span className="eyebrow">{remaining === null ? t('Zjedzone dziś') : over ? t('Ponad cel') : t('Zostało na dziś')}</span>
               <TileArrow onPhoto className="-my-1" />
@@ -53,26 +55,16 @@ export function NutritionToday({ totals, goal }: { totals: DiaryTotals; goal: Di
             ) : (
               <span />
             )}
-            <Link
-              to="/athlete/nutrition?add=1"
-              className="inline-flex h-11 items-center gap-1.5 rounded-md bg-primary px-4 text-sm font-bold text-primary-foreground press"
-            >
+            <Button asChild>
+              <Link to="/athlete/nutrition?add=1">
               <Plus className="h-4 w-4" strokeWidth={2.5} /> {t('Posiłek')}
             </Link>
+            </Button>
           </div>
         </div>
 
         {goal && (
-          <div
-            className="absolute inset-x-0 bottom-0 h-1 bg-white/15"
-            role="progressbar"
-            aria-label={t('Kalorie')}
-            aria-valuenow={Math.round(totals.calories)}
-            aria-valuemin={0}
-            aria-valuemax={goal.dailyCalories}
-          >
-            <div className={cn('h-full transition-[width] duration-300', over ? 'bg-primary' : 'bg-food')} style={{ width: `${eaten * 100}%` }} />
-          </div>
+          <Progress size="sm" className="absolute inset-x-0 bottom-0 rounded-none" aria-label={t('Kalorie')} value={eaten * 100} color={over ? 'hsl(var(--primary))' : 'hsl(var(--food))'} />
         )}
       </div>
 

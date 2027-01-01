@@ -2,7 +2,7 @@
 
 import { Fragment, forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState, type ReactNode } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { LayoutGrid, List, LoaderCircle } from 'lucide-react';
+import { LayoutGrid, List } from 'lucide-react';
 import { Exercise } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SegmentedControl } from '@/components/ui/segmented';
@@ -15,7 +15,7 @@ import { t } from '@/i18n';
 export type ExerciseViewMode = 'list' | 'grid';
 
 const VIEW_MODE_STORAGE_KEY = 'exercises:view-mode';
-const LIST_ROW_HEIGHT = 96; // 88px karta + 8px odstęp
+const LIST_ROW_HEIGHT = 130; // 7.625rem karta + 8px odstęp
 const GRID_GAP = 12;
 
 function readViewMode(): ExerciseViewMode {
@@ -177,7 +177,7 @@ export const ExerciseResults = forwardRef<ExerciseResultsHandle, ExerciseResults
     ) : (
       <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden">
         {Array.from({ length: 8 }).map((_, index) => (
-          <div key={index} className="flex h-[88px] flex-shrink-0 items-center gap-3 rounded-2xl bg-card p-2">
+          <div key={index} className="flex h-[7.625rem] flex-shrink-0 items-center gap-3 rounded-2xl bg-card p-2">
             <Skeleton className="aspect-square h-full flex-shrink-0 rounded-xl" />
             <div className="flex-1 space-y-2">
               <Skeleton className="h-4 w-3/4" />
@@ -242,10 +242,7 @@ export const ExerciseResults = forwardRef<ExerciseResultsHandle, ExerciseResults
         })}
       </div>
       {isLoadingMore && (
-        <div className="flex items-center justify-center py-4 text-sm text-muted-foreground">
-          <LoaderCircle className="mr-2 h-4 w-4 animate-spin" />
-          {t('Ładowanie kolejnych ćwiczeń…')}
-        </div>
+        <Skeleton className="mt-2 h-[7.625rem] w-full shrink-0 rounded-2xl" role="status" aria-label={t('Ładowanie kolejnych ćwiczeń…')} />
       )}
     </div>
   );

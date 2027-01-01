@@ -80,7 +80,7 @@ export function MealSection({ type, entries, highlighted, onAdd, onOpenEntry, on
                         tabIndex={-1}
                         className={cn(
                             'press grid h-11 w-11 shrink-0 place-items-center rounded-md',
-                            highlighted ? 'bg-primary text-primary-foreground' : 'border border-white/35 bg-white/10 text-white backdrop-blur-sm'
+                            highlighted ? 'bg-primary text-primary-foreground' : 'border border-white/30 bg-black/40 text-white backdrop-blur-sm'
                         )}
                     >
                         <Plus className="h-5 w-5" strokeWidth={2.5} />

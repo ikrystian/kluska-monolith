@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowLeft, ChevronLeft, ChevronRight, Loader2, PlusCircle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, PlusCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AnimatePresence, motion } from '@/components/motion';
 import { ExerciseDetailBody, ExerciseMedia } from '@/components/shared/exercises/ExerciseDetailDialog';
@@ -62,7 +62,7 @@ export function ExercisePreviewPager({
   // Arrow keys page through on desktop, as the swipe does on touch.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowLeft') go(-1);
+      if (e.key === 'ChevronLeft') go(-1);
       if (e.key === 'ArrowRight') go(1);
     };
     window.addEventListener('keydown', onKeyDown);
@@ -77,7 +77,7 @@ export function ExercisePreviewPager({
     <div className="absolute inset-0 z-20 flex flex-col overflow-hidden rounded-t-3xl bg-background">
       <div className="flex shrink-0 items-center gap-1 px-3 pb-2 pt-4">
         <Button type="button" variant="ghost" size="icon" className="h-10 w-10 shrink-0" aria-label={t('Wróć do listy ćwiczeń')} onClick={onClose}>
-          <ArrowLeft className="h-5 w-5" />
+          <ChevronLeft className="h-5 w-5" />
         </Button>
         <span className="flex-1 text-center text-sm tabular-nums text-muted-foreground">
           {index + 1} / {Math.max(totalCount ?? 0, exercises.length)}
@@ -93,8 +93,8 @@ export function ExercisePreviewPager({
         <Button type="button" variant="ghost" size="icon" className="h-10 w-10 shrink-0" aria-label={t('Poprzednie ćwiczenie')} disabled={!hasPrev} onClick={() => go(-1)}>
           <ChevronLeft className="h-5 w-5" />
         </Button>
-        <Button type="button" variant="ghost" size="icon" className="h-10 w-10 shrink-0" aria-label={t('Następne ćwiczenie')} disabled={!hasNext} onClick={() => go(1)}>
-          {!hasNext && isLoadingMore ? <Loader2 className="h-5 w-5 animate-spin" /> : <ChevronRight className="h-5 w-5" />}
+        <Button loading={!hasNext && isLoadingMore} type="button" variant="ghost" size="icon" className="h-10 w-10 shrink-0" aria-label={t('Następne ćwiczenie')} disabled={!hasNext} onClick={() => go(1)}>
+          {!(!hasNext && isLoadingMore) && <ChevronRight className="h-5 w-5" />}
         </Button>
       </div>
 
@@ -137,7 +137,7 @@ export function ExercisePreviewPager({
       </div>
 
       <div className="shrink-0 border-t border-border/60 bg-background/95 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-3">
-        <Button type="button" className="h-12 w-full text-base" onClick={() => onAdd(exercise.id, exercise)}>
+        <Button type="button" className="w-full" onClick={() => onAdd(exercise.id, exercise)}>
           <PlusCircle className="h-5 w-5" />
           {t('Dodaj do treningu')}
         </Button>

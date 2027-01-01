@@ -12,6 +12,7 @@ import { fastestSplit, isFullSplit, type ElevationProfile } from '@/lib/run-insi
 import { formatPaceSec, type KmSegment } from '@/lib/run-pace';
 import { cn } from '@/lib/utils';
 import { formatDate, formatNumber, t } from '@/i18n';
+import { Progress } from '@/components/ui/progress';
 
 /** What the detail sections need to know about a run, whichever source it came from. */
 export interface RunOverview {
@@ -162,7 +163,7 @@ export function RunInsights({
         key="pace"
         label={t('Tempo')}
         value={evenPace ? t('Równo') : formatPaceSec(Math.abs(pace))}
-        unit={evenPace ? undefined : 'min/km'}
+        unit={evenPace ? undefined : '/km'}
         hint={evenPace ? t('tyle co zwykle') : pace < 0 ? t('szybciej niż zwykle') : t('wolniej niż zwykle')}
         valueColor={!evenPace && pace < 0 ? 'hsl(var(--volt))' : undefined}
       />
@@ -250,21 +251,13 @@ export function RunSplits({ splits, segments }: { splits: RunDetailSplit[]; segm
                   )}
                 </span>
               </div>
-              <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-secondary">
-                <div
-                  className="h-full rounded-full"
-                  style={{
-                    width: `${100 - ((paces[index] - fastestPace) / spread) * 65}%`,
-                    background: `var(--surface-shade), ${colors.get(split.km) ?? 'hsl(var(--run))'}`,
-                  }}
-                />
-              </div>
+              <Progress size="lg" className="mt-2" aria-hidden value={100 - ((paces[index] - fastestPace) / spread) * 65} color={colors.get(split.km) ?? 'hsl(var(--run))'} />
             </div>
           </li>
         ))}
       </ol>
       {collapsible && (
-        <Button variant="secondary" className="mt-5 w-full" onClick={() => setExpanded(open => !open)}>
+        <Button variant="outline" className="mt-5 w-full" onClick={() => setExpanded(open => !open)}>
           {expanded ? t('Pokaż mniej') : t('Pokaż wszystkie')}
         </Button>
       )}

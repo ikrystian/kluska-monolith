@@ -38,7 +38,7 @@ export function Section({ title, action, children }: { title: string; action?: R
 }
 
 const SCROLLER =
-  '-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
+  '-mx-4 flex snap-x scroll-px-4 snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden';
 
 /** Lista wierszy rozdzielonych linią; wchodzi falą. */
 const RULED_LIST = 'stagger-rise divide-y divide-border border-b border-border';
@@ -116,7 +116,7 @@ export function ServicesSection({
         {services.map(s => (
           <li key={s.title} className={cn('py-4', s.highlighted && 'border-l-2 border-l-primary pl-3')}>
             {s.highlighted && (
-              <span className="font-label mb-1.5 inline-block rounded-sm bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-primary-foreground">
+              <span className="font-label mb-1.5 inline-block rounded-sm bg-primary px-1.5 py-0.5 text-[11px] font-semibold text-primary-foreground">
                 {t('Polecany')}
               </span>
             )}
@@ -158,21 +158,22 @@ export function CertificationsSection({ items }: { items: NonNullable<TrainerCar
 }
 
 /** Słowa podopiecznych jak cytaty w artykule: kursywa, linia z boku, podpis. */
-export function TestimonialsSection({ items }: { items: NonNullable<TrainerCard['testimonials']> }) {
+export type Testimonial = NonNullable<TrainerCard['testimonials']>[number];
+
+/** Quotes from the trainer's card, side by side. */
+export function Testimonials({ items }: { items: Testimonial[] }) {
   return (
-    <Section title={t('Opinie podopiecznych')}>
-      <ul className={cn(SCROLLER, 'stagger-rise')}>
-        {items.map(item => (
-          <li
-            key={`${item.author}-${item.text.slice(0, 24)}`}
-            className="flex w-[17rem] shrink-0 snap-start flex-col border-l-2 border-primary pl-4"
-          >
-            <blockquote className="font-deck flex-1 text-[1.125rem] leading-snug">„{item.text}”</blockquote>
-            <p className="font-label mt-3 text-[11px] font-semibold text-muted-foreground">{item.author}</p>
-          </li>
-        ))}
-      </ul>
-    </Section>
+    <ul className={cn(SCROLLER, 'stagger-rise')}>
+      {items.map(item => (
+        <li
+          key={`${item.author}-${item.text.slice(0, 24)}`}
+          className="flex w-[17rem] shrink-0 snap-start flex-col border-l-2 border-primary pl-4"
+        >
+          <blockquote className="font-deck flex-1 text-[1.125rem] leading-snug">„{item.text}”</blockquote>
+          <p className="font-label mt-3 text-[11px] font-semibold text-muted-foreground">{item.author}</p>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -182,7 +183,7 @@ export function FaqSection({ items }: { items: NonNullable<TrainerCard['faq']> }
       <Accordion type="single" collapsible className="divide-y divide-border border-b border-border">
         {items.map((f, i) => (
           <AccordionItem key={f.question} value={`faq-${i}`} className="border-0">
-            <AccordionTrigger className="text-left text-[15px] font-semibold hover:no-underline">{f.question}</AccordionTrigger>
+            <AccordionTrigger className="text-left text-[15px] font-semibold">{f.question}</AccordionTrigger>
             <AccordionContent className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground">
               {f.answer}
             </AccordionContent>

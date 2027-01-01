@@ -7,6 +7,7 @@ import type { Track } from '@/hooks/useRewards';
 import { formatDate, t } from '@/i18n';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { formatNumber, rarityOf, rewardIcon, tint } from './reward-meta';
+import { IconTile } from '@/components/ui/icon-tile';
 
 // Jednostki ścieżek przychodzą z serwera; skróty po polsku (dni, tyg.) tłumaczymy tutaj.
 const unitLabel = (unit: string) => (unit === 'dni' ? t('dni') : unit === 'tyg.' ? t('tyg.') : unit);
@@ -32,9 +33,7 @@ function TrackRow({ track }: { track: Track }) {
         }}
         className="row-tap flex w-full items-center gap-3 p-3.5 text-left"
       >
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl" style={{ background: tint(color, 16), color }}>
-          <Icon className="h-5 w-5" />
-        </span>
+        <IconTile icon={Icon} color={color} size="md" />
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-2">
             <span className="truncate text-sm font-semibold">{track.title}</span>
@@ -79,16 +78,16 @@ function TrackRow({ track }: { track: Track }) {
                   </span>
                 </span>
                 {tier.badge && (
-                  <span title={t('Odznaka: {name}', { name: tier.badge.name })} className="shrink-0">
+                  <span title={t('Osiągnięcie: {name}', { name: tier.badge.name })} className="shrink-0">
                     {tier.badge.iconUrl ? (
                       <img
                         src={resolveMediaUrl(tier.badge.iconUrl)}
-                        alt={t('Odznaka: {name}', { name: tier.badge.name })}
+                        alt={t('Osiągnięcie: {name}', { name: tier.badge.name })}
                         loading="lazy"
                         className={cn('h-8 w-8 rounded-full object-cover', !tier.unlocked && 'grayscale')}
                       />
                     ) : (
-                      <Medal className="h-5 w-5 text-muted-foreground" aria-label={t('Odznaka: {name}', { name: tier.badge.name })} />
+                      <Medal className="h-5 w-5 text-muted-foreground" aria-label={t('Osiągnięcie: {name}', { name: tier.badge.name })} />
                     )}
                   </span>
                 )}

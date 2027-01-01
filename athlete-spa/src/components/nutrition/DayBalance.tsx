@@ -5,6 +5,7 @@ import { BigNumber } from '@/components/ui/section';
 import { MacroStats } from '@/components/nutrition/MacroStats';
 import { cn } from '@/lib/utils';
 import { t, tx } from '@/i18n';
+import { Button } from '@/components/ui/button';
 
 const DEFAULT_RING = 92;
 const DEFAULT_STROKE = 9;
@@ -37,7 +38,7 @@ export function CalorieRing({ eaten, goal, size = DEFAULT_RING, stroke = DEFAULT
                     {Math.round(ratio * 100)}
                     <span className="text-[0.5em] text-muted-foreground">%</span>
                 </span>
-                <span className="font-label mt-0.5 block text-[9px] font-bold text-muted-foreground">{t('celu')}</span>
+                <span className="font-label mt-0.5 block text-[11px] font-bold text-muted-foreground">{t('celu')}</span>
             </span>
         </span>
     );
@@ -91,14 +92,10 @@ export function DayBalance({ totals, goal, onEditGoal }: DayBalanceProps) {
             </div>
 
             {!goal && (
-                <button
-                    type="button"
-                    onClick={onEditGoal}
-                    className="press mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-md bg-primary text-sm font-semibold text-primary-foreground"
-                >
+                <Button onClick={onEditGoal} className="mt-3 w-full">
                     <Target className="h-4 w-4" />
                     {t('Ustaw dzienny cel')}
-                </button>
+                </Button>
             )}
 
             <MacroStats totals={totals} goal={goal} className="mt-4" />

@@ -10,7 +10,7 @@ export function FriendButton({ athlete }: { athlete: AthleteListItem }) {
 
   if (isPending) {
     return (
-      <Button size="sm" variant="outline" disabled className="h-9 shrink-0">
+      <Button size="sm" variant="outline" disabled className="shrink-0">
         <Loader2 className="h-4 w-4 animate-spin" />
       </Button>
     );
@@ -19,7 +19,7 @@ export function FriendButton({ athlete }: { athlete: AthleteListItem }) {
   switch (athlete.relation) {
     case 'friends':
       return (
-        <Button size="sm" variant="secondary" disabled className="h-9 shrink-0 gap-1.5 disabled:opacity-100">
+        <Button size="sm" variant="secondary" disabled className="shrink-0 disabled:opacity-100">
           <UserCheck className="h-4 w-4 text-volt" />
           {t('Znajomi')}
         </Button>
@@ -44,21 +44,19 @@ export function FriendButton({ athlete }: { athlete: AthleteListItem }) {
       );
     case 'incoming':
       return (
-        <Button
-          size="sm"
-          className="h-9 shrink-0 gap-1.5"
+        <Button size="sm"
+          className="shrink-0"
           onClick={() => athlete.friendshipId && accept(athlete.friendshipId)}
         >
           <Check className="h-4 w-4" />
-          {t('Akceptuj')}
+          {t('Przyjmij')}
         </Button>
       );
     default:
       return (
-        <Button
-          size="sm"
+        <Button size="sm"
           variant="outline"
-          className="h-9 shrink-0 gap-1.5"
+          className="shrink-0"
           aria-label={t('Dodaj {name} do znajomych', { name: athlete.displayName })}
           onClick={() => invite(athlete.userId)}
         >

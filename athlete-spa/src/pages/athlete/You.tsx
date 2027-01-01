@@ -52,7 +52,7 @@ export default function YouPage() {
       await updateDoc('users', user.uid, { ...userProfile, avatarUrl: url });
       handleProfileSaved();
     } catch {
-      toast({ title: t('Błąd!'), description: t('Nie udało się zapisać avatara.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się zapisać awatara'), variant: 'destructive' });
     }
   };
 

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import useSWR from 'swr';
-import toast from 'react-hot-toast';
-import { Check, ChefHat, Loader2, NotebookPen, Plus } from 'lucide-react';
+import { toast } from '@/hooks/use-toast';
+import { Check, ChefHat, NotebookPen, Plus } from 'lucide-react';
 
 import { apiFetch } from '@/lib/api-client';
 import { jsonFetcher } from '@/lib/db-hooks';
@@ -29,7 +29,7 @@ type ManualKey = 'calories' | 'protein' | 'carbs' | 'fat';
 const MANUAL_FIELDS: { key: ManualKey; label: string; unit: string }[] = [
     { key: 'calories', label: t('Kalorie'), unit: 'kcal' },
     { key: 'protein', label: t('Białko'), unit: 'g' },
-    { key: 'carbs', label: t('Węgle'), unit: 'g' },
+    { key: 'carbs', label: t('Węglowodany'), unit: 'g' },
     { key: 'fat', label: t('Tłuszcz'), unit: 'g' },
 ];
 
@@ -117,7 +117,7 @@ export function AddRecipeSheet({ article, open, onOpenChange }: AddRecipeSheetPr
         } catch {
             saving.current = false;
             haptic('warning');
-            toast.error(t('Nie udało się dodać dania. Spróbuj ponownie.'));
+            toast({ title: t('Nie udało się dodać dania. Spróbuj ponownie.'), variant: 'destructive' });
         } finally {
             setIsSaving(false);
         }
@@ -125,26 +125,26 @@ export function AddRecipeSheet({ article, open, onOpenChange }: AddRecipeSheetPr
 
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
-            <SheetContent side="bottom" className="space-y-0">
+            <SheetContent className="space-y-0">
                 {saved ? (
                     <div className="pb-1 pt-4 text-center">
                         <span className="mx-auto grid h-16 w-16 place-items-center text-volt">
                             <Check className="h-8 w-8" strokeWidth={2.5} />
                         </span>
-                        <SheetTitle className="mt-4 font-headline text-2xl">{t('Dodano do jadłospisu')}</SheetTitle>
+                        <SheetTitle>{t('Dodano do dziennika')}</SheetTitle>
                         <SheetDescription className="mx-auto mt-1 max-w-[18rem]">
                             <span className="font-medium text-foreground">{recipeDishName(article)}</span>
                             <br />
                             {saved.label}
                         </SheetDescription>
                         <div className="mt-6 grid grid-cols-2 gap-2">
-                            <Button variant="secondary" className="h-12" onClick={() => onOpenChange(false)}>
+                            <Button variant="secondary" onClick={() => onOpenChange(false)}>
                                 {t('Gotowe')}
                             </Button>
-                            <Button asChild className="h-12">
+                            <Button asChild >
                                 <Link to={`/athlete/nutrition?date=${saved.date}`}>
                                     <NotebookPen className="h-4 w-4" />
-                                    {t('Dzienniczek')}
+                                    {t('Dziennik')}
                                 </Link>
                             </Button>
                         </div>
@@ -152,7 +152,7 @@ export function AddRecipeSheet({ article, open, onOpenChange }: AddRecipeSheetPr
                 ) : (
                     <>
                         <SheetHeader className="mb-5">
-                            <SheetTitle className="font-headline text-2xl">{t('Dodaj do jadłospisu')}</SheetTitle>
+                            <SheetTitle>{t('Dodaj do dziennika')}</SheetTitle>
                             <SheetDescription className="flex items-center gap-1.5">
                                 <ChefHat className="h-4 w-4 shrink-0 text-food" />
                                 <span className="truncate">{recipeDishName(article)}</span>
@@ -211,8 +211,7 @@ export function AddRecipeSheet({ article, open, onOpenChange }: AddRecipeSheetPr
                             <MacroSummary {...added} />
                             <GoalImpact goal={diary?.goal} totals={diary?.totals} adding={added.calories} />
 
-                            <Button className="h-12 w-full text-[15px]" onClick={handleSave} disabled={!canSave}>
-                                {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                            <Button className="w-full" onClick={handleSave} disabled={!canSave} loading={isSaving}>{!isSaving && <Plus className="h-4 w-4" />}
                                 {perServing.calories > 0
                                     ? t('Dodaj {servings} × · {kcal} kcal', { servings: formatServings(servings), kcal: added.calories })
                                     : t('Wpisz kalorie na porcję')}

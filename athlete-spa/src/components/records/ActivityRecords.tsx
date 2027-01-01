@@ -8,10 +8,10 @@ export function ActivityRecords({ items }: { items: RecordItem[] }) {
   if (items.length === 0) return null;
 
   return (
-    <section className="rounded-2xl bg-food/15 p-4">
+    <section className="rounded-2xl bg-card p-4">
       <CardHeading
         icon={
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-food text-black">
+          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-gold text-black">
             <Trophy className="h-5 w-5" />
           </span>
         }
@@ -19,15 +19,15 @@ export function ActivityRecords({ items }: { items: RecordItem[] }) {
         note={plural(items.length, 'rekord', 'rekordy', 'rekordów')}
       />
 
-      <ul className="mt-4 grid gap-2.5">
+      <ul className="mt-4 grid grid-cols-1 gap-2.5">
         {items.map(item => (
           <li key={item.key} className="rounded-xl border border-food/30 bg-background/80 p-3">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-sm font-bold">{item.title}</p>
+                <p className="break-words text-sm font-bold">{item.title}</p>
                 {item.detail && <p className="text-xs text-muted-foreground">{item.detail}</p>}
               </div>
-              <div className="shrink-0 text-right tabular-nums">
+              <div className="max-w-[45%] shrink-0 text-right tabular-nums">
                 <p className="text-sm font-bold">{item.value}</p>
                 {item.gain && <p className="text-xs font-semibold text-food">{item.gain}</p>}
               </div>

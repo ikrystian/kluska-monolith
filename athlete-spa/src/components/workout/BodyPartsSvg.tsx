@@ -4,6 +4,7 @@ import { MUSCLES, MUSCLE_NAME, type MuscleSlug } from '@/lib/opengym-stats/muscl
 import { cn } from '@/lib/utils';
 import type { MuscleAreaId, AreaReadiness } from '@/lib/muscle-areas';
 import { t, tc } from '@/i18n';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export function getReadinessColor(ready: number): {
   fill: string;
@@ -108,7 +109,7 @@ export function BodyAnatomySvg({ areas, selectedArea, onSelectArea, body = 'male
   const areaMap = new Map(areas.map(a => [a.id, a]));
 
   if (!geometry) {
-    return <div aria-hidden className={cn('mx-auto aspect-[727/640] w-full max-w-[340px] animate-pulse rounded-lg bg-secondary/40', className)} />;
+    return <Skeleton className={cn('mx-auto aspect-[727/640] w-full max-w-[340px]', className)} />;
   }
 
   const figure = geometry[body] ?? geometry.male;

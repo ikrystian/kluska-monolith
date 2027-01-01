@@ -134,11 +134,7 @@ export function useFriendActions() {
         return true;
       } catch (error) {
         console.error('Friend action failed:', error);
-        toast({
-          title: t('Błąd'),
-          description: t('Nie udało się wykonać akcji. Spróbuj ponownie.'),
-          variant: 'destructive',
-        });
+        toast({ title: t('Nie udało się wykonać akcji. Spróbuj ponownie.'), variant: 'destructive' });
         return false;
       } finally {
         setPendingKey(null);

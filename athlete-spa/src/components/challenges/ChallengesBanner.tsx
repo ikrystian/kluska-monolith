@@ -5,6 +5,7 @@ import { SocialAvatar, socialName } from '@/components/social/SocialAvatar';
 import { RowChevron } from '@/components/ui/pill';
 import { plural, t } from '@/i18n';
 import { challengeBucket, challengeSides, useChallenges } from '@/lib/challenges';
+import { IconTile } from '@/components/ui/icon-tile';
 
 /**
  * Way into running challenges from the friends feed: new invitations stand
@@ -47,9 +48,7 @@ export function ChallengesBanner() {
 
   return (
     <Link to="/athlete/challenges" className="row-tap flex items-center gap-3 px-4 py-3">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-secondary text-run">
-        <Footprints className="h-[18px] w-[18px]" />
-      </span>
+      <IconTile icon={Footprints} color="hsl(var(--run))" size="md" />
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold leading-tight">{t('Wyzwania biegowe')}</span>
         <span className="block truncate text-xs text-muted-foreground">

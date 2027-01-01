@@ -5,8 +5,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SETUP_GROUPS } from '@/components/shared/exercises/setup';
-import { SectionHeader } from '@/components/ui/section';
-import { NotFound } from '@/components/ui/states';
+import { SectionHeader, ScreenTitle } from '@/components/ui/section';
+import { NotFound, ScreenLoadError } from '@/components/ui/states';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { isOfflineVideoUrl } from '@/lib/offline-media';
@@ -27,7 +27,7 @@ export default function ExerciseQuickViewPage() {
   const { exerciseId } = useParams<{ exerciseId: string }>();
   const navigate = useNavigate();
   const { activeWorkout, isLoading: isLoadingWorkout } = useActiveWorkout();
-  const { data: exercise, isLoading: isLoadingExercise } = useDoc<Exercise>('exercises', exerciseId ?? null);
+  const { data: exercise, isLoading: isLoadingExercise, error, refetch } = useDoc<Exercise>('exercises', exerciseId ?? null);
 
   useEffect(() => {
     if (isLoadingWorkout || !activeWorkout || !exercise) return;
@@ -44,6 +44,8 @@ export default function ExerciseQuickViewPage() {
       </div>
     );
   }
+
+  if (error && !exercise) return <ScreenLoadError onRetry={refetch} />;
 
   if (!exercise) {
     return (
@@ -76,7 +78,7 @@ export default function ExerciseQuickViewPage() {
 
       <div data-tour="exercise-title" className="space-y-3">
         <p className="eyebrow">{t('Ćwiczenie z maszyny')}</p>
-        <h1 className="font-display text-5xl font-bold uppercase leading-tight">{displayName}</h1>
+        <ScreenTitle as="h1">{displayName}</ScreenTitle>
         <div className="flex flex-wrap gap-2">
           {exercise.mainMuscleGroups?.map(mg => (
             <Badge key={mg.name} variant="default">

@@ -164,12 +164,10 @@ function PillButton({
       type="button"
       size="sm"
       variant={variant ?? (color ? 'default' : 'outline')}
-      className={cn('h-8', color && 'text-white hover:opacity-90', className)}
+      className={cn('hit', color && 'text-white', className)}
       style={color ? { backgroundColor: color } : undefined}
-      disabled={disabled || busy}
-      {...props}
-    >
-      {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+      disabled={disabled}
+      {...props} loading={busy}>
       {children}
     </Button>
   );
@@ -423,7 +421,7 @@ function syncToast(outcome: HealthSyncOutcome): { title: string; description?: s
   if (outcome.changed) return { title: t('Pobrano nowe dane'), quiet: false };
   if (outcome.error === 'not_enabled') {
     return {
-      title: t('Błąd!'),
+      title: t('Nie udało się połączyć'),
       description: healthFailureMessage(HEALTH_CONNECT_LABEL, outcome.error),
       variant: 'destructive',
       quiet: false,
@@ -505,19 +503,14 @@ export function HealthIntegrationsSection() {
       const { missingScopes } = await confirmGoogleHealth(code);
       await refetchStatus();
       toast({
-        title: t('Sukces!'),
-        description:
-          missingScopes.length > 0
-            ? t('Połączono z kontem {label}, ale bez części zgód.', { label: GOOGLE_LABEL })
-            : t('Połączono z kontem {label}.', { label: GOOGLE_LABEL }),
+        title: missingScopes.length > 0
+            ? t('Połączono z kontem {label}, ale bez części zgód', { label: GOOGLE_LABEL })
+            : t('Połączono z kontem {label}', { label: GOOGLE_LABEL }),
+        variant: 'success',
       });
       void runSync('news');
     } catch (error) {
-      toast({
-        title: t('Błąd!'),
-        description: healthFailureMessage(GOOGLE_LABEL, healthErrorCode(error)),
-        variant: 'destructive',
-      });
+      toast({ title: healthFailureMessage(GOOGLE_LABEL, healthErrorCode(error)), variant: 'destructive' });
       void refetchStatus();
     } finally {
       setBusy(null);
@@ -564,11 +557,7 @@ export function HealthIntegrationsSection() {
     if (result === 'pending' && code) {
       void confirmConnectionRef.current(code);
     } else {
-      toast({
-        title: t('Błąd!'),
-        description: healthFailureMessage(GOOGLE_LABEL, result === 'error' ? reason : 'internal'),
-        variant: 'destructive',
-      });
+      toast({ title: healthFailureMessage(GOOGLE_LABEL, result === 'error' ? reason : 'internal'), variant: 'destructive' });
       void refetchStatus();
     }
   }, [integration, result, reason, code, canUseHealth, refetchStatus, setSearchParams, toast]);
@@ -627,7 +616,7 @@ export function HealthIntegrationsSection() {
       setConsentOpen(false);
       await refetchStatus();
       if (hasAnyHealthConnectPermission(grantedNow)) {
-        toast({ title: t('Sukces!'), description: t('Połączono z {label}.', { label: HEALTH_CONNECT_LABEL }) });
+        toast({ title: t('Połączono z {label}', { label: HEALTH_CONNECT_LABEL }), variant: 'success' });
         void runSync('news');
       } else {
         toast({
@@ -637,11 +626,7 @@ export function HealthIntegrationsSection() {
       }
     } catch (error) {
       const errorCode = healthErrorCode(error);
-      toast({
-        title: t('Błąd!'),
-        description: healthFailureMessage(HEALTH_SOURCE_LABEL[source], errorCode),
-        variant: 'destructive',
-      });
+      toast({ title: healthFailureMessage(HEALTH_SOURCE_LABEL[source], errorCode), variant: 'destructive' });
       // The consent text or the pilot list changed since the status was read.
       if (errorCode === 'consent_required' || errorCode === 'capacity_full') setConsentOpen(false);
       void refetchStatus();
@@ -660,21 +645,18 @@ export function HealthIntegrationsSection() {
       await refetchStatus();
       setRemovalOpen(false);
       toast({
-        title: t('Sukces!'),
-        description:
-          target === 'all'
-            ? t('Usunięto dane o zdrowiu.')
+        title: target === 'all'
+            ? t('Usunięto dane o zdrowiu')
             : t('Odłączono {label}. Zsynchronizowane dane zostały usunięte.', { label: HEALTH_SOURCE_LABEL[target] }),
+        variant: 'success',
       });
     } catch (error) {
       toast({
-        title: t('Błąd!'),
-        description:
-          healthErrorCode(error) === 'network'
-            ? t('Sprawdź połączenie i spróbuj ponownie.')
+        title: healthErrorCode(error) === 'network'
+            ? t('Sprawdź połączenie i spróbuj ponownie')
             : target === 'all'
-              ? t('Nie udało się usunąć danych o zdrowiu.')
-              : t('Nie udało się odłączyć {label}.', { label: HEALTH_SOURCE_LABEL[target] }),
+              ? t('Nie udało się usunąć danych o zdrowiu')
+              : t('Nie udało się odłączyć {label}', { label: HEALTH_SOURCE_LABEL[target] }),
         variant: 'destructive',
       });
     } finally {
@@ -714,13 +696,11 @@ export function HealthIntegrationsSection() {
     } catch (error) {
       const errorCode = healthErrorCode(error);
       toast({
-        title: t('Błąd!'),
-        description:
-          errorCode === 'invalid_request'
-            ? t('Najpierw wybierz trenera.')
+        title: errorCode === 'invalid_request'
+            ? t('Najpierw wybierz trenera')
             : errorCode === 'network'
-              ? t('Sprawdź połączenie i spróbuj ponownie.')
-              : t('Nie udało się zmienić udostępniania.'),
+              ? t('Sprawdź połączenie i spróbuj ponownie')
+              : t('Nie udało się zmienić udostępniania'),
         variant: 'destructive',
       });
       void refetchStatus();
@@ -731,11 +711,7 @@ export function HealthIntegrationsSection() {
 
   const openHealthConnect = (open: () => Promise<void>) => {
     open().catch(() => {
-      toast({
-        title: t('Błąd!'),
-        description: t('Nie udało się otworzyć {label}.', { label: HEALTH_CONNECT_LABEL }),
-        variant: 'destructive',
-      });
+      toast({ title: t('Nie udało się otworzyć {label}', { label: HEALTH_CONNECT_LABEL }), variant: 'destructive' });
     });
   };
 

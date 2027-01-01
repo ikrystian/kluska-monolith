@@ -7,6 +7,7 @@ import { gymPhotoForName, PHOTO_FOCUS } from '@/lib/photos';
 import { resolveStoredImageUrl } from '@/lib/upload';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
+import { Skeleton } from '@/components/ui/skeleton';
 
 /** Resolves a stored workout plan image path (`/upload-data/...` or URL) for `<img src>`. */
 export function resolvePlanImageUrl(imageUrl?: string | null): string | undefined {
@@ -71,7 +72,7 @@ export function PlanCover({ imageUrl, planName, focus = '50% 50%' }: { imageUrl?
   return (
     <>
       {isResolving || !src ? (
-        <span aria-hidden className="absolute inset-0 animate-pulse bg-neutral-800" />
+        <Skeleton className="absolute inset-0 rounded-none" />
       ) : (
         <img
           src={src}
@@ -116,7 +117,7 @@ export function PlanImageBanner({
   const { resolvedSrc, isResolving } = usePlayOnceMediaUrl(src, playGifOnce);
   if (!src || broken) return null;
   if (isResolving || !resolvedSrc) {
-    return <div aria-hidden="true" className={cn('h-48 w-full animate-pulse bg-muted', className)} />;
+    return <Skeleton className={cn('h-48 w-full rounded-none', className)} />;
   }
 
   return (

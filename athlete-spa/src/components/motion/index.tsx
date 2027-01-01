@@ -185,23 +185,6 @@ export const listItemMotion: HTMLMotionProps<'div'> = {
   },
 };
 
-/** Pre-wrapped list item for convenience. */
-export function AnimatedListItem({
-  children,
-  className,
-  ...props
-}: HTMLMotionProps<'div'>) {
-  return (
-    <motion.div
-      {...listItemMotion}
-      className={className}
-      {...props}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
 /** Simpler variant for grid cards where height-collapse looks odd. Same `custom={index}` stagger. */
 export const cardItemMotion: HTMLMotionProps<'div'> = {
   layout: true,
@@ -224,55 +207,9 @@ export const cardItemMotion: HTMLMotionProps<'div'> = {
   },
 };
 
-/** Pre-wrapped card item for convenience. */
-export function AnimatedCard({
-  children,
-  className,
-  ...props
-}: HTMLMotionProps<'div'>) {
-  return (
-    <motion.div
-      {...cardItemMotion}
-      className={className}
-      {...props}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-/**
- * For <TableRow> elements. Height-collapse breaks table layout, so we
- * only animate opacity + a small vertical nudge. Spread onto a
- * <motion.tr> rendered inside <AnimatePresence> (with <motion.tr> as the row).
- */
-export const tableRowMotion: HTMLMotionProps<'tr'> = {
-  layout: true,
-  initial: { opacity: 0, y: -6 },
-  animate: { opacity: 1, y: 0, transition: easeOut },
-  exit: { opacity: 0, y: 6, transition: { duration: DURATION.fast, ease: EASE_OUT } },
-  style: { display: 'table-row' as const },
-};
-
 /* ------------------------------------------------------------------ */
 /* Staggered entrance for static lists/sections                        */
 /* ------------------------------------------------------------------ */
-
-/**
- * <motion.ul variants={staggerContainer} initial="initial" animate="animate">
- *   {items.map(i => <motion.li key={i.id} variants={staggerItem} />)}
- * </motion.ul>
- */
-export const staggerContainer: Variants = {
-  animate: {
-    transition: { staggerChildren: STAGGER },
-  },
-};
-
-export const staggerItem: Variants = {
-  initial: { opacity: 0, y: 8 },
-  animate: { opacity: 1, y: 0, transition: easeOut },
-};
 
 /**
  * Per-item stagger for lists that are not wrapped in a variants container
@@ -285,42 +222,5 @@ export function staggerDelay(index: number): Transition {
 /* ------------------------------------------------------------------ */
 /* Micro-interactions                                                  */
 /* ------------------------------------------------------------------ */
-
-/** A subtle press wrapper that scales down on tap/click. */
-export function Pressable({
-  children,
-  className,
-  scale = PRESS_SCALE,
-  ...props
-}: HTMLMotionProps<'div'> & { scale?: number }) {
-  return (
-    <motion.div
-      whileTap={{ scale, transition: { duration: DURATION.fast, ease: EASE_OUT } }}
-      transition={springPress}
-      className={className}
-      {...props}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-/** Shorthand for a button-like press div. */
-export function PressableButton({
-  children,
-  className,
-  ...props
-}: HTMLMotionProps<'button'>) {
-  return (
-    <motion.button
-      whileTap={{ scale: PRESS_SCALE, transition: { duration: DURATION.fast, ease: EASE_OUT } }}
-      transition={springPress}
-      className={className}
-      {...props}
-    >
-      {children}
-    </motion.button>
-  );
-}
 
 export { AnimatePresence, motion };

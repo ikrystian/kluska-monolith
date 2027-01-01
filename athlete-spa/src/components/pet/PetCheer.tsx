@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Gift } from 'lucide-react';
 import type { PetWorkoutGain } from '@/models/types/pet';
-import { formatNumber, t, tx } from '@/i18n';
+import { formatNumber, t, tx, plural } from '@/i18n';
 import { PetAvatar } from './PetAvatar';
 import { STAGE_LABEL } from './pet-meta';
 import { RowChevron } from '@/components/ui/pill';
@@ -34,13 +34,13 @@ export function PetCheer({ pet, coins, multiplier = 1, weekStreak = 0, chest, ef
         </span>
         <span className="mt-0.5 block text-sm text-muted-foreground">
           {effort ? (
-            tx('<b>+{coins} FitCoins</b> za {effort}', {
+            tx('<b>+{coins} FitCoinów</b> za {effort}', {
               b: children => <span className="font-semibold tabular-nums text-foreground">{children}</span>,
               coins,
               effort,
             })
           ) : (
-            <span className="font-semibold tabular-nums text-foreground">+{coins} FitCoins</span>
+            <span className="font-semibold tabular-nums text-foreground">+{plural(coins, 'FitCoin', 'FitCoiny', 'FitCoinów')}</span>
           )}
           {multiplier > 1 ? ` · ${t('mnożnik ×{multiplier}', { multiplier: formatNumber(multiplier) })}` : ''}
         </span>

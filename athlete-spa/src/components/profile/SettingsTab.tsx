@@ -88,7 +88,7 @@ function SectionJump({ root }: { root: React.RefObject<HTMLDivElement | null> })
       className="sticky top-0 z-20 -mx-4 -mt-2 border-b border-border bg-background/95 transition-[top] duration-300 ease-out before:absolute before:inset-x-0 before:bottom-full before:h-[env(safe-area-inset-top)] before:bg-background group-data-[chrome=hidden]/chrome:top-[calc(var(--header-h)*-1)] group-data-[chrome=bottom]/chrome:top-[calc(var(--header-h)*-1)]"
     >
       <div ref={stripRef} className="no-scrollbar flex gap-1.5 overflow-x-auto px-4 py-2.5">
-        {sections.map(({ id, title }, index) => (
+        {sections.map(({ id, title }) => (
           <button
             key={id}
             type="button"
@@ -99,11 +99,10 @@ function SectionJump({ root }: { root: React.RefObject<HTMLDivElement | null> })
               document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }}
             className={cn(
-              'press flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-2.5 text-[12.5px] font-semibold transition-colors',
+              'press hit flex h-9 shrink-0 items-center gap-1.5 rounded-md border px-2.5 text-[12.5px] font-semibold transition-colors',
               active === id ? 'border-foreground bg-foreground text-background' : 'border-border text-muted-foreground'
             )}
           >
-            <span className={cn('num text-[0.9375rem]', active === id ? 'text-background/60' : 'text-primary')}>{String(index + 1).padStart(2, '0')}</span>
             {title}
           </button>
         ))}
@@ -126,7 +125,7 @@ export function SettingsTab({ onLogout }: { onLogout: () => void }) {
 
       <SectionJump root={sectionsRef} />
 
-      <div ref={sectionsRef} className="settings-index space-y-7">
+      <div ref={sectionsRef} className="space-y-7">
         <AccountTypeSection />
 
         <IntegrationsSection
@@ -159,7 +158,7 @@ export function SettingsTab({ onLogout }: { onLogout: () => void }) {
             {user?.isGuest && <span className="mt-0.5 block text-xs text-muted-foreground">{t('Konto gościa jest przypisane do tego urządzenia.')}</span>}
           </span>
         </button>
-        <p className="font-label border-t border-border pt-3 text-center text-[10px] font-bold text-muted-foreground">
+        <p className="font-label border-t border-border pt-3 text-center text-[11px] font-bold text-muted-foreground">
           {t('Wersja {version}', { version: APP_VERSION })}
         </p>
       </footer>

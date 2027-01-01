@@ -37,7 +37,7 @@ function AdvancedGoalEntry({ onClick }: { onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full items-center gap-3.5 rounded-2xl bg-card p-3.5 text-left transition-all hover:border-primary/30 press-card"
+      className="flex w-full items-center gap-3.5 rounded-2xl bg-card p-3.5 text-left press-card"
     >
       <div className="grid h-11 w-11 shrink-0 place-items-center rounded-md text-primary border border-border">
         <Target className="h-5 w-5" />
@@ -106,14 +106,14 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
         {step === 'choose' ? (
           <>
             <DialogHeader>
-              <DialogTitle className="font-headline">{t('Rozpocznij bieg')}</DialogTitle>
+              <DialogTitle>{t('Rozpocznij bieg')}</DialogTitle>
               <DialogDescription>{t('Wybierz trening przygotowany przez trenera albo zacznij biec bez planu.')}</DialogDescription>
             </DialogHeader>
             <div className="space-y-2.5">
               <button
                 type="button"
                 onClick={() => setStep('goal')}
-                className="flex w-full items-center gap-3.5 rounded-2xl bg-card p-3.5 text-left transition-all hover:border-primary/30 press-card"
+                className="flex w-full items-center gap-3.5 rounded-2xl bg-card p-3.5 text-left press-card"
               >
                 <div className="grid h-11 w-11 shrink-0 place-items-center rounded-md text-run border border-border">
                   <Footprints className="h-5 w-5" />
@@ -130,7 +130,7 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
                   key={program.id}
                   type="button"
                   onClick={() => handleStartProgram(program.id)}
-                  className="flex w-full items-center justify-between gap-3 rounded-2xl bg-card p-3.5 text-left transition-all hover:border-primary/30 press-card"
+                  className="flex w-full items-center justify-between gap-3 rounded-2xl bg-card p-3.5 text-left press-card"
                 >
                   <div className="min-w-0">
                     <p className="line-clamp-2 font-semibold">{program.name}</p>
@@ -150,7 +150,7 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
         ) : step === 'advanced' ? (
           <>
             <DialogHeader>
-              <DialogTitle className="font-headline">{t('Zaawansowany cel')}</DialogTitle>
+              <DialogTitle>{t('Zaawansowany cel')}</DialogTitle>
               <DialogDescription>{t('Złóż cel z gotowych opcji. Trener AI co kilometr powie, jak Ci idzie.')}</DialogDescription>
             </DialogHeader>
             <AdvancedGoalBuilder onStart={handleStartAdvanced} />
@@ -165,7 +165,7 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
         ) : (
           <>
             <DialogHeader>
-              <DialogTitle className="font-headline">{t('Ustaw cel')}</DialogTitle>
+              <DialogTitle>{t('Ustaw cel')}</DialogTitle>
               <DialogDescription>{t('Opcjonalnie — wybierz, czym chcesz mierzyć ten bieg.')}</DialogDescription>
             </DialogHeader>
             <div className="grid grid-cols-2 gap-3">
@@ -174,7 +174,7 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
                 onClick={() => setGoalType('distance')}
                 className={cn(
                   'press-card flex flex-col items-center gap-2 rounded-2xl border p-4 transition-colors',
-                  goalType === 'distance' ? 'border-primary bg-primary/5' : 'border-border/60 hover:border-primary/30'
+                  goalType === 'distance' ? 'border-primary bg-primary/5' : 'border-border/60'
                 )}
               >
                 <Route className={cn('h-6 w-6', goalType === 'distance' ? 'text-primary' : 'text-muted-foreground')} />
@@ -185,7 +185,7 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
                 onClick={() => setGoalType('time')}
                 className={cn(
                   'press-card flex flex-col items-center gap-2 rounded-2xl border p-4 transition-colors',
-                  goalType === 'time' ? 'border-primary bg-primary/5' : 'border-border/60 hover:border-primary/30'
+                  goalType === 'time' ? 'border-primary bg-primary/5' : 'border-border/60'
                 )}
               >
                 <Timer className={cn('h-6 w-6', goalType === 'time' ? 'text-primary' : 'text-muted-foreground')} />
@@ -210,7 +210,7 @@ export function StartRunDialog({ open, onOpenChange, programs }: StartRunDialogP
                 </span>
               </div>
             )}
-            <DialogFooter className="flex-col gap-2">
+            <DialogFooter>
               <Button
                 className="w-full"
                 onClick={handleConfirmGoal}

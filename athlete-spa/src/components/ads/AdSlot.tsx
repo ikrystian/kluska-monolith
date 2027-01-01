@@ -45,7 +45,7 @@ function AdBadge({ label, onPhoto }: { label: string; onPhoto?: boolean }) {
   return (
     <span
       className={cn(
-        'inline-flex h-5 items-center rounded-full px-2 text-[10px] font-semibold uppercase tracking-wide',
+        'font-label inline-flex h-5 items-center rounded-sm px-1.5 text-[11px]',
         onPhoto ? 'bg-black/55 text-white backdrop-blur-sm' : 'bg-foreground/10 opacity-80'
       )}
     >
@@ -117,7 +117,7 @@ function AdBody({ ad }: { ad: LiveAd }) {
     >
       {image && <img src={image} alt="" loading="lazy" className="h-14 w-14 shrink-0 rounded-xl object-cover" />}
       <span className={cn('min-w-0 flex-1', !image && 'pl-1.5')}>
-        <span className="block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">{ad.badge}</span>
+        <span className="block eyebrow">{ad.badge}</span>
         <span className="block truncate text-[15px] font-semibold leading-tight">{ad.title}</span>
         {ad.text && <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">{ad.text}</span>}
       </span>

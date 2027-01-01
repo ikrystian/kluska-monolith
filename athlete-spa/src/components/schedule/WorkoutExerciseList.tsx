@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { getSetTypeConfig } from '@/lib/set-type-config';
 import type { ExerciseSeries, PlannedWorkout, WorkoutSet } from '@/lib/types';
 import { localeTag, pluralForm, t, tv } from '@/i18n';
+import { rirText } from '@/components/workout/RirPicker';
 
 type ExerciseKind = 'weight' | 'reps' | 'duration';
 
@@ -165,7 +166,7 @@ export function LoggedExerciseList({ exercises, scroll = true }: { exercises: Ex
                                             >
                                                 {formatSet(set, kind)}
                                                 {set.rpe != null && (
-                                                    <span className="font-sans font-normal opacity-70">RPE {set.rpe}</span>
+                                                    <span className="font-sans font-normal opacity-70">{rirText(set.rpe)}</span>
                                                 )}
                                             </span>
                                         );

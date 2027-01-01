@@ -123,7 +123,7 @@ export function HistorySummary({
     <section
       data-tour="calendar-strip"
       className="rounded-2xl bg-card p-4"
-      aria-label={t('Historia i kalendarz')}
+      aria-label={t('Historia')}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <SegmentedControl
@@ -186,7 +186,7 @@ export function HistorySummary({
           <div className="mt-4 border-t border-border/60 pt-3">
             <div className="grid grid-cols-7 gap-1.5" role="grid" aria-label={t('Kalendarz miesiąca')}>
               {WEEKDAYS.map((label, i) => (
-                <span key={i} className="text-center text-[10px] font-semibold text-muted-foreground/70">
+                <span key={i} className="text-center text-[11px] font-semibold text-muted-foreground">
                   {label}
                 </span>
               ))}
@@ -211,7 +211,7 @@ export function HistorySummary({
                     className={cn(
                       'relative grid h-9 place-items-center rounded-lg text-[11px] font-bold tabular-nums press',
                       dayClasses(day),
-                      !day.isCurrentMonth && 'opacity-35',
+                      !day.isCurrentMonth && 'opacity-60',
                       day.isToday && !isSelected && 'ring-2 ring-foreground/70 ring-offset-1 ring-offset-card',
                       isSelected && 'ring-2 ring-primary ring-offset-2 ring-offset-card'
                     )}

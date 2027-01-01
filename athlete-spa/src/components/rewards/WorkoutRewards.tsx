@@ -25,10 +25,10 @@ export function WorkoutRewards({ rewards }: { rewards: RewardSummary }) {
   const records = rewards.newRecords.length;
 
   return (
-    <section className="rounded-2xl bg-volt/10 p-4">
+    <section className="rounded-2xl bg-card p-4">
       <CardHeading
         icon={
-          <span className="num grid h-10 min-w-10 shrink-0 place-items-center rounded-xl bg-volt px-1.5 text-lg text-volt-foreground">
+          <span className="num grid h-10 min-w-10 shrink-0 place-items-center rounded-md bg-lime px-1.5 text-lg text-lime-foreground">
             +{rewards.xp}
           </span>
         }

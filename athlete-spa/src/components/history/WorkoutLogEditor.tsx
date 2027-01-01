@@ -76,11 +76,11 @@ export function WorkoutLogEditor({ log, onDone }: WorkoutLogEditorProps) {
 
   const save = async (values: WorkoutFormValues) => {
     if (!start) {
-      toast({ title: t('Błąd'), description: t('Podaj początek treningu.'), variant: 'destructive' });
+      toast({ title: t('Podaj początek treningu'), variant: 'destructive' });
       return;
     }
     if (!end || end <= start) {
-      toast({ title: t('Błąd'), description: t('Koniec treningu musi być późniejszy niż jego początek.'), variant: 'destructive' });
+      toast({ title: t('Koniec treningu musi być późniejszy niż jego początek'), variant: 'destructive' });
       return;
     }
     try {
@@ -91,11 +91,11 @@ export function WorkoutLogEditor({ log, onDone }: WorkoutLogEditorProps) {
         duration: differenceInMinutes(end, start),
         exercises: toLogExerciseSeries(values.exerciseSeries, exercises),
       });
-      toast({ title: t('Sukces'), description: t('Trening został zaktualizowany.') });
+      toast({ title: t('Trening został zaktualizowany'), variant: 'success' });
       onDone();
     } catch (error) {
       console.error(error);
-      toast({ title: t('Błąd'), description: t('Nie udało się zaktualizować treningu.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się zaktualizować treningu'), variant: 'destructive' });
     }
   };
 

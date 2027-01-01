@@ -11,7 +11,6 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { NoData } from '@/components/ui/states';
-import { Loader2 } from 'lucide-react';
 import {
   LineChart,
   Line,
@@ -19,10 +18,13 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer,
 } from 'recharts';
 import { ProgressDialogProps } from './types';
-import { formatDate, t } from '@/i18n';
+import { formatDate, t, formatNumber } from '@/i18n';
+import { Skeleton } from '@/components/ui/skeleton';
+import { GRID, X_AXIS, Y_AXIS, MARGIN, LINE_CURSOR } from '@/components/ui/chart-axes';
+import { ChartContainer } from '@/components/ui/chart';
+import { ChartTooltipBox } from '@/components/ui/chart-tooltip';
 
 export function ProgressDialog({
   exercise,
@@ -107,16 +109,14 @@ export function ProgressDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="z-[70]">
         <DialogHeader>
-          <DialogTitle className="font-headline">{t('Postęp: {name}', { name: exercise.name })}</DialogTitle>
+          <DialogTitle>{t('Postęp: {name}', { name: exercise.name })}</DialogTitle>
           <DialogDescription>
             {t('Twoje najlepsze wyniki w czasie.')}
           </DialogDescription>
         </DialogHeader>
 
         {isLoading ? (
-          <div className="h-[300px] flex items-center justify-center">
-            <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-          </div>
+          <Skeleton className="h-[300px] w-full rounded-md" />
         ) : chartData.length < 2 ? (
           <NoData
             className="h-[300px]"
@@ -128,20 +128,29 @@ export function ProgressDialog({
             }
           />
         ) : (
-          <div className="h-[300px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={chartData} margin={{ top: 5, right: 20, bottom: 5, left: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis dataKey="date" tickLine={false} axisLine={false} tickMargin={10} />
-                <YAxis tickLine={false} axisLine={false} tickMargin={10} />
+          <ChartContainer config={{ value: { label: t('Wynik'), color: 'hsl(var(--chart-1))' } }} className="aspect-auto h-[300px] w-full">
+              <LineChart data={chartData} margin={MARGIN}>
+                <CartesianGrid {...GRID} />
+                <XAxis {...X_AXIS} dataKey="date" />
+                <YAxis {...Y_AXIS} />
                 <Tooltip
-                  contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
-                  formatter={(value) => [`${value} ${exercise.type === 'duration' ? 's' : (exercise.type === 'reps' ? t('powt.') : 'kg')}`, t('Wynik')]}
+                  cursor={LINE_CURSOR}
+                  content={({ active, payload }) => {
+                    const point = payload?.[0]?.payload as { rawDate: Date; value: number } | undefined;
+                    if (!active || !point) return null;
+                    return (
+                      <ChartTooltipBox>
+                        <p className="font-semibold first-letter:uppercase">{formatDate(point.rawDate, 'EEEE, d MMMM')}</p>
+                        <p className="mt-0.5 tabular-nums text-muted-foreground">
+                          {formatNumber(point.value)} {exercise.type === 'duration' ? 's' : exercise.type === 'reps' ? t('powt.') : 'kg'}
+                        </p>
+                      </ChartTooltipBox>
+                    );
+                  }}
                 />
-                <Line type="monotone" dataKey="value" stroke="hsl(var(--primary))" strokeWidth={3} dot={{ r: 4, fill: "hsl(var(--primary))" }} activeDot={{ r: 6 }} />
+                <Line type="monotone" dataKey="value" stroke="var(--color-value)" strokeWidth={2.5} dot={chartData.length <= 24} activeDot={{ r: 5 }} />
               </LineChart>
-            </ResponsiveContainer>
-          </div>
+          </ChartContainer>
         )}
       </DialogContent>
     </Dialog>

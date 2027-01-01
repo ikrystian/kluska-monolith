@@ -7,7 +7,7 @@ import { resolveMediaUrl } from '@/lib/api-client';
 import type { TrainerPublicStats, TrainerRequest, UserProfile } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { EmptyState } from '@/components/ui/section';
+import { EmptyState, ScreenTitle } from '@/components/ui/section';
 import { Facebook, Instagram, Twitter } from '@/components/ui/social-icons';
 import { cn } from '@/lib/utils';
 import { PHOTO_FOCUS, photos } from '@/lib/photos';
@@ -25,10 +25,9 @@ import {
   Reveal,
   Section,
   ServicesSection,
-  TestimonialsSection,
 } from '@/components/trainers/TrainerProfileSections';
 import { AVAILABILITY, MODE_LABEL, RESPONSE_LABEL, publishedCard } from '@/components/trainers/trainer-meta';
-import { NotFound } from '@/components/ui/states';
+import { NotFound, ScreenLoadError } from '@/components/ui/states';
 import { PhotoBackdrop } from '@/components/ui/photo-banner';
 import { StatRow, type StatProps } from '@/components/ui/stat';
 import { formatDecimal, pluralForm, t } from '@/i18n';
@@ -69,7 +68,7 @@ export default function AthleteTrainerDetailPage() {
   const { user } = useUser();
 
   const { data: me } = useDoc<UserProfile>(user ? 'users' : null, user?.uid || null);
-  const { data: trainer, isLoading } = useDoc<UserProfile>('users', id ?? null);
+  const { data: trainer, isLoading, error, refetch } = useDoc<UserProfile>('users', id ?? null);
   const { data: stats } = useSWR<TrainerPublicStats>(id ? `/api/trainers/${id}/stats` : null, jsonFetcher);
   // Ten sam klucz co w sekcji opinii, więc SWR pobiera je raz.
   const { data: reviews } = useSWR<ReviewsResponse>(id ? reviewsKey(id) : null, jsonFetcher);
@@ -95,7 +94,9 @@ export default function AthleteTrainerDetailPage() {
 
   if (isLoading) return <DetailSkeleton />;
 
-  if (!trainer || trainer.role !== 'trainer') {
+if (error && !trainer) return <ScreenLoadError onRetry={refetch} />;
+
+    if (!trainer || trainer.role !== 'trainer') {
     return (
       <NotFound
         icon={Users}
@@ -158,11 +159,8 @@ export default function AthleteTrainerDetailPage() {
         <PhotoBackdrop src={cover} eager focus={PHOTO_FOCUS[cover] ?? '50% 35%'} />
 
         {availability && (
-          <span className="font-label absolute right-4 top-4 inline-flex items-center gap-2 rounded-md bg-black/45 px-2.5 py-1.5 text-[10px] font-semibold backdrop-blur-md">
+          <span className="font-label absolute right-4 top-4 inline-flex items-center gap-2 rounded-md bg-black/45 px-2.5 py-1.5 text-[11px] font-semibold backdrop-blur-md">
             <span className="relative flex h-2 w-2">
-              {availability.ping && (
-                <span className={cn('absolute inline-flex h-full w-full animate-ping rounded-full opacity-75', availability.dot)} />
-              )}
               <span className={cn('relative inline-flex h-2 w-2 rounded-full', availability.dot)} />
             </span>
             {availability.short}
@@ -174,7 +172,7 @@ export default function AthleteTrainerDetailPage() {
             <TrainerAvatar trainer={trainer} className="h-16 w-16 rounded-xl text-2xl ring-2 ring-white/80" />
             <div className="min-w-0 flex-1 pb-0.5">
               {isMine && (
-                <span className="font-label mb-1.5 inline-flex items-center gap-1 rounded-sm bg-lime px-1.5 py-0.5 text-[10px] font-semibold text-lime-foreground">
+                <span className="font-label mb-1.5 inline-flex items-center gap-1 rounded-sm bg-lime px-1.5 py-0.5 text-[11px] font-semibold text-lime-foreground">
                   <UserCheck className="h-3 w-3" /> {t('Twój trener')}
                 </span>
               )}
@@ -191,7 +189,7 @@ export default function AthleteTrainerDetailPage() {
             </div>
           </div>
 
-          <h1 className="font-poster mt-3 break-words text-[3.25rem]">{trainer.name}</h1>
+          <ScreenTitle as="h1" className="mt-3">{trainer.name}</ScreenTitle>
           {card?.headline && (
             <p className="font-deck mt-2 max-w-[24rem] text-[1.125rem] leading-snug text-foreground/85">{card.headline}</p>
           )}
@@ -251,9 +249,7 @@ export default function AthleteTrainerDetailPage() {
           </Section>
         )}
 
-        {!!card?.testimonials?.length && <TestimonialsSection items={card.testimonials} />}
-
-        <div data-tour="trainer-reviews"><TrainerReviews trainerId={trainer.id} canReview={isMine} /></div>
+        <div data-tour="trainer-reviews"><TrainerReviews trainerId={trainer.id} canReview={isMine} testimonials={card?.testimonials} /></div>
 
         {!!card?.faq?.length && <FaqSection items={card.faq} />}
 
@@ -270,7 +266,7 @@ export default function AthleteTrainerDetailPage() {
         {/* Zamknięcie profilu: jeszcze raz jedno pytanie i jeden przycisk. */}
         {!isMine && (
           <Reveal>
-            <div className="on-photo relative isolate overflow-hidden rounded-md bg-neutral-900">
+            <div className="on-photo relative isolate overflow-hidden rounded-2xl bg-neutral-900">
               <PhotoBackdrop src={photos.locker} />
               <div className="flex min-h-[18rem] flex-col justify-end p-5">
                 <p className="font-poster text-[3rem]">{t('Gotowy na zmianę?')}</p>

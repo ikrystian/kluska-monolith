@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { Check } from 'lucide-react';
 import { RowChevron } from '@/components/ui/pill';
 import { GroupHeader } from '@/components/ui/section';
 import { tint } from '@/components/rewards/reward-meta';
@@ -10,6 +9,7 @@ import { CoinIcon } from './ItemArt';
 import { ItemPicture } from './ItemPicture';
 import { CATEGORY_META } from './pet-meta';
 import { itemStatus, shelfGroups, type ShelfGroupId } from './pet-shelf';
+import { DoneMark } from '@/components/ui/done-mark';
 
 const GROUP_TITLE: Record<ShelfGroupId, string> = {
   owned: t('Masz'),
@@ -82,12 +82,10 @@ function Tile({ item, state, pet, selected, onSelect }: TileProps) {
         </span>
       </span>
       {active && (
-        <span aria-hidden className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-lime text-lime-foreground">
-          <Check className="h-3 w-3" strokeWidth={3.5} />
-        </span>
+        <DoneMark size="sm" className="absolute right-1.5 top-1.5" />
       )}
       {/* Zaznaczenie leży na rysunku, bo ten zasłania ramkę kafla. */}
-      {selected && <span aria-hidden className="absolute inset-0 rounded-lg ring-2 ring-inset ring-primary" />}
+      {selected && <span aria-hidden className="absolute inset-0 rounded-lg ring-2 ring-inset ring-foreground" />}
     </button>
   );
 }

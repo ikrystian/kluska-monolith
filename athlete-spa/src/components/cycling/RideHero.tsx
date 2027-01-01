@@ -3,6 +3,7 @@ import type { CyclingSession } from '@/lib/types';
 import { photos } from '@/lib/photos';
 import { formatDate, formatDecimal, t } from '@/i18n';
 import { RIDE_TYPE_LABEL, formatRideClock, rideSpeed, speedValue } from './cycling-format';
+import { Badge } from '@/components/ui/badge';
 
 /** Photo per ride type; the frame keeps the rider above the text. */
 const HERO_PHOTO = {
@@ -35,9 +36,7 @@ export function RideHero({ session }: { session: CyclingSession }) {
     <section className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900">
       <PhotoBackdrop src={photo.src} focus={photo.focus} eager />
       <div className="flex min-h-[27rem] flex-col justify-end px-5 pb-6 pt-16">
-        <p className="mb-3 self-start rounded-full bg-ride px-2.5 py-1 text-xs font-bold text-white dark:text-lime-foreground">
-          {RIDE_TYPE_LABEL[rideType]}
-        </p>
+        <Badge className="mb-3 self-start border-transparent bg-ride text-white">{RIDE_TYPE_LABEL[rideType]}</Badge>
         <p className="eyebrow">{formatDate(new Date(session.date), 'EEEE, d MMMM yyyy, HH:mm')}</p>
         <h2 className="font-poster mt-3 text-[6rem]">
           {session.distance ? (

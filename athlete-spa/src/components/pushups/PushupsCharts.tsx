@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { LineChart as LineChartIcon } from 'lucide-react';
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
 import { SegmentedControl } from '@/components/ui/segmented';
@@ -8,6 +7,9 @@ import { ChartTooltipBox } from '@/components/ui/chart-tooltip';
 import type { PushupSession } from '@/models/types';
 import { PUSHUP_GOAL, dailyTotals, testHistory } from '@/lib/pushups/plan';
 import { formatDate, pluralForm, t } from '@/i18n';
+import { GRID, X_AXIS, Y_AXIS, MARGIN, BAR_CURSOR } from '@/components/ui/chart-axes';
+import { NoData } from '@/components/ui/states';
+import { weekdayLabel } from '@/lib/weekdays';
 
 type View = 'days' | 'tests';
 const RANGES = [14, 30, 90] as const;
@@ -45,7 +47,7 @@ export function PushupsCharts({ sessions }: { sessions: PushupSession[] }) {
     () =>
       dailyTotals(sessions, range).map(day => ({
         key: day.key,
-        label: formatDate(day.date, range <= 14 ? 'EEEEEE' : 'd MMM'),
+        label: range <= 14 ? weekdayLabel(new Date(day.date)) : formatDate(day.date, 'd MMM'),
         full: formatDate(day.date, 'EEEE, d MMMM'),
         value: day.total,
       })),
@@ -70,7 +72,6 @@ export function PushupsCharts({ sessions }: { sessions: PushupSession[] }) {
   return (
     <section>
       <SectionHeader
-        kicker={t('Trend')}
         title={view === 'days' ? t('Pompki dziennie') : t('Wyniki testów')}
         action={
           <SegmentedControl
@@ -104,22 +105,17 @@ export function PushupsCharts({ sessions }: { sessions: PushupSession[] }) {
             />
           </div>
           <ChartContainer config={config} className="mt-3 aspect-auto h-48 w-full">
-            <BarChart data={days} margin={{ top: 4, right: 0, left: 0, bottom: 0 }} barCategoryGap={range <= 14 ? '22%' : '12%'}>
-              <CartesianGrid vertical={false} stroke="hsl(var(--border))" />
-              <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} minTickGap={12} interval={range <= 14 ? 0 : 'preserveEnd'} />
-              <YAxis tickLine={false} axisLine={false} tickMargin={4} width={32} allowDecimals={false} />
-              <Tooltip cursor={{ fill: 'hsl(var(--secondary))' }} content={<Tip />} />
+            <BarChart data={days} margin={MARGIN} barCategoryGap={range <= 14 ? '22%' : '12%'}>
+              <CartesianGrid {...GRID} />
+              <XAxis {...X_AXIS} dataKey="label" interval={range <= 14 ? 0 : 'preserveEnd'} />
+              <YAxis {...Y_AXIS} allowDecimals={false} />
+              <Tooltip cursor={BAR_CURSOR} content={<Tip />} />
               <Bar dataKey="value" fill="var(--color-value)" radius={[2, 2, 0, 0]} maxBarSize={20} />
             </BarChart>
           </ChartContainer>
         </>
       ) : tests.length === 0 ? (
-        <div className="grid h-56 place-items-center text-center text-muted-foreground">
-          <div>
-            <LineChartIcon className="mx-auto h-8 w-8" />
-            <p className="font-deck mt-2 text-[1.0625rem]">{t('Zrób pierwszy test, żeby zobaczyć postęp.')}</p>
-          </div>
-        </div>
+        <NoData className="h-56" title={t('Zrób pierwszy test, żeby zobaczyć postęp.')} />
       ) : (
         <>
           <p className="num text-[2.25rem]">
@@ -129,14 +125,10 @@ export function PushupsCharts({ sessions }: { sessions: PushupSession[] }) {
             </span>
           </p>
           <ChartContainer config={config} className="mt-3 aspect-auto h-48 w-full">
-            <LineChart data={tests} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-              <CartesianGrid vertical={false} stroke="hsl(var(--border))" />
-              <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} minTickGap={12} />
-              <YAxis
-                tickLine={false}
-                axisLine={false}
-                tickMargin={4}
-                width={32}
+            <LineChart data={tests} margin={MARGIN}>
+              <CartesianGrid {...GRID} />
+              <XAxis {...X_AXIS} dataKey="label" />
+              <YAxis {...Y_AXIS}
                 allowDecimals={false}
                 domain={[0, (max: number) => Math.max(PUSHUP_GOAL, max)]}
               />

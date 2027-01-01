@@ -70,7 +70,7 @@ function formatPace(pace: number): string {
 const Metric = ({ label, value, unit }: { label: string; value: string; unit?: string }) => (
   <div className="text-center">
     <p className="text-xs font-semibold text-white/60">{label}</p>
-    <p className="mt-1 font-display text-5xl font-bold tabular-nums leading-none text-white">
+    <p className="mt-1 num text-5xl text-white">
       {value}
       {unit && <span className="ml-1 text-sm font-semibold text-white/60">{unit}</span>}
     </p>
@@ -143,7 +143,7 @@ export default function RunRecordPage() {
     } else if (!result.played) {
       toast({
         title: t('Test trenera: km {km} — bez audio', { km: result.km }),
-        description: t('ElevenLabs nie zwrócił nagrania (sprawdź ELEVENLABS_API_KEY na serwerze). Tekst jest w bannerze.'),
+        description: 'ElevenLabs nie zwrócił nagrania (sprawdź ELEVENLABS_API_KEY na serwerze). Tekst jest w bannerze.',
       });
     }
   };
@@ -220,7 +220,7 @@ export default function RunRecordPage() {
     if (goalProgress.fraction >= 1 && !goalReachedRef.current && tracker.status === 'running') {
       goalReachedRef.current = true;
       haptic('celebrate');
-      toast({ title: t('Cel osiągnięty! 🎉'), description: t('Możesz kontynuować bieg albo go zakończyć.') });
+      toast({ title: t('Cel osiągnięty!'), description: t('Możesz kontynuować bieg albo go zakończyć.') });
     }
   }, [goalProgress, tracker.status, toast]);
 
@@ -301,7 +301,7 @@ export default function RunRecordPage() {
       else goBackToRunningList();
     } catch (error) {
       console.error('Error saving tracked run:', error);
-      toast({ title: t('Błąd'), description: t('Nie udało się zapisać biegu.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się zapisać biegu'), variant: 'destructive' });
     }
   };
 
@@ -330,7 +330,7 @@ export default function RunRecordPage() {
           <Footprints className="h-3.5 w-3.5" />
           {selectedProgram ? selectedProgram.name : advancedGoal ? t('Zaawansowany cel') : t('Szybki bieg')}
         </div>
-        {advancedGoal?.voiceCoach ? (
+        {import.meta.env.DEV && advancedGoal?.voiceCoach ? (
           <CoachTestButton
             onTest={() => void handleCoachTest()}
             testing={coach.testing}
@@ -418,7 +418,7 @@ export default function RunRecordPage() {
             </div>
             <Button
               size="lg"
-              className="h-16 w-full text-base font-bold"
+              className="w-full"
               // The native recorder takes the training's cues when the run starts.
               disabled={Boolean(programId) && programsLoading}
               onClick={() => {
@@ -437,7 +437,7 @@ export default function RunRecordPage() {
           <div className="space-y-6">
             <div className="text-center">
               <p className="text-xs font-semibold text-white/60">{t('Dystans')}</p>
-              <p className="mt-1 font-display text-[4rem] font-bold leading-none tabular-nums text-white">
+              <p className="mt-1 num text-[4rem] text-white">
                 {formatDecimal(km, 2)}
               </p>
               <p className="text-sm font-semibold text-white/60">km</p>
@@ -473,7 +473,7 @@ export default function RunRecordPage() {
                     haptic('impact');
                     tracker.pause();
                   }}
-                  className="grid h-20 w-20 place-items-center rounded-full bg-white text-background press"
+                  className="grid h-20 w-20 place-items-center rounded-full bg-white text-black press"
                 >
                   <Pause className="h-8 w-8 fill-current" />
                 </button>
@@ -482,10 +482,9 @@ export default function RunRecordPage() {
 
             {tracker.status === 'paused' && (
               <div className="flex items-center justify-center gap-4">
-                <Button
-                  size="lg"
+                <Button size="lg"
                   variant="outline"
-                  className="h-14 flex-1 border-white/30 text-white hover:bg-white/10 hover:text-white"
+                  className="flex-1 border-white/30 text-white"
                   onClick={() => {
                     haptic('impact');
                     tracker.finish();
@@ -524,17 +523,15 @@ export default function RunRecordPage() {
               rows={2}
             />
             <div className="flex gap-3">
-              <Button
-                size="lg"
+              <Button size="lg"
                 variant="outline"
-                className="h-14 flex-1 border-white/30 text-white hover:bg-white/10 hover:text-white"
+                className="flex-1 border-white/30 text-white"
                 onClick={() => setDiscardOpen(true)}
               >
                 {tc('odrzucenie biegu', 'Odrzuć')}
               </Button>
-              <Button
-                size="lg"
-                className="h-14 flex-[2] font-bold"
+              <Button size="lg"
+                className="flex-[2]"
                 onClick={handleSave}
                 disabled={isSaving || km <= 0}
               >
@@ -549,7 +546,7 @@ export default function RunRecordPage() {
         open={discardOpen}
         onOpenChange={setDiscardOpen}
         title={t('Odrzucić bieg?')}
-        description={t('Nagrana trasa i czas zostaną bezpowrotnie utracone.')}
+        description={t('Nagrana trasa i czas przepadną. Tego nie da się cofnąć.')}
         confirmLabel={tc('odrzucenie biegu', 'Odrzuć')}
         onConfirm={handleDiscard}
       />

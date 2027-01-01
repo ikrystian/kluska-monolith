@@ -36,7 +36,7 @@ function TabLink({ href, label, icon: Icon, isActive, dot, count = 0, ariaLabel 
       aria-current={isActive ? 'page' : undefined}
       data-tab-key={href}
       className={cn(
-        'relative flex h-full min-w-0 flex-col items-center justify-center gap-1 transition-colors active:opacity-70',
+        'relative flex h-full min-w-0 flex-col items-center justify-center gap-1 press',
         isActive ? 'text-foreground' : 'text-muted-foreground'
       )}
     >
@@ -54,12 +54,12 @@ function TabLink({ href, label, icon: Icon, isActive, dot, count = 0, ariaLabel 
         </span>
         {dot && <span aria-hidden className="absolute -right-1 top-0.5 h-2 w-2 rounded-full bg-primary ring-2 ring-background" />}
         {count > 0 && (
-          <span aria-hidden className="absolute -top-0.5 left-1/2 ml-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold leading-none text-primary-foreground ring-2 ring-background">
+          <span aria-hidden className="absolute -top-0.5 left-1/2 ml-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[11px] font-bold leading-none text-primary-foreground ring-2 ring-background">
             {count > 99 ? '99+' : count}
           </span>
         )}
       </span>
-      <span className={cn('max-w-full truncate text-[10px] leading-none tracking-tight', isActive ? 'font-bold' : 'font-medium')}>{label}</span>
+      <span className={cn('max-w-full truncate text-[11px] leading-none tracking-tight', isActive ? 'font-bold' : 'font-medium')}>{label}</span>
     </Link>
   );
 }
@@ -154,7 +154,7 @@ export function BottomNav() {
           />
           {/* On a tablet the menu is the left pane, so its slot goes to the calendar. */}
           {isTablet ? (
-            <TabLink href="/athlete/history" label={t('Grafik')} icon={CalendarDays} isActive={historyActive} />
+            <TabLink href="/athlete/history" label={t('Historia')} icon={CalendarDays} isActive={historyActive} />
           ) : (
             <TabLink href="/athlete/menu" label={t('Menu')} icon={Menu} isActive={menuActive} dot={unreadUpdates > 0} />
           )}

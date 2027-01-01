@@ -30,7 +30,7 @@ export function MultiSelect({
     options,
     selected,
     onChange,
-    placeholder = t("Wybierz elementy..."),
+    placeholder = t('Wybierz elementy…'),
     className,
 }: MultiSelectProps) {
     const inputRef = React.useRef<HTMLInputElement>(null);
@@ -55,7 +55,7 @@ export function MultiSelect({
     return (
         <Command onKeyDown={handleKeyDown} className="overflow-visible bg-transparent">
             <div
-                className="group border border-input px-3 py-2 text-sm ring-offset-background rounded-md focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2"
+                className="group min-h-12 rounded-md border border-transparent bg-card px-3 py-2.5 text-sm focus-within:border-primary/60"
             >
                 <div className="flex gap-1 flex-wrap">
                     {selected.map((itemValue) => {

@@ -66,6 +66,8 @@ export function useChat(selectedId: string | null) {
         currentUserId: me,
         conversations,
         conversationsLoading: list.isLoading,
+        conversationsFailed: list.failed,
+        refetchConversations: list.refetch,
         selectedConversation,
         messages: messages ?? [],
         messagesLoading,

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Calculator, AlertCircle } from 'lucide-react';
+import { Calculator } from 'lucide-react';
 import {
   Sheet,
   SheetContent,
@@ -18,6 +18,8 @@ import {
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
 import { t, tx } from '@/i18n';
+import { Chip } from '@/components/ui/filter-chips';
+import { Note } from '@/components/ui/note';
 
 /** Plate colours follow the IWF calibrated-disc convention gyms label by. */
 const PLATE_STYLES: Record<number, string> = {
@@ -74,9 +76,9 @@ export function PlateCalculator({ targetWeight }: { targetWeight: number | undef
         </button>
       </SheetTrigger>
 
-      <SheetContent side="bottom" className="rounded-t-3xl pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
-        <SheetHeader className="text-left">
-          <SheetTitle className="font-headline">{t('Kalkulator talerzy')}</SheetTitle>
+      <SheetContent>
+        <SheetHeader>
+          <SheetTitle>{t('Kalkulator talerzy')}</SheetTitle>
           <SheetDescription>
             {weight > 0 ? t('Cel: {weight} kg', { weight }) : t('Podaj ciężar w serii, aby zobaczyć rozkład.')}
           </SheetDescription>
@@ -88,19 +90,9 @@ export function PlateCalculator({ targetWeight }: { targetWeight: number | undef
             <p className="mb-2 eyebrow">{t('Gryf')}</p>
             <div className="grid grid-cols-2 gap-2">
               {BAR_OPTIONS.map(option => (
-                <button
-                  key={option.weight}
-                  type="button"
-                  onClick={() => chooseBar(option.weight)}
-                  className={cn(
-                    'rounded-xl border p-2.5 text-sm font-semibold transition-colors press',
-                    barWeight === option.weight
-                      ? 'border-primary/50 bg-primary/10 text-primary'
-                      : 'border-border/60 text-muted-foreground'
-                  )}
-                >
+                <Chip key={option.weight} active={barWeight === option.weight} onClick={() => chooseBar(option.weight)}>
                   {option.label}
-                </button>
+                </Chip>
               ))}
             </div>
           </div>
@@ -154,16 +146,13 @@ export function PlateCalculator({ targetWeight }: { targetWeight: number | undef
 
           {/* Reality check when the target isn't loadable */}
           {breakdown.remainder !== 0 && !breakdown.belowBar && (
-            <div className="flex items-start gap-2 rounded-xl border border-food/30 bg-food/10 p-3">
-              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-food" />
-              <p className="text-xs text-food">
+            <Note kind="warning">
                 {tx('Dostępnymi talerzami złożysz <strong>{achievable} kg</strong> — brakuje {remainder} kg do celu.', {
                   achievable: breakdown.achievable,
                   remainder: breakdown.remainder,
                   strong: children => <strong>{children}</strong>,
                 })}
-              </p>
-            </div>
+            </Note>
           )}
         </div>
       </SheetContent>

@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { format } from 'date-fns';
-import { ChevronDown, Loader2 } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -134,7 +134,7 @@ export function ManualRideSheet({
     } catch (error) {
       console.error('Error saving ride:', error);
       haptic('warning');
-      toast({ title: t('Błąd'), description: t('Nie udało się zapisać jazdy.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się zapisać jazdy'), variant: 'destructive' });
     }
   };
 
@@ -176,7 +176,7 @@ export function ManualRideSheet({
                 inputMode="numeric"
                 min={0}
                 placeholder={placeholder}
-                className={cn('h-11 rounded-xl font-semibold tabular-nums', unit && 'pr-12')}
+                className={cn('font-semibold tabular-nums', unit && 'pr-12')}
                 {...field}
                 value={(field.value as number | undefined) ?? ''}
               />
@@ -195,12 +195,9 @@ export function ManualRideSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="bottom"
-        className="mx-auto max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5"
-      >
-        <SheetHeader className="mb-4 text-left">
-          <SheetTitle className="font-headline text-xl">
+      <SheetContent>
+        <SheetHeader className="mb-4">
+          <SheetTitle>
             {rideType === 'stationary' ? t('Rower stacjonarny') : t('Dodaj jazdę ręcznie')}
           </SheetTitle>
           <SheetDescription>{t('Przepisz dane z licznika roweru lub zegarka.')}</SheetDescription>
@@ -233,7 +230,7 @@ export function ManualRideSheet({
                         inputMode="decimal"
                         step="0.01"
                         placeholder={t('15,0')}
-                        className="h-14 rounded-xl pr-12 font-display text-4xl font-bold tabular-nums"
+                        className="h-14 rounded-xl pr-12 num text-4xl"
                         {...field}
                         value={(field.value as number | undefined) ?? ''}
                       />
@@ -250,16 +247,16 @@ export function ManualRideSheet({
             {previewSpeed > 0 && (
               <div className="flex items-center justify-between rounded-2xl bg-secondary/60 px-4 py-3">
                 <span className="text-sm text-muted-foreground">{t('Średnia prędkość')}</span>
-                <span className="font-display text-2xl font-bold tabular-nums">{formatSpeed(previewSpeed)}</span>
+                <span className="num text-2xl">{formatSpeed(previewSpeed)}</span>
               </div>
             )}
 
             <div className="grid grid-cols-2 gap-3">
               {metricField('avgPower', t('Śr. moc'), 'W', '150')}
               {metricField('calories', t('Kalorie'), 'kcal', '300')}
-              {metricField('avgHeartRate', t('Śr. tętno'), 'bpm', '135')}
+              {metricField('avgHeartRate', t('Śr. tętno'), t('ud./min'), '135')}
               {showMore ? (
-                metricField('maxHeartRate', t('Maks. tętno'), 'bpm', '165')
+                metricField('maxHeartRate', t('Maks. tętno'), t('ud./min'), '165')
               ) : (
                 <button
                   type="button"
@@ -302,8 +299,7 @@ export function ManualRideSheet({
               )}
             />
 
-            <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={isLoading}>
-              {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+            <Button type="submit" className="w-full" loading={isLoading}>
               {t('Zapisz jazdę')}
             </Button>
           </form>

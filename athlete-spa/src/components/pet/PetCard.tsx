@@ -13,6 +13,7 @@ import { Progress } from '@/components/ui/progress';
 import { PetAvatar } from './PetAvatar';
 import { PET_IN_ROOM, PetRoom } from './PetRoom';
 import { MOOD_LABEL, petLine, STAGE_LABEL } from './pet-meta';
+import { NEED_COLOR } from './PetNeeds';
 
 /** Dymek z myślą zwierzaka, przyklejony do rogu pokoju. */
 function Bubble({ children }: { children: string }) {
@@ -139,7 +140,7 @@ export function PetCard() {
         label={t('Pokój: {name}', { name: pet.name })}
       >
         {state.chests.length > 0 && (
-          <span className="font-label mb-2 inline-flex items-center gap-1.5 rounded-sm bg-food px-1.5 py-1 text-[10px] font-bold text-background">
+          <span className="font-label mb-2 inline-flex items-center gap-1.5 rounded-sm bg-gold px-1.5 py-1 text-[11px] font-bold text-black">
             <Gift className="h-3 w-3" /> {t('Skrzynia czeka na otwarcie')}
           </span>
         )}
@@ -172,9 +173,9 @@ export function PetCard() {
         )}
 
         <div className={cn('grid grid-cols-3 divide-x divide-border border-t border-border', progress.nextStage ? 'mt-3' : 'mt-4')}>
-          <Stat icon={Drumstick} label={t('Sytość')} value={pet.hunger} color="hsl(var(--chart-4))" />
-          <Stat icon={Heart} label={t('Radość')} value={pet.joy} color="hsl(var(--primary))" />
-          <Stat icon={Zap} label={tc('zwierzak', 'Forma')} value={pet.form} color="hsl(var(--chart-2))" />
+          <Stat icon={Drumstick} label={t('Sytość')} value={pet.hunger} color={NEED_COLOR.hunger} />
+          <Stat icon={Heart} label={t('Radość')} value={pet.joy} color={NEED_COLOR.joy} />
+          <Stat icon={Zap} label={tc('zwierzak', 'Forma')} value={pet.form} color={NEED_COLOR.form} />
         </div>
       </PetScene>
     </section>

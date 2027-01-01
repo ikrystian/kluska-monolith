@@ -19,7 +19,7 @@ To klient bez własnego backendu. Całe API, bazę danych i logikę serwerową d
 - **Postępy:** pomiary ciała, wykresy, cele, nawyki, kalendarz, cotygodniowy check-in
 - **Społeczność:** znajomi, statusy, czat z trenerem, grywalizacja (odznaki, wyzwania, ranking), udostępnianie celów i ćwiczeń (na Androidzie także do Instagrama)
 - **Trenerzy:** katalog trenerów, panel trenera dla kont z rolą `trainer`
-- **Strefa wiedzy** i mapa siłowni
+- **Baza wiedzy** i mapa siłowni
 - **Tryb offline:** ostatnio widziane dane są dostępne bez sieci, a zmiany czekają w kolejce na połączenie
 - **Natywnie na Androidzie:** widżet ekranu głównego, powiadomienia push, kamera, geolokalizacja w tle
 
@@ -28,7 +28,7 @@ To klient bez własnego backendu. Całe API, bazę danych i logikę serwerową d
 | Obszar | Technologie |
 | --- | --- |
 | UI | React 19, Tailwind CSS 4, Radix UI, lucide-react, framer-motion |
-| Fonty | Barlow Condensed (liczby i nagłówki), Figtree (tekst), pakowane przez Fontsource, więc działają offline |
+| Fonty | Archivo Variable (zwężony w tytułach i liczbach, normalny w tekście) i szeryfowa kursywa w leadach, pakowane przez Fontsource, więc działają offline |
 | Build | Vite 8, TypeScript, alias `@` → `src` |
 | Routing | React Router 7 w trybie **HashRouter** |
 | Dane | SWR z trwałym cache w `localStorage` |
@@ -92,14 +92,13 @@ Zmienne `VITE_*` trafiają do paczki JS, więc nie umieszczaj tu żadnych sekret
 
 ### Wygląd i nawigacja
 
-Aplikacja jest tylko mobilna: na większym ekranie renderuje się w kolumnie telefonu (`.app-column`, 480 px) i nie ma widoków desktopowych.
+Aplikacja jest tylko mobilna: na większym ekranie renderuje się w kolumnie telefonu (`.app-column`, 540 px) i nie ma widoków desktopowych.
 
 - **Dolny pasek:** Dziś, Trening, „+” (szybkie dodawanie), Ekipa, Ty. Pozostałe ekrany są na zakładce „Ty” (`pages/athlete/You.tsx`), która zbiera też profil, statystyki miesiąca i wyszukiwarkę. Listą ekranów steruje `src/lib/athlete-nav.ts`.
 - **Powłoka:** `#outlet` rezerwuje miejsce na nagłówek i pasek (`--app-top`, `--app-bottom`), więc ekrany używają tylko klasy `.page`. Rozmowa na czacie chowa nagłówek i pasek atrybutem `data-immersive`.
-- **System „Sztanga”** (`src/globals.css`): grafit i kreda jako tło, ember na akcje. Kolory dziedzin to talerze olimpijskie: trening `primary`, bieg `run`, jedzenie `food`, nawyki `volt`. Tokeny `--chart-1..5` są zwalidowane pod kątem daltonizmu, nie zmieniaj ich na oko.
+- **System „Magazyn”** (`src/globals.css`, `src/components/ui/`): duże zdjęcia, plakatowe tytuły i cienkie linie. `primary` to akcje, `volt` wynik i wybór, `gold` nagrody, `warning` ostrzeżenia; dziedziny mają własne kolory (`run`, `ride`, `food`, `strength`, `social`). Zasady są opisane w komentarzu na początku `globals.css`. Tokeny `--chart-1..5` są zwalidowane pod kątem daltonizmu, nie zmieniaj ich bez sprawdzenia.
 - **Dialogi:** `Dialog` i `Sheet` to na telefonie ten sam dolny arkusz. Potwierdzenia zostają w `AlertDialog`.
 
-**Sztanga dnia** na ekranie „Dziś” (`components/dashboard/DailyBar.tsx`) zamienia cele dnia na talerze: trening 25 kg, jedzenie 20 kg, białko 15 kg, nawyki 10 kg. Dzień bez planowanego treningu w tygodniu z planem liczy się jako odpoczynek i ładuje talerz treningu.
 
 ### Łączność z backendem
 

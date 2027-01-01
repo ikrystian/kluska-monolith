@@ -22,14 +22,19 @@ interface ConfirmDialogProps {
   title: ReactNode;
   description?: ReactNode;
   confirmLabel: ReactNode;
+  /** `null` leaves the button out, when `extra` is the way back. */
   cancelLabel?: ReactNode;
   onConfirm: () => void;
+  /** When backing out is a choice of its own; otherwise closing is enough. */
+  onCancel?: () => void;
   /** Red confirm button: something is deleted or lost. On by default. */
   destructive?: boolean;
   /** The action is running: both buttons are locked. */
   busy?: boolean;
   /** Keep the dialog open after confirming; the caller closes it when done. */
   keepOpen?: boolean;
+  /** A third way out, between confirming and cancelling (leave without saving). */
+  extra?: { label: ReactNode; onClick: () => void; destructive?: boolean };
   children?: ReactNode;
 }
 
@@ -43,9 +48,11 @@ export function ConfirmDialog({
   confirmLabel,
   cancelLabel = t('Anuluj'),
   onConfirm,
+  onCancel,
   destructive = true,
   busy,
   keepOpen,
+  extra,
   children,
 }: ConfirmDialogProps) {
   return (
@@ -58,7 +65,16 @@ export function ConfirmDialog({
         </AlertDialogHeader>
         {children}
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={busy}>{cancelLabel}</AlertDialogCancel>
+          {cancelLabel !== null && (
+            <AlertDialogCancel disabled={busy} onClick={onCancel}>
+              {cancelLabel}
+            </AlertDialogCancel>
+          )}
+          {extra && (
+            <AlertDialogAction variant="secondary" className={extra.destructive ? 'text-destructive' : undefined} disabled={busy} onClick={extra.onClick}>
+              {extra.label}
+            </AlertDialogAction>
+          )}
           <AlertDialogAction
             variant={destructive ? 'destructive' : 'default'}
             disabled={busy}

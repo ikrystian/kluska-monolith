@@ -13,9 +13,10 @@ import {
     parseISO,
 } from 'date-fns';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 import { formatDate, t } from '@/i18n';
 import type { CalendarEvent } from './FullCalendarWrapper';
+import { DayTile } from '@/components/ui/day-tile';
+import { weekdayLabel } from '@/lib/weekdays';
 
 interface DayStripProps {
     events: CalendarEvent[];
@@ -114,10 +115,10 @@ export function DayStrip({
     return (
         <div className={className}>
             <div className="mb-3 flex items-center justify-between px-1">
-                <p className="text-[15px] font-semibold capitalize">
+                <p className="text-[15px] font-semibold first-letter:uppercase">
                     {formatDate(visibleMonth, 'LLLL yyyy')}
                 </p>
-                <Button variant="secondary" size="sm" className="h-9 px-3" onClick={handleTodayClick}>
+                <Button size="sm" variant="secondary" className="px-3" onClick={handleTodayClick}>
                     {t('Dziś')}
                 </Button>
             </div>
@@ -141,23 +142,15 @@ export function DayStrip({
                                     </span>
                                 </div>
                             )}
-                            <button
-                                type="button"
+                            <DayTile
                                 data-date={key}
+                                aria-pressed={isSelected}
+                                selected={isSelected}
                                 onClick={() => onDateSelect(day)}
-                                className={cn(
-                                    'press flex w-11 shrink-0 snap-center flex-col items-center gap-1 rounded-xl py-2 transition-colors',
-                                    isSelected ? 'bg-foreground text-background' : 'active:bg-secondary',
-                                    !isSelected && isToday(day) && 'text-primary'
-                                )}
-                            >
-                                <span className={cn('text-xs font-medium', isSelected ? 'opacity-70' : 'text-muted-foreground')}>
-                                    {formatDate(day, 'EEEEEE')}
-                                </span>
-                                <span className="font-display text-[1.625rem] font-bold leading-none tabular-nums">
-                                    {format(day, 'd')}
-                                </span>
-                                <span className="flex h-1.5 items-center gap-0.5">
+                                className="min-w-12 snap-center"
+                                label={isToday(day) ? t('dziś') : weekdayLabel(day)}
+                                value={format(day, 'd')}
+                                hint={<>
                                     {dots.map(({ fill, border }, i) => (
                                         <span
                                             key={i}
@@ -167,9 +160,8 @@ export function DayStrip({
                                                 borderColor: isSelected ? 'currentColor' : border,
                                             }}
                                         />
-                                    ))}
-                                </span>
-                            </button>
+                                    ))}</>}
+                            />
                         </div>
                     );
                 })}

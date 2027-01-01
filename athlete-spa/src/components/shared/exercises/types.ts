@@ -105,7 +105,7 @@ export const roleDefaults: Record<ExercisesRole, Partial<ExercisesListViewProps>
     canDelete: true, // Only own exercises
     showProgress: true,
     showOwnerBadge: false,
-    title: t('Biblioteka Ćwiczeń'),
+    title: t('Biblioteka ćwiczeń'),
     emptyMessage: t('Nie znaleziono żadnych ćwiczeń. Dodaj swoje pierwsze ćwiczenie, aby zacząć.'),
   },
   trainer: {
@@ -114,7 +114,7 @@ export const roleDefaults: Record<ExercisesRole, Partial<ExercisesListViewProps>
     canDelete: true,
     showProgress: false,
     showOwnerBadge: false,
-    title: t('Biblioteka Ćwiczeń'),
+    title: t('Biblioteka ćwiczeń'),
     emptyMessage: t('Nie znaleziono żadnych ćwiczeń. Dodaj swoje pierwsze ćwiczenie, aby zacząć.'),
   },
   admin: {
@@ -124,7 +124,7 @@ export const roleDefaults: Record<ExercisesRole, Partial<ExercisesListViewProps>
     showProgress: false,
     showOwnerBadge: true,
     showBulkDelete: true,
-    title: t('Wszystkie Ćwiczenia'),
+    title: t('Wszystkie ćwiczenia'),
     emptyMessage: t('Brak ćwiczeń spełniających kryteria.'),
   },
 };

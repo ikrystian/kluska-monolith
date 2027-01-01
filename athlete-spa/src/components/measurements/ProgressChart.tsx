@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { subDays } from 'date-fns';
 import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
-import { LineChart as LineChartIcon } from 'lucide-react';
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
 import { SegmentedControl } from '@/components/ui/segmented';
 import { FilterChips } from '@/components/ui/filter-chips';
@@ -9,14 +8,16 @@ import { SectionHeader } from '@/components/ui/section';
 import { ChartTooltipBox } from '@/components/ui/chart-tooltip';
 import { StatRow } from '@/components/ui/stat';
 import type { BodyMeasurement } from '@/lib/types';
-import { formatDate, formatDecimal, inSentence, t } from '@/i18n';
+import { formatDate, formatDecimal, inSentence, t, tc } from '@/i18n';
 import { METRICS, formatDelta, metricOf, seriesOf, type MetricKey } from './measurement-utils';
+import { GRID, X_AXIS, Y_AXIS, MARGIN, LINE_CURSOR } from '@/components/ui/chart-axes';
+import { NoData } from '@/components/ui/states';
 
 const RANGES = [
   { id: '30', label: t('30 dni'), days: 30 },
-  { id: '90', label: t('3 mies.'), days: 90 },
+  { id: '90', label: t('90 dni'), days: 90 },
   { id: '365', label: t('Rok'), days: 365 },
-  { id: 'all', label: t('Całość'), days: null },
+  { id: 'all', label: t('Wszystko'), days: null },
 ] as const;
 
 type RangeId = (typeof RANGES)[number]['id'];
@@ -76,7 +77,6 @@ export function ProgressChart({ measurements, metric, onMetricChange }: Progress
   return (
     <section>
       <SectionHeader
-        kicker={t('Trend')}
         title={label}
         action={
           <SegmentedControl
@@ -101,33 +101,24 @@ export function ProgressChart({ measurements, metric, onMetricChange }: Progress
       )}
 
       {data.length < 2 ? (
-        <div className="grid h-56 place-items-center text-center text-muted-foreground">
-          <div>
-            <LineChartIcon className="mx-auto h-8 w-8" />
-            <p className="mt-2 text-sm font-medium">{t('Za mało danych w tym zakresie')}</p>
-            <p className="text-xs">{t('Potrzebne są co najmniej dwa pomiary: {metric}.', { metric: metricName })}</p>
-          </div>
-        </div>
+        <NoData className="h-56" title={t('Za mało danych w tym zakresie')} hint={t('Potrzebne są co najmniej dwa pomiary: {metric}.', { metric: metricName })} />
       ) : (
         <>
           <ChartContainer config={config} className="mt-4 aspect-auto h-56 w-full">
-            <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+            <AreaChart data={data} margin={MARGIN}>
               <defs>
                 <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="var(--color-value)" stopOpacity={0.35} />
                   <stop offset="100%" stopColor="var(--color-value)" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid vertical={false} strokeDasharray="3 3" />
-              <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} minTickGap={24} />
-              <YAxis
-                tickLine={false}
-                axisLine={false}
-                width={36}
+              <CartesianGrid {...GRID} />
+              <XAxis {...X_AXIS} dataKey="label" />
+              <YAxis {...Y_AXIS}
                 tickFormatter={v => Number(v).toFixed(0)}
                 domain={[(min: number) => Math.floor(min - 1), (max: number) => Math.ceil(max + 1)]}
               />
-              <Tooltip cursor={{ strokeDasharray: '3 3' }} content={<ChartTip unit={unit} />} />
+              <Tooltip cursor={LINE_CURSOR} content={<ChartTip unit={unit} />} />
               <Area
                 dataKey="value"
                 type="monotone"
@@ -143,7 +134,7 @@ export function ProgressChart({ measurements, metric, onMetricChange }: Progress
           <StatRow
             className="mt-3"
             items={[
-              { label: t('Start'), value: formatDecimal(start, 1), unit },
+              { label: tc('pierwszy pomiar', 'Start'), value: formatDecimal(start, 1), unit },
               { label: t('Teraz'), value: formatDecimal(now, 1), unit },
               { label: t('Zmiana'), value: formatDelta(now - start, unit) },
             ]}

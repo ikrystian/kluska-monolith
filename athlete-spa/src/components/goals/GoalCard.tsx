@@ -6,6 +6,7 @@ import { formatDate, plural, t, tv } from '@/i18n';
 import type { GoalView } from '@/hooks/useRewards';
 import { ProgressRing } from '@/components/rewards/ProgressRing';
 import { formatNumber, templateFor, tint } from '@/components/rewards/reward-meta';
+import { Badge } from '@/components/ui/badge';
 
 /** Jedno zdanie o tym, jak cel stoi względem terminu. */
 function paceLine(goal: GoalView): { text: string; tone: 'muted' | 'good' | 'warn' | 'bad' } {
@@ -72,9 +73,9 @@ export function GoalCard({ goal, busy, onUpdateProgress, onComplete, onEdit, onS
           {goal.reached ? (
             <Check className="h-6 w-6 text-volt" strokeWidth={3} />
           ) : (
-            <span className="font-display text-lg font-bold leading-none tabular-nums">
+            <span className="num text-lg">
               {goal.percent}
-              <span className="text-[0.6em] text-muted-foreground">%</span>
+              <span className="text-[11px] text-muted-foreground">%</span>
             </span>
           )}
         </ProgressRing>
@@ -86,11 +87,11 @@ export function GoalCard({ goal, busy, onUpdateProgress, onComplete, onEdit, onS
             </span>
             <span className="truncate">{template.label}</span>
             {goal.auto && (
-              <span className="shrink-0 whitespace-nowrap rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-semibold">{t('auto')}</span>
+              <Badge variant="secondary" className="shrink-0">{t('auto')}</Badge>
             )}
           </p>
           <h3 className="mt-1 text-[15px] font-semibold leading-snug">{goal.title}</h3>
-          <p className="mt-1 font-display text-xl font-bold leading-none tabular-nums">
+          <p className="mt-1 num text-xl">
             {formatNumber(goal.current)}
             <span className="font-body text-sm font-medium text-muted-foreground">
               {' '}

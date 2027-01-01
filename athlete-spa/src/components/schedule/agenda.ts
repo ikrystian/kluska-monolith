@@ -1,7 +1,7 @@
 import type { PlannedWorkout, WorkoutLog } from '@/lib/types';
 import type { RideActivity } from '@/components/cycling/cycling-format';
 import { t } from '@/i18n';
-import type { TrainingSessionData } from './SessionDetailsDialog';
+import type { TrainingSessionData } from './SessionSheet';
 
 export interface AgendaRun {
     id: string;

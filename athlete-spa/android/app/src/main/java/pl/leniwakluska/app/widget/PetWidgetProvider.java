@@ -68,12 +68,12 @@ public class PetWidgetProvider extends AppWidgetProvider {
 
     // Approximate row heights of the wide layout, used to drop rows on a short widget.
     private static final int PADDING_DP = 28;
-    private static final int HEADER_DP = 30;
-    private static final int BARS_DP = 24;
+    private static final int HEADER_DP = 22;
+    private static final int BARS_DP = 27;
     private static final int LINE_DP = 20;
     private static final int LINE_EXTRA_DP = 17;
     private static final int SUB_DP = 17;
-    private static final int ACTION_DP = 40;
+    private static final int ACTION_DP = 56;
 
     private static final Handler HANDLER = new Handler(Looper.getMainLooper());
     private static Runnable pendingStrokeEnd;
@@ -202,11 +202,10 @@ public class PetWidgetProvider extends AppWidgetProvider {
         if (art != null) {
             views.setImageViewBitmap(R.id.pet_widget_image, art);
             views.setViewVisibility(R.id.pet_widget_image, View.VISIBLE);
-            views.setViewVisibility(R.id.pet_widget_emoji, View.GONE);
+            views.setViewVisibility(R.id.pet_widget_placeholder, View.GONE);
         } else {
-            views.setTextViewText(R.id.pet_widget_emoji, emoji(state.optString("species")));
             views.setViewVisibility(R.id.pet_widget_image, View.GONE);
-            views.setViewVisibility(R.id.pet_widget_emoji, View.VISIBLE);
+            views.setViewVisibility(R.id.pet_widget_placeholder, View.VISIBLE);
         }
         if (!wide) return views;
 
@@ -249,8 +248,7 @@ public class PetWidgetProvider extends AppWidgetProvider {
     /** Nobody to show yet: invite to adopt (or to sign in — the pet screen sorts that out). */
     private static void renderNoPet(Context localized, RemoteViews views, boolean wide) {
         views.setViewVisibility(R.id.pet_widget_image, View.GONE);
-        views.setViewVisibility(R.id.pet_widget_emoji, View.VISIBLE);
-        views.setTextViewText(R.id.pet_widget_emoji, emoji("hamster"));
+        views.setViewVisibility(R.id.pet_widget_placeholder, View.VISIBLE);
         views.setViewVisibility(R.id.pet_widget_stroke, View.GONE);
         views.setViewVisibility(R.id.pet_widget_bars, View.GONE);
         views.setTextViewText(
@@ -381,14 +379,5 @@ public class PetWidgetProvider extends AppWidgetProvider {
         }
         if ("play".equals(thought)) return localized.getString(R.string.pet_line_play);
         return localized.getString("energetic".equals(mood) ? R.string.pet_line_energetic : R.string.pet_line_content);
-    }
-
-    private static String emoji(String species) {
-        if ("fox".equals(species)) return "🦊";
-        if ("bear".equals(species)) return "🐻";
-        if ("deer".equals(species)) return "🦌";
-        // Unicode has no anteater.
-        if ("anteater".equals(species)) return "🐾";
-        return "🐹";
     }
 }

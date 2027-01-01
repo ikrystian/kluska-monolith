@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
 import { springPress } from '@/components/motion';
 import { Rise } from '../motion';
+import { choiceClass } from '@/components/ui/choice-card';
 
 interface TrainingLevelStepProps {
   value: TrainingLevelType | null;
@@ -62,15 +63,8 @@ export function TrainingLevelStep({ value, onChange }: TrainingLevelStepProps) {
               }}
               whileTap={{ scale: 0.98 }}
               transition={springPress}
-              className="onb-card relative flex w-full items-center gap-4 rounded-3xl p-4 text-left"
+              className={cn('relative flex w-full items-center gap-4 p-4 text-left', choiceClass(selected))}
             >
-              {selected && (
-                <motion.span
-                  layoutId="level-selected"
-                  className="onb-select-ring"
-                  transition={{ type: 'spring', stiffness: 380, damping: 32 }}
-                />
-              )}
               <span
                 className={cn(
                   'relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl transition-colors duration-200',
@@ -81,7 +75,7 @@ export function TrainingLevelStep({ value, onChange }: TrainingLevelStepProps) {
               </span>
               <span className="relative min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="font-display text-[1.375rem] font-bold uppercase leading-none">{level.label}</span>
+                  <span className="text-[15px] font-bold leading-snug">{level.label}</span>
                   {level.value === 'beginner' && (
                     <span className="rounded-full bg-lime px-2 py-0.5 text-[11px] font-semibold text-lime-foreground">{t('Najczęstszy')}</span>
                   )}
@@ -91,7 +85,7 @@ export function TrainingLevelStep({ value, onChange }: TrainingLevelStepProps) {
               <span
                 className={cn(
                   'relative grid h-7 w-7 shrink-0 place-items-center rounded-full border-2 transition-colors duration-200',
-                  selected ? 'border-primary bg-primary text-primary-foreground' : 'border-input',
+                  selected ? 'border-foreground bg-foreground text-background' : 'border-input',
                 )}
                 aria-hidden
               >

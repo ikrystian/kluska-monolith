@@ -17,6 +17,7 @@ import {
   dayTick,
   type ReadState,
 } from './health-ui';
+import { weekdayLabel } from '@/lib/weekdays';
 
 const SLEEP_COLOR = 'hsl(var(--chart-4))';
 
@@ -119,7 +120,7 @@ export function HealthSleepCard({ lastSleep, isLastSleepLoading, sleeps, from, t
             <div className="flex items-baseline justify-between gap-3">
               <p className="shrink-0 eyebrow">{t('Ostatnia noc')}</p>
               <p className="truncate text-xs text-muted-foreground">
-                {formatDate(dateFromKey(lastSleep.date), 'EEEEEE, d MMM')} · {formatDate(new Date(lastSleep.startAt), 'HH:mm')}–
+                {weekdayLabel(dateFromKey(lastSleep.date))}, {formatDate(dateFromKey(lastSleep.date), 'd MMM')} · {formatDate(new Date(lastSleep.startAt), 'HH:mm')}–
                 {formatDate(new Date(lastSleep.endAt), 'HH:mm')}
               </p>
             </div>

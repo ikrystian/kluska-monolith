@@ -18,6 +18,7 @@ import { PhotoBackdrop } from '@/components/ui/photo-banner';
 import { Progress } from '@/components/ui/progress';
 import { StatRow } from '@/components/ui/stat';
 import { photos } from '@/lib/photos';
+import { Button } from '@/components/ui/button';
 
 const ROLE_LABELS: Record<string, string> = {
   athlete: t('Sportowiec'),
@@ -43,7 +44,7 @@ const getInitials = (name: string | null | undefined) =>
 export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: () => void; onEditAvatar: () => void }) {
   const { user } = useUser();
   const { userProfile, isLoading } = useUserProfile();
-  const { stats, isLoading: statsLoading } = useGamificationProfile();
+  const { stats, isLoading: statsLoading, error: statsError } = useGamificationProfile();
   const snow = useSnow();
 
   const avatarSrc = resolveMediaUrl(userProfile?.avatarUrl);
@@ -61,6 +62,8 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
 
   const role = user?.isGuest ? t('Gość') : ROLE_LABELS[userProfile?.role ?? ''] ?? t('Sportowiec');
   const statsPending = statsLoading && !stats;
+  const statsFailed = Boolean(statsError) && !stats;
+  const known = (text: string) => (statsFailed ? '–' : text);
 
   return (
     <section>
@@ -87,7 +90,7 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
                 type="button"
                 onClick={onEditAvatar}
                 aria-label={t('Zmień zdjęcie profilowe')}
-                className="absolute -bottom-2 -right-2 grid h-8 w-8 place-items-center rounded-md bg-white text-neutral-900 press"
+                className="hit absolute -bottom-2 -right-2 grid h-9 w-9 place-items-center rounded-md bg-white text-neutral-900 press"
               >
                 <Camera className="h-4 w-4" />
               </button>
@@ -107,7 +110,7 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
                   )}
                 </p>
               )}
-              <p className="font-poster mt-1.5 truncate text-[2.75rem]">{userProfile?.name || t('Ty')}</p>
+              <p className="font-poster mt-1.5 line-clamp-2 break-words text-[2.125rem]">{userProfile?.name || t('Ty')}</p>
             </div>
           </div>
 
@@ -120,10 +123,10 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
             <div className="flex items-baseline justify-between gap-3">
               <p className="flex items-baseline gap-2">
                 <span className="eyebrow">{t('Poziom')}</span>
-                <span className="num text-[2rem] text-lime">{statsPending ? '–' : level}</span>
+                <span className="num text-[2rem] text-lime">{statsPending || statsFailed ? '–' : level}</span>
               </p>
               <span className="flex items-center gap-0.5 text-xs font-semibold tabular-nums">
-                {statsPending ? ' ' : t('{xp} XP do poziomu {level}', { xp: fmtNumber(xpLeft), level: level + 1 })}
+                {statsPending || statsFailed ? ' ' : t('{xp} XP do poziomu {level}', { xp: fmtNumber(xpLeft), level: level + 1 })}
                 <ChevronRight className="h-3.5 w-3.5 opacity-70" />
               </span>
             </div>
@@ -137,34 +140,28 @@ export function ProfileHero({ onEditProfile, onEditAvatar }: { onEditProfile: ()
         <StatRow
           className="border-t-0"
           items={[
-            { to: '/athlete/goals', icon: Flame, color: 'hsl(var(--primary))', value: fmtNumber(streak), label: pluralForm(streak, 'dzień serii', 'dni serii', 'dni serii'), isLoading: statsPending },
-            { to: '/athlete/goals?tab=rewards', icon: Coins, color: 'hsl(var(--food))', value: fmtNumber(stats?.currentFitCoins ?? 0), label: 'FitCoins', isLoading: statsPending },
-            { to: '/athlete/goals?tab=achievements', icon: Medal, color: 'hsl(var(--social))', value: fmtNumber(badges), label: pluralForm(badges, 'odznaka', 'odznaki', 'odznak'), isLoading: statsPending },
+            { to: '/athlete/goals', icon: Flame, color: 'hsl(var(--primary))', value: known(fmtNumber(streak)), label: pluralForm(streak, 'dzień serii', 'dni serii', 'dni serii'), isLoading: statsPending },
+            { to: '/athlete/goals?tab=rewards', icon: Coins, color: 'hsl(var(--food))', value: known(fmtNumber(stats?.currentFitCoins ?? 0)), label: t('FitCoiny'), isLoading: statsPending },
+            { to: '/athlete/goals?tab=achievements', icon: Medal, color: 'hsl(var(--social))', value: known(fmtNumber(badges)), label: pluralForm(badges, 'odznaka', 'odznaki', 'odznak'), isLoading: statsPending },
           ]}
         />
       </div>
 
       <div className="mt-4 flex items-center gap-2">
-        <button
-          type="button"
-          onClick={onEditProfile}
-          disabled={!userProfile}
-          className="press inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-md border border-foreground/25 px-4 text-sm font-semibold disabled:opacity-50"
-        >
-          <Pencil className="h-3.5 w-3.5" />
-          {t('Edytuj profil')}
-        </button>
+        <Button variant="secondary" className="flex-1" onClick={onEditProfile} disabled={!userProfile}>
+          <Pencil /> {t('Edytuj profil')}
+        </Button>
         {socialLinks.map(({ href, icon: Icon, label }) => (
-          <a
-            key={label}
+          <Button key={label} asChild variant="secondary" size="icon">
+            <a
             href={href}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={label}
-            className="press grid h-11 w-11 shrink-0 place-items-center rounded-md border border-foreground/25"
-          >
+            >
             <Icon className="h-4 w-4" />
           </a>
+          </Button>
         ))}
       </div>
     </section>

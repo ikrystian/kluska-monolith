@@ -14,7 +14,7 @@ export const UNCATEGORIZED = msg('Bez kategorii');
 
 /** Knowledge-zone categories the diet screen pulls from. */
 export const RECIPE_CATEGORY = msg('Przepisy');
-export const DIET_CATEGORY = msg('Dieta i Suplementacja');
+export const DIET_CATEGORY = msg('Dieta i suplementacja');
 
 /** Has per-serving macros, so the dish can be logged to the food diary in one tap. */
 export function hasRecipeNutrition(article: Pick<Article, 'recipe'>): boolean {

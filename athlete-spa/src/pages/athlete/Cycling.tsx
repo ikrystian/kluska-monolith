@@ -23,6 +23,8 @@ import { StatTile } from '@/components/ui/stat';
 import { RowChevron } from '@/components/ui/pill';
 import { formatDate, formatNumber, t } from '@/i18n';
 import { photos } from '@/lib/photos';
+import { failedReads, ScreenLoadError, LoadMore } from '@/components/ui/states';
+import { PhotoStart } from '@/components/ui/photo-start';
 
 const PAGE_SIZE = 20;
 
@@ -32,7 +34,7 @@ function RideRow({ ride }: { ride: RideActivity }) {
     <Link
       to={ride.href}
       state={{ title: rideTitle(ride) }}
-      className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-secondary/50 active:bg-secondary"
+      className="flex items-center gap-3 px-4 py-3.5 transition-colors active:bg-secondary"
     >
       <span className="grid h-12 w-12 shrink-0 place-items-center" style={{ color: RIDE_COLOR }}>
         <Bike className="h-6 w-6" />
@@ -46,7 +48,7 @@ function RideRow({ ride }: { ride: RideActivity }) {
         <p className="mt-1 truncate text-xs tabular-nums text-muted-foreground">{rideDetails(ride)}</p>
       </div>
       <div className="shrink-0 text-right">
-        <p className="font-display text-xl font-bold leading-none tabular-nums">{headline.value}</p>
+        <p className="num text-xl">{headline.value}</p>
         <p className="mt-1 text-xs font-semibold text-muted-foreground">{headline.unit}</p>
       </div>
       <RowChevron />
@@ -59,7 +61,7 @@ export default function CyclingPage() {
   const [manualOpen, setManualOpen] = useState(false);
   const [limit, setLimit] = useState(PAGE_SIZE);
 
-  const { data: sessions, isLoading, refetch } = useCollection<CyclingSession>(
+  const { data: sessions, isLoading, error, refetch } = useCollection<CyclingSession>(
     user ? 'cyclingSessions' : null,
     { ownerId: user?.uid },
     { sort: { date: -1 }, omit: RIDE_LIST_OMIT }
@@ -85,32 +87,25 @@ export default function CyclingPage() {
     setManualOpen(true);
   };
 
+  const retry = failedReads({ data: sessions, error, refetch });
+  if (retry) return <ScreenLoadError onRetry={retry} />;
+
   return (
     <div className="page space-y-6">
-      <section data-tour="cycling-start" className="grid grid-cols-[1fr_auto] gap-2.5">
-        <button
-          type="button"
-          onClick={openManual}
-          className="group flex min-w-0 items-center justify-between gap-3 rounded-2xl p-4 text-left text-white ring-1 ring-inset ring-white/10 press-card"
-          style={{ backgroundColor: RIDE_COLOR }}
-        >
-          <span className="min-w-0">
-            <span className="block text-[13px] font-semibold opacity-80">{t('Rower stacjonarny')}</span>
-            <span className="mt-0.5 block font-display text-[2.25rem] font-bold uppercase leading-none">{t('Dodaj jazdę')}</span>
-          </span>
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-white" style={{ color: RIDE_COLOR }}>
-            <Plus className="h-5 w-5" />
-          </span>
-        </button>
-        {/* Placeholder for the outdoor GPS tracker, so the next step is visible already. */}
-        <div
-          aria-disabled
-          className="flex w-[4.5rem] flex-col items-center justify-center gap-1 rounded-2xl bg-card px-1 text-center text-muted-foreground"
-        >
-          <MapIcon className="h-5 w-5" />
-          <span className="text-[10px] font-semibold leading-tight">{t('Teren z GPS — wkrótce')}</span>
-        </div>
-      </section>
+      <PhotoStart
+        tour="cycling-start"
+        photo={photos.ride}
+        eyebrow={t('Rower stacjonarny')}
+        title={t('Dodaj jazdę')}
+        icon={Plus}
+        onClick={openManual}
+      >
+        {/* The outdoor tracker is not there yet; the next step is visible already. */}
+        <p className="flex items-center gap-2 text-sm text-foreground/85">
+          <MapIcon className="h-4 w-4 shrink-0" />
+          {t('Teren z GPS — wkrótce')}
+        </p>
+      </PhotoStart>
 
       {(isLoading || rides.length > 0) && (
         <section data-tour="cycling-totals">
@@ -153,9 +148,7 @@ export default function CyclingPage() {
               ))}
             </div>
             {rides.length > limit && (
-              <Button variant="outline" className="mt-3 w-full" onClick={() => setLimit(l => l + PAGE_SIZE)}>
-                {t('Pokaż starsze ({count})', { count: rides.length - limit })}
-              </Button>
+              <LoadMore onClick={() => setLimit(l => l + PAGE_SIZE)} count={rides.length - limit} />
             )}
           </>
         ) : (

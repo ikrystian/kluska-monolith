@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Heart, ImagePlus, LayoutGrid, Loader2, Rows3, type LucideIcon } from 'lucide-react';
+import { Heart, ImagePlus, LayoutGrid, Rows3, type LucideIcon } from 'lucide-react';
 import { TileArrow } from '@/components/ui/pill';
 import { EmptyState, SectionHeader } from '@/components/ui/section';
 import { photos } from '@/lib/photos';
@@ -8,7 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { SegmentedControl } from '@/components/ui/segmented';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { LoadError } from '@/components/ui/states';
+import { LoadError, LoadMore } from '@/components/ui/states';
 import { useCollection, useDeleteDoc, useUpdateDoc, useUser } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { haptic } from '@/lib/haptics';
@@ -85,7 +85,7 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
       refetch();
     } catch (err) {
       console.error('Error deleting post:', err);
-      toast({ title: t('Błąd'), description: t('Nie udało się usunąć posta.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się usunąć posta'), variant: 'destructive' });
     } finally {
       setDeletingPostId(null);
     }
@@ -149,15 +149,7 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
             ))}
           </div>
           {hasMore && (
-            <Button
-              variant="outline"
-              className="h-11 w-full"
-              disabled={isLoading}
-              onClick={() => setLimit(l => l + PAGE_SIZE)}
-            >
-              {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-              {t('Pokaż więcej')}
-            </Button>
+            <LoadMore onClick={() => setLimit(l => l + PAGE_SIZE)} loading={isLoading} />
           )}
         </>
       ) : (
@@ -187,7 +179,7 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
                   >
                     <PostThumbnail
                       post={post}
-                      className="h-full w-full transition-transform duration-300 group-hover:scale-105"
+                      className="h-full w-full transition-transform duration-300"
                     />
                     <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 via-black/35 to-transparent" />
                     <div className={cn('absolute inset-x-0 bottom-0 text-white', wide ? 'p-4' : 'p-3')}>
@@ -202,7 +194,7 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
                             nickname: post.authorNickname,
                             avatarUrl: post.authorAvatarUrl,
                           }}
-                          className="h-6 w-6 shrink-0 border border-white/30 text-[10px]"
+                          className="h-6 w-6 shrink-0 border border-white/30 text-[11px]"
                         />
                         <span className="truncate text-xs font-semibold">@{post.authorNickname}</span>
                         <TileArrow className="ml-auto" />
@@ -220,7 +212,7 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
                         'press absolute right-2 top-2 flex h-10 min-w-10 items-center justify-center gap-1 rounded-full px-3 text-xs font-bold backdrop-blur-md',
                         liked
                           ? 'bg-primary text-primary-foreground'
-                          : 'bg-black/45 text-white hover:bg-black/60'
+                          : 'bg-black/45 text-white'
                       )}
                     >
                       <Heart className={cn('h-3.5 w-3.5', liked && 'fill-current')} />
@@ -232,15 +224,7 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
             })}
           </ul>
           {hasMore && (
-            <Button
-              variant="outline"
-              className="h-11 w-full"
-              disabled={isLoading}
-              onClick={() => setLimit(l => l + PAGE_SIZE)}
-            >
-              {isLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-              {t('Pokaż więcej')}
-            </Button>
+            <LoadMore onClick={() => setLimit(l => l + PAGE_SIZE)} loading={isLoading} />
           )}
         </>
       )}
@@ -280,8 +264,8 @@ export function DiscoverGrid({ onProfileClick, onCreatePost }: DiscoverGridProps
         keepOpen
         busy={isDeleting}
         onOpenChange={open => !open && !isDeleting && setDeletingPostId(null)}
-        title={t('Usunąć ten post?')}
-        description={t('Ta operacja jest nieodwracalna.')}
+        title={t('Usunąć post?')}
+        description={t('Tego nie da się cofnąć.')}
         confirmLabel={t('Usuń')}
         onConfirm={handleDeleteConfirm}
       />

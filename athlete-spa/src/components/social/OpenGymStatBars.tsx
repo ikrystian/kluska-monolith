@@ -353,7 +353,7 @@ export function EffortLineChart({
                 x={P.l - 5}
                 y={y + 3.5}
                 textAnchor="end"
-                fontSize="9.5"
+                fontSize="11"
                 fill="var(--og-label-2)"
               >
                 {tickPrefix}
@@ -373,7 +373,7 @@ export function EffortLineChart({
                 x={x}
                 y={H - 7}
                 textAnchor={tk.anchor || 'middle'}
-                fontSize="9.5"
+                fontSize="11"
                 fill="var(--og-label-2)"
               >
                 {tk.txt}
@@ -383,7 +383,7 @@ export function EffortLineChart({
         })}
 
         {yHint && (
-          <text x="2" y="11" fontSize="9.5" fill="var(--og-label-2)">
+          <text x="2" y="11" fontSize="11" fill="var(--og-label-2)">
             ↑ {yHint}
           </text>
         )}

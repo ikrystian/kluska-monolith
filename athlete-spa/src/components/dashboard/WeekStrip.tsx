@@ -18,14 +18,14 @@ export interface WeekDay {
  * The week as a ledger: seven dates in condensed figures, a lime bar under each
  * trained day, an ember tick under each planned one. Opens the calendar.
  */
-export function WeekStrip({ days, doneCount, target, streak }: { days: WeekDay[]; doneCount: number; target: number; streak?: number }) {
+export function WeekStrip({ days, doneCount, target, streak }: { days: WeekDay[]; /** `null` when the week could not be read. */ doneCount: number | null; target: number; streak?: number }) {
   const snow = useSnow();
 
   return (
-    <Link to="/athlete/history" className="block active:opacity-80" aria-label={t('Otwórz kalendarz')}>
+    <Link to="/athlete/history" className="press-card block" aria-label={t('Otwórz kalendarz')}>
       <div className="flex items-end justify-between gap-3 pb-3">
         <p className="num text-[1.75rem]">
-          <span className="text-volt">{doneCount}</span>
+          <span className="text-volt">{doneCount ?? '–'}</span>
           <span className="text-muted-foreground">/{target}</span>
         </p>
         <div className="flex items-center gap-2 pb-1">
@@ -48,7 +48,7 @@ export function WeekStrip({ days, doneCount, target, streak }: { days: WeekDay[]
               day.isToday && 'bg-foreground/[0.04]'
             )}
           >
-            <span className={cn('font-label text-[10px] font-semibold', day.isToday ? 'text-foreground' : 'text-muted-foreground')}>{day.label}</span>
+            <span className={cn('font-label text-[11px] font-semibold', day.isToday ? 'text-foreground' : 'text-muted-foreground')}>{day.label}</span>
             <span
               className={cn(
                 'num relative text-[1.625rem]',

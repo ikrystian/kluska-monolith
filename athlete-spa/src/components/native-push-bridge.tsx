@@ -19,6 +19,7 @@ import {
   postToTray,
   startNativePushSession,
 } from '@/lib/push';
+import { toast as showToast } from '@/hooks/use-toast';
 
 function normalizeNotificationUrl(url: string | undefined): string | null {
   if (!url || !url.startsWith('/')) return null;
@@ -147,9 +148,7 @@ export function NativePushBridge() {
                 }}
                 className="flex w-full max-w-[92vw] items-start gap-3 rounded-2xl border border-border bg-popover px-4 py-3 text-left text-popover-foreground shadow-lg press-card"
               >
-                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-md text-primary border border-border">
-                  <Icon className="h-4 w-4" />
-                </span>
+                <Icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                 <span className="min-w-0 flex-1">
                   {title && <span className="block truncate text-sm font-semibold">{title}</span>}
                   {body && <span className="mt-0.5 line-clamp-2 block text-xs text-muted-foreground">{body}</span>}
@@ -162,7 +161,7 @@ export function NativePushBridge() {
           return;
         }
 
-        toast(`${title ? `${title}\n` : ''}${body ?? ''}`.trim(), { icon: '🔔', duration: 6000 });
+        showToast({ title, description: body, duration: 6000 });
       },
       onTap: (data) => {
         const targetUrl = normalizeNotificationUrl(data.url);

@@ -1,20 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import {
-  ArrowDown,
-  Check,
-  ChevronDown,
-  ChevronLeft,
-  Copy,
-  Dumbbell,
-  Flame,
-  Gauge,
-  Minus,
-  NotebookPen,
-  Plus,
-  Timer,
-  Trash2,
-  type LucideIcon,
-} from 'lucide-react';
+import { ArrowDown, Check, ChevronDown, ChevronLeft, Copy, Dumbbell, Flame, Gauge, NotebookPen, Timer, Trash2, type LucideIcon } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -26,6 +11,7 @@ import { SET_NOTE_MAX_LENGTH, REST_PRESETS, formatRest } from '@/lib/set-actions
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
+import { Stepper } from '@/components/ui/stepper';
 
 /**
  * Menu serii otwierane dotknięciem numeru serii (wzorowane na openGym):
@@ -177,8 +163,7 @@ export function SetActionsSheet({
       </SheetTrigger>
       {/* Zdarzenia z portalu bublują w drzewie Reacta do wiersza serii — tu je zatrzymujemy. */}
       <SheetContent
-        side="bottom"
-        className="bg-background px-4"
+        side="bottom" className="bg-background"
         onClick={(e) => e.stopPropagation()}
         onPointerDown={(e) => e.stopPropagation()}
       >
@@ -196,7 +181,7 @@ export function SetActionsSheet({
             </Button>
           )}
           <div className="min-w-0">
-            <SheetTitle className="font-display text-[1.75rem] font-bold uppercase leading-none">
+            <SheetTitle>
               {view === 'type'
                 ? t('Typ serii')
                 : view === 'note'
@@ -244,7 +229,7 @@ export function SetActionsSheet({
                   type="button"
                   onClick={() => setShowMore((v) => !v)}
                   aria-expanded={showMore}
-                  className="press flex w-full items-center justify-center gap-1 py-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                  className="press flex w-full items-center justify-center gap-1 eyebrow min-h-11 py-1"
                 >
                   {showMore ? t('Mniej') : t('Więcej')}
                   <ChevronDown className={cn('h-4 w-4 transition-transform', showMore && 'rotate-180')} />
@@ -367,32 +352,15 @@ export function SetActionsSheet({
 
         {view === 'rest' && (
           <div className="space-y-4">
-            <div className="flex items-center justify-between gap-3 rounded-2xl bg-card p-3 ring-1 ring-border/60">
-              <Button
-                type="button"
-                variant="secondary"
-                size="icon"
-                className="h-12 w-12 rounded-xl"
-                aria-label={t('Skróć przerwę o 15 s')}
-                disabled={!restSeconds}
-                onClick={() => changeRest((restSeconds ?? 0) - 15)}
-              >
-                <Minus className="h-5 w-5" />
-              </Button>
-              <span className="font-display text-[2.5rem] font-bold leading-none tabular-nums">
-                {restSeconds ? formatRest(restSeconds) : t('Bez timera')}
-              </span>
-              <Button
-                type="button"
-                variant="secondary"
-                size="icon"
-                className="h-12 w-12 rounded-xl"
-                aria-label={t('Wydłuż przerwę o 15 s')}
-                onClick={() => changeRest((restSeconds ?? 0) + 15)}
-              >
-                <Plus className="h-5 w-5" />
-              </Button>
-            </div>
+            <Stepper
+              size="lg"
+              label={t('Przerwa')}
+              value={restSeconds ?? 0}
+              step={15}
+              max={900}
+              format={seconds => (seconds ? formatRest(seconds) : t('Bez timera'))}
+              onChange={changeRest}
+            />
             <ChipRow wrap className="grid grid-cols-4" label={t('Przerwa')}>
               {[0, ...REST_PRESETS].map((seconds) => (
                 <Chip key={seconds} className="px-2 tabular-nums" active={(restSeconds ?? 0) === seconds} onClick={() => changeRest(seconds)}>

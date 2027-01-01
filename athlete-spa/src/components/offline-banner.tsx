@@ -51,15 +51,17 @@ export function OfflineBanner() {
       <AnimatePresence initial={false}>
         {kind && (
           <motion.div
+            id="offline-strip"
             role="status"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
             className={cn(
-              'app-column fixed inset-x-0 top-[var(--app-top)] z-20 overflow-hidden',
+              // In the flow, so it pushes the screen down instead of covering it.
+              'app-column relative z-20 mt-[var(--content-top)] shrink-0 overflow-hidden',
               kind === 'refused' && 'bg-destructive text-destructive-foreground',
-              kind === 'offline' && 'bg-food text-black',
+              kind === 'offline' && 'bg-warning text-warning-foreground',
               kind === 'syncing' && 'bg-primary text-primary-foreground'
             )}
           >
@@ -67,7 +69,7 @@ export function OfflineBanner() {
               type="button"
               disabled={kind !== 'refused'}
               onClick={() => setIsOpen(true)}
-              className="flex w-full items-center justify-center gap-2 px-4 py-2 text-center"
+              className="hit flex w-full items-center justify-center gap-2 px-4 py-2 text-center"
             >
               <Icon className={cn('h-3.5 w-3.5 shrink-0', kind === 'syncing' && 'animate-pulse')} />
               <span className="text-xs font-semibold leading-tight">

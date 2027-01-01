@@ -77,11 +77,10 @@ export function ChatView({
 
         <div className="flex shrink-0 items-center">
           {isTrainer && (
-            <Button
+            <Button size="sm"
               asChild
               variant="ghost"
-              size="sm"
-              className="h-9 gap-1.5 px-3 text-xs font-semibold text-muted-foreground press"
+              className="px-3 text-xs text-muted-foreground press"
             >
               <Link to={`/athlete/trainers/${contact.id}`} onClick={() => haptic('tap')}>
                 <User className="h-3.5 w-3.5 text-primary" />
@@ -125,7 +124,7 @@ export function ChatView({
         <ConfirmDialog
           open={confirmDelete}
           onOpenChange={setConfirmDelete}
-          title={t('Usunąć tę rozmowę?')}
+          title={t('Usunąć rozmowę?')}
           description={tx('Wszystkie wiadomości z <b>{name}</b> zostaną trwale usunięte — także po drugiej stronie.', {
             name: contact.name,
             b: children => <span className="font-bold text-foreground">{children}</span>,

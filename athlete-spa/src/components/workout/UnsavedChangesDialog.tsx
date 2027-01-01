@@ -1,14 +1,4 @@
-import {
-    AlertDialog,
-    AlertDialogContent,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogCancel,
-} from '@/components/ui/alert-dialog';
-import { Button } from '@/components/ui/button';
-import { Save } from 'lucide-react';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { t } from '@/i18n';
 
 interface UnsavedChangesDialogProps {
@@ -25,25 +15,16 @@ export function UnsavedChangesDialog({
     onSaveDraft,
 }: UnsavedChangesDialogProps) {
     return (
-        <AlertDialog open={open} onOpenChange={(val) => !val && onCancel()}>
-            <AlertDialogContent>
-                <AlertDialogHeader>
-                    <AlertDialogTitle>{t('Niezapisane zmiany')}</AlertDialogTitle>
-                    <AlertDialogDescription>
-                        {t('Masz niezapisane zmiany w formularzu. Co chcesz zrobić?')}
-                    </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter className="flex-col gap-2">
-                    <AlertDialogCancel onClick={onCancel}>{t('Wróć do edycji')}</AlertDialogCancel>
-                    <Button variant="secondary" onClick={onSaveDraft}>
-                        <Save className="h-4 w-4 " />
-                        {t('Zapisz jako szkic')}
-                    </Button>
-                    <Button variant="destructive" onClick={onConfirm}>
-                        {t('Odrzuć zmiany')}
-                    </Button>
-                </AlertDialogFooter>
-            </AlertDialogContent>
-        </AlertDialog>
+        <ConfirmDialog
+            open={open}
+            onOpenChange={(next) => !next && onCancel()}
+            title={t('Niezapisane zmiany')}
+            description={t('Masz niezapisane zmiany w formularzu. Co chcesz zrobić?')}
+            confirmLabel={t('Zapisz jako szkic')}
+            destructive={false}
+            onConfirm={onSaveDraft}
+            extra={{ label: t('Odrzuć zmiany'), destructive: true, onClick: onConfirm }}
+            cancelLabel={t('Wróć do edycji')}
+        />
     );
 }

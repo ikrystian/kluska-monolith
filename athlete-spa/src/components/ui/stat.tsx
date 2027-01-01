@@ -52,9 +52,9 @@ export function Stat({ label, value, unit, hint, icon: Icon, color, valueColor, 
         {isLoading ? (
           <Skeleton className={SKELETON_SIZE[size]} />
         ) : (
-          <p className={cn('num truncate', VALUE_SIZE[size])} style={{ color: valueColor }}>
+          <p className={cn('num break-words', VALUE_SIZE[size])} style={{ color: valueColor }}>
             {value}
-            {unit && <span className="ml-1 font-body text-sm font-semibold normal-case text-muted-foreground">{unit}</span>}
+            {unit && <span className="ml-1 inline-block font-body text-sm font-semibold normal-case text-muted-foreground">{unit}</span>}
           </p>
         )}
         {hint && !isLoading && <div className="mt-1.5 text-xs leading-snug text-muted-foreground">{hint}</div>}

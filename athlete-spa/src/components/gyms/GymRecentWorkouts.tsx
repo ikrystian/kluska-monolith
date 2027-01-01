@@ -5,6 +5,7 @@ import { resolveMediaUrl } from '@/lib/api-client';
 import { jsonFetcher } from '@/lib/db-hooks';
 import { formatDate, t } from '@/i18n';
 import { SocialAvatar } from '@/components/social/SocialAvatar';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface GymWorkout {
   id: string;
@@ -25,7 +26,7 @@ export function GymRecentWorkouts({ gymId }: { gymId: string }) {
   );
   const workouts = data?.data ?? [];
 
-  if (isLoading) return <div className="h-16 animate-pulse rounded-xl bg-muted" />;
+  if (isLoading) return <Skeleton className="h-16 w-full rounded-xl" />;
   if (workouts.length === 0) return null;
 
   return (

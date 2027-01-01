@@ -84,17 +84,17 @@ function ProductCard({ product, onOpen }: { product: Product; onOpen: () => void
       <span className="relative block aspect-[3/4] w-full bg-secondary">
         <ProductMedia product={product} />
         {product.badge && (
-          <span className="absolute left-2.5 top-2.5 rounded-full bg-lime px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide text-lime-foreground">
+          <span className="absolute left-2.5 top-2.5 font-label rounded-sm bg-black/70 px-1.5 py-1 text-[11px] text-white">
             {product.badge}
           </span>
         )}
         <TileArrow onPhoto className="absolute right-2.5 top-2.5" />
       </span>
       <span className="flex flex-1 flex-col gap-1.5 p-3">
-        <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{CATEGORY_LABEL[product.category]}</span>
+        <span className="eyebrow">{CATEGORY_LABEL[product.category]}</span>
         <span className="text-[15px] font-semibold leading-tight">{product.name}</span>
         <span className="mt-auto flex items-end justify-between gap-2 pt-1.5">
-          <span className="font-display text-2xl font-bold leading-none tabular-nums">{formatPrice(product.price)}</span>
+          <span className="num text-2xl">{formatPrice(product.price)}</span>
           <ColorDots product={product} selected={0} />
         </span>
       </span>
@@ -111,7 +111,7 @@ function ProductSheet({ product, onClose }: { product: Product; onClose: () => v
 
   return (
     <Sheet open onOpenChange={open => !open && onClose()}>
-      <SheetContent side="bottom" className="space-y-5">
+      <SheetContent className="space-y-5">
         <div className={cn('relative overflow-hidden rounded-2xl bg-secondary', photos.length > 0 ? 'aspect-[3/4]' : 'mx-auto aspect-square max-w-[17rem]')}>
           <ProductMedia product={product} colorIndex={colorIndex} imageIndex={photoIndex} />
           {photos.length > 1 && (
@@ -126,8 +126,8 @@ function ProductSheet({ product, onClose }: { product: Product; onClose: () => v
                     setPhotoIndex(index);
                   }}
                   className={cn(
-                    'h-2 rounded-full transition-all',
-                    index === photoIndex ? 'w-6 bg-white shadow-md' : 'w-2 bg-white/50 hover:bg-white/80'
+                    'h-2 rounded-full transition-[width,background-color]',
+                    index === photoIndex ? 'w-6 bg-white shadow-md' : 'w-2 bg-white/50'
                   )}
                 />
               ))}
@@ -138,7 +138,7 @@ function ProductSheet({ product, onClose }: { product: Product; onClose: () => v
         <SheetHeader className="pr-0">
           <div className="flex items-start justify-between gap-3">
             <SheetTitle>{product.name}</SheetTitle>
-            <span className="shrink-0 font-display text-[1.75rem] font-bold leading-none tabular-nums">{formatPrice(product.price)}</span>
+            <span className="shrink-0 num text-[1.75rem]">{formatPrice(product.price)}</span>
           </div>
           <SheetDescription>{product.tagline}</SheetDescription>
         </SheetHeader>
@@ -221,10 +221,10 @@ export default function ShopPage() {
 
   return (
     <div className="page space-y-6">
-      <section data-tour="shop-banner" className="rounded-2xl bg-lime p-4 text-lime-foreground">
-        <p className="text-[13px] font-semibold opacity-75">{t('Merch leniwakluska')}</p>
-        <p className="mt-0.5 font-display text-[2.25rem] font-bold uppercase leading-none">{t('Noś swoją formę')}</p>
-        <p className="mt-2 text-sm font-medium opacity-80">{t('Bluzy i koszulki na trening i po nim.')}</p>
+      <section data-tour="shop-banner" className="rounded-2xl bg-card p-4">
+        <p className="eyebrow">{t('Merch leniwakluska')}</p>
+        <p className="font-poster mt-1 pt-0.5 text-[2.25rem]">{t('Noś swoją formę')}</p>
+        <p className="mt-2 text-sm text-muted-foreground">{t('Bluzy i koszulki na trening i po nim.')}</p>
       </section>
 
       <FilterChips

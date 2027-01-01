@@ -7,7 +7,6 @@ import { ShareStoryDialog } from '@/components/shared/ShareStoryDialog';
 import { Button } from '@/components/ui/button';
 import { BigNumber, EmptyState, SectionHeader } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { StatTile, Trend } from '@/components/ui/stat';
 import { PeriodNav } from '@/components/ui/period-nav';
 import { LoadError } from '@/components/ui/states';
@@ -25,6 +24,7 @@ import {
 } from '@/lib/recap';
 import { renderRecapShareImage } from '@/lib/recap-share-image';
 import { formatNumber, t } from '@/i18n';
+import { SegmentedControl } from '@/components/ui/segmented';
 
 /** Change against the previous period, in percent; nothing to say when that one was empty. */
 function change(now: number, before: number): number {
@@ -63,18 +63,19 @@ export default function RecapPage() {
 
   return (
     <div className="page space-y-6">
-      <Tabs
+      <SegmentedControl
+        data-tour="recap-period"
+        label={t('Okres')}
+        options={[
+          { value: 'week', label: t('Tydzień') },
+          { value: 'month', label: t('Miesiąc') },
+        ]}
         value={period}
-        onValueChange={value => {
-          setPeriod(value as RecapPeriod);
+        onChange={value => {
+          setPeriod(value);
           setOffset(0);
         }}
-      >
-        <TabsList data-tour="recap-period" className="grid w-full grid-cols-2">
-          <TabsTrigger value="week">{t('Tydzień')}</TabsTrigger>
-          <TabsTrigger value="month">{t('Miesiąc')}</TabsTrigger>
-        </TabsList>
-      </Tabs>
+      />
 
       <div data-tour="recap-nav">
       <PeriodNav
@@ -108,7 +109,7 @@ export default function RecapPage() {
           <div data-tour="recap-tiles" className="stagger-rise grid grid-cols-2 gap-2.5">
             <RecapTile label={t('Treningi')} value={String(totals.workouts)} now={totals.workouts} before={before.workouts} />
             <RecapTile label={t('Czas')} value={recapDuration(totals.minutes)} now={totals.minutes} before={before.minutes} />
-            <RecapTile label={t('Tonaż')} value={volume.value} unit={volume.unit} now={totals.volume} before={before.volume} />
+            <RecapTile label={t('Objętość')} value={volume.value} unit={volume.unit} now={totals.volume} before={before.volume} />
             <RecapTile label={t('Serie')} value={String(totals.sets)} now={totals.sets} before={before.sets} />
             {(totals.runs > 0 || before.runs > 0) && (
               <RecapTile label={t('Bieganie')} value={formatNumber(totals.runKm)} unit="km" now={totals.runKm} before={before.runKm} />

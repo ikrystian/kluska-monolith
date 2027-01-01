@@ -22,6 +22,7 @@ import { RUN_LIST_OMIT, useCollection, useUser } from '@/lib/db-hooks';
 import { haptic } from '@/lib/haptics';
 import { formatDecimal, plural, pluralForm, t } from '@/i18n';
 import type { BodyMeasurement, PersonalRecord, RunningSession, StravaActivity, WorkoutLog } from '@/lib/types';
+import { LoadError } from '@/components/ui/states';
 
 /* ---------- Formatting helpers ---------- */
 
@@ -107,7 +108,7 @@ const StatTabs = ({
 
 const RANGE_KEY = 'athlete-spa:summary-range';
 const DEFAULT_PRESET: Exclude<RangePreset, 'custom'> = 'month';
-const STORED_PRESETS: Exclude<RangePreset, 'custom'>[] = ['7d', '30d', 'month', 'year', 'all'];
+const STORED_PRESETS: Exclude<RangePreset, 'custom'>[] = ['7d', '30 dni', 'month', 'year', 'all'];
 
 /** The preset picked last time, so the profile opens on the period this athlete cares about. */
 function initialRange(): SummaryRange {
@@ -154,13 +155,13 @@ export function ProfileSummary() {
     [range]
   );
 
-  const { data: workoutLogs, isLoading: workoutsLoading } = useCollection<WorkoutLog>(
+  const { data: workoutLogs, isLoading: workoutsLoading, error: workoutsError, refetch: refetchWorkouts } = useCollection<WorkoutLog>(
     user ? 'workoutLogs' : null,
     { athleteId: user?.uid, status: 'completed', endTime: dateFilter },
     { sort: { endTime: -1 } }
   );
 
-  const { data: runningSessions, isLoading: runningLoading } = useCollection<RunningSession>(
+  const { data: runningSessions, isLoading: runningLoading, error: runningError, refetch: refetchRuns } = useCollection<RunningSession>(
     user ? 'runningSessions' : null,
     { ownerId: user?.uid, date: dateFilter },
     { omit: RUN_LIST_OMIT }
@@ -183,6 +184,7 @@ export function ProfileSummary() {
   );
 
   const isLoading = workoutsLoading || runningLoading || stravaLoading;
+  const failed = Boolean((workoutsError && !workoutLogs) || (runningError && !runningSessions));
 
   const summary = useMemo(() => {
     const workouts = workoutLogs ?? [];
@@ -276,6 +278,21 @@ export function ProfileSummary() {
 
   const equatorPct = (summary.runKm / EQUATOR_KM) * 100;
 
+  if (failed) {
+    return (
+      <div>
+        <SectionHeader title={t('Podsumowanie')} />
+        <LoadError
+          inline
+          onRetry={() => {
+            void refetchWorkouts();
+            void refetchRuns();
+          }}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-3">
       <SectionHeader
@@ -312,7 +329,7 @@ export function ProfileSummary() {
           isLoading={isLoading}
         />
         <StatTile
-          label={t('Tony')}
+          label={t('Objętość')}
           icon={Dumbbell}
           color={SUMMARY_COLORS.strength}
           value={<CountUp value={summary.tons} digits={1} />}
@@ -410,7 +427,7 @@ export function ProfileSummary() {
               icon={Scale}
               color={SUMMARY_COLORS.workouts}
               className="col-span-2"
-              value={summary.weightChange === null ? '–' : `${summary.weightChange > 0 ? '+' : ''}${fmtNumber(summary.weightChange, 1)}`}
+              value={summary.weightChange === null ? '—' : `${summary.weightChange > 0 ? '+' : summary.weightChange < 0 ? '−' : ''}${fmtNumber(Math.abs(summary.weightChange), 1)}`}
               unit={summary.weightChange === null ? undefined : 'kg'}
               hint={summary.weightChange === null ? t('za mało pomiarów') : t('pierwszy → ostatni pomiar')}
               isLoading={measurementsLoading}

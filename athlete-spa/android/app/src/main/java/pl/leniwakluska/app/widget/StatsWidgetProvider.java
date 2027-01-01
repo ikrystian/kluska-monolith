@@ -52,12 +52,12 @@ public class StatsWidgetProvider extends AppWidgetProvider {
     private static final int PADDING_DP = 28;
     private static final int LINE_DP = 20;
     private static final int LINE_EXTRA_DP = 18;
-    private static final int QUESTS_DP = 38;
+    private static final int QUESTS_DP = 41;
     private static final int LEVEL_DP = 19;
-    private static final int ACTION_DP = 40;
+    private static final int ACTION_DP = 56;
     private static final int SMALL_PADDING_DP = 24;
     private static final int SMALL_STREAK_DP = 40;
-    private static final int SMALL_CAPTION_DP = 15;
+    private static final int SMALL_CAPTION_DP = 17;
     private static final int SMALL_QUESTS_DP = 11;
     private static final int SMALL_LINE_DP = 16;
     private static final int SMALL_LINES_MAX = 3;
@@ -171,7 +171,7 @@ public class StatsWidgetProvider extends AppWidgetProvider {
 
     /** Nothing handed over yet, or signed out: ask to open the app. */
     private static void renderNoData(Context localized, RemoteViews views, boolean wide) {
-        views.setTextViewText(R.id.stats_widget_emoji, "🔥");
+        views.setImageViewResource(R.id.stats_widget_icon, R.drawable.ic_widget_streak);
         views.setViewVisibility(R.id.stats_widget_number, View.GONE);
         views.setViewVisibility(R.id.stats_widget_caption, View.GONE);
         views.setViewVisibility(R.id.stats_widget_quests, View.GONE);
@@ -187,7 +187,7 @@ public class StatsWidgetProvider extends AppWidgetProvider {
         Resources resources = localized.getResources();
         boolean streak = motivation.streakDays > 0;
         int number = streak ? motivation.streakDays : trainings;
-        views.setTextViewText(R.id.stats_widget_emoji, streak ? "🔥" : "💪");
+        views.setImageViewResource(R.id.stats_widget_icon, streak ? R.drawable.ic_widget_streak : R.drawable.ic_widget_training);
         int visibility = number > 0 ? View.VISIBLE : View.GONE;
         views.setViewVisibility(R.id.stats_widget_number, visibility);
         views.setViewVisibility(R.id.stats_widget_caption, visibility);

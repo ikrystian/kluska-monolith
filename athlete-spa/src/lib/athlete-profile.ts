@@ -3,6 +3,7 @@ import type { AthleteProfileData } from '@/components/social/AthleteProfileSecti
 import { apiFetch } from '@/lib/api-client';
 import type { SocialUserSummary } from '@/lib/friends';
 import type { ProfileVisibility } from '@/models/types';
+import { HttpError } from '@/lib/db-hooks';
 
 /** The person shows their training to nobody but their trainer, or only to friends. */
 export interface HiddenProfile {
@@ -21,7 +22,7 @@ async function fetchProfile(url: string): Promise<ProfileAnswer> {
   const body = await response.json().catch(() => null);
   if (response.ok && body) return body;
   if (response.status === 403 && body?.visibility) return { hiddenBy: body.visibility, user: body.user };
-  throw new Error(`Failed to fetch: ${response.status}`);
+  throw new HttpError(response.status, response.statusText);
 }
 
 /** Training profile of an athlete, as far as they show it to the caller. */

@@ -11,6 +11,9 @@ import { useToast } from '@/hooks/use-toast';
 import { Workout } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { formatDate, t } from '@/i18n';
+import { Label } from '@/components/ui/label';
+import { DayTile } from '@/components/ui/day-tile';
+import { weekdayLabel } from '@/lib/weekdays';
 
 interface ScheduleWorkoutDialogProps {
     workout: Workout;
@@ -105,18 +108,11 @@ export function ScheduleWorkoutDialog({
 
             await createDoc('plannedWorkouts', plannedWorkout);
 
-            toast({
-                title: t('Sukces'),
-                description: t('Trening został zaplanowany'),
-            });
+            toast({ title: t('Trening został zaplanowany'), variant: 'success' });
             onOpenChange(false);
         } catch (error) {
             console.error('Error scheduling workout:', error);
-            toast({
-                title: t('Błąd'),
-                description: t('Nie udało się zaplanować treningu'),
-                variant: 'destructive',
-            });
+            toast({ title: t('Nie udało się zaplanować treningu'), variant: 'destructive' });
         }
     };
 
@@ -124,12 +120,6 @@ export function ScheduleWorkoutDialog({
         const newDate = new Date(currentMonthDate);
         newDate.setMonth(newDate.getMonth() + increment);
         setCurrentMonthDate(newDate);
-    };
-
-    // Helper to format day name (e.g., "PON")
-    const formatDayName = (date: Date) => {
-        const dayName = formatDate(date, 'EEE');
-        return dayName.toUpperCase().replace('.', '');
     };
 
     return (
@@ -159,7 +149,7 @@ export function ScheduleWorkoutDialog({
                 <div
                     ref={scrollContainerRef}
                     className={cn(
-                        "flex overflow-x-auto pb-4 px-5 gap-2 scrollbar-hide snap-x cursor-grab active:cursor-grabbing",
+                        "flex overflow-x-auto pb-4 px-5 gap-2 scrollbar-hide snap-x scroll-px-5 cursor-grab active:cursor-grabbing",
                         isDragging && "snap-none" // Disable snap while dragging for smoothness
                     )}
                     style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
@@ -171,65 +161,41 @@ export function ScheduleWorkoutDialog({
                     {daysInMonth.map((date) => {
                         const isSelected = isSameDay(date, selectedDate);
                         return (
-                            <button
+                            <DayTile
                                 key={date.toISOString()}
-                                onClick={() => setSelectedDate(date)}
-                                type="button"
                                 aria-pressed={isSelected}
-                                className={cn(
-                                    'press-card flex h-20 min-w-16 snap-start flex-col items-center justify-center gap-1 rounded-xl',
-                                    isSelected ? 'bg-foreground text-background' : 'bg-secondary text-muted-foreground'
-                                )}
-                            >
-                                <span className="num text-[1.625rem]">{format(date, 'd')}</span>
-                                <span className="text-xs font-semibold">{formatDayName(date)}</span>
-                            </button>
+                                selected={isSelected}
+                                onClick={() => setSelectedDate(date)}
+                                label={weekdayLabel(date)}
+                                value={format(date, 'd')}
+                            />
                         );
                     })}
                 </div>
 
-                {/* Time Picker */}
-                <div className="flex items-center justify-center gap-3 px-5 py-2">
-                    <div className="relative">
-                        <Input
-                            type="text"
-                            inputMode="numeric"
-                            value={hour}
-                            onChange={(e) => {
-                                let val = e.target.value.replace(/\D/g, '');
-                                if (val.length > 2) val = val.slice(0, 2);
-                                if (parseInt(val) > 23) val = '23';
-                                setHour(val);
-                            }}
-                            onBlur={() => setHour(hour.padStart(2, '0'))}
-                            className="num h-16 w-24 text-center text-[2rem]"
-                        />
-                    </div>
-                    <span className="num text-[2rem] text-muted-foreground">:</span>
-                    <div className="relative">
-                        <Input
-                            type="text"
-                            inputMode="numeric"
-                            value={minute}
-                            onChange={(e) => {
-                                let val = e.target.value.replace(/\D/g, '');
-                                if (val.length > 2) val = val.slice(0, 2);
-                                if (parseInt(val) > 59) val = '59';
-                                setMinute(val);
-                            }}
-                            onBlur={() => setMinute(minute.padStart(2, '0'))}
-                            className="num h-16 w-24 text-center text-[2rem]"
-                        />
-                    </div>
+                <div className="px-5">
+                    <Label htmlFor="schedule-time" className="mb-2 block">{t('Godzina')}</Label>
+                    <Input
+                        id="schedule-time"
+                        type="time"
+                        value={`${hour}:${minute}`}
+                        onChange={event => {
+                            const [h, m] = event.target.value.split(':');
+                            if (!h || !m) return;
+                            setHour(h);
+                            setMinute(m);
+                        }}
+                    />
                 </div>
 
                 <div className="p-5 pt-3">
                     <Button
                         onClick={handleSchedule}
-                        disabled={!selectedDate || isLoading}
+                        disabled={!selectedDate}
+                        loading={isLoading}
                         className="w-full"
                     >
-                        {isLoading ? t('Planowanie...') : t('Zaplanuj trening')}
+                        {t('Zaplanuj trening')}
                     </Button>
                 </div>
             </DialogContent>

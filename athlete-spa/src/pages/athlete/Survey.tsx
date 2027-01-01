@@ -5,12 +5,13 @@ import { useCollection, useCreateDoc, useDoc, useUser } from '@/lib/db-hooks';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Textarea } from '@/components/ui/textarea';
-import { NotFound } from '@/components/ui/states';
-import { EmptyState } from '@/components/ui/section';
+import { NotFound, ScreenLoadError } from '@/components/ui/states';
+import { EmptyState, ScreenTitle } from '@/components/ui/section';
 import { useToast } from '@/hooks/use-toast';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
+import { choiceClass } from '@/components/ui/choice-card';
 
 interface SurveyQuestion {
   id: string;
@@ -42,8 +43,8 @@ export default function AthleteSurveyPage() {
   const { toast } = useToast();
   const { createDoc, isLoading: saving } = useCreateDoc();
 
-  const { data: survey, isLoading } = useDoc<Survey>('surveys', id ?? null);
-  const { data: responses, isLoading: responsesLoading, refetch } = useCollection<SurveyResponseRow>(
+  const { data: survey, isLoading, error, refetch } = useDoc<Survey>('surveys', id ?? null);
+  const { data: responses, isLoading: responsesLoading, refetch: refetchResponses } = useCollection<SurveyResponseRow>(
     user && id ? 'surveyResponses' : null,
     user && id ? { surveyId: id, athleteId: user.uid } : undefined
   );
@@ -70,13 +71,15 @@ export default function AthleteSurveyPage() {
     );
   }
 
-  if (!survey) {
+if (error && !survey) return <ScreenLoadError onRetry={refetch} />;
+
+    if (!survey) {
     return (
       <NotFound
         title={t('Nie znaleziono ankiety')}
         description={t('Ta ankieta nie istnieje albo nie jest przypisana do Ciebie.')}
         backTo="/athlete/dashboard"
-        backLabel={t('Wróć do pulpitu')}
+        backLabel={t('Wróć na Dziś')}
       />
     );
   }
@@ -112,7 +115,7 @@ export default function AthleteSurveyPage() {
       });
       haptic('success');
       setSent(true);
-      refetch();
+      refetchResponses();
     } catch (error) {
       toast({
         title: t('Nie udało się wysłać ankiety'),
@@ -126,8 +129,8 @@ export default function AthleteSurveyPage() {
     <div className="page space-y-4">
 
       <header data-tour="survey-header">
-        <p className="text-xs font-semibold text-primary">{t('Ankieta od trenera · {name}', { name: survey.trainerName })}</p>
-        <h1 className="mt-1 font-headline text-3xl font-bold leading-tight tracking-tight">{survey.title}</h1>
+        <p className="eyebrow">{t('Ankieta od trenera · {name}', { name: survey.trainerName })}</p>
+        <ScreenTitle as="h1" variant="text" className="mt-1">{survey.title}</ScreenTitle>
         {survey.description && <p className="mt-2 text-sm text-muted-foreground">{survey.description}</p>}
       </header>
 
@@ -156,9 +159,9 @@ export default function AthleteSurveyPage() {
             return (
             <fieldset
               key={question.id}
-              className={cn('space-y-2.5 rounded-2xl bg-card p-4', invalid && 'ring-1 ring-destructive')}
+              className={cn('rounded-2xl bg-card p-4 [&>legend+*]:clear-both', invalid && 'ring-1 ring-destructive')}
             >
-              <legend className="px-0 text-[15px] font-semibold leading-snug">
+              <legend className="float-left mb-2.5 w-full px-0 text-[15px] font-semibold leading-snug">
                 {index + 1}. {question.text}
                 {question.required && <span className="ml-1 text-destructive">*</span>}
               </legend>
@@ -198,17 +201,17 @@ export default function AthleteSurveyPage() {
                           setAnswers(prev => ({ ...prev, [question.id]: option }));
                         }}
                         className={cn(
-                          'press-card flex w-full items-center gap-3 rounded-xl border px-3.5 py-3 text-left text-sm font-medium transition-colors',
-                          selected ? 'border-primary bg-primary/10' : 'border-border/60 bg-background active:bg-secondary'
+                          'press-card flex w-full items-center gap-3 px-3.5 py-3 text-left text-sm font-medium',
+                          choiceClass(selected)
                         )}
                       >
                         <span
                           className={cn(
                             'grid h-4 w-4 shrink-0 place-items-center rounded-full border',
-                            selected ? 'border-primary' : 'border-muted-foreground/50'
+                            selected ? 'border-foreground' : 'border-input'
                           )}
                         >
-                          {selected && <span className="h-2 w-2 rounded-full bg-primary" />}
+                          {selected && <span className="h-2 w-2 rounded-full bg-foreground" />}
                         </span>
                         {option}
                       </button>
@@ -227,8 +230,8 @@ export default function AthleteSurveyPage() {
           })}
 
           <div className="pt-2">
-            <Button data-tour="survey-submit" type="submit" size="lg" className="h-12 w-full" disabled={saving}>
-              {saving ? t('Wysyłanie…') : t('Wyślij odpowiedzi')}
+            <Button data-tour="survey-submit" type="submit" className="w-full" loading={saving}>
+              {t('Wyślij odpowiedzi')}
             </Button>
             {attempted && (missingRequired.length > 0 || nothingAnswered) && (
               <p role="alert" className="mt-2 text-center text-sm font-medium text-destructive">

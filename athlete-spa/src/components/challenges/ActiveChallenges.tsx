@@ -80,7 +80,7 @@ export function ActiveChallenges({
         ? plural(invites.length, 'wyzwanie biegowe', 'wyzwania biegowe', 'wyzwań biegowych')
         : plural(races.length, 'trwający wyścig', 'trwające wyścigi', 'trwających wyścigów');
     return (
-      <section className="relative isolate overflow-hidden rounded-3xl bg-neutral-900 shadow-lg shadow-black/20">
+      <section className="relative isolate overflow-hidden rounded-2xl bg-neutral-900">
         <PhotoBackdrop src={runnersPhoto} focus="42% 50%" />
         <span
           aria-hidden
@@ -95,9 +95,9 @@ export function ActiveChallenges({
             </div>
             <Link
               to="/athlete/challenges"
-              className="row-tap inline-flex shrink-0 items-center gap-1 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold backdrop-blur-sm"
+              className="press hit font-label -my-2 inline-flex shrink-0 items-center gap-1 py-2 text-[11px] font-semibold text-white/80"
             >
-              {t('Wszystko')}
+              {t('Wszystkie')}
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>

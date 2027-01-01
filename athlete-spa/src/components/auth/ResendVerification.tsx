@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Loader2, MailCheck } from 'lucide-react';
+import { MailCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { apiFetch } from '@/lib/api-client';
@@ -21,19 +21,14 @@ export function ResendVerification({ email }: { email: string }) {
       if (!response.ok) throw new Error(data.error);
       toast({ title: t('Wysłano'), description: data.message });
     } catch (error: any) {
-      toast({
-        title: t('Błąd'),
-        description: error.message || t('Nie udało się wysłać linku. Spróbuj ponownie.'),
-        variant: 'destructive',
-      });
+      toast({ title: error.message || t('Nie udało się wysłać linku. Spróbuj ponownie.'), variant: 'destructive' });
     } finally {
       setIsSending(false);
     }
   };
 
   return (
-    <Button type="button" variant="outline" className="h-12 w-full" onClick={resend} disabled={isSending}>
-      {isSending ? <Loader2 className="h-4 w-4 animate-spin" /> : <MailCheck className="h-4 w-4" />}
+    <Button type="button" variant="outline" className="w-full" onClick={resend} loading={isSending}>{!isSending && <MailCheck className="h-4 w-4" />}
       {t('Wyślij link aktywacyjny ponownie')}
     </Button>
   );

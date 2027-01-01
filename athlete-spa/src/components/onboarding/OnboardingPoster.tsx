@@ -46,7 +46,7 @@ export function OnboardingPoster({ data, step }: { data: OnboardingState; step: 
 
       <div className="relative flex items-center gap-2.5 px-6 pt-[calc(1.5rem+env(safe-area-inset-top))]">
         <img src={logoMark} alt="" className="h-8 w-auto" />
-        <span className="font-display text-lg font-bold uppercase tracking-wide">#leniwakluska</span>
+        <span className="text-lg font-semibold">#leniwakluska</span>
       </div>
 
       <div className="relative mt-auto px-6">

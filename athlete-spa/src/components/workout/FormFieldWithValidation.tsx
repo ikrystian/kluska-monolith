@@ -1,6 +1,5 @@
 import React from 'react';
 import { Label } from '@/components/ui/label';
-import { AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface FormFieldWithValidationProps {
@@ -33,9 +32,8 @@ export function FormFieldWithValidation({
                 <p className="text-xs text-muted-foreground">{hint}</p>
             )}
             {showError && (
-                <p className="text-xs text-destructive flex items-center gap-1 animate-in slide-in-from-top-1 fade-in duration-200">
-                    <AlertCircle className="h-3 w-3" />
-                    {error}
+                <p className="text-xs font-medium text-destructive">
+                              {error}
                 </p>
             )}
         </div>

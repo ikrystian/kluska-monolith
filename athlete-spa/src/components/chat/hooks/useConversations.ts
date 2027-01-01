@@ -21,7 +21,7 @@ export function useConversations() {
     const { user } = useUser();
     const enabled = Boolean(user?.uid && !user.isGuest);
 
-    const { data, isLoading, mutate } = useSWR<Conversation[]>(enabled ? CONVERSATIONS_KEY : null, swrFetcher, {
+    const { data, error, isLoading, mutate } = useSWR<Conversation[]>(enabled ? CONVERSATIONS_KEY : null, swrFetcher, {
         refreshInterval: 20_000,
     });
 
@@ -72,6 +72,7 @@ export function useConversations() {
     return {
         conversations: data ?? null,
         isLoading: enabled && isLoading && !data,
+        failed: Boolean(error) && !data,
         refetch: () => void mutate(),
         patchList,
         upsert,

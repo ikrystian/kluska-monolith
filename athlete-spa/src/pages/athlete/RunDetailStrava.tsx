@@ -3,7 +3,7 @@
 import { apiFetch } from '@/lib/api-client';
 import { lazy, Suspense, useState, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import { ExternalLink, MessageCircle, ThumbsUp, Users, CloudOff } from 'lucide-react';
+import { ExternalLink, MessageCircle, ThumbsUp, Users, Footprints } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { SectionHeader } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -34,7 +34,7 @@ import { useCollection, useUser } from '@/lib/db-hooks';
 import { elevationProfile, secondHalfDelta, trackFromStreams } from '@/lib/run-insights';
 import type { StravaActivity } from '@/lib/types';
 import { PaceDistribution } from '@/components/running/PaceDistribution';
-import { NotFound } from '@/components/ui/states';
+import { NotFound, ScreenLoadError } from '@/components/ui/states';
 import { useHeaderTitle } from '@/contexts/HeaderTitleContext';
 import { formatNumber, plural, t } from '@/i18n';
 
@@ -100,7 +100,9 @@ export default function RunDetailStravaPage() {
   const [activity, setActivity] = useState<StravaDetailedActivity | null>(null);
   const [streams, setStreams] = useState<StravaStreams | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [notFound, setNotFound] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const retry = () => setAttempt(count => count + 1);
 
   useHeaderTitle(activity?.name);
   const { data: records } = useRunRecords(activityId ?? null, 'strava');
@@ -110,25 +112,25 @@ export default function RunDetailStravaPage() {
 
     const fetchActivityDetails = async () => {
       setIsLoading(true);
-      setError(null);
+      setNotFound(false);
       try {
         const response = await apiFetch(`/api/strava/activity/${activityId}`);
         if (!response.ok) {
-          throw new Error(t('Nie udało się pobrać szczegółów aktywności: {status}', { status: response.status }));
+          setNotFound(response.status === 404);
+          throw new Error(`Failed to fetch: ${response.status}`);
         }
         const data = await response.json();
         setActivity(data.data);
         setStreams(data.streams ?? null);
       } catch (err) {
         console.error('Error fetching activity:', err);
-        setError(err instanceof Error ? err.message : t('Nieznany błąd'));
       } finally {
         setIsLoading(false);
       }
     };
 
     fetchActivityDetails();
-  }, [activityId]);
+  }, [activityId, attempt]);
 
   const routePolyline = activity?.map?.polyline || activity?.map?.summary_polyline;
 
@@ -203,12 +205,14 @@ export default function RunDetailStravaPage() {
 
   if (isLoading) return <RunDetailSkeleton />;
 
+  if (!activity && !notFound) return <ScreenLoadError onRetry={retry} />;
+
   if (!activity) {
     return (
       <NotFound
-        icon={CloudOff}
-        title={t('Błąd podczas ładowania')}
-        description={error ?? undefined}
+        icon={Footprints}
+        title={t('Nie znaleziono biegu')}
+        description={t('Nie można załadować szczegółów tego biegu.')}
         backTo="/athlete/running"
         backLabel={t('Wróć do biegów')}
       />
@@ -224,8 +228,8 @@ export default function RunDetailStravaPage() {
   };
 
   const extras = [
-    ...(activity.average_heartrate ? [{ label: t('Puls średni'), value: String(Math.round(activity.average_heartrate)), unit: 'bpm' }] : []),
-    ...(activity.max_heartrate ? [{ label: t('Puls maks.'), value: String(Math.round(activity.max_heartrate)), unit: 'bpm' }] : []),
+    ...(activity.average_heartrate ? [{ label: t('Śr. tętno'), value: String(Math.round(activity.average_heartrate)), unit: t('ud./min') }] : []),
+    ...(activity.max_heartrate ? [{ label: t('Maks. tętno'), value: String(Math.round(activity.max_heartrate)), unit: t('ud./min') }] : []),
     ...(activity.calories ? [{ label: t('Kalorie'), value: formatNumber(Math.round(activity.calories)), unit: 'kcal' }] : []),
     ...(activity.max_speed ? [{ label: t('Maks. tempo'), value: formatPaceSec(1000 / activity.max_speed), unit: '/km' }] : []),
     // i18n-ignore
@@ -297,7 +301,7 @@ export default function RunDetailStravaPage() {
         )}
         <Button asChild variant="secondary" className="w-full">
           <a href={`https://www.strava.com/activities/${activity.id}`} target="_blank" rel="noopener noreferrer">
-            {t('Zobacz na Strava')} <ExternalLink />
+            {t('Zobacz w Stravie')} <ExternalLink />
           </a>
         </Button>
       </section>

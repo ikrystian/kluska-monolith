@@ -26,7 +26,7 @@ export const TOURS: TourDef[] = [
       {
         target: 'week-strip',
         title: t('Twój tydzień'),
-        body: t('Limonkowe kółko to zrobiony trening, pomarańczowa obwódka to zaplanowany. Dotknij paska, aby otworzyć kalendarz.'),
+        body: t('Kreska pod dniem oznacza trening: pełna to zrobiony, pusta to zaplanowany. Dotknij paska, aby otworzyć kalendarz.'),
       },
       {
         target: 'today-hero',
@@ -56,12 +56,12 @@ export const TOURS: TourDef[] = [
       {
         target: 'dashboard-nutrition',
         title: t('Jedzenie'),
-        body: t('Ile kcal zostało na dziś albo ile już zjedzono. „Posiłek” dopisuje wpis od razu, a dotknięcie liczby otwiera dzienniczek.'),
+        body: t('Ile kcal zostało na dziś albo ile już zjedzono. „Posiłek” dopisuje wpis od razu, a dotknięcie liczby otwiera dziennik.'),
       },
       {
         target: 'dashboard-hydration',
         title: t('Nawodnienie'),
-        body: t('Ile wody wypiłeś względem dziennego celu. Dotknij kafla, aby przejść do szczegółów.'),
+        body: t('Ile wody już za Tobą względem dziennego celu. Dotknij kafla, aby przejść do szczegółów.'),
       },
       {
         target: 'dashboard-upcoming',
@@ -170,28 +170,28 @@ export const TOURS: TourDef[] = [
     steps: [
       {
         target: 'diet-hero',
-        title: t('Twój jadłospis'),
-        body: t('Tu mieszka plan diety od trenera, rozpisany na dni i posiłki. Bez planu też skorzystasz z przepisów i dzienniczka.'),
+        title: t('Twój plan diety'),
+        body: t('Tu mieszka plan diety od trenera, rozpisany na dni i posiłki. Bez planu też skorzystasz z przepisów i dziennika.'),
       },
       {
         target: 'diet-diary',
         title: t('Dzisiejszy bilans'),
-        body: t('Kalorie zjedzone dziś na tle celu. Dotknij, aby otworzyć dzienniczek i dopisać posiłek.'),
+        body: t('Kalorie zjedzone dziś na tle celu. Dotknij, aby otworzyć dziennik i dopisać posiłek.'),
       },
       {
         target: 'diet-days',
         title: t('Dni planu'),
-        body: t('Przełączaj dni, aby zobaczyć ich posiłki. Zjedzony posiłek dodasz do dzienniczka przyciskiem na jego karcie.'),
+        body: t('Przełączaj dni, aby zobaczyć ich posiłki. Zjedzony posiłek dodasz do dziennika przyciskiem na jego karcie.'),
       },
       {
         target: 'diet-day',
         title: t('Posiłki dnia'),
-        body: t('Podsumowanie wybranego dnia i jego posiłki. „Zjedzone” dopisuje posiłek z planu do dzienniczka, a składniki rozwiniesz na karcie.'),
+        body: t('Podsumowanie wybranego dnia i jego posiłki. „Zjedzone” dopisuje posiłek z planu do dziennika, a składniki rozwiniesz na karcie.'),
       },
       {
         target: 'diet-recipes',
         title: t('Przepisy'),
-        body: t('Dania z policzonymi kaloriami i makro. Plus na kafelku dodaje danie do Twojego jadłospisu.'),
+        body: t('Dania z policzonymi kaloriami i makro. Plus na kafelku dodaje danie do dziennika.'),
       },
       {
         target: 'diet-shopping',
@@ -274,7 +274,7 @@ export const TOURS: TourDef[] = [
       {
         target: 'discover-layout',
         title: t('Układ zdjęć'),
-        body: t('Przełącz, jak mają wyglądać zdjęcia i filmy społeczności: siatka, karty albo listy.'),
+        body: t('Przełącz, jak mają wyglądać zdjęcia i filmy: siatka albo posty.'),
       },
       {
         target: 'discover-posts',
@@ -579,7 +579,7 @@ export const TOURS: TourDef[] = [
       {
         target: 'habits-list',
         title: t('Twoje nawyki'),
-        body: t('Każdy nawyk ma kartę z dniami. Dotknij dnia, aby go odhaczyć, a przycisk „Opcje” na karcie edytuje nawyk albo go usuwa.'),
+        body: t('Każdy nawyk ma kartę z dniami. Dotknij dnia, aby go odhaczyć. Trzy kropki na karcie otwierają edycję i usuwanie.'),
       },
     ],
   },
@@ -611,7 +611,7 @@ export const TOURS: TourDef[] = [
       {
         target: 'progress-top',
         title: t('Najwięcej objętości'),
-        body: t('Ćwiczenia, w których podniosłeś najwięcej kilogramów w wybranym okresie.'),
+        body: t('Ćwiczenia z największą objętością w wybranym okresie.'),
       },
     ],
   },
@@ -638,7 +638,7 @@ export const TOURS: TourDef[] = [
       {
         target: 'calendar-agenda',
         title: t('Wybrany dzień'),
-        body: t('Treningi i sesje z dnia, który wybrałeś w kalendarzu. Dotknij wpisu, aby zobaczyć szczegóły.'),
+        body: t('Treningi i sesje z dnia zaznaczonego w kalendarzu. Dotknij wpisu, aby zobaczyć szczegóły.'),
       },
     ],
   },
@@ -649,18 +649,18 @@ export const TOURS: TourDef[] = [
     steps: [
       {
         target: 'goals-hero',
-        title: t('Poziom i punkty'),
-        body: t('Twój poziom i punkty zdobywane za aktywność w aplikacji.'),
+        title: t('Poziom i XP'),
+        body: t('Twój poziom i XP zdobywane za aktywność w aplikacji.'),
       },
       {
         target: 'goals-checkin',
-        title: t('Dzienny Check-in'),
-        body: t('Zaglądaj codziennie i odbieraj punkty za check-in. Kolejne dni z rzędu budują serię.'),
+        title: t('Dzienny check-in'),
+        body: t('Zaglądaj codziennie i odbieraj XP za check-in. Kolejne dni z rzędu budują serię.'),
       },
       {
         target: 'goals-tabs',
         title: t('Cele, osiągnięcia, nagrody, ranking'),
-        body: t('Wszystko w jednym miejscu: Twoje cele, odznaki i trofea, sklep nagród za FitCoins oraz ranking. Każdą zakładkę pokażemy osobno.'),
+        body: t('Wszystko w jednym miejscu: Twoje cele, osiągnięcia i trofea, sklep nagród za FitCoiny oraz ranking. Każdą zakładkę pokażemy osobno.'),
       },
       {
         target: 'goals-list',
@@ -677,12 +677,12 @@ export const TOURS: TourDef[] = [
       {
         target: 'goals-tabs',
         title: t('Osiągnięcia'),
-        body: t('Ta zakładka pokazuje, co już zdobyłeś, oraz Twoje trofea. Inne widoki przełączysz u góry.'),
+        body: t('Ta zakładka pokazuje zdobyte osiągnięcia i Twoje trofea. Inne widoki przełączysz u góry.'),
       },
       {
         target: 'goals-tracks',
         title: t('Ścieżki osiągnięć'),
-        body: t('Osiągnięcia pogrupowane w ścieżki z postępem. Licznik u góry pokazuje, ile już zdobyłeś.'),
+        body: t('Osiągnięcia pogrupowane w ścieżki z postępem. Licznik u góry pokazuje, ile już masz.'),
       },
       {
         target: 'goals-trophies',
@@ -699,12 +699,12 @@ export const TOURS: TourDef[] = [
       {
         target: 'goals-tabs',
         title: t('Nagrody'),
-        body: t('Zakładka, w której wymienisz FitCoins zdobyte w treningach i aktywności.'),
+        body: t('Zakładka, w której wymienisz FitCoiny zdobyte w treningach i aktywności.'),
       },
       {
         target: 'goals-rewards',
         title: t('Dostępne nagrody'),
-        body: t('Nagrody do wymiany za FitCoins. Wymiana odejmuje je z Twojego salda, które widzisz w nagłówku.'),
+        body: t('Nagrody do wymiany za FitCoiny. Wymiana odejmuje je z Twojego salda, które widzisz w nagłówku.'),
       },
     ],
   },
@@ -785,7 +785,7 @@ export const TOURS: TourDef[] = [
       {
         target: 'challenges-sent',
         title: t('Czekają na odpowiedź'),
-        body: t('Wyzwania, które wysłałeś. Wyścig wystartuje, gdy znajomy je przyjmie.'),
+        body: t('Wysłane przez Ciebie wyzwania. Wyścig wystartuje, gdy znajomy je przyjmie.'),
       },
       {
         target: 'challenges-history',
@@ -1099,8 +1099,8 @@ export const TOURS: TourDef[] = [
     steps: [
       {
         target: 'kz-header',
-        title: t('Strefa wiedzy'),
-        body: t('Porady o treningu, odżywianiu i regeneracji. Ołówek w rogu otwiera zarządzanie artykułami.'),
+        title: t('Baza wiedzy'),
+        body: t('Porady o treningu, odżywianiu i regeneracji od trenerów.'),
       },
       {
         target: 'kz-search',
@@ -1279,12 +1279,12 @@ export const TOURS: TourDef[] = [
       {
         target: 'recap-tiles',
         title: t('Liczby okresu'),
-        body: t('Treningi, czas, tonaż, serie i inne wskaźniki. Pod każdą liczbą widzisz porównanie z poprzednim okresem.'),
+        body: t('Treningi, czas, objętość, serie i inne wskaźniki. Pod każdą liczbą widzisz porównanie z poprzednim okresem.'),
       },
       {
         target: 'recap-lifted',
         title: t('Najwięcej kilogramów'),
-        body: t('Ćwiczenia, w których podniosłeś najwięcej w tym okresie.'),
+        body: t('Ćwiczenia z największą objętością w tym okresie.'),
       },
       {
         target: 'recap-share',
@@ -1321,7 +1321,7 @@ export const TOURS: TourDef[] = [
       {
         target: 'run-splits',
         title: t('Kilometry'),
-        body: t('Tempo na każdym kilometrze. Pozwala znaleźć miejsca, w których zwolniłeś albo przyspieszyłeś.'),
+        body: t('Tempo na każdym kilometrze. Widać, gdzie spadało, a gdzie rosło.'),
       },
     ],
   },
@@ -1343,7 +1343,7 @@ export const TOURS: TourDef[] = [
       {
         target: 'run-strava-extra',
         title: t('Dane ze Stravy'),
-        body: t('Dodatkowe informacje z Stravy przy tej aktywności.'),
+        body: t('Dodatkowe informacje ze Stravy przy tej aktywności.'),
       },
     ],
   },
@@ -1495,7 +1495,7 @@ export const TOURS: TourDef[] = [
       {
         target: 'trainer-facts',
         title: t('Szybkie dane'),
-        body: t('Najważniejsze dane o trenerze po lewej, a przyciski po prawej.'),
+        body: t('Najważniejsze dane o trenerze i przyciski do kontaktu.'),
       },
       {
         target: 'trainer-contact',

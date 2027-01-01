@@ -8,6 +8,7 @@ import { getScreenTitle } from '@/lib/athlete-nav';
 import { useSnow } from '@/hooks/useSnow';
 import { cn } from '@/lib/utils';
 import { FrostSparkle, WinterAmbientGlow } from '@/components/winter/WinterAccents';
+import { BrandTitle } from '@/components/BrandTitle';
 
 // Same modules as the routes in App.tsx, so each is still one shared chunk.
 const MenuPage = lazy(() => import('@/pages/athlete/Menu'));
@@ -70,11 +71,8 @@ export function SidePane({ path }: { path: string }) {
         )}
       >
         <div className="flex h-[var(--header-h)] items-center px-4">
-          <h2 className="inline-flex min-w-0 items-center gap-1.5 font-display text-[1.75rem] font-bold uppercase leading-none">
-            <span className="truncate">
-              <span className="text-volt">#</span>
-              {title}
-            </span>
+          <h2 className="@container flex min-w-0 flex-1 items-center gap-1.5">
+            {title && <BrandTitle key={path} text={title} />}
             {snow && <FrostSparkle className="h-3.5 w-3.5 shrink-0 text-sky-400/80 dark:text-sky-200/80" />}
           </h2>
         </div>

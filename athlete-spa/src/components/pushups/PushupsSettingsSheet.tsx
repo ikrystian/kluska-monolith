@@ -11,11 +11,14 @@ import { isLocalRemindersSupported, syncPushupReminders } from '@/lib/local-remi
 import { isProximityAvailable } from '@/lib/pushups/proximity';
 import { REST_OPTIONS, usePushupSettings, type PushupRestSetting } from '@/lib/pushups/settings';
 import { formatDate, t } from '@/i18n';
+import { GroupHeader } from '@/components/ui/section';
+import { choiceClass } from '@/components/ui/choice-card';
+import { WEEKDAYS_SHORT } from '@/lib/weekdays';
 
 /** ISO weekdays, Monday first; labels from a known Monday so they follow the app language. */
 const WEEKDAYS = [1, 2, 3, 4, 5, 6, 7].map(isoDay => ({
   isoDay,
-  label: formatDate(new Date(2024, 0, isoDay), 'EEEEEE'),
+  label: WEEKDAYS_SHORT[isoDay - 1],
 }));
 
 function restLabel(rest: PushupRestSetting): string {
@@ -25,7 +28,7 @@ function restLabel(rest: PushupRestSetting): string {
 function Group({ label, children, note }: { label: string; children: ReactNode; note?: string }) {
   return (
     <section className="mt-6">
-      <p className="eyebrow mb-2">{label}</p>
+      <GroupHeader title={label} />
       {children}
       {note && <p className="mt-2 text-xs text-muted-foreground">{note}</p>}
     </section>
@@ -89,18 +92,15 @@ export function PushupsSettingsSheet({ open, onOpenChange }: { open: boolean; on
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="bottom"
-        className="mx-auto max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5"
-      >
-        <SheetHeader className="text-left">
+      <SheetContent>
+        <SheetHeader>
           <p className="eyebrow">{t('Zapisane na tym urządzeniu.')}</p>
-          <SheetTitle className="font-display text-[1.75rem] font-extrabold uppercase leading-none">{t('Ustawienia pompek')}</SheetTitle>
+          <SheetTitle>{t('Ustawienia pompek')}</SheetTitle>
           <SheetDescription className="sr-only">{t('Liczenie, przerwy, dźwięk i przypomnienia')}</SheetDescription>
         </SheetHeader>
 
         <Group label={t('Liczenie powtórzeń')}>
-          <div className="divide-y divide-border border-y border-border" role="radiogroup" aria-label={t('Liczenie powtórzeń')}>
+          <div className="space-y-2" role="radiogroup" aria-label={t('Liczenie powtórzeń')}>
             {methods.map(option => {
               const active = settings.countMethod === option.id;
               const disabled = option.id === 'proximity' && !proximity;
@@ -115,19 +115,18 @@ export function PushupsSettingsSheet({ open, onOpenChange }: { open: boolean; on
                     haptic('tap');
                     update({ countMethod: option.id });
                   }}
-                  className="row-tap relative flex w-full items-center gap-3 py-3 text-left disabled:opacity-45"
+                  className={cn('press-card flex w-full items-center gap-3 p-3 text-left disabled:opacity-50', choiceClass(active))}
                 >
-                  {active && <span aria-hidden className="absolute inset-y-0 -left-5 w-[3px] bg-primary" />}
-                  <option.icon className={cn('h-5 w-5 shrink-0', active ? 'text-primary' : 'text-muted-foreground')} />
+                  <option.icon className={cn('h-5 w-5 shrink-0', active ? 'text-foreground' : 'text-muted-foreground')} />
                   <span className="min-w-0 flex-1">
                     <span className="block text-[15px] font-semibold">{option.title}</span>
                     <span className="block text-xs text-muted-foreground">{option.text}</span>
                   </span>
                   <span
                     aria-hidden
-                    className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-full border-2', active ? 'border-primary' : 'border-border')}
+                    className={cn('grid h-5 w-5 shrink-0 place-items-center rounded-full border-2', active ? 'border-foreground' : 'border-input')}
                   >
-                    {active && <span className="h-2.5 w-2.5 rounded-full bg-primary" />}
+                    {active && <span className="h-2.5 w-2.5 rounded-full bg-foreground" />}
                   </span>
                 </button>
               );

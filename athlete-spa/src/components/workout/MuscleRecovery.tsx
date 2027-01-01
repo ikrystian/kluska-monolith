@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { formatDistanceToNow } from 'date-fns';
-import { PersonStanding, X, Sparkles } from 'lucide-react';
+import { PersonStanding, X } from 'lucide-react';
 import { RowChevron } from '@/components/ui/pill';
 import { cn } from '@/lib/utils';
 import type { WorkoutLog } from '@/lib/types';
@@ -12,6 +12,7 @@ import { dateLocale, formatDate, inSentence, t, tc, tv } from '@/i18n';
 import { SectionHeader } from '@/components/ui/section';
 import { Chip } from '@/components/ui/filter-chips';
 import { Progress } from '@/components/ui/progress';
+import { Badge } from '@/components/ui/badge';
 
 const VIEW_STORAGE_KEY = 'athlete-spa:muscle-recovery-view';
 
@@ -67,10 +68,7 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
           <span className="flex items-center gap-2">
             {t('Regeneracja')}
             {fresh.length === areas.length && (
-              <span className="font-label inline-flex items-center gap-0.5 rounded-sm bg-volt px-1 py-0.5 text-[9px] font-bold text-background">
-                <Sparkles className="h-2.5 w-2.5" />
-                100%
-              </span>
+              <Badge variant="volt">100%</Badge>
             )}
           </span>
         }
@@ -110,7 +108,7 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
               { cls: 'bg-food', label: tc('status mięśnia', 'Regeneracja') },
               { cls: 'bg-volt/45', label: tc('gotowość mięśnia', 'Gotowe') },
             ].map(item => (
-              <span key={item.label} className="font-label flex items-center gap-1.5 text-[9px] font-bold text-muted-foreground">
+              <span key={item.label} className="font-label flex items-center gap-1.5 text-[11px] font-bold text-muted-foreground">
                 <span className={cn('h-2.5 w-2.5 rounded-[2px]', item.cls)} />
                 {item.label}
               </span>
@@ -159,7 +157,7 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
               <p className={cn('eyebrow', getReadinessColor(selectedArea.ready).twText)}>
                 {getReadinessColor(selectedArea.ready).statusLabel} · {Math.round(selectedArea.ready * 100)}%
               </p>
-              <h3 className="mt-1 font-display text-[1.5rem] font-extrabold uppercase leading-none">{selectedArea.label}</h3>
+              <h3 className="mt-1 text-[15px] font-bold leading-snug">{selectedArea.label}</h3>
               {areaDef?.muscles && (
                 <p className="font-deck mt-1 text-[0.9375rem] text-muted-foreground">
                   {t('Partia obejmuje: {muscles}', { muscles: areaDef.muscles.map(muscle => tv(muscle)).join(', ') })}
@@ -173,7 +171,7 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
                 setSelectedId(null);
               }}
               aria-label={t('Zamknij podgląd partii')}
-              className="press grid h-8 w-8 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+              className="press hit grid h-8 w-8 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors"
             >
               <X className="h-4 w-4" />
             </button>
@@ -185,7 +183,7 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
               <dd className="mt-0.5 font-medium">
                 {selectedArea.lastDate
                   ? `${formatDistanceToNow(selectedArea.lastDate, { addSuffix: true, locale: dateLocale() })} · ${formatDate(selectedArea.lastDate, 'd MMM, HH:mm')}`
-                  : t('Brak treningu w ostatnich 72h')}
+                  : t('Brak treningu w ostatnich 72 h')}
               </dd>
             </div>
             <div>
@@ -193,7 +191,7 @@ export function MuscleRecovery({ logs }: { logs: WorkoutLog[] }) {
               <dd className="mt-0.5 font-medium">
                 {selectedArea.ready >= 1
                   ? t('W pełni gotowa do mocnego wysiłku')
-                  : t('Pozostało ok. {hours}h regeneracji', { hours: Math.max(1, Math.round(RECOVERY_HOURS - selectedArea.hours)) })}
+                  : t('Pozostało ok. {hours} h regeneracji', { hours: Math.max(1, Math.round(RECOVERY_HOURS - selectedArea.hours)) })}
               </dd>
             </div>
           </dl>

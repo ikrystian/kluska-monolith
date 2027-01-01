@@ -15,6 +15,7 @@ import { PeopleTab } from '@/components/social/PeopleTab';
 import { CreatePostDialog } from '@/components/social/CreatePostDialog';
 import { AdSlot } from '@/components/ads/AdSlot';
 import { t } from '@/i18n';
+import { ScreenLoadError } from '@/components/ui/states';
 
 const SOCIAL_TABS = ['feed', 'discover', 'people'] as const;
 type SocialTab = (typeof SOCIAL_TABS)[number];
@@ -63,7 +64,7 @@ export default function AthleteSocialPage() {
   }, [legacyTab, setSearchParams]);
 
   // Fetch user's social profile
-  const { data: profiles, isLoading: isProfileLoading, refetch } = useCollection<SocialProfile>(
+  const { data: profiles, isLoading: isProfileLoading, error: profileError, refetch } = useCollection<SocialProfile>(
     user?.uid ? 'socialProfiles' : null,
     user?.uid ? { userId: user.uid } : undefined
   );
@@ -78,6 +79,8 @@ export default function AthleteSocialPage() {
     setHasProfile(true);
     refetch();
   };
+
+  if (profileError && profiles === null && hasProfile === null) return <ScreenLoadError onRetry={refetch} />;
 
   if (isUserLoading || isProfileLoading || hasProfile === null) {
     return (
@@ -119,7 +122,7 @@ export default function AthleteSocialPage() {
   return (
     <div className="page mx-auto max-w-2xl">
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList data-tour="social-tabs" className="grid h-12 w-full grid-cols-3">
+        <TabsList data-tour="social-tabs" className="w-full">
           <TabsTrigger value="feed" className="gap-1.5">
             <span className="truncate">{t('Znajomi')}</span>
           </TabsTrigger>
@@ -130,7 +133,7 @@ export default function AthleteSocialPage() {
             <span className="truncate">{t('Ludzie')}</span>
             {incomingCount > 0 && (
               <span
-                className="grid h-[18px] min-w-[18px] shrink-0 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold tabular-nums tracking-normal text-primary-foreground"
+                className="grid h-[18px] min-w-[18px] shrink-0 place-items-center rounded-full bg-primary px-1 text-[11px] font-bold tabular-nums tracking-normal text-primary-foreground"
                 aria-label={t('Nowe zaproszenia: {count}', { count: incomingCount })}
               >
                 {incomingCount}

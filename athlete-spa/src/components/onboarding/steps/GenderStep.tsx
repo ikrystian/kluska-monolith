@@ -57,7 +57,7 @@ export function GenderStep({ value, onChange }: GenderStepProps) {
               whileTap={option.disabled ? undefined : { scale: PRESS_SCALE }}
               transition={springPress}
               className={cn(
-                'onb-card relative flex w-full rounded-3xl p-4 text-left',
+                'onb-card relative flex w-full rounded-2xl p-4 text-left',
                 wide ? 'items-center gap-3' : 'h-44 flex-col items-start justify-between',
                 option.disabled && 'cursor-not-allowed opacity-50',
               )}

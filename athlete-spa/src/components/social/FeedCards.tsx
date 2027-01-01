@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useSWRConfig } from 'swr';
-import { Dumbbell, Footprints, Loader2, MessageCircle, Target, Trash2, type LucideIcon } from 'lucide-react';
+import { Dumbbell, Footprints, MessageCircle, Target, Trash2, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { RowChevron } from '@/components/ui/pill';
@@ -100,7 +100,7 @@ function CardHeader({
         type="button"
         disabled={!user.nickname}
         onClick={() => onProfileClick(user.userId)}
-        className="flex min-w-0 flex-1 items-center gap-3 text-left enabled:active:opacity-70"
+        className="flex min-w-0 flex-1 items-center gap-3 row-tap text-left"
       >
         <SocialAvatar user={user} className="h-11 w-11 shrink-0" />
         <span className="min-w-0">
@@ -208,7 +208,7 @@ export function ActivityCard({
         <FeedLikeButton type={item.type} item={item} />
       </CardHeader>
       {detailsHref ? (
-        <Link to={detailsHref} className="block active:opacity-80">
+        <Link to={detailsHref} className="press-card block">
           {body}
         </Link>
       ) : (
@@ -277,7 +277,7 @@ export function StatusCard({ status, onProfileClick }: { status: FriendStatusPos
       await Promise.all([mutate(SOCIAL_KEYS.statuses), mutate(SOCIAL_KEYS.activity)]);
     } catch (error) {
       console.error('Failed to delete status:', error);
-      toast({ title: t('Błąd'), description: t('Nie udało się usunąć statusu.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się usunąć statusu'), variant: 'destructive' });
       setIsDeleting(false);
     }
   };
@@ -295,11 +295,8 @@ export function StatusCard({ status, onProfileClick }: { status: FriendStatusPos
             size="icon"
             variant="ghost"
             className="h-10 w-10 rounded-full text-muted-foreground"
-            disabled={isDeleting}
             aria-label={t('Usuń status')}
-            onClick={handleDelete}
-          >
-            {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+            onClick={handleDelete} loading={isDeleting}>{!isDeleting && <Trash2 className="h-4 w-4" />}
           </Button>
         )}
         <FeedLikeButton type="status" item={status} />

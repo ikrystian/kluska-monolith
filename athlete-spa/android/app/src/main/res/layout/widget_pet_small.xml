@@ -25,18 +25,6 @@
             android:textColor="@color/widget_text"
             android:textSize="14sp"
             android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/pet_widget_stroke"
-            android:layout_width="30dp"
-            android:layout_height="30dp"
-            android:layout_marginStart="6dp"
-            android:background="@drawable/widget_button_secondary"
-            android:contentDescription="@string/pet_widget_stroke"
-            android:gravity="center"
-            android:text="♥"
-            android:textColor="@color/widget_accent"
-            android:textSize="15sp" />
     </LinearLayout>
 
     <FrameLayout
@@ -45,14 +33,13 @@
         android:layout_weight="1">
 
         <!-- Stands in until the app has drawn the pet (PetWidgetBridge) -->
-        <TextView
-            android:id="@+id/pet_widget_emoji"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center"
+        <ImageView
+            android:id="@+id/pet_widget_placeholder"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="center"
             android:importantForAccessibility="no"
-            android:text="🐹"
-            android:textSize="40sp" />
+            android:src="@drawable/ic_widget_pet" />
 
         <ImageView
             android:id="@+id/pet_widget_image"
@@ -61,6 +48,16 @@
             android:importantForAccessibility="no"
             android:scaleType="fitCenter"
             android:visibility="gone" />
+
+        <ImageView
+            android:id="@+id/pet_widget_stroke"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_gravity="bottom|end"
+            android:background="@drawable/widget_stroke_button"
+            android:contentDescription="@string/pet_widget_stroke"
+            android:padding="15dp"
+            android:src="@drawable/ic_widget_heart" />
     </FrameLayout>
 
     <!-- Sytość, radość, forma — in the app's colours -->

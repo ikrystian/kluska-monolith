@@ -1,4 +1,4 @@
-import toast from 'react-hot-toast';
+import { toast } from '@/hooks/use-toast';
 import { useHydrationActions, type Hydration } from '@/hooks/useHydration';
 import { haptic } from '@/lib/haptics';
 import type { DrinkKind, WaterEntry } from '@/lib/types';
@@ -9,22 +9,7 @@ import { t } from '@/i18n';
 const TOAST_ID = 'hydration';
 
 export function undoToast(message: string, onUndo: () => void): void {
-  toast(
-    <span className="flex min-w-0 items-center gap-3">
-      <span className="min-w-0 flex-1">{message}</span>
-      <button
-        type="button"
-        onClick={() => {
-          toast.dismiss(TOAST_ID);
-          onUndo();
-        }}
-        className="press -my-1 shrink-0 rounded-lg px-2 py-1 font-semibold text-primary active:bg-secondary"
-      >
-        {t('Cofnij')}
-      </button>
-    </span>,
-    { id: TOAST_ID, duration: 6000 }
-  );
+  toast({ title: message, id: TOAST_ID, duration: 6000, action: { label: t('Cofnij'), onClick: onUndo } });
 }
 
 /** The moment of a drink logged now on `date`: on a past day the same hour of that day. */

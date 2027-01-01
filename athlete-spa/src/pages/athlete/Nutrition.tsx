@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import useSWR from 'swr';
 import { CopyPlus, Loader2 } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { toast } from '@/hooks/use-toast';
 
 import { apiFetch } from '@/lib/api-client';
 import { haptic } from '@/lib/haptics';
@@ -153,9 +153,9 @@ export default function NutritionPage() {
                 body: JSON.stringify(restoreBody(entry)),
             });
             if (!response.ok) throw new Error('Request failed');
-            toast.success(t('Przywrócono „{name}".', { name: entry.name }));
+            toast({ title: t('Przywrócono „{name}"', { name: entry.name }), variant: 'success' });
         } catch {
-            toast.error(t('Nie udało się przywrócić wpisu.'));
+            toast({ title: t('Nie udało się przywrócić wpisu'), variant: 'destructive' });
         }
     };
 
@@ -165,26 +165,13 @@ export default function NutritionPage() {
         try {
             const response = await apiFetch(`/api/athlete/nutrition/diary/${entry.id}`, { method: 'DELETE' });
             if (!response.ok) throw new Error('Request failed');
-            toast(
-                (toastItem) => (
-                    <span className="flex min-w-0 items-center gap-3">
-                        <span className="min-w-0 flex-1 truncate">{t('Usunięto „{name}"', { name: entry.name })}</span>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                toast.dismiss(toastItem.id);
-                                void restoreEntry(entry);
-                            }}
-                            className="press -my-1 shrink-0 rounded-lg px-2 py-1 font-semibold text-primary active:bg-secondary"
-                        >
-                            {t('Cofnij')}
-                        </button>
-                    </span>
-                ),
-                { duration: 6000 }
-            );
+            toast({
+                title: t('Usunięto „{name}”', { name: entry.name }),
+                duration: 6000,
+                action: { label: t('Cofnij'), onClick: () => void restoreEntry(entry) },
+            });
         } catch {
-            toast.error(t('Nie udało się usunąć wpisu.'));
+            toast({ title: t('Nie udało się usunąć wpisu'), variant: 'destructive' });
             void mutate();
         }
     };
@@ -203,13 +190,14 @@ export default function NutritionPage() {
             const copied: DiaryEntry[] = result.entries ?? [];
             void patchEntries((entries) => [...entries, ...copied.filter((entry) => !entries.some((item) => item.id === entry.id))]);
             haptic('success');
-            toast.success(
-                mealType
+            toast({
+              title: mealType
                     ? copiedMealMessage(mealType, formatKcal(sumTotals(copied).calories))
-                    : t('Skopiowano {entries}.', { entries: plural(copied.length, 'wpis', 'wpisy', 'wpisów') })
-            );
+                    : t('Skopiowano {entries}', { entries: plural(copied.length, 'wpis', 'wpisy', 'wpisów') }),
+              variant: 'success',
+            });
         } catch {
-            toast.error(t('Nie udało się skopiować. Spróbuj ponownie.'));
+            toast({ title: t('Nie udało się skopiować. Spróbuj ponownie.'), variant: 'destructive' });
         } finally {
             setCopying(null);
         }
@@ -227,7 +215,7 @@ export default function NutritionPage() {
                     <Skeleton className="h-[104px] w-full rounded-lg" />
                 </>
             ) : error && !diary ? (
-                <LoadError title={t('Nie udało się wczytać dzienniczka')} onRetry={() => void mutate()} />
+                <LoadError title={t('Nie udało się wczytać dziennika')} onRetry={() => void mutate()} />
             ) : (
                 <div className={cn('space-y-5 transition-opacity duration-200', showingOtherDay && 'pointer-events-none opacity-40')}>
                     <DayBalance totals={totals} goal={goal} onEditGoal={() => setGoalOpen(true)} />

@@ -8,7 +8,7 @@ function FooterLink({ href, children }: { href: string; children: ReactNode }) {
       href={href}
       target="_blank"
       rel="noreferrer"
-      className="inline-block py-1 font-semibold text-foreground underline-offset-4 hover:underline"
+      className="inline-block py-1 font-semibold text-foreground underline-offset-4"
     >
       {children}
     </a>

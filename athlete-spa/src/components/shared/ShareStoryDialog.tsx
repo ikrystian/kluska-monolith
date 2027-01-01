@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Loader2, Share2 } from 'lucide-react';
+import { Share2 } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -71,7 +71,7 @@ export function ShareStoryDialog({ open, onClose, description, name, render }: S
       .catch(error => {
         if (cancelled) return;
         console.error('Error rendering a share image:', error);
-        toast({ title: t('Błąd'), description: t('Nie udało się przygotować obrazka.'), variant: 'destructive' });
+        toast({ title: t('Nie udało się przygotować obrazka'), variant: 'destructive' });
       })
       .finally(() => {
         if (!cancelled) setIsRendering(false);
@@ -115,7 +115,7 @@ export function ShareStoryDialog({ open, onClose, description, name, render }: S
     <Dialog open={open} onOpenChange={next => { if (!next && !isSharing) onClose(); }}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle className="font-headline">{t('Udostępnij jako Story')}</DialogTitle>
+          <DialogTitle>{t('Udostępnij jako Story')}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
 
@@ -139,13 +139,12 @@ export function ShareStoryDialog({ open, onClose, description, name, render }: S
           <p className="text-center text-xs text-muted-foreground">{t('Nie znaleziono aplikacji Instagram na tym urządzeniu.')}</p>
         ) : null}
 
-        <DialogFooter className="gap-2">
-          <Button type="button" variant="secondary" onClick={onClose} disabled={isSharing}>
-            {t('Anuluj')}
-          </Button>
-          <Button type="button" onClick={handleShare} disabled={!canShare || isSharing}>
-            {isSharing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Share2 className="h-4 w-4" />}
+        <DialogFooter>
+          <Button type="button" onClick={handleShare} disabled={!canShare} loading={isSharing}>{!isSharing && <Share2 className="h-4 w-4" />}
             {t('Udostępnij')}
+          </Button>
+          <Button type="button" variant="outline" onClick={onClose} disabled={isSharing}>
+            {t('Anuluj')}
           </Button>
         </DialogFooter>
       </DialogContent>

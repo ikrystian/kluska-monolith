@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Loader2, Lock, Trash2, TriangleAlert } from 'lucide-react';
+import { Lock, Trash2, TriangleAlert } from 'lucide-react';
 import { AuthField, PasswordToggle } from '@/components/auth/AuthShell';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -92,21 +92,18 @@ export function DeleteAccountRow({
       />
 
       <Sheet open={open} onOpenChange={handleOpenChange}>
-        <SheetContent
-          side="bottom"
-          className="mx-auto max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5"
-        >
-          <SheetHeader className="mb-5 text-left">
-            <SheetTitle className="font-headline text-2xl font-bold">{t('Usunąć konto?')}</SheetTitle>
+        <SheetContent>
+          <SheetHeader className="mb-5">
+            <SheetTitle>{t('Usunąć konto?')}</SheetTitle>
             <SheetDescription>
-              {t('Usuniemy Twój profil, treningi, biegi, pomiary, zdjęcia, dietę, dane o zdrowiu, rozmowy i znajomych. Nie da się tego cofnąć.')}
+              {t('Usuniemy Twój profil, treningi, biegi, pomiary, zdjęcia, dietę, dane o zdrowiu, rozmowy i znajomych. Tego nie da się cofnąć.')}
             </SheetDescription>
           </SheetHeader>
 
           {isTrainer && (
             <p className="mb-5 flex gap-2.5 rounded-xl bg-destructive/10 px-3 py-2.5 text-sm">
               <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
-              {t('Twoi podopieczni stracą trenera oraz plany i diety, które im przygotowałeś(-aś).')}
+              {t('Twoi podopieczni stracą trenera oraz plany i diety od Ciebie.')}
             </p>
           )}
 
@@ -128,8 +125,7 @@ export function DeleteAccountRow({
               error={error}
               trailing={hasPassword ? <PasswordToggle visible={visible} onToggle={() => setVisible(shown => !shown)} /> : undefined}
             />
-            <Button type="submit" variant="destructive" className="h-12 w-full text-base" disabled={busy}>
-              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+            <Button type="submit" variant="destructive" className="w-full" loading={busy}>
               {t('Usuń konto na stałe')}
             </Button>
           </form>

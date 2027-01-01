@@ -16,6 +16,8 @@ import { TrainerAvatar } from '@/components/trainers/TrainerAvatar';
 import { SearchField } from '@/components/ui/search-field';
 import { haptic } from '@/lib/haptics';
 import { t } from '@/i18n';
+import { Skeleton } from '@/components/ui/skeleton';
+import { EmptyState } from '@/components/ui/section';
 
 interface NewConversationDialogProps {
   potentialContacts: UserProfile[];
@@ -65,9 +67,9 @@ export function NewConversationDialog({
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-md">
-        <DialogHeader className="text-left space-y-1">
-          <DialogTitle className="font-display text-2xl font-bold uppercase tracking-tight">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>
             {t('Nowa wiadomość')}
           </DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
@@ -83,9 +85,7 @@ export function NewConversationDialog({
         {/* List of Contacts */}
         <div className="mt-3 max-h-72 space-y-2 overflow-y-auto pr-1 [scrollbar-width:thin]">
           {isLoading ? (
-            <div className="flex h-36 items-center justify-center">
-              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
-            </div>
+            [0, 1, 2].map(i => <Skeleton key={i} className="h-16 w-full rounded-2xl" />)
           ) : filtered.length > 0 ? (
             filtered.map(contact => {
               const isLead = contact.id === LEAD_TRAINER_ID;
@@ -98,17 +98,17 @@ export function NewConversationDialog({
                   disabled={submittingId !== null}
                   onClick={() => handleSelect(contact.id)}
                   className={cn(
-                    'w-full flex items-center justify-between gap-3 rounded-2xl border p-3 text-left transition-all press-card',
+                    'w-full flex items-center justify-between gap-3 rounded-2xl border p-3 text-left press-card',
                     isLead
-                      ? 'border-primary/40 bg-primary/5 hover:bg-primary/10'
-                      : 'border-border/60 bg-card hover:bg-secondary/70'
+                      ? 'border-primary/40 bg-primary/5'
+                      : 'border-border/60 bg-card'
                   )}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="relative shrink-0">
                       <TrainerAvatar trainer={contact} className="h-11 w-11 text-base ring-2 ring-background" />
                       {isLead && (
-                        <span className="absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full bg-primary text-[8px] font-black text-primary-foreground">
+                        <span className="absolute -bottom-1 -right-1 grid h-4 w-4 place-items-center rounded-full bg-primary text-[11px] font-bold text-primary-foreground">
                           ★
                         </span>
                       )}
@@ -117,7 +117,7 @@ export function NewConversationDialog({
                       <div className="flex items-center gap-1.5">
                         <p className="truncate text-sm font-bold text-foreground">{contact.name}</p>
                         {isLead && (
-                          <span className="inline-flex items-center gap-0.5 rounded-full bg-primary/20 px-1.5 py-0.2 text-[10px] font-bold text-primary">
+                          <span className="inline-flex items-center gap-0.5 rounded-full bg-primary/20 px-1.5 py-0.2 text-[11px] font-bold text-primary">
                             <Sparkles className="h-2.5 w-2.5" /> {t('Polecany')}
                           </span>
                         )}
@@ -132,16 +132,14 @@ export function NewConversationDialog({
                     {isSubmitting ? (
                       <Loader2 className="h-4 w-4 animate-spin text-primary" />
                     ) : (
-                      <span className="text-xs font-semibold text-primary">{t('Rozpocznij')}</span>
+                      <span className="text-xs font-semibold text-primary">{t('Napisz')}</span>
                     )}
                   </div>
                 </button>
               );
             })
           ) : (
-            <div className="py-8 text-center text-xs text-muted-foreground">
-              {t('Nie znaleziono kontaktów do rozpoczęcia rozmowy.')}
-            </div>
+            <EmptyState title={t('Brak osób do rozmowy')} description={t('Nie znaleziono kontaktów do rozpoczęcia rozmowy.')} />
           )}
         </div>
       </DialogContent>

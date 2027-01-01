@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { Browser } from '@capacitor/browser';
-import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useToast } from '@/hooks/use-toast';
@@ -70,12 +69,9 @@ export function GoogleSignInButton({ from, disabled, label }: GoogleSignInButton
     <Button
       type="button"
       variant="outline"
-      size="lg"
       onClick={handleClick}
-      disabled={disabled || isLoading}
-      className="h-[3.25rem] w-full gap-3 bg-card text-[15px] font-semibold"
-    >
-      {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <GoogleLogo />}
+      disabled={disabled}
+      className="w-full gap-3 bg-card" loading={isLoading}>{!isLoading && <GoogleLogo />}
       <span>{label ?? t('Kontynuuj z Google')}</span>
     </Button>
   );

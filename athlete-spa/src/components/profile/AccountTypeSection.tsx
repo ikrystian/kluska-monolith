@@ -1,16 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { BadgeCheck, Dumbbell, LayoutGrid, Loader2, MessageSquare, SquarePen, UserCog, Users, type LucideIcon } from 'lucide-react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { BadgeCheck, Dumbbell, LayoutGrid, MessageSquare, SquarePen, UserCog, Users, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { AuthError, useAuth } from '@/contexts/AuthContext';
@@ -22,6 +12,7 @@ import { t } from '@/i18n';
 import { DeleteAccountRow } from './DeleteAccountRow';
 import { PasswordRow } from './PasswordRow';
 import { SettingsGroup, SettingsLinkRow, SettingsRow } from './profile-ui';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 
 const ACCOUNT_COLOR = 'hsl(var(--primary))';
 const TRAINER_PANEL_PATH = '/athlete/trainer-panel';
@@ -56,7 +47,7 @@ const BENEFITS: Benefit[] = [
   {
     icon: SquarePen,
     color: 'hsl(var(--run))',
-    title: t('Artykuły w Strefie wiedzy'),
+    title: t('Artykuły w Bazie wiedzy'),
     text: t('Publikujesz własne porady. Czytają je wszyscy użytkownicy aplikacji.'),
   },
   {
@@ -154,12 +145,9 @@ export function AccountTypeSection() {
       </SettingsGroup>
 
       <Sheet open={sheetOpen && signupEnabled} onOpenChange={setSheetOpen}>
-        <SheetContent
-          side="bottom"
-          className="mx-auto max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5"
-        >
-          <SheetHeader className="mb-5 text-left">
-            <SheetTitle className="font-headline text-2xl font-bold">{t('Konto trenera')}</SheetTitle>
+        <SheetContent>
+          <SheetHeader className="mb-5">
+            <SheetTitle>{t('Konto trenera')}</SheetTitle>
             <SheetDescription>
               {t('Prowadzisz treningi innych osób? Na koncie trenera sportowcy sami się do Ciebie zgłaszają, a Ty widzisz, jak im idzie.')}
             </SheetDescription>
@@ -187,48 +175,36 @@ export function AccountTypeSection() {
               <p className="mt-6 text-sm text-muted-foreground">
                 {t('Konto trenera wymaga rejestracji. Załóż konto, a potem zmień jego typ tutaj, w ustawieniach.')}
               </p>
-              <Button asChild className="mt-3 h-12 w-full text-base">
+              <Button asChild className="mt-3 w-full">
                 <Link to="/register">{t('Załóż konto')}</Link>
               </Button>
             </>
           ) : (
-            <Button className="mt-6 h-12 w-full text-base" onClick={() => setConfirmOpen(true)}>
+            <Button className="mt-6 w-full" onClick={() => setConfirmOpen(true)}>
               {t('Zmień na konto trenera')}
             </Button>
           )}
 
           {/* Inside the sheet, so the dialog stacks on it instead of dismissing it. */}
-          <AlertDialog open={confirmOpen} onOpenChange={(open) => !isSwitching && setConfirmOpen(open)}>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>{t('Zmienić konto na konto trenera?')}</AlertDialogTitle>
-                <AlertDialogDescription asChild>
-                  <ul className="list-disc space-y-1.5 pl-4 text-left">
+          <ConfirmDialog
+            open={confirmOpen}
+            onOpenChange={(open) => !isSwitching && setConfirmOpen(open)}
+            title={t('Zmienić konto na konto trenera?')}
+            confirmLabel={t('Zmień typ konta')}
+            destructive={false}
+            busy={isSwitching}
+            keepOpen
+            onConfirm={() => void switchToTrainer()}
+          >
+            <ul className="list-disc space-y-1.5 pl-4 text-left text-sm text-muted-foreground">
                     <li>{t('Twoje imię, zdjęcie i miasto zobaczy każdy w bazie trenerów.')}</li>
                     <li>
-                      {t('Znikniesz z listy sportowców w Społeczności i nie dostaniesz nowych zaproszeń do znajomych. Obecni znajomi zostają.')}
+                      {t('Znikniesz z listy sportowców w zakładce Ekipa i nie dostaniesz nowych zaproszeń do znajomych. Obecni znajomi zostają.')}
                     </li>
                     {userProfile.trainerId && <li>{t('Współpraca z Twoim obecnym trenerem się zakończy.')}</li>}
                     <li>{t('Tej zmiany nie cofniesz w aplikacji.')}</li>
                   </ul>
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel disabled={isSwitching}>{t('Anuluj')}</AlertDialogCancel>
-                <AlertDialogAction
-                  disabled={isSwitching}
-                  onClick={(event) => {
-                    // Stay open until the server answers; `switchToTrainer` closes it.
-                    event.preventDefault();
-                    void switchToTrainer();
-                  }}
-                >
-                  {isSwitching && <Loader2 className="h-4 w-4 animate-spin" />}
-                  {t('Zmień typ konta')}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+          </ConfirmDialog>
         </SheetContent>
       </Sheet>
     </>

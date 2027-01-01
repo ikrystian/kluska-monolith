@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { KeyRound, Loader2, Lock } from 'lucide-react';
+import { KeyRound, Lock } from 'lucide-react';
 import { AuthField, PasswordToggle } from '@/components/auth/AuthShell';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -113,12 +113,9 @@ export function PasswordRow({ email, googleLinked }: { email: string; googleLink
       />
 
       <Sheet open={open} onOpenChange={handleOpenChange}>
-        <SheetContent
-          side="bottom"
-          className="mx-auto max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5"
-        >
-          <SheetHeader className="mb-5 text-left">
-            <SheetTitle className="font-headline text-2xl font-bold">{t('Zmień hasło')}</SheetTitle>
+        <SheetContent>
+          <SheetHeader className="mb-5">
+            <SheetTitle>{t('Zmień hasło')}</SheetTitle>
             <SheetDescription>
               {googleLinked
                 ? t('Logujesz się przez Google. Jeśli chcesz logować się też hasłem, wyślemy link do jego ustawienia na {email}.', { email })
@@ -127,8 +124,7 @@ export function PasswordRow({ email, googleLinked }: { email: string; googleLink
           </SheetHeader>
 
           {googleLinked ? (
-            <Button className="h-12 w-full text-base" disabled={busy} onClick={sendLink}>
-              {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+            <Button className="w-full" onClick={sendLink} loading={busy}>
               {t('Wyślij link')}
             </Button>
           ) : (
@@ -168,15 +164,14 @@ export function PasswordRow({ email, googleLinked }: { email: string; googleLink
                 hint={t('Min. {count} znaków', { count: MIN_PASSWORD })}
                 trailing={toggle}
               />
-              <Button type="submit" className="h-12 w-full text-base" disabled={busy}>
-                {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+              <Button type="submit" className="w-full" loading={busy}>
                 {t('Zmień hasło')}
               </Button>
               <button
                 type="button"
                 onClick={sendLink}
                 disabled={busy}
-                className="press mx-auto block py-1 text-sm font-semibold text-primary underline-offset-4 hover:underline disabled:opacity-50"
+                className="press mx-auto block py-1 text-sm font-semibold text-primary underline-offset-4 disabled:opacity-50"
               >
                 {t('Nie pamiętasz hasła? Wyślij link na e-mail')}
               </button>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { BookmarkPlus, Loader2 } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { BookmarkPlus } from 'lucide-react';
+import { toast } from '@/hooks/use-toast';
 
 import { apiFetch } from '@/lib/api-client';
 import { haptic } from '@/lib/haptics';
@@ -36,7 +36,7 @@ export function SaveMealSheet({ draft, onClose }: SaveMealSheetProps) {
 
     return (
         <Sheet open={draft !== null} onOpenChange={(open) => !open && onClose()}>
-            <SheetContent side="bottom" onOpenAutoFocus={(event) => event.preventDefault()}>
+            <SheetContent onOpenAutoFocus={(event) => event.preventDefault()}>
                 {shown && <MealForm key={openings} draft={shown} onClose={onClose} />}
             </SheetContent>
         </Sheet>
@@ -71,15 +71,15 @@ function MealForm({ draft, onClose }: { draft: MealDraft; onClose: () => void })
                 body: JSON.stringify({ name: trimmedName, mealType: draft.mealType, entryIds: chosen.map((entry) => entry.id) }),
             });
             if (response.status === 409) {
-                toast.error(t('Masz już 100 zapisanych posiłków. Usuń któryś, aby dodać nowy.'));
+                toast({ title: t('Masz już 100 zapisanych posiłków. Usuń któryś, aby dodać nowy.'), variant: 'destructive' });
                 return;
             }
             if (!response.ok) throw new Error('Request failed');
             haptic('success');
-            toast.success(t('Zapisano „{name}". Znajdziesz go w „Moje posiłki".', { name: trimmedName }));
+            toast({ title: t('Zapisano „{name}”. Znajdziesz go w „Moje posiłki”.', { name: trimmedName }), variant: 'success' });
             onClose();
         } catch {
-            toast.error(t('Nie udało się zapisać posiłku. Spróbuj ponownie.'));
+            toast({ title: t('Nie udało się zapisać posiłku. Spróbuj ponownie.'), variant: 'destructive' });
         } finally {
             setIsSaving(false);
         }
@@ -88,7 +88,7 @@ function MealForm({ draft, onClose }: { draft: MealDraft; onClose: () => void })
     return (
         <form onSubmit={handleSubmit} className="space-y-4">
             <SheetHeader>
-                <SheetTitle className="text-lg">{t('Zapisz jako posiłek')}</SheetTitle>
+                <SheetTitle>{t('Zapisz jako posiłek')}</SheetTitle>
                 <SheetDescription>{t('Następnym razem dodasz wszystko jednym tapnięciem.')}</SheetDescription>
             </SheetHeader>
 
@@ -102,7 +102,7 @@ function MealForm({ draft, onClose }: { draft: MealDraft; onClose: () => void })
                 enterKeyHint="done"
             />
 
-            <ul className="max-h-[32dvh] divide-y divide-border/50 overflow-y-auto overscroll-contain rounded-2xl bg-secondary/40">
+            <ul className="max-h-[32dvh] divide-y divide-border/50 overflow-y-auto overscroll-contain rounded-2xl bg-card">
                 {draft.entries.map((entry) => (
                     <li key={entry.id}>
                         <label className="flex cursor-pointer items-center gap-3 px-3.5 py-3">
@@ -116,8 +116,7 @@ function MealForm({ draft, onClose }: { draft: MealDraft; onClose: () => void })
 
             <MacroSummary {...totals} calories={Math.round(totals.calories)} />
 
-            <Button type="submit" className="h-12 w-full text-[15px]" disabled={!valid || isSaving}>
-                {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <BookmarkPlus className="h-4 w-4" />}
+            <Button type="submit" className="w-full" disabled={!valid} loading={isSaving}>{!isSaving && <BookmarkPlus className="h-4 w-4" />}
                 {t('Zapisz posiłek')}
             </Button>
         </form>

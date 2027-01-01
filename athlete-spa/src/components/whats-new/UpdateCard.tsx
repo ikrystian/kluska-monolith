@@ -8,6 +8,8 @@ import { localizedUpdate, needsAppUpdate, type ProductUpdate } from '@/lib/produ
 import { resolveStoredImageUrl } from '@/lib/upload';
 import { cn } from '@/lib/utils';
 import { formatDate, t } from '@/i18n';
+import { buttonVariants } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 
 /** Plain text of an announcement: paragraphs split by a blank line, "- " lines as a list. */
 function UpdateBody({ body }: { body: string }) {
@@ -40,7 +42,7 @@ function UpdateBody({ body }: { body: string }) {
 }
 
 const CTA_CLASS =
-  'inline-flex h-10 items-center gap-0.5 self-start rounded-full bg-primary pl-4 pr-3 text-sm font-semibold text-primary-foreground press';
+  cn(buttonVariants({ size: 'sm' }), 'self-start');
 
 /** The button of an announcement: a screen of the app, an external page, or — for an older build — a note. */
 function UpdateAction({ update, label, onNavigate }: { update: ProductUpdate; label: string; onNavigate?: () => void }) {
@@ -110,12 +112,12 @@ export function UpdateCard({
             {formatDate(update.publishedAt, 'd MMM yyyy')}
           </time>
           {highlight && (
-            <span className="rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold uppercase leading-none tracking-wide text-primary-foreground">
+            <Badge>
               {t('Nowe')}
-            </span>
+            </Badge>
           )}
         </div>
-        <h3 className="mt-1 font-display text-[1.75rem] font-bold uppercase leading-[0.95]">{texts.title}</h3>
+        <h3 className="mt-1 break-words text-[17px] font-bold leading-snug">{texts.title}</h3>
         {texts.summary && <p className="mt-2 text-[15px] font-medium leading-snug text-foreground/90">{texts.summary}</p>}
       </div>
       {texts.body && <UpdateBody body={texts.body} />}

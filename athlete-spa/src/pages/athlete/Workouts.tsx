@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, ArrowUpDown, Dumbbell, Flame, LayoutGrid, List, Play, Plus, Search } from 'lucide-react';
+import { ArrowUpDown, Dumbbell, LayoutGrid, List, Play, Plus, Search } from 'lucide-react';
 import { useCollection, useUser, useCreateDoc, useDeleteDoc } from '@/lib/db-hooks';
 import type { Workout, WorkoutLog } from '@/lib/types';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
@@ -25,6 +25,8 @@ import { SegmentedControl } from '@/components/ui/segmented';
 import { SearchField } from '@/components/ui/search-field';
 import { FilterChips } from '@/components/ui/filter-chips';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { failedReads, ScreenLoadError, NoResults } from '@/components/ui/states';
+import { ActiveSessionCard } from '@/components/workout/ActiveSessionCard';
 
 type ScopeFilter = 'all' | 'mine' | 'public';
 type SortOption = 'recent' | 'name-asc' | 'duration-asc' | 'duration-desc' | 'exercises-desc';
@@ -83,7 +85,7 @@ export default function AthleteWorkoutsPage() {
   const [isDeleting, setIsDeleting] = useState(false);
 
   // Fetch Workouts
-  const { data: workouts, isLoading, refetch } = useCollection<Workout>(
+  const { data: workouts, isLoading, error, refetch } = useCollection<Workout>(
     user ? 'workouts' : null,
     user ? { $or: [{ ownerId: 'public' }, { ownerId: user.uid }] } : undefined
   );
@@ -207,11 +209,7 @@ export default function AthleteWorkoutsPage() {
       });
       refetch();
     } catch {
-      toast({
-        title: t('Błąd'),
-        description: t('Nie udało się skopiować szablonu.'),
-        variant: 'destructive',
-      });
+      toast({ title: t('Nie udało się skopiować szablonu'), variant: 'destructive' });
     }
   };
 
@@ -227,15 +225,14 @@ export default function AthleteWorkoutsPage() {
       setDeletingWorkout(null);
       refetch();
     } catch {
-      toast({
-        title: t('Błąd'),
-        description: t('Nie udało się usunąć szablonu.'),
-        variant: 'destructive',
-      });
+      toast({ title: t('Nie udało się usunąć szablonu'), variant: 'destructive' });
     } finally {
       setIsDeleting(false);
     }
   };
+
+  const retry = failedReads({ data: workouts, error, refetch });
+  if (retry) return <ScreenLoadError onRetry={retry} />;
 
   return (
     <div className="page stagger-rise space-y-4">
@@ -254,30 +251,13 @@ export default function AthleteWorkoutsPage() {
 
       {/* Active Workout Banner */}
       {hasActiveWorkout && (
-        <button
-          type="button"
+        <ActiveSessionCard
           data-tour="workouts-active"
-          onClick={() => navigate(`/athlete/log?logId=${activeWorkout?.id}`)}
-          className="group relative flex w-full items-center justify-between gap-4 overflow-hidden rounded-2xl bg-primary p-4 text-left text-primary-foreground ring-1 ring-inset ring-white/10 transition-all press-card"
-        >
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-foreground/15 text-primary-foreground">
-              <Flame className="h-6 w-6 animate-pulse" />
-            </span>
-            <div className="min-w-0">
-              <div className="flex items-center gap-1.5 eyebrow !text-primary-foreground/80">
-                <span className="inline-block h-2 w-2 animate-ping rounded-full bg-emerald-400" />
-                <span>{t('Trening w toku')}</span>
-              </div>
-              <p className="truncate font-display text-2xl font-bold uppercase leading-tight sm:text-3xl">
-                {activeWorkout?.workoutName ?? t('Aktywny trening')}
-              </p>
-            </div>
-          </div>
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary-foreground text-primary transition-transform group-hover:scale-105">
-            <ArrowRight className="h-5 w-5" />
-          </span>
-        </button>
+          to={`/athlete/log?logId=${activeWorkout?.id}`}
+          icon={Dumbbell}
+          label={t('Trening w toku')}
+          title={activeWorkout?.workoutName ?? t('Aktywny trening')}
+        />
       )}
 
       {/* Search & Filter Controls */}
@@ -291,7 +271,7 @@ export default function AthleteWorkoutsPage() {
           options={SCOPE_TABS.map(tab => ({
             value: tab.id,
             label: tab.label,
-            count: tab.id === 'all' ? workouts?.length : tab.id === 'mine' ? myCount : publicCount,
+            count: !workouts ? undefined : tab.id === 'all' ? workouts.length : tab.id === 'mine' ? myCount : publicCount,
           }))}
           value={scopeFilter}
           onChange={scope => {
@@ -336,7 +316,7 @@ export default function AthleteWorkoutsPage() {
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  className="press inline-flex h-8 items-center gap-1.5 rounded-lg bg-card px-2.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground"
+                  className="press inline-flex h-8 items-center gap-1.5 rounded-lg bg-card px-2.5 text-xs font-semibold text-muted-foreground transition-colors"
                 >
                   <ArrowUpDown className="h-3 w-3" />
                   <span className="hidden sm:inline">
@@ -453,24 +433,20 @@ export default function AthleteWorkoutsPage() {
             ))}
           </div>
         )
+      ) : noMatches ? (
+        <NoResults onClear={handleResetFilters} />
       ) : (
         <EmptyState
-          icon={noMatches ? Search : Dumbbell}
-          title={noMatches ? t('Nic nie znaleziono') : t('Brak szablonów')}
+          icon={Dumbbell}
+          title={t('Brak szablonów')}
           description={
-            noMatches
-              ? t('Nie znaleziono treningów pasujących do Twoich filtrów lub szukanej frazy.')
-              : onlyMine
-                ? t('Nie utworzyłeś jeszcze żadnych własnych szablonów treningowych.')
+            onlyMine
+                ? t('Nie masz jeszcze własnych szablonów treningowych.')
                 : t('Brak dostępnych szablonów w tej kategorii.')
           }
           action={
-            noMatches ? (
-              <Button variant="secondary" size="sm" onClick={handleResetFilters}>
-                {t('Wyczyść filtry')}
-              </Button>
-            ) : onlyMine ? (
-              <div className="flex justify-center gap-2">
+            onlyMine ? (
+              <div className="flex flex-wrap justify-center gap-2">
                 <Button asChild size="sm">
                   <Link to="/athlete/workouts/create">
                     <Plus className="h-4 w-4" /> {t('Stwórz pierwszy szablon')}
@@ -509,7 +485,7 @@ export default function AthleteWorkoutsPage() {
         open={Boolean(deletingWorkout)}
         onOpenChange={open => !open && setDeletingWorkout(null)}
         title={t('Usunąć szablon?')}
-        description={t('Czy na pewno chcesz usunąć szablon „{name}”? Tej operacji nie można cofnąć.', {
+        description={t('„{name}” zniknie z szablonów. Tego nie da się cofnąć.', {
           name: deletingWorkout?.name ?? '',
         })}
         confirmLabel={isDeleting ? t('Usuwanie…') : t('Usuń szablon')}

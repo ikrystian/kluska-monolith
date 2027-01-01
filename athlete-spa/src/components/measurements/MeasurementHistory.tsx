@@ -10,6 +10,7 @@ import { resolveMediaUrl } from '@/lib/api-client';
 import type { BodyMeasurement } from '@/lib/types';
 import { formatDate, formatDecimal, t } from '@/i18n';
 import { CIRCUMFERENCES, formatDelta, metricValue, monthLabel } from './measurement-utils';
+import { LoadMore } from '@/components/ui/states';
 
 const PAGE = 10;
 
@@ -41,7 +42,7 @@ export function MeasurementHistory({ measurements, onDelete }: MeasurementHistor
 
   return (
     <section>
-      <SectionHeader kicker={t('Dziennik')} title={t('Historia pomiarów')} />
+      <SectionHeader title={t('Historia pomiarów')} />
 
       <div className="space-y-6">
         {groups.map(group => (
@@ -56,7 +57,7 @@ export function MeasurementHistory({ measurements, onDelete }: MeasurementHistor
                   <li key={entry.id} className="flex gap-4 py-3.5">
                     <div className="w-12 shrink-0 text-center">
                       <p className="num text-[2.25rem]">{format(date, 'd')}</p>
-                      <p className="font-label mt-1 text-[10px] font-bold text-muted-foreground">
+                      <p className="font-label mt-1 text-[11px] font-bold text-muted-foreground">
                         {formatDate(date, 'LLL')}
                       </p>
                     </div>
@@ -110,7 +111,7 @@ export function MeasurementHistory({ measurements, onDelete }: MeasurementHistor
                             </span>
                           )}
                           {photos.length === 0 && (
-                            <span className="inline-flex items-center gap-1 opacity-60">
+                            <span className="inline-flex items-center gap-1">
                               <Camera className="h-3.5 w-3.5" /> {t('Bez zdjęć')}
                             </span>
                           )}
@@ -118,7 +119,7 @@ export function MeasurementHistory({ measurements, onDelete }: MeasurementHistor
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="-mr-2 h-8 w-8 text-muted-foreground hover:text-destructive"
+                          className="hit -mr-2 h-10 w-10 text-muted-foreground"
                           aria-label={t('Usuń pomiar z {date}', { date: formatDate(date, 'd MMMM yyyy') })}
                           onClick={() => setPendingDelete(entry)}
                         >
@@ -135,9 +136,7 @@ export function MeasurementHistory({ measurements, onDelete }: MeasurementHistor
       </div>
 
       {visible < measurements.length && (
-        <Button variant="outline" className="mt-5 w-full" onClick={() => setVisible(v => v + PAGE)}>
-          {t('Pokaż starsze ({count})', { count: measurements.length - visible })}
-        </Button>
+        <LoadMore onClick={() => setVisible(v => v + PAGE)} count={measurements.length - visible} />
       )}
 
       <ImageLightbox
@@ -150,9 +149,9 @@ export function MeasurementHistory({ measurements, onDelete }: MeasurementHistor
       <ConfirmDialog
         open={!!pendingDelete}
         onOpenChange={o => !o && setPendingDelete(null)}
-        title={t('Usunąć ten pomiar?')}
+        title={t('Usunąć pomiar?')}
         description={pendingDelete &&
-        t('Pomiar z {date} zniknie z historii i wykresów. Tej operacji nie można cofnąć.', {
+        t('Pomiar z {date} zniknie z historii i wykresów. Tego nie da się cofnąć.', {
           date: formatDate(new Date(pendingDelete.date), 'd MMMM yyyy'),
         })}
         confirmLabel={t('Usuń')}

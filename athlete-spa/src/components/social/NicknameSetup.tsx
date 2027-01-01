@@ -20,9 +20,9 @@ import { t } from '@/i18n';
 const nicknameSchema = z.object({
   nickname: z
     .string()
-    .min(3, t('Nickname musi mieć co najmniej 3 znaki'))
-    .max(20, t('Nickname może mieć maksymalnie 20 znaków'))
-    .regex(/^[a-zA-Z0-9_]+$/, t('Nickname może zawierać tylko litery, cyfry i podkreślenia')),
+    .min(3, t('Nick musi mieć co najmniej 3 znaki'))
+    .max(20, t('Nick może mieć maksymalnie 20 znaków'))
+    .regex(/^[a-zA-Z0-9_]+$/, t('Nick może zawierać tylko litery, cyfry i podkreślenia')),
   bio: z.string().max(160, t('Bio może mieć maksymalnie 160 znaków')).optional(),
 });
 
@@ -88,23 +88,16 @@ export function NicknameSetup({ onComplete }: NicknameSetupProps) {
         bio: data.bio || '',
       });
 
-      toast({
-        title: t('Sukces!'),
-        description: t('Twój profil społecznościowy został utworzony.'),
-      });
+      toast({ title: t('Twój profil społecznościowy został utworzony'), variant: 'success' });
 
       onComplete();
     } catch (error) {
       console.error('Error creating social profile:', error);
-      toast({
-        title: t('Błąd'),
-        description: t('Nie udało się utworzyć profilu. Spróbuj ponownie.'),
-        variant: 'destructive',
-      });
+      toast({ title: t('Nie udało się utworzyć profilu. Spróbuj ponownie.'), variant: 'destructive' });
     }
   };
 
-  const previewNick = watchedNickname.trim() ? `@${watchedNickname.toLowerCase()}` : `@${t('twoj_nickname')}`;
+  const previewNick = watchedNickname.trim() ? `@${watchedNickname.toLowerCase()}` : `@${t('twoj_nick')}`;
 
   return (
     <div className="stagger-rise space-y-6 pb-6">
@@ -116,7 +109,7 @@ export function NicknameSetup({ onComplete }: NicknameSetupProps) {
           </p>
           <h2 className="font-poster mt-2 text-[3.5rem]">{t('Dołącz do Ekipy')}</h2>
           <p className="font-deck mt-2 max-w-xs text-[1.125rem] leading-snug text-foreground/85">
-            {t('Wybierz swój unikalny nickname, aby dołączyć do społeczności fitness.')}
+            {t('Wybierz swój unikalny nick, aby dołączyć do społeczności fitness.')}
           </p>
 
           {/* Live vanity preview */}
@@ -148,12 +141,12 @@ export function NicknameSetup({ onComplete }: NicknameSetupProps) {
               name="nickname"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>{t('Nickname')}</FormLabel>
+                  <FormLabel>{t('Nick')}</FormLabel>
                   <FormControl>
                     <div className="relative">
                       <AtSign className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                       <Input
-                        placeholder={t('twoj_nickname')}
+                        placeholder={t('twoj_nick')}
                         className="h-12 rounded-md pl-10 pr-10"
                         autoCapitalize="none"
                         autoCorrect="off"
@@ -175,10 +168,10 @@ export function NicknameSetup({ onComplete }: NicknameSetupProps) {
                     </div>
                   </FormControl>
                   {isAvailable === true && (
-                    <p className="text-xs font-semibold text-volt">{t('Nickname jest dostępny!')}</p>
+                    <p className="text-xs font-semibold text-volt">{t('Nick jest dostępny!')}</p>
                   )}
                   {isAvailable === false && (
-                    <p className="text-xs font-semibold text-destructive">{t('Ten nickname jest już zajęty.')}</p>
+                    <p className="text-xs font-semibold text-destructive">{t('Ten nick jest już zajęty.')}</p>
                   )}
                   <FormMessage />
                 </FormItem>
@@ -193,7 +186,7 @@ export function NicknameSetup({ onComplete }: NicknameSetupProps) {
                   <FormLabel>{t('Bio (opcjonalne)')}</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder={t('Napisz coś o sobie...')}
+                      placeholder={t('Napisz coś o sobie…')}
                       className="resize-none rounded-md"
                       rows={3}
                       {...field}
@@ -209,11 +202,9 @@ export function NicknameSetup({ onComplete }: NicknameSetupProps) {
 
             <Button
               type="submit"
-              className="h-12 w-full text-[15px] font-semibold"
-              disabled={!isAvailable || isCreating}
-            >
-              {isCreating && <Loader2 className="h-4 w-4 animate-spin" />}
-              {isCreating ? t('Tworzenie profilu...') : t('Kontynuuj')}
+              className="w-full"
+              disabled={!isAvailable} loading={isCreating}>
+              {isCreating ? t('Tworzenie profilu…') : t('Kontynuuj')}
             </Button>
           </form>
         </Form>

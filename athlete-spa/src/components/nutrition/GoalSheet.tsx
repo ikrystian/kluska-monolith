@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Calculator, ChevronDown, Loader2, Minus, Plus, UserRound } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { UserRound } from 'lucide-react';
+import { toast } from '@/hooks/use-toast';
 
 import { apiFetch } from '@/lib/api-client';
 import { useCollection, useUser } from '@/lib/db-hooks';
@@ -28,6 +28,9 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { t, tc, tx } from '@/i18n';
+import { ChoiceCard } from '@/components/ui/choice-card';
+import { Disclosure } from '@/components/ui/disclosure';
+import { Stepper } from '@/components/ui/stepper';
 
 const MIN_KCAL = 800;
 const MAX_KCAL = 10000;
@@ -44,35 +47,27 @@ interface GoalSheetProps {
 export function GoalSheet({ open, onOpenChange, goal, onSaved }: GoalSheetProps) {
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
-            <SheetContent side="bottom" onOpenAutoFocus={(event) => event.preventDefault()}>
+            <SheetContent onOpenAutoFocus={(event) => event.preventDefault()}>
                 {open && <GoalEditor goal={goal} onSaved={onSaved} onClose={() => onOpenChange(false)} />}
             </SheetContent>
         </Sheet>
     );
 }
 
-/** `inset` chips sit on a tinted panel and need the darker resting background. */
-function Chip({ active, onClick, children, inset }: { active: boolean; onClick: () => void; children: React.ReactNode; inset?: boolean }) {
+/** One of a few ready answers; `inset` tiles sit on a tinted panel. */
+function Option({ active, onClick, children, inset }: { active: boolean; onClick: () => void; children: React.ReactNode; inset?: boolean }) {
     return (
-        <button
-            type="button"
-            aria-pressed={active}
-            onClick={onClick}
-            className={cn(
-                'press min-w-0 rounded-xl px-3 py-2 text-left transition-colors',
-                active ? 'bg-foreground text-background' : inset ? 'bg-background/60 text-foreground' : 'bg-secondary/60 text-foreground'
-            )}
-        >
+        <ChoiceCard selected={active} onClick={onClick} className={cn('px-3 py-2', inset && !active && 'bg-background')}>
             {children}
-        </button>
+        </ChoiceCard>
     );
 }
 
-function ChipLabel({ title, hint, active }: { title: string; hint?: string; active: boolean }) {
+function OptionLabel({ title, hint }: { title: string; hint?: string }) {
     return (
         <>
             <span className="block truncate text-[13px] font-semibold leading-tight">{title}</span>
-            {hint && <span className={cn('block truncate text-[11px] leading-tight', active ? 'text-background/70' : 'text-muted-foreground')}>{hint}</span>}
+            {hint && <span className="block truncate text-xs leading-tight text-muted-foreground">{hint}</span>}
         </>
     );
 }
@@ -89,7 +84,7 @@ function NumberField({ label, unit, value, onChange }: { label: string; unit: st
                     value={value}
                     onChange={(event) => onChange(event.target.value.replace(/[^\d.,]/g, ''))}
                     onFocus={(event) => event.target.select()}
-                    className="w-full min-w-0 bg-transparent font-display text-xl font-bold tabular-nums outline-none"
+                    className="w-full min-w-0 bg-transparent num text-xl outline-none"
                 />
                 <span className="shrink-0 text-xs text-muted-foreground">{unit}</span>
             </span>
@@ -220,11 +215,11 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
             if (!response.ok) throw new Error('Request failed');
             const data = await response.json();
             haptic('success');
-            toast.success(t('Cel dzienny zapisany.'));
+            toast({ title: t('Cel dzienny zapisany'), variant: 'success' });
             onSaved(data.goal ?? { dailyCalories: calories, ...macros, direction: direction ?? undefined, setByTrainer: false });
             onClose();
         } catch {
-            toast.error(t('Nie udało się zapisać celu. Spróbuj ponownie.'));
+            toast({ title: t('Nie udało się zapisać celu. Spróbuj ponownie.'), variant: 'destructive' });
         } finally {
             setIsSaving(false);
         }
@@ -245,10 +240,7 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
             )}
 
             <div className="rounded-2xl bg-secondary/40 p-3">
-                <div className="flex items-center gap-3">
-                    <Button type="button" variant="secondary" size="icon" className="rounded-full bg-background/70" onClick={() => applyCalories(calories - 50)} aria-label={t('Mniej o 50 kcal')}>
-                        <Minus className="h-4 w-4" />
-                    </Button>
+                <Stepper size="lg" label={t('Kalorie dziennie')} value={calories} step={50} max={99999} onChange={applyCalories}>
                     <label className="flex min-w-0 flex-1 items-baseline justify-center gap-1.5">
                         <input
                             type="text"
@@ -260,23 +252,20 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
                             onFocus={(event) => event.target.select()}
                             aria-label={t('Kalorie dziennie')}
                             style={{ width: `${Math.max(3, caloriesText.length) + 0.5}ch` }}
-                            className="bg-transparent text-center font-display text-[2.75rem] font-bold leading-none tabular-nums outline-none"
+                            className="bg-transparent text-center num text-[2.75rem] outline-none"
                         />
                         <span className="text-sm font-medium text-muted-foreground">kcal</span>
                     </label>
-                    <Button type="button" variant="secondary" size="icon" className="rounded-full bg-background/70" onClick={() => applyCalories(calories + 50)} aria-label={t('Więcej o 50 kcal')}>
-                        <Plus className="h-4 w-4" />
-                    </Button>
-                </div>
+                </Stepper>
             </div>
 
             <section className="space-y-2.5">
                 <SectionLabel>{t('Kierunek')}</SectionLabel>
                 <div className="grid grid-cols-3 gap-2">
                     {GOAL_DIRECTIONS.map((option) => (
-                        <Chip key={option.id} active={direction === option.id} onClick={() => setDirection(option.id)}>
-                            <ChipLabel title={option.label} hint={option.hint} active={direction === option.id} />
-                        </Chip>
+                        <Option key={option.id} active={direction === option.id} onClick={() => setDirection(option.id)}>
+                            <OptionLabel title={option.label} hint={option.hint} />
+                        </Option>
                     ))}
                 </div>
             </section>
@@ -285,7 +274,7 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
                 <SectionLabel>{t('Podział makro · białko / węgle / tłuszcz')}</SectionLabel>
                 <div className="grid grid-cols-3 gap-2">
                     {MACRO_SPLITS.map((option) => (
-                        <Chip
+                        <Option
                             key={option.id}
                             active={split === option.id}
                             onClick={() => {
@@ -293,8 +282,8 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
                                 setMacros(macrosForSplit(calories, option.id));
                             }}
                         >
-                            <ChipLabel title={option.label} hint={`${option.hint}%`} active={split === option.id} />
-                        </Chip>
+                            <OptionLabel title={option.label} hint={`${option.hint}%`} />
+                        </Option>
                     ))}
                 </div>
                 <div className="grid grid-cols-3 gap-2">
@@ -323,26 +312,20 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
             </section>
 
             <section className="rounded-2xl bg-secondary/40">
-                <button
-                    type="button"
-                    onClick={() => setCalculatorOpen((current) => !current)}
-                    aria-expanded={calculatorOpen}
-                    className="flex w-full items-center gap-3 px-3 py-3 text-left"
+                <Disclosure
+                    open={calculatorOpen}
+                    onOpenChange={setCalculatorOpen}
+                    className="px-3 py-1"
+                    label={
+                        <span className="min-w-0 flex-1 py-1.5">
+                            <span className="block">{t('Nie wiesz, ile wpisać?')}</span>
+                            <span className="block truncate text-xs font-normal text-muted-foreground">{t('Policzymy zapotrzebowanie z Twoich danych')}</span>
+                        </span>
+                    }
                 >
-                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-md text-volt border border-border">
-                        <Calculator className="h-[18px] w-[18px]" />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-semibold">{t('Nie wiesz, ile wpisać?')}</span>
-                        <span className="block truncate text-xs text-muted-foreground">{t('Policzymy zapotrzebowanie z Twoich danych')}</span>
-                    </span>
-                    <ChevronDown className={cn('h-4 w-4 shrink-0 text-muted-foreground transition-transform', calculatorOpen && 'rotate-180')} />
-                </button>
-
-                {calculatorOpen && (
-                    <div className="space-y-3 px-3 pb-3">
+                    <div className="space-y-3 pb-2">
                         <div className="grid grid-cols-2 gap-2">
-                            <Chip
+                            <Option
                                 active={gender === 'female'}
                                 onClick={() => {
                                     touched.current.gender = true;
@@ -351,8 +334,8 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
                                 inset
                             >
                                 <span className="block text-center text-[13px] font-semibold">{t('Kobieta')}</span>
-                            </Chip>
-                            <Chip
+                            </Option>
+                            <Option
                                 active={gender === 'male'}
                                 onClick={() => {
                                     touched.current.gender = true;
@@ -361,7 +344,7 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
                                 inset
                             >
                                 <span className="block text-center text-[13px] font-semibold">{t('Mężczyzna')}</span>
-                            </Chip>
+                            </Option>
                         </div>
                         <div className="grid grid-cols-3 gap-2">
                             <NumberField
@@ -396,9 +379,9 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
                             <p className="eyebrow mb-1.5">{t('Aktywność')}</p>
                             <div className="grid grid-cols-2 gap-2">
                                 {ACTIVITY_LEVELS.map((level) => (
-                                    <Chip key={level.id} active={activity === level.id} onClick={() => setActivity(level.id)} inset>
-                                        <ChipLabel title={level.label} hint={level.hint} active={activity === level.id} />
-                                    </Chip>
+                                    <Option key={level.id} active={activity === level.id} onClick={() => setActivity(level.id)} inset>
+                                        <OptionLabel title={level.label} hint={level.hint} />
+                                    </Option>
                                 ))}
                             </div>
                         </div>
@@ -407,7 +390,7 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
                                 {estimate
                                     ? tx('Szacunek: <b>{kcal}</b> kcal dziennie', {
                                           kcal: formatKcal(estimate),
-                                          b: (children) => <span className="font-display text-xl font-bold tabular-nums text-foreground">{children}</span>,
+                                          b: (children) => <span className="num text-xl text-foreground">{children}</span>,
                                       })
                                     : t('Uzupełnij płeć, wiek, wzrost i wagę, żeby zobaczyć szacunek.')}
                             </p>
@@ -432,11 +415,10 @@ function GoalEditor({ goal, onSaved, onClose }: { goal: DiaryGoal | null; onSave
                             {t('Wzór Mifflina–St Jeora — to punkt wyjścia, nie zalecenie. Obserwuj wagę przez 2–3 tygodnie i skoryguj cel.')}
                         </p>
                     </div>
-                )}
+                </Disclosure>
             </section>
 
-            <Button type="button" className="h-12 w-full text-[15px]" onClick={handleSave} disabled={isSaving}>
-                {isSaving && <Loader2 className="h-4 w-4 animate-spin" />}
+            <Button type="button" className="w-full" onClick={handleSave} loading={isSaving}>
                 {t('Zapisz cel · {kcal} kcal', { kcal: formatKcal(calories) })}
             </Button>
         </div>

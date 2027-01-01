@@ -13,7 +13,7 @@ export function RecipeCard({ article, onAdd }: { article: Pick<Article, 'recipe'
   const macros = recipe
     ? [
         { label: t('Białko'), value: recipe.protein },
-        { label: t('Węgle'), value: recipe.carbs },
+        { label: t('Węglowodany'), value: recipe.carbs },
         { label: t('Tłuszcz'), value: recipe.fat },
       ]
     : [];
@@ -44,7 +44,7 @@ export function RecipeCard({ article, onAdd }: { article: Pick<Article, 'recipe'
       {hasNutrition && recipe ? (
         <div className="mt-3 flex items-stretch gap-3">
           <div className="flex min-w-[5.5rem] flex-col justify-center rounded-xl bg-food/15 px-3 py-2">
-            <span className="font-display text-3xl font-bold leading-none tabular-nums text-food">{Math.round(recipe.calories)}</span>
+            <span className="num text-3xl text-food">{Math.round(recipe.calories)}</span>
             <span className="mt-1 text-[11px] font-medium text-muted-foreground">kcal</span>
           </div>
           <div className="grid flex-1 grid-cols-3 gap-2">
@@ -63,9 +63,9 @@ export function RecipeCard({ article, onAdd }: { article: Pick<Article, 'recipe'
       )}
 
       {onAdd && (
-        <Button className="mt-4 h-12 w-full text-[15px]" onClick={onAdd}>
+        <Button className="mt-4 w-full" onClick={onAdd}>
           <Plus className="h-4 w-4" />
-          {t('Dodaj do jadłospisu')}
+          {t('Dodaj do dziennika')}
         </Button>
       )}
       {recipe?.mealType && (

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import useSWR from 'swr';
-import { ArrowRight, Loader2, X } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { ArrowRight, X } from 'lucide-react';
+import { toast } from '@/hooks/use-toast';
 
 import { Button } from '@/components/ui/button';
 import { apiFetch } from '@/lib/api-client';
@@ -9,6 +9,7 @@ import { jsonFetcher, useUser } from '@/lib/db-hooks';
 import { haptic } from '@/lib/haptics';
 import { GOAL_DIRECTIONS, formatKcal, macrosForCalories, todayISO, type DiaryGoal } from '@/lib/nutrition';
 import { formatDecimal, plural, t } from '@/i18n';
+import { Note } from '@/components/ui/note';
 
 /** Answer of /api/athlete/nutrition/goal/suggestion (src/lib/adaptive-calories.ts). */
 interface Suggestion {
@@ -88,10 +89,10 @@ export function GoalSuggestion({ goal, onSaved }: { goal: DiaryGoal | null; onSa
             if (!response.ok) throw new Error('Request failed');
             const saved = (await response.json()).goal as DiaryGoal | undefined;
             haptic('success');
-            toast.success(message);
+            toast({ title: message, variant: 'success' });
             onSaved(saved ?? next);
         } catch {
-            toast.error(t('Nie udało się zapisać celu. Spróbuj ponownie.'));
+            toast({ title: t('Nie udało się zapisać celu. Spróbuj ponownie.'), variant: 'destructive' });
         } finally {
             setIsSaving(false);
         }
@@ -106,13 +107,9 @@ export function GoalSuggestion({ goal, onSaved }: { goal: DiaryGoal | null; onSa
     if (data.status === 'not_enough_data') {
         if (data.diaryDays < MIN_DAYS_TO_HINT) return null;
         return (
-            <section className="flex items-start gap-3 border-l-[3px] border-food py-1 pl-4">
-                <div className="min-w-0 flex-1">
-                    <p className="text-[13px] font-medium leading-tight">{t('Policzymy Twoje prawdziwe zapotrzebowanie')}</p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">{missingText(data)}</p>
-                </div>
-                {closeButton}
-            </section>
+            <Note title={t('Policzymy Twoje prawdziwe zapotrzebowanie')} action={closeButton}>
+                {missingText(data)}
+            </Note>
         );
     }
 
@@ -147,7 +144,7 @@ export function GoalSuggestion({ goal, onSaved }: { goal: DiaryGoal | null; onSa
     return (
         <section className="rounded-2xl bg-card p-4">
             <p className="eyebrow">{t('Propozycja nowego celu')}</p>
-            <p className="mt-1.5 flex items-center gap-2 font-display text-2xl font-bold tabular-nums">
+            <p className="mt-1.5 flex items-center gap-2 num text-2xl">
                 <span className="text-muted-foreground">{formatKcal(goal.dailyCalories)}</span>
                 <ArrowRight aria-hidden className="h-4 w-4 text-muted-foreground" />
                 <span>{formatKcal(suggested)}</span>
@@ -158,10 +155,7 @@ export function GoalSuggestion({ goal, onSaved }: { goal: DiaryGoal | null; onSa
                 <Button
                     type="button"
                     className="flex-1"
-                    disabled={isSaving}
-                    onClick={() => void save({ ...goal, dailyCalories: suggested, ...macrosForCalories(goal, suggested) }, t('Cel dzienny zapisany.'))}
-                >
-                    {isSaving && <Loader2 className="h-4 w-4 animate-spin" />}
+                    onClick={() => void save({ ...goal, dailyCalories: suggested, ...macrosForCalories(goal, suggested) }, t('Cel dzienny zapisany.'))} loading={isSaving}>
                     {t('Zastosuj')}
                 </Button>
                 <Button type="button" variant="secondary" disabled={isSaving} onClick={hide}>

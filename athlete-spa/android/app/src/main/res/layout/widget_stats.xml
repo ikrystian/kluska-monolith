@@ -16,14 +16,12 @@
         android:gravity="center"
         android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/stats_widget_emoji"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+        <ImageView
+            android:id="@+id/stats_widget_icon"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
             android:importantForAccessibility="no"
-            android:includeFontPadding="false"
-            android:text="🔥"
-            android:textSize="24sp" />
+            android:src="@drawable/ic_widget_streak" />
 
         <!-- Shrinks to fit: a number cut short would read as another number -->
         <TextView
@@ -49,7 +47,7 @@
             android:maxLines="1"
             android:text="@string/stats_preview_caption"
             android:textColor="@color/widget_text_muted"
-            android:textSize="11sp" />
+            android:textSize="12sp" />
     </LinearLayout>
 
     <LinearLayout
@@ -104,8 +102,8 @@
                     android:id="@+id/stats_widget_workouts_value"
                     android:layout_width="match_parent"
                     android:layout_height="16dp"
-                    android:autoSizeMaxTextSize="12sp"
-                    android:autoSizeMinTextSize="7sp"
+                    android:autoSizeMaxTextSize="13sp"
+                    android:autoSizeMinTextSize="12sp"
                     android:autoSizeStepGranularity="0.5sp"
                     android:autoSizeTextType="uniform"
                     android:gravity="center_vertical"
@@ -135,7 +133,7 @@
                     android:maxLines="1"
                     android:text="@string/stats_quest_workouts"
                     android:textColor="@color/widget_text_muted"
-                    android:textSize="10sp" />
+                    android:textSize="12sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -149,8 +147,8 @@
                     android:id="@+id/stats_widget_volume_value"
                     android:layout_width="match_parent"
                     android:layout_height="16dp"
-                    android:autoSizeMaxTextSize="12sp"
-                    android:autoSizeMinTextSize="7sp"
+                    android:autoSizeMaxTextSize="13sp"
+                    android:autoSizeMinTextSize="12sp"
                     android:autoSizeStepGranularity="0.5sp"
                     android:autoSizeTextType="uniform"
                     android:gravity="center_vertical"
@@ -180,7 +178,7 @@
                     android:maxLines="1"
                     android:text="@string/stats_quest_volume"
                     android:textColor="@color/widget_text_muted"
-                    android:textSize="10sp" />
+                    android:textSize="12sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -194,8 +192,8 @@
                     android:id="@+id/stats_widget_days_value"
                     android:layout_width="match_parent"
                     android:layout_height="16dp"
-                    android:autoSizeMaxTextSize="12sp"
-                    android:autoSizeMinTextSize="7sp"
+                    android:autoSizeMaxTextSize="13sp"
+                    android:autoSizeMinTextSize="12sp"
                     android:autoSizeStepGranularity="0.5sp"
                     android:autoSizeTextType="uniform"
                     android:gravity="center_vertical"
@@ -225,18 +223,18 @@
                     android:maxLines="1"
                     android:text="@string/stats_quest_days"
                     android:textColor="@color/widget_text_muted"
-                    android:textSize="10sp" />
+                    android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
 
         <TextView
             android:id="@+id/stats_widget_action"
             android:layout_width="match_parent"
-            android:layout_height="32dp"
+            android:layout_height="48dp"
             android:layout_marginTop="8dp"
             android:background="@drawable/widget_button"
             android:gravity="center"
-            android:textColor="@color/widget_text"
+            android:textColor="@color/widget_on_accent"
             android:textSize="13sp"
             android:textStyle="bold"
             android:visibility="gone" />

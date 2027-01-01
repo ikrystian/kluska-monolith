@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MotionConfig, animate, motion, useReducedMotion, type Variants } from 'framer-motion';
 import { EASE_OUT, STAGGER, DURATION, staggerDelay } from '@/components/motion';
-import { Check, Clock, Flag, Flame, Footprints, Loader2, Quote, RotateCcw, Trophy, X, Zap, CloudOff } from 'lucide-react';
+import { Check, Clock, Flag, Flame, Footprints, RotateCcw, Trophy, X, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, CardHeading, SectionHeader } from '@/components/ui/section';
@@ -32,7 +32,11 @@ import {
 import { ChallengeSheet } from '@/components/challenges/ChallengeSheet';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import runnersPhoto from '@/assets/challenge-runners.webp';
-import { formatDate, localeTag, plural, t, tx } from '@/i18n';
+import { formatDate, localeTag, plural, t } from '@/i18n';
+import { ScreenLoadError, NotFound } from '@/components/ui/states';
+import { PhotoBackdrop } from '@/components/ui/photo-banner';
+import { Pill } from '@/components/ui/pill';
+import { StatTile } from '@/components/ui/stat';
 
 /* ---------- Motion ---------- */
 
@@ -53,15 +57,6 @@ const rise: Variants = {
 // themes (--volt turns olive in the light one and would sink into the asphalt).
 const HERO_ME_COLOR = 'hsl(var(--lime))';
 
-/** Light streaks rushing across the hero — the race is on. */
-const STREAKS = [
-  { top: '14%', width: '34%', duration: 2.4, delay: 0.2 },
-  { top: '31%', width: '22%', duration: 1.7, delay: 1.1 },
-  { top: '47%', width: '44%', duration: 2.9, delay: 0.6 },
-  { top: '66%', width: '26%', duration: 1.9, delay: 1.8 },
-  { top: '82%', width: '38%', duration: 2.5, delay: 0.9 },
-];
-
 export default function ChallengeDetailPage() {
   const { challengeId } = useParams<{ challengeId: string }>();
   const { user } = useUser();
@@ -73,34 +68,16 @@ export default function ChallengeDetailPage() {
   if (isLoading && !challenge) {
     return (
       <div className="page space-y-6">
-        <Skeleton className="-mx-4 -mt-2 h-[25rem] w-auto rounded-b-[2rem] rounded-t-none" />
+        <Skeleton className="-mx-4 -mt-2 h-[25rem] w-auto rounded-none" />
         <Skeleton className="h-28 w-full rounded-2xl" />
         <Skeleton className="h-44 w-full rounded-2xl" />
       </div>
     );
   }
 
+  if (error && !challenge) return <ScreenLoadError onRetry={() => void mutate()} />;
   if (!challenge || !user) {
-    return (
-      <div className="page">
-        <EmptyState
-          icon={error ? CloudOff : Footprints}
-          title={error ? t('Nie udało się wczytać wyzwania') : t('Nie ma takiego wyzwania')}
-          action={
-            <div className="flex gap-2">
-              {error && (
-                <Button size="sm" variant="outline" onClick={() => mutate()}>
-                  {t('Spróbuj ponownie')}
-                </Button>
-              )}
-              <Button asChild size="sm" variant={error ? 'ghost' : 'outline'}>
-                <Link to="/athlete/challenges">{t('Wszystkie wyzwania')}</Link>
-              </Button>
-            </div>
-          }
-        />
-      </div>
-    );
+    return <NotFound icon={Footprints} title={t('Nie ma takiego wyzwania')} backTo="/athlete/challenges" backLabel={t('Wszystkie wyzwania')} />;
   }
 
   const myId = user.uid;
@@ -137,26 +114,12 @@ export default function ChallengeDetailPage() {
             })}
           </p>
           <div className="mt-4 flex gap-2">
-            <motion.div
-              className="relative flex-1"
-              animate={busy ? undefined : { scale: [1, 1.03, 1] }}
-              transition={{ duration: 1.4, repeat: Infinity, ease: 'easeInOut' }}
-            >
-              {!busy && (
-                <motion.span
-                  aria-hidden
-                  className="absolute inset-0 rounded-xl bg-primary"
-                  animate={{ scale: [1, 1.14], opacity: [0.45, 0] }}
-                  transition={{ duration: 1.4, repeat: Infinity, ease: 'easeOut' }}
-                />
-              )}
-              <Button className="relative w-full" disabled={busy} onClick={() => respond(challenge.id, 'accept')}>
-                {isPending(challenge.id, 'accept') ? <Loader2 className="animate-spin" /> : <Check />}
-                {t('Przyjmuję')}
+            <Button loading={isPending(challenge.id, 'accept')} className="flex-1" disabled={busy} onClick={() => respond(challenge.id, 'accept')}>
+                {!isPending(challenge.id, 'accept') && <Check />}
+                {t('Przyjmij')}
               </Button>
-            </motion.div>
-            <Button variant="secondary" className="flex-1" disabled={busy} onClick={() => respond(challenge.id, 'decline')}>
-              {isPending(challenge.id, 'decline') ? <Loader2 className="animate-spin" /> : <X />}
+            <Button loading={isPending(challenge.id, 'decline')} variant="secondary" className="flex-1" disabled={busy} onClick={() => respond(challenge.id, 'decline')}>
+              {!isPending(challenge.id, 'decline') && <X />}
               {t('Odrzuć')}
             </Button>
           </div>
@@ -166,13 +129,7 @@ export default function ChallengeDetailPage() {
       {bucket === 'sent' && (
         <motion.section variants={rise} className="rounded-2xl bg-card p-4">
           <p className="flex items-center gap-2 text-[15px] font-semibold">
-            <motion.span
-              className="grid"
-              animate={{ rotate: [0, 360] }}
-              transition={{ duration: 6, repeat: Infinity, ease: 'linear' }}
-            >
-              <Clock className="h-4 w-4 text-muted-foreground" />
-            </motion.span>
+            <Clock aria-hidden className="h-4 w-4 text-muted-foreground" />
             {t('Czekamy na odpowiedź {name}', { name: opponentName })}
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -183,10 +140,7 @@ export default function ChallengeDetailPage() {
           <Button
             variant="ghost"
             className="mt-2 w-full text-muted-foreground"
-            disabled={busy}
-            onClick={() => respond(challenge.id, 'cancel')}
-          >
-            {busy ? <Loader2 className="animate-spin" /> : <X />}
+            onClick={() => respond(challenge.id, 'cancel')} loading={busy}>{!busy && <X />}
             {t('Wycofaj wyzwanie')}
           </Button>
         </motion.section>
@@ -198,7 +152,7 @@ export default function ChallengeDetailPage() {
           title={CLOSED_LABELS[challenge.status] ?? t('Zamknięte')}
           description={
             challenge.status === 'declined'
-              ? t('{name} nie podjął(-ęła) wyzwania.', { name: socialName(challenge.challenged) })
+              ? t('{name} nie podejmuje wyzwania.', { name: socialName(challenge.challenged) })
               : challenge.status === 'cancelled'
                 ? t('Wyzwanie wycofano przed startem.')
                 : t('Nikt nie odpowiedział przed terminem.')
@@ -206,7 +160,7 @@ export default function ChallengeDetailPage() {
           action={
             <Button data-tour="challenge-rematch" size="sm" variant="secondary" onClick={() => setRematchOpen(true)}>
               <RotateCcw />
-              {t('Wyzwij ponownie')}
+              {t('Rewanż')}
             </Button>
           }
         />
@@ -313,10 +267,7 @@ function Hero({
   hasRace: boolean;
 }) {
   const live = bucket === 'active';
-  // The streaks only run while there is still something to race for.
-  const inMotion = live || bucket === 'invite' || bucket === 'sent';
   const lead = leadLine(sides);
-  const diff = sides.me.km - sides.opponent.km;
 
   const status =
     bucket === 'active'
@@ -334,262 +285,80 @@ function Hero({
             : (CLOSED_LABELS[challenge.status] ?? t('Zamknięte'));
 
   return (
-    <header data-tour="challenge-hero" className="relative isolate -mx-4 -mt-2 overflow-hidden rounded-b-[2rem] bg-[#202329] text-white">
-      {/* Photo, drifting slowly so the scene never sits still */}
-      <motion.img
-        src={runnersPhoto}
-        alt=""
-        aria-hidden
-        className={cn(
-          'absolute inset-0 -z-10 h-full w-full object-cover object-[42%_center]',
-          bucket === 'closed' && 'grayscale'
-        )}
-        initial={{ scale: 1.25, opacity: 0 }}
-        animate={{ scale: [1.25, 1.08, 1.14], x: ['0%', '0%', '-2%'], opacity: 1 }}
-        transition={{
-          scale: { duration: 16, times: [0, 0.12, 1], ease: 'easeOut', repeat: Infinity, repeatType: 'mirror' },
-          x: { duration: 16, times: [0, 0.12, 1], ease: 'easeInOut', repeat: Infinity, repeatType: 'mirror' },
-          opacity: { duration: DURATION.slow, ease: EASE_OUT },
-        }}
-      />
-      {/* Darker towards the bottom, where the duel sits */}
-      <div
-        aria-hidden
-        className="absolute inset-0 -z-10 bg-gradient-to-b from-black/45 via-black/20 via-40% to-black/90"
-      />
-
-      {inMotion && (
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 -skew-y-6 overflow-hidden">
-          {STREAKS.map(streak => (
-            <motion.span
-              key={streak.top}
-              className="absolute left-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent"
-              style={{ top: streak.top, width: streak.width }}
-              initial={{ x: '-110%' }}
-              animate={{ x: '420%' }}
-              transition={{
-                duration: streak.duration,
-                delay: streak.delay,
-                repeat: Infinity,
-                repeatDelay: 1.2,
-                ease: 'linear',
-              }}
-            />
-          ))}
-        </div>
-      )}
-
-      <div className="px-5 pb-6 pt-4">
-        {/* Status + time */}
-        <motion.div
-          className="flex items-center justify-between gap-2"
-          initial={{ opacity: 0, y: -12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: DURATION.slow, ease: EASE_OUT }}
-        >
-          <span
-            className={cn(
-              'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wide backdrop-blur-md',
-              live ? 'bg-lime text-lime-foreground' : 'bg-white/15'
-            )}
-          >
-            {live && (
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-lime-foreground/70" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-lime-foreground" />
-              </span>
-            )}
+    <header data-tour="challenge-hero" className="on-photo relative isolate -mx-4 -mt-2 overflow-hidden bg-neutral-900">
+      <PhotoBackdrop src={runnersPhoto} focus="42% 50%" eager className={cn(bucket === 'closed' && 'grayscale')} />
+      <div className="flex min-h-[27rem] flex-col px-5 pb-6 pt-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <Pill className={live ? 'bg-lime text-lime-foreground' : 'bg-black/60 text-white'}>
             {bucket === 'finished' && result === 'win' && <Trophy className="h-3.5 w-3.5" />}
             {status}
-          </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-xs font-semibold backdrop-blur-md">
+          </Pill>
+          <Pill className="bg-black/60 text-white">
             <Clock className="h-3.5 w-3.5" />
             {live
               ? t('Zostało {time}', { time: timeLeftLabel(challenge.endDate) })
               : t('do {date}', { date: deadlineLabel(challenge.endDate) })}
-          </span>
-        </motion.div>
-
-        {/* The stake */}
-        <div className="mt-7">
-          <motion.p
-            className="text-xs font-bold uppercase tracking-[0.22em] text-white/75"
-            initial={{ opacity: 0, x: -16 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: DURATION.slow, delay: 0.04, ease: EASE_OUT }}
-          >
-            {t('Wyścig biegowy do')}
-          </motion.p>
-          <div className="overflow-hidden pb-1">
-            <motion.p
-              className="font-display text-[6.5rem] font-bold uppercase italic leading-[0.82] tracking-tight"
-              initial={{ y: '105%', skewX: -8 }}
-              animate={{ y: 0, skewX: 0 }}
-              transition={{ duration: DURATION.slow, delay: 0.08, ease: EASE_OUT }}
-            >
-              {target}
-              <span className="ml-2 text-[2.75rem] not-italic" style={{ color: HERO_ME_COLOR }}>
-                km
-              </span>
-            </motion.p>
-          </div>
-          <motion.p
-            className="mt-1 text-sm text-white/75"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: DURATION.slow, delay: 0.2, ease: EASE_OUT }}
-          >
-            {t('Kto pierwszy na mecie, ten wygrywa · do {date}', {
-              date: deadlineLabel(challenge.endDate, 'd MMMM yyyy'),
-            })}
-          </motion.p>
+          </Pill>
         </div>
 
-        {/* Head to head */}
-        <div className="mt-8 grid grid-cols-[1fr_auto_1fr] items-start gap-2">
-          <HeroRunner
-            side={sides.me}
-            label={t('Ty')}
-            color={HERO_ME_COLOR}
-            from="left"
-            showKm={hasRace}
-            leading={live && !sides.opponent.hidden && diff > 0.01}
-            winner={challenge.winnerId === myId}
-          />
-          <div className="relative mt-3 grid h-14 w-12 place-items-center">
-            <motion.span
-              aria-hidden
-              className="absolute h-12 w-12 rounded-full border-2 border-white/80"
-              initial={{ scale: 0.3, opacity: 0 }}
-              animate={{ scale: [0.3, 2.8], opacity: [0.9, 0] }}
-              transition={{ duration: DURATION.slow, delay: 0.24, ease: EASE_OUT }}
-            />
-            <motion.span
-              className="block"
-              initial={{ scale: 3.2, opacity: 0, rotate: -24 }}
-              animate={{ scale: 1, opacity: 1, rotate: -6 }}
-              transition={{ ...STAMP, delay: 0.2 }}
-            >
-              <motion.span
-                className="block font-display text-4xl font-bold italic leading-none drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)]"
-                animate={live ? { scale: [1, 1.12, 1] } : undefined}
-                transition={{ duration: 1.1, repeat: Infinity, ease: 'easeInOut', delay: 0.6 }}
-              >
-                {/* i18n-ignore */}
-                VS
-              </motion.span>
-            </motion.span>
-          </div>
+        <div className="mt-auto pt-16">
+          <p className="eyebrow">{t('Wyścig biegowy do')}</p>
+          <p className="font-poster mt-1 pt-0.5 text-[4.5rem]">{target} km</p>
+          <p className="mt-1 text-sm text-foreground/85">
+            {t('Kto pierwszy na mecie, ten wygrywa · do {date}', { date: deadlineLabel(challenge.endDate, 'd MMMM yyyy') })}
+          </p>
+        </div>
+
+        <div className="mt-6 grid grid-cols-2 divide-x divide-white/25 border-t border-white/25 pt-4">
+          <HeroRunner side={sides.me} label={t('Ty')} color={HERO_ME_COLOR} showKm={hasRace} winner={challenge.winnerId === myId} />
           <HeroRunner
             side={sides.opponent}
             label={opponentName}
             color={OPPONENT_COLOR}
-            from="right"
             showKm={hasRace && !sides.opponent.hidden}
-            leading={live && !sides.opponent.hidden && diff < -0.01}
             winner={!!challenge.winnerId && challenge.winnerId !== myId}
           />
         </div>
 
         {live && (
-          <motion.p
-            className={cn(
-              'mx-auto mt-5 flex w-fit items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-bold',
-              lead.tone === 'ahead'
-                ? 'bg-lime text-lime-foreground'
-                : lead.tone === 'behind'
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-white/15 backdrop-blur-md'
-            )}
-            initial={{ opacity: 0, scale: 0.6, y: 10 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ ...STAMP, delay: 0.36 }}
-          >
-            {lead.tone === 'ahead' && <Zap className="h-4 w-4 fill-current" />}
-            {lead.tone === 'behind' && <Flame className="h-4 w-4" />}
+          <p className="mt-4 flex items-center gap-1.5 text-sm font-semibold">
+            {lead.tone === 'ahead' && <Zap aria-hidden className="h-4 w-4 text-lime" />}
+            {lead.tone === 'behind' && <Flame aria-hidden className="h-4 w-4 text-brand" />}
             {lead.tone === 'behind' ? t('{lead} — goń!', { lead: lead.text }) : lead.text}
-          </motion.p>
+          </p>
         )}
 
         {challenge.message && (
-          <motion.p
-            className="mt-5 flex gap-2 rounded-2xl bg-white/10 px-3.5 py-3 text-sm backdrop-blur-md"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: DURATION.slow, delay: 0.32, ease: EASE_OUT }}
-          >
-            <Quote className="mt-0.5 h-3.5 w-3.5 shrink-0 text-white/60" />
-            <span className="min-w-0 break-words">
-              {challenge.message}
-              <span className="mt-0.5 block text-xs text-white/60">— {socialName(challenge.challenger)}</span>
-            </span>
-          </motion.p>
+          <p className="font-deck mt-3 break-words text-[1.0625rem] leading-snug text-foreground/85">
+            „{challenge.message}” — {socialName(challenge.challenger)}
+          </p>
         )}
       </div>
     </header>
   );
 }
 
-function HeroRunner({
-  side,
-  label,
-  color,
-  from,
-  showKm,
-  leading,
-  winner,
-}: {
-  side: ChallengeSides['me'];
-  label: string;
-  color: string;
-  from: 'left' | 'right';
-  showKm: boolean;
-  leading: boolean;
-  winner: boolean;
-}) {
+function HeroRunner({ side, label, color, showKm, winner }: { side: ChallengeSides['me']; label: string; color: string; showKm: boolean; winner: boolean }) {
   return (
-    <motion.div
-      className="flex min-w-0 flex-col items-center text-center"
-      initial={{ opacity: 0, x: from === 'left' ? -90 : 90, scale: 0.7 }}
-      animate={{ opacity: 1, x: 0, scale: 1 }}
-      transition={{ ...STAMP, delay: 0.1 }}
-    >
-      <span className="relative">
-        {/* Whoever leads keeps sending out a pulse */}
-        {leading && (
-          <motion.span
-            aria-hidden
-            className="absolute inset-0 rounded-full"
-            style={{ backgroundColor: color }}
-            animate={{ scale: [1, 1.6], opacity: [0.6, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity, ease: 'easeOut', delay: 0.4 }}
-          />
-        )}
-        <span
-          className="relative block rounded-full p-[3px]"
-          style={{ backgroundColor: color, boxShadow: `0 0 32px -2px ${color}` }}
-        >
-          <SocialAvatar user={side.user} className="h-[4.5rem] w-[4.5rem] border-[3px] border-[#202329]" />
-        </span>
+    <div className="flex min-w-0 items-center gap-3 px-3 first:pl-0 last:pr-0 max-[359px]:gap-2 max-[359px]:px-2">
+      <span className="relative shrink-0 rounded-full p-[3px]" style={{ backgroundColor: color }}>
+        <SocialAvatar user={side.user} className="h-12 w-12 border-2 border-neutral-900 max-[359px]:h-9 max-[359px]:w-9" />
         {winner && (
-          <motion.span
-            className="absolute -right-1.5 -top-1.5 grid h-8 w-8 place-items-center rounded-full bg-food text-background ring-2 ring-[#202329]"
-            initial={{ scale: 0, rotate: -60 }}
-            animate={{ scale: 1, rotate: 0 }}
-            transition={{ ...STAMP, delay: 0.32 }}
-          >
-            <Trophy className="h-4 w-4" />
-          </motion.span>
+          <span className="absolute -right-1.5 -top-1.5 grid h-6 w-6 place-items-center rounded-full bg-gold text-black">
+            <Trophy className="h-3.5 w-3.5" />
+          </span>
         )}
       </span>
-      <p className="mt-2.5 w-full truncate text-sm font-semibold text-white/90">{label}</p>
-      {showKm && (
-        <p className="font-display text-5xl font-bold leading-none tabular-nums">
-          <KmCount value={side.km} delay={0.2} />
-          <span className="ml-1 font-body text-xs font-semibold text-white/65">km</span>
-        </p>
-      )}
-    </motion.div>
+      <div className="min-w-0">
+        <p className="truncate text-sm font-semibold">{label}</p>
+        {showKm && (
+          <p className="num mt-0.5 whitespace-nowrap text-[2rem] max-[359px]:text-[1.625rem]">
+            <KmCount value={side.km} delay={0.2} />
+            <span className="ml-1 font-body text-sm font-semibold text-foreground/85">km</span>
+          </p>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -600,42 +369,18 @@ function LiveCard({ challenge, sides }: { challenge: ChallengeDetail; sides: Cha
 
   return (
     <motion.section data-tour="challenge-live" variants={rise} className="grid grid-cols-2 gap-3">
-      <div className="relative overflow-hidden rounded-2xl bg-card p-4">
-        <span aria-hidden className="absolute inset-y-0 left-0 w-1" style={{ backgroundColor: ME_COLOR }} />
-        <p className="text-xs font-semibold text-muted-foreground">{t('Do mety')}</p>
-        <p className="mt-1 font-display text-4xl font-bold leading-none tabular-nums">
-          <KmCount value={remaining} delay={0.24} />
-          <span className="ml-1 font-body text-sm font-semibold text-muted-foreground">km</span>
-        </p>
-        <p className="mt-2 text-xs text-muted-foreground">
-          {sides.opponent.hidden
-            ? t('Rywal: postęp ukryty do końca')
-            : tx('Rywal: <b>{km} km</b>', {
-                km: formatChallengeKm(opponentRemaining),
-                b: c => <span className="font-semibold text-foreground">{c}</span>,
-              })}
-        </p>
-      </div>
-      <div className="relative overflow-hidden rounded-2xl bg-card p-4">
-        <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-run" />
-        <p className="text-xs font-semibold text-muted-foreground">{t('Twoje tempo na metę')}</p>
-        {perDay !== null ? (
-          <>
-            <p className="mt-1 font-display text-4xl font-bold leading-none tabular-nums">
-              <KmCount value={Math.round(perDay * 10) / 10} delay={0.28} />
-              <span className="ml-1 font-body text-sm font-semibold text-muted-foreground">{t('km/dzień')}</span>
-            </p>
-            <p className="mt-2 text-xs text-muted-foreground">
-              {tx('przez <b>{time}</b>', {
-                time: timeLeftLabel(challenge.endDate),
-                b: c => <span className="font-semibold text-foreground">{c}</span>,
-              })}
-            </p>
-          </>
-        ) : (
-          <p className="mt-1 font-display text-3xl font-bold uppercase leading-none">{t('Ostatnia prosta!')}</p>
-        )}
-      </div>
+      <StatTile
+        label={t('Do mety')}
+        value={<KmCount value={remaining} delay={0.24} />}
+        unit="km"
+        hint={sides.opponent.hidden ? t('Rywal: postęp ukryty do końca') : t('Rywal: {km} km', { km: formatChallengeKm(opponentRemaining) })}
+      />
+      <StatTile
+        label={t('Twoje tempo na metę')}
+        value={perDay !== null ? <KmCount value={Math.round(perDay * 10) / 10} delay={0.28} /> : '—'}
+        unit={perDay !== null ? t('km/dzień') : undefined}
+        hint={perDay !== null ? t('przez {time}', { time: timeLeftLabel(challenge.endDate) }) : t('Ostatnia prosta!')}
+      />
     </motion.section>
   );
 }
@@ -646,12 +391,6 @@ const CONFETTI_COLORS = ['hsl(var(--food))', 'hsl(var(--lime))', 'hsl(var(--prim
 function WinBurst() {
   return (
     <div className="relative mx-auto mb-3 grid h-14 w-14 place-items-center">
-      <motion.span
-        aria-hidden
-        className="absolute -inset-10 rounded-full bg-[conic-gradient(from_0deg,transparent_0_20deg,hsl(var(--food)/0.25)_20deg_40deg,transparent_40deg_60deg,hsl(var(--food)/0.25)_60deg_80deg,transparent_80deg_100deg,hsl(var(--food)/0.25)_100deg_120deg,transparent_120deg_140deg,hsl(var(--food)/0.25)_140deg_160deg,transparent_160deg_180deg,hsl(var(--food)/0.25)_180deg_200deg,transparent_200deg_220deg,hsl(var(--food)/0.25)_220deg_240deg,transparent_240deg_260deg,hsl(var(--food)/0.25)_260deg_280deg,transparent_280deg_300deg,hsl(var(--food)/0.25)_300deg_320deg,transparent_320deg_340deg,hsl(var(--food)/0.25)_340deg_360deg)] [mask-image:radial-gradient(circle,black_20%,transparent_68%)]"
-        animate={{ rotate: 360 }}
-        transition={{ duration: 14, repeat: Infinity, ease: 'linear' }}
-      />
       {Array.from({ length: 14 }, (_, i) => {
         const angle = (i / 14) * Math.PI * 2;
         const distance = 70 + (i % 3) * 22;
@@ -679,7 +418,7 @@ function WinBurst() {
         animate={{ scale: 1, rotate: 0 }}
         transition={{ ...STAMP, delay: 0.32 }}
       >
-        <Trophy className="h-10 w-10 text-food" />
+        <Trophy className="h-10 w-10 text-gold" />
       </motion.span>
     </div>
   );
@@ -700,7 +439,7 @@ function ResultCard({
   const target = formatChallengeKm(challenge.targetKm);
 
   const title =
-    result === 'win' ? t('Wygrywasz! 🏆') : result === 'draw' ? t('Remis') : t('Wygrywa {name}', { name: opponentName });
+    result === 'win' ? t('Wygrywasz!') : result === 'draw' ? t('Remis') : t('Wygrywa {name}', { name: opponentName });
   const reason =
     challenge.outcome === 'forfeit'
       ? result === 'win'
@@ -712,7 +451,7 @@ function ResultCard({
               target,
               date: formatDate(new Date(sides.me.reachedAt ?? challenge.completedAt ?? challenge.endDate), 'd MMMM, HH:mm'),
             })
-          : t('{name} dobiegł(a) do {target} km jako pierwszy(-a).', { name: opponentName, target })
+          : t('{name} przebiega {target} km przed Tobą.', { name: opponentName, target })
         : result === 'draw'
           ? t('Do terminu nikt nie dobiegł do celu, a wynik jest równy.')
           : result === 'win'
@@ -725,20 +464,20 @@ function ResultCard({
       variants={rise}
       className={cn(
         'relative overflow-hidden rounded-2xl p-5 text-center',
-        result === 'win' ? 'bg-food/10 ring-1 ring-food/30' : 'bg-card'
+        'bg-card'
       )}
     >
       {result === 'win' && <WinBurst />}
-      <p className="relative font-display text-3xl font-bold uppercase leading-none">{title}</p>
+      <p className="relative font-poster break-words pt-0.5 text-[2rem]">{title}</p>
       <p className="relative mx-auto mt-2 max-w-xs text-sm text-muted-foreground">{reason}</p>
       {result === 'win' && challenge.rewardPoints ? (
-        <p className="mt-3 inline-flex rounded-full bg-food/15 px-3 py-1 text-sm font-bold text-food">
+        <p className="mt-3 inline-flex rounded-full bg-gold px-3 py-1 text-sm font-bold text-black">
           +{plural(challenge.rewardPoints, 'FitCoin', 'FitCoiny', 'FitCoinów')}
         </p>
       ) : null}
       <Button variant="secondary" className="relative mt-4 w-full" onClick={onRematch}>
         <RotateCcw />
-        {result === 'loss' ? t('Rewanż') : t('Jeszcze raz')}
+        {t('Rewanż')}
       </Button>
     </motion.section>
   );
@@ -789,7 +528,7 @@ function RunsList({ challenge, sides }: { challenge: ChallengeDetail; sides: Cha
                     </span>
                   </span>
                 </span>
-                <span className="shrink-0 font-display text-2xl font-bold tabular-nums">
+                <span className="shrink-0 num text-2xl">
                   +{formatChallengeKm(run.distanceKm)}
                   <span className="ml-0.5 font-body text-xs font-semibold text-muted-foreground">km</span>
                 </span>

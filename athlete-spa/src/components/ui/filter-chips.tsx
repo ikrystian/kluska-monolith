@@ -27,7 +27,7 @@ export function Chip({ active, icon: Icon, dot, count, revealWhenActive, classNa
       type="button"
       aria-pressed={active}
       className={cn(
-        'press flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13px] font-semibold disabled:opacity-40',
+        'press hit flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13px] font-semibold disabled:opacity-50',
         active ? 'bg-foreground text-background' : 'bg-secondary text-muted-foreground',
         className
       )}
@@ -36,7 +36,7 @@ export function Chip({ active, icon: Icon, dot, count, revealWhenActive, classNa
       {dot && <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: dot }} />}
       {Icon && <Icon className="h-4 w-4 shrink-0" />}
       {children}
-      {count !== undefined && <span className="text-[11px] tabular-nums opacity-70">{count}</span>}
+      {count !== undefined && <span className="text-[11px] tabular-nums">{count}</span>}
     </button>
   );
 }

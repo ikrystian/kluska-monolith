@@ -1,5 +1,7 @@
+import { useLocation } from 'react-router-dom';
 import { CreateWorkout } from '@/components/workouts/CreateWorkout';
 
 export default function AthleteCreateWorkoutPage() {
-  return <CreateWorkout redirectPath="/athlete/workouts" />;
+  const from = (useLocation().state as { from?: string } | null)?.from;
+  return <CreateWorkout redirectPath={from ?? '/athlete/workouts'} />;
 }

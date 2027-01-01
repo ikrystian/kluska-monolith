@@ -9,6 +9,7 @@ import { resolveMediaUrl } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
 import { formatDate, t, tv } from '@/i18n';
 import type { AthleteRow, AthleteTone, PanelSession, PanelStats } from './panel-data';
+import { weekdayLabel } from '@/lib/weekdays';
 
 const TONE_DOT: Record<AthleteTone, string> = {
   ok: 'bg-volt',
@@ -47,7 +48,7 @@ function buildStatTiles(stats: PanelStats): StatTile[] {
 
 export function PanelStatsGrid({ stats }: { stats: PanelStats }) {
   return (
-    <section data-tour="panel-stats" aria-label={t('Statystyki')} className="grid grid-cols-2 border-t border-border md:grid-cols-3 [&>div:nth-child(odd)]:border-r [&>div:nth-child(odd)]:pr-3 [&>div:nth-child(even)]:pl-4">
+    <section data-tour="panel-stats" aria-label={t('Statystyki')} className="grid grid-cols-2 border-t border-border @2xl:grid-cols-3 [&>div:nth-child(odd)]:border-r [&>div:nth-child(odd)]:pr-3 [&>div:nth-child(even)]:pl-4">
       {buildStatTiles(stats).map(tile => (
         <div key={tile.label} className="border-b border-border py-3.5">
           <span
@@ -79,7 +80,7 @@ export function InquiriesSection({
     <section data-tour="panel-inquiries" aria-labelledby="panel-inquiries">
       <SectionHeader id="panel-inquiries" title={t('Zapytania o współpracę')} count={requests.length} />
       {requests.length === 0 ? (
-        <EmptyState className="border-t-0 py-0" description={t('Brak nowych zapytań. Pełna wizytówka zachęca sportowców do kontaktu.')} />
+        <EmptyState className="border-t-0 py-0" title={t('Brak nowych zapytań')} description={t('Pełna wizytówka zachęca sportowców do kontaktu.')} />
       ) : (
         <ul className="stagger-rise space-y-4">
           {requests.map(request => (
@@ -121,7 +122,7 @@ export function SchedulePreview({ sessions }: { sessions: PanelSession[] }) {
     <section data-tour="panel-schedule" aria-labelledby="panel-schedule">
       <SectionHeader id="panel-schedule" title={t('Harmonogram · najbliższe 7 dni')} count={sessions.length} />
       {sessions.length === 0 ? (
-        <EmptyState className="border-t-0 py-0" description={t('Brak zaplanowanych sesji w najbliższym tygodniu.')} />
+        <EmptyState className="border-t-0 py-0" title={t('Brak sesji')} description={t('Nic nie jest zaplanowane na najbliższy tydzień.')} />
       ) : (
         <ul className="stagger-rise divide-y divide-border border-y border-border">
           {sessions.map(session => {
@@ -129,7 +130,7 @@ export function SchedulePreview({ sessions }: { sessions: PanelSession[] }) {
             return (
               <li key={session.id} className="flex items-center gap-4 py-3">
                 <div className="w-12 shrink-0 text-center">
-                  <p className="font-label text-[10px] font-semibold text-muted-foreground">{formatDate(at, 'EEE')}</p>
+                  <p className="font-label text-[11px] font-semibold text-muted-foreground">{weekdayLabel(at)}</p>
                   <p className="num text-[1.75rem]">{formatDate(at, 'd')}</p>
                 </div>
                 <div className="min-w-0 flex-1">
@@ -154,7 +155,7 @@ export function AthletesSection({ rows }: { rows: AthleteRow[] }) {
     <section data-tour="panel-athletes" aria-labelledby="panel-athletes">
       <SectionHeader id="panel-athletes" title={t('Przegląd podopiecznych')} count={rows.length} />
       {rows.length === 0 ? (
-        <EmptyState className="border-t-0 py-0" description={t('Nie masz jeszcze podopiecznych. Gdy przyjmiesz zapytanie, sportowiec pojawi się tutaj.')} />
+        <EmptyState className="border-t-0 py-0" title={t('Nie masz jeszcze podopiecznych')} description={t('Gdy przyjmiesz zapytanie, sportowiec pojawi się tutaj.')} />
       ) : (
         <ul className="stagger-rise divide-y divide-border border-y border-border">
           {rows.map(row => (
@@ -172,7 +173,7 @@ export function AthletesSection({ rows }: { rows: AthleteRow[] }) {
                   </p>
                   {row.nextSession && (
                     <p className="truncate text-xs text-muted-foreground">
-                      {t('Następna sesja: {date}', { date: formatDate(new Date(row.nextSession.date), 'EEE d MMM, HH:mm') })}
+                      {t('Następna sesja: {date}', { date: `${weekdayLabel(new Date(row.nextSession.date))} ${formatDate(new Date(row.nextSession.date), 'd MMM, HH:mm')}` })}
                     </p>
                   )}
                 </div>

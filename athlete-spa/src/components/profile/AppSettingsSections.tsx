@@ -331,11 +331,7 @@ export function AppSettingsSections() {
       }
     } catch {
       setCameraOn(false);
-      toast({
-        title: t('Błąd!'),
-        description: t('Nie udało się poprosić o dostęp do aparatu.'),
-        variant: 'destructive',
-      });
+      toast({ title: t('Nie udało się poprosić o dostęp do aparatu'), variant: 'destructive' });
     } finally {
       setIsRequestingCamera(false);
     }
@@ -363,11 +359,7 @@ export function AppSettingsSections() {
     } catch {
       setLocationSharingOn(false);
       setLocationSharingEnabled(false);
-      toast({
-        title: t('Błąd!'),
-        description: t('Nie udało się poprosić o dostęp do lokalizacji.'),
-        variant: 'destructive',
-      });
+      toast({ title: t('Nie udało się poprosić o dostęp do lokalizacji'), variant: 'destructive' });
     } finally {
       setIsRequestingLocation(false);
     }

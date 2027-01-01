@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, ChevronDown, Loader2 } from 'lucide-react';
+import { Check, ChevronDown } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -7,6 +7,7 @@ import { haptic } from '@/lib/haptics';
 import { DAYS_PER_LEVEL, PUSHUP_LEVELS, getLevelPlan } from '@/lib/pushups/plan';
 import { formatSets, levelLabel, levelRange, pushupsCount } from './pushups-format';
 import { t } from '@/i18n';
+import { Badge } from '@/components/ui/badge';
 
 /**
  * Every level of the plan with its six days — to look ahead, or to start from
@@ -34,13 +35,10 @@ export function PushupsLevelSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side="bottom"
-        className="mx-auto max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-t-3xl px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-5"
-      >
-        <SheetHeader className="text-left">
+      <SheetContent>
+        <SheetHeader>
           <p className="eyebrow">{t('{count} poziomów po {days} dni', { count: PUSHUP_LEVELS.length, days: DAYS_PER_LEVEL })}</p>
-          <SheetTitle className="font-display text-[1.75rem] font-extrabold uppercase leading-none">{t('Poziomy planu')}</SheetTitle>
+          <SheetTitle>{t('Poziomy planu')}</SheetTitle>
           <SheetDescription>
             {t('Poziom wynika z testu: ile pompek robisz w jednej serii. Możesz też wybrać go sam.')}
           </SheetDescription>
@@ -69,7 +67,7 @@ export function PushupsLevelSheet({
                       {t('Wynik testu: {range}', { range: levelRange(level.level) })} · {t('przerwa {seconds} s', { seconds: level.restSeconds })}
                     </span>
                   </span>
-                  {isCurrent && <span className="font-label rounded-sm bg-primary px-1.5 py-0.5 text-[9px] font-bold text-primary-foreground">{t('Teraz')}</span>}
+                  {isCurrent && <Badge>{t('Teraz')}</Badge>}
                   <ChevronDown className={cn('h-4 w-4 shrink-0 text-muted-foreground transition-transform', isOpen && 'rotate-180')} />
                 </button>
                 {isOpen && (
@@ -77,14 +75,14 @@ export function PushupsLevelSheet({
                     <ol className="divide-y divide-border border-t border-border">
                       {days.map(day => (
                         <li key={day.day} className="flex items-center justify-between gap-3 py-2 text-sm">
-                          <span className="font-label w-14 shrink-0 text-[10px] font-semibold text-muted-foreground">{t('Dzień {day}', { day: day.day })}</span>
+                          <span className="font-label w-14 shrink-0 text-[11px] font-semibold text-muted-foreground">{t('Dzień {day}', { day: day.day })}</span>
                           <span className="num flex-1 text-[1.125rem] tracking-wide">{formatSets(day.sets, true)}</span>
                           <span className="w-20 text-right text-xs tabular-nums text-muted-foreground">{pushupsCount(day.total)}</span>
                         </li>
                       ))}
                     </ol>
                     {!isCurrent && (
-                      <Button
+                      <Button loading={saving === level.level}
                         variant="outline"
                         className="mt-3 w-full"
                         disabled={saving !== null}
@@ -99,7 +97,7 @@ export function PushupsLevelSheet({
                           }
                         }}
                       >
-                        {saving === level.level ? <Loader2 className="animate-spin" /> : <Check />}
+                        {!(saving === level.level) && <Check />}
                         {t('Trenuj od tego poziomu')}
                       </Button>
                     )}

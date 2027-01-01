@@ -60,7 +60,7 @@ export function SectionHeader({ title, kicker, note, count, accent, href, linkLa
 }
 
 const sectionActionClass =
-  'press font-label -my-2 flex shrink-0 items-center gap-1 py-2 text-[11px] font-semibold text-muted-foreground active:text-foreground disabled:opacity-40';
+  'press hit font-label -my-2 flex shrink-0 items-center gap-1 py-2 text-[11px] font-semibold text-muted-foreground active:text-foreground disabled:opacity-50';
 
 /** Mała akcja po prawej stronie nagłówka: ten sam wygląd co link `href`, ale przycisk. */
 export function SectionAction({ className, type = 'button', ...props }: ComponentProps<'button'>) {
@@ -78,6 +78,24 @@ export function CardHeading({ title, note, icon, action, className }: { title: R
       </div>
       {action}
     </div>
+  );
+}
+
+/**
+ * Nazwa rzeczy na ekranie szczegółów. `poster` na zdjęciach i w krótkich
+ * nazwach (trener, bieg, plan), `text` dla długich tekstów redakcyjnych.
+ * Długie słowo się łamie, a nazwa zajmuje najwyżej trzy wiersze.
+ */
+export function ScreenTitle({ variant = 'poster', as: Tag = 'h2', className, ...props }: ComponentProps<'h2'> & { variant?: 'poster' | 'text'; as?: 'h1' | 'h2' | 'p' }) {
+  return (
+    <Tag
+      className={cn(
+        'line-clamp-3 min-w-0 break-words hyphens-auto',
+        variant === 'poster' ? 'font-poster pt-0.5 text-[2.5rem]' : 'font-headline text-2xl font-bold leading-tight tracking-tight',
+        className
+      )}
+      {...props}
+    />
   );
 }
 
@@ -145,7 +163,7 @@ export function BigNumber({ value, unit, className }: { value: ReactNode; unit?:
   return (
     <span className={cn('num', className)}>
       {value}
-      {unit && <span className="font-body ml-1 text-[0.42em] font-semibold text-muted-foreground">{unit}</span>}
+      {unit && <span className="font-body ml-1 text-[max(0.42em,0.6875rem)] font-semibold text-muted-foreground">{unit}</span>}
     </span>
   );
 }

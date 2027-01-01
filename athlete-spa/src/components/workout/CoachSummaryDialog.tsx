@@ -7,19 +7,25 @@ import { useDoc, useUser } from '@/lib/db-hooks';
 import { apiFetch, resolveMediaUrl } from '@/lib/api-client';
 import type { UserProfile } from '@/lib/types';
 import { t } from '@/i18n';
+import { Dumbbell } from 'lucide-react';
 
 /**
- * AI coach's take on a finished workout: the trainer's avatar next to a chat
- * bubble. The summary is generated on the first open and stored on the log by
+ * AI coach's take on a finished workout or run: the trainer's avatar next to a chat
+ * bubble. The summary is generated on the first open and stored on the session by
  * the API, so every later open (here or on another device) reads it back.
  */
 export function CoachSummaryDialog({
-  workoutLogId,
+  path,
+  body,
+  title,
   savedSummary,
   open,
   onOpenChange,
 }: {
-  workoutLogId: string;
+  /** Endpoint that writes the summary, and what it needs besides the session itself. */
+  path: string;
+  body?: unknown;
+  title: string;
   savedSummary?: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -41,7 +47,10 @@ export function CoachSummaryDialog({
     setIsLoading(true);
     setError(null);
     try {
-      const response = await apiFetch(`/api/athlete/workouts/${workoutLogId}/summary`, { method: 'POST' });
+      const response = await apiFetch(path, {
+        method: 'POST',
+        ...(body !== undefined && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+      });
       if (!response.ok) throw new Error(`Status ${response.status}`);
       const data = await response.json();
       setSummary(data.summary);
@@ -61,15 +70,15 @@ export function CoachSummaryDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
+      <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t('Podsumowanie treningu')}</DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
           <DialogDescription className="sr-only">{t('Analiza treningu przygotowana przez trenera AI')}</DialogDescription>
         </DialogHeader>
         <div className="flex items-start gap-3">
-          <Avatar className="h-14 w-14 shrink-0 ring-4 ring-primary/20">
+          <Avatar className="h-14 w-14 shrink-0">
             {trainer?.avatarUrl && <AvatarImage src={resolveMediaUrl(trainer.avatarUrl)} alt={coachName} className="object-cover" />}
-            <AvatarFallback className="bg-primary/10 text-2xl">🏋️</AvatarFallback>
+            <AvatarFallback>{trainer ? coachName.charAt(0) : <Dumbbell className="h-6 w-6" />}</AvatarFallback>
           </Avatar>
           <div className="min-w-0 flex-1">
             <p className="mb-1 eyebrow">{coachName}</p>

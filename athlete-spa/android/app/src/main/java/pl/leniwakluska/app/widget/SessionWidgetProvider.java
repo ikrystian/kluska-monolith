@@ -7,11 +7,14 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.graphics.drawable.Icon;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -78,13 +81,13 @@ public class SessionWidgetProvider extends AppWidgetProvider {
     // Approximate row heights, used to drop the least important rows on a short widget.
     private static final int PADDING_DP = 28;
     private static final int TITLE_DP = 20;
-    private static final int BUTTONS_DP = 40;
+    private static final int BUTTONS_DP = 52;
     private static final int LINE1_DP = 28;
     private static final int LINE2_DP = 18;
     private static final int REST_DP = 30;
     private static final int PROGRESS_DP = 16;
     private static final int HEADER_DP = 18;
-    private static final int UP_NEXT_DP = 40;
+    private static final int UP_NEXT_DP = 54;
     private static final int SUMMARY_DP = 24;
     private static final int DETAIL_DP = 18;
     private static final int CHART_MARGIN_DP = 6;
@@ -237,6 +240,8 @@ public class SessionWidgetProvider extends AppWidgetProvider {
 
         // The rest countdown is what the athlete looks at between sets, so it gets its row first.
         if (resting) budgetDp -= REST_DP;
+        // On the shortest widget the current set takes the place of the workout's name.
+        if (budgetDp < LINE1_DP) views.setTextViewText(R.id.widget_title, state.optString("line1"));
         budgetDp = fitRow(views, R.id.widget_line1, budgetDp, LINE1_DP);
         budgetDp = fitRow(views, R.id.widget_line2, budgetDp, LINE2_DP);
         int setsTotal = state.optInt("setsTotal");
@@ -279,6 +284,7 @@ public class SessionWidgetProvider extends AppWidgetProvider {
         views.setTextViewText(R.id.widget_secondary_button, localized.getString(R.string.widget_finish));
         views.setOnClickPendingIntent(
             R.id.widget_secondary_button, openApp(context, state.optString("finishPath", openPath), 11));
+        boolean lineFits = budgetDp >= LINE1_DP;
         budgetDp = fitRow(views, R.id.widget_line1, budgetDp, LINE1_DP);
         fitRow(views, R.id.widget_line2, budgetDp, LINE2_DP);
 
@@ -286,7 +292,7 @@ public class SessionWidgetProvider extends AppWidgetProvider {
         if (recorder.isIdle()) {
             // The process lost the run (killed while paused): show what the app last
             // sent, frozen, and let the run screen restore it.
-            views.setTextViewText(R.id.widget_line1, state.optString("line1"));
+            views.setTextViewText(lineFits ? R.id.widget_line1 : R.id.widget_title, state.optString("line1"));
             views.setTextViewText(R.id.widget_line2, state.optString("line2"));
             views.setChronometer(R.id.widget_clock, clockBase(state.optLong("elapsedMs")), null, false);
             views.setTextViewText(R.id.widget_primary_button, localized.getString(R.string.widget_open));
@@ -297,7 +303,7 @@ public class SessionWidgetProvider extends AppWidgetProvider {
         boolean running = recorder.isRunning();
         double km = recorder.getDistance() / 1000;
         long durationMs = recorder.getDurationMs();
-        views.setTextViewText(R.id.widget_line1, String.format(Locale.ROOT, "%.2f km", km));
+        views.setTextViewText(lineFits ? R.id.widget_line1 : R.id.widget_title, String.format(AppLocale.locale(context), "%.2f km", km));
         views.setTextViewText(
             R.id.widget_line2,
             km > 0.05 ? formatPace(durationMs, km) + " /km" : localized.getString(R.string.widget_pace_placeholder));
@@ -338,7 +344,15 @@ public class SessionWidgetProvider extends AppWidgetProvider {
         if (days == null || days.length() == 0 || chartHeightDp < CHART_MIN_DP) return;
         int chartWidthDp = Math.max(120, widthDp - PADDING_DP);
         views.setViewVisibility(R.id.widget_stats_chart, View.VISIBLE);
-        views.setImageViewBitmap(R.id.widget_stats_chart, drawChart(context, days, chartWidthDp, chartHeightDp));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // Both themes, so the launcher swaps the picture together with the layout's colours.
+            views.setIcon(
+                R.id.widget_stats_chart, "setImageIcon",
+                Icon.createWithBitmap(drawChart(themed(context, false), days, chartWidthDp, chartHeightDp)),
+                Icon.createWithBitmap(drawChart(themed(context, true), days, chartWidthDp, chartHeightDp)));
+        } else {
+            views.setImageViewBitmap(R.id.widget_stats_chart, drawChart(context, days, chartWidthDp, chartHeightDp));
+        }
     }
 
     /**
@@ -389,6 +403,14 @@ public class SessionWidgetProvider extends AppWidgetProvider {
         scheduleRefresh(context, refreshAt);
     }
 
+    /** The context with the light or the dark colours of the widget. */
+    private static Context themed(Context context, boolean night) {
+        Configuration config = new Configuration(context.getResources().getConfiguration());
+        config.uiMode = (config.uiMode & ~Configuration.UI_MODE_NIGHT_MASK)
+            | (night ? Configuration.UI_MODE_NIGHT_YES : Configuration.UI_MODE_NIGHT_NO);
+        return context.createConfigurationContext(config);
+    }
+
     /** One bar per day, labelled underneath; a day without activity shows a short stub. */
     private static Bitmap drawChart(Context context, JSONArray days, int widthDp, int heightDp) {
         float density = context.getResources().getDisplayMetrics().density;
@@ -405,14 +427,14 @@ public class SessionWidgetProvider extends AppWidgetProvider {
 
         Paint label = new Paint(Paint.ANTI_ALIAS_FLAG);
         label.setColor(ContextCompat.getColor(context, R.color.widget_text_muted));
-        label.setTextSize(10 * density);
+        label.setTextSize(12 * density);
         label.setTextAlign(Paint.Align.CENTER);
         Paint active = new Paint(Paint.ANTI_ALIAS_FLAG);
         active.setColor(ContextCompat.getColor(context, R.color.widget_accent));
         Paint empty = new Paint(Paint.ANTI_ALIAS_FLAG);
         empty.setColor(ContextCompat.getColor(context, R.color.widget_surface));
 
-        float labelHeight = 14 * density;
+        float labelHeight = 17 * density;
         float barArea = height - labelHeight;
         float column = (float) width / days.length();
         float barWidth = Math.min(column * 0.5f, 18 * density);

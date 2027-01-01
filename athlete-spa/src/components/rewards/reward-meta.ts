@@ -84,7 +84,7 @@ const countOf = (target: string) => {
 export const GOAL_TEMPLATES: GoalTemplate[] = [
   {
     metric: 'total_volume',
-    label: t('Tonaż'),
+    label: t('Objętość'),
     hint: t('Liczy się samo: ciężar × powtórzenia z każdej odhaczonej serii, od dziś.'),
     icon: Dumbbell,
     color: 'hsl(var(--primary))',

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bug, CheckCircle2, Lightbulb, Loader2, Send } from 'lucide-react';
+import { Bug, CheckCircle2, Lightbulb, Send } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { SegmentedControl } from '@/components/ui/segmented';
@@ -10,6 +10,7 @@ import { collectClientInfo, type ClientInfo } from '@/lib/client-info';
 import { haptic } from '@/lib/haptics';
 import { APP_VERSION } from '@/lib/product-updates';
 import { t } from '@/i18n';
+import { Label } from '@/components/ui/label';
 
 /** The same limits as the backend's `models/FeedbackReport.ts`. */
 const MIN_MESSAGE = 5;
@@ -90,22 +91,22 @@ export function FeedbackSheet({ open, onOpenChange }: FeedbackSheetProps) {
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom">
+      <SheetContent>
         {sent ? (
           <div className="flex flex-col items-center py-6 text-center">
             <CheckCircle2 aria-hidden className="h-10 w-10 text-volt" />
-            <SheetTitle className="mt-4 text-2xl">{t('Dziękujemy za zgłoszenie!')}</SheetTitle>
+            <SheetTitle>{t('Dziękujemy za zgłoszenie!')}</SheetTitle>
             <SheetDescription className="mt-1 max-w-xs">
               {t('Przeczytamy je i wykorzystamy przy kolejnych wersjach aplikacji.')}
             </SheetDescription>
-            <Button className="mt-6 h-12 w-full text-base" onClick={() => onOpenChange(false)}>
+            <Button className="mt-6 w-full" onClick={() => onOpenChange(false)}>
               {t('Zamknij')}
             </Button>
           </div>
         ) : (
           <>
             <SheetHeader className="mb-5">
-              <SheetTitle className="text-2xl">{t('Zgłoś błąd')}</SheetTitle>
+              <SheetTitle>{t('Zgłoś błąd')}</SheetTitle>
               <SheetDescription>
                 {t('To pierwsza wersja aplikacji, więc coś może jeszcze nie działać. Daj nam znać. Sugestie też są mile widziane!')}
               </SheetDescription>
@@ -115,9 +116,9 @@ export function FeedbackSheet({ open, onOpenChange }: FeedbackSheetProps) {
               <SegmentedControl label={t('Rodzaj zgłoszenia')} options={TYPE_OPTIONS} value={type} onChange={setType} />
 
               <div>
-                <label htmlFor="feedback-message" className="mb-2 block eyebrow">
+                <Label htmlFor="feedback-message" className="mb-2 block">
                   {type === 'bug' ? t('Co nie działa?') : t('Co możemy poprawić?')}
-                </label>
+                </Label>
                 <Textarea
                   id="feedback-message"
                   value={message}
@@ -135,8 +136,7 @@ export function FeedbackSheet({ open, onOpenChange }: FeedbackSheetProps) {
                 </p>
               </div>
 
-              <Button className="h-12 w-full text-base" disabled={!canSend} onClick={submit}>
-                {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+              <Button className="w-full" disabled={!canSend} onClick={submit} loading={sending}>{!sending && <Send className="h-4 w-4" />}
                 {t('Wyślij zgłoszenie')}
               </Button>
               <p className="text-center text-xs text-muted-foreground">

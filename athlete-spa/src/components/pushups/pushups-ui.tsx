@@ -1,16 +1,6 @@
-import type { ReactNode } from 'react';
+import type from 'react';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
-
-/** Number with a small unit next to it, the way weights and kilometres are printed in the app. */
-export function Num({ value, unit, className }: { value: ReactNode; unit?: string; className?: string }) {
-  return (
-    <span className={cn('num', className)}>
-      {value}
-      {unit && <span className="ml-1 font-body text-[0.4em] font-semibold normal-case text-muted-foreground">{unit}</span>}
-    </span>
-  );
-}
 
 /**
  * The five sets of a day side by side, divided by hairlines. The last one is
@@ -52,7 +42,7 @@ export function SetStrip({
               {isDone ? reps : target}
               {!isDone && last && '+'}
             </p>
-            <p className="font-label mt-1 text-[9px] font-semibold text-muted-foreground">
+            <p className="font-label mt-1 text-[11px] font-semibold text-muted-foreground">
               {last ? t('max') : t('seria {n}', { n: index + 1 })}
             </p>
           </li>

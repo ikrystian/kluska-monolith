@@ -1,9 +1,9 @@
 import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
-import { Camera, Check, Image as ImageIcon, Loader2, X } from 'lucide-react';
+import { Camera, Check, Image as ImageIcon, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { PhotoBackdrop } from '@/components/ui/photo-banner';
-import { SectionHeader } from '@/components/ui/section';
+import { SectionHeader, ScreenTitle } from '@/components/ui/section';
 import { StatRow } from '@/components/ui/stat';
 import { ImageCropDialog, STORY_ASPECT } from '@/components/shared/ImageCropDialog';
 import { gymPhotoForName } from '@/lib/photos';
@@ -108,8 +108,7 @@ export function FinishWorkoutView({
             </button>
           )}
           <p className="eyebrow">{done > 0 ? t('Dobra robota!') : t('Podsumowanie')}</p>
-          {/* The padding keeps the accents of capitals inside the clamp's clipping box. */}
-          <h1 className="font-poster line-clamp-3 break-words pt-2 text-[3.25rem]">{workoutName}</h1>
+          <ScreenTitle as="h1">{workoutName}</ScreenTitle>
           <p className="font-deck mt-2 text-[1.125rem] leading-snug text-foreground/85">
             {done === 0
               ? t('Żadna seria nie jest odhaczona.')
@@ -171,8 +170,7 @@ export function FinishWorkoutView({
       </div>
 
       <div className="grid shrink-0 gap-2 border-t border-border px-4 pb-3 pt-3">
-        <Button size="lg" onClick={onSave} disabled={isSaving}>
-          {isSaving ? <Loader2 className="animate-spin" /> : <Check />}
+        <Button size="lg" onClick={onSave} loading={isSaving}>{!isSaving && <Check />}
           {isSaving ? t('Zapisywanie…') : t('Zapisz trening')}
         </Button>
         <div className="grid grid-cols-[3fr_2fr] gap-2">
@@ -188,7 +186,7 @@ export function FinishWorkoutView({
             title={t('Odrzucić trening?')}
             description={
               done > 0
-                ? t('Stracisz bezpowrotnie {sets} i {minutes} pracy. Tego nie da się cofnąć.', {
+                ? t('Przepadnie {sets} i {minutes} pracy. Tego nie da się cofnąć.', {
                     sets: setsLabel(done),
                     minutes: plural(minutes, 'minuta', 'minuty', 'minut'),
                   })

@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from 'next-themes';
 import { Bug, LogOut, MessageSquare, Palette } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { CARD, CELL, IconTile, LeafIcon, SectionTitle } from '@/components/search/menu-ui';
+import { CARD, CELL, LeafIcon, SectionTitle } from '@/components/search/menu-ui';
+import { IconTile } from '@/components/ui/icon-tile';
 import { useUserProfile } from '@/contexts/UserProfileContext';
 import { useDoc, useUser } from '@/lib/db-hooks';
 import type { UserProfile } from '@/lib/types';
@@ -69,7 +70,7 @@ function tidyLabel(label: string) {
 /** One destination of the directory: icon and name, two to a row. */
 function DirectoryCell({ leaf, wide, badge }: { leaf: NavLeaf; wide?: boolean; badge?: number }) {
   return (
-    <li className={cn('min-w-0', wide && 'xl:col-span-2')}>
+    <li className={cn('min-w-0', wide && '@min-[20rem]:col-span-2')}>
       <Link to={leaf.href} onClick={() => haptic('tap')} className={cn(CELL, 'flex h-14 items-center gap-2 pl-2.5 pr-1')}>
         <LeafIcon leaf={leaf} />
         <span className="line-clamp-2 min-w-0 flex-1 text-sm font-semibold leading-[1.2] max-[374px]:text-[13px]">{tidyLabel(leaf.label)}</span>
@@ -86,13 +87,13 @@ function DirectoryCell({ leaf, wide, badge }: { leaf: NavLeaf; wide?: boolean; b
 }
 
 /** A nav group as a titled card of destinations. An odd last one takes the full row. */
-function DirectorySection({ title, color, leaves }: { title: string; color: string; leaves: NavLeaf[] }) {
+function DirectorySection({ title, leaves }: { title: string; leaves: NavLeaf[] }) {
   const id = useId();
   const { unreadCount: unreadUpdates } = useProductUpdates();
   return (
-    <section data-tour="menu-directory" aria-labelledby={id}>
-      <SectionTitle id={id} color={color}>{title}</SectionTitle>
-      <ul className={cn(CARD, 'grid grid-cols-2 sm:grid-cols-1 lg:grid-cols-2 [&>li:nth-child(odd)>a]:border-r sm:[&>li:nth-child(odd)>a]:border-r-0 lg:[&>li:nth-child(odd)>a]:border-r')}>
+    <section data-tour="menu-directory" aria-labelledby={id} className="@container">
+      <SectionTitle id={id}>{title}</SectionTitle>
+      <ul className={cn(CARD, 'grid grid-cols-1 @min-[20rem]:grid-cols-2 @min-[20rem]:[&>li:nth-child(odd)>a]:border-r')}>
         {leaves.map((leaf, index) => (
           <DirectoryCell
             key={leaf.href}
@@ -113,7 +114,7 @@ function DirectorySection({ title, color, leaves }: { title: string; color: stri
 function Shortcuts({ leaves, snow }: { leaves: NavLeaf[]; snow: boolean }) {
   return (
     <section data-tour="menu-shortcuts" aria-labelledby="menu-shortcuts">
-      <SectionTitle id="menu-shortcuts" color="hsl(var(--primary))">{t('Szybki dostęp')}</SectionTitle>
+      <SectionTitle id="menu-shortcuts">{t('Szybki dostęp')}</SectionTitle>
       <ul className={cn('no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto scroll-px-4 px-4', snow && 'pb-1')}>
         {leaves.map(leaf => {
           const photo = shortcutPhoto(leaf.href);
@@ -191,7 +192,7 @@ function ProfileRow({ snow }: { snow: boolean }) {
         )}
         <AvatarFallback className="bg-secondary text-sm font-semibold">{name.slice(0, 2).toUpperCase()}</AvatarFallback>
       </Avatar>
-      <span className="flex-1">
+      <span className="min-w-0 flex-1">
         <span className="block truncate text-[15px] font-semibold leading-snug">{name}</span>
         <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">
           {facts.length > 0 ? facts.join(' · ') : t('Profil, statystyki i dane konta')}
@@ -209,7 +210,7 @@ function TrainerBanner({ trainerId }: { trainerId: string }) {
 
   return (
     <section aria-labelledby="menu-trainer">
-      <SectionTitle id="menu-trainer" color="hsl(var(--social))">{t('Twój trener')}</SectionTitle>
+      <SectionTitle id="menu-trainer">{t('Twój trener')}</SectionTitle>
       <div className={cn(CARD, 'grid grid-cols-[1fr_auto]')}>
         <Link
           to={`/athlete/trainers/${trainer.id}`}
@@ -270,7 +271,7 @@ function ThemeRow() {
   const current = theme ?? 'dark';
 
   return (
-    <div className="flex h-14 items-center gap-3 bg-card pl-3.5 pr-2.5">
+    <div className="flex h-14 items-center gap-3 border-b border-border bg-background pl-3.5 pr-2.5">
       <IconTile icon={Palette} color="hsl(var(--social))" />
       <p className="flex-1 text-[15px] font-semibold">{t('Motyw')}</p>
       <SegmentedControl
@@ -364,11 +365,11 @@ export default function MenuPage() {
         )}
 
         {groups.map(group => (
-          <DirectorySection key={group.label} title={group.label} color={group.color} leaves={group.items} />
+          <DirectorySection key={group.label} title={group.label} leaves={group.items} />
         ))}
 
         <section aria-labelledby="menu-account" data-tour="menu-account">
-          <SectionTitle id="menu-account" color="hsl(var(--primary))">{t('Konto')}</SectionTitle>
+          <SectionTitle id="menu-account">{t('Konto')}</SectionTitle>
           <div className={cn(CARD, 'grid grid-cols-1')}>
             <ProfileRow snow={snow} />
             {settingsLeaf && (
@@ -401,7 +402,7 @@ export default function MenuPage() {
             <span>Leniwa Kluska {APP_VERSION}</span>
             <span aria-hidden>·</span>
             <span className="flex items-center gap-1.5">
-              <span className={cn('h-1.5 w-1.5 rounded-full', isOnline ? 'bg-emerald-500' : 'bg-amber-500')} />
+              <span className={cn('h-1.5 w-1.5 rounded-full', isOnline ? 'bg-success' : 'bg-warning')} />
               {isOnline ? t('Online') : t('Offline')}
             </span>
           </p>
@@ -415,7 +416,7 @@ export default function MenuPage() {
         onOpenChange={setLogoutDialogOpen}
         title={user?.isGuest ? t('Konto gościa zostanie utracone') : t('Wylogować się?')}
         description={user?.isGuest
-        ? t('Jesteś zalogowany jako gość na tym urządzeniu. Po wylogowaniu Twoje treningi, plany i historia zostaną bezpowrotnie usunięte.')
+        ? t('To konto istnieje tylko na tym telefonie. Po wylogowaniu treningi, plany i historia przepadną. Tego nie da się cofnąć.')
         : t('Zakończysz bieżącą sesję w aplikacji na tym urządzeniu.')}
         confirmLabel={user?.isGuest ? t('Usuń dane i wyloguj') : t('Wyloguj się')}
         onConfirm={handleConfirmLogout}

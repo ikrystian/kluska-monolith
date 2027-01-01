@@ -1,4 +1,4 @@
-import { FileDown, Loader2 } from 'lucide-react';
+import { FileDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useSaveFile } from '@/hooks/useSaveFile';
 import { apiFetch } from '@/lib/api-client';
@@ -27,8 +27,8 @@ export function ExportDataSection() {
         title={t('Historia treningów')}
         description={t('Plik CSV do Excela, każda seria w osobnym wierszu')}
         control={
-          <Button type="button" size="sm" variant="secondary" disabled={isSaving} onClick={() => void exportWorkouts()}>
-            {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : t('Pobierz')}
+          <Button loading={isSaving} type="button" size="sm" variant="secondary" disabled={isSaving} onClick={() => void exportWorkouts()}>
+            {t('Pobierz')}
           </Button>
         }
       />

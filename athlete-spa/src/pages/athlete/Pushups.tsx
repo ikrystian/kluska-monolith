@@ -21,6 +21,7 @@ import { Stat, StatRow } from '@/components/ui/stat';
 import { RowChevron } from '@/components/ui/pill';
 import { SectionHeader } from '@/components/ui/section';
 import { formatNumber, t } from '@/i18n';
+import { ScreenLoadError } from '@/components/ui/states';
 
 const SESSION = '/athlete/pushups/session';
 
@@ -60,7 +61,7 @@ export default function PushupsPage() {
   const { userProfile } = useUserProfile();
   const { toast } = useToast();
   const { createDoc } = useCreateDoc();
-  const { sessions, state, stats, isLoading, refetch } = usePushups();
+  const { sessions, state, stats, isLoading, failed, refetch } = usePushups();
   const [settings] = usePushupSettings();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [levelsOpen, setLevelsOpen] = useState(false);
@@ -90,9 +91,11 @@ export default function PushupsPage() {
       refetch();
     } catch {
       haptic('warning');
-      toast({ title: t('Błąd'), description: t('Nie udało się zmienić poziomu.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się zmienić poziomu'), variant: 'destructive' });
     }
   };
+
+  if (failed) return <ScreenLoadError onRetry={refetch} />;
 
   return (
     <div className="page space-y-6">
@@ -155,7 +158,7 @@ export default function PushupsPage() {
 
       {!state.started && !isLoading && (
         <section data-tour="pushups-plan">
-          <SectionHeader kicker={t('{count} poziomów po {days} dni', { count: LEVEL_COUNT, days: DAYS_PER_LEVEL })} title={t('Plan treningowy')} />
+          <SectionHeader title={t('Plan treningowy')} />
           <ShortcutRow icon={Layers} label={t('Zobacz wszystkie poziomy')} detail={t('Od pierwszej pompki do setki w jednej serii')} onClick={() => setLevelsOpen(true)} />
         </section>
       )}
@@ -170,13 +173,13 @@ export default function PushupsPage() {
       )}
 
       <section data-tour="pushups-guide">
-        <SectionHeader kicker={t('Poradnik')} title={t('Jak to działa')} />
+        <SectionHeader title={t('Jak to działa')} />
         <Accordion type="single" collapsible className="border-y border-border">
           <AccordionItem value="plan">
             <AccordionTrigger className="text-[15px] font-semibold">{t('Plan treningowy')}</AccordionTrigger>
             <AccordionContent className="space-y-2 text-sm text-muted-foreground">
               <p>{t('Test ustawia poziom (od 1 do {count}). Każdy poziom to {days} treningów po 5 serii z przerwą między nimi.', { count: LEVEL_COUNT, days: DAYS_PER_LEVEL })}</p>
-              <p>{t('Ostatnia seria to „max": zrób co najmniej tyle, ile podano, a najlepiej więcej.')}</p>
+              <p>{t('Ostatnia seria to „max”: zrób co najmniej tyle, ile podano, a najlepiej więcej.')}</p>
               <p>{t('Trenuj co drugi dzień. Gdy któraś seria nie wyjdzie albo ocenisz trening jako za trudny, dzień się powtórzy. Za łatwo? Przeskoczysz dzień do przodu.')}</p>
               <p>{t('Po ostatnim dniu poziomu przychodzi test — jego wynik ustawia kolejny poziom.')}</p>
             </AccordionContent>

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import toast from 'react-hot-toast';
-import { Loader2, MessageSquareOff } from 'lucide-react';
+import { toast } from '@/hooks/use-toast';
+import { MessageSquareOff } from 'lucide-react';
 import { useCollection, useDoc, useUser } from '@/lib/db-hooks';
 import type { ChatContact, UserProfile } from '@/lib/chat/types';
 import { LEAD_TRAINER_ID } from '@/lib/chat/constants';
@@ -14,6 +14,8 @@ import { useChat } from '@/components/chat/hooks/useChat';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/section';
 import { t } from '@/i18n';
+import { Skeleton } from '@/components/ui/skeleton';
+import { ScreenLoadError } from '@/components/ui/states';
 
 const CHAT_PATH = '/athlete/chat';
 
@@ -21,11 +23,16 @@ function toContact(profile: UserProfile): ChatContact {
   return { id: profile.id, name: profile.name || t('Użytkownik'), avatarUrl: profile.avatarUrl, role: profile.role };
 }
 
-function CenteredLoader({ label }: { label: string }) {
+function ChatSkeleton({ label }: { label: string }) {
   return (
-    <div className="flex h-full flex-col items-center justify-center p-6 text-center">
-      <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      <p className="mt-3 text-xs text-muted-foreground">{label}</p>
+    <div className="flex h-full flex-col gap-4 p-4" role="status" aria-label={label}>
+      <div className="flex items-center gap-3 border-b border-border pb-3">
+        <Skeleton className="h-10 w-10 rounded-full" />
+        <Skeleton className="h-5 w-40" />
+      </div>
+      <Skeleton className="h-14 w-3/5 rounded-2xl" />
+      <Skeleton className="ml-auto h-10 w-2/5 rounded-2xl" />
+      <Skeleton className="h-20 w-2/3 rounded-2xl" />
     </div>
   );
 }
@@ -70,6 +77,8 @@ export default function AthleteChatPage() {
   const {
     conversations,
     conversationsLoading,
+    conversationsFailed,
+    refetchConversations,
     selectedConversation,
     messages,
     messagesLoading,
@@ -110,7 +119,7 @@ export default function AthleteChatPage() {
   // A link to yourself (e.g. a trainer opening their own "Napisz" button).
   useEffect(() => {
     if (!isSelfLink) return;
-    toast(t('To Twoje konto — wybierz innego rozmówcę.'), { id: 'chat-self' });
+    toast({ title: t('To Twoje konto — wybierz innego rozmówcę'), id: 'chat-self' });
     navigate(CHAT_PATH, { replace: true });
   }, [isSelfLink, navigate]);
 
@@ -144,7 +153,11 @@ export default function AthleteChatPage() {
         const conversation = await startConversation(userId, text, files);
         openConversation(conversation.id, { replace: true });
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : t('Nie udało się rozpocząć rozmowy.'), { id: 'chat-send' });
+        toast({
+          title: t('Nie udało się rozpocząć rozmowy'),
+          id: 'chat-send',
+          variant: 'destructive',
+        });
         throw error;
       } finally {
         starting.current = false;
@@ -172,7 +185,7 @@ export default function AthleteChatPage() {
         await deleteConversation(conversationId);
         navigate(CHAT_PATH, { replace: true });
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : t('Nie udało się usunąć rozmowy.'));
+        toast({ title: t('Nie udało się usunąć rozmowy'), variant: 'destructive' });
       }
     },
     [deleteConversation, navigate]
@@ -181,9 +194,11 @@ export default function AthleteChatPage() {
   // ── Render ────────────────────────────────────────────────────────────────
   let content: React.ReactNode;
 
-  if (selectedId) {
+  if (conversationsFailed) {
+    content = <ScreenLoadError onRetry={refetchConversations} title={t('Nie udało się wczytać rozmów')} />;
+  } else if (selectedId) {
     if (!conversations) {
-      content = <CenteredLoader label={t('Wczytywanie rozmowy…')} />;
+      content = <ChatSkeleton label={t('Wczytywanie rozmowy…')} />;
     } else if (selectedConversation) {
       content = (
         <ChatView
@@ -202,7 +217,7 @@ export default function AthleteChatPage() {
     }
   } else if (draftUserId) {
     if (!conversations || existingForDraft || (needsDraftProfile && draftProfileLoading)) {
-      content = <CenteredLoader label={t('Otwieranie rozmowy…')} />;
+      content = <ChatSkeleton label={t('Otwieranie rozmowy…')} />;
     } else if (draftContact) {
       content = (
         <ChatView

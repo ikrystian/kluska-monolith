@@ -29,6 +29,7 @@ import { SocialSection } from './SocialSection';
 import { StatusComposer } from './StatusComposer';
 import { dayLabel } from './social-format';
 import { plural, t } from '@/i18n';
+import { LoadError } from '@/components/ui/states';
 
 const ACTIVE_WINDOW_MS = 48 * 60 * 60 * 1000;
 
@@ -183,22 +184,13 @@ export function FriendsFeed({ meSummary, onProfileClick, onOpenPeople, onCreateP
       )}
 
       {hasError ? (
-        <EmptyCard
-          icon={Activity}
-          text={t('Nie udało się wczytać aktywności znajomych.')}
-          action={
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => {
-                void refetchActivity();
-                void refetchStatuses();
-                void refetchGoals();
-              }}
-            >
-              {t('Spróbuj ponownie')}
-            </Button>
-          }
+        <LoadError
+          title={t('Nie udało się wczytać aktywności znajomych')}
+          onRetry={() => {
+            void refetchActivity();
+            void refetchStatuses();
+            void refetchGoals();
+          }}
         />
       ) : isFeedLoading ? (
         <div className="space-y-3">

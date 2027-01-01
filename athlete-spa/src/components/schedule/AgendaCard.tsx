@@ -62,7 +62,7 @@ export function AgendaCard({ event, onOpen }: { event: AgendaEvent; onOpen: () =
                 onClick={onOpen}
                 className="row-tap flex w-full min-w-0 items-center gap-3 rounded-2xl bg-card px-3.5 py-3 text-left"
             >
-                <span className="w-11 shrink-0 font-display text-[1.375rem] font-bold leading-none tabular-nums">{format(event.date, 'HH:mm')}</span>
+                <span className="w-11 shrink-0 num text-[1.375rem]">{format(event.date, 'HH:mm')}</span>
                 <span className="grid h-9 w-9 shrink-0 place-items-center" style={{ color }}>
                     <Icon className="h-[18px] w-[18px]" />
                 </span>

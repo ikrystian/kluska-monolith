@@ -1,10 +1,9 @@
 import { useState, useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, Clock3, Layers, ListOrdered, Play, Sparkles } from 'lucide-react';
+import { ChevronRight, Clock3, Layers, ListOrdered, Play } from 'lucide-react';
 import type { Exercise, ExerciseSeries, Workout, WorkoutLog, WorkoutSet } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { exercisesLabel } from '@/lib/plural';
 import { t, tv, plural, pluralForm } from '@/i18n';
 import { cn } from '@/lib/utils';
 import { useUser, useDoc } from '@/lib/db-hooks';
@@ -95,18 +94,18 @@ export function WorkoutExercisesPreview({
                 type="button"
                 disabled={!exercise}
                 onClick={() => exercise && handleItemClick(exercise)}
-                className="row-tap group -mx-1.5 flex w-[calc(100%+0.75rem)] items-center gap-3 rounded-xl px-1.5 py-2.5 text-left transition-colors hover:bg-secondary/40 active:bg-secondary/60 disabled:pointer-events-none"
+                className="row-tap group -mx-1.5 flex w-[calc(100%+0.75rem)] items-center gap-3 rounded-xl px-1.5 py-2.5 text-left transition-colors active:bg-secondary/60 disabled:pointer-events-none"
               >
-                <span className="w-5 shrink-0 text-center font-display text-xl font-bold tabular-nums text-muted-foreground">
+                <span className="w-5 shrink-0 text-center num text-xl text-muted-foreground">
                   {i + 1}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[15px] font-semibold leading-tight transition-colors group-hover:text-primary">
+                  <p className="truncate text-[15px] font-semibold leading-tight transition-colors">
                     {exercise?.name || t('Nieznane ćwiczenie')}
                   </p>
                   <p className="truncate text-xs text-muted-foreground">{meta || t('Ogólnorozwojowe')}</p>
                 </div>
-                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/40 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
+                <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/40 transition-transform" />
               </button>
             </li>
           );
@@ -141,7 +140,7 @@ export function WorkoutExercisesPreview({
 export function TemplateCover({ workout, className, children }: { workout: Pick<Workout, 'imageUrl' | 'exerciseSeries'>; className?: string; children?: ReactNode }) {
   const src = templateCover(workout);
   return (
-    <div className={cn('relative overflow-hidden bg-[#202329]', className)}>
+    <div className={cn('relative overflow-hidden bg-neutral-900', className)}>
       <img src={src} alt="" loading="lazy" decoding="async" draggable={false} className="absolute inset-0 h-full w-full select-none object-cover" />
       {children}
     </div>
@@ -151,7 +150,7 @@ export function TemplateCover({ workout, className, children }: { workout: Pick<
 function FocusBadge({ workout, className }: { workout: Pick<Workout, 'exerciseSeries'>; className?: string }) {
   const meta = FOCUS_META[templateFocus(workout.exerciseSeries)];
   return (
-    <span className={cn('font-label inline-flex items-center gap-1.5 rounded-sm bg-black/60 px-1.5 py-[3px] text-[10px] font-bold text-white backdrop-blur-sm', className)}>
+    <span className={cn('font-label inline-flex items-center gap-1.5 rounded-sm bg-black/60 px-1.5 py-[3px] text-[11px] font-bold text-white backdrop-blur-sm', className)}>
       <span className="h-2 w-[3px]" style={{ backgroundColor: meta.accent }} />
       {meta.label}
     </span>
@@ -169,13 +168,13 @@ export function TemplatePreviewSheet({ template, trigger, onStart, lastSession }
   return (
     <Sheet>
       <SheetTrigger asChild>{trigger}</SheetTrigger>
-      <SheetContent side="bottom" className="template-preview-sheet flex flex-col gap-0 px-0 pt-0">
+      <SheetContent className="template-preview-sheet flex flex-col gap-0 px-0 pt-0">
         <TemplateCover workout={template} className="h-52 shrink-0">
           <div className="absolute inset-0 bg-gradient-to-t from-popover via-popover/20 to-transparent" />
         </TemplateCover>
         <div className="relative -mt-12 shrink-0 px-5">
           <FocusBadge workout={template} />
-          <SheetTitle className="font-poster mt-2 text-[2.75rem]">{template.name}</SheetTitle>
+          <SheetTitle>{template.name}</SheetTitle>
           <SheetDescription className="mt-1 line-clamp-2">{description}</SheetDescription>
           <StatRow
             className="mt-4"
@@ -200,56 +199,11 @@ export function TemplatePreviewSheet({ template, trigger, onStart, lastSession }
           </Button>
           <SheetClose asChild>
             <Button onClick={onStart} size="lg" className="flex-1" disabled={(template.exerciseSeries?.length ?? 0) === 0}>
-              <Play className="fill-current" /> {t('Rozpocznij')}
+              <Play className="fill-current" /> {t('Start')}
             </Button>
           </SheetClose>
         </div>
       </SheetContent>
     </Sheet>
-  );
-}
-
-// --- CARDS --------------------------------------------------------------------------
-
-/** "Na dziś": the recommended template, big, with a one-tap start. */
-export function FeaturedTemplate({ template, reason, onStart, lastSession }: { template: Workout; reason: string; onStart: () => void; lastSession?: WorkoutLog | null }) {
-  const count = template.exerciseSeries?.length ?? 0;
-  const sets = totalSetCount(template.exerciseSeries);
-  return (
-    <section className="on-photo relative overflow-hidden rounded-2xl bg-neutral-900">
-      <TemplateCover workout={template} className="h-[19rem]">
-        <div className="photo-scrim absolute inset-0" />
-      </TemplateCover>
-      <div className="absolute left-3.5 top-3.5 flex items-center gap-1.5">
-        <span className="font-label inline-flex items-center gap-1 rounded-sm bg-primary px-1.5 py-1 text-[10px] font-bold text-primary-foreground">
-          <Sparkles className="h-3 w-3" /> {t('Na dziś')}
-        </span>
-        <FocusBadge workout={template} className="py-1" />
-      </div>
-      <div className="absolute inset-x-0 bottom-0 p-4">
-        <p className="eyebrow truncate">{reason}</p>
-        <h2 className="font-poster mt-1.5 line-clamp-2 text-[2.75rem]">{template.name}</h2>
-        <p className="font-deck mt-1.5 truncate text-[1.0625rem] text-white/80">
-          {template.durationMinutes ? `${template.durationMinutes} min · ` : ''}
-          {exercisesLabel(count)}
-          {sets > 0 ? ` · ${plural(sets, 'seria', 'serie', 'serii')}` : ''}
-        </p>
-        <div className="mt-3 flex gap-2">
-          <Button onClick={onStart} className="flex-1">
-            <Play className="fill-current" /> {t('Rozpocznij')}
-          </Button>
-          <TemplatePreviewSheet
-            template={template}
-            onStart={onStart}
-            lastSession={lastSession}
-            trigger={
-              <Button variant="ghost" className="border border-white/35 bg-white/10 px-4 text-white backdrop-blur-sm active:bg-white/20 active:text-white">
-                {t('Podgląd')}
-              </Button>
-            }
-          />
-        </div>
-      </div>
-    </section>
   );
 }

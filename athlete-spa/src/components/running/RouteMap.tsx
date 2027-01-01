@@ -308,7 +308,7 @@ export function RouteMap({ polyline: encodedPolyline, segments, lanes3d = false,
                             return (
                                 <Marker key={segment.km} longitude={lng} latitude={lat} anchor="center">
                                     <div
-                                        title={t('Km {km} · {pace}/km', { km: segment.km, pace: formatPaceSec(segment.paceSecPerKm) })}
+                                        title={t('Km {km} · {pace} /km', { km: segment.km, pace: formatPaceSec(segment.paceSecPerKm) })}
                                         className="grid h-5 w-5 place-items-center rounded-full bg-white text-[11px] font-bold leading-none text-neutral-900 shadow"
                                         style={{ border: `2px solid ${segment.color}` }}
                                     >
@@ -366,12 +366,12 @@ export function RouteMap({ polyline: encodedPolyline, segments, lanes3d = false,
             </div>
             {paces.length > 1 && (
                 <div className="flex items-center gap-3 border-t px-3 py-2 text-xs text-muted-foreground">
-                    <span className="tabular-nums">{formatPaceSec(Math.max(...paces))}/km</span>
+                    <span className="tabular-nums">{formatPaceSec(Math.max(...paces))} /km</span>
                     <div
                         className="h-2 flex-1 rounded-full"
                         style={{ background: `linear-gradient(90deg, ${[0, 0.2, 0.4, 0.6, 0.8, 1].map(paceColor).join(', ')})` }}
                     />
-                    <span className="tabular-nums">{formatPaceSec(Math.min(...paces))}/km</span>
+                    <span className="tabular-nums">{formatPaceSec(Math.min(...paces))} /km</span>
                 </div>
             )}
         </div>

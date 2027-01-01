@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { format } from 'date-fns';
-import { ChevronLeft, Loader2 } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,6 +12,9 @@ import type { GoalInput, GoalMetric, GoalView } from '@/hooks/useRewards';
 import { formatNumber, t, tv } from '@/i18n';
 import { GOAL_TEMPLATES, templateFor, tint } from '@/components/rewards/reward-meta';
 import { SearchField } from '@/components/ui/search-field';
+import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Alert } from '@/components/ui/alert';
 
 /** Przyjmuje „82,5” tak samo jak „82.5” — polska klawiatura daje przecinek. */
 function parseNumber(raw: string): number | null {
@@ -28,7 +31,7 @@ const toDeadline = (date: string) => new Date(`${date}T23:59:59`).toISOString();
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-sm font-medium">{label}</span>
+      <Label asChild className="mb-2 block"><span>{label}</span></Label>
       {children}
       {hint && <span className="mt-1.5 block text-xs text-muted-foreground">{hint}</span>}
     </label>
@@ -63,13 +66,14 @@ function ExercisePicker({ selectedId, onSelect }: { selectedId?: string; onSelec
   return (
     <div>
       <SearchField value={search} onChange={setSearch} placeholder={t('Szukaj ćwiczenia')} />
-      <ul className="mt-2 max-h-52 overflow-y-auto rounded-xl bg-secondary/50">
+      <ul className="mb-4 mt-2 max-h-52 overflow-y-auto rounded-xl bg-secondary/50">
         {isLoading && !exercises ? (
-          <li className="flex items-center justify-center p-4 text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" />
+          <li className="space-y-2 p-2">
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
           </li>
         ) : matches.length === 0 ? (
-          <li className="p-4 text-center text-sm text-muted-foreground">{t('Brak ćwiczeń o takiej nazwie.')}</li>
+          <li className="px-4 py-3 text-sm text-muted-foreground">{t('Brak ćwiczeń o takiej nazwie.')}</li>
         ) : (
           matches.map(exercise => (
             <li key={exercise.id}>
@@ -192,7 +196,7 @@ export function GoalFormSheet({ open, onOpenChange, goal, onCreate, onUpdate }: 
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom">
+      <SheetContent>
         <SheetHeader>
           <SheetTitle>{editing ? t('Edytuj cel') : template ? template.label : t('Nowy cel')}</SheetTitle>
           <SheetDescription>
@@ -258,7 +262,7 @@ export function GoalFormSheet({ open, onOpenChange, goal, onCreate, onUpdate }: 
                     value={target}
                     onChange={event => setTarget(event.target.value)}
                     placeholder={template.placeholder}
-                    className={cn('font-display text-xl font-bold tabular-nums', template.unit && 'pr-24')}
+                    className={cn('num text-xl', template.unit && 'pr-24')}
                   />
                   {template.unit && (
                     <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
@@ -297,13 +301,10 @@ export function GoalFormSheet({ open, onOpenChange, goal, onCreate, onUpdate }: 
             </Field>
 
             {error && (
-              <p role="alert" className="rounded-xl bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
-                {error}
-              </p>
+              <Alert variant="destructive">{error}</Alert>
             )}
 
-            <Button type="submit" className="w-full" disabled={saving}>
-              {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+            <Button type="submit" className="w-full" loading={saving}>
               {editing ? t('Zapisz zmiany') : t('Ustaw cel')}
             </Button>
           </form>
@@ -350,7 +351,7 @@ export function GoalProgressSheet({ goal, onClose, onSave }: ProgressSheetProps)
 
   return (
     <Sheet open={goal !== null} onOpenChange={open => !open && onClose()}>
-      <SheetContent side="bottom">
+      <SheetContent>
         {goal && (
           <form
             onSubmit={event => {
@@ -371,17 +372,14 @@ export function GoalProgressSheet({ goal, onClose, onSave }: ProgressSheetProps)
                 value={value}
                 onChange={event => setValue(event.target.value)}
                 aria-label={t('Aktualna wartość')}
-                className="h-14 pr-20 font-display text-2xl font-bold tabular-nums"
+                className="h-14 pr-20 num text-2xl"
               />
               <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">{tv(goal.unit)}</span>
             </div>
             {error && (
-              <p role="alert" className="mt-2 text-sm text-destructive">
-                {error}
-              </p>
+              <Alert variant="destructive">{error}</Alert>
             )}
-            <Button type="submit" className="mt-4 w-full" disabled={saving}>
-              {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+            <Button type="submit" className="mt-4 w-full" loading={saving}>
               {t('Zapisz')}
             </Button>
           </form>

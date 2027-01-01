@@ -63,7 +63,7 @@ const KEY = '/api/product-updates';
 
 export function useProductUpdates() {
   const { user } = useUser();
-  const { data, isLoading, mutate } = useSWR<{ updates: ProductUpdate[] }>(user ? KEY : null, jsonFetcher);
+  const { data, isLoading, error, mutate } = useSWR<{ updates: ProductUpdate[] }>(user ? KEY : null, jsonFetcher);
 
   const updates = data?.updates ?? [];
   const newUpdates = updates.filter(update => update.isNew);
@@ -88,5 +88,5 @@ export function useProductUpdates() {
     [mutate]
   );
 
-  return { updates, newUpdates, unreadCount: newUpdates.length, isLoading: Boolean(user) && isLoading && !data, markSeen };
+  return { updates, newUpdates, unreadCount: newUpdates.length, isLoading: Boolean(user) && isLoading && !data, failed: Boolean(error) && !data, retry: () => void mutate(), markSeen };
 }

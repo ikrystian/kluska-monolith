@@ -125,7 +125,7 @@ export function HealthActivityCard({ days, state }: HealthActivityCardProps) {
                 <p className="eyebrow">
                   {activeOnly ? t('Średnio dziennie (kalorie aktywne)') : t('Średnio dziennie')}
                 </p>
-                <p className="font-display text-xl font-bold tabular-nums">{metric.text(mean)}</p>
+                <p className="num text-xl">{metric.text(mean)}</p>
               </div>
             )}
           </CardBody>

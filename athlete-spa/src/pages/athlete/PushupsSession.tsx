@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Check, Hand, Loader2, Minus, Play, Plus, SkipForward, Smartphone, Target, Trophy, Volume2, VolumeX, X, Zap } from 'lucide-react';
+import { Check, Hand, Minus, Play, Plus, SkipForward, Smartphone, Target, Trophy, Volume2, VolumeX, X, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCreateDoc, useUser } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
@@ -39,6 +39,8 @@ import { PhotoBackdrop } from '@/components/ui/photo-banner';
 import { Progress } from '@/components/ui/progress';
 import { Stepper } from '@/components/ui/stepper';
 import { t } from '@/i18n';
+import { Skeleton } from '@/components/ui/skeleton';
+import { ScreenLoadError } from '@/components/ui/states';
 
 type Mode = 'training' | 'test' | 'free';
 type Phase = 'intro' | 'countdown' | 'set' | 'rest' | 'summary';
@@ -95,11 +97,10 @@ function Choice({ selected, disabled, onClick, children, role = 'radio' }: { sel
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        'relative flex items-center justify-center gap-2 px-2 py-3 text-sm font-semibold transition-colors disabled:opacity-40',
-        selected ? 'text-foreground' : 'text-muted-foreground active:bg-secondary'
+        'relative flex items-center justify-center gap-2 px-2 py-3 text-sm font-semibold transition-colors disabled:opacity-50',
+        selected ? 'bg-foreground text-background' : 'text-muted-foreground active:bg-secondary'
       )}
     >
-      {selected && <span aria-hidden className="absolute inset-x-0 bottom-0 h-[3px] bg-primary" />}
       {children}
     </button>
   );
@@ -111,7 +112,9 @@ export default function PushupsSessionPage() {
   const { user } = useUser();
   const { toast } = useToast();
   const { createDoc, isLoading: saving } = useCreateDoc();
-  const { state, isLoading } = usePushups();
+  const { state, isLoading, failed, refetch } = usePushups();
+  // Without the earlier entries the plan would start over from the test, so nothing starts.
+  const blocked = isLoading || failed;
   const [settings, updateSettings] = usePushupSettings();
 
   const requested = MODES.includes(params.get('mode') as Mode) ? (params.get('mode') as Mode) : 'training';
@@ -407,7 +410,7 @@ export default function PushupsSessionPage() {
       goBack();
     } catch {
       haptic('warning');
-      toast({ title: t('Błąd'), description: t('Nie udało się zapisać treningu.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się zapisać treningu'), variant: 'destructive' });
     }
   };
 
@@ -433,7 +436,7 @@ export default function PushupsSessionPage() {
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-background pb-[env(safe-area-inset-bottom)] text-foreground">
       {/* Intro opens on a photo, like every first screen of the app. */}
-      {phase === 'intro' && !isLoading && (
+      {phase === 'intro' && !blocked && (
         <section className="on-photo relative isolate shrink-0 overflow-hidden bg-neutral-900">
           <PhotoBackdrop src={photos.startDark} eager />
           <div className="flex min-h-[15rem] flex-col justify-end px-5 pb-5 pt-[calc(4rem+env(safe-area-inset-top))]">
@@ -449,7 +452,7 @@ export default function PushupsSessionPage() {
       <header
         className={cn(
           'z-10 flex h-14 shrink-0 items-center gap-2 px-3',
-          phase === 'intro' && !isLoading ? 'on-photo absolute inset-x-0 top-[env(safe-area-inset-top)]' : 'mt-[env(safe-area-inset-top)]'
+          phase === 'intro' && !blocked ? 'on-photo absolute inset-x-0 top-[env(safe-area-inset-top)]' : 'mt-[env(safe-area-inset-top)]'
         )}
       >
         <button type="button" onClick={close} aria-label={t('Zamknij')} className="press grid h-11 w-11 place-items-center rounded-full active:bg-secondary/60">
@@ -479,9 +482,13 @@ export default function PushupsSessionPage() {
 
       <main className="flex min-h-0 flex-1 flex-col overflow-y-auto">
         {phase === 'intro' &&
-          (isLoading ? (
-            <div className="grid flex-1 place-items-center">
-              <Loader2 className="h-7 w-7 animate-spin text-muted-foreground" />
+          (failed ? (
+            <ScreenLoadError onRetry={refetch} />
+          ) : isLoading ? (
+            <div className="mx-auto w-full max-w-md flex-1 space-y-4 px-5 pt-6" role="status" aria-label={t('Wczytywanie…')}>
+              <Skeleton className="h-10 w-2/3" />
+              <Skeleton className="h-28 w-full rounded-2xl" />
+              <Skeleton className="h-28 w-full rounded-2xl" />
             </div>
           ) : (
             <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-5 pb-4">
@@ -680,7 +687,7 @@ export default function PushupsSessionPage() {
                   </div>
                   <div className="relative mt-5 pl-4">
                     <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-lime" />
-                    <p className="font-display text-[1.5rem] font-extrabold uppercase leading-none">
+                    <p className="font-poster text-[1.5rem]">
                       {state.started && summary.next!.level > snapshot.level
                         ? t('Awans: {level}!', { level: levelLabel(summary.next!.level) })
                         : t('Twój poziom: {level}', { level: levelLabel(summary.next!.level) })}
@@ -753,8 +760,7 @@ export default function PushupsSessionPage() {
             </div>
 
             <div className="mt-6 space-y-2">
-              <Button size="lg" className="w-full" onClick={() => void save()} disabled={saving || (snapshot.mode !== 'test' && summary.total === 0)}>
-                {saving ? <Loader2 className="animate-spin" /> : <Check />}
+              <Button size="lg" className="w-full" onClick={() => void save()} disabled={saving || (snapshot.mode !== 'test' && summary.total === 0)} loading={saving}>{!saving && <Check />}
                 {t('Zapisz')}
               </Button>
               <Button variant="ghost" className="w-full text-muted-foreground" onClick={() => setConfirmQuit(true)}>

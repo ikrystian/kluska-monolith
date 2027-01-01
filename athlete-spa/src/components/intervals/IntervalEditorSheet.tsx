@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, Loader2, Minus, Plus, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,6 +14,8 @@ import { t } from '@/i18n';
 import type { IntervalConfig, IntervalStep, IntervalStepKind, IntervalTimer } from '@/models/types';
 import { KIND_DOT } from './IntervalStructure';
 import { SEGMENT_LABELS, formatDuration, formatLength, intervalStats, sanitizeInterval } from '@/lib/intervals/timeline';
+import { GroupHeader } from '@/components/ui/section';
+import { Stepper } from '@/components/ui/stepper';
 
 /** What the editor is opened on. */
 export interface IntervalDraft {
@@ -44,8 +46,6 @@ function parseDuration(text: string): number | null {
   return Number.isFinite(n) && n >= 0 ? Math.round(n) : null;
 }
 
-const roundButton = 'grid h-10 w-10 shrink-0 place-items-center rounded-md border border-border press active:bg-secondary disabled:opacity-35';
-
 /** − m:ss + ; the middle can be typed into ("1:30" or "90"). */
 function DurationField({ value, onChange, min = 0, label, zeroLabel }: { value: number; onChange: (seconds: number) => void; min?: number; label: string; zeroLabel?: string }) {
   const [text, setText] = useState(formatDuration(value));
@@ -60,10 +60,7 @@ function DurationField({ value, onChange, min = 0, label, zeroLabel }: { value: 
   };
 
   return (
-    <div className="flex items-center gap-1" role="group" aria-label={label}>
-      <button type="button" aria-label={t('Mniej')} disabled={value <= min} onClick={() => change(value - stepFor(value, -1))} className={roundButton}>
-        <Minus className="h-4 w-4" />
-      </button>
+    <Stepper label={label} value={value} min={min} max={7200} step={stepFor(value, 1)} onChange={change}>
       <input
         aria-label={label}
         inputMode="numeric"
@@ -84,10 +81,7 @@ function DurationField({ value, onChange, min = 0, label, zeroLabel }: { value: 
         }}
         className={cn('num h-10 w-[4.75rem] rounded-md bg-transparent text-center text-[1.375rem] outline-none focus:bg-secondary', value === 0 && !editing && 'text-muted-foreground')}
       />
-      <button type="button" aria-label={t('Więcej')} disabled={value >= 7200} onClick={() => change(value + stepFor(value, 1))} className={roundButton}>
-        <Plus className="h-4 w-4" />
-      </button>
-    </div>
+    </Stepper>
   );
 }
 
@@ -97,15 +91,7 @@ function CountField({ value, onChange, min, max, label }: { value: number; onCha
     haptic('tap');
   };
   return (
-    <div className="flex items-center gap-1" role="group" aria-label={label}>
-      <button type="button" aria-label={t('Mniej')} disabled={value <= min} onClick={() => change(value - 1)} className={roundButton}>
-        <Minus className="h-4 w-4" />
-      </button>
-      <span className="num w-[4.75rem] text-center text-[1.375rem]">{value}</span>
-      <button type="button" aria-label={t('Więcej')} disabled={value >= max} onClick={() => change(value + 1)} className={roundButton}>
-        <Plus className="h-4 w-4" />
-      </button>
-    </div>
+    <Stepper label={label} value={value} min={min} max={max} onChange={change} className="[&>span]:w-[4.75rem]" />
   );
 }
 
@@ -120,10 +106,6 @@ function Row({ label, hint, children }: { label: string; hint?: string; children
       {children}
     </div>
   );
-}
-
-function Heading({ children }: { children: React.ReactNode }) {
-  return <h3 className="eyebrow mt-6 border-b border-border pb-2">{children}</h3>;
 }
 
 
@@ -233,13 +215,13 @@ export function IntervalEditorSheet({
       onSaved({ ...clean, presetKey: draft.presetKey, ...saved, ownerId: userId });
     } catch {
       haptic('warning');
-      toast({ title: t('Błąd'), description: t('Nie udało się zapisać interwału.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się zapisać interwału'), variant: 'destructive' });
     }
   };
 
   return (
     <Sheet open={!!draft} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="h-[92dvh] pb-0" onOpenAutoFocus={event => event.preventDefault()}>
+      <SheetContent size="full" className="pb-0" onOpenAutoFocus={event => event.preventDefault()}>
         <SheetHeader>
           <SheetTitle>{draft?.title}</SheetTitle>
           <SheetDescription>
@@ -268,7 +250,7 @@ export function IntervalEditorSheet({
               />
             </div>
 
-            <Heading>{t('Runda')}</Heading>
+            <GroupHeader className="mt-6 border-b border-border pb-2" title={t('Runda')} />
             <ol>
               {config.steps.map((step, index) => (
                 <StepRow
@@ -291,7 +273,7 @@ export function IntervalEditorSheet({
               </Button>
             </div>
 
-            <Heading>{t('Powtórzenia')}</Heading>
+            <GroupHeader className="mt-6 border-b border-border pb-2" title={t('Powtórzenia')} />
             <Row label={t('Rundy')} hint={t('Ile razy powtórzyć rundę')}>
               <CountField value={config.rounds} min={1} max={100} onChange={rounds => patch({ rounds })} label={t('Rundy')} />
             </Row>
@@ -307,7 +289,7 @@ export function IntervalEditorSheet({
               <Switch checked={config.skipLastRest} onCheckedChange={skipLastRest => patch({ skipLastRest })} aria-label={t('Bez ostatniej przerwy')} />
             </Row>
 
-            <Heading>{t('Przed i po')}</Heading>
+            <GroupHeader className="mt-6 border-b border-border pb-2" title={t('Przed i po')} />
             <Row label={SEGMENT_LABELS.warmup}>
               <DurationField value={config.warmupSec} onChange={warmupSec => patch({ warmupSec })} label={SEGMENT_LABELS.warmup} zeroLabel={t('brak')} />
             </Row>
@@ -326,8 +308,7 @@ export function IntervalEditorSheet({
                   )}
                 </p>
               </div>
-              <Button type="submit" size="lg" disabled={saving || !userId} className="px-6">
-                {saving && <Loader2 className="animate-spin" />}
+              <Button type="submit" size="lg" disabled={!userId} className="px-6" loading={saving}>
                 {t('Zapisz')}
               </Button>
             </div>

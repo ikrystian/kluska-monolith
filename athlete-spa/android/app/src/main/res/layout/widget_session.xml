@@ -128,18 +128,18 @@
             <TextView
                 android:id="@+id/widget_primary_button"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
+                android:layout_height="48dp"
                 android:layout_weight="1"
                 android:background="@drawable/widget_button"
                 android:gravity="center"
-                android:textColor="@color/widget_text"
+                android:textColor="@color/widget_on_accent"
                 android:textSize="14sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/widget_secondary_button"
                 android:layout_width="0dp"
-                android:layout_height="36dp"
+                android:layout_height="48dp"
                 android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:background="@drawable/widget_button_secondary"
@@ -234,7 +234,7 @@
                     android:maxLines="1"
                     android:text="@string/widget_up_next"
                     android:textColor="@color/widget_text_muted"
-                    android:textSize="11sp" />
+                    android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/widget_up_next_title"
@@ -251,21 +251,21 @@
             <TextView
                 android:id="@+id/widget_start_button"
                 android:layout_width="wrap_content"
-                android:layout_height="32dp"
+                android:layout_height="48dp"
                 android:layout_marginStart="8dp"
                 android:background="@drawable/widget_button"
                 android:gravity="center"
                 android:paddingStart="14dp"
                 android:paddingEnd="14dp"
                 android:text="@string/widget_workout"
-                android:textColor="@color/widget_text"
+                android:textColor="@color/widget_on_accent"
                 android:textSize="13sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/widget_run_button"
                 android:layout_width="wrap_content"
-                android:layout_height="32dp"
+                android:layout_height="48dp"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/widget_button_secondary"
                 android:gravity="center"

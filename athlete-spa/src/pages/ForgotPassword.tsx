@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Loader2, Mail, MailCheck } from 'lucide-react';
+import { ArrowRight, Mail, MailCheck } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { apiFetch } from '@/lib/api-client';
@@ -34,11 +34,7 @@ export default function ForgotPasswordPage() {
       if (!response.ok) throw new Error(data.error);
       setSentMessage(data.message);
     } catch (err: any) {
-      toast({
-        title: t('Błąd'),
-        description: err.message || t('Nie udało się wysłać linku. Spróbuj ponownie.'),
-        variant: 'destructive',
-      });
+      toast({ title: err.message || t('Nie udało się wysłać linku. Spróbuj ponownie.'), variant: 'destructive' });
     } finally {
       setIsLoading(false);
     }
@@ -53,7 +49,7 @@ export default function ForgotPasswordPage() {
       subtitle={sentMessage ?? t('Podaj adres e-mail konta — wyślemy Ci link do ustawienia nowego hasła.')}
       footer={
         <p className="text-center text-sm text-muted-foreground">
-          <Link to="/login" className="font-semibold text-primary underline-offset-4 hover:underline">
+          <Link to="/login" className="font-semibold text-primary underline-offset-4">
             {t('Wróć do logowania')}
           </Link>
         </p>
@@ -68,7 +64,7 @@ export default function ForgotPasswordPage() {
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <AuthField
             id="email"
-            label={t('Email')}
+            label={t('E-mail')}
             icon={Mail}
             type="email"
             inputMode="email"
@@ -83,18 +79,11 @@ export default function ForgotPasswordPage() {
             disabled={isLoading}
             error={error}
           />
-          <Button type="submit" className="h-[3.25rem] w-full text-base font-bold" disabled={isLoading}>
-            {isLoading ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                {t('Wysyłanie...')}
-              </>
-            ) : (
-              <>
+          <Button loading={isLoading} type="submit" className="w-full" disabled={isLoading}>
+            <>
                 {t('Wyślij link')}
                 <ArrowRight className="h-4 w-4" />
               </>
-            )}
           </Button>
         </form>
       )}

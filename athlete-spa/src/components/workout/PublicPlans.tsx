@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ArrowDown, ArrowUp, CheckCircle2, Loader2, Minus, Play, Plus } from 'lucide-react';
+import { ArrowDown, ArrowUp, CheckCircle2, Play } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -15,7 +15,7 @@ import {
 import { useCreateDoc, useUser } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
-import { t } from '@/i18n';
+import { t, tc } from '@/i18n';
 import { exercisesLabel, pluralForm, workoutsLabel } from '@/lib/plural';
 import { cn } from '@/lib/utils';
 import { SetType, type DayPlan, type PlanDayRef, type TrainingPlan, type Workout } from '@/lib/types';
@@ -32,6 +32,9 @@ import {
   publicPlanWeek,
   reorderDays,
 } from '@/lib/public-plan';
+import { Stepper } from '@/components/ui/stepper';
+import { GroupHeader } from '@/components/ui/section';
+import { Alert } from '@/components/ui/alert';
 
 export const WEEKDAY_LABELS = () => [
   t('Poniedziałek'),
@@ -62,9 +65,9 @@ export function DayOrderEditor({ days, positions, onChange, disabled }: {
     <ol className="divide-y divide-border/50 overflow-hidden rounded-xl bg-secondary/50">
       {arranged.map((day, index) => (
         <li key={`${positions[index]}`} className="flex items-center gap-3 px-3 py-2">
-          <span className="w-24 shrink-0 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{weekdays[index]}</span>
+          <span className="eyebrow w-24 shrink-0">{weekdays[index]}</span>
           <span className={cn('min-w-0 flex-1 truncate text-sm', isTrainingDay(day) ? 'font-semibold' : 'text-muted-foreground')}>
-            {isTrainingDay(day) ? day.name : t('Odpoczynek')}
+            {isTrainingDay(day) ? day.name : tc('dzień w planie', 'Odpoczynek')}
           </span>
           <span className="flex shrink-0 gap-1">
             <Button
@@ -143,7 +146,7 @@ export function StartPublicPlanSheet({ plan, activePlan, open, onOpenChange, onS
       const description = error instanceof Error && error.message
         ? error.message
         : t('Nie udało się rozpocząć planu.');
-      toast({ title: t('Błąd'), description, variant: 'destructive' });
+      toast({ title: description, variant: 'destructive' });
     } finally {
       setSaving(false);
     }
@@ -151,9 +154,9 @@ export function StartPublicPlanSheet({ plan, activePlan, open, onOpenChange, onS
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="flex h-[90dvh] flex-col">
+      <SheetContent size="full">
         <SheetHeader>
-          <SheetTitle className="font-display text-[2rem] font-bold uppercase leading-none">{plan?.name}</SheetTitle>
+          <SheetTitle>{plan?.name}</SheetTitle>
           <SheetDescription>
             {plan?.description || t('Ułóż tydzień po swojemu i wybierz, jak długo chcesz prowadzić plan.')}
           </SheetDescription>
@@ -162,45 +165,32 @@ export function StartPublicPlanSheet({ plan, activePlan, open, onOpenChange, onS
         <div className="no-scrollbar min-h-0 flex-1 space-y-5 overflow-y-auto pt-2">
           <PlanImageBanner imageUrl={plan?.imageUrl} planName={plan?.name ?? ''} className="rounded-xl" playGifOnce={playGifOnce} />
           <section>
-            <h3 className="eyebrow mb-1.5">{t('Liczba tygodni')}</h3>
-            <div className="flex items-center gap-3 rounded-xl bg-secondary/50 p-2">
-              <Button type="button" size="icon" variant="secondary" aria-label={t('Mniej tygodni')} disabled={weeks <= MIN_PLAN_WEEKS || saving || !!activePlan} onClick={() => setWeeks(w => clampPlanWeeks(w - 1))}>
-                <Minus className="h-4 w-4" />
-              </Button>
+            <GroupHeader title={t('Liczba tygodni')} />
+            <Stepper size="lg" label={t('Liczba tygodni')} value={weeks} min={MIN_PLAN_WEEKS} max={MAX_PLAN_WEEKS} disabled={saving || !!activePlan} onChange={next => setWeeks(clampPlanWeeks(next))}>
               <div className="flex-1 text-center">
-                <span className="block font-display text-3xl font-bold leading-none">{weeks}</span>
+                <span className="block num text-[2.5rem]">{weeks}</span>
                 <span className="text-xs text-muted-foreground">{pluralForm(weeks, 'tydzień', 'tygodnie', 'tygodni')}</span>
               </div>
-              <Button type="button" size="icon" variant="secondary" aria-label={t('Więcej tygodni')} disabled={weeks >= MAX_PLAN_WEEKS || saving || !!activePlan} onClick={() => setWeeks(w => clampPlanWeeks(w + 1))}>
-                <Plus className="h-4 w-4" />
-              </Button>
-            </div>
+            </Stepper>
             <p className="mt-1.5 text-xs text-muted-foreground">
               {t('Razem: {workouts}, {perWeek} w tygodniu.', { workouts: workoutsLabel(perWeek * weeks), perWeek })}
             </p>
           </section>
 
           <section>
-            <h3 className="eyebrow mb-1.5">{t('Kolejność dni')}</h3>
+            <GroupHeader title={t('Kolejność dni')} />
             <p className="mb-2 text-xs text-muted-foreground">{t('Przesuń treningi na dni, które Ci pasują. Ta kolejność obowiązuje w każdym tygodniu.')}</p>
             <DayOrderEditor days={days} positions={positions} onChange={setPositions} disabled={saving || !!activePlan} />
           </section>
         </div>
 
         {activePlan && (
-          <div
-            role="alert"
-            className="mt-3 flex shrink-0 items-start gap-2.5 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
-          >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <p>
+          <Alert variant="destructive" className="mt-3 shrink-0">
               {t('Możesz prowadzić tylko jeden plan naraz. Najpierw zakończ lub porzuć poprzedni plan „{name}”.', { name: activePlan.name })}
-            </p>
-          </div>
+            </Alert>
         )}
 
-        <Button size="lg" className="mt-3 w-full shrink-0" onClick={handleStart} disabled={saving || !plan || perWeek === 0 || !!activePlan}>
-          {saving ? <Loader2 className="animate-spin" /> : <Play className="fill-current" />} {t('Rozpocznij plan')}
+        <Button size="lg" className="mt-3 w-full shrink-0" onClick={handleStart} disabled={!plan || perWeek === 0 || !!activePlan} loading={saving}>{!saving && <Play className="fill-current" />} {t('Rozpocznij plan')}
         </Button>
       </SheetContent>
     </Sheet>
@@ -240,7 +230,7 @@ export function ReorderPlanDaysSheet({ days, open, onOpenChange, onSave, lockedW
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="flex max-h-[90dvh] flex-col">
+      <SheetContent className="flex flex-col">
         <SheetHeader>
           <SheetTitle>{t('Kolejność dni')}</SheetTitle>
           <SheetDescription>
@@ -252,8 +242,7 @@ export function ReorderPlanDaysSheet({ days, open, onOpenChange, onSave, lockedW
         <div className="no-scrollbar min-h-0 flex-1 overflow-y-auto pt-2">
           <DayOrderEditor days={days} positions={positions} onChange={setPositions} disabled={saving} />
         </div>
-        <Button size="lg" className="mt-3 w-full shrink-0" onClick={handleSave} disabled={saving || unchanged}>
-          {saving && <Loader2 className="animate-spin" />} {t('Zapisz')}
+        <Button size="lg" className="mt-3 w-full shrink-0" onClick={handleSave} disabled={unchanged} loading={saving}> {t('Zapisz')}
         </Button>
       </SheetContent>
     </Sheet>
@@ -343,7 +332,7 @@ export function QuickCompleteDialog({ workout, planDay, open, onOpenChange, onDo
       onDone?.();
     } catch (error) {
       console.error('Failed to mark plan day as done:', error);
-      toast({ title: t('Błąd'), description: t('Nie udało się oznaczyć treningu.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się oznaczyć treningu'), variant: 'destructive' });
     } finally {
       setSaving(false);
     }
@@ -372,8 +361,7 @@ export function QuickCompleteDialog({ workout, planDay, open, onOpenChange, onDo
           </p>
         </div>
         <DialogFooter>
-          <Button onClick={handleConfirm} disabled={saving || !date}>
-            {saving ? <Loader2 className="animate-spin" /> : <CheckCircle2 />} {t('Oznacz jako wykonany')}
+          <Button onClick={handleConfirm} disabled={!date} loading={saving}>{!saving && <CheckCircle2 />} {t('Oznacz jako wykonany')}
           </Button>
         </DialogFooter>
       </DialogContent>

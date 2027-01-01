@@ -2,16 +2,27 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
 import { Heart, Mountain, ThumbsUp } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { GroupHeader } from '@/components/ui/section';
 import { RowChevron } from '@/components/ui/pill';
 import { cn } from '@/lib/utils';
 import { RouteThumbnail } from './RouteThumbnail';
 import { formatClock, formatKm, formatPace, runTitle, type RunActivity } from './running-format';
-import { formatDate, t } from '@/i18n';
+import { formatDate } from '@/i18n';
+import { Badge } from '@/components/ui/badge';
+import { LoadMore } from '@/components/ui/states';
 
 const PAGE_SIZE = 20;
 export const STRAVA_COLOR = '#FC4C02';
+
+/** Marks a run imported from Strava. The mark carries the brand colour; the word stays readable on any card. */
+export function StravaBadge() {
+  return (
+    <Badge variant="outline" className="shrink-0 gap-1">
+      <span aria-hidden className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: STRAVA_COLOR }} />
+      Strava
+    </Badge>
+  );
+}
 const APP_COLOR = 'hsl(var(--primary))';
 
 function RunRow({ run }: { run: RunActivity }) {
@@ -23,12 +34,7 @@ function RunRow({ run }: { run: RunActivity }) {
         <div className="flex items-center gap-1.5">
           <p className="truncate text-sm font-semibold">{runTitle(run)}</p>
           {run.source === 'strava' && (
-            <span
-              className="shrink-0 rounded-full px-1.5 py-0.5 text-xs font-semibold"
-              style={{ backgroundColor: `${STRAVA_COLOR}1a`, color: STRAVA_COLOR }}
-            >
-              Strava
-            </span>
+            <StravaBadge />
           )}
         </div>
         <p className="mt-0.5 truncate text-xs text-muted-foreground">
@@ -71,7 +77,7 @@ function RunRow({ run }: { run: RunActivity }) {
     <Link
       to={run.href}
       state={{ title: runTitle(run) }}
-      className={cn(className, 'transition-colors hover:bg-secondary/50 active:bg-secondary')}
+      className={cn(className, 'transition-colors active:bg-secondary')}
     >
       {content}
     </Link>
@@ -118,9 +124,7 @@ export function RunHistoryList({ runs }: { runs: RunActivity[] }) {
         </section>
       ))}
       {runs.length > limit && (
-        <Button variant="outline" className="w-full" onClick={() => setLimit(l => l + PAGE_SIZE)}>
-          {t('Pokaż starsze ({count})', { count: runs.length - limit })}
-        </Button>
+        <LoadMore onClick={() => setLimit(l => l + PAGE_SIZE)} count={runs.length - limit} />
       )}
     </div>
   );

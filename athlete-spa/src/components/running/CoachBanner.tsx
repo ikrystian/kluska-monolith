@@ -7,8 +7,8 @@ import { t } from '@/i18n';
 
 const STATUS_STYLE: Record<CoachAdvice['status'], string> = {
   ahead: 'bg-volt text-volt-foreground',
-  on_track: 'bg-primary text-primary-foreground',
-  behind: 'bg-food text-white',
+  on_track: 'bg-white/20 text-white',
+  behind: 'bg-warning text-warning-foreground',
   at_risk: 'bg-destructive text-destructive-foreground',
   achieved: 'bg-volt text-volt-foreground',
 };
@@ -78,7 +78,7 @@ export function CoachBanner({ goal, latest, pendingKm }: CoachBannerProps) {
             {advice.nextKmTargetSplitS != null && !advice.goalCompleted && (
               <span>
                 <span className="text-white/60">{t('Następny')} </span>
-                {formatPaceS(advice.nextKmTargetSplitS)}/km
+                {formatPaceS(advice.nextKmTargetSplitS)} /km
               </span>
             )}
           </div>

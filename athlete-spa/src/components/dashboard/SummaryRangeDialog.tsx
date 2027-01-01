@@ -10,7 +10,7 @@ import { formatDate, t, tc } from '@/i18n';
 
 /* ---------- Date range ---------- */
 
-export type RangePreset = '7d' | '30d' | 'month' | 'year' | 'all' | 'custom';
+export type RangePreset = '7d' | '30 dni' | 'month' | 'year' | 'all' | 'custom';
 
 export interface SummaryRange {
   preset: RangePreset;
@@ -21,10 +21,10 @@ export interface SummaryRange {
 
 const PRESETS: { id: Exclude<RangePreset, 'custom'>; label: string }[] = [
   { id: '7d', label: t('Ostatnie 7 dni') },
-  { id: '30d', label: t('Ostatnie 30 dni') },
+  { id: '30 dni', label: t('Ostatnie 30 dni') },
   { id: 'month', label: t('Ten miesiąc') },
   { id: 'year', label: t('Ten rok') },
-  { id: 'all', label: t('Cały czas') },
+  { id: 'all', label: t('Wszystko') },
 ];
 
 export function presetRange(preset: Exclude<RangePreset, 'custom'>): SummaryRange {
@@ -33,7 +33,7 @@ export function presetRange(preset: Exclude<RangePreset, 'custom'>): SummaryRang
   switch (preset) {
     case '7d':
       return { preset, from: startOfDay(subDays(now, 6)), to };
-    case '30d':
+    case '30 dni':
       return { preset, from: startOfDay(subDays(now, 29)), to };
     case 'month':
       return { preset, from: startOfMonth(now), to };
@@ -104,7 +104,7 @@ export function SummaryRangeDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-[calc(100vw-2rem)] rounded-2xl">
+      <DialogContent>
         <DialogHeader>
           <DialogTitle>{t('Zakres podsumowania')}</DialogTitle>
           <DialogDescription>{t('Wybierz gotowy okres albo ustaw własne daty.')}</DialogDescription>
@@ -151,12 +151,12 @@ export function SummaryRangeDialog({
           {error && <p className="text-xs font-medium text-destructive">{error}</p>}
         </div>
 
-        <DialogFooter className="gap-2">
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-            {t('Anuluj')}
-          </Button>
+        <DialogFooter>
           <Button type="button" onClick={apply} disabled={!!error}>
             {t('Zastosuj')}
+          </Button>
+          <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+            {t('Anuluj')}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { CardHeading } from '@/components/ui/section';
+import { CardHeading, ScreenTitle } from '@/components/ui/section';
 import { formatShoppingEntry } from '@/lib/shopping';
 import { t } from '@/i18n';
 import { CategoryPill } from './ArticleCards';
@@ -22,7 +22,7 @@ export function ArticlePreview({ values, articleId, color }: { values: ArticleFo
       />
       <div className="pt-5">
         <CategoryPill label={values.category || UNCATEGORIZED} color={color} />
-        <h2 className="mt-3 font-headline text-[1.875rem] font-bold leading-[1.15] tracking-tight">{values.title.trim() || t('Bez tytułu')}</h2>
+        <ScreenTitle variant="text" className="mt-3 line-clamp-none">{values.title.trim() || t('Bez tytułu')}</ScreenTitle>
       </div>
 
       {isRecipeCategory(values.category) && <RecipeCard article={{ recipe }} />}

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, Loader2, MapPin } from 'lucide-react';
+import { Check, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -9,6 +9,9 @@ import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { localeTag, t } from '@/i18n';
 import type { Gym, UserProfile } from '@/lib/types';
+import { NoResults } from '@/components/ui/states';
+import { EmptyState } from '@/components/ui/section';
+import { choiceClass } from '@/components/ui/choice-card';
 
 interface FavoriteGymsSheetProps {
   open: boolean;
@@ -49,7 +52,7 @@ export function FavoriteGymsSheet({ open, onOpenChange, userProfile, onSaved }: 
       onSaved();
       onOpenChange(false);
     } catch {
-      toast({ title: t('Błąd!'), description: t('Nie udało się zapisać siłowni.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się zapisać siłowni'), variant: 'destructive' });
     } finally {
       setIsSaving(false);
     }
@@ -58,11 +61,10 @@ export function FavoriteGymsSheet({ open, onOpenChange, userProfile, onSaved }: 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
-        side="bottom"
-        className="mx-auto flex max-h-[88vh] w-full max-w-lg flex-col rounded-t-3xl px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-5"
+        side="bottom" className="flex flex-col"
       >
-        <SheetHeader className="text-left">
-          <SheetTitle className="font-headline text-xl">{t('Ulubione siłownie')}</SheetTitle>
+        <SheetHeader>
+          <SheetTitle>{t('Ulubione siłownie')}</SheetTitle>
           <SheetDescription>{t('Wybierz miejsca, w których trenujesz najczęściej.')}</SheetDescription>
         </SheetHeader>
 
@@ -76,9 +78,7 @@ export function FavoriteGymsSheet({ open, onOpenChange, userProfile, onSaved }: 
               ))}
             </div>
           ) : filtered.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">
-              {search ? t('Brak siłowni pasujących do wyszukiwania.') : t('Brak siłowni do wyboru.')}
-            </p>
+            search ? <NoResults query={search} onClear={() => setSearch('')} /> : <EmptyState title={t('Brak siłowni do wyboru')} />
           ) : (
             <ul className="space-y-2">
               {filtered.map(gym => {
@@ -90,8 +90,8 @@ export function FavoriteGymsSheet({ open, onOpenChange, userProfile, onSaved }: 
                       aria-pressed={isSelected}
                       onClick={() => toggle(gym.id)}
                       className={cn(
-                        'press-card flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-colors',
-                        isSelected ? 'border-primary/50 bg-primary/5' : 'border-border/60 hover:bg-secondary/50'
+                        'press-card flex w-full items-center gap-3 p-3 text-left',
+                        choiceClass(isSelected)
                       )}
                     >
                       <div className="min-w-0 flex-1">
@@ -119,8 +119,7 @@ export function FavoriteGymsSheet({ open, onOpenChange, userProfile, onSaved }: 
           )}
         </div>
 
-        <Button className="h-11 w-full font-semibold" disabled={!isDirty || isSaving} onClick={handleSave}>
-          {isSaving && <Loader2 className="h-4 w-4 animate-spin" />}
+        <Button className="w-full" disabled={!isDirty} onClick={handleSave} loading={isSaving}>
           {selected.length > 0 ? t('Zapisz ({count})', { count: selected.length }) : t('Zapisz')}
         </Button>
       </SheetContent>

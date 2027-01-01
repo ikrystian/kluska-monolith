@@ -5,7 +5,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { format, isSameDay, isSameMonth, isValid, parse, startOfMonth } from 'date-fns';
 import { CalendarDays, History as HistoryIcon, X } from 'lucide-react';
 import { Button, buttonVariants } from '@/components/ui/button';
-import { EmptyState, GroupHeader, sectionTitleClass } from '@/components/ui/section';
+import { EmptyState, GroupHeader, sectionTitleClass, SectionAction } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
 import { RIDE_LIST_OMIT, RUN_LIST_OMIT, useCollection, useUser, WORKOUT_LOG_LIST_OMIT } from '@/lib/db-hooks';
 import { apiFetch } from '@/lib/api-client';
@@ -13,14 +13,13 @@ import type { CyclingSession, PlannedWorkout, RunningSession, StravaActivity, Wo
 import { fromCyclingSession } from '@/components/cycling/cycling-format';
 import { useToast } from '@/hooks/use-toast';
 import { haptic } from '@/lib/haptics';
-import { cn } from '@/lib/utils';
 import { AnimatePresence, motion } from '@/components/motion';
 import { formatKm, fromSession, fromStrava } from '@/components/running/running-format';
 import { HistorySummary } from '@/components/history/HistorySummary';
 import { HistoryRow } from '@/components/history/HistoryRow';
 import { AgendaCard } from '@/components/schedule/AgendaCard';
 import { EventSheet } from '@/components/schedule/EventSheet';
-import { SessionDetailsDialog, type TrainingSessionData } from '@/components/schedule/SessionDetailsDialog';
+import { SessionSheet, type TrainingSessionData } from '@/components/schedule/SessionSheet';
 import { KIND_COLOR, type AgendaEvent } from '@/components/schedule/agenda';
 import {
   groupByMonth,
@@ -42,6 +41,7 @@ import { FilterChips } from '@/components/ui/filter-chips';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { formatDate, localeTag, plural, t } from '@/i18n';
 import { photos } from '@/lib/photos';
+import { failedReads, ScreenLoadError, LoadMore } from '@/components/ui/states';
 
 const PAGE_SIZE = 20;
 const CALENDAR_VIEW_STORAGE_KEY = 'kluska:history-calendar-view';
@@ -143,11 +143,10 @@ export default function HistoryPage() {
   // Hidden right after a confirmed delete so the row leaves before the refetch lands.
   const [removedIds, setRemovedIds] = useState<ReadonlySet<string>>(new Set());
 
-  const [openEvent, setOpenEvent] = useState<AgendaEvent | null>(null);
+  const [openEvent, setOpenEvent] = useState<Exclude<AgendaEvent, { kind: 'trainer' }> | null>(null);
   const [selectedSession, setSelectedSession] = useState<TrainingSessionData | null>(null);
-  const [isDetailsDialogOpen, setIsDetailsDialogOpen] = useState(false);
 
-  const { data: workoutLogs, isLoading, refetch } = useCollection<WorkoutLog>(
+  const { data: workoutLogs, isLoading, error, refetch } = useCollection<WorkoutLog>(
     user?.uid ? 'workoutLogs' : null,
     user?.uid ? { athleteId: user.uid } : undefined,
     { sort: { endTime: -1 }, omit: WORKOUT_LOG_LIST_OMIT }
@@ -291,24 +290,19 @@ export default function HistoryPage() {
     } catch (error) {
       console.error('Error deleting workout log:', error);
       haptic('warning');
-      toast({
-        title: t('Błąd'),
-        description: t('Nie udało się usunąć treningu.'),
-        variant: 'destructive',
-      });
+      toast({ title: t('Nie udało się usunąć treningu'), variant: 'destructive' });
     } finally {
       setDeletingId(null);
     }
   };
 
   const handleOpenItemEvent = (item: HistoryItem) => {
-    setOpenEvent(toAgendaEvent(item));
+    openAgendaEvent(toAgendaEvent(item));
   };
 
-  const openSessionDialog = (event: Extract<AgendaEvent, { kind: 'trainer' }>) => {
-    setOpenEvent(null);
-    setSelectedSession(event.session);
-    setIsDetailsDialogOpen(true);
+  const openAgendaEvent = (event: AgendaEvent) => {
+    if (event.kind === 'trainer') setSelectedSession(event.session);
+    else setOpenEvent(event);
   };
 
   const selectFilter = (next: HistoryFilter) => {
@@ -332,16 +326,19 @@ export default function HistoryPage() {
       className={buttonVariants({ size: 'sm' })}
     >
       {filter === 'run'
-        ? t('Zacznij bieg')
+        ? t('Rozpocznij bieg')
         : filter === 'ride'
           ? t('Dodaj jazdę')
           : filter === 'trainer'
-            ? t('Znajdź trenera')
+            ? t('Trenerzy')
             : filter === 'interval'
               ? t('Wybierz interwał')
               : t('Wybierz trening')}
     </Link>
   );
+
+  const retry = failedReads({ data: workoutLogs, error, refetch });
+  if (retry) return <ScreenLoadError onRetry={retry} />;
 
   return (
     <div className="page space-y-4">
@@ -371,16 +368,9 @@ export default function HistoryPage() {
           onChange={selectFilter}
         />
         {canEdit && !isHistoryLoading && (
-          <button
-            type="button"
-            onClick={() => setEditMode(value => !value)}
-            className={cn(
-              'press -my-2 shrink-0 py-2 pl-2 text-sm font-semibold transition-colors',
-              editing ? 'text-volt' : 'text-muted-foreground active:text-foreground'
-            )}
-          >
+          <SectionAction className="my-0 pl-2" aria-pressed={editing} onClick={() => setEditMode(value => !value)}>
             {editing ? t('Gotowe') : t('Edytuj')}
-          </button>
+          </SectionAction>
         )}
       </div>
 
@@ -415,7 +405,7 @@ export default function HistoryPage() {
                     type="button"
                     variant="secondary"
                     size="sm"
-                    className="h-7 gap-1 px-2 text-xs"
+                    className="hit"
                     onClick={() => setSelectedDay(null)}
                   >
                     <X className="h-3 w-3" />
@@ -439,7 +429,7 @@ export default function HistoryPage() {
                     <AgendaCard
                       key={`${item.kind}-${item.id}`}
                       event={event}
-                      onOpen={() => setOpenEvent(event)}
+                      onOpen={() => openAgendaEvent(event)}
                     />
                   );
                 })}
@@ -527,9 +517,7 @@ export default function HistoryPage() {
             })}
 
             {isViewingCurrentMonth && monthScopedItems.length > limit && (
-              <Button variant="outline" className="w-full" onClick={() => setLimit(l => l + PAGE_SIZE)}>
-                {t('Pokaż starsze ({count})', { count: monthScopedItems.length - limit })}
-              </Button>
+              <LoadMore onClick={() => setLimit(l => l + PAGE_SIZE)} count={monthScopedItems.length - limit} />
             )}
           </>
         )}
@@ -538,25 +526,23 @@ export default function HistoryPage() {
       <EventSheet
         event={openEvent}
         onOpenChange={open => !open && setOpenEvent(null)}
-        onOpenSession={openSessionDialog}
       />
 
       {/* Dialog zarządzania sesją z trenerem (potwierdzenie / anulowanie) */}
-      <SessionDetailsDialog
+      <SessionSheet
         session={selectedSession}
-        open={isDetailsDialogOpen}
-        onOpenChange={setIsDetailsDialogOpen}
+        onOpenChange={open => !open && setSelectedSession(null)}
         onUpdate={refetchSessions}
-        isTrainer={false}
+        isTrainer={!!user && selectedSession?.trainerId === user.uid}
       />
 
       <ConfirmDialog
         open={pendingDelete !== null}
         onOpenChange={open => !open && setPendingDelete(null)}
-        title={t('Czy na pewno chcesz usunąć ten trening?')}
-        description={t('Tej operacji nie można cofnąć. To spowoduje trwałe usunięcie treningu „{name}” z dnia {date}.', {
+        title={t('Usunąć trening?')}
+        description={t('„{name}” z {date} zniknie z historii i wykresów. Tego nie da się cofnąć.', {
           name: pendingDelete?.log.workoutName ?? '',
-          date: pendingDelete ? formatDate(pendingDelete.date, 'd.MM.yyyy') : '',
+          date: pendingDelete ? formatDate(pendingDelete.date, 'd MMMM yyyy') : '',
         })}
         confirmLabel={t('Usuń')}
         onConfirm={() => pendingDelete && handleDelete(pendingDelete)}

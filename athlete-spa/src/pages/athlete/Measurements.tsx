@@ -13,6 +13,7 @@ import { PhotoComparison } from '@/components/measurements/PhotoComparison';
 import { ProgressChart } from '@/components/measurements/ProgressChart';
 import { seriesOf, type MetricKey } from '@/components/measurements/measurement-utils';
 import { TourAnchor } from '@/components/tour/TourAnchor';
+import { failedReads, ScreenLoadError } from '@/components/ui/states';
 
 export default function MeasurementsPage() {
   const { user, isUserLoading } = useUser();
@@ -30,7 +31,7 @@ export default function MeasurementsPage() {
     setSearchParams({}, { replace: true });
   }, [searchParams, setSearchParams]);
 
-  const { data, isLoading, refetch } = useCollection<BodyMeasurement>(
+  const { data, isLoading, error, refetch } = useCollection<BodyMeasurement>(
     user ? 'bodyMeasurements' : null,
     { ownerId: user?.uid },
     { sort: { date: -1 } }
@@ -54,6 +55,9 @@ export default function MeasurementsPage() {
       toast({ title: t('Nie udało się usunąć pomiaru'), variant: 'destructive' });
     }
   };
+
+  const retry = failedReads({ data, error, refetch });
+  if (retry) return <ScreenLoadError onRetry={retry} />;
 
   return (
     <div className="page space-y-6">

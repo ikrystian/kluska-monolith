@@ -1,23 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  Minus,
-  Plus,
-  Dumbbell,
-  Repeat,
-  Timer,
-  AlertCircle,
-  Lightbulb,
-  Check,
-  ChevronDown,
-  Info,
-  Sparkles,
-  History,
-  PlusCircle,
-  NotebookPen,
-  Flame,
-} from 'lucide-react';
+import { Dumbbell, Repeat, Timer, Lightbulb, Check, ChevronDown, Info, Sparkles, History, PlusCircle, NotebookPen, Flame } from 'lucide-react';
 import { SetType, type Exercise } from '@/lib/types';
 import { type ExerciseType, getSetTypeConfig } from '@/lib/set-type-config';
 import { SetActionsSheet } from '@/components/workout/SetActionsSheet';
@@ -29,13 +13,16 @@ import { warmupFor, type WarmupSet } from '@/lib/warmup';
 import { getPreferredBarWeight } from '@/lib/plate-math';
 import { SupersetBadge } from '@/components/workout/SupersetMarks';
 import { PlateCalculator } from '@/components/workout/PlateCalculator';
-import { RpeSelector } from '@/components/workout/RpeSelector';
+import { RirPicker } from '@/components/workout/RirPicker';
 import { ExerciseDetailDialog } from '@/components/shared/exercises/ExerciseDetailDialog';
 import { useExerciseHistory } from '@/hooks/useExerciseHistory';
 import { suggestSet } from '@/lib/weight-suggestion';
 import { SetSuggestionRow } from './SetSuggestionRow';
 import { ExerciseHistoryBadge } from '@/components/workout/ExerciseProgressIndicator';
-import { inSentence, t } from '@/i18n';
+import { formatNumber, t } from '@/i18n';
+import { Stepper } from '@/components/ui/stepper';
+import { Chip } from '@/components/ui/filter-chips';
+import { Alert } from '@/components/ui/alert';
 
 export interface SetInfoSlideProps {
   exerciseName: string;
@@ -91,7 +78,7 @@ const exerciseTypeIcons: Record<ExerciseType, React.ReactNode> = {
 };
 
 // Ergonomic, thumb-friendly numeric stepper with quick delta adjustment chips
-function Stepper({
+function SetValue({
   label,
   unit,
   value,
@@ -119,7 +106,6 @@ function Stepper({
   action?: React.ReactNode;
 }) {
   const current = value ?? 0;
-  const labelInSentence = inSentence(label);
   const clamp = (n: number) => Math.max(min, Math.round(n * 10) / 10);
 
   const applyDelta = (delta: number) => {
@@ -131,17 +117,17 @@ function Stepper({
   return (
     <div
       className={cn(
-        'rounded-2xl border p-3 transition-all duration-200',
+        'rounded-2xl border p-3 transition-colors',
         isCompleted
-          ? 'bg-volt/5 border-volt/30 shadow-xs'
+          ? 'bg-volt/5 border-volt/30 '
           : hasError
-            ? 'bg-destructive/5 border-destructive/40 shadow-xs'
-            : 'bg-secondary/40 border-border/50 hover:border-border/80'
+            ? 'bg-destructive/5 border-destructive/40 '
+            : 'border-border bg-card'
       )}
     >
       {/* Label, Target & Optional Action */}
       <div className="flex items-center justify-between gap-2 px-0.5 mb-2">
-        <span className="text-xs font-semibold tracking-wider uppercase text-muted-foreground">{label}</span>
+        <span className="eyebrow">{label}</span>
         <div className="flex items-center gap-2">
           {target !== undefined && target > 0 && (
             <span className="text-xs font-medium text-muted-foreground/80 tabular-nums">
@@ -153,18 +139,19 @@ function Stepper({
       </div>
 
       {/* Main +/- Stepper row */}
-      <div className="flex items-center gap-2.5">
-        <Button
-          type="button"
-          variant="secondary"
-          size="icon"
-          className="h-12 w-12 shrink-0 rounded-2xl text-xl shadow-xs press"
-          onClick={() => applyDelta(-step)}
-          aria-label={t('Zmniejsz {label}', { label: labelInSentence })}
-        >
-          <Minus className="h-5 w-5" />
-        </Button>
-
+      <Stepper
+        size="lg"
+        label={label}
+        value={current}
+        min={min}
+        step={step}
+        max={9999}
+        onChange={next => {
+          onFocus?.();
+          haptic('tap');
+          onChange(next);
+        }}
+      >
         <div className="relative flex-1 flex items-center justify-center">
           <input
             type="number"
@@ -177,47 +164,26 @@ function Stepper({
             }}
             placeholder="0"
             className={cn(
-              'w-full bg-transparent text-center font-display text-4xl font-bold tabular-nums outline-none',
+              'w-full bg-transparent text-center num text-[2.5rem] outline-none',
               'placeholder:text-muted-foreground/30 text-foreground'
             )}
           />
           {unit && (
-            <span className="pointer-events-none absolute right-2 bottom-1 text-xs font-bold uppercase text-muted-foreground">
+            <span className="pointer-events-none absolute right-2 bottom-1 text-xs font-semibold text-muted-foreground">
               {unit}
             </span>
           )}
         </div>
-
-        <Button
-          type="button"
-          variant="secondary"
-          size="icon"
-          className="h-12 w-12 shrink-0 rounded-2xl text-xl shadow-xs press"
-          onClick={() => applyDelta(step)}
-          aria-label={t('Zwiększ {label}', { label: labelInSentence })}
-        >
-          <Plus className="h-5 w-5" />
-        </Button>
-      </div>
+      </Stepper>
 
       {/* Quick adjustment chips */}
       {quickDeltas && quickDeltas.length > 0 && (
         <div className="flex items-center justify-center gap-1.5 mt-2.5 pt-2 border-t border-border/40">
           {quickDeltas.map((delta) => (
-            <button
-              key={delta}
-              type="button"
-              onClick={() => applyDelta(delta)}
-              className={cn(
-                'h-7 px-2 rounded-lg text-xs font-semibold tabular-nums transition-all press',
-                delta > 0
-                  ? 'bg-secondary hover:bg-secondary/80 text-foreground'
-                  : 'bg-muted/60 hover:bg-muted text-muted-foreground'
-              )}
-            >
-              {delta > 0 ? `+${delta}` : delta}
+            <Chip key={delta} className="h-9 px-3 tabular-nums" onClick={() => applyDelta(delta)}>
+              {delta > 0 ? '+' : '−'}{formatNumber(Math.abs(delta))}
               {unit ? ` ${unit}` : ''}
-            </button>
+            </Chip>
           ))}
         </div>
       )}
@@ -397,7 +363,7 @@ export function SetInfoSlide({
                   size="icon"
                   onClick={() => onAddWarmup?.(warmup)}
                   aria-label={t('Dodaj serie rozgrzewkowe')}
-                  className="h-8 w-8 rounded-xl text-food press"
+                  className="hit h-10 w-10 text-food press"
                 >
                   <Flame className="h-4 w-4" />
                 </Button>
@@ -409,7 +375,7 @@ export function SetInfoSlide({
                   size="icon"
                   onClick={() => setDetailsOpen(true)}
                   aria-label={t('Instrukcja i technika ćwiczenia')}
-                  className="h-8 w-8 rounded-xl text-muted-foreground hover:text-foreground press"
+                  className="hit h-10 w-10 text-muted-foreground press"
                 >
                   <Info className="h-4 w-4" />
                 </Button>
@@ -448,7 +414,7 @@ export function SetInfoSlide({
               variant="ghost"
               size="sm"
               onClick={applyPrevious}
-              className="h-7 px-2.5 text-xs font-bold text-primary hover:bg-primary/10 gap-1 shrink-0"
+              className="hit shrink-0 text-primary"
             >
               <Sparkles className="h-3 w-3" />
               {t('Użyj')}
@@ -463,9 +429,9 @@ export function SetInfoSlide({
           <button
             type="button"
             onClick={() => setTipExpanded((v) => !v)}
-            className="press-card flex w-full items-start gap-2 rounded-xl bg-food/10 px-3 py-2 text-left text-xs text-food transition-all"
+            className="press-card flex w-full items-start gap-3 rounded-xl bg-secondary p-3 text-left text-sm leading-snug"
           >
-            <Lightbulb className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
             <span className={cn('min-w-0 flex-1', !tipExpanded && 'line-clamp-1')}>{tip}</span>
             <ChevronDown aria-hidden className={cn('mt-0.5 h-3.5 w-3.5 shrink-0 transition-transform', tipExpanded && 'rotate-180')} />
           </button>
@@ -481,17 +447,14 @@ export function SetInfoSlide({
 
         {/* Validation error banner */}
         {validationError && (
-          <div className="flex items-center gap-2 rounded-xl bg-destructive/10 px-3 py-2 text-xs font-medium text-destructive animate-shake">
-            <AlertCircle className="h-4 w-4 shrink-0" />
-            <span>{validationError}</span>
-          </div>
+          <Alert variant="destructive" className="px-3 py-2 text-[13px]">{validationError}</Alert>
         )}
 
         {/* Steppers */}
         <div className="space-y-2.5">
           {exerciseType === 'weight' && (
             <>
-              <Stepper
+              <SetValue
                 label={t('Ciężar')}
                 unit="kg"
                 value={actualWeight}
@@ -504,7 +467,7 @@ export function SetInfoSlide({
                 onFocus={handleFocus}
                 action={<PlateCalculator targetWeight={actualWeight ?? targetWeight} />}
               />
-              <Stepper
+              <SetValue
                 label={t('Powtórzenia')}
                 unit=""
                 value={actualReps}
@@ -520,7 +483,7 @@ export function SetInfoSlide({
           )}
 
           {exerciseType === 'reps' && (
-            <Stepper
+            <SetValue
               label={t('Powtórzenia')}
               unit=""
               value={actualReps}
@@ -535,7 +498,7 @@ export function SetInfoSlide({
           )}
 
           {exerciseType === 'duration' && (
-            <Stepper
+            <SetValue
               label={t('Czas')}
               unit="s"
               value={actualDuration}
@@ -553,7 +516,7 @@ export function SetInfoSlide({
         {/* RPE Selector */}
         {onRpeChange && (
           <div className="pt-0.5">
-            <RpeSelector value={rpe} onChange={onRpeChange} />
+            <RirPicker value={rpe} onChange={onRpeChange} />
           </div>
         )}
 
@@ -563,7 +526,7 @@ export function SetInfoSlide({
             <button
               type="button"
               onClick={onAddSet}
-              className="press inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors py-1 px-3 rounded-lg hover:bg-secondary/60"
+              className="press inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground transition-colors py-1 px-3 rounded-lg"
             >
               <PlusCircle className="h-3.5 w-3.5" />
               {t('Dodaj serię do tego ćwiczenia')}
@@ -577,12 +540,10 @@ export function SetInfoSlide({
         <Button
           type="button"
           size="lg"
-          variant={isCompleted ? 'outline' : 'volt'}
+          variant={isCompleted ? 'outline' : 'default'}
           className={cn(
-            'w-full h-13 text-base font-bold transition-all',
-            isCompleted
-              ? 'border-volt/50 bg-volt/10 text-volt hover:bg-volt/20 hover:text-volt'
-              : 'shadow-lime/20 press-card'
+            'w-full',
+            isCompleted && 'border-volt/50 bg-volt/10 text-volt'
           )}
           onClick={onConfirm}
         >

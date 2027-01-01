@@ -9,18 +9,8 @@ import { format, startOfWeek, addDays, isSameDay, startOfMonth, endOfMonth, addM
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import type { Habit, HabitLog, FrequencyType } from '@/lib/types';
-import toast from 'react-hot-toast';
-import {
-    PlusCircle,
-    Loader2,
-    MoreVertical,
-    Edit,
-    Trash2,
-    CheckSquare,
-    Flame,
-    Calendar,
-    CalendarDays,
-} from 'lucide-react';
+import { toast } from '@/hooks/use-toast';
+import { PlusCircle, MoreVertical, Edit, Trash2, CheckSquare, Flame, Calendar, CalendarDays } from 'lucide-react';
 import {
     Dialog,
     DialogContent,
@@ -64,6 +54,9 @@ import { PeriodNav } from '@/components/ui/period-nav';
 import { Stat } from '@/components/ui/stat';
 import { Chip, ChipRow } from '@/components/ui/filter-chips';
 import { formatDate, pluralForm, t } from '@/i18n';
+import { WEEKDAYS_SHORT, weekdayLabel } from '@/lib/weekdays';
+import { choiceClass } from '@/components/ui/choice-card';
+import { failedReads, ScreenLoadError } from '@/components/ui/states';
 
 // --- CONSTANTS ---
 
@@ -71,25 +64,21 @@ const DEFAULT_HABIT_COLOR = '#10b981';
 
 const EMOJI_OPTIONS = ['💪', '📚', '🏃', '💻', '🧘', '🎯', '⏰', '💧', '🥗', '😴', '🎨', '🎵', '🚴', '🏋️', '🧠', '❤️'];
 
-const WEEK_DAYS = [
-    { id: 1, label: t('Pon') },
-    { id: 2, label: t('Wt') },
-    { id: 3, label: t('Śr') },
-    { id: 4, label: t('Czw') },
-    { id: 5, label: t('Pt') },
-    { id: 6, label: t('Sob') },
-    { id: 0, label: t('Ndz') },
+/** `id` is the day as `Date.getDay()` counts it: Monday 1, Sunday 0. */
+const WEEK_DAYS = WEEKDAYS_SHORT.map((label, index) => ({ id: (index + 1) % 7, label }));
+
+/** `value` is what the account stores; `shown` is the app's own colour for it, so a habit follows the theme. */
+const COLOR_OPTIONS = [
+    { value: '#10b981', shown: 'hsl(var(--success))', label: t('Zielony') },
+    { value: '#3b82f6', shown: 'hsl(var(--run))', label: t('Niebieski') },
+    { value: '#8b5cf6', shown: 'hsl(var(--social))', label: t('Fioletowy') },
+    { value: '#f59e0b', shown: 'hsl(var(--gold))', label: t('Żółty') },
+    { value: '#ef4444', shown: 'hsl(var(--destructive))', label: t('Czerwony') },
+    { value: '#ec4899', shown: 'hsl(var(--bronze))', label: t('Brązowy') },
+    { value: '#06b6d4', shown: 'hsl(var(--ride))', label: t('Turkusowy') },
 ];
 
-const COLOR_OPTIONS = [
-    { value: '#10b981', label: t('Zielony') },
-    { value: '#3b82f6', label: t('Niebieski') },
-    { value: '#8b5cf6', label: t('Fioletowy') },
-    { value: '#f59e0b', label: t('Pomarańczowy') },
-    { value: '#ef4444', label: t('Czerwony') },
-    { value: '#ec4899', label: t('Różowy') },
-    { value: '#06b6d4', label: t('Turkusowy') },
-];
+const habitColor = (stored?: string) => COLOR_OPTIONS.find((option) => option.value === (stored || DEFAULT_HABIT_COLOR))?.shown ?? stored!;
 
 // --- SCHEMAS ---
 
@@ -178,8 +167,8 @@ function HabitForm({
         <Form {...form}>
             <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
                 <DialogHeader>
-                    <DialogTitle className="font-headline">
-                        {isEditMode ? t('Edytuj Nawyk') : t('Dodaj Nowy Nawyk')}
+                    <DialogTitle>
+                        {isEditMode ? t('Edytuj nawyk') : t('Nowy nawyk')}
                     </DialogTitle>
                     <DialogDescription>
                         {isEditMode
@@ -188,14 +177,14 @@ function HabitForm({
                     </DialogDescription>
                 </DialogHeader>
 
-                <div className="grid gap-4 py-4 max-h-[60vh] overflow-y-auto pr-2">
+                <div className="grid gap-4">
                     {/* Name */}
                     <FormField
                         control={form.control}
                         name="name"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>{t('Nazwa Nawyku')}</FormLabel>
+                                <FormLabel>{t('Nazwa nawyku')}</FormLabel>
                                 <FormControl>
                                     <Input
                                         placeholder={t('np. Medytacja 10 minut')}
@@ -330,10 +319,9 @@ function HabitForm({
                                                 type="button"
                                                 onClick={() => field.onChange(emoji)}
                                                 className={cn(
-                                                    'press w-10 h-10 text-xl flex items-center justify-center rounded-md transition-all border-2',
-                                                    field.value === emoji
-                                                        ? 'border-primary bg-primary/10 scale-110'
-                                                        : 'border-transparent hover:bg-secondary'
+                                                    'press hit grid aspect-square w-full place-items-center text-xl',
+                                                    choiceClass(field.value === emoji),
+                                                    'rounded-md'
                                                 )}
                                                 disabled={form.formState.isSubmitting}
                                             >
@@ -355,20 +343,21 @@ function HabitForm({
                             <FormItem>
                                 <FormLabel>{t('Kolor')}</FormLabel>
                                 <FormControl>
-                                    <div className="flex gap-2 flex-wrap">
+                                    <div className="flex flex-wrap gap-3">
                                         {COLOR_OPTIONS.map((color) => (
                                             <button
                                                 key={color.value}
                                                 type="button"
                                                 onClick={() => field.onChange(color.value)}
                                                 className={cn(
-                                                    'press w-8 h-8 rounded-full transition-all border-2',
+                                                    'press hit h-8 w-8 rounded-full',
                                                     field.value === color.value
-                                                        ? 'border-foreground scale-110'
-                                                        : 'border-transparent hover:scale-105'
+                                                        ? 'ring-2 ring-foreground ring-offset-2 ring-offset-popover'
+                                                        : undefined
                                                 )}
-                                                style={{ backgroundColor: color.value }}
-                                                title={color.label}
+                                                style={{ backgroundColor: color.shown }}
+                                                aria-label={color.label}
+                                                aria-pressed={field.value === color.value}
                                                 disabled={form.formState.isSubmitting}
                                             />
                                         ))}
@@ -381,21 +370,14 @@ function HabitForm({
                 </div>
 
                 <DialogFooter>
+                    <Button type="submit" disabled={isSubmitDisabled} loading={form.formState.isSubmitting || isLoading}>
+                        {isEditMode ? t('Zapisz zmiany') : t('Dodaj nawyk')}
+                    </Button>
                     <DialogClose asChild>
-                        <Button
-                            type="button"
-                            variant="secondary"
-                            disabled={form.formState.isSubmitting}
-                        >
+                        <Button type="button" variant="outline" disabled={form.formState.isSubmitting}>
                             {t('Anuluj')}
                         </Button>
                     </DialogClose>
-                    <Button type="submit" disabled={isSubmitDisabled}>
-                        {(form.formState.isSubmitting || isLoading) && (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                        )}
-                        {isEditMode ? t('Zapisz Zmiany') : t('Dodaj Nawyk')}
-                    </Button>
                 </DialogFooter>
             </form>
         </Form>
@@ -411,7 +393,7 @@ function HabitHeader({ habit, frequency, onEdit, onDelete }: { habit: Habit; fre
             <span
                 aria-hidden
                 className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-lg"
-                style={{ backgroundColor: `${habit.color || DEFAULT_HABIT_COLOR}20` }}
+                style={{ backgroundColor: `color-mix(in srgb, ${habitColor(habit.color)} 16%, transparent)` }}
             >
                 {habit.icon || '💪'}
             </span>
@@ -440,21 +422,18 @@ function HabitHeader({ habit, frequency, onEdit, onDelete }: { habit: Habit; fre
     );
 }
 
-/** Tick for one day, filled with the habit's own colour. */
+/** Tick for one day: the result colour, like everything done; the habit's own colour is on its icon. */
 function HabitCheck({ habit, checked, disabled, onToggle, className }: { habit: Habit; checked: boolean; disabled: boolean; onToggle: () => void; className?: string }) {
-    const color = habit.color || DEFAULT_HABIT_COLOR;
     return (
         <Checkbox
+            aria-label={habit.name}
             checked={checked}
             onCheckedChange={onToggle}
             disabled={disabled}
             className={cn(
-                'transition-all',
-                checked && 'border-transparent data-[state=checked]:border-transparent',
-                disabled && 'opacity-40',
+                'data-[state=checked]:border-lime data-[state=checked]:bg-lime data-[state=checked]:text-lime-foreground',
                 className
             )}
-            style={checked ? { backgroundColor: color, borderColor: color } : undefined}
         />
     );
 }
@@ -480,6 +459,7 @@ export default function HabitsPage() {
     const {
         data: habits,
         isLoading: habitsLoading,
+        error: habitsError,
         refetch: refetchHabits,
     } = useCollection<Habit>(user ? 'habits' : null, {
         ownerId: user?.uid,
@@ -531,6 +511,7 @@ export default function HabitsPage() {
     const {
         data: habitLogs,
         isLoading: logsLoading,
+        error: logsError,
         refetch: refetchLogs,
     } = useCollection<HabitLog>(user ? 'habitlogs' : null, {
         ownerId: user?.uid,
@@ -634,21 +615,21 @@ export default function HabitsPage() {
         try {
             if (editingHabit) {
                 await updateDoc('habits', editingHabit.id, habitData);
-                toast.success(t('Nawyk "{name}" został zaktualizowany.', { name: data.name }));
+                toast({ title: t('Nawyk „{name}” zapisany', { name: data.name }), variant: 'success' });
             } else {
                 await createDoc('habits', {
                     ...habitData,
                     ownerId: user.uid,
                     isActive: true,
                 });
-                toast.success(t('Nowy nawyk "{name}" został dodany.', { name: data.name }));
+                toast({ title: t('Nawyk „{name}” dodany', { name: data.name }), variant: 'success' });
             }
-            setHabitDialogOpen(false);
-            setEditingHabit(null);
             refetchHabits();
         } catch (error) {
             console.error('Error saving habit:', error);
-            toast.error(t('Nie udało się zapisać nawyku.'));
+            toast({ title: t('Nie udało się zapisać nawyku'), variant: 'destructive' });
+            // The form stays open with what was typed.
+            throw error;
         }
     };
 
@@ -656,12 +637,12 @@ export default function HabitsPage() {
         if (!habitToDelete || !user) return;
         try {
             await deleteDoc('habits', habitToDelete.id);
-            toast.success(t('Nawyk "{name}" został usunięty.', { name: habitToDelete.name }));
+            toast({ title: t('Nawyk „{name}” usunięty', { name: habitToDelete.name }), variant: 'success' });
             setHabitToDelete(null);
             refetchHabits();
         } catch (error) {
             console.error('Error deleting habit:', error);
-            toast.error(t('Nie udało się usunąć nawyku.'));
+            toast({ title: t('Nie udało się usunąć nawyku'), variant: 'destructive' });
         }
     };
 
@@ -680,9 +661,9 @@ export default function HabitsPage() {
 
         // Toast feedback
         if (newState) {
-            toast.success(t('Nawyk zaznaczony'));
+            toast({ title: t('Nawyk zaznaczony'), variant: 'success' });
         } else {
-            toast.success(t('Nawyk odznaczony'));
+            toast({ title: t('Nawyk odznaczony'), variant: 'success' });
         }
 
         try {
@@ -763,7 +744,7 @@ export default function HabitsPage() {
                 return newMap;
             });
 
-            toast.error(t('Nie udało się zaktualizować statusu nawyku.'));
+            toast({ title: t('Nie udało się zapisać nawyku'), variant: 'destructive' });
         }
     };
 
@@ -820,6 +801,9 @@ export default function HabitsPage() {
         setEditingHabit(null);
         setHabitDialogOpen(true);
     };
+    const retry = failedReads({ data: habits, error: habitsError, refetch: refetchHabits }, { data: habitLogs, error: logsError, refetch: refetchLogs });
+    if (retry) return <ScreenLoadError onRetry={retry} />;
+
     const hasHabits = !!habits && habits.length > 0;
     const isWeek = viewMode === 'week';
     const todayStr = format(new Date(), 'yyyy-MM-dd');
@@ -831,14 +815,14 @@ export default function HabitsPage() {
                 keepOpen
                 busy={isDeleting}
                 onOpenChange={(open) => !open && setHabitToDelete(null)}
-                title={t('Czy na pewno chcesz usunąć ten nawyk?')}
-                description={t('Ta operacja jest nieodwracalna. Nawyk “{name}” zostanie trwale usunięty wraz z całą historią.', { name: habitToDelete?.name ?? '' })}
+                title={t('Usunąć nawyk?')}
+                description={t('„{name}” zniknie razem z całą historią. Tego nie da się cofnąć.', { name: habitToDelete?.name ?? '' })}
                 confirmLabel={t('Usuń')}
                 onConfirm={handleDeleteHabit}
             />
 
             <Dialog open={isHabitDialogOpen} onOpenChange={setHabitDialogOpen}>
-                <DialogContent className="max-w-md">
+                <DialogContent>
                     <HabitForm
                         onFormSubmit={handleHabitFormSubmit}
                         habit={editingHabit}
@@ -851,7 +835,7 @@ export default function HabitsPage() {
             <div className="page space-y-6">
                 <Button data-tour="habits-add" className="w-full" onClick={openNewHabit}>
                     <PlusCircle />
-                    {t('Dodaj Nawyk')}
+                    {t('Dodaj nawyk')}
                 </Button>
 
                 {hasHabits && (
@@ -919,7 +903,7 @@ export default function HabitsPage() {
                                                 return (
                                                     <div key={dateStr} className="flex flex-col items-center gap-1">
                                                         <span className={cn('text-xs font-medium', isToday ? 'text-primary' : 'text-muted-foreground')}>
-                                                            {formatDate(date, 'EEEEEE')}
+                                                            {weekdayLabel(date)}
                                                         </span>
                                                         <span
                                                             className={cn(
@@ -935,10 +919,10 @@ export default function HabitsPage() {
                                                                 checked={!!isHabitCompleted(habit.id, dateStr)}
                                                                 disabled={dateStr > todayStr}
                                                                 onToggle={() => toggleHabitCompletion(habit.id, dateStr)}
-                                                                className="h-7 w-7 rounded-md"
+                                                                className="h-8 w-8 rounded-md"
                                                             />
                                                         ) : (
-                                                            <span aria-hidden className="grid h-7 w-7 place-items-center text-xs text-muted-foreground/30">
+                                                            <span aria-hidden className="grid h-7 w-7 place-items-center text-xs text-muted-foreground">
                                                                 —
                                                             </span>
                                                         )}
@@ -949,7 +933,7 @@ export default function HabitsPage() {
                                     ) : (
                                         <div className="p-3">
                                             <div className="mb-1 grid grid-cols-7 gap-1">
-                                                {[t('Pon'), t('Wt'), t('Śr'), t('Czw'), t('Pt'), t('Sob'), t('Ndz')].map((day) => (
+                                                {WEEKDAYS_SHORT.map((day) => (
                                                     <div key={day} className="py-1 text-center text-xs font-medium text-muted-foreground">
                                                         {day}
                                                     </div>
@@ -962,7 +946,7 @@ export default function HabitsPage() {
                                                     return (
                                                         <div
                                                             key={dateStr}
-                                                            className={cn('flex aspect-square flex-col items-center justify-center text-xs', !inMonth && 'opacity-30')}
+                                                            className={cn('flex aspect-square flex-col items-center justify-center text-xs', !inMonth && 'text-muted-foreground')}
                                                         >
                                                             <span
                                                                 className={cn(
@@ -978,7 +962,7 @@ export default function HabitsPage() {
                                                                     checked={!!isHabitCompleted(habit.id, dateStr)}
                                                                     disabled={dateStr > todayStr}
                                                                     onToggle={() => toggleHabitCompletion(habit.id, dateStr)}
-                                                                    className="h-5 w-5 rounded"
+                                                                    className="h-5 w-5"
                                                                 />
                                                             ) : (
                                                                 <span aria-hidden className="h-5 w-5" />
@@ -1001,7 +985,7 @@ export default function HabitsPage() {
                         action={
                             <Button size="sm" onClick={openNewHabit}>
                                 <PlusCircle />
-                                {t('Dodaj Pierwszy Nawyk')}
+                                {t('Dodaj pierwszy nawyk')}
                             </Button>
                         }
                     />

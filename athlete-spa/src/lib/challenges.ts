@@ -181,11 +181,7 @@ export function useChallengeActions() {
         return data;
       } catch (error) {
         haptic('warning');
-        toast({
-          title: t('Błąd'),
-          description: error instanceof Error ? error.message : t('Nie udało się wykonać akcji.'),
-          variant: 'destructive',
-        });
+        toast({ title: error instanceof Error ? error.message : t('Nie udało się wykonać akcji'), variant: 'destructive' });
         return null;
       } finally {
         setPendingKey(null);

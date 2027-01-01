@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import useSWR from 'swr';
-import toast from 'react-hot-toast';
+import { toast } from '@/hooks/use-toast';
 import { jsonFetcher, useCollection, useCreateDoc, useDeleteDoc, useDoc, useUpdateDoc, useUser } from '@/lib/db-hooks';
 import { newObjectId } from '@/lib/object-id';
 import {
@@ -183,7 +183,7 @@ export function useHydrationActions() {
     const saving = createDoc('waterEntries', { ...body, _id: id })
       .catch(() => {
         dropAdded(new Set([id]));
-        toast.error(t('Nie udało się zapisać napoju. Spróbuj ponownie.'));
+        toast({ id: 'hydration', title: t('Nie udało się zapisać napoju'), description: t('Spróbuj ponownie.'), variant: 'destructive' });
       })
       .finally(() => creating.delete(id));
     creating.set(id, saving);
@@ -199,7 +199,7 @@ export function useHydrationActions() {
       return true;
     } catch {
       setRemoved(id, false);
-      toast.error(t('Nie udało się usunąć wpisu.'));
+      toast({ title: t('Nie udało się usunąć wpisu'), variant: 'destructive' });
       return false;
     }
   };
@@ -210,7 +210,7 @@ export function useHydrationActions() {
       await updateDoc('waterEntries', id, { ...patch, at: patch.at.toISOString() });
       return true;
     } catch {
-      toast.error(t('Nie udało się zapisać zmian. Spróbuj ponownie.'));
+      toast({ title: t('Nie udało się zapisać zmian. Spróbuj ponownie.'), variant: 'destructive' });
       return false;
     }
   };
@@ -221,7 +221,7 @@ export function useHydrationActions() {
       await updateDoc('users', uid, { hydration: settings });
       return true;
     } catch {
-      toast.error(t('Nie udało się zapisać zmian. Spróbuj ponownie.'));
+      toast({ title: t('Nie udało się zapisać zmian. Spróbuj ponownie.'), variant: 'destructive' });
       return false;
     }
   };

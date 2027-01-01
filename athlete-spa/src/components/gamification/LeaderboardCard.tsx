@@ -1,12 +1,11 @@
-'use client';
-
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Award, Crown, Medal } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
-import { Crown, Medal, Award } from 'lucide-react';
-import { LeaderboardEntry } from '@/hooks/useGamification';
+import { EmptyState, SectionHeader } from '@/components/ui/section';
+import { Skeleton } from '@/components/ui/skeleton';
+import type { LeaderboardEntry } from '@/hooks/useGamification';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { resolveStoredImageUrl } from '@/lib/upload';
+import { cn } from '@/lib/utils';
 import { formatNumber, t } from '@/i18n';
 
 interface LeaderboardCardProps {
@@ -16,136 +15,56 @@ interface LeaderboardCardProps {
   title?: string;
 }
 
-function getRankIcon(rank: number) {
-  switch (rank) {
-    case 1:
-      return <Crown className="h-5 w-5 text-food" />;
-    case 2:
-      return <Medal className="h-5 w-5 text-gray-400" />;
-    case 3:
-      return <Award className="h-5 w-5 text-food" />;
-    default:
-      return null;
-  }
-}
+const PODIUM = [
+  { icon: Crown, color: 'text-gold' },
+  { icon: Medal, color: 'text-silver' },
+  { icon: Award, color: 'text-bronze' },
+];
 
-function getRankBadgeVariant(rank: number): 'default' | 'secondary' | 'outline' {
-  if (rank <= 3) return 'default';
-  if (rank <= 10) return 'secondary';
-  return 'outline';
-}
-
-export function LeaderboardCard({
-  leaderboard,
-  isLoading,
-  currentUserId,
-  title = t('Ranking')
-}: LeaderboardCardProps) {
-  if (isLoading) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Crown className="h-5 w-5" />
-            {title}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="animate-pulse space-y-3">
-            {[1, 2, 3, 4, 5].map((i) => (
-              <div key={i} className="flex items-center gap-3">
-                <div className="h-8 w-8 bg-muted rounded-full"></div>
-                <div className="flex-1 h-4 bg-muted rounded"></div>
-                <div className="h-6 w-16 bg-muted rounded"></div>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  if (leaderboard.length === 0) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Crown className="h-5 w-5" />
-            {title}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-center text-muted-foreground py-4">
-            {t('Brak danych w rankingu')}
-          </p>
-        </CardContent>
-      </Card>
-    );
-  }
-
+export function LeaderboardCard({ leaderboard, isLoading, currentUserId, title = t('Ranking') }: LeaderboardCardProps) {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Crown className="h-5 w-5 text-food" />
-          {title}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-3">
-          {leaderboard.map((entry) => {
+    <section>
+      <SectionHeader title={title} />
+      {isLoading ? (
+        <div className="space-y-2">
+          {Array.from({ length: 5 }, (_, i) => (
+            <Skeleton key={i} className="h-14 w-full rounded-md" />
+          ))}
+        </div>
+      ) : leaderboard.length === 0 ? (
+        <EmptyState
+          icon={Crown}
+          title={t('Brak danych w rankingu')}
+          description={t('Zapisz trening, a pojawisz się tutaj jako pierwsza osoba.')}
+        />
+      ) : (
+        <ol className="divide-y divide-border border-y border-border">
+          {leaderboard.map(entry => {
             const isCurrentUser = entry.userId === currentUserId;
-            const rankIcon = getRankIcon(entry.rank);
-            const avatarSrc = entry.avatarUrl
-              ? resolveMediaUrl(resolveStoredImageUrl(entry.avatarUrl))
-              : undefined;
-
+            const podium = PODIUM[entry.rank - 1];
+            const avatarSrc = entry.avatarUrl ? resolveMediaUrl(resolveStoredImageUrl(entry.avatarUrl)) : undefined;
             return (
-              <div
-                key={entry.userId}
-                className={`flex items-center gap-3 p-2 rounded-lg transition-colors ${
-                  isCurrentUser ? 'bg-primary/10 border border-primary/20' : 'hover:bg-muted/50'
-                }`}
-              >
-                {/* Rank */}
-                <div className="w-8 flex justify-center">
-                  {rankIcon || (
-                    <span className="text-sm font-medium text-muted-foreground">
-                      #{entry.rank}
-                    </span>
-                  )}
-                </div>
-
-                {/* Avatar */}
-                <Avatar className="h-8 w-8">
-                  {avatarSrc && (
-                    <AvatarImage src={avatarSrc} alt={entry.userName} className="object-cover" />
-                  )}
-                  <AvatarFallback className="text-xs">
-                    {entry.userName.slice(0, 2).toUpperCase()}
-                  </AvatarFallback>
+              <li key={entry.userId} className={cn('flex min-h-14 items-center gap-3 py-2.5', isCurrentUser && '-mx-3 rounded-md bg-primary/10 px-3')}>
+                <span className="num grid w-7 shrink-0 place-items-center text-lg text-muted-foreground">
+                  {podium ? <podium.icon className={cn('h-5 w-5', podium.color)} aria-label={t('Miejsce {rank}', { rank: entry.rank })} /> : entry.rank}
+                </span>
+                <Avatar className="h-9 w-9">
+                  {avatarSrc && <AvatarImage src={avatarSrc} alt="" className="object-cover" />}
+                  <AvatarFallback className="text-xs">{entry.userName.slice(0, 2).toUpperCase()}</AvatarFallback>
                 </Avatar>
-
-                {/* Name & Level */}
-                <div className="flex-1 min-w-0">
-                  <p className={`font-medium truncate ${isCurrentUser ? 'text-primary' : ''}`}>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[15px] font-semibold leading-tight">
                     {entry.userName}
-                    {isCurrentUser && <span className="text-xs ml-1">{t('(Ty)')}</span>}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {t('Poziom {level}', { level: entry.level })}
-                  </p>
-                </div>
-
-                {/* Points */}
-                <Badge variant={getRankBadgeVariant(entry.rank)}>
-                  {t('{points} pkt', { points: formatNumber(entry.totalPoints) })}
-                </Badge>
-              </div>
+                    {isCurrentUser && <span className="ml-1 text-xs font-normal text-muted-foreground">{t('(Ty)')}</span>}
+                  </span>
+                  <span className="block text-xs text-muted-foreground">{t('Poziom {level}', { level: entry.level })}</span>
+                </span>
+                <span className="num shrink-0 text-lg">{t('{points} XP', { points: formatNumber(entry.totalPoints) })}</span>
+              </li>
             );
           })}
-        </div>
-      </CardContent>
-    </Card>
+        </ol>
+      )}
+    </section>
   );
 }

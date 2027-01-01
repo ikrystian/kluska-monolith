@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import useSWR from 'swr';
-import { BookOpen, Bookmark, ChefHat, Loader2, Plus, Trash2, UserRound } from 'lucide-react';
+import { BookOpen, Bookmark, ChefHat, Plus, Trash2, UserRound } from 'lucide-react';
 
-import toast from 'react-hot-toast';
+import { toast } from '@/hooks/use-toast';
 
 import { TileArrow } from '@/components/ui/pill';
 import { apiFetch } from '@/lib/api-client';
@@ -24,6 +24,9 @@ import { FoodList, FoodRow, MacroSummary, SectionLabel, ServingsStepper } from '
 import { Chip, ChipRow } from '@/components/ui/filter-chips';
 import { formatNumber, plural, pluralForm, t } from '@/i18n';
 import { photos, PHOTO_FOCUS } from '@/lib/photos';
+import { LoadError, NoResults } from '@/components/ui/states';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 /**
  * A photo that sets the mood for a dish category. It shows the kind of food,
@@ -147,7 +150,7 @@ export function ReadyMealCarousel({ meals, onSelect }: { meals: ReadyMeal[]; onS
                                 className="h-full w-full object-cover"
                                 style={{ objectPosition: PHOTO_FOCUS[dishPhoto(meal.dishCategory)] }}
                             />
-                            <span className="font-label absolute left-1.5 top-1.5 max-w-[calc(100%-0.75rem)] truncate rounded-sm bg-black/60 px-1.5 py-0.5 text-[9px] font-bold text-white backdrop-blur-sm">
+                            <span className="font-label absolute left-1.5 top-1.5 max-w-[calc(100%-0.75rem)] truncate rounded-sm bg-black/60 px-1.5 py-0.5 text-[11px] font-bold text-white backdrop-blur-sm">
                                 {meal.fromTrainer ? t('Od trenera') : DISH_CATEGORY_LABEL[meal.dishCategory] ?? t('Inne')}
                             </span>
                             <TileArrow onPhoto className="absolute bottom-1.5 right-1.5" />
@@ -185,6 +188,7 @@ export function ReadyMealList({
         data: found,
         error,
         isLoading,
+        mutate,
     } = useReadyMeals(debouncedQuery.length >= 2 ? debouncedQuery : '', category === 'mine' ? null : category);
     const meals = category === 'mine' ? found?.filter((meal) => meal.mine) : found;
 
@@ -207,12 +211,9 @@ export function ReadyMealList({
             {isLoading && !meals ? (
                 <Skeleton className="h-[244px] w-full rounded-2xl" />
             ) : error && !meals ? (
-                <p className="rounded-2xl bg-secondary/40 py-8 text-center text-sm text-muted-foreground">{t('Nie udało się pobrać dań. Spróbuj ponownie.')}</p>
+                <LoadError inline onRetry={() => void mutate()} title={t('Nie udało się pobrać dań')} />
             ) : meals && meals.length === 0 ? (
-                <div className="flex flex-col items-center gap-2 rounded-2xl bg-secondary/40 px-4 py-8 text-center text-sm text-muted-foreground">
-                    <ChefHat className="h-6 w-6" />
-                    {debouncedQuery.length >= 2 ? t('Brak dań pasujących do „{query}".', { query: debouncedQuery }) : t('Brak dań w tej kategorii.')}
-                </div>
+                <NoResults query={debouncedQuery.length >= 2 ? debouncedQuery : undefined} />
             ) : (
                 <div className="space-y-2">
                     <SectionLabel>
@@ -245,7 +246,6 @@ interface ReadyMealDetailProps {
 export function ReadyMealDetail({ meal, date, mealType, onPreview, onSaved, onError, onDeleted }: ReadyMealDetailProps) {
     const [servings, setServings] = useState(1);
     const [isSaving, setIsSaving] = useState(false);
-    const [confirmDelete, setConfirmDelete] = useState(false);
     const [isDeleting, setIsDeleting] = useState(false);
     const saving = useRef(false);
     const weight = mealWeight(meal);
@@ -284,15 +284,11 @@ export function ReadyMealDetail({ meal, date, mealType, onPreview, onSaved, onEr
     };
 
     const handleDelete = async () => {
-        if (!confirmDelete) {
-            setConfirmDelete(true);
-            return;
-        }
         setIsDeleting(true);
         try {
             const response = await apiFetch(`/api/athlete/nutrition/meals/${meal.id}`, { method: 'DELETE' });
             if (!response.ok) throw new Error('Request failed');
-            toast.success(t('Usunięto „{name}"', { name: meal.name }));
+            toast({ title: t('Usunięto „{name}”', { name: meal.name }), variant: 'success' });
             onDeleted();
         } catch {
             onError(t('Nie udało się usunąć posiłku.'));
@@ -323,12 +319,10 @@ export function ReadyMealDetail({ meal, date, mealType, onPreview, onSaved, onEr
             <MacroSummary {...added} />
 
             {meal.ingredients.length > 0 && (
-                <details className="group rounded-2xl bg-secondary/40 px-3 py-2.5">
-                    <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium">
-                        {t('Składniki ({count})', { count: meal.ingredients.length })}
-                        <span className="text-muted-foreground transition-transform group-open:rotate-90">›</span>
-                    </summary>
-                    <ul className="mt-2 space-y-1.5 text-[13px]">
+                <Accordion type="single" collapsible>
+                    <AccordionItem value="ingredients">
+                        <AccordionTrigger>{t('Składniki ({count})', { count: meal.ingredients.length })}</AccordionTrigger>
+                        <AccordionContent><ul className="mt-2 space-y-1.5 text-[13px]">
                         {meal.ingredients.map((ingredient, index) => (
                             <li key={index} className="flex justify-between gap-3">
                                 <span className="truncate">{ingredient.name}</span>
@@ -339,34 +333,36 @@ export function ReadyMealDetail({ meal, date, mealType, onPreview, onSaved, onEr
                                 )}
                             </li>
                         ))}
-                    </ul>
-                </details>
+                    </ul></AccordionContent>
+                    </AccordionItem>
+                </Accordion>
             )}
 
             {meal.mine && (
-                <Button
-                    type="button"
-                    variant="secondary"
-                    className="h-11 w-full text-destructive"
-                    onClick={handleDelete}
-                    disabled={isSaving || isDeleting}
-                >
-                    {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-                    {confirmDelete ? t('Na pewno usunąć posiłek?') : t('Usuń z moich posiłków')}
-                </Button>
+                <ConfirmDialog
+                    trigger={
+                        <Button type="button" variant="secondary" className="w-full text-destructive" disabled={isSaving} loading={isDeleting}>
+                            {!isDeleting && <Trash2 />}
+                            {t('Usuń z moich posiłków')}
+                        </Button>
+                    }
+                    title={t('Usunąć posiłek?')}
+                    description={t('Tego nie da się cofnąć.')}
+                    confirmLabel={t('Usuń')}
+                    onConfirm={() => void handleDelete()}
+                />
             )}
 
             <div className="mt-auto space-y-2 pt-1">
                 {recipe && (
-                    <Button asChild variant="secondary" className="h-12 w-full text-[15px]">
+                    <Button asChild variant="secondary" className="w-full">
                         <Link to={recipe}>
                             <BookOpen className="h-4 w-4" />
                             {t('Przejdź do przepisu')}
                         </Link>
                     </Button>
                 )}
-                <Button className="h-12 w-full text-[15px]" onClick={handleSave} disabled={isSaving || isDeleting}>
-                    {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                <Button className="w-full" onClick={handleSave} disabled={isDeleting} loading={isSaving}>{!isSaving && <Plus className="h-4 w-4" />}
                     {t('Dodaj · {kcal} kcal', { kcal: added.calories })}
                 </Button>
             </div>

@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { haptic } from '@/lib/haptics';
 import { shiftISO, todayISO, weekOf } from '@/lib/iso-day';
 import { cn } from '@/lib/utils';
+import { WEEKDAYS_SHORT, weekdayLabel } from '@/lib/weekdays';
 import { formatDate, t } from '@/i18n';
 
 const RING = 34;
@@ -11,11 +12,8 @@ const STROKE = 3;
 const RADIUS = (RING - STROKE) / 2;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-/** Monday first; date-fns' short Polish names ("nie" for Sunday) read oddly on their own. */
-const WEEKDAYS = [t('pn'), t('wt'), t('śr'), t('czw'), t('pt'), t('sob'), t('nd')];
-
 /** Two- or three-letter name of the weekday, as in the strip. */
-export const weekdayShort = (date: string) => WEEKDAYS[(parseISO(date).getDay() + 6) % 7];
+export const weekdayShort = (date: string) => weekdayLabel(parseISO(date));
 
 export interface DayRing {
   /** How much of the ring is drawn, 0–1. */
@@ -51,7 +49,7 @@ export function DayStrip({ date, onChange, ringOf, note, max, 'data-tour': dataT
     onChange(next);
   };
 
-  const arrow = 'press grid h-11 w-11 place-items-center rounded-md text-muted-foreground disabled:opacity-30';
+  const arrow = 'press grid h-11 w-11 place-items-center rounded-md text-muted-foreground disabled:opacity-50';
 
   return (
     <div data-tour={dataTour} className="space-y-2.5">
@@ -63,7 +61,7 @@ export function DayStrip({ date, onChange, ringOf, note, max, 'data-tour': dataT
           </p>
         </div>
         {date !== today && (
-          <button type="button" onClick={() => go(today)} className="press h-9 shrink-0 rounded-md border border-border px-3 text-[13px] font-semibold">
+          <button type="button" onClick={() => go(today)} className="press hit h-9 shrink-0 rounded-md border border-border px-3 text-[13px] font-semibold">
             {t('Dziś')}
           </button>
         )}
@@ -92,17 +90,17 @@ export function DayStrip({ date, onChange, ringOf, note, max, 'data-tour': dataT
               disabled={max !== undefined && day > max}
               onClick={() => go(day)}
               className={cn(
-                'relative flex min-w-0 flex-col items-center gap-1.5 pb-2.5 pt-2.5 transition-colors disabled:opacity-50',
+                'relative flex min-w-0 flex-col items-center gap-1.5 pb-2.5 pt-2.5 transition-colors disabled:[&>*]:text-muted-foreground',
                 selected ? 'bg-secondary after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:bg-foreground' : 'active:bg-secondary/60'
               )}
             >
               <span
                 className={cn(
-                  'font-label text-[9.5px] font-bold leading-none',
-                  day === today ? 'text-primary' : selected ? 'text-foreground' : 'text-muted-foreground'
+                  'text-[11px] font-bold uppercase leading-none tracking-[0.02em]',
+                  day === today ? 'text-foreground' : selected ? 'text-foreground' : 'text-muted-foreground'
                 )}
               >
-                {day === today ? t('dziś') : WEEKDAYS[index]}
+                {day === today ? t('dziś') : WEEKDAYS_SHORT[index]}
               </span>
               <span className="relative grid place-items-center" style={{ width: RING, height: RING }}>
                 <svg width={RING} height={RING} viewBox={`0 0 ${RING} ${RING}`} className="absolute inset-0 -rotate-90" aria-hidden>

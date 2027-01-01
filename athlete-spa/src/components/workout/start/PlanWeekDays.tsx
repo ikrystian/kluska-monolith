@@ -5,8 +5,9 @@ import { exercisesLabel } from '@/lib/plural';
 import { planDayKey } from '@/lib/public-plan';
 import type { DayPlan, PlanDayRef, TrainingPlan, Workout } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { t } from '@/i18n';
+import { t, tc } from '@/i18n';
 import { WorkoutPreviewSheet } from './WorkoutPreviewSheet';
+import { Badge } from '@/components/ui/badge';
 
 /**
  * Czy plan jest challenge. Plany zapisane przed zmianą mają flagę na dniach zamiast na planie —
@@ -65,7 +66,7 @@ export function PlanWeekDays({ plan, stageIndex, weekIndex, days, onStartWorkout
           return (
             <div key={dayIndex} className="flex justify-between px-3 py-2.5 text-sm text-muted-foreground">
               <span>{dayLabel(dayIndex)}</span>
-              <span>{t('Odpoczynek')}</span>
+              <span>{tc('dzień w planie', 'Odpoczynek')}</span>
             </div>
           );
         }
@@ -88,10 +89,10 @@ export function PlanWeekDays({ plan, stageIndex, weekIndex, days, onStartWorkout
             key={dayIndex}
             title={day.name}
             description={challenge
-              ? t('{day} · {exercises} · Challenge', { day: dayLabel(dayIndex), exercises })
+              ? t('{day} · {exercises} · Wyzwanie', { day: dayLabel(dayIndex), exercises })
               : t('{day} · {exercises}', { day: dayLabel(dayIndex), exercises })}
             exerciseSeries={day.exerciseSeries}
-            actionLabel={done ? t('Zrób ponownie') : t('Rozpocznij')}
+            actionLabel={done ? t('Zrób ponownie') : t('Start')}
             onAction={() => onStartWorkout(day, planDay)}
             secondaryAction={secondaryAction}
             trigger={
@@ -101,16 +102,16 @@ export function PlanWeekDays({ plan, stageIndex, weekIndex, days, onStartWorkout
                   'row-tap flex w-full items-center justify-between gap-3 px-3 py-2.5 text-left',
                   challenge && 'bg-primary/10',
                   highlighted && 'bg-primary/10 ring-1 ring-inset ring-primary',
-                  done && 'bg-primary/20'
+                  done && 'bg-lime/15'
                 )}
               >
                 <span className="min-w-0">
                   <span className="flex items-center gap-2">
                     <span className="block truncate text-sm font-semibold">{t('{day}: {name}', { day: dayLabel(dayIndex), name: day.name })}</span>
                     {challenge && (
-                      <span className="shrink-0 rounded-full bg-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary-foreground">
-                        {t('Challenge')}
-                      </span>
+                      <Badge className="shrink-0">
+                        {t('Wyzwanie')}
+                      </Badge>
                     )}
                   </span>
                   <span className="block text-xs text-muted-foreground">

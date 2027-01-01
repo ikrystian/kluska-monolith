@@ -6,6 +6,9 @@ import type { PetView } from '@/models/types/pet';
 import { Progress } from '@/components/ui/progress';
 import { t, tc } from '@/i18n';
 
+/** One colour for each need, on the dashboard and on the pet's screen. */
+export const NEED_COLOR = { hunger: 'hsl(var(--food))', joy: 'hsl(var(--primary))', form: 'hsl(var(--volt))' } as const;
+
 function Need({ icon: Icon, label, value, color }: { icon: LucideIcon; label: string; value: number; color: string }) {
   return (
     <>
@@ -40,15 +43,15 @@ export function PetNeeds({ pet, onFeed, onPlay }: { pet: PetView; onFeed: () => 
       {button(
         onFeed,
         t('Sytość {value}%. Otwórz jedzenie', { value: pet.hunger }),
-        <Need icon={Drumstick} label={t('Sytość')} value={pet.hunger} color="hsl(var(--food))" />
+        <Need icon={Drumstick} label={t('Sytość')} value={pet.hunger} color={NEED_COLOR.hunger} />
       )}
       {button(
         onPlay,
         t('Radość {value}%. Otwórz zabawki', { value: pet.joy }),
-        <Need icon={Heart} label={t('Radość')} value={pet.joy} color="hsl(var(--primary))" />
+        <Need icon={Heart} label={t('Radość')} value={pet.joy} color={NEED_COLOR.joy} />
       )}
       <Link to="/athlete/workouts" className={cell} aria-label={t('Forma {value}%. Przejdź do treningów', { value: pet.form })}>
-        <Need icon={Zap} label={tc('zwierzak', 'Forma')} value={pet.form} color="hsl(var(--volt))" />
+        <Need icon={Zap} label={tc('zwierzak', 'Forma')} value={pet.form} color={NEED_COLOR.form} />
       </Link>
     </div>
   );

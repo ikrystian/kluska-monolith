@@ -103,7 +103,7 @@ export function SettingsLinkRow({
     </>
   );
   const className =
-    'flex w-full items-center gap-3.5 py-3.5 text-left transition-colors hover:bg-secondary/50 active:bg-secondary';
+    'flex w-full items-center gap-3.5 py-3.5 text-left transition-colors active:bg-secondary';
 
   return to ? (
     <Link to={to} className={className}>

@@ -43,7 +43,7 @@ export function SetSuggestionRow({
         size="sm"
         onClick={onApply}
         aria-label={t('Wpisz proponowany wynik')}
-        className="h-7 shrink-0 px-2.5 text-xs font-bold text-primary hover:bg-primary/10"
+        className="h-7 shrink-0 px-2.5 text-xs font-bold text-primary"
       >
         {t('Użyj')}
       </Button>

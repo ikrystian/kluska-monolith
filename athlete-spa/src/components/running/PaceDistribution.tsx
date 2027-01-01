@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react';
-import { ChevronDown, Pencil } from 'lucide-react';
+import { Pencil } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { SectionHeader } from '@/components/ui/section';
 import { cn } from '@/lib/utils';
 import { formatPaceSec, paceDistribution, parsePaceSec, zoneRangeLabel, type PaceSample } from '@/lib/run-pace';
 import { t } from '@/i18n';
+import { Progress } from '@/components/ui/progress';
+import { Disclosure } from '@/components/ui/disclosure';
 
 function formatDuration(totalSeconds: number) {
   const s = Math.round(totalSeconds);
@@ -63,7 +64,7 @@ export function PaceDistribution({
                 {t('Tempo progowe')}
               </Button>
             </PopoverTrigger>
-            <PopoverContent align="end" className="w-64 space-y-3">
+            <PopoverContent align="end" className="w-72 max-w-[calc(100vw-2rem)] space-y-3">
               <div>
                 <p className="text-sm font-semibold">{t('Tempo progowe')}</p>
                 <p className="text-xs text-muted-foreground">{t('Tempo, które utrzymasz przez ok. 60 minut (min:s na km).')}</p>
@@ -102,7 +103,7 @@ export function PaceDistribution({
         }
       />
       <p className="-mt-1 mb-5 text-[13px] text-muted-foreground">
-        {t('Tempo progowe {pace}/km · {source}', {
+        {t('Tempo progowe {pace} /km · {source}', {
           pace: formatPaceSec(thresholdSecPerKm),
           source:
             !isOwn && thresholdSource === 'estimated'
@@ -113,7 +114,7 @@ export function PaceDistribution({
 
       <ul className="space-y-5" aria-label={t('Czas w strefach tempa')}>
         {buckets.map(({ zone, seconds, pct }, i) => (
-          <li key={zone.id} className={cn(seconds === 0 && 'opacity-50')}>
+          <li key={zone.id}>
             <div className="flex items-baseline justify-between gap-3">
               <span className="min-w-0 truncate text-[15px] font-semibold">
                 <span className="mr-1.5 text-muted-foreground">Z{i + 1}</span>
@@ -124,26 +125,12 @@ export function PaceDistribution({
                 <span className="num w-12 text-right text-[1.375rem]">{Math.round(pct)}%</span>
               </span>
             </div>
-            <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-secondary">
-              <div
-                className="h-full rounded-full transition-[width] duration-300"
-                style={{
-                  width: `${pct}%`,
-                  minWidth: pct > 0 ? 6 : 0,
-                  background: `var(--surface-shade), ${zone.color}`,
-                }}
-              />
-            </div>
+            <Progress size="lg" className="mt-2" value={pct > 0 ? Math.max(pct, 2) : 0} color={zone.color} aria-label={zone.name} />
           </li>
         ))}
       </ul>
 
-      <Collapsible className="mt-5">
-        <CollapsibleTrigger className="group flex items-center gap-1 text-xs font-semibold text-muted-foreground hover:text-foreground">
-          {t('Co oznaczają strefy?')}
-          <ChevronDown className="h-3.5 w-3.5 transition-transform group-data-[state=open]:rotate-180" />
-        </CollapsibleTrigger>
-        <CollapsibleContent className="mt-2 space-y-2">
+      <Disclosure label={t('Co oznaczają strefy?')} className="mt-4" contentClassName="space-y-2">
           {buckets.map(({ zone }, i) => (
             <div key={zone.id} className="flex gap-2 text-xs">
               <span className="mt-0.5 h-3 w-3 shrink-0 rounded-sm" style={{ backgroundColor: zone.color }} />
@@ -151,13 +138,12 @@ export function PaceDistribution({
                 <span className="font-semibold">
                   Z{i + 1} {zone.name}
                 </span>{' '}
-                <span className="tabular-nums text-muted-foreground">({zoneRangeLabel(zone, thresholdSecPerKm)}/km)</span> —{' '}
+                <span className="tabular-nums text-muted-foreground">({zoneRangeLabel(zone, thresholdSecPerKm)} /km)</span> —{' '}
                 <span className="text-muted-foreground">{zone.description}</span>
               </p>
             </div>
           ))}
-        </CollapsibleContent>
-      </Collapsible>
+      </Disclosure>
     </div>
   );
 }

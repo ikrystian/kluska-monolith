@@ -55,6 +55,7 @@ export default {
           DEFAULT: 'hsl(var(--accent))',
           foreground: 'hsl(var(--accent-foreground))',
         },
+        brand: 'hsl(var(--brand))',
         destructive: {
           DEFAULT: 'hsl(var(--destructive))',
           foreground: 'hsl(var(--destructive-foreground))',
@@ -69,8 +70,25 @@ export default {
         },
         strength: 'hsl(var(--strength))',
         run: 'hsl(var(--run))',
-        ride: 'hsl(var(--ride))',
-        food: 'hsl(var(--food))',
+        ride: {
+          DEFAULT: 'hsl(var(--ride))',
+          foreground: 'hsl(var(--ride-foreground))',
+        },
+        food: {
+          DEFAULT: 'hsl(var(--food))',
+          foreground: 'hsl(var(--food-foreground))',
+        },
+        success: {
+          DEFAULT: 'hsl(var(--success))',
+          foreground: 'hsl(var(--success-foreground))',
+        },
+        warning: {
+          DEFAULT: 'hsl(var(--warning))',
+          foreground: 'hsl(var(--warning-foreground))',
+        },
+        gold: 'hsl(var(--gold))',
+        silver: 'hsl(var(--silver))',
+        bronze: 'hsl(var(--bronze))',
         social: 'hsl(var(--social))',
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',

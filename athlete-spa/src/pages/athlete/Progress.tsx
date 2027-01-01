@@ -18,17 +18,20 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
-import { TrendingUp, Dumbbell, Weight, Activity, Loader2 } from 'lucide-react';
+import { TrendingUp, Dumbbell, Weight, Activity } from 'lucide-react';
 import { useUser, jsonFetcher } from '@/lib/db-hooks';
 import { TourAnchor } from '@/components/tour/TourAnchor';
 import { SectionHeader } from '@/components/ui/section';
-import { FilterChips, Chip, ChipRow } from '@/components/ui/filter-chips';
+import { Chip, ChipRow } from '@/components/ui/filter-chips';
 import { StatTile, Trend } from '@/components/ui/stat';
-import { NoData } from '@/components/ui/states';
+import { NoData, ScreenLoadError } from '@/components/ui/states';
 import { Progress } from '@/components/ui/progress';
 import { ChartTooltipBox } from '@/components/ui/chart-tooltip';
 import { formatDate, formatDecimal, formatNumber, t, tc } from '@/i18n';
 import { useEffect } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
+import { SegmentedControl } from '@/components/ui/segmented';
+import { GRID, X_AXIS, Y_AXIS, MARGIN, LINE_CURSOR } from '@/components/ui/chart-axes';
 
 interface VolumeTrend {
     date: string;
@@ -75,8 +78,8 @@ interface ProgressData {
 
 const periods = [
     { value: '7d', label: t('7 dni') },
-    { value: '30d', label: t('30 dni') },
-    { value: '90d', label: t('3 miesiące') },
+    { value: '30 dni', label: t('30 dni') },
+    { value: '90 dni', label: t('90 dni') },
     { value: '1y', label: t('Rok') },
     { value: 'all', label: t('Wszystko') },
 ];
@@ -93,8 +96,8 @@ const circumferenceLabels: Record<string, string> = {
 
 export default function ProgressPage() {
     const { user, isUserLoading } = useUser();
-    const [period, setPeriod] = useState('30d');
-    const { data: swrData, isLoading } = useSWR<ProgressData>(
+    const [period, setPeriod] = useState('30 dni');
+    const { data: swrData, isLoading, error, mutate } = useSWR<ProgressData>(
         user?.uid ? `/api/athlete/progress?period=${period}` : null,
         jsonFetcher
     );
@@ -185,12 +188,14 @@ export default function ProgressPage() {
         <NoData className="h-56" title={message} hint={t('Dodaj więcej treningów, aby zobaczyć wykresy.')} />
     );
 
+    if (error && !swrData) return <ScreenLoadError onRetry={() => void mutate()} />;
+
     return (
         <div className="page space-y-6">
             <TourAnchor name="progress-period">
-                <FilterChips
+                <SegmentedControl
                     label={t('Okres')}
-                    chips={periods.map(p => ({ id: p.value, label: p.label }))}
+                    options={periods}
                     value={period}
                     onChange={setPeriod}
                 />
@@ -205,7 +210,7 @@ export default function ProgressPage() {
                     icon={Dumbbell}
                     hint={
                         data?.summary?.volumeChange ? (
-                            <Trend value={data.summary.volumeChange}>{Math.abs(data.summary.volumeChange)}%</Trend>
+                            <Trend value={data.summary.volumeChange}>{formatNumber(Math.abs(data.summary.volumeChange))}%</Trend>
                         ) : undefined
                     }
                     isLoading={combinedLoading}
@@ -236,7 +241,7 @@ export default function ProgressPage() {
 
             {/* Charts */}
             <Tabs defaultValue="volume">
-                <TabsList data-tour="progress-charts" className="grid w-full grid-cols-4">
+                <TabsList data-tour="progress-charts" className="w-full">
                     <TabsTrigger value="volume">{t('Objętość')}</TabsTrigger>
                     <TabsTrigger value="strength">{t('Siła')}</TabsTrigger>
                     <TabsTrigger value="weight">{t('Waga')}</TabsTrigger>
@@ -248,38 +253,31 @@ export default function ProgressPage() {
                     <Card>
                         <CardHeader>
                             <CardTitle>{t('Trendy objętości treningowej')}</CardTitle>
-                            <CardDescription>{t('Całkowity tonaż (kg) w poszczególnych dniach')}</CardDescription>
+                            <CardDescription>{t('Objętość (kg) w poszczególnych dniach')}</CardDescription>
                         </CardHeader>
                         <CardContent>
                             {combinedLoading ? (
-                                <div className="h-64 flex justify-center items-center">
-                                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                                </div>
+                                <Skeleton className="h-64 w-full rounded-md" />
                             ) : formattedVolumeData.length < 2 ? (
                                 <NoDataMessage message={t('Za mało danych do wyświetlenia wykresu objętości.')} />
                             ) : (
                                 <ChartContainer config={volumeChartConfig} className="min-h-[240px] w-full">
-                                    <AreaChart data={formattedVolumeData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+                                    <AreaChart data={formattedVolumeData} margin={MARGIN}>
                                         <defs>
                                             <linearGradient id="volumeGradient" x1="0" y1="0" x2="0" y2="1">
                                                 <stop offset="5%" stopColor="hsl(var(--chart-1))" stopOpacity={0.3} />
                                                 <stop offset="95%" stopColor="hsl(var(--chart-1))" stopOpacity={0} />
                                             </linearGradient>
                                         </defs>
-                                        <CartesianGrid vertical={false} stroke="hsl(var(--border))" strokeOpacity={0.6} />
-                                        <XAxis
+                                        <CartesianGrid {...GRID} />
+                                        <XAxis {...X_AXIS}
                                             dataKey="formattedDate"
-                                            tickLine={false}
-                                            axisLine={false}
-                                            tickMargin={8}
                                         />
-                                        <YAxis
-                                            tickLine={false}
-                                            axisLine={false}
-                                            tickMargin={8}
-                                            tickFormatter={(value) => `${(value / 1000).toFixed(0)}k`}
+                                        <YAxis {...Y_AXIS}
+                                            tickFormatter={(value) => `${formatNumber(value / 1000)} t`}
                                         />
                                         <Tooltip
+                                            cursor={LINE_CURSOR}
                                             content={
                                                 <ChartTooltipContent
                                                     formatter={(value, name, props) => (
@@ -314,11 +312,11 @@ export default function ProgressPage() {
                         <CardHeader className="flex flex-col gap-3">
                             <div>
                                 <CardTitle>{t('Szacowane 1RM w czasie')}</CardTitle>
-                                <CardDescription>{t('Postęp siły wg formuły Brzycki')}</CardDescription>
+                                <CardDescription>{t('Szacowane 1RM wg wzoru Epleya')}</CardDescription>
                             </div>
                             {exerciseOptions.length > 0 && (
                                 <Select value={selectedExercise || ''} onValueChange={setSelectedExercise}>
-                                    <SelectTrigger className="h-10 w-full rounded-full px-4">
+                                    <SelectTrigger >
                                         <SelectValue placeholder={t('Wybierz ćwiczenie')} />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -333,28 +331,21 @@ export default function ProgressPage() {
                         </CardHeader>
                         <CardContent>
                             {combinedLoading ? (
-                                <div className="h-64 flex justify-center items-center">
-                                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                                </div>
+                                <Skeleton className="h-64 w-full rounded-md" />
                             ) : formattedOneRMData.length < 2 ? (
                                 <NoDataMessage message={t('Za mało danych do wyświetlenia wykresu 1RM.')} />
                             ) : (
                                 <ChartContainer config={oneRMChartConfig} className="min-h-[240px] w-full">
-                                    <LineChart data={formattedOneRMData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                                        <CartesianGrid vertical={false} stroke="hsl(var(--border))" strokeOpacity={0.6} />
-                                        <XAxis
+                                    <LineChart data={formattedOneRMData} margin={MARGIN}>
+                                        <CartesianGrid {...GRID} />
+                                        <XAxis {...X_AXIS}
                                             dataKey="formattedDate"
-                                            tickLine={false}
-                                            axisLine={false}
-                                            tickMargin={8}
                                         />
-                                        <YAxis
-                                            tickLine={false}
-                                            axisLine={false}
-                                            tickMargin={8}
+                                        <YAxis {...Y_AXIS}
                                             domain={['dataMin - 5', 'dataMax + 5']}
                                         />
                                         <Tooltip
+                                            cursor={LINE_CURSOR}
                                             content={
                                                 <ChartTooltipContent
                                                     formatter={(value, name, props) => (
@@ -362,7 +353,7 @@ export default function ProgressPage() {
                                                             <span className="font-medium">{props.payload.formattedDateFull}</span>
                                                             <span>{t('Szacowane 1RM: {value} kg', { value: formatDecimal(Number(value), 1) })}</span>
                                                             <span className="text-muted-foreground text-sm">
-                                                                {t('Wykonane: {weight}kg × {reps} powt.', {
+                                                                {t('Wykonane: {weight} kg × {reps} powt.', {
                                                                     weight: props.payload.weight,
                                                                     reps: props.payload.reps,
                                                                 })}
@@ -396,29 +387,22 @@ export default function ProgressPage() {
                         </CardHeader>
                         <CardContent>
                             {combinedLoading ? (
-                                <div className="h-64 flex justify-center items-center">
-                                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                                </div>
+                                <Skeleton className="h-64 w-full rounded-md" />
                             ) : formattedWeightData.length < 2 ? (
                                 <NoDataMessage message={t('Za mało danych do wyświetlenia wykresu wagi.')} />
                             ) : (
                                 <ChartContainer config={weightChartConfig} className="min-h-[240px] w-full">
-                                    <LineChart data={formattedWeightData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
-                                        <CartesianGrid vertical={false} stroke="hsl(var(--border))" strokeOpacity={0.6} />
-                                        <XAxis
+                                    <LineChart data={formattedWeightData} margin={MARGIN}>
+                                        <CartesianGrid {...GRID} />
+                                        <XAxis {...X_AXIS}
                                             dataKey="formattedDate"
-                                            tickLine={false}
-                                            axisLine={false}
-                                            tickMargin={8}
                                         />
-                                        <YAxis
-                                            tickLine={false}
-                                            axisLine={false}
-                                            tickMargin={8}
+                                        <YAxis {...Y_AXIS}
                                             domain={['dataMin - 2', 'dataMax + 2']}
                                             tickFormatter={(value) => formatDecimal(value, 1)}
                                         />
                                         <Tooltip
+                                            cursor={LINE_CURSOR}
                                             content={
                                                 <ChartTooltipContent
                                                     formatter={(value, name, props) => (
@@ -471,13 +455,11 @@ export default function ProgressPage() {
                         </CardHeader>
                         <CardContent>
                             {combinedLoading ? (
-                                <div className="h-64 flex justify-center items-center">
-                                    <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
-                                </div>
+                                <Skeleton className="h-64 w-full rounded-md" />
                             ) : formattedCircumferencesData.length < 2 ? (
                                 <NoDataMessage message={t('Za mało danych do wyświetlenia wykresu obwodów.')} />
                             ) : selectedCircumferences.length === 0 ? (
-                                <p className="py-10 text-center text-sm text-muted-foreground">{t('Wybierz partie ciała powyżej.')}</p>
+                                <NoDataMessage message={t('Wybierz partie ciała powyżej.')} />
                             ) : (
                                 <div className="grid gap-3">
                                     {selectedCircumferences.map(key => {
@@ -496,25 +478,25 @@ export default function ProgressPage() {
                                                     </p>
                                                     {delta != null && delta !== 0 && (
                                                         <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-bold tabular-nums text-foreground">
-                                                            {delta > 0 ? '+' : ''}{formatDecimal(delta, 1)} cm
+                                                            {delta > 0 ? '+' : delta < 0 ? '−' : ''}{formatDecimal(Math.abs(delta), 1)} cm
                                                         </span>
                                                     )}
                                                 </div>
-                                                <p className="mt-1 font-display text-3xl font-bold tabular-nums">
+                                                <p className="mt-1 num text-3xl">
                                                     {latest != null ? formatDecimal(latest, 1) : '–'}
                                                     <span className="ml-1 text-sm font-semibold text-muted-foreground">cm</span>
                                                 </p>
                                                 {series.length >= 2 ? (
                                                     <div className="mt-2 h-14">
                                                         <ResponsiveContainer width="100%" height="100%">
-                                                            <AreaChart data={series} margin={{ top: 2, right: 0, left: 0, bottom: 0 }}>
+                                                            <AreaChart data={series} margin={MARGIN}>
                                                                 <defs>
                                                                     <linearGradient id={`spark-${key}`} x1="0" y1="0" x2="0" y2="1">
                                                                         <stop offset="5%" stopColor="hsl(var(--chart-1))" stopOpacity={0.3} />
                                                                         <stop offset="95%" stopColor="hsl(var(--chart-1))" stopOpacity={0} />
                                                                     </linearGradient>
                                                                 </defs>
-                                                                <YAxis hide domain={['dataMin - 1', 'dataMax + 1']} />
+                                                                <YAxis {...Y_AXIS} hide domain={['dataMin - 1', 'dataMax + 1']} />
                                                                 <Tooltip
                                                                     cursor={{ stroke: 'hsl(var(--border))' }}
                                                                     content={({ active, payload }) =>
@@ -556,7 +538,7 @@ export default function ProgressPage() {
                     <div className="stagger-rise divide-y divide-border/50 overflow-hidden rounded-2xl bg-card">
                         {data.summary.topExercises.map((exercise, index) => (
                             <div key={exercise.name} className="flex items-center gap-3 px-3.5 py-2.5">
-                                <span className="w-4 shrink-0 text-center font-display text-xl font-bold tabular-nums text-muted-foreground">{index + 1}</span>
+                                <span className="w-4 shrink-0 text-center num text-xl text-muted-foreground">{index + 1}</span>
                                 <div className="min-w-0 flex-1">
                                     <p className="truncate text-sm font-semibold">{exercise.name}</p>
                                     <Progress

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Browser } from '@capacitor/browser';
 import { Capacitor } from '@capacitor/core';
-import { Activity, HeartPulse, Loader2, Moon, Scale, type LucideIcon } from 'lucide-react';
+import { Activity, HeartPulse, Moon, Scale, type LucideIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -65,7 +65,7 @@ export function HealthConsentSheet({
 
   return (
     <Sheet open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
-      <SheetContent side="bottom">
+      <SheetContent>
         <SheetHeader className="mb-5">
           <SheetTitle>{t('Połącz dane o zdrowiu')}</SheetTitle>
           <SheetDescription>
@@ -107,7 +107,7 @@ export function HealthConsentSheet({
               <button
                 type="button"
                 onClick={() => void openPrivacyPolicy()}
-                className="press font-semibold text-primary underline-offset-4 hover:underline"
+                className="press font-semibold text-primary underline-offset-4"
               >
                 {children}
               </button>
@@ -128,8 +128,7 @@ export function HealthConsentSheet({
           </label>
         </div>
 
-        <Button type="button" className="mt-5 w-full" disabled={!agreed || busy} onClick={() => void onAccept()}>
-          {busy && <Loader2 className="h-4 w-4 animate-spin" />}
+        <Button type="button" className="mt-5 w-full" disabled={!agreed} onClick={() => void onAccept()} loading={busy}>
           {t('Połącz')}
         </Button>
       </SheetContent>

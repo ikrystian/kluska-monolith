@@ -80,7 +80,7 @@ export default function GoogleCallbackPage() {
   return (
     <main className="flex min-h-[100svh] flex-col items-center justify-center gap-3 bg-background p-6 text-center">
       <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      <p className="text-sm font-medium text-muted-foreground">{t('Logowanie przez Google...')}</p>
+      <p className="text-sm font-medium text-muted-foreground">{t('Logowanie przez Google…')}</p>
     </main>
   );
 }

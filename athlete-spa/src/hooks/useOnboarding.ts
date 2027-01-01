@@ -189,11 +189,7 @@ export function useOnboarding(initialName: string = ''): UseOnboardingReturn {
       !data.weight ||
       !data.trainingLevel
     ) {
-      toast({
-        title: t('Błąd'),
-        description: t('Proszę wypełnić wszystkie pola'),
-        variant: 'destructive',
-      });
+      toast({ title: t('Proszę wypełnić wszystkie pola'), variant: 'destructive' });
       return;
     }
 
@@ -221,10 +217,7 @@ export function useOnboarding(initialName: string = ''): UseOnboardingReturn {
         throw new Error(result.error || t('Wystąpił błąd podczas zapisywania danych'));
       }
 
-      toast({
-        title: t('Sukces!'),
-        description: t('Twój profil został skonfigurowany. Witaj w #leniwakluska!'),
-      });
+      toast({ title: t('Twój profil został skonfigurowany. Witaj w #leniwakluska!'), variant: 'success' });
 
       // Wizard is done — clear the marker so relaunches skip it.
       localStorage.removeItem(ONBOARDING_PENDING_KEY);
@@ -238,11 +231,7 @@ export function useOnboarding(initialName: string = ''): UseOnboardingReturn {
       // Redirect to dashboard
       navigate('/athlete/dashboard');
     } catch (error: any) {
-      toast({
-        title: t('Błąd'),
-        description: error.message || t('Wystąpił błąd podczas zapisywania danych'),
-        variant: 'destructive',
-      });
+      toast({ title: error.message || t('Wystąpił błąd podczas zapisywania danych'), variant: 'destructive' });
     } finally {
       setIsSubmitting(false);
     }

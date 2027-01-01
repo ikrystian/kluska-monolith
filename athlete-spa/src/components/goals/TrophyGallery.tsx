@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { format } from 'date-fns';
-import { ImagePlus, Loader2, Trophy, X } from 'lucide-react';
+import { ImagePlus, Trophy, X } from 'lucide-react';
 import { TileArrow } from '@/components/ui/pill';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,8 @@ import { useCreateDoc } from '@/lib/db-hooks';
 import { haptic } from '@/lib/haptics';
 import type { Achievement } from '@/lib/types';
 import { formatDate, t } from '@/i18n';
+import { Label } from '@/components/ui/label';
+import { Alert } from '@/components/ui/alert';
 
 const MAX_PHOTOS = 4;
 
@@ -82,10 +84,10 @@ export function AddTrophySheet({ open, onOpenChange, ownerId, prefill, onSaved }
   return (
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="bottom">
+        <SheetContent>
           <SheetHeader>
             <SheetTitle>{t('Nowe trofeum')}</SheetTitle>
-            <SheetDescription>{t('Zapisz moment, z którego jesteś dumny — zawody, rekord, przemianę.')}</SheetDescription>
+            <SheetDescription>{t('Zapisz ważny moment — zawody, rekord, przemianę.')}</SheetDescription>
           </SheetHeader>
           <form
             className="mt-4 space-y-4"
@@ -95,15 +97,15 @@ export function AddTrophySheet({ open, onOpenChange, ownerId, prefill, onSaved }
             }}
           >
             <label className="block">
-              <span className="mb-1.5 block text-sm font-medium">{t('Tytuł')}</span>
+              <Label asChild className="mb-2 block"><span>{t('Tytuł')}</span></Label>
               <Input value={title} onChange={event => setTitle(event.target.value)} placeholder={t('np. Pierwszy półmaraton')} maxLength={120} />
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-sm font-medium">{t('Data')}</span>
+              <Label asChild className="mb-2 block"><span>{t('Data')}</span></Label>
               <Input type="date" value={date} max={format(new Date(), 'yyyy-MM-dd')} onChange={event => setDate(event.target.value)} />
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-sm font-medium">{t('Opis')}</span>
+              <Label asChild className="mb-2 block"><span>{t('Opis')}</span></Label>
               <Textarea
                 value={description}
                 onChange={event => setDescription(event.target.value)}
@@ -114,7 +116,7 @@ export function AddTrophySheet({ open, onOpenChange, ownerId, prefill, onSaved }
             </label>
 
             <div>
-              <span className="mb-1.5 block text-sm font-medium">{t('Zdjęcia')}</span>
+              <Label asChild className="mb-2 block"><span>{t('Zdjęcia')}</span></Label>
               <div className="grid grid-cols-4 gap-2">
                 {photos.map(photo => (
                   <div key={photo.url} className="relative aspect-[9/16] overflow-hidden rounded-xl bg-secondary">
@@ -159,12 +161,9 @@ export function AddTrophySheet({ open, onOpenChange, ownerId, prefill, onSaved }
             </div>
 
             {error && (
-              <p role="alert" className="rounded-xl bg-destructive/10 px-3 py-2.5 text-sm text-destructive">
-                {error}
-              </p>
+              <Alert variant="destructive">{error}</Alert>
             )}
-            <Button type="submit" className="w-full" disabled={saving}>
-              {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+            <Button type="submit" className="w-full" loading={saving}>
               {t('Dodaj trofeum')}
             </Button>
           </form>
@@ -221,7 +220,7 @@ export function TrophyGallery({ achievements }: { achievements: Achievement[] })
       </ul>
 
       <Sheet open={opened !== null} onOpenChange={open => !open && setOpened(null)}>
-        <SheetContent side="bottom">
+        <SheetContent>
           {opened && (
             <>
               <SheetHeader>

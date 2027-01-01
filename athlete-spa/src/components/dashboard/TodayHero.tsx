@@ -146,7 +146,7 @@ export function TodayHero({ active, planned, doneToday, lastWorkout }: TodayHero
         <div className="mt-5 flex gap-2">
           <Button asChild className={onPhotoPrimary}>
             <Link to={workoutId ? `/athlete/log?workoutId=${workoutId}` : '/athlete/log'}>
-              <Play className="fill-current" /> {t('Zacznij trening')}
+              <Play className="fill-current" /> {t('Rozpocznij trening')}
             </Link>
           </Button>
           {workoutId && (
@@ -172,7 +172,7 @@ export function TodayHero({ active, planned, doneToday, lastWorkout }: TodayHero
         <Button asChild className={onPhotoPrimary}>
           <Link to={repeatHref}>
             {lastWorkout ? <RotateCcw /> : <Play className="fill-current" />}
-            <span className="truncate">{lastWorkout ? t('Powtórz {name}', { name: lastWorkout.workoutName }) : t('Zacznij trening')}</span>
+            <span className="truncate">{lastWorkout ? t('Powtórz {name}', { name: lastWorkout.workoutName }) : t('Rozpocznij trening')}</span>
           </Link>
         </Button>
         <Button asChild variant="ghost" className={onPhotoGhost}>

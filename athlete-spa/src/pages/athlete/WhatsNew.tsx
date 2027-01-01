@@ -5,10 +5,11 @@ import { UpdateCard } from '@/components/whats-new/UpdateCard';
 import { useProductUpdates } from '@/lib/product-updates';
 import { Sparkles } from 'lucide-react';
 import { t } from '@/i18n';
+import { ScreenLoadError } from '@/components/ui/states';
 
 /** Every announcement, newest first. Opening the screen counts as having seen them. */
 export default function WhatsNewPage() {
-  const { updates, isLoading, markSeen } = useProductUpdates();
+  const { updates, isLoading, failed, retry, markSeen } = useProductUpdates();
 
   // Which entries were new on arrival, kept so their badge survives being marked as seen.
   const newOnArrival = useRef<Set<string> | null>(null);
@@ -33,6 +34,8 @@ export default function WhatsNewPage() {
       </div>
     );
   }
+
+  if (failed) return <ScreenLoadError onRetry={retry} />;
 
   if (updates.length === 0) {
     return (

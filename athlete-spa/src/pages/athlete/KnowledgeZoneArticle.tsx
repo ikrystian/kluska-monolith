@@ -7,8 +7,7 @@ import { useCollection, useDoc, useUser } from '@/lib/db-hooks';
 import type { Article, ArticleCategory, RecipeIngredient } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useToast } from '@/hooks/use-toast';
-import hotToast from 'react-hot-toast';
+import { toast, useToast } from '@/hooks/use-toast';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';
 import { ArticleRow, CategoryPill } from '@/components/knowledge/ArticleCards';
@@ -26,8 +25,8 @@ import { AddRecipeSheet } from '@/components/nutrition/AddRecipeSheet';
 import { formatShoppingEntry, useShoppingList, type AddResult } from '@/lib/shopping';
 import { formatDate, t } from '@/i18n';
 import { AdSlot } from '@/components/ads/AdSlot';
-import { SectionHeader } from '@/components/ui/section';
-import { NotFound } from '@/components/ui/states';
+import { SectionHeader, ScreenTitle } from '@/components/ui/section';
+import { NotFound, ScreenLoadError } from '@/components/ui/states';
 
 const BASE_PATH = '/athlete/knowledge-zone';
 const RELATED_LIMIT = 3;
@@ -75,7 +74,7 @@ export default function ArticlePage() {
   const [recipeSheetOpen, setRecipeSheetOpen] = useState(false);
 
   const { user } = useUser();
-  const { data: article, isLoading } = useDoc<Article>('articles', articleId ?? null);
+  const { data: article, isLoading, error, refetch } = useDoc<Article>('articles', articleId ?? null);
   const bodyHtml = useMemo(() => articleBodyHtml(article?.content ?? ''), [article?.content]);
   const { data: categories } = useCollection<ArticleCategory>('articleCategories');
   const { data: articles } = useCollection<Article>('articles', { status: 'published' }, { sort: { createdAt: -1 } });
@@ -124,7 +123,7 @@ export default function ArticlePage() {
     return (
       <div className="pb-28">
         <Skeleton className="h-[52svh] max-h-[520px] w-full rounded-none" />
-        <div className="relative z-10 mx-auto -mt-10 max-w-2xl space-y-4 rounded-t-3xl bg-background px-5 pt-7">
+        <div className="relative z-10 mx-auto -mt-10 max-w-2xl space-y-4 rounded-t-2xl bg-background px-5 pt-7">
           <Skeleton className="h-6 w-28 rounded-full" />
           <Skeleton className="h-9 w-full" />
           <Skeleton className="h-9 w-2/3" />
@@ -139,14 +138,15 @@ export default function ArticlePage() {
     );
   }
 
-  if (!article) {
-    return (
+if (error && !article) return <ScreenLoadError onRetry={refetch} />;
+
+    if (!article) {    return (
       <NotFound
         icon={BookOpen}
         title={t('Nie znaleziono artykułu')}
         description={t('Mógł zostać usunięty lub przeniesiony do szkiców.')}
         backTo={BASE_PATH}
-        backLabel={t('Wróć do Strefy Wiedzy')}
+        backLabel={t('Wróć do Bazy wiedzy')}
       />
     );
   }
@@ -188,7 +188,7 @@ export default function ArticlePage() {
           {user?.uid === article.authorId && (
             <Link
               to={`${BASE_PATH}/manage/${article.id}`}
-              className="press grid h-10 w-10 place-items-center rounded-full bg-black/35 text-white backdrop-blur-md transition-colors hover:bg-black/50"
+              className="press grid h-10 w-10 place-items-center rounded-full bg-black/35 text-white backdrop-blur-md transition-colors"
               aria-label={t('Edytuj artykuł')}
             >
               <Pencil className="h-[18px] w-[18px]" />
@@ -197,7 +197,7 @@ export default function ArticlePage() {
           <button
             type="button"
             onClick={share}
-            className="press grid h-10 w-10 place-items-center rounded-full bg-black/35 text-white backdrop-blur-md transition-colors hover:bg-black/50"
+            className="press grid h-10 w-10 place-items-center rounded-full bg-black/35 text-white backdrop-blur-md transition-colors"
             aria-label={t('Udostępnij')}
           >
             <Share2 className="h-[18px] w-[18px]" />
@@ -205,19 +205,18 @@ export default function ArticlePage() {
         </div>
       </div>
 
-      <div className="relative z-10 -mt-6 rounded-t-3xl bg-background px-4 pt-6">
+      <div className="relative z-10 -mt-6 rounded-t-2xl bg-background px-4 pt-6">
         <header data-tour="kza-title">
           <Link to={`${BASE_PATH}?category=${encodeURIComponent(category)}`} className="inline-block">
             <CategoryPill label={category} color={color} />
           </Link>
-          <h1 className="mt-3 font-headline text-[1.875rem] font-bold leading-[1.15] tracking-tight">
+          <ScreenTitle as="h1" variant="text" className="mt-3 line-clamp-none">
             {article.title}
-          </h1>
+          </ScreenTitle>
 
           <div className="mt-5 flex items-center gap-3 border-b border-border/60 pb-6">
             <span
-              className="grid h-11 w-11 shrink-0 place-items-center text-sm font-bold"
-              style={{ color }}
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-secondary text-sm font-bold"
               aria-hidden
             >
               {getInitials(article.authorName)}
@@ -253,8 +252,8 @@ export default function ArticlePage() {
               <ChefHat className="h-5 w-5" />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold">{t('Ugotowane? Zapisz w jadłospisie')}</span>
-              <span className="block text-xs text-muted-foreground">{t('Wybierz posiłek, a kalorie trafią do dzienniczka')}</span>
+              <span className="block text-sm font-semibold">{t('Ugotowane? Zapisz w dzienniku')}</span>
+              <span className="block text-xs text-muted-foreground">{t('Wybierz posiłek, a kalorie trafią do dziennika')}</span>
             </span>
             <Plus className="h-5 w-5 shrink-0 text-food" />
           </button>
@@ -270,7 +269,7 @@ export default function ArticlePage() {
                 {editedAt
                   ? t('Zaktualizowano {date}', { date: formatDate(editedAt, 'd MMM yyyy') })
                   : articles
-                    ? t('{count} z {total} w Strefie Wiedzy', { count: readCount, total: articles.length })
+                    ? t('{count} z {total} w Bazie wiedzy', { count: readCount, total: articles.length })
                     : t('Dzięki za lekturę')}
               </p>
             </div>
@@ -283,7 +282,7 @@ export default function ArticlePage() {
       </div>
 
       {related.length > 0 && (
-        <section data-tour="kza-related" className="mx-auto mt-12 max-w-4xl px-5">
+        <section data-tour="kza-related" className="mx-auto mt-12 max-w-4xl px-4">
           <SectionHeader title={t('Czytaj dalej')} href={BASE_PATH} linkLabel={t('Wszystkie')} />
           <div className="stagger-rise grid gap-3">
             {related.map(item => (
@@ -326,10 +325,10 @@ function IngredientsCard({ article }: { article: Article }) {
     haptic('tap');
     setBusy(target);
     try {
-      hotToast.success(addedMessage(await addItems(entries, source)));
+      toast({ title: addedMessage(await addItems(entries, source)), variant: 'success' });
     } catch {
       haptic('warning');
-      hotToast.error(t('Nie udało się dodać do listy zakupów. Spróbuj ponownie.'));
+      toast({ title: t('Nie udało się dodać do listy zakupów'), description: t('Spróbuj ponownie.'), variant: 'destructive' });
     } finally {
       setBusy(null);
     }
@@ -338,12 +337,12 @@ function IngredientsCard({ article }: { article: Article }) {
   return (
     <section data-tour="kza-ingredients" className="mt-3 rounded-2xl bg-card p-4" aria-label={t('Składniki')}>
       <div className="flex items-center justify-between gap-3">
-        <p className="flex items-center gap-2 text-[15px] font-semibold">
+        <p className="flex items-center gap-2 text-[15px] font-bold leading-snug">
           <ShoppingCart className="h-4 w-4 text-food" />
           {t('Składniki')}
         </p>
         {toBuy.length > 0 && (
-          <Link to="/athlete/shopping-list" className="text-sm font-semibold text-primary hover:underline">
+          <Link to="/athlete/shopping-list" className="text-sm font-semibold text-primary">
             {t('Lista zakupów ({count})', { count: toBuy.length })}
           </Link>
         )}
@@ -383,13 +382,13 @@ function IngredientsCard({ article }: { article: Article }) {
         })}
       </ul>
 
-      <Button
+      <Button loading={busy === 'all'}
         variant="secondary"
-        className="mt-3 h-12 w-full text-[15px]"
+        className="mt-3 w-full"
         onClick={() => add(missing, 'all')}
         disabled={missing.length === 0 || busy !== null}
       >
-        {busy === 'all' ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShoppingCart className="h-4 w-4" />}
+        {!(busy === 'all') && <ShoppingCart className="h-4 w-4" />}
         {missing.length === 0 ? t('Wszystkie składniki są na liście') : t('Dodaj wszystkie do listy zakupów')}
       </Button>
     </section>

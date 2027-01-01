@@ -6,6 +6,7 @@ import { photos } from '@/lib/photos';
 import { RUN_LIST_OMIT, useCollection, useUser } from '@/lib/db-hooks';
 import type { RunningSession, WorkoutLog } from '@/lib/types';
 import { plural, t, tx } from '@/i18n';
+import { ScreenTitle } from '@/components/ui/section';
 
 /**
  * Layout route guard for features that need a full account (trainer chat,
@@ -44,13 +45,13 @@ export function RequireFullAccount() {
       <p className="eyebrow flex items-center gap-1.5">
         <UserPlus className="h-3.5 w-3.5" /> {t('Załóż konto')}
       </p>
-      <h2 className="font-poster text-[3.25rem]">
+      <ScreenTitle>
         {hasProgress ? t('Nie zostawiaj swoich postępów') : t('Ta funkcja wymaga konta')}
-      </h2>
+      </ScreenTitle>
       <p className="font-deck max-w-sm text-[1.125rem] leading-snug text-foreground/85">
         {hasProgress ? (
           tx(
-            'Masz już <b>{workouts}</b> zapisane na tym urządzeniu. Załóż darmowe konto, aby odblokować tę funkcję — wszystko, co zbudowałeś, zostaje z Tobą.',
+            'Masz już <b>{workouts}</b> zapisane na tym urządzeniu. Załóż darmowe konto, aby odblokować tę funkcję — cały Twój dorobek zostaje z Tobą.',
             {
               workouts: plural(workoutCount, 'trening', 'treningi', 'treningów'),
               b: (children) => <span className="font-semibold text-foreground">{children}</span>,
@@ -60,7 +61,7 @@ export function RequireFullAccount() {
           t('Korzystasz z aplikacji jako gość. Załóż darmowe konto, aby odblokować tę funkcję — wszystkie dotychczasowe dane z tego urządzenia zostaną zachowane.')
         )}
       </p>
-      <Button asChild className="h-12 w-full text-base font-bold">
+      <Button asChild className="w-full">
         <Link to="/register">
           {hasProgress ? t('Zachowaj postępy i odblokuj') : t('Załóż konto')}
         </Link>

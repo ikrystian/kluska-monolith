@@ -3,13 +3,10 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { RUN_LIST_OMIT, useCollection, useDoc, useUpdateDoc, useUser } from '@/lib/db-hooks';
 import { ActivityRecords } from '@/components/records/ActivityRecords';
 import { runRecordItem, useRunRecords } from '@/components/records/activity-records';
 import { PetCheer } from '@/components/pet/PetCheer';
-import { apiFetch } from '@/lib/api-client';
 import { SectionHeader } from '@/components/ui/section';
 import { computeElevationGain, computeRunSplits } from '@/lib/geo';
 import { buildKmSegments, cumulativeDistances, samplesFromPoints, type LatLngTuple, type PaceSample } from '@/lib/run-pace';
@@ -19,7 +16,7 @@ import { PaceDistribution } from '@/components/running/PaceDistribution';
 import { useHeaderTitle } from '@/contexts/HeaderTitleContext';
 import { CoachSummaryBanner, RunDetailSkeleton, RunElevation, RunHero, RunInsights, RunSplits, type RunOverview } from '@/components/running/RunDetailSections';
 import { getRunningSessionName } from '@/components/running/running-format';
-import { NotFound } from '@/components/ui/states';
+import { NotFound, ScreenLoadError } from '@/components/ui/states';
 import { Check, Download, Footprints, Loader2, Route } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useSaveFile } from '@/hooks/useSaveFile';
@@ -28,6 +25,7 @@ import { buildGpx } from '@/lib/gpx';
 import { canCorrectRoutes, correctRunRoute, useIsCorrectingRoute, type CorrectionOutcome } from '@/lib/run-route-correction';
 import type { RunningSession, UserProfile } from '@/lib/types';
 import { formatNumber, t } from '@/i18n';
+import { CoachSummaryDialog } from '@/components/workout/CoachSummaryDialog';
 
 // Mapbox GL + its CSS only load when a run with a saved route is opened.
 const RouteMap = lazy(() =>
@@ -53,7 +51,7 @@ const toOverview = (session: RunningSession): RunOverview => ({
 export default function RunDetailPage() {
   const { sessionId } = useParams();
 
-  const { data: session, isLoading } = useDoc<RunningSession>('runningSessions', sessionId ?? null);
+  const { data: session, isLoading, error, refetch } = useDoc<RunningSession>('runningSessions', sessionId ?? null);
 
   // A trainer opens an athlete's run from the feed or a notification: same details, minus the owner's own actions.
   const { user } = useUser();
@@ -81,16 +79,13 @@ export default function RunDetailPage() {
       const outcome = await correctRunRoute(run, updateDoc);
       toast({ title: messages[outcome], variant: outcome === 'failed' ? 'destructive' : 'default' });
     } catch {
-      toast({ title: t('Nie udało się zapisać dopasowanej trasy.'), variant: 'destructive' });
+      toast({ title: t('Nie udało się zapisać dopasowanej trasy'), variant: 'destructive' });
     }
   };
 
   const { data: records } = useRunRecords(session?.id ?? null);
 
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
-  const [summary, setSummary] = useState<string | null>(null);
-  const [isSummaryLoading, setIsSummaryLoading] = useState(false);
-  const [summaryError, setSummaryError] = useState<string | null>(null);
 
   const splits = useMemo(() => (session?.points ? computeRunSplits(session.points) : []), [session?.points]);
   const elevationGain = useMemo(
@@ -107,29 +102,6 @@ export default function RunDetailPage() {
     { sort: { date: -1 }, limit: 50, omit: RUN_LIST_OMIT }
   );
   const recent = useMemo(() => latest?.map(toOverview) ?? null, [latest]);
-
-  // Fetched once per run; reopening the dialog reuses the saved summary
-  const handleOpenSummary = async () => {
-    setIsSummaryOpen(true);
-    if (summary || isSummaryLoading) return;
-
-    setIsSummaryLoading(true);
-    setSummaryError(null);
-    try {
-      const response = await apiFetch(`/api/athlete/running/${sessionId}/summary`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ elevationGainM: elevationGain ?? 0, splits }),
-      });
-      if (!response.ok) throw new Error(`Status ${response.status}`);
-      const data = await response.json();
-      setSummary(data.summary);
-    } catch {
-      setSummaryError(t('Trener chwilowo nie odpowiada. Spróbuj ponownie za chwilę.'));
-    } finally {
-      setIsSummaryLoading(false);
-    }
-  };
 
   // Route cut into kilometres, each coloured by its split pace
   const kmSegments = useMemo(() => {
@@ -154,6 +126,8 @@ export default function RunDetailPage() {
   if (isLoading) {
     return <RunDetailSkeleton />;
   }
+
+  if (error && !session) return <ScreenLoadError onRetry={refetch} />;
 
   if (!session) {
     return (
@@ -222,7 +196,7 @@ export default function RunDetailPage() {
                       : t('Dopasuj trasę do mapy')}
                 </Button>
               )}
-              <Button
+              <Button loading={isExporting}
                 type="button"
                 variant="secondary"
                 size="sm"
@@ -236,7 +210,7 @@ export default function RunDetailPage() {
                   }));
                 }}
               >
-                {isExporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+                {!isExporting && <Download className="h-4 w-4" />}
                 {t('Eksportuj GPX')}
               </Button>
             </div>
@@ -246,7 +220,7 @@ export default function RunDetailPage() {
 
       <div data-tour="run-insights"><RunInsights run={run} splits={splits} halfDelta={halfDelta} recent={recent} /></div>
 
-      {isOwn && <CoachSummaryBanner onOpen={handleOpenSummary} />}
+      {isOwn && <CoachSummaryBanner onOpen={() => setIsSummaryOpen(true)} />}
 
       <div data-tour="run-splits"><RunSplits splits={splits} segments={kmSegments} /></div>
 
@@ -262,31 +236,13 @@ export default function RunDetailPage() {
         />
       )}
 
-      <Dialog open={isSummaryOpen} onOpenChange={setIsSummaryOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>{t('Podsumowanie biegu')}</DialogTitle>
-          </DialogHeader>
-          <div className="flex items-start gap-4">
-            <Avatar className="h-16 w-16 shrink-0 ring-4 ring-primary/20">
-              <AvatarFallback className="bg-primary/10 text-3xl">🏋️</AvatarFallback>
-            </Avatar>
-            <div className="flex-1 rounded-2xl rounded-tl-none bg-muted p-4 text-sm leading-relaxed">
-              {isSummaryLoading ? (
-                <div className="space-y-2">
-                  <Skeleton className="h-4 w-full" />
-                  <Skeleton className="h-4 w-5/6" />
-                  <Skeleton className="h-4 w-2/3" />
-                </div>
-              ) : summaryError ? (
-                <p className="text-lg">{summaryError}</p>
-              ) : (
-                <p>{summary}</p>
-              )}
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <CoachSummaryDialog
+        path={`/api/athlete/running/${sessionId}/summary`}
+        body={{ elevationGainM: elevationGain ?? 0, splits }}
+        title={t('Podsumowanie biegu')}
+        open={isSummaryOpen}
+        onOpenChange={setIsSummaryOpen}
+      />
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { formatDate, formatDecimal, pluralForm, t } from '@/i18n';
 import { SocialAvatar, socialName } from './SocialAvatar';
 import { CardHeading } from '@/components/ui/section';
+import { weekdayLabel } from '@/lib/weekdays';
 
 const MAX_FACES = 3;
 /** The feed asks for at most this many entries (SOCIAL_KEYS.activity). */
@@ -86,7 +87,7 @@ export function CrewWeek({ activity }: { activity: FriendActivityItem[] }) {
                 aria-hidden
                 className={cn('mt-3 text-[11px] font-semibold', isToday ? 'text-foreground' : 'text-muted-foreground')}
               >
-                {isToday ? t('Dziś') : formatDate(day.date, 'EEEEEE')}
+                {isToday ? t('Dziś') : weekdayLabel(new Date(day.date))}
               </span>
             </li>
           );

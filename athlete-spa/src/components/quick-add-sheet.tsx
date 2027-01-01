@@ -2,23 +2,7 @@ import { lazy, Suspense, useEffect, useState, type CSSProperties, type ReactNode
 import { useNavigate } from 'react-router-dom';
 import useSWR from 'swr';
 import { isToday, isYesterday } from 'date-fns';
-import {
-  Bike,
-  Check,
-  Circle,
-  Droplets,
-  Dumbbell,
-  Footprints,
-  Loader2,
-  MessageSquarePlus,
-  Minus,
-  Plus,
-  Ruler,
-  SquareCheck,
-  Target,
-  Weight,
-  type LucideIcon,
-} from 'lucide-react';
+import { Bike, Check, Circle, Droplets, Dumbbell, Footprints, MessageSquarePlus, Ruler, SquareCheck, Target, Weight, type LucideIcon } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
@@ -38,6 +22,8 @@ import { useSnow } from '@/hooks/useSnow';
 import { CardFrostHighlight, SnowflakeMark } from '@/components/winter/WinterAccents';
 import { PhotoBackdrop } from '@/components/ui/photo-banner';
 import { RowChevron, TileArrow } from '@/components/ui/pill';
+import { Stepper } from '@/components/ui/stepper';
+import { Chip } from '@/components/ui/filter-chips';
 
 // This sheet sits in the tab bar, so whatever it imports loads at app start —
 // these two bring the whole form stack with them.
@@ -131,10 +117,7 @@ function PhotoTile({
       <span className="flex items-center justify-between gap-2">
         <span className="eyebrow flex min-w-0 items-center gap-1.5 truncate">
           {live ? (
-            <span className="relative flex h-2 w-2 shrink-0">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-75" style={{ background: accent }} />
-              <span className="relative inline-flex h-2 w-2 rounded-full" style={{ background: accent }} />
-            </span>
+            <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: accent }} />
           ) : (
             <Icon className="h-3.5 w-3.5 shrink-0" style={{ color: accent }} />
           )}
@@ -188,7 +171,7 @@ function MealRow({ enabled, onOpen }: { enabled: boolean; onOpen: () => void }) 
   const goal = diary?.goal?.dailyCalories ?? 0;
   const left = Math.round(goal - eaten);
   const status = !diary
-    ? t('Dzienniczek kalorii i skaner')
+    ? t('Dziennik kalorii i skaner')
     : goal > 0
       ? left >= 0
         ? t('zostało {kcal} kcal', { kcal: formatKcal(left) })
@@ -234,15 +217,9 @@ function WaterBlock({ onOpen }: { onOpen: () => void }) {
       </button>
       <div className="flex gap-1.5 pb-3 pl-[3.25rem]">
         {portions.map((ml, index) => (
-          <button
-            key={index}
-            type="button"
-            onClick={() => drink(ml)}
-            aria-label={t('Dodaj {amount} wody', { amount: formatVolume(ml) })}
-            className="press h-9 min-w-0 flex-1 rounded-md border border-border text-[13px] font-semibold tabular-nums"
-          >
+          <Chip key={index} onClick={() => drink(ml)} aria-label={t('Dodaj {amount} wody', { amount: formatVolume(ml) })} className="min-w-0 flex-1 px-2 tabular-nums">
             +{formatVolume(ml)}
-          </button>
+          </Chip>
         ))}
       </div>
     </div>
@@ -286,8 +263,8 @@ function HabitsBlock({ onOpen }: { onOpen: () => void }) {
                 aria-checked={done}
                 onClick={() => void toggle(habit.id)}
                 className={cn(
-                  'press flex h-9 shrink-0 items-center gap-1.5 rounded-md border pl-2.5 pr-3 text-[13px] font-semibold transition-colors',
-                  done ? 'border-transparent bg-lime text-lime-foreground' : 'border-border text-foreground'
+                  'press hit flex h-10 shrink-0 items-center gap-1.5 rounded-full pl-3 pr-4 text-[13px] font-semibold',
+                  done ? 'bg-lime text-lime-foreground' : 'bg-secondary text-foreground'
                 )}
               >
                 {done ? <Check className="h-4 w-4" strokeWidth={2.6} /> : <Circle className="h-4 w-4 text-muted-foreground/70" />}
@@ -355,8 +332,6 @@ function WeightBlock() {
     }
   };
 
-  const stepButton = 'grid h-10 w-10 shrink-0 place-items-center rounded-md border border-border press';
-
   return (
     <div className="py-3">
       <div className="flex items-center gap-3">
@@ -367,10 +342,8 @@ function WeightBlock() {
         />
       </div>
       <div className="mt-2.5 flex items-center gap-2 pl-[3.25rem]">
-        <button type="button" onClick={() => nudge(-0.1)} aria-label={t('Zmniejsz o 0,1 kg')} className={stepButton}>
-          <Minus className="h-4 w-4" />
-        </button>
-        <div className="flex min-w-0 flex-1 items-baseline justify-center">
+        <Stepper className="min-w-0 flex-1" label={t('Waga')} value={shown} step={0.1} max={500} onChange={next => nudge(Math.round((next - shown) * 10) / 10)}>
+          <div className="flex min-w-0 flex-1 items-baseline justify-center">
           <input
             type="text"
             inputMode="decimal"
@@ -389,16 +362,15 @@ function WeightBlock() {
           />
           <span className="ml-1 text-sm font-semibold text-muted-foreground">kg</span>
         </div>
-        <button type="button" onClick={() => nudge(0.1)} aria-label={t('Zwiększ o 0,1 kg')} className={stepButton}>
-          <Plus className="h-4 w-4" />
-        </button>
+        </Stepper>
         <Button
           onClick={save}
-          disabled={isLoading || justSaved}
+          loading={isLoading}
+          disabled={justSaved}
           aria-label={justSaved ? t('Zapisano') : undefined}
-          className={cn('h-10 w-[5.5rem] shrink-0 px-0 text-sm', justSaved && 'bg-lime text-lime-foreground disabled:opacity-100')}
+          className={cn('w-[5.5rem] shrink-0 px-0', justSaved && 'bg-lime text-lime-foreground disabled:opacity-100')}
         >
-          {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : justSaved ? <Check className="h-4 w-4" strokeWidth={2.6} /> : t('Zapisz')}
+          {justSaved ? <Check className="h-4 w-4" strokeWidth={2.6} /> : !isLoading && t('Zapisz')}
         </Button>
       </div>
     </div>
@@ -445,10 +417,10 @@ export function QuickAddSheet({ open, onOpenChange }: { open: boolean; onOpenCha
   return (
     <>
       <Sheet open={open} onOpenChange={onOpenChange}>
-        <SheetContent side="bottom" onOpenAutoFocus={(event) => event.preventDefault()}>
+        <SheetContent onOpenAutoFocus={(event) => event.preventDefault()}>
           <SheetHeader className="space-y-0 text-left">
             <SheetDescription className="eyebrow first-letter:uppercase">{formatDate(new Date(), 'EEEE, d MMMM')}</SheetDescription>
-            <SheetTitle className="font-poster mt-1.5 text-[2.75rem]">{t('Dodaj')}</SheetTitle>
+            <SheetTitle>{t('Dodaj')}</SheetTitle>
           </SheetHeader>
 
           <div className="stagger-rise mt-4 grid grid-cols-2 gap-2" style={staggerFrom(WAVE.tiles)}>

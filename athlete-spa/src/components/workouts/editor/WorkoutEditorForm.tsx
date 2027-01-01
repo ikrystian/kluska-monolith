@@ -1,9 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { useFieldArray, type FieldErrors } from 'react-hook-form';
-import { ChevronDown, Dumbbell, Loader2, Plus, Timer } from 'lucide-react';
+import { Dumbbell, Plus, Timer } from 'lucide-react';
 import { AnimatePresence, listItemMotion, motion } from '@/components/motion';
 import { Button } from '@/components/ui/button';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Input } from '@/components/ui/input';
 import { EmptyState, SectionHeader } from '@/components/ui/section';
@@ -24,11 +23,11 @@ import {
   toggleSupersetInForm,
 } from '@/lib/superset';
 import { TrainingLevel, type Exercise } from '@/lib/types';
-import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
 import { levelLabel } from '../workout-format';
 import { ExerciseSeriesItem, type ConfirmRequest } from './ExerciseSeriesItem';
 import { firstSet, type WorkoutForm, type WorkoutFormValues } from './schema';
+import { Disclosure } from '@/components/ui/disclosure';
 
 const LEVELS = Object.values(TrainingLevel).map(level => ({ value: level, label: levelLabel(level) }));
 
@@ -151,22 +150,14 @@ export function WorkoutEditorForm({
                 </div>
               </div>
 
-              <Collapsible open={extrasOpen} onOpenChange={setExtrasOpen}>
-                <CollapsibleTrigger asChild>
-                  <button type="button" className="press flex min-h-10 w-full items-center justify-between text-left text-sm text-muted-foreground">
-                    {t('Opis i zdjęcie (opcjonalne)')}
-                    <ChevronDown className={cn('h-4 w-4 transition-transform', extrasOpen && 'rotate-180')} />
-                  </button>
-                </CollapsibleTrigger>
-                <CollapsibleContent className="space-y-4 pt-2">
+              <Disclosure open={extrasOpen} onOpenChange={setExtrasOpen} label={t('Opis i zdjęcie (opcjonalne)')} contentClassName="space-y-4">
                   <FormFieldWithValidation label={t('Opis')} error={errors.description?.message}>
-                    <Textarea {...form.register('description')} placeholder={t('Krótki opis treningu...')} />
+                    <Textarea {...form.register('description')} placeholder={t('Krótki opis treningu…')} />
                   </FormFieldWithValidation>
                   <FormFieldWithValidation label={t('URL obrazka')} error={errors.imageUrl?.message}>
                     <Input {...form.register('imageUrl')} placeholder="https://..." inputMode="url" />
                   </FormFieldWithValidation>
-                </CollapsibleContent>
-              </Collapsible>
+              </Disclosure>
             </>
           )}
         </div>
@@ -240,8 +231,7 @@ export function WorkoutEditorForm({
           ]}
         />
         <div className="space-y-2.5">
-          <Button type="submit" size="lg" disabled={isSaving} className="w-full">
-            {isSaving && <Loader2 className="animate-spin" />}
+          <Button type="submit" size="lg" className="w-full" loading={isSaving}>
             {submitLabel}
           </Button>
           {secondaryAction}

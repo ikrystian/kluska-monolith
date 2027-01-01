@@ -4,10 +4,11 @@ import { DAYS_PER_LEVEL, getLevelPlan, type PushupPlanState } from '@/lib/pushup
 import { levelLabel, levelRange, pushupsCount } from './pushups-format';
 import { t } from '@/i18n';
 import { SectionAction, SectionHeader } from '@/components/ui/section';
+import { Badge } from '@/components/ui/badge';
 
 function Status({ kind }: { kind: 'done' | 'today' }) {
   return kind === 'today' ? (
-    <span className="font-label rounded-sm bg-primary px-1.5 py-0.5 text-[9px] font-bold text-primary-foreground">{t('Dziś')}</span>
+    <Badge>{t('Dziś')}</Badge>
   ) : (
     <Check className="h-4 w-4 text-volt" aria-label={t('Zrobione')} />
   );
@@ -34,7 +35,7 @@ export function PushupsPlan({ state, onShowLevels }: { state: PushupPlanState; o
               {today && <span aria-hidden className="absolute inset-y-0 left-0 w-[3px] bg-primary" />}
               <div className="w-12 shrink-0 text-center">
                 <p className={cn('num text-[2rem]', !done && !today && 'text-muted-foreground')}>{day.day}</p>
-                <p className="font-label mt-0.5 text-[9px] font-bold text-muted-foreground">{t('Dzień')}</p>
+                <p className="font-label mt-0.5 text-[11px] font-bold text-muted-foreground">{t('Dzień')}</p>
               </div>
               <div className="min-w-0 flex-1">
                 <p className={cn('num truncate text-[1.375rem] tracking-wide', !done && !today && 'text-muted-foreground')}>

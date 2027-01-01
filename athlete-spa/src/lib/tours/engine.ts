@@ -88,6 +88,25 @@ async function reveal(el: HTMLElement) {
   await nextFrame();
 }
 
+/** Smallest gap between the card and the edge of the screen. */
+const CARD_MARGIN = 16;
+
+/**
+ * Intro.js places the card beside the element, which leaves it outside the
+ * screen when the element is taller than the screen or as wide as it.
+ */
+function keepOnScreen() {
+  const card = document.querySelector<HTMLElement>('.introjs-tooltip.app-tour');
+  if (!card) return;
+  card.style.translate = 'none';
+  const rect = card.getBoundingClientRect();
+  const shift = (start: number, end: number, size: number) =>
+    start < CARD_MARGIN ? CARD_MARGIN - start : end > size - CARD_MARGIN ? Math.max(CARD_MARGIN - start, size - CARD_MARGIN - end) : 0;
+  const x = shift(rect.left, rect.right, window.innerWidth);
+  const y = shift(rect.top, rect.bottom, window.innerHeight);
+  if (x || y) card.style.translate = `${x}px ${y}px`;
+}
+
 function toIntroStep(step: TourStepDef) {
   return {
     title: step.title,
@@ -120,7 +139,7 @@ export async function startTour(
     steps: steps.map(toIntroStep),
     nextLabel: t('Dalej'),
     prevLabel: t('Wstecz'),
-    doneLabel: steps.length > 1 ? t('Zaczynamy') : t('Jasne'),
+    doneLabel: t('Rozumiem'),
     skipLabel: t('Pomiń'),
     hidePrev: true,
     showBullets: false,
@@ -143,7 +162,9 @@ export async function startTour(
     refreshQueued = true;
     requestAnimationFrame(() => {
       refreshQueued = false;
-      if (!closed) intro.refresh();
+      if (closed) return;
+      intro.refresh();
+      requestAnimationFrame(keepOnScreen);
     });
   };
 
@@ -179,6 +200,9 @@ export async function startTour(
   });
   intro.onAfterChange(() => {
     if (intro.getCurrentStep()) haptic('tap');
+    // Once now, and once after the card has finished sliding to the element.
+    requestAnimationFrame(keepOnScreen);
+    window.setTimeout(keepOnScreen, 350);
   });
   intro.onExit(cleanup);
 

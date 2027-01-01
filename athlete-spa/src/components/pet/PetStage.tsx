@@ -129,7 +129,7 @@ export function PetStage({ pet, look, balance, action, held, bubble, gain, chest
         <>
           <Link
             to="/athlete/goals"
-            aria-label={t('{count} FitCoins. Zobacz, jak je zdobywać', { count: formatNumber(balance) })}
+            aria-label={t('FitCoiny: {count}. Zobacz, jak je zdobywać', { count: formatNumber(balance) })}
             className="press absolute left-3 top-3 flex h-9 items-center gap-1.5 rounded-full bg-popover pl-1.5 pr-2 shadow-md"
           >
             <CoinIcon size={22} />

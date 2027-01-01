@@ -4,26 +4,21 @@ import type { ReactNode } from 'react';
 import hotToast, { type ToastOptions } from 'react-hot-toast';
 
 /**
- * Compatibility shim.
+ * The one way to show a message; `react-hot-toast` only draws it.
  *
- * Notifications used to run through a shadcn/radix `useToast()` called as
- * `toast({ title, description, variant })`. They now go through
- * `react-hot-toast`, so every message in the app — errors included — shares one
- * renderer. New code can import `toast` from 'react-hot-toast' directly; this
- * hook stays so the existing call sites keep working unchanged.
+ * The title says what happened ("Bieg zapisany", "Nie udało się zapisać
+ * biegu"), without a full stop or "Sukces"; the description is for what to do
+ * next. `success` and `destructive` add the icon.
  */
-
-type LegacyVariant = 'default' | 'destructive' | (string & {});
-
-export interface LegacyToastInput {
+export interface ToastInput {
   title?: ReactNode;
   description?: ReactNode;
-  variant?: LegacyVariant;
+  variant?: 'default' | 'success' | 'destructive' | (string & {});
   duration?: number;
-  /** Accepted for source compatibility; no longer rendered. */
-  action?: ReactNode;
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
+  /** A repeated message with the same id replaces the one on screen. */
+  id?: string;
+  /** Button at the end of the message, e.g. "Cofnij"; it closes the message too. */
+  action?: { label: string; onClick: () => void };
 }
 
 const asText = (node: ReactNode): string =>
@@ -43,18 +38,33 @@ function body(title: ReactNode, description: ReactNode) {
   return head || sub;
 }
 
-export function toast({ title, description, variant, duration }: LegacyToastInput) {
-  const message = body(title, description);
-  const options: ToastOptions = duration != null ? { duration } : {};
-  const id =
-    variant === 'destructive'
-      ? hotToast.error(message, options)
-      : hotToast(message, options);
+export function toast({ title, description, variant, duration, id: fixedId, action }: ToastInput) {
+  const options: ToastOptions = { ...(duration != null && { duration }), ...(fixedId && { id: fixedId }) };
+  const text = body(title, description);
+  const message: Parameters<typeof hotToast>[0] = action
+    ? shown => (
+        <span className="flex items-center gap-3">
+          <span className="min-w-0 flex-1">{text}</span>
+          <button
+            type="button"
+            className="press hit shrink-0 font-semibold text-primary"
+            onClick={() => {
+              hotToast.dismiss(shown.id);
+              action.onClick();
+            }}
+          >
+            {action.label}
+          </button>
+        </span>
+      )
+    : text;
+  const show = variant === 'destructive' ? hotToast.error : variant === 'success' ? hotToast.success : hotToast;
+  const id = show(message, options);
 
   return {
     id,
     dismiss: () => hotToast.dismiss(id),
-    update: ({ title: nextTitle, description: nextDescription }: LegacyToastInput) =>
+    update: ({ title: nextTitle, description: nextDescription }: ToastInput) =>
       hotToast(body(nextTitle ?? title, nextDescription ?? description), { ...options, id }),
   };
 }
@@ -63,7 +73,5 @@ export function useToast() {
   return {
     toast,
     dismiss: (toastId?: string) => hotToast.dismiss(toastId),
-    /** Legacy shape the old radix `<Toaster/>` consumed. */
-    toasts: [] as (Omit<LegacyToastInput, 'variant'> & { id: string; variant?: 'default' | 'destructive' })[],
   };
 }

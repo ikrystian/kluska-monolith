@@ -1,16 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Loader2 } from 'lucide-react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import { useLeaveClosedWorkout, type ClosedWorkout } from '@/hooks/useLeaveClosedWorkout';
 import { t } from '@/i18n';
@@ -18,6 +7,7 @@ import { adoptWorkout, saveWorkout } from '@/lib/active-workout';
 import { apiFetch } from '@/lib/api-client';
 import { haptic } from '@/lib/haptics';
 import { WORKOUT_EXTENSION_MS, workoutLimit } from '@/lib/workout-time-limit';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 
 const ANSWER_TIMEOUT_MS = 5000;
 /** After "Zakończ" the athlete is on the summary; ask again only if they are still not done with it. */
@@ -136,26 +126,19 @@ export function WorkoutTimeLimitPrompt() {
 
   return (
     // Controlled without `onOpenChange`: the back button must not answer for the athlete.
-    <AlertDialog open>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{t('Zakończyć trening?')}</AlertDialogTitle>
-          <AlertDialogDescription>
-            {t('Trening „{name}” trwa już ponad 4 godziny. Jeśli nadal ćwiczysz, zapytamy ponownie za godzinę.', {
-              name: activeWorkout.workoutName || t('Trening'),
-            })}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={isChecking} onClick={() => void goOn()}>
-            {t('Trenuję dalej')}
-          </AlertDialogCancel>
-          <AlertDialogAction disabled={isChecking} onClick={() => void finish()}>
-            {isChecking && <Loader2 className="animate-spin" />}
-            {t('Zakończ trening')}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      open
+      title={t('Zakończyć trening?')}
+      description={t('Trening „{name}” trwa już ponad 4 godziny. Jeśli nadal ćwiczysz, zapytamy ponownie za godzinę.', {
+        name: activeWorkout.workoutName || t('Trening'),
+      })}
+      confirmLabel={t('Zakończ trening')}
+      destructive={false}
+      busy={isChecking}
+      keepOpen
+      onConfirm={() => void finish()}
+      cancelLabel={t('Trenuję dalej')}
+      onCancel={() => void goOn()}
+    />
   );
 }

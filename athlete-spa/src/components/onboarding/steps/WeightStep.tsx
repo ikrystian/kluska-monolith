@@ -39,7 +39,7 @@ export function WeightStep({ value, height, onChange }: WeightStepProps) {
       </Rise>
 
       {bmi !== null && band && (
-        <Rise className="onb-card rounded-3xl p-4">
+        <Rise className="onb-card rounded-2xl p-4">
           <div className="flex items-end justify-between gap-3">
             <div>
               <span className="eyebrow block">BMI</span>

@@ -1,6 +1,5 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, ChevronDown, Clock, Loader2, NotebookPen, Plus } from 'lucide-react';
+import { Check, Clock, NotebookPen, Plus } from 'lucide-react';
 import { photos } from '@/lib/photos';
 
 import { MACROS, MEAL_TYPE_LABELS, formatKcal, type DiaryGoal, type DiaryTotals, type MealType } from '@/lib/nutrition';
@@ -13,6 +12,7 @@ import { RowChevron } from '@/components/ui/pill';
 import { Progress } from '@/components/ui/progress';
 import { MacroLabel, MacroStats } from '@/components/nutrition/MacroStats';
 import { plural, t, tx } from '@/i18n';
+import { Disclosure } from '@/components/ui/disclosure';
 
 export interface DietIngredient {
     name: string;
@@ -100,7 +100,7 @@ export function DiaryStrip({ totals, goal, isLoading }: DiarySummaryProps) {
             </span>
             <div className="min-w-0 flex-1">
                 <div className="flex items-baseline justify-between gap-2">
-                    <p className="text-sm font-semibold">{t('Dzienniczek · dziś')}</p>
+                    <p className="text-sm font-semibold">{t('Dziennik · dziś')}</p>
                     <p className={cn('shrink-0 text-xs tabular-nums text-muted-foreground', isLoading && 'opacity-50')}>
                         <span className={cn('text-sm font-bold', over ? 'text-destructive' : 'text-foreground')}>{formatKcal(eaten)}</span>
                         {target > 0 ? ` / ${formatKcal(target)} kcal` : ' kcal'}
@@ -133,11 +133,11 @@ export function DiaryHero({ totals, goal, entriesCount = 0, isLoading }: DiarySu
             <img src={photos.bowlDark} alt="" aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[75%] w-full object-cover" style={{ objectPosition: '50% 35%' }} />
             <span aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-t from-neutral-950 from-45% via-neutral-950/80 via-65% to-neutral-950/10" />
 
-            <Link to="/athlete/nutrition" className="relative block active:opacity-80">
+            <Link to="/athlete/nutrition" className="press-card relative block">
                 <div className="flex items-center justify-between gap-2">
                     <p className="eyebrow flex items-center gap-1.5">
                         <NotebookPen className="h-3.5 w-3.5 text-food" />
-                        {t('Dzienniczek kalorii')}
+                        {t('Dziennik kalorii')}
                         {entriesCount > 0 && <span className="font-normal">· {plural(entriesCount, 'wpis', 'wpisy', 'wpisów')}</span>}
                     </p>
                     <RowChevron />
@@ -176,13 +176,13 @@ export function DiaryHero({ totals, goal, entriesCount = 0, isLoading }: DiarySu
             </Link>
 
             <div className="relative mt-5 flex gap-2.5">
-                <Button asChild className="h-12 flex-1 font-semibold">
+                <Button asChild className="flex-1">
                     <Link to="/athlete/nutrition">
                         <NotebookPen className="h-4 w-4" />
-                        {t('Otwórz dzienniczek')}
+                        {t('Otwórz dziennik')}
                     </Link>
                 </Button>
-                <Button asChild variant="ghost" className="h-12 shrink-0 border border-white/35 bg-white/10 px-4 font-semibold text-white backdrop-blur-sm active:bg-white/20 active:text-white">
+                <Button asChild variant="onPhoto" className="shrink-0">
                     <Link to="/athlete/nutrition?add=1">
                         <Plus className="h-4 w-4" />
                         {t('Posiłek')}
@@ -215,7 +215,7 @@ export function DaySummary({ dayNumber, totals, mealCount, goal }: { dayNumber: 
                 ) : null}
             </div>
 
-            <div className="mt-4 flex h-2.5 gap-0.5 overflow-hidden rounded-full bg-secondary">
+            <div className="mt-4 flex h-2 gap-0.5 overflow-hidden rounded-full bg-secondary">
                 {sum > 0 &&
                     MACROS.map((macro, i) => (
                         <div key={macro.key} className="h-full first:rounded-l-full last:rounded-r-full" style={{ width: `${(macroKcal[i] / sum) * 100}%`, backgroundColor: macro.color }} />
@@ -246,7 +246,6 @@ interface DietMealCardProps {
 
 /** One planned meal: what, when, macros, ingredients on demand and a one-tap "eaten". */
 export function DietMealCard({ dayMeal, logged, isLogging, onLog }: DietMealCardProps) {
-    const [expanded, setExpanded] = useState(false);
     const { meal } = dayMeal;
 
     return (
@@ -283,49 +282,23 @@ export function DietMealCard({ dayMeal, logged, isLogging, onLog }: DietMealCard
                 {meal && (
                     <div className="shrink-0 text-right">
                         <BigNumber value={Math.round(meal.totalCalories)} className="text-2xl" />
-                        <p className="text-[10px] text-muted-foreground">kcal</p>
+                        <p className="text-[11px] text-muted-foreground">kcal</p>
                     </div>
                 )}
             </div>
 
             {meal ? (
                 <>
-                    <div className="mt-3 flex items-center justify-between gap-2 border-t border-border/60 pt-3">
-                        {meal.ingredients.length > 0 ? (
-                            <button
-                                type="button"
-                                onClick={() => setExpanded((v) => !v)}
-                                aria-expanded={expanded}
-                                className="press -ml-1 flex items-center gap-1 rounded-lg px-1 py-1 text-sm font-medium text-muted-foreground active:text-foreground"
-                            >
-                                {t('Składniki ({count})', { count: meal.ingredients.length })}
-                                <ChevronDown className={cn('h-4 w-4 transition-transform', expanded && 'rotate-180')} />
-                            </button>
-                        ) : (
-                            <span />
-                        )}
-                        <button
-                            type="button"
-                            onClick={() => onLog(dayMeal)}
-                            disabled={logged || isLogging}
-                            className={cn(
-                                'flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold press',
-                                logged ? 'bg-volt/15 text-volt' : 'bg-secondary text-foreground'
-                            )}
-                        >
-                            {isLogging ? (
-                                <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : logged ? (
-                                <Check className="h-4 w-4" strokeWidth={2.5} />
-                            ) : (
-                                <Plus className="h-4 w-4" />
-                            )}
-                            {logged ? t('W dzienniczku') : t('Zjedzone')}
-                        </button>
+                    <div className="mt-3 flex justify-end border-t border-border/60 pt-3">
+                        <Button size="sm" variant="secondary" onClick={() => onLog(dayMeal)} disabled={logged} loading={isLogging} className={logged ? 'text-volt' : undefined}>
+                            {logged ? <Check /> : !isLogging && <Plus />}
+                            {logged ? t('W dzienniku') : t('Zjedzone')}
+                        </Button>
                     </div>
 
-                    {expanded && (
-                        <ul className="mt-2 space-y-1.5">
+                    {meal.ingredients.length > 0 && (
+                        <Disclosure label={t('Składniki ({count})', { count: meal.ingredients.length })} className="mt-1">
+                            <ul className="space-y-1.5">
                             {meal.ingredients.map((ingredient, index) => (
                                 <li key={index} className="flex items-baseline justify-between gap-3 rounded-xl bg-secondary/40 px-3 py-2 text-[13px]">
                                     <span className="min-w-0 truncate">
@@ -340,6 +313,7 @@ export function DietMealCard({ dayMeal, logged, isLogging, onLog }: DietMealCard
                                 </li>
                             ))}
                         </ul>
+                        </Disclosure>
                     )}
                 </>
             ) : (

@@ -64,7 +64,7 @@ export function useShoppingList() {
     return `/api/db/${COLLECTION}?${params.toString()}`;
   }, [user]);
 
-  const { data, isLoading, mutate } = useSWR<ShoppingItem[]>(key, swrFetcher);
+  const { data, isLoading, error, mutate } = useSWR<ShoppingItem[]>(key, swrFetcher);
   const items = useMemo(() => data ?? [], [data]);
   const toBuy = useMemo(() => items.filter(item => !item.checked), [items]);
   const bought = useMemo(() => items.filter(item => item.checked), [items]);
@@ -147,5 +147,5 @@ export function useShoppingList() {
     [items, mutate, deleteDoc]
   );
 
-  return { items, toBuy, bought, isLoading: isLoading && !data, isOnList, addItems, setChecked, remove };
+  return { items, toBuy, bought, isLoading: isLoading && !data, failed: Boolean(error) && !data, refetch: () => void mutate(), isOnList, addItems, setChecked, remove };
 }

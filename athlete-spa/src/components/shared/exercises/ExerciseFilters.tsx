@@ -113,7 +113,7 @@ export function ExerciseFilters({
           onChange={(search) => set({ search })}
           aria-label={t('Szukaj ćwiczeń…')}
           placeholder={
-            countInPlaceholder && resultCount !== undefined
+            countInPlaceholder && resultCount
               ? t('Szukaj ({count})…', { count: resultCount })
               : t('Szukaj ćwiczeń…')
           }
@@ -197,7 +197,7 @@ export function ExerciseFilters({
           className="mx-auto flex max-h-[85vh] w-full max-w-lg flex-col gap-0 rounded-t-3xl px-0 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-5"
         >
           <SheetHeader className="mb-2 px-5 text-left">
-            <SheetTitle className="font-headline text-xl">{t('Filtry')}</SheetTitle>
+            <SheetTitle>{t('Filtry')}</SheetTitle>
             <SheetDescription>{t('Zawęź bibliotekę po kategorii, typie i sprzęcie.')}</SheetDescription>
           </SheetHeader>
 
@@ -230,7 +230,7 @@ export function ExerciseFilters({
             <Button
               type="button"
               variant="outline"
-              className="h-11 flex-1"
+              className="flex-1"
               disabled={extraCount === 0}
               onClick={() =>
                 set({
@@ -242,7 +242,7 @@ export function ExerciseFilters({
             >
               {t('Wyczyść filtry')}
             </Button>
-            <Button type="button" className="h-11 flex-[2]" onClick={() => setSheetOpen(false)}>
+            <Button type="button" className="flex-[2]" onClick={() => setSheetOpen(false)}>
               {resultCount === undefined
                 ? t('Gotowe')
                 : t('Pokaż {exercises}', { exercises: plural(resultCount, 'ćwiczenie', 'ćwiczenia', 'ćwiczeń') })}

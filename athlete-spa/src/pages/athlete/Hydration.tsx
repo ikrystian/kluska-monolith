@@ -133,7 +133,7 @@ export default function HydrationPage() {
                 <Skeleton className="h-14 w-full rounded-lg" />
               </div>
             ) : entries.length === 0 ? (
-              <EmptyState description={t('Dodaj napój przyciskiem powyżej. Liczy się też herbata, kawa czy mleko.')} />
+              <EmptyState title={t('Brak napojów')} description={t('Dodaj napój przyciskiem powyżej. Liczy się też herbata, kawa czy mleko.')} />
             ) : (
               <ul className="divide-y divide-border border-y border-border">
                 {entries.map(entry => {
@@ -164,7 +164,7 @@ export default function HydrationPage() {
         </>
       )}
 
-      <div data-tour="hydration-history">
+      <div data-tour="hydration-history" hidden={Boolean(error && entries.length === 0)}>
         <HydrationHistory days={days} today={today} goalMl={currentGoalMl} isLoading={hydration.isHistoryLoading} />
       </div>
 

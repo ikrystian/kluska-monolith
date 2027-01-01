@@ -4,7 +4,7 @@ import { Bike, CalendarClock, Check, Dumbbell, Footprints, MapPin, Timer, Trash2
 import { rideDetails, rideHeadline, rideTitle } from '@/components/cycling/cycling-format';
 import { cn } from '@/lib/utils';
 import { formatClock, formatKm, formatPace, runTitle } from '@/components/running/running-format';
-import { STRAVA_COLOR } from '@/components/running/RunHistoryList';
+import { StravaBadge } from '@/components/running/RunHistoryList';
 import { exercisesLabel } from '@/components/schedule/WorkoutExerciseList';
 import { KIND_COLOR, KIND_LABEL } from '@/components/schedule/agenda';
 import { RowChevron } from '@/components/ui/pill';
@@ -12,6 +12,7 @@ import { pluralForm, setsLabel } from '@/lib/plural';
 import { localeTag, t } from '@/i18n';
 import type { HistoryItem } from './history-model';
 import { formatDuration as formatClockSec, intervalFormula } from '@/lib/intervals/timeline';
+import { weekdayLabel } from '@/lib/weekdays';
 
 function formatMinutes(minutes?: number): string | null {
   if (!minutes || minutes <= 0) return null;
@@ -20,9 +21,6 @@ function formatMinutes(minutes?: number): string | null {
   if (h === 0) return `${m} min`;
   return m > 0 ? `${h} h ${m} min` : `${h} h`;
 }
-
-/** Three letters at most, so the column keeps one width ("niedz." would not). */
-const WEEKDAY_SHORT = [t('ndz'), t('pon'), t('wt'), t('śr'), t('czw'), t('pt'), t('sob')];
 
 /** The date, with a bar in the colour of the activity beside it; hollow while it is only planned. */
 function DateBlock({ date, color, hollow }: { date: Date; color: string; hollow?: boolean }) {
@@ -33,9 +31,9 @@ function DateBlock({ date, color, hollow }: { date: Date; color: string; hollow?
         className="absolute -left-2.5 inset-y-0 w-1 rounded-full border"
         style={{ borderColor: color, backgroundColor: hollow ? 'transparent' : color }}
       />
-      <p className="font-display text-[1.65rem] font-bold leading-none tabular-nums">{format(date, 'd')}</p>
+      <p className="num text-[1.65rem]">{format(date, 'd')}</p>
       <p className="mt-1 text-[11px] font-semibold uppercase leading-none text-muted-foreground">
-        {WEEKDAY_SHORT[date.getDay()]}
+        {weekdayLabel(date)}
       </p>
     </div>
   );
@@ -44,7 +42,7 @@ function DateBlock({ date, color, hollow }: { date: Date; color: string; hollow?
 function Metric({ value, unit }: { value: string; unit: string }) {
   return (
     <div className="shrink-0 text-right">
-      <p className="font-display text-xl font-bold leading-none tabular-nums">{value}</p>
+      <p className="num text-xl">{value}</p>
       <p className="mt-1 text-xs font-semibold text-muted-foreground">{unit}</p>
     </div>
   );
@@ -140,12 +138,7 @@ export function HistoryRow({ item, editing, deleting, onDelete, onOpenEvent }: H
             <Footprints className="h-3.5 w-3.5 shrink-0 text-run" aria-hidden />
             <p className="truncate text-[15px] font-semibold">{title}</p>
             {run.source === 'strava' && (
-              <span
-                className="shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold"
-                style={{ backgroundColor: `${STRAVA_COLOR}1a`, color: STRAVA_COLOR }}
-              >
-                Strava
-              </span>
+              <StravaBadge />
             )}
           </div>
           <p className="mt-1 truncate text-xs tabular-nums text-muted-foreground">
@@ -221,7 +214,7 @@ export function HistoryRow({ item, editing, deleting, onDelete, onOpenEvent }: H
           <Dumbbell className="h-3.5 w-3.5 shrink-0 text-strength" aria-hidden />
           <p className="truncate text-[15px] font-semibold">{log.workoutName}</p>
           {stats.records > 0 && (
-            <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-lime/15 px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-volt">
+            <span className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-lime/15 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-volt">
               <Trophy className="h-2.5 w-2.5" aria-hidden />
               {stats.records}
             </span>

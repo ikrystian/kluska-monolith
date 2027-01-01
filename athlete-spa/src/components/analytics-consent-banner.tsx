@@ -54,7 +54,7 @@ export function AnalyticsConsentBanner() {
                   href={`${getApiBaseUrl()}/polityka-prywatnosci`}
                   target="_blank"
                   rel="noreferrer"
-                  className="font-semibold text-primary underline-offset-4 hover:underline"
+                  className="font-semibold text-primary underline-offset-4"
                 >
                   {children}
                 </a>

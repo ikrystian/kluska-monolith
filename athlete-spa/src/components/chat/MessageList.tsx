@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { format, isToday, isYesterday } from 'date-fns';
-import { ArrowRight, Check, CheckCheck, Clock3, Loader2 } from 'lucide-react';
+import { ArrowRight, Check, CheckCheck, Clock3 } from 'lucide-react';
 import { TrainerAvatar } from '@/components/trainers/TrainerAvatar';
 import type { ChatContact, Message } from '@/lib/chat/types';
 import { cn } from '@/lib/utils';
 import { MessageAttachments } from './MessageAttachments';
 import { formatDate, t } from '@/i18n';
+import { Skeleton } from '@/components/ui/skeleton';
 
 interface MessageListProps {
   messages: Message[];
@@ -28,7 +29,7 @@ function formatDateSeparator(dateInput: Date | string | number | undefined | nul
   if (!dateInput) return '';
   const date = new Date(dateInput);
   if (isNaN(date.getTime())) return '';
-  if (isToday(date)) return t('Dzisiaj');
+  if (isToday(date)) return t('Dziś');
   if (isYesterday(date)) return t('Wczoraj');
   return formatDate(date, 'd MMMM yyyy');
 }
@@ -79,20 +80,22 @@ export function MessageList({
   return (
     <div data-tour="chat-messages" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4">
       {isLoading && messages.length === 0 ? (
-        <div className="flex h-48 items-center justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        <div className="space-y-4" role="status" aria-label={t('Wczytywanie rozmowy…')}>
+          <Skeleton className="h-14 w-3/5 rounded-2xl" />
+          <Skeleton className="ml-auto h-10 w-2/5 rounded-2xl" />
+          <Skeleton className="h-20 w-2/3 rounded-2xl" />
         </div>
       ) : messages.length === 0 ? (
         <div className="mx-auto my-6 max-w-sm rounded-2xl bg-card p-5 text-center">
           <div className="relative mx-auto mb-3 h-16 w-16">
             <TrainerAvatar trainer={contact} className="h-16 w-16 text-xl" />
             {isTrainer && (
-              <span className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full bg-volt text-[10px] font-black text-background ring-2 ring-card">
+              <span className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full bg-lime text-[11px] font-bold text-lime-foreground ring-2 ring-card">
                 ✓
               </span>
             )}
           </div>
-          <h3 className="font-display text-[1.375rem] font-extrabold uppercase leading-none">{t('Rozpocznij rozmowę')}</h3>
+          <h3 className="text-[15px] font-bold leading-snug">{t('Rozpocznij rozmowę')}</h3>
           <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
             {isTrainer
               ? t('Napisz do {name}. Zadaj pytanie o technikę, plan treningowy, zalecenia dietetyczne lub wspólną współpracę.', {
@@ -103,7 +106,7 @@ export function MessageList({
 
           {onSendStarter && isTrainer && (
             <div className="mt-4 space-y-1.5 text-left">
-              <p className="eyebrow">{t('Szybkie pytania:')}</p>
+              <p className="eyebrow">{t('Szybkie pytania')}</p>
               {TRAINER_STARTERS.map(starter => (
                 <button
                   key={starter}
@@ -166,7 +169,7 @@ export function MessageList({
                       )}
                       <div
                         className={cn(
-                          'mt-1 flex items-center justify-end gap-1 text-[10px] font-medium leading-none',
+                          'mt-1 flex items-center justify-end gap-1 text-[11px] font-medium leading-none',
                           isMe ? 'text-primary-foreground/75' : 'text-muted-foreground'
                         )}
                       >

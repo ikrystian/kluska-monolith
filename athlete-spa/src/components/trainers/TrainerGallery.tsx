@@ -10,7 +10,7 @@ export function TrainerGallery({ images, trainerName }: { images: string[]; trai
 
   return (
     <>
-      <div className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {images.map((url, i) => (
           <button
             key={url}
@@ -23,7 +23,7 @@ export function TrainerGallery({ images, trainerName }: { images: string[]; trai
               src={resolveMediaUrl(url)}
               alt=""
               loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+              className="h-full w-full object-cover transition-transform duration-300"
             />
             <ZoomMark className="bottom-2 right-2" />
           </button>

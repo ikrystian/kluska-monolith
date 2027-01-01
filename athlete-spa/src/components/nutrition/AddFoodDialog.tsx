@@ -1,8 +1,8 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import useSWR from 'swr';
-import { Apple, BookOpen, Camera, Check, ChefHat, ChevronDown, ChevronRight, Globe, History, Loader2, PencilLine, Plus, ScanBarcode, Sparkles, Zap } from 'lucide-react';
-import toast from 'react-hot-toast';
+import { Apple, BookOpen, Camera, Check, ChefHat, ChevronRight, Globe, History, Loader2, PencilLine, Plus, ScanBarcode, Sparkles, Zap } from 'lucide-react';
+import { toast } from '@/hooks/use-toast';
 
 import { apiFetch } from '@/lib/api-client';
 import { haptic } from '@/lib/haptics';
@@ -51,6 +51,10 @@ import { PhotoBackdrop } from '@/components/ui/photo-banner';
 import { RowChevron, TileArrow } from '@/components/ui/pill';
 import { cn } from '@/lib/utils';
 import { photos } from '@/lib/photos';
+import { EmptyState, SectionAction } from '@/components/ui/section';
+import { Chip } from '@/components/ui/filter-chips';
+import { Alert } from '@/components/ui/alert';
+import { LoadMore } from '@/components/ui/states';
 
 // html5-qrcode is ~300 kB — only pulled in when the athlete opens the scanner.
 const BarcodeScanner = lazy(() =>
@@ -85,7 +89,7 @@ const VIEW_TITLES: Record<View, string> = {
     photo: t('Kalorie ze zdjęcia'),
     dishes: t('Gotowe dania'),
     scan: t('Skanuj kod kreskowy'),
-    manual: t('Szybki wpis'),
+    manual: t('Wpisz kalorie ręcznie'),
 };
 
 /** The other ways in, shown as a grid of equal tiles under the search field. */
@@ -93,7 +97,7 @@ const SHORTCUTS = [
     { view: 'photo', icon: Camera, label: t('Ze zdjęcia'), photo: photos.chickenPlate },
     { view: 'scan', icon: ScanBarcode, label: t('Skanuj kod'), photo: photos.grocery },
     { view: 'dishes', icon: ChefHat, label: t('Gotowe dania'), photo: photos.bowlDark },
-    { view: 'manual', icon: Zap, label: t('Szybki wpis'), photo: photos.mealPrep },
+    { view: 'manual', icon: Zap, label: t('Wpisz kalorie ręcznie'), photo: photos.mealPrep },
 ] as const;
 
 /** "Zwykle na …" — one whole label per meal, so every language can inflect the meal name. */
@@ -245,7 +249,7 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
         }
     };
 
-    const notifyAdded = () => toast(t('Już dodano do dziennika'));
+    const notifyAdded = () => toast({ title: t('Już dodano do dziennika') });
 
     /** Opens a product's amount picker, unless it was already added in this session. */
     const selectProduct = (product: FoodProduct, entrySource: SelectedProduct['entrySource']) => {
@@ -273,7 +277,7 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
             setResults(data.products ?? []);
         } catch {
             setSearchedQuery('');
-            toast.error(t('Nie udało się wyszukać produktów. Spróbuj ponownie.'));
+            toast({ title: t('Nie udało się wyszukać produktów. Spróbuj ponownie.'), variant: 'destructive' });
         } finally {
             setIsSearching(false);
         }
@@ -299,7 +303,7 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
             afterAdd(data.entry, false);
         } catch {
             claimed.current.delete(key);
-            toast.error(t('Nie udało się dodać. Spróbuj ponownie.'));
+            toast({ title: t('Nie udało się dodać. Spróbuj ponownie.'), variant: 'destructive' });
         } finally {
             setBusyKey(null);
         }
@@ -382,11 +386,11 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
             {/* The sheet itself doesn't scroll: the budget and the meal picker stay put above the list, "Gotowe" below it. */}
-            <DialogContent className="flex h-[92dvh] max-h-[92dvh] flex-col gap-0 overflow-hidden pb-0" onOpenAutoFocus={(event) => event.preventDefault()}>
+            <DialogContent className="flex h-[92dvh] flex-col gap-0 overflow-hidden pb-0" onOpenAutoFocus={(event) => event.preventDefault()}>
                 <div className="pb-4">
                     <div className="flex min-h-9 items-center pr-10">
                         {isHome ? (
-                            <DialogTitle className="text-lg">{VIEW_TITLES.home}</DialogTitle>
+                            <DialogTitle>{VIEW_TITLES.home}</DialogTitle>
                         ) : (
                             <>
                                 <DialogTitle className="sr-only">{subTitle}</DialogTitle>
@@ -420,7 +424,7 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
                             mealType={mealType}
                             onPreview={setPending}
                             onSaved={(entry) => afterAdd(entry, true)}
-                            onError={(message) => toast.error(message)}
+                            onError={(message) => toast({ title: message, variant: 'destructive' })}
                             onDeleted={() => setSelectedMeal(null)}
                         />
                     ) : view === 'photo' ? (
@@ -496,7 +500,7 @@ export function AddFoodDialog({ open, onOpenChange, date, defaultMealType, onAdd
 
                 {isList && session.count > 0 && (
                     <div className="-mx-5 border-t border-border/50 px-5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] pt-3">
-                        <Button className="h-12 w-full justify-between px-4 text-[15px]" onClick={() => onOpenChange(false)}>
+                        <Button className="w-full justify-between px-4" onClick={() => onOpenChange(false)}>
                             <span className="flex min-w-0 items-center gap-2">
                                 <Check className="h-4 w-4 shrink-0" />
                                 <span className="truncate">{t('Gotowe')}</span>
@@ -597,9 +601,9 @@ function StartScreen({
                     <SectionLabel
                         action={
                             sortedMyMeals.length > MY_MEALS_PREVIEW && (
-                                <button type="button" onClick={onShowMyMeals} className="press flex items-center text-xs font-semibold text-volt">
+                                <SectionAction onClick={onShowMyMeals}>
                                     {t('Wszystkie ({count})', { count: sortedMyMeals.length })} <ChevronRight className="h-3.5 w-3.5" />
-                                </button>
+                                </SectionAction>
                             )
                         }
                     >
@@ -633,31 +637,22 @@ function StartScreen({
                         ))}
                     </FoodList>
                     {!showAll && frequent.length > FREQUENT_PREVIEW && (
-                        <button
-                            type="button"
-                            onClick={() => setShowAll(true)}
-                            className="press flex w-full items-center justify-center gap-1 rounded-xl py-1.5 text-[13px] font-semibold text-muted-foreground active:bg-secondary/60"
-                        >
-                            {t('Pokaż więcej ({count})', { count: frequent.length - FREQUENT_PREVIEW })} <ChevronDown className="h-4 w-4" />
-                        </button>
+                        <LoadMore onClick={() => setShowAll(true)} count={frequent.length - FREQUENT_PREVIEW} />
                     )}
                 </section>
             )}
 
             {known === 0 && (
-                <div className="flex items-center gap-3 rounded-2xl border border-dashed px-4 py-3.5 text-[13px] text-muted-foreground">
-                    <History className="h-5 w-5 shrink-0" />
-                    {t('Tu pojawią się produkty, które jesz najczęściej — dodasz je jednym tapnięciem.')}
-                </div>
+                <EmptyState icon={History} title={t('Brak ostatnich produktów')} description={t('Tu pojawią się produkty, które jesz najczęściej — dodasz je jednym tapnięciem.')} />
             )}
 
             {suggestDishes && (
                 <section className="space-y-2">
                     <SectionLabel
                         action={
-                            <button type="button" onClick={onShowDishes} className="press flex items-center text-xs font-semibold text-volt">
+                            <SectionAction onClick={onShowDishes}>
                                 {t('Wszystkie')} <ChevronRight className="h-3.5 w-3.5" />
-                            </button>
+                            </SectionAction>
                         }
                     >
                         {t('Gotowe dania')}
@@ -740,9 +735,9 @@ function SearchResults({
                     <SectionLabel
                         action={
                             dishes.length > 3 && (
-                                <button type="button" onClick={onShowAllDishes} className="press flex items-center text-xs font-semibold text-volt">
+                                <SectionAction onClick={onShowAllDishes}>
                                     {t('Wszystkie ({count})', { count: dishes.length })} <ChevronRight className="h-3.5 w-3.5" />
-                                </button>
+                                </SectionAction>
                             )
                         }
                     >
@@ -786,7 +781,7 @@ function SearchResults({
                 ) : webSearched ? (
                     <div className="rounded-2xl bg-secondary/40 px-4 py-4 text-center">
                         <p className="text-[13px] text-muted-foreground">
-                            {products.length === 0 ? t('Nie znaleziono produktów dla „{query}".', { query }) : t('Nie ma tu tego, czego szukasz?')}
+                            {products.length === 0 ? t('Nie znaleziono produktów dla „{query}”.', { query }) : t('Nie ma tu tego, czego szukasz?')}
                         </p>
                         <Button variant="secondary" size="sm" className="mt-2.5" onClick={onManual}>
                             <PencilLine className="h-4 w-4" />
@@ -807,7 +802,7 @@ function SearchResults({
                         </span>
                         <span className="min-w-0 flex-1">
                             <span className="block truncate text-sm font-semibold">
-                                {products.length === 0 ? t('Szukaj „{query}" w internecie', { query }) : t('Nie ma na liście? Szukaj w internecie')}
+                                {products.length === 0 ? t('Szukaj „{query}” w internecie', { query }) : t('Nie ma na liście? Szukaj w internecie')}
                             </span>
                             <span className="block truncate text-xs text-muted-foreground">{t('Sprawdzimy wartości odżywcze · kilka sekund')}</span>
                         </span>
@@ -899,7 +894,7 @@ function ProductDetail({
     const handleSave = async () => {
         if (saving.current) return;
         if (!Number.isFinite(grams) || grams <= 0 || grams > 5000) {
-            toast.error(serving ? t('Podaj ilość do 5000 g łącznie.') : t('Podaj ilość od 1 do 5000 g.'));
+            toast({ title: serving ? t('Podaj ilość do 5000 g łącznie') : t('Podaj ilość od 1 do 5000 g'), variant: 'destructive' });
             return;
         }
         const name = entryName(product);
@@ -926,7 +921,7 @@ function ProductDetail({
             onSaved((await response.json()).entry);
         } catch {
             saving.current = false;
-            toast.error(t('Nie udało się zapisać wpisu. Spróbuj ponownie.'));
+            toast({ title: t('Nie udało się zapisać wpisu. Spróbuj ponownie.'), variant: 'destructive' });
         } finally {
             setIsSaving(false);
         }
@@ -953,8 +948,7 @@ function ProductDetail({
 
             {/* Pushed to the bottom of the sheet, where the thumb already is. */}
             <div className="mt-auto pt-1">
-                <Button className="h-12 w-full text-[15px]" onClick={handleSave} disabled={isSaving || grams <= 0}>
-                    {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                <Button className="w-full" onClick={handleSave} disabled={grams <= 0} loading={isSaving}>{!isSaving && <Plus className="h-4 w-4" />}
                     {t('Dodaj · {kcal} kcal', { kcal: added.calories })}
                 </Button>
             </div>
@@ -1054,7 +1048,7 @@ function ScanView({ onFound }: { onFound: (product: FoodProduct) => void }) {
             )}
 
             {isResolving ? null : error ? (
-                <p className="rounded-2xl bg-destructive/10 px-3 py-2.5 text-center text-sm text-destructive">{error}</p>
+                <Alert variant="destructive">{error}</Alert>
             ) : isScannerOpen ? (
                 <p className="text-center text-sm text-muted-foreground">{t('Nakieruj aparat na kod kreskowy lub QR produktu.')}</p>
             ) : null}
@@ -1074,8 +1068,8 @@ function ScanView({ onFound }: { onFound: (product: FoodProduct) => void }) {
                         onChange={(event) => setManualCode(event.target.value)}
                         className="rounded-xl bg-background/60"
                     />
-                    <Button type="submit" className="shrink-0" disabled={isResolving || manualCode.replace(/\D/g, '').length < 8}>
-                        {isResolving ? <Loader2 className="h-4 w-4 animate-spin" /> : t('Szukaj')}
+                    <Button loading={isResolving} type="submit" className="shrink-0" disabled={isResolving || manualCode.replace(/\D/g, '').length < 8}>
+                        {t('Szukaj')}
                     </Button>
                 </div>
             </form>
@@ -1149,7 +1143,7 @@ function QuickEntry({
             onSaved((await response.json()).entry);
         } catch {
             saving.current = false;
-            toast.error(t('Nie udało się zapisać wpisu. Sprawdź wartości i spróbuj ponownie.'));
+            toast({ title: t('Nie udało się zapisać wpisu. Sprawdź wartości i spróbuj ponownie.'), variant: 'destructive' });
         } finally {
             setIsSaving(false);
         }
@@ -1174,20 +1168,15 @@ function QuickEntry({
                         placeholder="0"
                         aria-label={t('Kalorie')}
                         style={{ width: `${Math.max(1, calories.length) + 0.5}ch` }}
-                        className="bg-transparent text-center font-display text-[3.25rem] font-bold leading-none tabular-nums outline-none placeholder:text-muted-foreground/40"
+                        className="bg-transparent text-center num text-[3.25rem] outline-none placeholder:text-muted-foreground/40"
                     />
                     <span className="text-sm font-medium text-muted-foreground">kcal</span>
                 </label>
                 <div className="mt-2 grid grid-cols-4 gap-1.5">
                     {QUICK_KCAL.map((quick) => (
-                        <button
-                            key={quick}
-                            type="button"
-                            onClick={() => setCalories(String(Math.min(10000, kcal + quick)))}
-                            className="press rounded-xl bg-background/60 py-1.5 text-xs font-semibold tabular-nums text-muted-foreground"
-                        >
+                        <Chip key={quick} className="px-2 tabular-nums" onClick={() => setCalories(String(Math.min(10000, kcal + quick)))}>
                             +{quick}
-                        </button>
+                        </Chip>
                     ))}
                 </div>
             </div>
@@ -1217,15 +1206,14 @@ function QuickEntry({
                                 onChange={(event) => setDetails((current) => ({ ...current, [field.key]: clean(event.target.value) }))}
                                 placeholder="–"
                                 aria-label={t('{field} w gramach', { field: field.label })}
-                                className="w-full min-w-0 bg-transparent font-display text-xl font-bold tabular-nums outline-none placeholder:text-muted-foreground/40"
+                                className="w-full min-w-0 bg-transparent num text-xl outline-none placeholder:text-muted-foreground/40"
                             />
                         </label>
                     ))}
                 </div>
             </div>
 
-            <Button type="submit" className="h-12 w-full text-[15px]" disabled={!valid || isSaving}>
-                {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+            <Button type="submit" className="w-full" disabled={!valid} loading={isSaving}>{!isSaving && <Plus className="h-4 w-4" />}
                 {kcal > 0 ? t('Dodaj · {kcal} kcal', { kcal: formatKcal(kcal) }) : t('Dodaj')}
             </Button>
         </form>
