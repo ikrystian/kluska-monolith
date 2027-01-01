@@ -23,11 +23,12 @@ export function estimateMinutes(series: SeriesFormValues[]): number {
 /**
  * Keeps `durationMinutes` in step with the sets. An empty workout is left
  * alone: turning its 60 minutes into 5 on mount would mark the form as changed
- * and keep a stored draft from being restored.
+ * and keep a stored draft from being restored. A finished log (`enabled` off)
+ * keeps the length it really had.
  */
-export function useAutoDuration(form: WorkoutForm) {
+export function useAutoDuration(form: WorkoutForm, enabled = true) {
   const series = form.watch('exerciseSeries');
-  const minutes = series?.length ? estimateMinutes(series) : null;
+  const minutes = enabled && series?.length ? estimateMinutes(series) : null;
 
   useEffect(() => {
     if (minutes !== null && form.getValues('durationMinutes') !== minutes) {

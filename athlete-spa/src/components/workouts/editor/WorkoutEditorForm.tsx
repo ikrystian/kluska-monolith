@@ -44,6 +44,9 @@ interface WorkoutEditorFormProps {
   banner?: ReactNode;
   /** Under the main button: other ways to save. */
   secondaryAction?: ReactNode;
+  /** A finished workout log: no level, estimated length or description; `detailsExtra` goes under the name. */
+  log?: boolean;
+  detailsExtra?: ReactNode;
 }
 
 /** The workout editor: details, exercises with their sets, summary and save. Used for a new workout and an existing one. */
@@ -56,6 +59,8 @@ export function WorkoutEditorForm({
   isSaving,
   banner,
   secondaryAction,
+  log = false,
+  detailsExtra,
 }: WorkoutEditorFormProps) {
   const { toast } = useToast();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
@@ -125,39 +130,45 @@ export function WorkoutEditorForm({
             <Input {...form.register('name')} placeholder={t('np. Full Body A')} />
           </FormFieldWithValidation>
 
-          <FormFieldWithValidation label={t('Poziom')} error={errors.level?.message} required>
-            <SegmentedControl
-              label={t('Poziom')}
-              options={LEVELS}
-              value={form.watch('level')}
-              onChange={level => form.setValue('level', level, { shouldValidate: true, shouldDirty: true })}
-            />
-          </FormFieldWithValidation>
+          {detailsExtra}
 
-          <div className="flex items-center gap-3">
-            <Timer className="h-5 w-5 shrink-0 text-muted-foreground" />
-            <div className="min-w-0">
-              <p className="text-sm font-semibold tabular-nums">≈ {durationMinutes} min</p>
-              <p className="text-xs text-muted-foreground">{t('Szacowany czas — liczony automatycznie z serii i przerw')}</p>
-            </div>
-          </div>
+          {!log && (
+            <>
+              <FormFieldWithValidation label={t('Poziom')} error={errors.level?.message} required>
+                <SegmentedControl
+                  label={t('Poziom')}
+                  options={LEVELS}
+                  value={form.watch('level')}
+                  onChange={level => form.setValue('level', level, { shouldValidate: true, shouldDirty: true })}
+                />
+              </FormFieldWithValidation>
 
-          <Collapsible open={extrasOpen} onOpenChange={setExtrasOpen}>
-            <CollapsibleTrigger asChild>
-              <button type="button" className="press flex min-h-10 w-full items-center justify-between text-left text-sm text-muted-foreground">
-                {t('Opis i zdjęcie (opcjonalne)')}
-                <ChevronDown className={cn('h-4 w-4 transition-transform', extrasOpen && 'rotate-180')} />
-              </button>
-            </CollapsibleTrigger>
-            <CollapsibleContent className="space-y-4 pt-2">
-              <FormFieldWithValidation label={t('Opis')} error={errors.description?.message}>
-                <Textarea {...form.register('description')} placeholder={t('Krótki opis treningu...')} />
-              </FormFieldWithValidation>
-              <FormFieldWithValidation label={t('URL obrazka')} error={errors.imageUrl?.message}>
-                <Input {...form.register('imageUrl')} placeholder="https://..." inputMode="url" />
-              </FormFieldWithValidation>
-            </CollapsibleContent>
-          </Collapsible>
+              <div className="flex items-center gap-3">
+                <Timer className="h-5 w-5 shrink-0 text-muted-foreground" />
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold tabular-nums">≈ {durationMinutes} min</p>
+                  <p className="text-xs text-muted-foreground">{t('Szacowany czas — liczony automatycznie z serii i przerw')}</p>
+                </div>
+              </div>
+
+              <Collapsible open={extrasOpen} onOpenChange={setExtrasOpen}>
+                <CollapsibleTrigger asChild>
+                  <button type="button" className="press flex min-h-10 w-full items-center justify-between text-left text-sm text-muted-foreground">
+                    {t('Opis i zdjęcie (opcjonalne)')}
+                    <ChevronDown className={cn('h-4 w-4 transition-transform', extrasOpen && 'rotate-180')} />
+                  </button>
+                </CollapsibleTrigger>
+                <CollapsibleContent className="space-y-4 pt-2">
+                  <FormFieldWithValidation label={t('Opis')} error={errors.description?.message}>
+                    <Textarea {...form.register('description')} placeholder={t('Krótki opis treningu...')} />
+                  </FormFieldWithValidation>
+                  <FormFieldWithValidation label={t('URL obrazka')} error={errors.imageUrl?.message}>
+                    <Input {...form.register('imageUrl')} placeholder="https://..." inputMode="url" />
+                  </FormFieldWithValidation>
+                </CollapsibleContent>
+              </Collapsible>
+            </>
+          )}
         </div>
       </section>
 

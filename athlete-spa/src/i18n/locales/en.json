@@ -4646,5 +4646,17 @@
   "Usuń plik {name}": "Remove file {name}",
   "Do jednej wiadomości możesz dodać najwyżej {max} plików.": "You can add up to {max} files to one message.",
   "Nie udało się dodać pliku.": "Couldn't add the file.",
-  "Dodaj zdjęcie lub dokument": "Add a photo or document"
+  "Dodaj zdjęcie lub dokument": "Add a photo or document",
+  "Podaj początek treningu.": "Enter the workout's start.",
+  "Koniec treningu musi być późniejszy niż jego początek.": "The end of the workout must be later than its start.",
+  "Podaj koniec treningu.": "Enter the workout's end.",
+  "Koniec musi być później niż początek.": "The end must be later than the start.",
+  "Początek": "Start",
+  "Czas trwania: {minutes} min": "Duration: {minutes} min",
+  "Czas trwania: —": "Duration: —",
+  "Odrzucić zmiany?": "Discard changes?",
+  "Zmiany w tym treningu nie zostaną zapisane.": "Changes to this workout will not be saved.",
+  "Czas nie może być ujemny": "Duration cannot be negative",
+  "Maksymalnie 24 godziny": "Maximum 24 hours",
+  "Edytuj trening": "Edit workout"
 }

@@ -4645,5 +4645,17 @@
   "Usuń plik {name}": "Datei {name} entfernen",
   "Do jednej wiadomości możesz dodać najwyżej {max} plików.": "Du kannst höchstens {max} Dateien pro Nachricht hinzufügen.",
   "Nie udało się dodać pliku.": "Die Datei konnte nicht hinzugefügt werden.",
-  "Dodaj zdjęcie lub dokument": "Foto oder Dokument hinzufügen"
+  "Dodaj zdjęcie lub dokument": "Foto oder Dokument hinzufügen",
+  "Podaj początek treningu.": "Gib den Trainingsbeginn an.",
+  "Koniec treningu musi być późniejszy niż jego początek.": "Das Trainingsende muss nach dem Beginn liegen.",
+  "Podaj koniec treningu.": "Gib das Trainingsende an.",
+  "Koniec musi być później niż początek.": "Das Ende muss nach dem Beginn liegen.",
+  "Początek": "Beginn",
+  "Czas trwania: {minutes} min": "Dauer: {minutes} Min.",
+  "Czas trwania: —": "Dauer: —",
+  "Odrzucić zmiany?": "Änderungen verwerfen?",
+  "Zmiany w tym treningu nie zostaną zapisane.": "Änderungen an diesem Training werden nicht gespeichert.",
+  "Czas nie może być ujemny": "Die Dauer darf nicht negativ sein",
+  "Maksymalnie 24 godziny": "Maximal 24 Stunden",
+  "Edytuj trening": "Training bearbeiten"
 }

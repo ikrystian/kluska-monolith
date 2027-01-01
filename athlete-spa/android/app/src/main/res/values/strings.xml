@@ -3,7 +3,7 @@
     <!-- Polish is the source language; values-en and values-de translate everything but the entries marked translatable="false". The native texts follow the language chosen in the app (AppLocale), not the phone's. -->
     <string name="app_name" translatable="false">Leniwa Kluska</string>
     <string name="title_activity_main" translatable="false">LeniwaKluska</string>
-    <string name="package_name" translatable="false">leniwakluska.com</string>
+    <string name="package_name" translatable="false">pl.leniwakluska.app</string>
     <string name="custom_url_scheme" translatable="false">eniwakluska.com</string>
     <!-- Facebook App ID of the Meta app registered for this app. Instagram asks for it when sharing to Stories (InstagramShare plugin); leave empty to omit it. -->
     <string name="instagram_source_application" translatable="false"></string>

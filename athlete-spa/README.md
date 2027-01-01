@@ -151,7 +151,7 @@ Każdy ekran to osobny chunk (`React.lazy`); eager ładuje się tylko ekran „D
 
 ### Natywne mosty (Android)
 
-Własne wtyczki Capacitora są w `android/app/src/main/java/com/athlete/spa/` i rejestrowane w `MainActivity`:
+Własne wtyczki Capacitora są w `android/app/src/main/java/pl/leniwakluska/app/` i rejestrowane w `MainActivity`:
 
 | Wtyczka | Plik JS | Po co |
 | --- | --- | --- |
@@ -189,7 +189,7 @@ npm run cap:open:android
 `npm run cap:distribute:android` robi całość jednym poleceniem i wysyła APK do Firebase App Distribution. Identyfikator aplikacji Firebase i lista testerów są wpisane na stałe w skrypcie w `package.json`; zmień je tam, jeśli wydajesz build komu innemu.
 
 Dobrze wiedzieć:
-- `applicationId` Androida to `com.athlete.spa` (`android/app/build.gradle`). `appId` w `capacitor.config.ts` (`leniwakluska.com`) jest inny i to `build.gradle` decyduje o paczce w APK.
+- Pakiet aplikacji to `pl.leniwakluska.app`: `namespace` i `applicationId` w `android/app/build.gradle` oraz `package_name` w `strings.xml`. `google-services.json` musi mieć klienta dla tej paczki. `appId` w `capacitor.config.ts` (`leniwakluska.com`) jest inny i nie wpływa na paczkę w APK.
 - `versionName`/`versionCode` w `build.gradle` (`1.0` / `1`) są niezależne od `version` w `package.json`.
 - Klucz podpisujący wydania (`android/release-key.jks`) i `google-services.json` nie są w repozytorium. `export_cert.sh` wyciąga z keystore certyfikat do wgrania w Google Play (ścieżka do `keytool` jest wpisana na stałe).
 

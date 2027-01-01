@@ -3,7 +3,7 @@ import { Capacitor, registerPlugin } from '@capacitor/core';
 /**
  * Health Connect on the phone (Android only): is it there, what may the app
  * read, and one read of a window of days. Native side:
- * android/app/src/main/java/com/athlete/spa/healthconnect.
+ * android/app/src/main/java/pl/leniwakluska/app/healthconnect.
  *
  * The app only reads, and only while it is open. What `readHealthConnectWindow`
  * returns is already shaped for `POST /api/health/ingest`; the caller adds the

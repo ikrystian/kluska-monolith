@@ -7,9 +7,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:612157445461:android:505ddb0428648a6061cbdc",
+        "mobilesdk_app_id": "1:612157445461:android:d23add0307cc3dd161cbdc",
         "android_client_info": {
-          "package_name": "leniwakluska.com"
+          "package_name": "pl.leniwakluska.app"
         }
       },
       "oauth_client": [],

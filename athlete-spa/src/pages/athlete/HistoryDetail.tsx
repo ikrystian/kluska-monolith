@@ -13,6 +13,7 @@ import {
   Lightbulb,
   MapPin,
   MessageSquare,
+  Pencil,
   Repeat,
   RotateCcw,
   Share2,
@@ -26,6 +27,7 @@ import { useDoc, useUser, useCreateDoc } from '@/lib/db-hooks';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { WorkoutRewards } from '@/components/rewards/WorkoutRewards';
 import { IntervalLogDetail } from '@/components/intervals/IntervalLogDetail';
+import { WorkoutLogEditor } from '@/components/history/WorkoutLogEditor';
 import { isIntervalLog } from '@/lib/intervals/session-log';
 import { ActivityRecords } from '@/components/records/ActivityRecords';
 import { storedRecordItems, useWorkoutRecords, workoutRecordItem } from '@/components/records/activity-records';
@@ -84,7 +86,7 @@ export default function HistoryDetailPage() {
   const [isStoryOpen, setIsStoryOpen] = useState(false);
   const [isSavingTemplate, setIsSavingTemplate] = useState(false);
   // Finishing a workout lands here with ?summary=1 so the coach's take opens straight away.
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [isSummaryOpen, setIsSummaryOpen] = useState(() => searchParams.get('summary') === '1');
 
   const handleSummaryOpenChange = (open: boolean) => {
@@ -96,6 +98,16 @@ export default function HistoryDetailPage() {
 
   // A trainer opens an athlete's workout from a notification: same details, minus the owner's own actions.
   const isOwn = !workoutLog || !user || workoutLog.athleteId === user.uid;
+  // Editing lives in the URL (`?edit=1`), so a reload keeps the editor open.
+  const isEditing = isOwn && searchParams.get('edit') === '1';
+  const openEditor = () => setSearchParams(prev => new URLSearchParams([...prev, ['edit', '1']]));
+  const closeEditor = () => {
+    setSearchParams(prev => {
+      const next = new URLSearchParams(prev);
+      next.delete('edit');
+      return next;
+    }, { replace: true });
+  };
   const { data: athlete } = useDoc<UserProfile>('users', isOwn ? null : workoutLog?.athleteId ?? null);
 
   useHeaderTitle(workoutLog?.workoutName);
@@ -349,6 +361,10 @@ export default function HistoryDetailPage() {
     return <IntervalLogDetail log={workoutLog} isOwn={isOwn} athleteName={athlete?.name} />;
   }
 
+  if (isEditing) {
+    return <WorkoutLogEditor log={workoutLog} onDone={closeEditor} />;
+  }
+
   const rawPhoto = workoutLog.photoURL || (workoutLog as unknown as { photoUrl?: string }).photoUrl;
   const photoUrl = rawPhoto ? resolveMediaUrl(rawPhoto) : null;
   // A trainer opens their athletes' workouts here too; what acts on one's own training is the owner's only.
@@ -378,10 +394,15 @@ export default function HistoryDetailPage() {
               </p>
             )}
 
-            <div className="-ml-2.5 mt-auto flex pt-2">
+            <div className="-ml-2.5 mt-auto flex items-center pt-2">
               {isOwn && (
                 <Button onClick={handleShare} variant="ghost" size="icon" aria-label={t('Udostępnij trening')}>
                   <Share2 className="h-4 w-4" />
+                </Button>
+              )}
+              {isOwn && (
+                <Button onClick={openEditor} variant="ghost" className="gap-1.5 px-2.5" aria-label={t('Edytuj trening')}>
+                  <Pencil className="h-4 w-4" /> {t('Edytuj')}
                 </Button>
               )}
               <Button onClick={handleSaveAsTemplate} disabled={isSavingTemplate} variant="ghost" size="icon" aria-label={t('Zapisz jako szablon treningu')}>
