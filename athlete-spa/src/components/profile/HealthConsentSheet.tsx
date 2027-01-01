@@ -57,6 +57,7 @@ export function HealthConsentSheet({
 
   const usage = [
     t('Dane tylko odczytujemy. Niczego nie zapisujemy w {label}.', { label }),
+    t('Pokazujemy je obok Twoich treningów i pomiarów, a na podstawie wagi proponujemy dzienny cel kaloryczny.'),
     t('Nie używamy ich do reklam ani w funkcjach AI.'),
     t('Trener zobaczy je dopiero wtedy, gdy włączysz udostępnianie.'),
     t('Po odłączeniu usuwamy zsynchronizowane dane.'),
@@ -123,7 +124,7 @@ export function HealthConsentSheet({
             className="mt-0.5"
           />
           <label htmlFor="health-consent" className="cursor-pointer text-sm font-medium leading-snug">
-            {t('Zgadzam się na przetwarzanie moich danych o zdrowiu w tym celu')}
+            {t('Zgadzam się na przetwarzanie moich danych o zdrowiu w tych celach')}
           </label>
         </div>
 

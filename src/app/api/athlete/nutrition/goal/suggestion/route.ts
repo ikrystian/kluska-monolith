@@ -4,21 +4,26 @@ import { getRequestUser } from '@/lib/api-auth';
 import { isDiaryDate } from '@/lib/food-diary';
 import { dayKey, daysBetween, shiftDayKey } from '@/lib/gamification/streaks';
 import { getHealthUser, HealthAccessError } from '@/lib/health/access';
+import { hasCurrentConsent } from '@/lib/health/consent';
 import { readBody } from '@/lib/health/read';
 import { connectToDatabase } from '@/lib/mongodb';
 import { BodyMeasurement } from '@/models/BodyMeasurement';
 import { FoodDiaryEntry } from '@/models/FoodDiaryEntry';
+import { HealthProfile } from '@/models/HealthProfile';
 import { NutritionGoal } from '@/models/NutritionGoal';
 import { User } from '@/models/User';
 
 /**
  * Synced weight, only for a caller who may read health data at all (their own
- * SPA token, no guests, feature on). Everyone else gets manual measurements.
+ * SPA token, no guests, feature on) and who accepted the consent text that names
+ * this use. Everyone else gets manual measurements.
  */
 async function syncedWeights(request: NextRequest, userId: string, from: string, to: string) {
   try {
     const healthUser = await getHealthUser(request);
     if (healthUser.id !== userId) return [];
+    const profile = await HealthProfile.findOne({ userId }).select('consent').lean();
+    if (!hasCurrentConsent(profile)) return [];
     const days = await readBody(userId, from, to);
     return days.flatMap(day => (day.weight ? [{ date: day.date, kg: day.weight.value }] : []));
   } catch (error) {

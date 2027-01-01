@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { Capacitor } from '@capacitor/core';
-import { ChartLine, Download, HeartPulse, Loader2, RefreshCw, Smartphone, Trash2, UserCheck } from 'lucide-react';
+import { ChartLine, Download, FileCheck, HeartPulse, Loader2, RefreshCw, Smartphone, Trash2, UserCheck } from 'lucide-react';
 import { Button, type ButtonProps } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
@@ -596,6 +596,9 @@ export function HealthIntegrationsSection() {
 
   const canSync = (google.connected && google.status === 'active') || Boolean(device);
   const lastSync = latestWhen(google.connected ? google.lastSuccessAt : undefined, device?.lastUploadAt);
+  // The consent text changed since it was accepted; connecting the same source again stores the new acceptance.
+  const renewSource: HealthSource | null =
+    !status.consent.required ? null : google.connected ? 'google-health' : device ? 'health-connect' : null;
   const sharingOn = sharingDraft ?? sharing.enabled;
 
   const openConsent = (source: HealthSource) => {
@@ -766,6 +769,16 @@ export function HealthIntegrationsSection() {
         title={t('Dane o zdrowiu')}
         footer={t('Dane o zdrowiu widzisz tylko Ty, dopóki nie włączysz udostępniania trenerowi.')}
       >
+        {renewSource && (
+          <SettingsLinkRow
+            icon={FileCheck}
+            color={C.view}
+            title={t('Odnów zgodę')}
+            description={t('Zmieniła się treść zgody. Dopóki jej nie odnowisz, nie użyjemy wagi z tego źródła do propozycji celu kalorycznego.')}
+            onClick={() => openConsent(renewSource)}
+          />
+        )}
+
         {google.configured && (
           <GoogleHealthRow
             google={google}

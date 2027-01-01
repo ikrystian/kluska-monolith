@@ -9,7 +9,7 @@
 import { hasHealthKeyring } from '@/lib/secret-box';
 
 /** Version of the consent text the user accepts. Bump it whenever that text changes. */
-export const HEALTH_CONSENT_VERSION = '2026-11';
+export const HEALTH_CONSENT_VERSION = '2027-01';
 
 export interface HealthConfig {
   /** `HEALTH_ENABLED`. While `false` every health route answers `not_available`. */
