@@ -351,11 +351,11 @@ export function AchievementsSection({ badges }: { badges: NonNullable<AthletePro
         {shown.map(badge => {
           const Icon = rewardIcon(badge.icon);
           return (
-            <li key={badge.id} className="flex items-center gap-2 rounded-full bg-card py-2 pl-3 pr-4 text-sm font-semibold">
+            <li key={badge.id} className="flex items-center gap-2.5 rounded-full bg-card py-2.5 pl-3.5 pr-5 text-base font-semibold">
               {badge.iconUrl ? (
-                <img src={resolveMediaUrl(badge.iconUrl)} alt="" loading="lazy" className="h-5 w-5 shrink-0 rounded-full object-cover" />
+                <img src={resolveMediaUrl(badge.iconUrl)} alt="" loading="lazy" className="h-8 w-8 shrink-0 rounded-full object-cover" />
               ) : (
-                <Icon className="h-4 w-4 shrink-0 text-primary" />
+                <Icon className="h-6 w-6 shrink-0 text-primary" />
               )}
               {tv(badge.name)}
             </li>
