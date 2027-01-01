@@ -67,11 +67,13 @@ function ProfileSkeleton() {
         <Skeleton className="h-4 w-28" />
       </div>
       <Skeleton className="h-28 rounded-2xl" />
-      <div className="grid grid-cols-2 gap-2.5">
-        <Skeleton className="h-24 rounded-2xl" />
-        <Skeleton className="h-24 rounded-2xl" />
-        <Skeleton className="h-24 rounded-2xl" />
-        <Skeleton className="h-24 rounded-2xl" />
+      <div className="space-y-4">
+        <div className="flex gap-5">
+          <Skeleton className="h-28 flex-1 rounded-2xl" />
+          <Skeleton className="h-28 w-2/5 rounded-2xl" />
+        </div>
+        <Skeleton className="h-16 rounded-2xl" />
+        <Skeleton className="h-16 rounded-2xl" />
       </div>
       <Skeleton className="h-40 rounded-2xl" />
     </div>

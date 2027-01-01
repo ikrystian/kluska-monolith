@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { addDays, format, isAfter, startOfDay, startOfWeek, subMonths } from 'date-fns';
 import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
-import { CalendarCheck, CalendarDays, Dumbbell, Flame, Heart, MapPin, Medal, Star, Target, Trophy, Weight, Zap, type LucideIcon } from 'lucide-react';
+import { CalendarCheck, Flame, Heart, MapPin, Star } from 'lucide-react';
 import { ZoomMark } from '@/components/ui/pill';
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
@@ -10,7 +10,7 @@ import { CountUp, EquatorCard, fmtNumber } from '@/components/dashboard/summary-
 import { ImageLightbox } from '@/components/shared/ImageLightbox';
 import { Progress } from '@/components/ui/progress';
 import { ChartTooltipBox } from '@/components/ui/chart-tooltip';
-import { StatTile } from '@/components/ui/stat';
+import { Stat, StatRow, StatTile } from '@/components/ui/stat';
 import { PostMedia, PostThumbnail } from './PostMedia';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { resolveStoredImageUrl } from '@/lib/upload';
@@ -112,36 +112,57 @@ export function LevelCard({ gamification }: { gamification: AthleteProfileData['
 
 /* ---------- Numbers ---------- */
 
-interface StatDef {
-  icon: LucideIcon;
-  color: string;
-  value: number;
-  digits?: number;
-  unit?: string;
-  label: string;
+/** Tonnes: fewer decimals as the number grows, so it keeps to a third of the screen. */
+function Tonnes({ kg, digits }: { kg: number; digits: number }) {
+  const tons = kg / 1000;
+  return <CountUp value={tons} digits={tons >= 1000 ? 0 : digits} />;
 }
 
+/** The workout count leads; the pace, the streak against its record and the strength results support it. */
 export function StatsGrid({ data }: { data: AthleteProfileData }) {
   const { stats, user } = data;
   const days = (n: number) => pluralForm(n, 'dzień', 'dni', 'dni');
-  const items: StatDef[] = [
-    { icon: Dumbbell, color: 'hsl(var(--chart-1))', value: stats.totalWorkouts, label: pluralForm(stats.totalWorkouts, 'Trening', 'Treningi', 'Treningów') },
-    { icon: Weight, color: 'hsl(var(--chart-2))', value: stats.totalTonnage / 1000, digits: 1, unit: 't', label: t('Podniesiony ciężar') },
-    { icon: Flame, color: 'hsl(var(--primary))', value: stats.currentStreak, unit: days(stats.currentStreak), label: t('Aktualna seria') },
-    { icon: Trophy, color: 'hsl(var(--chart-3))', value: stats.longestStreak, unit: days(stats.longestStreak), label: t('Najdłuższa seria') },
-    { icon: Target, color: 'hsl(var(--chart-1))', value: stats.avgWorkoutsPerWeek, digits: 1, label: t('Treningi na tydzień') },
-    { icon: Zap, color: 'hsl(var(--food))', value: stats.bestWorkoutTonnage / 1000, digits: 2, unit: 't', label: t('Najlepszy trening') },
-    { icon: Medal, color: 'hsl(var(--social))', value: stats.personalRecordsCount, label: pluralForm(stats.personalRecordsCount, 'Rekord', 'Rekordy', 'Rekordów') },
-    { icon: CalendarDays, color: 'hsl(var(--chart-2))', value: user.daysInApp, unit: days(user.daysInApp), label: t('W aplikacji') },
-  ];
+  const streakPercent = stats.longestStreak > 0 ? (stats.currentStreak / stats.longestStreak) * 100 : 0;
 
   return (
     <Section title={t('Statystyki')}>
-      <div className="grid grid-cols-2 gap-2.5">
-        {items.map(({ value, digits, ...stat }, i) => (
-          <StatTile key={i} {...stat} value={<CountUp value={value} digits={digits} />} />
-        ))}
+      <div className="flex items-stretch gap-5 pb-4 pt-1">
+        <Stat size="lg" className="flex-1" label={t('Treningi')} value={<CountUp value={stats.totalWorkouts} />} />
+        <div className="grid w-2/5 shrink-0 grid-cols-1 content-between gap-y-3 border-l border-border pl-4">
+          <Stat size="sm" label={t('Treningi na tydzień')} value={<CountUp value={stats.avgWorkoutsPerWeek} digits={1} />} />
+          <Stat size="sm" label={t('W aplikacji')} value={<CountUp value={user.daysInApp} />} unit={days(user.daysInApp)} />
+        </div>
       </div>
+
+      <div className="border-t border-border py-4">
+        <div className="grid grid-cols-2 gap-x-4">
+          <Stat
+            icon={Flame}
+            color="hsl(var(--primary))"
+            label={t('Aktualna seria')}
+            value={<CountUp value={stats.currentStreak} />}
+            unit={days(stats.currentStreak)}
+          />
+          <Stat
+            className="justify-items-end text-right"
+            label={t('Najdłuższa seria')}
+            value={<CountUp value={stats.longestStreak} />}
+            unit={days(stats.longestStreak)}
+          />
+        </div>
+        {/* Both ends of the bar are written out above it. */}
+        <Progress aria-hidden className="mt-3" value={streakPercent} />
+      </div>
+
+      {/* The next section opens with its own line. */}
+      <StatRow
+        className="border-b-0"
+        items={[
+          { label: t('Podniesiony ciężar'), value: <Tonnes kg={stats.totalTonnage} digits={1} />, unit: 't' },
+          { label: t('Najlepszy trening'), value: <Tonnes kg={stats.bestWorkoutTonnage} digits={2} />, unit: 't' },
+          { label: t('Rekordy'), value: <CountUp value={stats.personalRecordsCount} /> },
+        ]}
+      />
     </Section>
   );
 }
