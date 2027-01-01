@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'leniwakluska.com',
+  appId: 'com.athlete.spa',
   appName: 'LeniwaKluska',
   webDir: 'dist',
   // Match @color/splash_background so Android's WebView doesn't flash white before the first paint.

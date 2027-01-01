@@ -7,9 +7,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:612157445461:android:d23add0307cc3dd161cbdc",
+        "mobilesdk_app_id": "1:612157445461:android:71098531e03c54cc61cbdc",
         "android_client_info": {
-          "package_name": "pl.leniwakluska.app"
+          "package_name": "com.athlete.spa"
         }
       },
       "oauth_client": [],

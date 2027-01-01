@@ -189,7 +189,7 @@ npm run cap:open:android
 `npm run cap:distribute:android` robi całość jednym poleceniem i wysyła APK do Firebase App Distribution. Identyfikator aplikacji Firebase i lista testerów są wpisane na stałe w skrypcie w `package.json`; zmień je tam, jeśli wydajesz build komu innemu.
 
 Dobrze wiedzieć:
-- Pakiet aplikacji to `pl.leniwakluska.app`: `namespace` i `applicationId` w `android/app/build.gradle` oraz `package_name` w `strings.xml`. `google-services.json` musi mieć klienta dla tej paczki. `appId` w `capacitor.config.ts` (`leniwakluska.com`) jest inny i nie wpływa na paczkę w APK.
+- Pakiet aplikacji (Play) to `com.athlete.spa`: `applicationId` w `android/app/build.gradle`, `package_name` w `strings.xml` oraz `appId` w `capacitor.config.ts`. `google-services.json` musi mieć klienta dla tej paczki. `namespace` (`pl.leniwakluska.app`) to pakiet kodu Java i nie wpływa na identyfikator w Play.
 - `versionName`/`versionCode` w `build.gradle` (`1.0` / `1`) są niezależne od `version` w `package.json`.
 - Klucz podpisujący wydania (`android/release-key.jks`) i `google-services.json` nie są w repozytorium. `export_cert.sh` wyciąga z keystore certyfikat do wgrania w Google Play (ścieżka do `keytool` jest wpisana na stałe).
 

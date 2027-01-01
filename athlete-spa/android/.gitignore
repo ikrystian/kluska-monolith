@@ -106,3 +106,4 @@ app/src/main/res/xml/config.xml
 # Signing keys stay off git (export_cert.sh expects android/release-key.jks locally)
 *.jks
 *.keystore
+keystore.properties

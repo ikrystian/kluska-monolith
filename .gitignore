@@ -52,3 +52,6 @@ bun.lock
 
 # Kopie zapasowe bazy (dane osobowe)
 backups/
+
+# Windows download markers copied from NTFS (invalid filenames on Windows)
+*:Zone.Identifier
