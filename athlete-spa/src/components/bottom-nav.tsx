@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { CalendarDays, Dumbbell, House, Menu, MessageCircle, Plus, Users, UtensilsCrossed, type AppIcon } from '@/components/icons';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { CalendarDays, Dumbbell, House, Menu, MessageCircle, Plus, Users, UtensilsCrossed, X, type AppIcon } from '@/components/icons';
 import { motion } from 'framer-motion';
 import { useUnreadChatCount } from '@/components/chat/hooks/useConversations';
 import { QuickAddSheet } from '@/components/quick-add-sheet';
@@ -25,19 +25,27 @@ interface TabLinkProps {
   count?: number;
   /** Full name for screen readers when the label alone doesn't say it all. */
   ariaLabel?: string;
+  /** Replaces the navigation when the tab is tapped while already active. */
+  onReselect?: () => void;
 }
 
-function TabLink({ href, label, icon: Icon, isActive, dot, count = 0, ariaLabel }: TabLinkProps) {
+function TabLink({ href, label, icon: Icon, isActive, dot, count = 0, ariaLabel, onReselect }: TabLinkProps) {
   return (
     <Link
       to={href}
-      onClick={() => haptic('tap')}
+      onClick={event => {
+        haptic('tap');
+        if (isActive && onReselect) {
+          event.preventDefault();
+          onReselect();
+        }
+      }}
       aria-label={ariaLabel}
       aria-current={isActive ? 'page' : undefined}
       data-tab-key={href}
       className={cn(
         'relative flex h-full min-w-0 flex-col items-center justify-center gap-1 press',
-        isActive ? 'text-foreground' : 'text-muted-foreground'
+        isActive ? 'text-primary' : 'text-muted-foreground'
       )}
     >
       {isActive && (
@@ -45,7 +53,7 @@ function TabLink({ href, label, icon: Icon, isActive, dot, count = 0, ariaLabel 
           layoutId="tab-indicator"
           data-tab-indicator
           transition={{ type: 'spring', stiffness: 500, damping: 38 }}
-          className="absolute inset-x-3 top-0 h-[2px] bg-foreground"
+          className="absolute inset-x-3 top-0 h-[2px] bg-primary"
         />
       )}
       <span className="relative grid h-7 place-items-center">
@@ -66,6 +74,7 @@ function TabLink({ href, label, icon: Icon, isActive, dot, count = 0, ariaLabel 
 
 export function BottomNav() {
   const { pathname, search } = useLocation();
+  const navigate = useNavigate();
   const [addOpen, setAddOpen] = useState(false);
   const isTablet = useIsTablet();
   const { unreadCount: unreadUpdates } = useProductUpdates();
@@ -95,6 +104,13 @@ export function BottomNav() {
                 : !isTablet && menuActive ? '/athlete/menu'
                   : null;
   useParticleMorph(navRef, particlesRef, activeTab);
+
+  // The menu tab is a toggle: a second tap returns to the screen it was opened from.
+  const closeMenu = () => {
+    // Opened directly (deep link, app start) there is nothing to go back to.
+    if (window.history.state?.idx > 0) navigate(-1);
+    else navigate('/athlete/dashboard', { replace: true });
+  };
 
   if (isActiveWorkoutSession) {
     return null;
@@ -156,7 +172,15 @@ export function BottomNav() {
           {isTablet ? (
             <TabLink href="/athlete/history" label={t('Historia')} icon={CalendarDays} isActive={historyActive} />
           ) : (
-            <TabLink href="/athlete/menu" label={t('Menu')} icon={Menu} isActive={menuActive} dot={unreadUpdates > 0} />
+            <TabLink
+              href="/athlete/menu"
+              label={t('Menu')}
+              icon={menuActive ? X : Menu}
+              isActive={menuActive}
+              dot={!menuActive && unreadUpdates > 0}
+              ariaLabel={menuActive ? t('Zamknij: {label}', { label: t('Menu') }) : undefined}
+              onReselect={closeMenu}
+            />
           )}
         </div>
       </nav>

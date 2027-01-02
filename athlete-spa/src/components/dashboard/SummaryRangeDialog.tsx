@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { endOfDay, format, parseISO, startOfDay, startOfMonth, startOfYear, subDays } from 'date-fns';
+import { differenceInCalendarDays, endOfDay, format, parseISO, startOfDay, startOfMonth, startOfYear, subDays } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -49,6 +49,14 @@ export function rangeLabel(range: SummaryRange): string {
   if (preset) return preset.label;
   const fmt = (d: Date) => formatDate(d, 'd MMM yyyy');
   return range.from ? `${fmt(range.from)} – ${fmt(range.to)}` : t('do {date}', { date: fmt(range.to) });
+}
+
+/** "4 gru – 2 sty"; the year shows once the range is a year long or ended in another one. `null` without a start. */
+export function rangeDates({ from, to }: SummaryRange): string | null {
+  if (!from) return null;
+  const pattern = differenceInCalendarDays(to, from) >= 366 || to.getFullYear() !== new Date().getFullYear() ? 'd MMM yy' : 'd MMM';
+  const [start, end] = [formatDate(from, pattern), formatDate(to, pattern)];
+  return start === end ? start : `${start} – ${end}`;
 }
 
 const toInputValue = (d: Date | null) => (d ? format(d, 'yyyy-MM-dd') : '');

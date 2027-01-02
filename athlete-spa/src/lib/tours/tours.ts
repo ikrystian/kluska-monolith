@@ -343,7 +343,7 @@ export const TOURS: TourDef[] = [
       {
         target: 'you-summary',
         title: t('Podsumowanie'),
-        body: t('Treningi, kilometry i tony z wybranego okresu. Zakres zmienisz przyciskiem przy nagłówku.'),
+        body: t('Treningi, kilometry i tony z wybranego okresu. Dotknij liczby, aby zobaczyć ją na wykresie.'),
       },
       {
         target: 'you-profile',

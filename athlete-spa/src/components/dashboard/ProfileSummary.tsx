@@ -1,26 +1,23 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { differenceInCalendarDays, format, parseISO } from 'date-fns';
-import { Activity, CalendarDays, CalendarRange, ChevronDown, Dumbbell, Flame, Footprints, Layers, Medal, Mountain, Repeat, Scale, Timer, Trophy } from '@/components/icons';
+import { Activity, CalendarRange } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { presetRange, rangeLabel, SummaryRangeDialog, type RangePreset, type SummaryRange } from '@/components/dashboard/SummaryRangeDialog';
+import { presetRange, rangeDates, rangeLabel, SummaryRangeDialog, type RangePreset, type SummaryRange } from '@/components/dashboard/SummaryRangeDialog';
 import {
-  ActivityTrend,
-  CountUp,
-  EQUATOR_KM,
-  EquatorCard,
+  ActivityOverview,
+  EquatorTile,
   SUMMARY_COLORS,
   TimeSplit,
   fmtNumber,
   type ActivityEntry,
 } from '@/components/dashboard/summary-visuals';
-import { TankCard, tonsToTanks } from '@/components/dashboard/TankCard';
+import { TankTile } from '@/components/dashboard/TankTile';
 import { SegmentedControl } from '@/components/ui/segmented';
-import { Stat, StatTile } from '@/components/ui/stat';
 import { EmptyState, SectionAction, SectionHeader } from '@/components/ui/section';
 import { RUN_LIST_OMIT, useCollection, useUser } from '@/lib/db-hooks';
 import { haptic } from '@/lib/haptics';
-import { formatDecimal, plural, pluralForm, t } from '@/i18n';
+import { plural, t } from '@/i18n';
 import type { BodyMeasurement, PersonalRecord, RunningSession, StravaActivity, WorkoutLog } from '@/lib/types';
 import { LoadError } from '@/components/ui/states';
 
@@ -45,12 +42,6 @@ function fmtPace(minPerKm: number): string {
   return `${Math.floor(totalSeconds / 60)}:${String(totalSeconds % 60).padStart(2, '0')}`;
 }
 
-/** Short ratio for the hero notes; tiny-but-nonzero values don't round down to 0. */
-function fmtRatio(value: number): string {
-  if (value > 0 && value < 0.01) return `< ${formatDecimal(0.01, 2)}`;
-  return fmtNumber(value, value < 1 ? 2 : 1);
-}
-
 const dayKey = (date: string | Date) => format(new Date(date), 'yyyy-MM-dd');
 
 /** Longest run of consecutive calendar days present in `keys` (yyyy-MM-dd). */
@@ -72,43 +63,49 @@ function longestStreak(keys: Set<string>): number {
 
 type DetailTab = 'running' | 'strength' | 'form';
 
-const DETAIL_TABS: { key: DetailTab; label: string; color: string }[] = [
+const DETAIL_TABS: { key: DetailTab; label: string; color?: string }[] = [
   { key: 'running', label: t('Bieganie'), color: SUMMARY_COLORS.running },
   { key: 'strength', label: t('Siłownia'), color: SUMMARY_COLORS.strength },
-  { key: 'form', label: t('Forma'), color: SUMMARY_COLORS.workouts },
+  { key: 'form', label: t('Forma') },
 ];
 
-/** Detailed numbers, one discipline at a time, so the page stays short. */
-const StatTabs = ({
-  active,
-  onChange,
-  children,
-}: {
-  active: DetailTab;
-  onChange: (tab: DetailTab) => void;
-  children: ReactNode;
-}) => (
-  <section className="rounded-2xl bg-card p-4">
-    <SegmentedControl
-      label={t('Szczegóły')}
-      options={DETAIL_TABS.map(tab => ({ value: tab.key, label: tab.label, dot: tab.color }))}
-      value={active}
-      onChange={tab => {
-        haptic('tap');
-        onChange(tab);
-      }}
-    />
-    <div key={active} className="mt-4 grid animate-fade-in grid-cols-2 gap-x-4 gap-y-4">
-      {children}
+/** One line of the details: what it is on the left, the number on the right. */
+function DetailRow({ label, hint, value, unit, isLoading }: { label: string; hint?: string; value: ReactNode; unit?: string; isLoading: boolean }) {
+  return (
+    <div className="flex min-h-14 items-center justify-between gap-4 border-b border-border py-2.5 last:border-b-0">
+      <dt className="min-w-0 text-sm font-semibold">
+        {label}
+        {hint && !isLoading && <span className="mt-0.5 block text-xs font-normal text-muted-foreground">{hint}</span>}
+      </dt>
+      <dd className="min-w-0 max-w-[60%] shrink-0 text-right">
+        {isLoading ? (
+          <Skeleton className="h-6 w-16" />
+        ) : typeof value === 'string' || typeof value === 'number' ? (
+          <span className="num whitespace-nowrap text-[1.625rem]">
+            {value}
+            {unit && <span className="ml-1 font-body text-xs font-semibold text-muted-foreground">{unit}</span>}
+          </span>
+        ) : (
+          value
+        )}
+      </dd>
     </div>
-  </section>
-);
+  );
+}
 
 /* ---------- Range memory ---------- */
 
 const RANGE_KEY = 'athlete-spa:summary-range';
 const DEFAULT_PRESET: Exclude<RangePreset, 'custom'> = 'month';
 const STORED_PRESETS: Exclude<RangePreset, 'custom'>[] = ['7d', '30 dni', 'month', 'year', 'all'];
+
+const PERIOD_OPTIONS: { value: Exclude<RangePreset, 'custom'>; label: string }[] = [
+  { value: '7d', label: t('7 dni') },
+  { value: '30 dni', label: t('30 dni') },
+  { value: 'month', label: t('Miesiąc') },
+  { value: 'year', label: t('Rok') },
+  { value: 'all', label: t('Wszystko') },
+];
 
 /** The preset picked last time, so the profile opens on the period this athlete cares about. */
 function initialRange(): SummaryRange {
@@ -134,9 +131,10 @@ function rememberRange(range: SummaryRange) {
 /* ---------- Main component ---------- */
 
 /**
- * "Profile card" style summary of the athlete's activity in a chosen date range:
- * running distance, lifted tonnage, workout count and supporting stats.
- * The period is remembered, so the profile opens on the one this athlete
+ * Summary of the athlete's activity in a chosen period: three headline numbers
+ * that switch the chart under them, time by discipline, two comparisons and the
+ * details of one discipline at a time. It lies straight on the background, split
+ * by hairlines; only the comparisons are tiles. The period is remembered, so the profile opens on the one this athlete
  * cares about.
  */
 export function ProfileSummary() {
@@ -273,10 +271,7 @@ export function ProfileSummary() {
   }, [workoutLogs, runningSessions, stravaActivities, measurements]);
 
   const strengthTime = fmtDuration(summary.workoutMinutes);
-  const runTime = fmtDuration(summary.runMinutes);
   const isEmpty = !isLoading && summary.workoutCount === 0 && summary.runCount === 0;
-
-  const equatorPct = (summary.runKm / EQUATOR_KM) * 100;
 
   if (failed) {
     return (
@@ -294,53 +289,34 @@ export function ProfileSummary() {
   }
 
   return (
-    <div className="space-y-3">
+    <div>
       <SectionHeader
+        // On a narrow phone the dates wrap, not the title.
+        className="[&>div]:shrink-0"
         title={t('Podsumowanie')}
         action={
-          <SectionAction onClick={() => setDialogOpen(true)} aria-label={t('Zakres podsumowania: {range}. Zmień', { range: rangeLabel(range) })}>
-            <CalendarRange className="h-3.5 w-3.5 text-primary" />
-            {rangeLabel(range)}
-            <ChevronDown className="h-3.5 w-3.5" />
+          <SectionAction className="min-w-0 shrink text-right" onClick={() => setDialogOpen(true)} aria-label={t('Zakres podsumowania: {range}. Zmień', { range: rangeLabel(range) })}>
+            <CalendarRange className="h-3.5 w-3.5 shrink-0 text-primary" />
+            {rangeDates(range) ?? t('Własny zakres')}
           </SectionAction>
         }
       />
 
-      {/* Headline numbers */}
-      <section className="grid grid-cols-2 gap-2.5">
-        <StatTile
-          size="lg"
-          className="row-span-4"
-          valueColor="hsl(var(--volt))"
-          label={t('Treningi')}
-          icon={Activity}
-          color="hsl(var(--volt))"
-          value={<CountUp value={summary.workoutCount + summary.runCount} />}
-          hint={plural(summary.activeDays, 'aktywny dzień', 'aktywne dni', 'aktywnych dni')}
-          isLoading={isLoading}
-        />
-        <StatTile
-          label={t('Kilometry')}
-          icon={Footprints}
-          color={SUMMARY_COLORS.running}
-          value={<CountUp value={summary.runKm} digits={1} />}
-          unit="km"
-          hint={equatorPct >= 100 ? t('{count}× równik', { count: fmtNumber(equatorPct / 100, 2) }) : t('{percent}% równika', { percent: fmtRatio(equatorPct) })}
-          isLoading={isLoading}
-        />
-        <StatTile
-          label={t('Objętość')}
-          icon={Dumbbell}
-          color={SUMMARY_COLORS.strength}
-          value={<CountUp value={summary.tons} digits={1} />}
-          unit="t"
-          hint={`${fmtRatio(tonsToTanks(summary.tons))} × T-55`}
-          isLoading={isLoading}
-        />
-      </section>
+      <SegmentedControl
+        size="sm"
+        fill
+        label={t('Okres')}
+        options={PERIOD_OPTIONS}
+        value={range.preset === 'custom' ? null : range.preset}
+        onChange={preset => {
+          haptic('tap');
+          setRange(presetRange(preset));
+        }}
+      />
 
       {isEmpty ? (
         <EmptyState
+          className="mt-4"
           icon={Activity}
           title={t('Brak aktywności')}
           description={t('Brak aktywności w wybranym okresie.')}
@@ -351,91 +327,94 @@ export function ProfileSummary() {
           }
         />
       ) : (
-        <>
-          <ActivityTrend entries={summary.entries} from={range.from} to={range.to} isLoading={isLoading} />
+        <div className="mt-4 space-y-5">
+          <ActivityOverview
+            entries={summary.entries}
+            totals={{ sessions: summary.workoutCount + summary.runCount, km: summary.runKm, tons: summary.tons }}
+            hints={{
+              sessions: plural(summary.activeDays, 'aktywny dzień', 'aktywne dni', 'aktywnych dni'),
+              km: plural(summary.runCount, 'bieg', 'biegi', 'biegów'),
+              tons: plural(summary.sets, 'seria', 'serie', 'serii'),
+            }}
+            from={range.from}
+            to={range.to}
+            isLoading={isLoading}
+          />
 
-          <TimeSplit strengthMinutes={summary.workoutMinutes} runMinutes={summary.runMinutes} formatMinutes={fmtDurationText} />
+          {isLoading ? (
+            <Skeleton className="h-[5.25rem] w-full" />
+          ) : (
+            <TimeSplit strengthMinutes={summary.workoutMinutes} runMinutes={summary.runMinutes} formatMinutes={fmtDurationText} />
+          )}
 
-          {/* Fun comparisons */}
-          <EquatorCard km={summary.runKm} isLoading={isLoading} />
-          <TankCard tons={summary.tons} isLoading={isLoading} />
+          <div className="grid grid-cols-2 gap-x-2.5">
+            <EquatorTile km={summary.runKm} isLoading={isLoading} />
+            <TankTile tons={summary.tons} isLoading={isLoading} />
+          </div>
 
-          {/* Detailed stats */}
-          <StatTabs active={detailTab} onChange={setDetailTab}>
-            {detailTab === 'running' && (
-              <>
-            <Stat size="sm" label={t('Biegi')} icon={Footprints} color={SUMMARY_COLORS.running} value={summary.runCount} hint={t('{time} w biegu', { time: `${runTime.value} ${runTime.unit}` })} isLoading={isLoading} />
-            <Stat size="sm" label={t('Śr. tempo')} icon={Timer} color={SUMMARY_COLORS.running} value={fmtPace(summary.avgPace)} unit="/km" isLoading={isLoading} />
-            <Stat size="sm" label={t('Najdłuższy bieg')} icon={Flame} color={SUMMARY_COLORS.running} value={fmtNumber(summary.longestRunKm, 2)} unit="km" isLoading={isLoading} />
-            <Stat size="sm" label={t('Przewyższenie')} icon={Mountain} color={SUMMARY_COLORS.running} value={fmtNumber(summary.elevation)} unit="m" hint={t('ze Stravy')} isLoading={isLoading} />
-              </>
-            )}
-            {detailTab === 'strength' && (
-              <>
-            <Stat size="sm" label={t('Serie')} icon={Layers} color={SUMMARY_COLORS.strength} value={fmtNumber(summary.sets)} hint={`${fmtNumber(summary.reps)} ${pluralForm(summary.reps, 'powtórzenie', 'powtórzenia', 'powtórzeń')}`} isLoading={isLoading} />
-            <Stat size="sm" label={t('Czas na siłowni')} icon={Dumbbell} color={SUMMARY_COLORS.strength} value={strengthTime.value} unit={strengthTime.unit} hint={plural(summary.workoutCount, 'trening', 'treningi', 'treningów')} isLoading={isLoading} />
-            <div className="col-span-2 flex items-center gap-3 rounded-xl border border-border/40 bg-secondary/60 p-3">
-              <span
-                className="grid h-9 w-9 shrink-0 place-items-center"
-                style={{ color: SUMMARY_COLORS.strength }}
-              >
-                <Medal className="h-4 w-4" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="text-[11px] font-medium text-muted-foreground">{t('Ulubione ćwiczenie')}</p>
-                {isLoading ? (
-                  <Skeleton className="mt-1 h-5 w-32" />
-                ) : summary.topExercise ? (
-                  <p className="truncate font-headline text-base font-bold tracking-tight">{summary.topExercise.name}</p>
-                ) : (
-                  <p className="text-sm text-muted-foreground">{t('Brak treningów siłowych')}</p>
-                )}
-              </div>
-              {!isLoading && summary.topExercise && (
-                <p className="flex shrink-0 items-center gap-1 text-xs tabular-nums text-muted-foreground">
-                  <Repeat className="h-3 w-3" />
-                  {plural(summary.topExercise.sets, 'seria', 'serie', 'serii')}
-                  {summary.topExercise.volume > 0 && ` · ${fmtNumber(summary.topExercise.volume / 1000, 1)} t`}
-                </p>
+          <div>
+            <SegmentedControl
+              label={t('Szczegóły')}
+              options={DETAIL_TABS.map(tab => ({ value: tab.key, label: tab.label, dot: tab.color }))}
+              value={detailTab}
+              onChange={tab => {
+                haptic('tap');
+                setDetailTab(tab);
+              }}
+            />
+            <dl key={detailTab} className="mt-1 animate-fade-in">
+              {detailTab === 'running' && (
+                <>
+                  <DetailRow label={t('Biegi')} hint={t('{time} w biegu', { time: fmtDurationText(summary.runMinutes) })} value={summary.runCount} isLoading={isLoading} />
+                  <DetailRow label={t('Śr. tempo')} value={fmtPace(summary.avgPace)} unit="/km" isLoading={isLoading} />
+                  <DetailRow label={t('Najdłuższy bieg')} value={fmtNumber(summary.longestRunKm, 2)} unit="km" isLoading={isLoading} />
+                  <DetailRow label={t('Przewyższenie')} hint={t('ze Stravy')} value={fmtNumber(summary.elevation)} unit="m" isLoading={isLoading} />
+                </>
               )}
-            </div>
-              </>
-            )}
-            {detailTab === 'form' && (
-              <>
-            <Stat
-              size="sm"
-              label={t('Aktywne dni')}
-              icon={CalendarDays}
-              color={SUMMARY_COLORS.workouts}
-              value={summary.activeDays}
-              hint={t('najdłuższa seria: {days}', { days: plural(summary.bestStreak, 'dzień', 'dni', 'dni') })}
-              isLoading={isLoading}
-            />
-            <Stat
-              size="sm"
-              label={t('Nowe rekordy')}
-              icon={Trophy}
-              color={SUMMARY_COLORS.workouts}
-              value={personalRecords?.length ?? 0}
-              hint={t('rekordy osobiste')}
-              isLoading={recordsLoading}
-            />
-            <Stat
-              size="sm"
-              label={t('Zmiana wagi')}
-              icon={Scale}
-              color={SUMMARY_COLORS.workouts}
-              className="col-span-2"
-              value={summary.weightChange === null ? '—' : `${summary.weightChange > 0 ? '+' : summary.weightChange < 0 ? '−' : ''}${fmtNumber(Math.abs(summary.weightChange), 1)}`}
-              unit={summary.weightChange === null ? undefined : 'kg'}
-              hint={summary.weightChange === null ? t('za mało pomiarów') : t('pierwszy → ostatni pomiar')}
-              isLoading={measurementsLoading}
-            />
-              </>
-            )}
-          </StatTabs>
-        </>
+              {detailTab === 'strength' && (
+                <>
+                  <DetailRow label={t('Czas na siłowni')} hint={plural(summary.workoutCount, 'trening', 'treningi', 'treningów')} value={strengthTime.value} unit={strengthTime.unit} isLoading={isLoading} />
+                  <DetailRow label={t('Serie')} value={fmtNumber(summary.sets)} isLoading={isLoading} />
+                  <DetailRow label={t('Powtórzenia')} value={fmtNumber(summary.reps)} isLoading={isLoading} />
+                  <DetailRow
+                    label={t('Ulubione ćwiczenie')}
+                    hint={
+                      summary.topExercise
+                        ? `${plural(summary.topExercise.sets, 'seria', 'serie', 'serii')}${summary.topExercise.volume > 0 ? ` · ${fmtNumber(summary.topExercise.volume / 1000, 1)} t` : ''}`
+                        : undefined
+                    }
+                    value={
+                      summary.topExercise ? (
+                        <span className="line-clamp-2 break-words text-[15px] font-bold leading-snug">{summary.topExercise.name}</span>
+                      ) : (
+                        <span className="text-sm text-muted-foreground">{t('Brak treningów siłowych')}</span>
+                      )
+                    }
+                    isLoading={isLoading}
+                  />
+                </>
+              )}
+              {detailTab === 'form' && (
+                <>
+                  <DetailRow
+                    label={t('Aktywne dni')}
+                    hint={t('najdłuższa seria: {days}', { days: plural(summary.bestStreak, 'dzień', 'dni', 'dni') })}
+                    value={summary.activeDays}
+                    isLoading={isLoading}
+                  />
+                  <DetailRow label={t('Nowe rekordy')} hint={t('rekordy osobiste')} value={personalRecords?.length ?? 0} isLoading={recordsLoading} />
+                  <DetailRow
+                    label={t('Zmiana wagi')}
+                    hint={summary.weightChange === null ? t('za mało pomiarów') : t('pierwszy → ostatni pomiar')}
+                    value={summary.weightChange === null ? '–' : `${summary.weightChange > 0 ? '+' : summary.weightChange < 0 ? '−' : ''}${fmtNumber(Math.abs(summary.weightChange), 1)}`}
+                    unit={summary.weightChange === null ? undefined : 'kg'}
+                    isLoading={measurementsLoading}
+                  />
+                </>
+              )}
+            </dl>
+          </div>
+        </div>
       )}
 
       <SummaryRangeDialog open={dialogOpen} onOpenChange={setDialogOpen} value={range} onApply={setRange} />

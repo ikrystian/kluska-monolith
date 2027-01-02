@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   differenceInCalendarDays,
   differenceInCalendarMonths,
@@ -17,9 +17,10 @@ import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
 import { Globe2 } from '@/components/icons';
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
 import { Skeleton } from '@/components/ui/skeleton';
-import { SegmentedControl } from '@/components/ui/segmented';
 import { NoData } from '@/components/ui/states';
-import { formatDate, localeTag, pluralForm, t } from '@/i18n';
+import { haptic } from '@/lib/haptics';
+import { cn } from '@/lib/utils';
+import { formatDate, localeTag, pluralForm, t, tx } from '@/i18n';
 
 /* ---------- Constants & colour identity ---------- */
 
@@ -30,7 +31,8 @@ export const EQUATOR_KM = 40_075;
 export const SUMMARY_COLORS = {
   running: 'hsl(var(--run))',
   strength: 'hsl(var(--strength))',
-  workouts: 'hsl(var(--primary))',
+  // Neutral result colour: the orange of --primary reads as strength next to it.
+  workouts: 'hsl(var(--volt))',
 } as const;
 
 /* ---------- Formatting ---------- */
@@ -89,10 +91,10 @@ export function CountUp({ value, digits = 0 }: { value: number; digits?: number 
 
 /* ---------- Equator ---------- */
 
-function EquatorGlobe({ fraction }: { fraction: number }) {
+function EquatorGlobe({ fraction, className = 'h-28 w-28' }: { fraction: number; className?: string }) {
   const progress = Math.min(1, fraction);
   return (
-    <svg viewBox="0 0 120 120" className="h-28 w-28 shrink-0" aria-hidden>
+    <svg viewBox="0 0 120 120" className={cn('shrink-0', className)} aria-hidden>
       <circle cx="60" cy="60" r="50" className="fill-secondary stroke-border" strokeWidth="1.5" />
       {/* meridians & parallels */}
       <ellipse cx="60" cy="60" rx="22" ry="50" fill="none" className="stroke-border" strokeWidth="1" />
@@ -109,7 +111,7 @@ function EquatorGlobe({ fraction }: { fraction: number }) {
         fill="none"
         stroke={SUMMARY_COLORS.running}
         strokeWidth="4"
-        strokeLinecap="round"
+        strokeLinecap={progress > 0 ? 'round' : 'butt'}
         pathLength={100}
         strokeDasharray={`${Math.max(progress * 100, progress > 0 ? 1.5 : 0)} 100`}
         transform="rotate(180 60 60)"
@@ -152,6 +154,54 @@ export function EquatorCard({ km, isLoading }: { km: number; isLoading: boolean 
   );
 }
 
+/* ---------- Comparison tiles ---------- */
+
+/**
+ * Half-width tile: a drawing, a number with its noun, what is still missing.
+ * It takes three rows of the grid it stands in, so two tiles keep them level.
+ */
+export function ComparisonTile({ art, headline, note, isLoading }: { art: ReactNode; headline: ReactNode; note: ReactNode; isLoading: boolean }) {
+  return (
+    <div className="row-span-3 grid min-w-0 grid-cols-1 grid-rows-subgrid gap-y-0 rounded-2xl bg-card p-4">
+      <div className="flex h-20 items-end">{art}</div>
+      {isLoading ? (
+        <Skeleton className="mt-3 h-12 w-24" />
+      ) : (
+        <p className="mt-3 text-sm font-semibold leading-snug">{headline}</p>
+      )}
+      {isLoading ? <Skeleton className="mt-1.5 h-4 w-full" /> : <p className="mt-1.5 text-xs leading-snug text-muted-foreground">{note}</p>}
+    </div>
+  );
+}
+
+/** The number of a `ComparisonTile`, on its own line above the noun. */
+export const ComparisonNumber = ({ children }: { children: ReactNode }) => <span className="num mb-1 block text-[2.25rem]">{children}</span>;
+
+/** Distance run in the period, measured against the equator. */
+export function EquatorTile({ km, isLoading }: { km: number; isLoading: boolean }) {
+  const fraction = km / EQUATOR_KM;
+  const laps = Math.floor(fraction * 100) / 100;
+  const number = <ComparisonNumber>{fraction >= 1 ? fmtNumber(laps, 2) : `${fmtSmart(fraction * 100)}%`}</ComparisonNumber>;
+
+  let headline: ReactNode;
+  if (fraction < 1) headline = <>{number} {t('długości równika')}</>;
+  else if (Number.isInteger(laps)) headline = <>{number} {pluralForm(laps, 'okrążenie równika', 'okrążenia równika', 'okrążeń równika')}</>;
+  else headline = tx('{count} okrążenia równika', { count: number });
+
+  return (
+    <ComparisonTile
+      isLoading={isLoading}
+      art={<EquatorGlobe fraction={isLoading ? 0 : fraction} className="h-20 w-20" />}
+      headline={headline}
+      note={
+        fraction >= 1
+          ? t('{km} km przy {total} km obwodu', { km: fmtNumber(km, 0), total: fmtNumber(EQUATOR_KM) })
+          : t('zostało {km} km do pełnego okrążenia', { km: fmtNumber(Math.max(0, EQUATOR_KM - km), 0) })
+      }
+    />
+  );
+}
+
 /* ---------- Time split ---------- */
 
 export function TimeSplit({
@@ -171,28 +221,26 @@ export function TimeSplit({
   ].filter(p => p.minutes > 0);
 
   return (
-    <div className="rounded-2xl bg-card p-4">
+    <div className="rule pt-4">
       <div className="flex items-baseline justify-between gap-2">
         <p className="eyebrow">{t('Czas aktywności')}</p>
         <p className="num text-2xl">{formatMinutes(total)}</p>
       </div>
-      <div className="mt-3 flex h-3 gap-0.5 overflow-hidden rounded-full">
+      <div className="mt-2.5 flex h-2 gap-0.5" aria-hidden>
         {parts.map(p => (
           <div
             key={p.label}
-            className="h-full first:rounded-l-full last:rounded-r-full"
-            style={{ width: `${(p.minutes / total) * 100}%`, backgroundColor: p.color }}
+            className="h-full min-w-1 rounded-[2px] first:rounded-l-full last:rounded-r-full"
+            style={{ flexGrow: p.minutes, flexBasis: 0, backgroundColor: p.color }}
           />
         ))}
       </div>
-      <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-1">
+      <div className="mt-2.5 flex flex-wrap justify-between gap-x-4 gap-y-1">
         {parts.map(p => (
           <p key={p.label} className="flex items-center gap-1.5 text-xs">
-            <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: p.color }} />
+            <span aria-hidden className="h-2 w-2 rounded-full" style={{ backgroundColor: p.color }} />
             <span className="font-semibold">{p.label}</span>
-            <span className="tabular-nums text-muted-foreground">
-              {formatMinutes(p.minutes)} · {Math.round((p.minutes / total) * 100)}%
-            </span>
+            <span className="tabular-nums text-muted-foreground">{formatMinutes(p.minutes)}</span>
           </p>
         ))}
       </div>
@@ -253,12 +301,18 @@ function pickGranularity(from: Date, to: Date): Granularity {
 }
 
 const METRICS = {
+  sessions: { label: t('Treningi'), unit: '', color: SUMMARY_COLORS.workouts, digits: 0 },
   km: { label: t('Kilometry'), unit: 'km', color: SUMMARY_COLORS.running, digits: 1 },
   tons: { label: t('Objętość'), unit: 't', color: SUMMARY_COLORS.strength, digits: 1 },
-  sessions: { label: t('Treningi'), unit: '', color: SUMMARY_COLORS.workouts, digits: 0 },
 } as const;
 
 type MetricId = keyof typeof METRICS;
+
+const METRIC_IDS = Object.keys(METRICS) as MetricId[];
+
+/** "12,4 km", "3 treningi" */
+const metricText = (metric: MetricId, value: number) =>
+  `${fmtNumber(value, METRICS[metric].digits)} ${METRICS[metric].unit || pluralForm(value, 'trening', 'treningi', 'treningów')}`;
 
 interface Bucket {
   key: number;
@@ -278,27 +332,39 @@ function TrendTooltip({ active, payload, metric }: { active?: boolean; payload?:
       <p className="font-semibold first-letter:uppercase">{bucket.full}</p>
       <p className="mt-1 flex items-center gap-1.5">
         <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: m.color }} />
-        <span className="tabular-nums">
-          {fmtNumber(bucket[metric], m.digits)} {m.unit || pluralForm(bucket.sessions, 'trening', 'treningi', 'treningów')}
-        </span>
+        <span className="tabular-nums">{metricText(metric, bucket[metric])}</span>
       </p>
     </div>
   );
 }
 
-export function ActivityTrend({
+/**
+ * The three headline numbers of the period and a chart of the chosen one: a
+ * tap on a number draws it over time.
+ */
+export function ActivityOverview({
   entries,
+  totals,
+  hints,
   from,
   to,
   isLoading,
 }: {
   entries: ActivityEntry[];
+  totals: Record<MetricId, number>;
+  /** Small line under each number. */
+  hints: Record<MetricId, string>;
   /** `null` = since the first recorded activity. */
   from: Date | null;
   to: Date;
   isLoading: boolean;
 }) {
-  const [metric, setMetric] = useState<MetricId>('km');
+  const [picked, setPicked] = useState<MetricId | null>(null);
+  // Until the athlete picks one: the metric that says most about this period.
+  // While another period loads the previous choice stays, so the marker doesn't jump there and back.
+  const suggested = useRef<MetricId>('km');
+  if (!isLoading) suggested.current = totals.km > 0 ? 'km' : totals.tons > 0 ? 'tons' : 'sessions';
+  const metric = picked ?? suggested.current;
 
   const { buckets, granularity } = useMemo(() => {
     const start = from ?? entries.reduce<Date | null>((min, e) => (!min || e.date < min ? e.date : min), null) ?? to;
@@ -324,43 +390,69 @@ export function ActivityTrend({
 
   const m = METRICS[metric];
   const config = { [metric]: { label: m.label, color: m.color } } satisfies ChartConfig;
-  const hasData = buckets.some(b => b[metric] > 0);
+  const best = buckets.reduce<Bucket | null>((top, b) => (b[metric] > (top?.[metric] ?? 0) ? b : top), null);
 
   return (
-    <div className="rounded-2xl bg-card p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <p className="eyebrow">{t('Aktywność w czasie')}</p>
-          <p className="text-xs text-muted-foreground">{t('{metric} na {period}', { metric: m.label, period: GRANULARITY[granularity].noun })}</p>
-        </div>
-        <SegmentedControl
-          size="sm"
-          label={t('Miara na wykresie')}
-          options={(Object.keys(METRICS) as MetricId[]).map(id => ({ value: id, label: METRICS[id].label }))}
-          value={metric}
-          onChange={setMetric}
-        />
+    <div>
+      <div role="group" aria-label={t('Miara na wykresie')} className="grid grid-cols-3 divide-x divide-border border-y border-border">
+        {METRIC_IDS.map(id => {
+          const { label, unit, color, digits } = METRICS[id];
+          const active = id === metric;
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={active}
+              onClick={() => {
+                haptic('tap');
+                setPicked(id);
+              }}
+              className="row-tap relative flex min-w-0 flex-col px-3 py-3.5 text-left first:pl-0 last:pr-0 max-[359px]:px-2"
+            >
+              {active && <span aria-hidden className="absolute inset-x-0 -top-px h-[3px]" style={{ backgroundColor: color }} />}
+              <span className={cn('eyebrow stat-label', active && 'text-foreground')}>{label}</span>
+              {isLoading ? (
+                <Skeleton className="mt-2 h-9 w-16" />
+              ) : (
+                <span className={cn('num mt-2 text-[2.25rem] max-[389px]:text-[1.875rem] max-[359px]:text-[1.625rem]', !active && 'text-foreground/70')}>
+                  <CountUp value={totals[id]} digits={totals[id] >= 1000 ? 0 : digits} />
+                  {unit && <span className="ml-1 inline-block font-body text-xs font-semibold text-muted-foreground">{unit}</span>}
+                </span>
+              )}
+              {isLoading ? <Skeleton className="mt-1.5 h-4 w-14" /> : <span className="mt-1.5 text-xs leading-snug text-muted-foreground">{hints[id]}</span>}
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-xs">
+        <p className="font-semibold">{t('{metric} na {period}', { metric: m.label, period: GRANULARITY[granularity].noun })}</p>
+        {!isLoading && best && buckets.length > 1 && (
+          <p className="tabular-nums text-muted-foreground">{t('najwięcej {value}, {date}', { value: metricText(metric, best[metric]), date: best.tick })}</p>
+        )}
       </div>
 
       {isLoading ? (
-        <Skeleton className="mt-4 h-48 w-full rounded-2xl" />
-      ) : !hasData ? (
-        <NoData className="h-48" />
+        <Skeleton className="mt-3 h-40 w-full rounded-2xl" />
+      ) : !best ? (
+        <NoData className="mt-3 h-40" />
       ) : (
-        <ChartContainer config={config} className="mt-4 aspect-auto h-48 w-full">
-          <BarChart data={buckets} margin={{ top: 4, right: 4, left: -16, bottom: 0 }} barCategoryGap={2}>
+        <ChartContainer config={config} className="mt-3 aspect-auto h-40 w-full">
+          <BarChart data={buckets} margin={{ top: 4, right: 0, left: 0, bottom: 0 }} barCategoryGap="18%">
             <CartesianGrid vertical={false} stroke="hsl(var(--border))" strokeOpacity={0.6} />
-            <XAxis dataKey="tick" tickLine={false} axisLine={false} tickMargin={8} minTickGap={16} />
+            <XAxis dataKey="tick" tickLine={false} axisLine={false} tickMargin={8} minTickGap={24} />
             <YAxis
+              orientation="right"
               tickLine={false}
               axisLine={false}
               tickMargin={4}
-              width={44}
+              tickCount={4}
+              width={40}
               allowDecimals={metric !== 'sessions'}
               tickFormatter={v => fmtNumber(Number(v), 1)}
             />
             <Tooltip cursor={{ fill: 'hsl(var(--muted))', opacity: 0.6 }} content={<TrendTooltip metric={metric} />} />
-            <Bar dataKey={metric} fill={m.color} radius={[4, 4, 0, 0]} maxBarSize={28} />
+            <Bar dataKey={metric} fill={m.color} radius={[3, 3, 0, 0]} maxBarSize={28} animationDuration={300} animationEasing="ease-out" />
           </BarChart>
         </ChartContainer>
       )}

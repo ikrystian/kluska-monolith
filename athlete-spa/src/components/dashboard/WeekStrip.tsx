@@ -23,7 +23,7 @@ export function WeekStrip({ days, doneCount, target, streak }: { days: WeekDay[]
 
   return (
     <Link to="/athlete/history" className="press-card block" aria-label={t('Otwórz kalendarz')}>
-      <div className="flex items-end justify-between gap-3 pb-3">
+      <div className="flex items-end justify-between gap-3 pb-3 hidden">
         <p className="num text-[1.75rem]">
           <span className="text-volt">{doneCount ?? '–'}</span>
           <span className="text-muted-foreground">/{target}</span>
@@ -38,7 +38,7 @@ export function WeekStrip({ days, doneCount, target, streak }: { days: WeekDay[]
           <RowChevron />
         </div>
       </div>
-      <div className="grid grid-cols-7 border-y border-border">
+      <div className="grid grid-cols-7 border-y border-border border-t-0 border-b-0 -m-4 -mb-6">
         {days.map((day, index) => (
           <div
             key={day.label}

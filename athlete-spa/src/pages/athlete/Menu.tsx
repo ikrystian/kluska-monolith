@@ -38,6 +38,9 @@ import { RowChevron, TileArrow } from '@/components/ui/pill';
 
 const APP_VERSION = __APP_VERSION__;
 
+/** A menu card reaches past the `.page` side padding, so its lines run to the screen edges. */
+const EDGE_CARD = cn(CARD, '-mx-4');
+
 /**
  * The nav group the menu draws at the bottom as "Konto", next to the theme and logout.
  * Same `t()` call as the group's own label in `athlete-nav`, so they match in every language.
@@ -71,7 +74,7 @@ function tidyLabel(label: string) {
 function DirectoryCell({ leaf, wide, badge }: { leaf: NavLeaf; wide?: boolean; badge?: number }) {
   return (
     <li className={cn('min-w-0', wide && '@min-[20rem]:col-span-2')}>
-      <Link to={leaf.href} onClick={() => haptic('tap')} className={cn(CELL, 'flex h-14 items-center gap-2 pl-2.5 pr-1')}>
+      <Link to={leaf.href} onClick={() => haptic('tap')} className={cn(CELL, 'flex h-14 items-center gap-2 pl-3.5 pr-2.5')}>
         <LeafIcon leaf={leaf} />
         <span className="line-clamp-2 min-w-0 flex-1 text-sm font-semibold leading-[1.2] max-[374px]:text-[13px]">{tidyLabel(leaf.label)}</span>
         {badge ? (
@@ -93,7 +96,7 @@ function DirectorySection({ title, leaves }: { title: string; leaves: NavLeaf[] 
   return (
     <section data-tour="menu-directory" aria-labelledby={id} className="@container">
       <SectionTitle id={id}>{title}</SectionTitle>
-      <ul className={cn(CARD, 'grid grid-cols-1 @min-[20rem]:grid-cols-2 @min-[20rem]:[&>li:nth-child(odd)>a]:border-r')}>
+      <ul className={cn(EDGE_CARD, 'grid grid-cols-1 @min-[20rem]:grid-cols-2 @min-[20rem]:[&>li:nth-child(odd):not(:last-child)>a]:border-r')}>
         {leaves.map((leaf, index) => (
           <DirectoryCell
             key={leaf.href}
@@ -211,7 +214,7 @@ function TrainerBanner({ trainerId }: { trainerId: string }) {
   return (
     <section aria-labelledby="menu-trainer">
       <SectionTitle id="menu-trainer">{t('Twój trener')}</SectionTitle>
-      <div className={cn(CARD, 'grid grid-cols-[1fr_auto]')}>
+      <div className={cn(EDGE_CARD, 'grid grid-cols-[1fr_auto]')}>
         <Link
           to={`/athlete/trainers/${trainer.id}`}
           onClick={() => haptic('tap')}
@@ -244,7 +247,7 @@ function FeedbackRow() {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className={CARD}>
+    <div className={cn(EDGE_CARD, 'border-t-0')}>
       <button
         type="button"
         onClick={() => {
@@ -356,7 +359,9 @@ export default function MenuPage() {
   return (
     <div className="page space-y-6 pb-8 pt-4!">
       <div className="stagger-rise space-y-6">
-        <FeedbackRow />
+        <div className="-mt-4">
+          <FeedbackRow />
+        </div>
         {SHORTCUTS_ENABLED && shortcutLeaves.length === SHORTCUT_COUNT && <Shortcuts leaves={shortcutLeaves} snow={snow} />}
         {trainerId && (
           <div data-tour="menu-trainer">
@@ -370,7 +375,7 @@ export default function MenuPage() {
 
         <section aria-labelledby="menu-account" data-tour="menu-account">
           <SectionTitle id="menu-account">{t('Konto')}</SectionTitle>
-          <div className={cn(CARD, 'grid grid-cols-1')}>
+          <div className={cn(EDGE_CARD, 'grid grid-cols-1')}>
             <ProfileRow snow={snow} />
             {settingsLeaf && (
               <Link
@@ -416,8 +421,8 @@ export default function MenuPage() {
         onOpenChange={setLogoutDialogOpen}
         title={user?.isGuest ? t('Konto gościa zostanie utracone') : t('Wylogować się?')}
         description={user?.isGuest
-        ? t('To konto istnieje tylko na tym telefonie. Po wylogowaniu treningi, plany i historia przepadną. Tego nie da się cofnąć.')
-        : t('Zakończysz bieżącą sesję w aplikacji na tym urządzeniu.')}
+          ? t('To konto istnieje tylko na tym telefonie. Po wylogowaniu treningi, plany i historia przepadną. Tego nie da się cofnąć.')
+          : t('Zakończysz bieżącą sesję w aplikacji na tym urządzeniu.')}
         confirmLabel={user?.isGuest ? t('Usuń dane i wyloguj') : t('Wyloguj się')}
         onConfirm={handleConfirmLogout}
       />
