@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Dumbbell, Footprints, Play, Plus, RotateCcw, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Dumbbell, Footprints, Play, Plus, RotateCcw, type AppIcon } from '@/components/icons';
 import { TileArrow } from '@/components/ui/pill';
 import { IntervalsSection, UnfinishedIntervalBanner } from '@/components/intervals/IntervalsSection';
 import { StartRunDialog } from '@/components/running/StartRunDialog';
@@ -35,7 +35,7 @@ const RECENT_LIMIT = 3;
 const PUBLIC_PLANS_LIMIT = 3;
 
 /** One of the ways to start without any preparation. The photo covers only the right side and fades out towards the text. */
-function QuickStartTile({ icon: Icon, iconClass, photo, title, subtitle, onClick }: { icon: LucideIcon; iconClass: string; photo: string; title: string; subtitle: string; onClick: () => void }) {
+function QuickStartTile({ icon: Icon, iconClass, photo, title, subtitle, onClick }: { icon: AppIcon; iconClass: string; photo: string; title: string; subtitle: string; onClick: () => void }) {
   return (
     <button type="button" onClick={onClick} className="press-card relative isolate flex min-h-44 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl bg-card p-4 text-left">
       <img src={photo} alt="" aria-hidden className="tile-photo absolute right-0 top-0 -z-10 h-[6.5rem] w-4/5 object-cover" />

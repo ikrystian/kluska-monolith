@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Check } from 'lucide-react';
+import { Check } from '@/components/icons';
 import gymPhoto from '@/assets/auth-gym.jpg';
 import logoMark from '@/assets/logo-mark.webp';
 import type { OnboardingState } from '@/hooks/useOnboarding';

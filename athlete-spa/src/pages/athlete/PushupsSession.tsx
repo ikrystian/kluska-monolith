@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Check, Hand, Minus, Play, Plus, SkipForward, Smartphone, Target, Trophy, Volume2, VolumeX, X, Zap } from 'lucide-react';
+import { Check, Hand, Minus, Play, Plus, SkipForward, Smartphone, Target, Trophy, Volume2, VolumeX, X, Zap } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { useCreateDoc, useUser } from '@/lib/db-hooks';
 import { useToast } from '@/hooks/use-toast';

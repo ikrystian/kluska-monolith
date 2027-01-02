@@ -1,4 +1,4 @@
-import { CheckCircle2, Play, RotateCcw } from 'lucide-react';
+import { CheckCircle2, Play, RotateCcw } from '@/components/icons';
 import { RowChevron } from '@/components/ui/pill';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { exercisesLabel } from '@/lib/plural';

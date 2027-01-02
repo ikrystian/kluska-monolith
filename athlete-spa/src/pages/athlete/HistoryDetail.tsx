@@ -21,7 +21,7 @@ import {
   TrendingUp,
   Trophy,
   Zap,
-} from 'lucide-react';
+} from '@/components/icons';
 import { ZoomMark } from '@/components/ui/pill';
 import { useDoc, useUser, useCreateDoc } from '@/lib/db-hooks';
 import { resolveMediaUrl } from '@/lib/api-client';

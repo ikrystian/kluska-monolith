@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { toast } from '@/hooks/use-toast';
-import { MessageSquareOff } from 'lucide-react';
+import { MessageSquareOff } from '@/components/icons';
 import { useCollection, useDoc, useUser } from '@/lib/db-hooks';
 import type { ChatContact, UserProfile } from '@/lib/chat/types';
 import { LEAD_TRAINER_ID } from '@/lib/chat/constants';

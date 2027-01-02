@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Bell, BellOff, CheckCheck, Loader2, Settings2 } from 'lucide-react';
+import { Bell, BellOff, CheckCheck, Loader2, Settings2 } from '@/components/icons';
 import { Link } from 'react-router-dom';
 import { differenceInCalendarDays } from 'date-fns';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';

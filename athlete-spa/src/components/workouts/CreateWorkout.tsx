@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
-import { Loader2, Save } from 'lucide-react';
+import { Loader2, Save } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { UnsavedChangesDialog } from '@/components/workout/UnsavedChangesDialog';
 import { useToast } from '@/hooks/use-toast';

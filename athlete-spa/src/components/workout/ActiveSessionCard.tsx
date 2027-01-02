@@ -1,11 +1,11 @@
 import type { ComponentProps } from 'react';
 import { Link } from 'react-router-dom';
-import type { LucideIcon } from 'lucide-react';
+import type { AppIcon } from '@/components/icons';
 import { TileArrow } from '@/components/ui/pill';
 import { cn } from '@/lib/utils';
 
 /** The way back to something still running (strength training, intervals): the same card wherever it waits. */
-export function ActiveSessionCard({ icon: Icon, label, title, className, ...props }: Omit<ComponentProps<typeof Link>, 'title'> & { icon: LucideIcon; label: string; title: string }) {
+export function ActiveSessionCard({ icon: Icon, label, title, className, ...props }: Omit<ComponentProps<typeof Link>, 'title'> & { icon: AppIcon; label: string; title: string }) {
   return (
     <Link className={cn('press-card flex items-center gap-3 rounded-2xl bg-primary p-4 text-primary-foreground', className)} {...props}>
       <Icon aria-hidden className="h-6 w-6 shrink-0" />

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Check } from 'lucide-react';
+import { Check } from '@/components/icons';
 import { TileArrow } from '@/components/ui/pill';
 import { SectionHeader } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';

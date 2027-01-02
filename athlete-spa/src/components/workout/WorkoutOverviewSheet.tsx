@@ -10,7 +10,7 @@ import {
 } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
-import { Check, Plus, Trash2 } from 'lucide-react';
+import { Check, Plus, Trash2 } from '@/components/icons';
 import { SupersetBadge, SupersetLinkButton } from '@/components/workout/SupersetMarks';
 import { AddExerciseSheet } from '@/components/workout/AddExerciseSheet';
 import { cn } from '@/lib/utils';

@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
-import { Check, Footprints, Play, RotateCcw } from 'lucide-react';
+import { Check, Footprints, Play, RotateCcw } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { exercisesLabel } from '@/lib/plural';
 import { repeatWorkoutPath } from '@/lib/intervals/session-log';

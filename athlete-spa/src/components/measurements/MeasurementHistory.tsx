@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { format } from 'date-fns';
-import { ArrowDownRight, ArrowUpRight, Camera, Eye, Trash2 } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Camera, Eye, Trash2 } from '@/components/icons';
 import { ZoomMark } from '@/components/ui/pill';
 import { Button } from '@/components/ui/button';
 import { ImageLightbox } from '@/components/shared/ImageLightbox';

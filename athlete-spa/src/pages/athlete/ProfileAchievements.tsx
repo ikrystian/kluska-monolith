@@ -1,5 +1,5 @@
 import { Navigate, useParams } from 'react-router-dom';
-import { Trophy } from 'lucide-react';
+import { Trophy } from '@/components/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/section';
 import { NotFound, ScreenLoadError } from '@/components/ui/states';

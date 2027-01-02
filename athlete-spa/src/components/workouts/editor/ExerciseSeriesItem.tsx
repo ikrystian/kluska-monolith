@@ -1,6 +1,6 @@
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import { useFieldArray } from 'react-hook-form';
-import { ArrowDown, ArrowUp, ChevronDown, Copy, Flame, MoreVertical, NotebookPen, Plus, Search, Trash2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, ChevronDown, Copy, Flame, MoreVertical, NotebookPen, Plus, Search, Trash2 } from '@/components/icons';
 import { AnimatePresence, listItemMotion, motion } from '@/components/motion';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';

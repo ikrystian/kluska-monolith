@@ -3,7 +3,7 @@
 import { apiFetch } from '@/lib/api-client';
 import { lazy, Suspense, useState, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import { ExternalLink, MessageCircle, ThumbsUp, Users, Footprints } from 'lucide-react';
+import { ExternalLink, MessageCircle, ThumbsUp, Users, Footprints } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { SectionHeader } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';

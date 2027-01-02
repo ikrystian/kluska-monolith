@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { KeyRound, Lock } from 'lucide-react';
+import { KeyRound, Lock } from '@/components/icons';
 import { AuthField, PasswordToggle } from '@/components/auth/AuthShell';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';

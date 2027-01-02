@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ArrowDown, Check, ChevronDown, ChevronLeft, Copy, Dumbbell, Flame, Gauge, NotebookPen, Timer, Trash2, type LucideIcon } from 'lucide-react';
+import { ArrowDown, Check, ChevronDown, ChevronLeft, Copy, Dumbbell, Flame, Gauge, NotebookPen, Timer, Trash2, type AppIcon } from '@/components/icons';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -55,7 +55,7 @@ function ActionRow({
   iconClassName,
   onClick,
 }: {
-  icon: LucideIcon;
+  icon: AppIcon;
   label: string;
   sub?: string;
   /** Przełącznik: zaznaczony ptaszkiem po prawej. */

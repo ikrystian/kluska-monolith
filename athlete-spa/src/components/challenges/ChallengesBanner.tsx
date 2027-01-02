@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ChevronRight, Footprints } from 'lucide-react';
+import { ChevronRight, Footprints } from '@/components/icons';
 import { useUser } from '@/lib/db-hooks';
 import { SocialAvatar, socialName } from '@/components/social/SocialAvatar';
 import { RowChevron } from '@/components/ui/pill';

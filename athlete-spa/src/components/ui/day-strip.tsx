@@ -1,5 +1,5 @@
 import { parseISO } from 'date-fns';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from '@/components/icons';
 import type { ReactNode } from 'react';
 import { haptic } from '@/lib/haptics';
 import { shiftISO, todayISO, weekOf } from '@/lib/iso-day';

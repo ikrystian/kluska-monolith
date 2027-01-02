@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Music2, Pause, Play, SkipBack, SkipForward } from 'lucide-react';
+import { Music2, Pause, Play, SkipBack, SkipForward } from '@/components/icons';
 import { apiFetch } from '@/lib/api-client';
 import { DURATION, EASE_OUT, PRESS_SCALE, springPress } from '@/components/motion';
 import { cn } from '@/lib/utils';

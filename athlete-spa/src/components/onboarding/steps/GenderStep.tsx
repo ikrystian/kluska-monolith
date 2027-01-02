@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Check, CircleDashed } from 'lucide-react';
+import { Check, CircleDashed } from '@/components/icons';
 import type { Gender } from '@/models/types/user';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';

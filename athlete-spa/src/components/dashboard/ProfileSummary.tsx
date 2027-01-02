@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { differenceInCalendarDays, format, parseISO } from 'date-fns';
-import { Activity, CalendarDays, CalendarRange, ChevronDown, Dumbbell, Flame, Footprints, Layers, Medal, Mountain, Repeat, Scale, Timer, Trophy } from 'lucide-react';
+import { Activity, CalendarDays, CalendarRange, ChevronDown, Dumbbell, Flame, Footprints, Layers, Medal, Mountain, Repeat, Scale, Timer, Trophy } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { presetRange, rangeLabel, SummaryRangeDialog, type RangePreset, type SummaryRange } from '@/components/dashboard/SummaryRangeDialog';

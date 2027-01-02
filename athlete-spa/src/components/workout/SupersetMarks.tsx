@@ -1,4 +1,4 @@
-import { Link2, Unlink2 } from 'lucide-react';
+import { Link2, Unlink2 } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';
 import { t } from '@/i18n';

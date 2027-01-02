@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ArrowRight, Loader2, Lock, Mail, UserRound } from 'lucide-react';
+import { ArrowRight, Loader2, Lock, Mail, UserRound } from '@/components/icons';
 import { useToast } from '@/hooks/use-toast';
 import { AuthError, useAuth } from '@/contexts/AuthContext';
 import { getRememberMePreference } from '@/lib/api-client';

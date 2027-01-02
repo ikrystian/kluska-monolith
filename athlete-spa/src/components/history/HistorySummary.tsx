@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { isSameDay, isSameMonth } from 'date-fns';
-import { CalendarDays, Columns3, Dumbbell, Footprints, Layers } from 'lucide-react';
+import { CalendarDays, Columns3, Dumbbell, Footprints, Layers } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';

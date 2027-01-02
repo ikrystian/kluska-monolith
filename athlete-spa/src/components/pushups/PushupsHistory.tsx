@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CloudOff, Trash2 } from 'lucide-react';
+import { CloudOff, Trash2 } from '@/components/icons';
 import { RowChevron } from '@/components/ui/pill';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';

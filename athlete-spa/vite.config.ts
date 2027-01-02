@@ -14,7 +14,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
  *
  * Everything else returns `undefined`: Rollup's default splitting then keeps
  * per-route dependencies inside that route's chunk and hoists genuinely shared
- * modules (e.g. individual lucide icons) into automatic shared chunks, instead
+ * modules (e.g. the icon set) into automatic shared chunks, instead
  * of one catch-all `vendor` bundle that the entry would have to load eagerly.
  */
 function vendorChunk(id: string): string | undefined {

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, CheckCircle2, Clock } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Clock } from '@/components/icons';
 import { RowChevron } from '@/components/ui/pill';
 import { tint } from '@/components/profile/profile-ui';
 import { cn } from '@/lib/utils';

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Flame } from 'lucide-react';
+import { Flame } from '@/components/icons';
 import { RowChevron } from '@/components/ui/pill';
 import { cn } from '@/lib/utils';
 import { pluralForm, t } from '@/i18n';

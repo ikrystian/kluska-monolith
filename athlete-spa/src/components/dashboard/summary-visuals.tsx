@@ -14,7 +14,7 @@ import {
   addYears,
 } from 'date-fns';
 import { Bar, BarChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
-import { Globe2 } from 'lucide-react';
+import { Globe2 } from '@/components/icons';
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SegmentedControl } from '@/components/ui/segmented';

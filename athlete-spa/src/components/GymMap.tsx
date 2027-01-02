@@ -5,7 +5,7 @@ import type { FeatureCollection, Point } from 'geojson';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { useTheme } from 'next-themes';
 import { Geolocation } from '@capacitor/geolocation';
-import { Globe, LocateFixed, MapPin, MapPinOff, Navigation, Phone, Star, X } from 'lucide-react';
+import { Globe, LocateFixed, MapPin, MapPinOff, Navigation, Phone, Star, X } from '@/components/icons';
 import { RowChevron } from '@/components/ui/pill';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';

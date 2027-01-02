@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, useIsPresent, useReducedMotion, type Variants } from 'framer-motion';
-import { CircleX, Search, X } from 'lucide-react';
+import { CircleX, Search, X } from '@/components/icons';
 import { DURATION, EASE_OUT } from '@/components/motion';
 import { EmptyState } from '@/components/ui/section';
 import { RowChevron } from '@/components/ui/pill';

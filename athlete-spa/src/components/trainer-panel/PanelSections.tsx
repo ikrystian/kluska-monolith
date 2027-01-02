@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { AlertTriangle, CalendarDays, Dumbbell, Inbox, Layers, Users, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, CalendarDays, Dumbbell, Inbox, Layers, Users, type AppIcon } from '@/components/icons';
 import type { TrainerRequest } from '@/lib/types';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -31,7 +31,7 @@ interface StatTile {
   label: string;
   value: number;
   hint: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   color: string;
 }
 

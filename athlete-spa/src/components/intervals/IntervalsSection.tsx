@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Check, ChevronRight, Copy, Flag, Pencil, Play, Plus, RotateCcw, Timer, Trash2 } from 'lucide-react';
+import { Check, ChevronRight, Copy, Flag, Pencil, Play, Plus, RotateCcw, Timer, Trash2 } from '@/components/icons';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';

@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import useSWR from 'swr';
-import { Apple, BookOpen, Camera, Check, ChefHat, ChevronRight, Globe, History, Loader2, PencilLine, Plus, ScanBarcode, Sparkles, Zap } from 'lucide-react';
+import { Apple, BookOpen, Camera, Check, ChefHat, ChevronRight, Globe, History, Loader2, PencilLine, Plus, ScanBarcode, Sparkles, Zap } from '@/components/icons';
 import { toast } from '@/hooks/use-toast';
 
 import { apiFetch } from '@/lib/api-client';

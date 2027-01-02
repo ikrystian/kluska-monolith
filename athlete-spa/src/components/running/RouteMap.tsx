@@ -5,7 +5,7 @@ import MapGL, { Layer, Marker, NavigationControl, Source, type LayerProps, type 
 import type { ExpressionSpecification } from 'mapbox-gl';
 import type { FeatureCollection, LineString } from 'geojson';
 import * as polyline from 'polyline-encoded';
-import { Plane, RotateCcw, X } from 'lucide-react';
+import { Plane, RotateCcw, X } from '@/components/icons';
 import { useTheme } from 'next-themes';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { MapUnavailable } from '@/components/running/MapUnavailable';

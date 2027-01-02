@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { LogOut } from 'lucide-react';
+import { LogOut } from '@/components/icons';
 import { useUserProfile } from '@/contexts/UserProfileContext';
 import { useUser } from '@/lib/db-hooks';
 import { photos, PHOTO_FOCUS } from '@/lib/photos';

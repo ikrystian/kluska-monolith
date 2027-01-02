@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FlaskConical, Loader2 } from 'lucide-react';
+import { FlaskConical, Loader2 } from '@/components/icons';
 import { t } from '@/i18n';
 
 interface CoachTestButtonProps {

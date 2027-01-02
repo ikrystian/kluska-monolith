@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Lock, Trash2, TriangleAlert } from 'lucide-react';
+import { Lock, Trash2, TriangleAlert } from '@/components/icons';
 import { AuthField, PasswordToggle } from '@/components/auth/AuthShell';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';

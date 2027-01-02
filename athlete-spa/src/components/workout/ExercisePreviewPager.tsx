@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, PlusCircle } from 'lucide-react';
+import { ChevronLeft, ChevronRight, PlusCircle } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { AnimatePresence, motion } from '@/components/motion';
 import { ExerciseDetailBody, ExerciseMedia } from '@/components/shared/exercises/ExerciseDetailDialog';

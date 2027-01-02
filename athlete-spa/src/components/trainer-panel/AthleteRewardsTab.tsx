@@ -1,4 +1,4 @@
-import { Award, Coins, Star } from 'lucide-react';
+import { Award, Coins, Star } from '@/components/icons';
 import { fmtNumber } from '@/components/dashboard/summary-visuals';
 import { AchievementsSection } from '@/components/social/AchievementsSection';
 import { LevelCard, type AthleteProfileData } from '@/components/social/AthleteProfileSections';

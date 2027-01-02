@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import { Info, Lightbulb, TriangleAlert, type LucideIcon } from 'lucide-react';
+import { Info, Lightbulb, TriangleAlert, type AppIcon } from '@/components/icons';
 import { cn } from '@/lib/utils';
 
-const KINDS: Record<'info' | 'tip' | 'warning', { icon: LucideIcon; box: string; mark: string }> = {
+const KINDS: Record<'info' | 'tip' | 'warning', { icon: AppIcon; box: string; mark: string }> = {
   info: { icon: Info, box: 'bg-secondary', mark: 'text-muted-foreground' },
   tip: { icon: Lightbulb, box: 'bg-secondary', mark: 'text-muted-foreground' },
   warning: { icon: TriangleAlert, box: 'bg-warning/10', mark: 'text-warning' },

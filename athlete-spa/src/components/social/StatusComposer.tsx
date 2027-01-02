@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useSWRConfig } from 'swr';
-import { Camera, Send } from 'lucide-react';
+import { Camera, Send } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { apiFetch } from '@/lib/api-client';

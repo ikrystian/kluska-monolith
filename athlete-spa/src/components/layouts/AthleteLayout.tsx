@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, Outlet, useNavigate, useLocation } from 'react-router-dom';
 import { refreshAllVisible } from '@/lib/cache-invalidation';
-import { Loader2, UserX } from 'lucide-react';
+import { Loader2, UserX } from '@/components/icons';
 import { AppHeader } from '@/components/header';
 import { useUser } from '@/lib/db-hooks';
 import { BottomNav } from '@/components/bottom-nav';

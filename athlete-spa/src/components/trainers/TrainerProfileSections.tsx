@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { easeOut } from '@/components/motion';
-import { ArrowRight, BadgeCheck, Trophy } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Trophy } from '@/components/icons';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { SectionHeader } from '@/components/ui/section';
 import { cn } from '@/lib/utils';

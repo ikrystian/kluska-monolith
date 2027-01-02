@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { App } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { Capacitor } from '@capacitor/core';
-import { ChartLine, Download, FileCheck, HeartPulse, Loader2, RefreshCw, Smartphone, Trash2, UserCheck } from 'lucide-react';
+import { ChartLine, Download, FileCheck, HeartPulse, Loader2, RefreshCw, Smartphone, Trash2, UserCheck } from '@/components/icons';
 import { Button, type ButtonProps } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';

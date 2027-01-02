@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ChevronLeft, Check, Coffee, Cookie, Loader2, Moon, Plus, Sun, type LucideIcon } from 'lucide-react';
+import { ChevronLeft, Check, Coffee, Cookie, Loader2, Moon, Plus, Sun, type AppIcon } from '@/components/icons';
 
 import { SegmentedControl } from '@/components/ui/segmented';
 import { Chip, ChipRow } from '@/components/ui/filter-chips';
@@ -11,7 +11,7 @@ import { photos, PHOTO_FOCUS } from '@/lib/photos';
 import { formatNumber, pluralForm, t, tx } from '@/i18n';
 import { Stepper } from '@/components/ui/stepper';
 
-export const MEAL_TYPE_ICONS: Record<MealType, LucideIcon> = {
+export const MEAL_TYPE_ICONS: Record<MealType, AppIcon> = {
     Breakfast: Coffee,
     Lunch: Sun,
     Dinner: Moon,

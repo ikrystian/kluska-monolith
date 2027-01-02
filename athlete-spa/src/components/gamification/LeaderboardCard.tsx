@@ -1,4 +1,4 @@
-import { Award, Crown, Medal } from 'lucide-react';
+import { Award, Crown, Medal } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { EmptyState, SectionHeader } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';

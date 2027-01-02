@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Mail, MailCheck } from 'lucide-react';
+import { ArrowRight, Mail, MailCheck } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { apiFetch } from '@/lib/api-client';

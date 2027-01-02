@@ -1,5 +1,5 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { MapPin, MessageSquare, UserX } from 'lucide-react';
+import { MapPin, MessageSquare, UserX } from '@/components/icons';
 import { SocialAvatar } from '@/components/social/SocialAvatar';
 import { AthleteNutritionTab } from '@/components/trainer-panel/AthleteNutritionTab';
 import { AthleteOverviewTab } from '@/components/trainer-panel/AthleteOverviewTab';

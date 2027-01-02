@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Footprints, Plus, UserPlus } from 'lucide-react';
+import { Footprints, Plus, UserPlus } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, SectionHeader } from '@/components/ui/section';

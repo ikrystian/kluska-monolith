@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useSWRConfig } from 'swr';
-import { Heart } from 'lucide-react';
+import { Heart } from '@/components/icons';
 import { apiFetch } from '@/lib/api-client';
 import { haptic } from '@/lib/haptics';
 import { SOCIAL_KEYS, type LikeTargetType } from '@/lib/friends';

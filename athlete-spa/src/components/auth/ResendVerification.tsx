@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { MailCheck } from 'lucide-react';
+import { MailCheck } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { apiFetch } from '@/lib/api-client';

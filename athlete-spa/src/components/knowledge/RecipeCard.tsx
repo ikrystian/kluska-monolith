@@ -1,4 +1,4 @@
-import { ChefHat, Clock, Plus, Users } from 'lucide-react';
+import { ChefHat, Clock, Plus, Users } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { MEAL_TYPE_LABELS } from '@/lib/nutrition';
 import { plural } from '@/lib/plural';

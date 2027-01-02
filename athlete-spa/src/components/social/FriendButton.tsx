@@ -1,4 +1,4 @@
-import { Check, Clock, Loader2, UserCheck, UserPlus, X } from 'lucide-react';
+import { Check, Clock, Loader2, UserCheck, UserPlus, X } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { useFriendActions, type AthleteListItem } from '@/lib/friends';
 import { t } from '@/i18n';

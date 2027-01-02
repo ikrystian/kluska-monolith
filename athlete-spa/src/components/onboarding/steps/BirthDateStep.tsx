@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Cake, ChevronDown, HeartPulse } from 'lucide-react';
+import { Cake, ChevronDown, HeartPulse } from '@/components/icons';
 import { pluralForm } from '@/lib/plural';
 import { cn } from '@/lib/utils';
 import { t, tx } from '@/i18n';

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { type LucideIcon } from 'lucide-react';
+import { type AppIcon } from '@/components/icons';
 import { Label } from '@/components/ui/label';
 import { sectionTitleClass } from '@/components/ui/section';
 import { RowChevron } from '@/components/ui/pill';
@@ -42,7 +42,7 @@ export function SettingsGroup({
   );
 }
 
-function RowIcon({ icon: Icon, color }: { icon: LucideIcon; color: string }) {
+function RowIcon({ icon: Icon, color }: { icon: AppIcon; color: string }) {
   return (
     <span className="grid w-6 shrink-0 place-items-center" style={{ color }}>
       <Icon className="h-[19px] w-[19px]" strokeWidth={1.9} />
@@ -51,7 +51,7 @@ function RowIcon({ icon: Icon, color }: { icon: LucideIcon; color: string }) {
 }
 
 interface RowBaseProps {
-  icon: LucideIcon;
+  icon: AppIcon;
   color: string;
   title: string;
   description?: ReactNode;

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ChevronDown, LoaderCircle, RotateCcw } from 'lucide-react';
+import { ChevronDown, LoaderCircle, RotateCcw } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { t, plural } from '@/i18n';
 import { getExerciseName } from '@/lib/exercise-localization';

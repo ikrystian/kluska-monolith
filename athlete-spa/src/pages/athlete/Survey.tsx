@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { CheckCircle2, Lock } from 'lucide-react';
+import { CheckCircle2, Lock } from '@/components/icons';
 import { useCollection, useCreateDoc, useDoc, useUser } from '@/lib/db-hooks';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';

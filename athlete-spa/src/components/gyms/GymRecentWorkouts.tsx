@@ -1,5 +1,5 @@
 import useSWR from 'swr';
-import { Clock, Dumbbell } from 'lucide-react';
+import { Clock, Dumbbell } from '@/components/icons';
 import { ZoomMark } from '@/components/ui/pill';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { jsonFetcher } from '@/lib/db-hooks';

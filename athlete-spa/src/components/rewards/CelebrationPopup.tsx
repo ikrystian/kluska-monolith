@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { animate, motion, useReducedMotion } from 'framer-motion';
-import { Target, X } from 'lucide-react';
+import { Target, X } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { haptic } from '@/lib/haptics';
 import { resolveMediaUrl } from '@/lib/api-client';

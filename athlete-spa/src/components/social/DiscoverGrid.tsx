@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Heart, ImagePlus, LayoutGrid, Rows3, type LucideIcon } from 'lucide-react';
+import { Heart, ImagePlus, LayoutGrid, Rows3, type AppIcon } from '@/components/icons';
 import { TileArrow } from '@/components/ui/pill';
 import { EmptyState, SectionHeader } from '@/components/ui/section';
 import { photos } from '@/lib/photos';
@@ -24,7 +24,7 @@ import { t } from '@/i18n';
 const PAGE_SIZE = 24;
 type DiscoverLayout = 'grid' | 'cards';
 
-const LAYOUTS: { id: DiscoverLayout; label: string; icon: LucideIcon }[] = [
+const LAYOUTS: { id: DiscoverLayout; label: string; icon: AppIcon }[] = [
   { id: 'grid', label: t('Siatka'), icon: LayoutGrid },
   { id: 'cards', label: t('Posty'), icon: Rows3 },
 ];

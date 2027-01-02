@@ -1,11 +1,10 @@
 import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import useSWR from 'swr';
-import { Calendar, Footprints, Heart, Image as ImageIcon, Lock, MapPin, Share2, UserX } from 'lucide-react';
+import { Calendar, Facebook, Footprints, Heart, Image as ImageIcon, Instagram, Lock, MapPin, Share2, Twitter, UserX } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, SectionHeader, ScreenTitle } from '@/components/ui/section';
-import { Facebook, Instagram, Twitter } from '@/components/ui/social-icons';
 import { ChallengeSheet } from '@/components/challenges/ChallengeSheet';
 import {
   ActivitySection,

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { Download, FileWarning, Loader2 } from 'lucide-react';
+import { Download, FileWarning, Loader2 } from '@/components/icons';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { toAbsoluteMediaUrl } from '@/lib/api-client';
 import { downloadUrl, extensionOf, formatFileSize, openDownload } from '@/lib/chat/attachments';

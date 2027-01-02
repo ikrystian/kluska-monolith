@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { BookOpen, Check, ChefHat, Clock, Loader2, Pencil, Plus, Share2, ShoppingCart } from 'lucide-react';
+import { BookOpen, Check, ChefHat, Clock, Loader2, Pencil, Plus, Share2, ShoppingCart } from '@/components/icons';
 import { useCollection, useDoc, useUser } from '@/lib/db-hooks';
 import type { Article, ArticleCategory, RecipeIngredient } from '@/lib/types';
 import { Button } from '@/components/ui/button';

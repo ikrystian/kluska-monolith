@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Calculator } from 'lucide-react';
+import { Calculator } from '@/components/icons';
 import {
   Sheet,
   SheetContent,

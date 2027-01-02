@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { Heart, Mountain, Sparkles, Trophy } from 'lucide-react';
+import { Heart, Mountain, Sparkles, Trophy } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { PhotoBanner, PhotoBackdrop } from '@/components/ui/photo-banner';
 import { SectionHeader } from '@/components/ui/section';

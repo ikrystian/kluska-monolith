@@ -1,4 +1,4 @@
-import { AudioLines } from 'lucide-react';
+import { AudioLines } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { formatPaceS, type AdvancedGoal } from '@/lib/advanced-goal';
 import type { CoachUpdate } from '@/hooks/useRunCoach';

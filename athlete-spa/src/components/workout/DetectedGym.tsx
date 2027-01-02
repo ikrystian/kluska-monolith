@@ -1,4 +1,4 @@
-import { Loader2, MapPin, X } from 'lucide-react';
+import { Loader2, MapPin, X } from '@/components/icons';
 import type { WorkoutGymStatus } from '@/hooks/useWorkoutGym';
 import type { GymMatch } from '@/lib/gym-match';
 import { t } from '@/i18n';

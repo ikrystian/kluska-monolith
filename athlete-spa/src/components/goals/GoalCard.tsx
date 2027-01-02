@@ -1,4 +1,4 @@
-import { Check, MoreVertical, Pencil, Plus, Share2, Sparkles, Trash2 } from 'lucide-react';
+import { Check, MoreVertical, Pencil, Plus, Share2, Sparkles, Trash2 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';

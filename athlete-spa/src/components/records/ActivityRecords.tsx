@@ -1,4 +1,4 @@
-import { Trophy } from 'lucide-react';
+import { Trophy } from '@/components/icons';
 import type { RecordItem } from '@/components/records/activity-records';
 import { CardHeading } from '@/components/ui/section';
 import { plural, t } from '@/i18n';

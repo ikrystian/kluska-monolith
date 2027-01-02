@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import useSWR from 'swr';
-import { CalendarDays, Share2 } from 'lucide-react';
+import { CalendarDays, Share2 } from '@/components/icons';
 import { ShareStoryDialog } from '@/components/shared/ShareStoryDialog';
 import { Button } from '@/components/ui/button';
 import { BigNumber, EmptyState, SectionHeader } from '@/components/ui/section';

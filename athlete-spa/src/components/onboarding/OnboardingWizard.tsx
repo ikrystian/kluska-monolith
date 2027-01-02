@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight, Check } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { useOnboarding, type OnboardingStep } from '@/hooks/useOnboarding';
 import { useIsTablet } from '@/hooks/useIsTablet';

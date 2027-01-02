@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, Info } from 'lucide-react';
+import { ChevronLeft, Info } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { t, tx } from '@/i18n';
 import { PRESS_SCALE, springPress } from '@/components/motion';

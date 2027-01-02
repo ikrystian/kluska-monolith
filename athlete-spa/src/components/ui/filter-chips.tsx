@@ -1,11 +1,11 @@
 import { useEffect, useRef, type ComponentProps, type ReactNode } from 'react';
-import type { LucideIcon } from 'lucide-react';
+import type { AppIcon } from '@/components/icons';
 import { cn } from '@/lib/utils';
 
 interface ChipProps extends Omit<ComponentProps<'button'>, 'type'> {
   /** Leave out for a pill that only opens something (a sheet, a menu). */
   active?: boolean;
-  icon?: LucideIcon;
+  icon?: AppIcon;
   /** Colour of the category, shown as a dot before the label. */
   dot?: string;
   count?: number;
@@ -68,7 +68,7 @@ export interface FilterChip<T extends string> {
   id: T;
   label: ReactNode;
   count?: number;
-  icon?: LucideIcon;
+  icon?: AppIcon;
   dot?: string;
 }
 

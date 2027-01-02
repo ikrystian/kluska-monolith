@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
-import { Pause, Play, ArrowRight, Trophy, Dumbbell } from 'lucide-react';
+import { Pause, Play, ArrowRight, Trophy, Dumbbell } from '@/components/icons';
 import { useRestTimer } from '@/hooks/useRestTimer';
 import { haptic } from '@/lib/haptics';
 import { t, tc } from '@/i18n';

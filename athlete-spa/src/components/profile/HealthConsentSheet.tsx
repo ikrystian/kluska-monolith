@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Browser } from '@capacitor/browser';
 import { Capacitor } from '@capacitor/core';
-import { Activity, HeartPulse, Moon, Scale, type LucideIcon } from 'lucide-react';
+import { Activity, HeartPulse, Moon, Scale, type AppIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
@@ -17,7 +17,7 @@ export const HEALTH_SOURCE_LABEL: Record<HealthSource, string> = {
 const HEALTH_COLOR = 'hsl(var(--primary))';
 
 /** What the app reads, the same for both sources. */
-const READ_ITEMS: { icon: LucideIcon; text: string }[] = [
+const READ_ITEMS: { icon: AppIcon; text: string }[] = [
   { icon: Activity, text: t('Kroki, dystans, kalorie i minuty aktywności') },
   { icon: Moon, text: t('Sen, tętno spoczynkowe i HRV') },
   { icon: Scale, text: t('Waga i tkanka tłuszczowa') },

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
-import { Heart, Mountain, ThumbsUp } from 'lucide-react';
+import { Heart, Mountain, ThumbsUp } from '@/components/icons';
 import { GroupHeader } from '@/components/ui/section';
 import { RowChevron } from '@/components/ui/pill';
 import { cn } from '@/lib/utils';

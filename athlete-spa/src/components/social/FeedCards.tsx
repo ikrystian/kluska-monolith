@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useSWRConfig } from 'swr';
-import { Dumbbell, Footprints, MessageCircle, Target, Trash2, type LucideIcon } from 'lucide-react';
+import { Dumbbell, Footprints, MessageCircle, Target, Trash2, type AppIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { RowChevron } from '@/components/ui/pill';
@@ -61,7 +61,7 @@ export const FEED_COLOR = {
   goal: 'hsl(var(--chart-4))',
 } as const;
 
-function activityKind(item: FriendActivityItem): { icon: LucideIcon; color: string; label: string } {
+function activityKind(item: FriendActivityItem): { icon: AppIcon; color: string; label: string } {
   if (item.type === 'workout') return { icon: Dumbbell, color: FEED_COLOR.workout, label: t('Trening siłowy') };
   return { icon: Footprints, color: FEED_COLOR.run, label: t('Bieg') };
 }
@@ -89,7 +89,7 @@ function CardHeader({
 }: {
   user: SocialUserSummary;
   date: string;
-  kind?: { icon?: LucideIcon; color?: string; label: string };
+  kind?: { icon?: AppIcon; color?: string; label: string };
   onProfileClick: (userId: string) => void;
   children?: ReactNode;
 }) {

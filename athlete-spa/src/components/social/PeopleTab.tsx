@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { Check, Footprints, MapPin, MoreHorizontal, User, UserMinus, Users, X } from 'lucide-react';
+import { Check, Footprints, MapPin, MoreHorizontal, User, UserMinus, Users, X } from '@/components/icons';
 import { RowChevron } from '@/components/ui/pill';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';

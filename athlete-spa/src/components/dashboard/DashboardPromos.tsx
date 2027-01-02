@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import useSWR from 'swr';
 import { Capacitor } from '@capacitor/core';
 import { Browser } from '@capacitor/browser';
-import { ChevronRight, Megaphone, X } from 'lucide-react';
+import { ChevronRight, Megaphone, X } from '@/components/icons';
 import { GarmentArt } from '@/components/shop/GarmentArt';
 import { RowChevron, TileArrow } from '@/components/ui/pill';
 import { resolveMediaUrl } from '@/lib/api-client';

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Bell, Dumbbell, SlidersHorizontal } from 'lucide-react';
+import { Bell, Dumbbell, SlidersHorizontal } from '@/components/icons';
 import { useSearchParams } from 'react-router-dom';
 import { DayStrip } from '@/components/ui/day-strip';
 import { RowChevron } from '@/components/ui/pill';

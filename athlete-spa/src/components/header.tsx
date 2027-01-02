@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ChevronLeft, Search } from 'lucide-react';
+import { ChevronLeft, Search } from '@/components/icons';
 import { BrandTitle } from './BrandTitle';
 import { NotificationBell } from './notifications/NotificationBell';
 import { AppSearchBar, AppSearchPanel, useAppSearch } from './search/AppSearch';

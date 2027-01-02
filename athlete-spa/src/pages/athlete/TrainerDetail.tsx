@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState, type ComponentType, type SVGProps } from 'react';
 import { useParams } from 'react-router-dom';
 import useSWR from 'swr';
-import { Clock, Languages, MapPin, MessageSquare, Star, UserCheck, Users, Wifi } from 'lucide-react';
+import { Clock, Facebook, Instagram, Languages, MapPin, MessageSquare, Star, Twitter, UserCheck, Users, Wifi } from '@/components/icons';
 import { useCollection, useDoc, useUser, jsonFetcher } from '@/lib/db-hooks';
 import { resolveMediaUrl } from '@/lib/api-client';
 import type { TrainerPublicStats, TrainerRequest, UserProfile } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, ScreenTitle } from '@/components/ui/section';
-import { Facebook, Instagram, Twitter } from '@/components/ui/social-icons';
 import { cn } from '@/lib/utils';
 import { PHOTO_FOCUS, photos } from '@/lib/photos';
 import { TrainerAvatar } from '@/components/trainers/TrainerAvatar';

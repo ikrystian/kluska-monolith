@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight, ChartLine, Minus } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, ChartLine, Minus } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { SectionHeader } from '@/components/ui/section';
 import type { BodyMeasurement } from '@/lib/types';

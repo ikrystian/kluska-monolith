@@ -1,4 +1,4 @@
-import { CircleDot, Drumstick, Dumbbell, type LucideIcon } from 'lucide-react';
+import { CircleDot, Drumstick, Dumbbell, type AppIcon } from '@/components/icons';
 import type { PetItemCategory, PetMood, PetStage, PetThought, PetView } from '@/models/types/pet';
 import { t, tc } from '@/i18n';
 
@@ -34,7 +34,7 @@ export function petLine(pet: Pick<PetView, 'mood' | 'thought'>): string {
   return pet.mood === 'energetic' ? t('Ale mam dziś moc!') : t('Dobrze mi tu z Tobą.');
 }
 
-export const THOUGHT_ICON: Record<Exclude<PetThought, null>, LucideIcon> = {
+export const THOUGHT_ICON: Record<Exclude<PetThought, null>, AppIcon> = {
   food: Drumstick,
   play: CircleDot,
   workout: Dumbbell,

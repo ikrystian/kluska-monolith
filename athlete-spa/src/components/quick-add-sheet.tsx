@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState, type CSSProperties, type ReactNode
 import { useNavigate } from 'react-router-dom';
 import useSWR from 'swr';
 import { isToday, isYesterday } from 'date-fns';
-import { Bike, Check, Circle, Droplets, Dumbbell, Footprints, MessageSquarePlus, Ruler, SquareCheck, Target, Weight, type LucideIcon } from 'lucide-react';
+import { Bike, Check, Circle, Droplets, Dumbbell, Footprints, MessageSquarePlus, Ruler, SquareCheck, Target, Weight, type AppIcon } from '@/components/icons';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
@@ -86,7 +86,7 @@ function PhotoTile({
 }: {
   photo: string;
   accent: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   eyebrow: ReactNode;
   title: string;
   hint: ReactNode;
@@ -133,7 +133,7 @@ function PhotoTile({
   );
 }
 
-function RowIcon({ icon: Icon, className }: { icon: LucideIcon; className: string }) {
+function RowIcon({ icon: Icon, className }: { icon: AppIcon; className: string }) {
   return (
     <span className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-md border border-border', className)}>
       <Icon className="h-[18px] w-[18px]" />

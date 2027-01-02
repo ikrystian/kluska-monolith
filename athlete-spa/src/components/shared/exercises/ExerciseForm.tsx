@@ -31,7 +31,7 @@ import { MultiSelect } from '@/components/ui/multi-select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
-import { Dumbbell, Repeat, Timer, Check, Upload, Sparkles, Link, X } from 'lucide-react';
+import { Dumbbell, Repeat, Timer, Check, Upload, Sparkles, Link, X } from '@/components/icons';
 import { ExerciseFormData } from './types';
 import { t } from '@/i18n';
 import { choiceClass } from '@/components/ui/choice-card';

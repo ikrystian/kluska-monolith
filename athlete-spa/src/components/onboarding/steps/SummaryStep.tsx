@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { Activity, HeartPulse } from 'lucide-react';
+import { Activity, HeartPulse } from '@/components/icons';
 import { SchemeDots } from '@/components/color-scheme-picker';
 import type { OnboardingState } from '@/hooks/useOnboarding';
 import { colorSchemeDef, useColorScheme } from '@/lib/color-scheme';

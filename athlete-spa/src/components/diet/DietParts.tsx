@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Check, Clock, NotebookPen, Plus } from 'lucide-react';
+import { Check, Clock, NotebookPen, Plus } from '@/components/icons';
 import { photos } from '@/lib/photos';
 
 import { MACROS, MEAL_TYPE_LABELS, formatKcal, type DiaryGoal, type DiaryTotals, type MealType } from '@/lib/nutrition';

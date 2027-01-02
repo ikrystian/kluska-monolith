@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Gift } from 'lucide-react';
+import { Gift } from '@/components/icons';
 import type { PetWorkoutGain } from '@/models/types/pet';
 import { formatNumber, t, tx, plural } from '@/i18n';
 import { PetAvatar } from './PetAvatar';

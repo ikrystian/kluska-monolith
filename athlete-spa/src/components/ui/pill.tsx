@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { ArrowUpRight, ChevronRight, ZoomIn } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, ZoomIn } from '@/components/icons';
 import { cn } from '@/lib/utils';
 
 /** Read-only fact in a rounded tag (level, count, deadline). A tappable one is a `Chip`. */

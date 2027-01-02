@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronLeft, MoreVertical, ShieldCheck, Trash2, User } from 'lucide-react';
+import { ChevronLeft, MoreVertical, ShieldCheck, Trash2, User } from '@/components/icons';
 import type { ChatContact, Message } from '@/lib/chat/types';
 import { MessageList } from './MessageList';
 import { MessageInput } from './MessageInput';

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { useUser } from '@/lib/db-hooks';
 import { SectionHeader } from '@/components/ui/section';

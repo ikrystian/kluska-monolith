@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { BookOpen } from 'lucide-react';
+import { BookOpen } from '@/components/icons';
 import { ArticleBodyEditor } from '@/components/knowledge/ArticleBodyEditor';
 import { ArticlePreview } from '@/components/knowledge/ArticlePreview';
 import { CoverField } from '@/components/knowledge/CoverField';

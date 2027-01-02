@@ -1,4 +1,4 @@
-import { MapPinOff } from 'lucide-react';
+import { MapPinOff } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { t, tx } from '@/i18n';
 

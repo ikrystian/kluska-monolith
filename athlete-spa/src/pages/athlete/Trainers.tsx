@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Award, Globe, MapPin, MessageSquare, ShieldCheck, Users, X } from 'lucide-react';
+import { Award, Globe, MapPin, MessageSquare, ShieldCheck, Users, X } from '@/components/icons';
 import { RowChevron, Pill } from '@/components/ui/pill';
 import { useCollection, useDoc, useUser } from '@/lib/db-hooks';
 import type { UserProfile } from '@/lib/types';

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Camera, ImageIcon, Loader2, PencilLine, Plus, RotateCcw, Sparkles, X } from 'lucide-react';
+import { Camera, ImageIcon, Loader2, PencilLine, Plus, RotateCcw, Sparkles, X } from '@/components/icons';
 import { toast } from '@/hooks/use-toast';
 
 import { apiFetch } from '@/lib/api-client';

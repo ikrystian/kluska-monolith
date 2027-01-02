@@ -1,7 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTheme } from 'next-themes';
-import { Bug, LogOut, MessageSquare, Palette } from 'lucide-react';
+import { Bug, LogOut, MessageSquare, Palette } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { CARD, CELL, LeafIcon, SectionTitle } from '@/components/search/menu-ui';
 import { IconTile } from '@/components/ui/icon-tile';

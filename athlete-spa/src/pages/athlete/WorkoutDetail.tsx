@@ -4,7 +4,7 @@ import { useDoc, useUser, useCreateDoc } from '@/lib/db-hooks';
 import { Workout, type ExerciseSeries } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Calendar, ChevronDown, Copy, Dumbbell, Edit, Flame, Play } from 'lucide-react';
+import { Calendar, ChevronDown, Copy, Dumbbell, Edit, Flame, Play } from '@/components/icons';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';
 import { useToast } from '@/hooks/use-toast';
 import { supersetLabels } from '@/lib/superset';

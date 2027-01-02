@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Dumbbell, Plus } from 'lucide-react';
+import { Dumbbell, Plus } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { ExerciseFilters } from '@/components/shared/exercises/ExerciseFilters';

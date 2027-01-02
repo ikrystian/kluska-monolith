@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Clock, Layers, MoreVertical, Play, Calendar, Edit, Copy, Trash2 } from 'lucide-react';
+import { Clock, Layers, MoreVertical, Play, Calendar, Edit, Copy, Trash2 } from '@/components/icons';
 import type { Workout, WorkoutLog } from '@/lib/types';
 import { exerciseCount, levelColor, levelLabel, totalSets } from './workout-format';
 import {

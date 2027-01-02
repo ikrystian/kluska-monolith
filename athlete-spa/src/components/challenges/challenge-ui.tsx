@@ -1,6 +1,6 @@
 import { motion } from 'framer-motion';
 import { DURATION, EASE_OUT, STAGGER } from '@/components/motion';
-import { Flag, Trophy } from 'lucide-react';
+import { Flag, Trophy } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { SocialAvatar, socialName } from '@/components/social/SocialAvatar';
 import { formatDate, plural, t } from '@/i18n';

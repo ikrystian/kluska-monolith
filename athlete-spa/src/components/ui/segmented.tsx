@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
-import type { LucideIcon } from 'lucide-react';
+import type { AppIcon } from '@/components/icons';
 import { cn } from '@/lib/utils';
 
 export interface SegmentOption<T extends string | number> {
   value: T;
   label: ReactNode;
-  icon?: LucideIcon;
+  icon?: AppIcon;
   /** Colour of the discipline or category, shown as a dot before the label. */
   dot?: string;
   count?: number;

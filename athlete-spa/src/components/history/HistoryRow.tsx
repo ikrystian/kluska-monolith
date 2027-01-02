@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { format } from 'date-fns';
-import { Bike, CalendarClock, Check, Dumbbell, Footprints, MapPin, Timer, Trash2, Trophy } from 'lucide-react';
+import { Bike, CalendarClock, Check, Dumbbell, Footprints, MapPin, Timer, Trash2, Trophy } from '@/components/icons';
 import { rideDetails, rideHeadline, rideTitle } from '@/components/cycling/cycling-format';
 import { cn } from '@/lib/utils';
 import { formatClock, formatKm, formatPace, runTitle } from '@/components/running/running-format';

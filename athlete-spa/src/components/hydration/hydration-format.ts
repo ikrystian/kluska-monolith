@@ -1,8 +1,8 @@
-import { Coffee, CupSoda, Droplets, GlassWater, Leaf, Milk, Zap, type LucideIcon } from 'lucide-react';
+import { Coffee, CupSoda, Droplets, GlassWater, Leaf, Milk, Zap, type AppIcon } from '@/components/icons';
 import type { DrinkKind } from '@/lib/types';
 import { formatNumber, t } from '@/i18n';
 
-export const DRINKS: Record<DrinkKind, { label: string; icon: LucideIcon }> = {
+export const DRINKS: Record<DrinkKind, { label: string; icon: AppIcon }> = {
   water: { label: t('Woda'), icon: Droplets },
   tea: { label: t('Herbata'), icon: Leaf },
   coffee: { label: t('Kawa'), icon: Coffee },

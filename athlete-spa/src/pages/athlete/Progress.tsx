@@ -18,7 +18,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ChartContainer, ChartTooltipContent } from '@/components/ui/chart';
-import { TrendingUp, Dumbbell, Weight, Activity } from 'lucide-react';
+import { TrendingUp, Dumbbell, Weight, Activity } from '@/components/icons';
 import { useUser, jsonFetcher } from '@/lib/db-hooks';
 import { TourAnchor } from '@/components/tour/TourAnchor';
 import { SectionHeader } from '@/components/ui/section';

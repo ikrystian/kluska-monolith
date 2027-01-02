@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Minus, Plus } from 'lucide-react';
+import { Minus, Plus } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';
 

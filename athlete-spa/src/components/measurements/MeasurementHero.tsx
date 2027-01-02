@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight, Minus, Plus, Scale } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Minus, Plus, Scale } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PhotoBackdrop } from '@/components/ui/photo-banner';

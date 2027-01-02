@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Play } from 'lucide-react';
+import { Play } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { WorkoutExercisesPreview } from '@/components/workout/TemplateCards';

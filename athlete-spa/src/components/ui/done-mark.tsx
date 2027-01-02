@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { Check } from '@/components/icons';
 import { cn } from '@/lib/utils';
 
 const SIZES = { sm: 'h-5 w-5', md: 'h-6 w-6', lg: 'h-8 w-8' };

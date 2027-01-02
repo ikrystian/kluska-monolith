@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, type LucideIcon } from 'lucide-react';
+import { ArrowRight, type AppIcon } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { PhotoBackdrop } from '@/components/ui/photo-banner';
 import { t } from '@/i18n';
@@ -123,7 +123,7 @@ export function EmptyState({
   photo,
   role,
 }: {
-  icon?: LucideIcon;
+  icon?: AppIcon;
   /** Bez tytułu zostaje samo zdanie, do krótkich notatek w liście. */
   title?: ReactNode;
   description?: ReactNode;

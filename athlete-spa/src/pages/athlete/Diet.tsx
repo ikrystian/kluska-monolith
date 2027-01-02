@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import useSWR from 'swr';
 import { toast } from '@/hooks/use-toast';
-import { CalendarDays, Flame, UserRound, UtensilsCrossed } from 'lucide-react';
+import { CalendarDays, Flame, UserRound, UtensilsCrossed } from '@/components/icons';
 
 import { apiFetch } from '@/lib/api-client';
 import { jsonFetcher, useCollection } from '@/lib/db-hooks';

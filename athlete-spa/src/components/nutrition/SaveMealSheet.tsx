@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BookmarkPlus } from 'lucide-react';
+import { BookmarkPlus } from '@/components/icons';
 import { toast } from '@/hooks/use-toast';
 
 import { apiFetch } from '@/lib/api-client';

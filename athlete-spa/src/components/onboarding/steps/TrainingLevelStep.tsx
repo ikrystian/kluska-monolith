@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Check } from 'lucide-react';
+import { Check } from '@/components/icons';
 import type { TrainingLevelType } from '@/models/types/user';
 import { haptic } from '@/lib/haptics';
 import { cn } from '@/lib/utils';

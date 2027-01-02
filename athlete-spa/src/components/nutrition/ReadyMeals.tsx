@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import useSWR from 'swr';
-import { BookOpen, Bookmark, ChefHat, Plus, Trash2, UserRound } from 'lucide-react';
+import { BookOpen, Bookmark, ChefHat, Plus, Trash2, UserRound } from '@/components/icons';
 
 import { toast } from '@/hooks/use-toast';
 

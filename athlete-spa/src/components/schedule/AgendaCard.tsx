@@ -1,12 +1,12 @@
 import { format } from 'date-fns';
-import { Bike, CalendarClock, CheckCircle2, Dumbbell, Footprints, type LucideIcon } from 'lucide-react';
+import { Bike, CalendarClock, CheckCircle2, Dumbbell, Footprints, type AppIcon } from '@/components/icons';
 import { rideDetails } from '@/components/cycling/cycling-format';
 import { RowChevron } from '@/components/ui/pill';
 import { formatDecimal, localeTag } from '@/i18n';
 import { exercisesLabel, getLoggedWorkoutStats } from './WorkoutExerciseList';
 import { KIND_COLOR, KIND_LABEL, formatRunPace, type AgendaEvent } from './agenda';
 
-const KIND_ICON: Record<AgendaEvent['kind'], LucideIcon> = {
+const KIND_ICON: Record<AgendaEvent['kind'], AppIcon> = {
     trainer: Dumbbell,
     completed: CheckCircle2,
     planned: CalendarClock,

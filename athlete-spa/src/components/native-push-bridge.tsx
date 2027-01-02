@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
-import { Bell, MessageCircle } from 'lucide-react';
+import { Bell, MessageCircle } from '@/components/icons';
 import { RowChevron } from '@/components/ui/pill';
 import { useAuth } from '@/contexts/AuthContext';
 import {

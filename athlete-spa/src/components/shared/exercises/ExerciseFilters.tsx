@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/sheet';
 import { Chip, ChipRow } from '@/components/ui/filter-chips';
 import { SearchField } from '@/components/ui/search-field';
-import { ArrowUpDown, SlidersHorizontal, X } from 'lucide-react';
+import { ArrowUpDown, SlidersHorizontal, X } from '@/components/icons';
 import {
   EMPTY_EXERCISE_FILTERS,
   ExerciseLibraryFilters,

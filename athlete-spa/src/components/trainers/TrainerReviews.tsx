@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import useSWR from 'swr';
-import { Star } from 'lucide-react';
+import { Star } from '@/components/icons';
 import { apiFetch } from '@/lib/api-client';
 import { jsonFetcher } from '@/lib/db-hooks';
 import { haptic } from '@/lib/haptics';

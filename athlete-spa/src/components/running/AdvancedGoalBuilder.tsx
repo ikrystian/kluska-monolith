@@ -1,5 +1,5 @@
 import { useState, type ComponentProps } from 'react';
-import { AudioLines, ChartNoAxesColumnIncreasing, MoveRight, Timer, TrendingUp, type LucideIcon } from 'lucide-react';
+import { AudioLines, ChartNoAxesColumnIncreasing, MoveRight, Timer, TrendingUp, type AppIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Chip, ChipRow } from '@/components/ui/filter-chips';
@@ -28,7 +28,7 @@ import { t } from '@/i18n';
 import { GroupHeader } from '@/components/ui/section';
 import { choiceClass } from '@/components/ui/choice-card';
 
-const KIND_ICONS: Record<AdvancedGoalKind, LucideIcon> = {
+const KIND_ICONS: Record<AdvancedGoalKind, AppIcon> = {
   distance_time: Timer,
   steady_pace: MoveRight,
   negative_split: TrendingUp,

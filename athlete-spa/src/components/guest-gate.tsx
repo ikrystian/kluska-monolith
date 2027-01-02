@@ -1,5 +1,5 @@
 import { Link, Outlet } from 'react-router-dom';
-import { UserPlus } from 'lucide-react';
+import { UserPlus } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { PhotoBackdrop } from '@/components/ui/photo-banner';
 import { photos } from '@/lib/photos';

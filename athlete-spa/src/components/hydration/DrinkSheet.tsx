@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { Trash2 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Chip, ChipRow } from '@/components/ui/filter-chips';
 import { Input } from '@/components/ui/input';

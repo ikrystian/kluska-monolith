@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useFieldArray, type FieldErrors } from 'react-hook-form';
-import { Dumbbell, Plus, Timer } from 'lucide-react';
+import { Dumbbell, Plus, Timer } from '@/components/icons';
 import { AnimatePresence, listItemMotion, motion } from '@/components/motion';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';

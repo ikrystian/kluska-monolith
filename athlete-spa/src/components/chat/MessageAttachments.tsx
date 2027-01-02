@@ -1,5 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
-import { Download, Eye, FileSpreadsheet, FileText } from 'lucide-react';
+import { Download, Eye, FileSpreadsheet, FileText } from '@/components/icons';
 import { ZoomMark } from '@/components/ui/pill';
 import { ImageLightbox } from '@/components/shared/ImageLightbox';
 import { resolveMediaUrl } from '@/lib/api-client';

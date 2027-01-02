@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { UserRound } from 'lucide-react';
+import { UserRound } from '@/components/icons';
 import { toast } from '@/hooks/use-toast';
 
 import { apiFetch } from '@/lib/api-client';

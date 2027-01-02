@@ -3,7 +3,7 @@ import { Capacitor } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
 import { Camera as CameraPlugin } from '@capacitor/camera';
 import { useTheme } from 'next-themes';
-import { BarChart3, Bell, CalendarClock, Camera, Eye, Globe, Languages, Lightbulb, Lock, Mail, MapPin, Monitor, Moon, Palette, RotateCcw, Smartphone, Sun, SwatchBook, TimerOff, TrendingUp, Users, Vibrate, Volume2, VolumeX, Watch, type LucideIcon } from 'lucide-react';
+import { BarChart3, Bell, CalendarClock, Camera, Eye, Globe, Languages, Lightbulb, Lock, Mail, MapPin, Monitor, Moon, Palette, RotateCcw, Smartphone, Sun, SwatchBook, TimerOff, TrendingUp, Users, Vibrate, Volume2, VolumeX, Watch, type AppIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { ColorSchemePicker } from '@/components/color-scheme-picker';
@@ -77,7 +77,7 @@ function PickerHeader({
   title,
   description,
 }: {
-  icon: LucideIcon;
+  icon: AppIcon;
   color: string;
   title: string;
   description?: string;
@@ -109,12 +109,12 @@ function ChoicePicker<T extends string>({
   value,
   onChange,
 }: {
-  icon: LucideIcon;
+  icon: AppIcon;
   color: string;
   title: string;
   description?: string;
   ariaLabel: string;
-  options: readonly { id: T; label: string; icon?: LucideIcon }[];
+  options: readonly { id: T; label: string; icon?: AppIcon }[];
   value: T;
   onChange: (next: T) => void;
 }) {
@@ -182,7 +182,7 @@ const VISIBILITY_OPTIONS = [
   { id: 'everyone', label: tc('kto widzi profil', 'Wszyscy'), icon: Globe },
   { id: 'friends', label: t('Znajomi'), icon: Users },
   { id: 'nobody', label: tc('kto widzi profil', 'Nikt'), icon: Lock },
-] as const satisfies readonly { id: ProfileVisibility; label: string; icon: LucideIcon }[];
+] as const satisfies readonly { id: ProfileVisibility; label: string; icon: AppIcon }[];
 
 const VISIBILITY_HINT: Record<ProfileVisibility, string> = {
   everyone: t('Treningi, rekordy i statystyki zobaczy każdy, kto ma link do profilu, także bez konta.'),
@@ -228,7 +228,7 @@ const REST_CUE_OPTIONS = [
   { id: 'sound', label: t('Dźwięk'), icon: Volume2 },
   { id: 'vibration', label: t('Wibracje'), icon: Vibrate },
   { id: 'none', label: tc('sygnał końca przerwy', 'Brak'), icon: VolumeX },
-] as const satisfies readonly { id: RestCue; label: string; icon: LucideIcon }[];
+] as const satisfies readonly { id: RestCue; label: string; icon: AppIcon }[];
 
 export function AppSettingsSections() {
   const { toast } = useToast();

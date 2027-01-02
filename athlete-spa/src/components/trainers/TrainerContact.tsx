@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Layers, MessageSquare, Send } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Layers, MessageSquare, Send } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import type { TrainerCard } from '@/lib/types';

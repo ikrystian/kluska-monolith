@@ -17,7 +17,7 @@ import { useHeaderTitle } from '@/contexts/HeaderTitleContext';
 import { CoachSummaryBanner, RunDetailSkeleton, RunElevation, RunHero, RunInsights, RunSplits, type RunOverview } from '@/components/running/RunDetailSections';
 import { getRunningSessionName } from '@/components/running/running-format';
 import { NotFound, ScreenLoadError } from '@/components/ui/states';
-import { Check, Download, Footprints, Loader2, Route } from 'lucide-react';
+import { Check, Download, Footprints, Loader2, Route } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { useSaveFile } from '@/hooks/useSaveFile';
 import { useToast } from '@/hooks/use-toast';

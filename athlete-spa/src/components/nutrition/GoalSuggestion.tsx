@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import useSWR from 'swr';
-import { ArrowRight, X } from 'lucide-react';
+import { ArrowRight, X } from '@/components/icons';
 import { toast } from '@/hooks/use-toast';
 
 import { Button } from '@/components/ui/button';

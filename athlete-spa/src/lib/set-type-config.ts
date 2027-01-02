@@ -6,15 +6,15 @@ import {
   TrendingDown,
   Layers,
   AlertTriangle,
-  type LucideIcon
-} from 'lucide-react';
+  type AppIcon
+} from '@/components/icons';
 
 export interface SetTypeConfig {
   type: SetType;
   name: string;
   shortName: string;
   description: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   colorClass: string;
   bgColorClass: string;
   borderColorClass: string;
@@ -90,12 +90,12 @@ export interface ExerciseTypeConfig {
   type: ExerciseType;
   name: string;
   description: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   fields: ('weight' | 'reps' | 'duration')[];
   unit: string;
 }
 
-import { Dumbbell, Repeat, Timer } from 'lucide-react';
+import { Dumbbell, Repeat, Timer } from '@/components/icons';
 
 export const EXERCISE_TYPE_CONFIG: Record<ExerciseType, ExerciseTypeConfig> = {
   weight: {

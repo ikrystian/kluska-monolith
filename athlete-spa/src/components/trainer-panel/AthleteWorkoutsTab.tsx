@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Dumbbell } from 'lucide-react';
+import { Dumbbell } from '@/components/icons';
 import { HistoryRow } from '@/components/history/HistoryRow';
 import { groupByMonth, runItem, workoutItem, type HistoryItem } from '@/components/history/history-model';
 import { fromSession, fromStrava, type RunActivity } from '@/components/running/running-format';

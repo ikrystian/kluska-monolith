@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import useSWR from 'swr';
-import { CopyPlus, Loader2 } from 'lucide-react';
+import { CopyPlus, Loader2 } from '@/components/icons';
 import { toast } from '@/hooks/use-toast';
 
 import { apiFetch } from '@/lib/api-client';

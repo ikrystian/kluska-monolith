@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { differenceInCalendarDays } from 'date-fns';
-import { ChevronsLeftRight, ImageOff, TrendingDown, TrendingUp } from 'lucide-react';
+import { ChevronsLeftRight, ImageOff, TrendingDown, TrendingUp } from '@/components/icons';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { SegmentedControl } from '@/components/ui/segmented';
 import { SectionHeader } from '@/components/ui/section';

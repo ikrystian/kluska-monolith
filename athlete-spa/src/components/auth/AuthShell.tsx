@@ -1,6 +1,6 @@
 import { forwardRef, useId, type ComponentProps, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Eye, EyeOff, type LucideIcon } from 'lucide-react';
+import { Eye, EyeOff, type AppIcon } from '@/components/icons';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { LegalFooter } from '@/components/auth/LegalFooter';
@@ -121,7 +121,7 @@ export function AuthShell({ mode, title, accent, subtitle, hideTabs, children, f
 
 interface AuthFieldProps extends ComponentProps<'input'> {
   label: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   error?: string;
   hint?: ReactNode;
   /** Element rendered inside the input on the right (e.g. visibility toggle). */

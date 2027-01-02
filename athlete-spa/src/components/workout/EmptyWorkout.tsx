@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { Plus } from '@/components/icons';
 import { AddExerciseSheet, type AddExerciseSheetProps } from '@/components/workout/AddExerciseSheet';
 import { Button } from '@/components/ui/button';
 import { t } from '@/i18n';

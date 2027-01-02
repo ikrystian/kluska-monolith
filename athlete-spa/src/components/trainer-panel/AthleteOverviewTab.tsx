@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Ruler, Target } from 'lucide-react';
+import { Ruler, Target } from '@/components/icons';
 import {
   ActivitySection,
   RecordsSection,

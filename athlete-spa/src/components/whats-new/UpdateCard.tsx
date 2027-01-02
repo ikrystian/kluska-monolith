@@ -2,7 +2,7 @@ import type { MouseEvent, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import { Browser } from '@capacitor/browser';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight } from '@/components/icons';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { localizedUpdate, needsAppUpdate, type ProductUpdate } from '@/lib/product-updates';
 import { resolveStoredImageUrl } from '@/lib/upload';

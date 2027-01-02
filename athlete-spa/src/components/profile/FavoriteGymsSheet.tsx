@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Check, MapPin } from 'lucide-react';
+import { Check, MapPin } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';

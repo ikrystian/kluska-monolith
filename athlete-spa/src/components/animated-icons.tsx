@@ -1,193 +1,117 @@
-import { forwardRef, useEffect, useImperativeHandle, useRef, type ComponentType, type CSSProperties, type Ref } from 'react';
-import {
-  ActivityIcon,
-  ArrowRightIcon,
-  BicepsFlexedIcon,
-  BikeIcon,
-  BookOpenIcon,
-  BookOpenTextIcon,
-  CalendarDaysIcon,
-  CalendarIcon,
-  ChartBarIcon,
-  CheckIcon,
-  ClipboardCheckIcon,
-  ClipboardListIcon,
-  ClockIcon,
-  CompassIcon,
-  DropletsIcon,
-  DumbbellIcon,
-  EyeIcon,
-  EyeOffIcon,
-  FlagIcon,
-  FootprintsIcon,
-  GaugeIcon,
-  GripVerticalIcon,
-  HistoryIcon,
-  ImageIcon,
-  LayersIcon,
-  LayoutDashboardIcon,
-  LayoutGridIcon,
-  MapIcon,
-  MapPinIcon,
-  MedalIcon,
-  MenuIcon,
-  MessageSquareIcon,
-  NotebookPenIcon,
-  PlayIcon,
-  RotateCcwIcon,
-  RulerIcon,
-  ShoppingBagIcon,
-  ShoppingCartIcon,
-  SlidersHorizontalIcon,
-  SparklesIcon,
-  SquareCheckIcon,
-  SquarePenIcon,
-  SquarePlusIcon,
-  TargetIcon,
-  TrendingUpIcon,
-  TrophyIcon,
-  UserCheckIcon,
-  UserIcon,
-  UsersIcon,
-  UsersRoundIcon,
-  UtensilsIcon,
-  ZapIcon,
-  PawPrintIcon,
-} from '@animateicons/react/lucide';
+import { forwardRef, useEffect, useRef } from 'react';
+import * as Icons from '@/components/icons';
+import type { AppIcon, IconProps } from '@/components/icons';
 
-export interface AnimatedIconHandle {
-  startAnimation: () => void;
-  stopAnimation: () => void;
-}
+/** Same call shape as a plain icon, so `icon: AppIcon` call sites can take either. */
+export type AnimatedIcon = AppIcon;
 
-/** Same call shape as a lucide icon, so `icon: LucideIcon` call sites can take either. */
-export interface AnimatedIconProps {
-  className?: string;
-  style?: CSSProperties;
-  'aria-hidden'?: boolean | 'true' | 'false';
-  /** Accepted for lucide compatibility; animated icons ship a fixed stroke. */
-  strokeWidth?: number;
-}
-
-export type AnimatedIcon = ComponentType<AnimatedIconProps & { ref?: Ref<AnimatedIconHandle> }>;
-
-type BaseIcon = ComponentType<{
-  className?: string;
-  style?: CSSProperties;
-  size?: number;
-  ref?: Ref<AnimatedIconHandle>;
-}>;
+/** How the solid accent of an icon moves; the soft body stays still. */
+const MOTIONS = {
+  pop: [{ transform: 'scale(1)' }, { transform: 'scale(0.72)' }, { transform: 'scale(1.14)' }, { transform: 'scale(1)' }],
+  hop: [{ transform: 'translateY(0)' }, { transform: 'translateY(-3px)' }, { transform: 'translateY(1px)' }, { transform: 'translateY(0)' }],
+  nudge: [{ transform: 'translateX(0)' }, { transform: 'translateX(2.5px)' }, { transform: 'translateX(-1px)' }, { transform: 'translateX(0)' }],
+  swing: [{ transform: 'rotate(0)' }, { transform: 'rotate(-14deg)' }, { transform: 'rotate(10deg)' }, { transform: 'rotate(0)' }],
+  turn: [{ transform: 'rotate(0)' }, { transform: 'rotate(-360deg)' }],
+} satisfies Record<string, Keyframe[]>;
 
 /**
- * Adapts an animateicons component to the lucide contract used across the app:
- * sized by `className` (`h-5 w-5`) and tinted by `currentColor`.
+ * Adds a short accent animation to an icon.
  *
  * The icon itself is a tiny hover target and there is no hover on touch, so
  * the animation is driven by the nearest link/button instead: it plays when
  * that control is clicked (or hovered, with a mouse).
  */
-function animated(Base: BaseIcon, displayName: string): AnimatedIcon {
-  const Wrapped = forwardRef<AnimatedIconHandle, AnimatedIconProps>(function AnimatedIconImpl(
-    { className, style, 'aria-hidden': ariaHidden },
-    ref
-  ) {
-    const handle = useRef<AnimatedIconHandle>(null);
-    const host = useRef<HTMLSpanElement>(null);
-    useImperativeHandle(ref, () => ({
-      startAnimation: () => handle.current?.startAnimation(),
-      stopAnimation: () => handle.current?.stopAnimation(),
-    }));
+function animated(Base: AppIcon, motion: keyof typeof MOTIONS = 'pop'): AnimatedIcon {
+  const Wrapped = forwardRef<SVGSVGElement, IconProps>(function AnimatedIconImpl(props, ref) {
+    const svg = useRef<SVGSVGElement | null>(null);
 
     useEffect(() => {
-      const control = host.current?.closest('a, button, [role="button"]') ?? host.current;
+      const control = svg.current?.closest('a, button, [role="button"]') ?? svg.current;
       if (!control) return;
-      const start = () => handle.current?.startAnimation();
-      const stop = () => handle.current?.stopAnimation();
-      // Touch has no hover and a tap ends in `pointerleave` straight away, so
-      // stopping there would cut the animation short: touch plays it on click
-      // and lets it finish. Mouse keeps the hover behaviour.
-      const hoverStart = (event: Event) => {
-        if ((event as PointerEvent).pointerType === 'mouse') start();
+      const play = () => {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        // A turning shape moves as one; otherwise only the accent does.
+        const parts = motion === 'turn' ? [svg.current] : svg.current?.querySelectorAll<SVGElement>('[data-tone="solid"]');
+        parts?.forEach((part, index) => {
+          if (!part || part.getAnimations().length > 0) return;
+          part.style.transformBox = motion === 'turn' ? 'border-box' : 'fill-box';
+          part.style.transformOrigin = 'center';
+          part.animate(MOTIONS[motion], { duration: 480, delay: index * 50, easing: 'ease-out' });
+        });
       };
-      const hoverStop = (event: Event) => {
-        if ((event as PointerEvent).pointerType === 'mouse') stop();
+      const hover = (event: Event) => {
+        if ((event as PointerEvent).pointerType === 'mouse') play();
       };
-      control.addEventListener('click', start);
-      control.addEventListener('pointerenter', hoverStart);
-      control.addEventListener('pointerleave', hoverStop);
+      control.addEventListener('click', play);
+      control.addEventListener('pointerenter', hover);
       return () => {
-        control.removeEventListener('click', start);
-        control.removeEventListener('pointerenter', hoverStart);
-        control.removeEventListener('pointerleave', hoverStop);
+        control.removeEventListener('click', play);
+        control.removeEventListener('pointerenter', hover);
       };
     }, []);
 
     return (
-      <span ref={host} className="contents" aria-hidden={ariaHidden}>
-        <Base
-          ref={handle}
-          className={`${className ?? ''} [&>svg]:h-full [&>svg]:w-full`}
-          style={style}
-        />
-      </span>
+      <Base
+        ref={(node) => {
+          svg.current = node;
+          if (typeof ref === 'function') ref(node);
+          else if (ref) ref.current = node;
+        }}
+        {...props}
+      />
     );
   });
-  Wrapped.displayName = displayName;
-  return Wrapped as AnimatedIcon;
+  Wrapped.displayName = `Animated(${Base.displayName})`;
+  return Wrapped;
 }
 
-export const Activity = animated(ActivityIcon, 'Activity');
-export const ArrowRight = animated(ArrowRightIcon, 'ArrowRight');
-export const Award = animated(MedalIcon, 'Award');
-export const BarChart3 = animated(ChartBarIcon, 'BarChart3');
-export const BicepsFlexed = animated(BicepsFlexedIcon, 'BicepsFlexed');
-export const Bike = animated(BikeIcon, 'Bike');
-export const BookOpen = animated(BookOpenIcon, 'BookOpen');
-export const Calendar = animated(CalendarIcon, 'Calendar');
-export const CalendarDays = animated(CalendarDaysIcon, 'CalendarDays');
-export const Check = animated(CheckIcon, 'Check');
-export const CheckSquare = animated(SquareCheckIcon, 'CheckSquare');
-export const ChefHat = animated(UtensilsIcon, 'ChefHat');
-export const ClipboardCheck = animated(ClipboardCheckIcon, 'ClipboardCheck');
-export const ClipboardList = animated(ClipboardListIcon, 'ClipboardList');
-export const Clock = animated(ClockIcon, 'Clock');
-export const Compass = animated(CompassIcon, 'Compass');
-export const Sparkles = animated(SparklesIcon, 'Sparkles');
-export const Droplets = animated(DropletsIcon, 'Droplets');
-export const Dumbbell = animated(DumbbellIcon, 'Dumbbell');
-export const Eye = animated(EyeIcon, 'Eye');
-export const EyeOff = animated(EyeOffIcon, 'EyeOff');
-export const Flag = animated(FlagIcon, 'Flag');
-export const Footprints = animated(FootprintsIcon, 'Footprints');
-export const GripVertical = animated(GripVerticalIcon, 'GripVertical');
-export const History = animated(HistoryIcon, 'History');
-export const IdCard = animated(UserIcon, 'IdCard');
-export const Images = animated(ImageIcon, 'Images');
-export const Layers = animated(LayersIcon, 'Layers');
-export const LayoutDashboard = animated(LayoutDashboardIcon, 'LayoutDashboard');
-export const LayoutGrid = animated(LayoutGridIcon, 'LayoutGrid');
-export const Map = animated(MapIcon, 'Map');
-export const MapPin = animated(MapPinIcon, 'MapPin');
-export const Menu = animated(MenuIcon, 'Menu');
-export const MessageSquare = animated(MessageSquareIcon, 'MessageSquare');
-export const Newspaper = animated(BookOpenTextIcon, 'Newspaper');
-export const NotebookPen = animated(NotebookPenIcon, 'NotebookPen');
-export const PawPrint = animated(PawPrintIcon, 'PawPrint');
-export const Play = animated(PlayIcon, 'Play');
-export const RotateCcw = animated(RotateCcwIcon, 'RotateCcw');
-export const Ruler = animated(RulerIcon, 'Ruler');
-export const ShoppingBag = animated(ShoppingBagIcon, 'ShoppingBag');
-export const ShoppingCart = animated(ShoppingCartIcon, 'ShoppingCart');
-export const SlidersHorizontal = animated(SlidersHorizontalIcon, 'SlidersHorizontal');
-export const SquarePen = animated(SquarePenIcon, 'SquarePen');
-export const SquarePlus = animated(SquarePlusIcon, 'SquarePlus');
-export const Target = animated(TargetIcon, 'Target');
-export const TrendingUp = animated(TrendingUpIcon, 'TrendingUp');
-export const Trophy = animated(TrophyIcon, 'Trophy');
-export const User = animated(UserIcon, 'User');
-export const UserCheck = animated(UserCheckIcon, 'UserCheck');
-export const Users = animated(UsersIcon, 'Users');
-export const Users2 = animated(UsersRoundIcon, 'Users2');
-export const UtensilsCrossed = animated(UtensilsIcon, 'UtensilsCrossed');
-export const Weight = animated(GaugeIcon, 'Weight');
-export const Zap = animated(ZapIcon, 'Zap');
+export const Activity = animated(Icons.Activity);
+export const Award = animated(Icons.Award, 'swing');
+export const BarChart3 = animated(Icons.BarChart3, 'hop');
+export const Bike = animated(Icons.Bike, 'nudge');
+export const BookOpen = animated(Icons.BookOpen, 'nudge');
+export const Calendar = animated(Icons.Calendar);
+export const CalendarDumbbell = animated(Icons.CalendarDumbbell);
+export const Check = animated(Icons.Check);
+export const CheckSquare = animated(Icons.CheckSquare);
+export const ClipboardList = animated(Icons.ClipboardList);
+export const Compass = animated(Icons.Compass, 'swing');
+export const Droplets = animated(Icons.Droplets, 'hop');
+export const Dumbbell = animated(Icons.Dumbbell, 'hop');
+export const Eye = animated(Icons.Eye);
+export const EyeOff = animated(Icons.EyeOff);
+export const Flag = animated(Icons.Flag, 'swing');
+export const Footprints = animated(Icons.Footprints, 'nudge');
+export const GripVertical = animated(Icons.GripVertical);
+export const History = animated(Icons.History);
+export const IdCard = animated(Icons.IdCard);
+export const Images = animated(Icons.Images);
+export const Layers = animated(Icons.Layers, 'hop');
+export const LayoutDashboard = animated(Icons.LayoutDashboard);
+export const LayoutGrid = animated(Icons.LayoutGrid);
+export const Map = animated(Icons.Map);
+export const MessageSquare = animated(Icons.MessageSquare);
+export const Newspaper = animated(Icons.Newspaper);
+export const NotebookPen = animated(Icons.NotebookPen, 'swing');
+export const PawPrint = animated(Icons.PawPrint, 'hop');
+export const Play = animated(Icons.Play, 'nudge');
+export const PushUp = animated(Icons.PushUp, 'hop');
+export const Recap = animated(Icons.Recap);
+export const RotateCcw = animated(Icons.RotateCcw, 'turn');
+export const Ruler = animated(Icons.Ruler, 'nudge');
+export const ShoppingBag = animated(Icons.ShoppingBag, 'hop');
+export const ShoppingCart = animated(Icons.ShoppingCart, 'nudge');
+export const SlidersHorizontal = animated(Icons.SlidersHorizontal, 'nudge');
+export const Sparkles = animated(Icons.Sparkles);
+export const SquarePen = animated(Icons.SquarePen, 'swing');
+export const SquarePlus = animated(Icons.SquarePlus);
+export const Sunrise = animated(Icons.Sunrise, 'hop');
+export const Target = animated(Icons.Target);
+export const TrendingUp = animated(Icons.TrendingUp, 'hop');
+export const Trophy = animated(Icons.Trophy, 'hop');
+export const UserCheck = animated(Icons.UserCheck);
+export const UserPlus = animated(Icons.UserPlus);
+export const Users = animated(Icons.Users);
+export const Users2 = animated(Icons.Users2);
+export const UtensilsCrossed = animated(Icons.UtensilsCrossed, 'hop');
+export const Whistle = animated(Icons.Whistle, 'swing');

@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Check } from 'lucide-react';
+import { Check } from '@/components/icons';
 import { SchemeArt, SchemeDotsChip } from '@/components/color-scheme-picker';
 import { COLOR_SCHEMES, useColorScheme } from '@/lib/color-scheme';
 import { haptic } from '@/lib/haptics';

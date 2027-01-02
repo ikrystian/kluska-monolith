@@ -18,8 +18,8 @@ import {
     Users,
     Utensils,
     XCircle,
-    type LucideIcon,
-} from 'lucide-react';
+    type AppIcon,
+} from '@/components/icons';
 import { Link } from 'react-router-dom';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { resolveMediaUrl } from '@/lib/api-client';
@@ -33,7 +33,7 @@ interface NotificationItemProps {
     onClick?: () => void;
 }
 
-type Look = { icon: LucideIcon; color: string };
+type Look = { icon: AppIcon; color: string };
 
 /** Where the notification leads says more than its severity, so the link picks the icon first. */
 const LINK_LOOKS: [RegExp, Look][] = [

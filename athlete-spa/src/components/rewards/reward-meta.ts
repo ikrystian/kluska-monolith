@@ -19,13 +19,13 @@ import {
   Timer,
   Trophy,
   Zap,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icons';
 import type { GoalMetric, Rarity } from '@/hooks/useRewards';
 import { localeTag, pluralForm, t } from '@/i18n';
 
 /** Nazwy ikon przychodzą z katalogu na serwerze; nieznana → puchar. */
-const ICONS: Record<string, LucideIcon> = {
+const ICONS: Record<string, AppIcon> = {
   dumbbell: Dumbbell,
   zap: Zap,
   'calendar-check': CalendarCheck,
@@ -47,7 +47,7 @@ const ICONS: Record<string, LucideIcon> = {
   timer: Timer,
 };
 
-export const rewardIcon = (name?: string): LucideIcon => (name && ICONS[name]) || Trophy;
+export const rewardIcon = (name?: string): AppIcon => (name && ICONS[name]) || Trophy;
 
 export const RARITY: Record<Rarity, { label: string; color: string }> = {
   common: { label: t('Zwykłe'), color: 'hsl(var(--muted-foreground))' },
@@ -65,7 +65,7 @@ export interface GoalTemplate {
   label: string;
   /** Co dokładnie będzie liczone — pokazywane w formularzu. */
   hint: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   color: string;
   /** Jednostka celu; null = użytkownik wpisuje własną. */
   unit: string | null;

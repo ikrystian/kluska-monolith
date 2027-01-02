@@ -1,4 +1,4 @@
-import { Check, SlidersHorizontal } from 'lucide-react';
+import { Check, SlidersHorizontal } from '@/components/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { WaterFill } from '@/components/hydration/WaterFill';
 import { formatVolume, volumeParts } from '@/components/hydration/hydration-format';

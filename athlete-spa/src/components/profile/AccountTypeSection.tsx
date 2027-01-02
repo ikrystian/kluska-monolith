@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { BadgeCheck, Dumbbell, LayoutGrid, MessageSquare, SquarePen, UserCog, Users, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, Dumbbell, LayoutGrid, MessageSquare, SquarePen, UserCog, Users, type AppIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { AuthError, useAuth } from '@/contexts/AuthContext';
@@ -18,7 +18,7 @@ const ACCOUNT_COLOR = 'hsl(var(--primary))';
 const TRAINER_PANEL_PATH = '/athlete/trainer-panel';
 
 interface Benefit {
-  icon: LucideIcon;
+  icon: AppIcon;
   color: string;
   title: string;
   text: string;

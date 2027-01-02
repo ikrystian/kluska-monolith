@@ -24,8 +24,8 @@ import {
   Timer,
   Star,
   Copy,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icons';
 import { t } from '@/i18n';
 
 export function isVideoUrl(url: string | undefined) {
@@ -34,7 +34,7 @@ export function isVideoUrl(url: string | undefined) {
   return url.includes('youtube.com') || url.includes('youtu.be') || url.includes('.mp4') || url.includes('.webm');
 }
 
-export const exerciseTypeMeta: Record<NonNullable<Exercise['type']>, { icon: LucideIcon; short: string; label: string }> = {
+export const exerciseTypeMeta: Record<NonNullable<Exercise['type']>, { icon: AppIcon; short: string; label: string }> = {
   weight: { icon: Dumbbell, short: t('Ciężar'), label: t('Ciężar') },
   reps: { icon: Repeat, short: t('Powt.'), label: t('Powtórzenia') },
   duration: { icon: Timer, short: t('Czas'), label: t('Czas trwania') },

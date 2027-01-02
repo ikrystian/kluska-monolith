@@ -1,4 +1,4 @@
-import { Dumbbell, Repeat, Timer, type LucideIcon } from 'lucide-react';
+import { Dumbbell, Repeat, Timer, type AppIcon } from '@/components/icons';
 import { TrainingLevel, type ExerciseSeries } from '@/lib/types';
 import { plural, t } from '@/i18n';
 
@@ -34,7 +34,7 @@ export function totalSets(series: ExerciseSeries[] | undefined) {
   return (series ?? []).reduce((sum, s) => sum + (s.sets?.length ?? 0), 0);
 }
 
-const EXERCISE_TYPE: Record<'weight' | 'reps' | 'duration', { label: string; icon: LucideIcon }> = {
+const EXERCISE_TYPE: Record<'weight' | 'reps' | 'duration', { label: string; icon: AppIcon }> = {
   weight: { label: t('Na ciężar'), icon: Dumbbell },
   reps: { label: t('Na powtórzenia'), icon: Repeat },
   duration: { label: t('Na czas'), icon: Timer },

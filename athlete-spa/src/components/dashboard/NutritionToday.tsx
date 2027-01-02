@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Plus } from 'lucide-react';
+import { Plus } from '@/components/icons';
 import { TileArrow } from '@/components/ui/pill';
 import { SectionHeader } from '@/components/ui/section';
 import { MacroStats } from '@/components/nutrition/MacroStats';

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Coins, Flame, Medal } from 'lucide-react';
+import { Coins, Flame, Medal } from '@/components/icons';
 import { pluralForm } from '@/lib/plural';
 import { photos } from '@/lib/photos';
 import { t } from '@/i18n';

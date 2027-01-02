@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from '@/components/icons';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { usePlayOnceMediaUrl } from '@/lib/gif';

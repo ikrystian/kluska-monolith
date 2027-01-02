@@ -1,6 +1,6 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowDownUp, CloudOff, Copy, Eye, FileText, MoreVertical, Pencil, Plus, Send, Trash2, Undo2 } from 'lucide-react';
+import { ArrowDownUp, CloudOff, Copy, Eye, FileText, MoreVertical, Pencil, Plus, Send, Trash2, Undo2 } from '@/components/icons';
 import { RowChevron } from '@/components/ui/pill';
 import { NEW_ARTICLE, draftIds, readDraft, removeDraft } from '@/components/knowledge/article-draft';
 import { editedAt, filterArticles, isPublished, type ArticleSort, type ArticleSummary, type StatusFilter } from '@/components/knowledge/article-list';

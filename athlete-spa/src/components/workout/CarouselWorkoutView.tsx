@@ -28,7 +28,7 @@ import {
   Check,
   ListOrdered,
   Layers,
-} from 'lucide-react';
+} from '@/components/icons';
 import { toast } from '@/hooks/use-toast';
 import { t } from '@/i18n';
 

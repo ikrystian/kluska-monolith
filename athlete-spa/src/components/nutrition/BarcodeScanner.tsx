@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode';
 import { Capacitor } from '@capacitor/core';
 import { Camera } from '@capacitor/camera';
-import { CameraOff, ScanLine } from 'lucide-react';
+import { CameraOff, ScanLine } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { t } from '@/i18n';
 

@@ -15,7 +15,7 @@ import {
   RotateCcw,
   Trash2,
   Users,
-} from 'lucide-react';
+} from '@/components/icons';
 import { EmptyState, SectionHeader, ScreenTitle } from '@/components/ui/section';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useCollection, useCreateDoc, useDeleteDoc, useDoc, useUpdateDoc, useUser } from '@/lib/db-hooks';

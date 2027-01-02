@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { Check } from '@/components/icons';
 import zarArt from '@/assets/color-schemes/zar.webp';
 import zmierzchArt from '@/assets/color-schemes/zmierzch.webp';
 import zorzaArt from '@/assets/color-schemes/zorza.webp';

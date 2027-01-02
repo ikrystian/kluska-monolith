@@ -8,7 +8,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { Loader2, Plus, Sparkles } from 'lucide-react';
+import { Loader2, Plus, Sparkles } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import type { UserProfile } from '@/lib/chat/types';
 import { LEAD_TRAINER_ID } from '@/lib/chat/constants';

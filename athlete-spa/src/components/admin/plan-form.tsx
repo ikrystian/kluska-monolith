@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useFieldArray, useForm, type UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { ChipRow, Chip } from '@/components/ui/filter-chips';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';

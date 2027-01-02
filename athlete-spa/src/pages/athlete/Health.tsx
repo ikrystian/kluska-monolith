@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { HeartPulse, Loader2, RefreshCw, TriangleAlert, Watch } from 'lucide-react';
+import { HeartPulse, Loader2, RefreshCw, TriangleAlert, Watch } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';

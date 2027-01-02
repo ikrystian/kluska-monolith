@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowUpDown, Dumbbell, LayoutGrid, List, Play, Plus, Search } from 'lucide-react';
+import { ArrowUpDown, Dumbbell, LayoutGrid, List, Play, Plus, Search } from '@/components/icons';
 import { useCollection, useUser, useCreateDoc, useDeleteDoc } from '@/lib/db-hooks';
 import type { Workout, WorkoutLog } from '@/lib/types';
 import { useActiveWorkout } from '@/hooks/useActiveWorkout';

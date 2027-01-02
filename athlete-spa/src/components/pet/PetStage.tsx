@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Heart } from 'lucide-react';
+import { Heart } from '@/components/icons';
 import { RowChevron } from '@/components/ui/pill';
 import { haptic } from '@/lib/haptics';
 import type { PetView } from '@/models/types/pet';

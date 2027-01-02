@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Camera, ChevronRight, Coins, Flame, MapPin, Medal, Pencil } from 'lucide-react';
-import { Facebook, Instagram, Twitter } from '@/components/ui/social-icons';
+import { Camera, ChevronRight, Coins, Facebook, Flame, Instagram, MapPin, Medal, Pencil, Twitter } from '@/components/icons';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useUserProfile } from '@/contexts/UserProfileContext';

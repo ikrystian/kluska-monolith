@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { addDays, differenceInCalendarDays, format, isValid, parseISO, startOfToday } from 'date-fns';
-import { EyeOff, Footprints, Send, UserPlus } from 'lucide-react';
+import { EyeOff, Footprints, Send, UserPlus } from '@/components/icons';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';

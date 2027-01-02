@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { Dumbbell, Repeat, Timer } from 'lucide-react';
+import { Dumbbell, Repeat, Timer } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { getSetTypeConfig } from '@/lib/set-type-config';
 import type { ExerciseSeries, PlannedWorkout, WorkoutSet } from '@/lib/types';

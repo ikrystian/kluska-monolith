@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import type { Habit, HabitLog, FrequencyType } from '@/lib/types';
 import { toast } from '@/hooks/use-toast';
-import { PlusCircle, MoreVertical, Edit, Trash2, CheckSquare, Flame, Calendar, CalendarDays } from 'lucide-react';
+import { PlusCircle, MoreVertical, Edit, Trash2, CheckSquare, Flame, Calendar, CalendarDays } from '@/components/icons';
 import {
     Dialog,
     DialogContent,

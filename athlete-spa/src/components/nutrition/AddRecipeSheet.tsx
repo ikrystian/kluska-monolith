@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import useSWR from 'swr';
 import { toast } from '@/hooks/use-toast';
-import { Check, ChefHat, NotebookPen, Plus } from 'lucide-react';
+import { Check, ChefHat, NotebookPen, Plus } from '@/components/icons';
 
 import { apiFetch } from '@/lib/api-client';
 import { jsonFetcher } from '@/lib/db-hooks';

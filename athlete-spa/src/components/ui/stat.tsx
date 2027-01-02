@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { TrendingDown, TrendingUp, type LucideIcon } from 'lucide-react';
+import { TrendingDown, TrendingUp, type AppIcon } from '@/components/icons';
 import { RowChevron } from '@/components/ui/pill';
 import { Skeleton } from '@/components/ui/skeleton';
 import { haptic } from '@/lib/haptics';
@@ -15,7 +15,7 @@ export interface StatProps {
   unit?: ReactNode;
   /** Small line under the number: trend, range, date. */
   hint?: ReactNode;
-  icon?: LucideIcon;
+  icon?: AppIcon;
   /** Colour of the icon: the discipline or the meaning of the number. */
   color?: string;
   /** Colour of the number itself, for the one that leads or marks a result. */

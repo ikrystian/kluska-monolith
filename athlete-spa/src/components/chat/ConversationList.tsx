@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, CheckCheck, Inbox, ShieldCheck, SearchX } from 'lucide-react';
+import { Check, CheckCheck, Inbox, ShieldCheck, SearchX } from '@/components/icons';
 import { format, isToday, isYesterday } from 'date-fns';
 import { RowChevron } from '@/components/ui/pill';
 import { Button } from '@/components/ui/button';

@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Drumstick, Gift, Heart, Zap, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Drumstick, Gift, Heart, Zap, type AppIcon } from '@/components/icons';
 import { RowChevron } from '@/components/ui/pill';
 import { SectionHeader } from '@/components/ui/section';
 import { usePet } from '@/hooks/usePet';
@@ -24,7 +24,7 @@ function Bubble({ children }: { children: string }) {
   );
 }
 
-function Stat({ icon: Icon, label, value, color }: { icon: LucideIcon; label: string; value: number; color: string }) {
+function Stat({ icon: Icon, label, value, color }: { icon: AppIcon; label: string; value: number; color: string }) {
   const clamped = Math.max(0, Math.min(100, Math.round(value)));
   return (
     <div className="min-w-0 px-2 py-3 first:pl-0 last:pr-0">

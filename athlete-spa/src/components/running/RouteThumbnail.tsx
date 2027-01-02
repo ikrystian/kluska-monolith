@@ -1,6 +1,6 @@
 import { memo, useMemo } from 'react';
 import * as polyline from 'polyline-encoded';
-import { Footprints } from 'lucide-react';
+import { Footprints } from '@/components/icons';
 import { cn } from '@/lib/utils';
 
 const SIZE = 64;

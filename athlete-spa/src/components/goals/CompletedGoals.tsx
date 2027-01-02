@@ -1,4 +1,4 @@
-import { Check, Trophy } from 'lucide-react';
+import { Check, Trophy } from '@/components/icons';
 import type { GoalView } from '@/hooks/useRewards';
 import { formatNumber } from '@/components/rewards/reward-meta';
 import { formatDate, t, tv } from '@/i18n';

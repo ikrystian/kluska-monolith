@@ -3,7 +3,7 @@
 import { useState, useRef, useCallback } from 'react';
 import ReactCrop, { Crop, PixelCrop, centerCrop, makeAspectCrop } from 'react-image-crop';
 import 'react-image-crop/dist/ReactCrop.css';
-import { Camera, Upload, X } from 'lucide-react';
+import { Camera, Upload, X } from '@/components/icons';
 import {
     Dialog,
     DialogContent,

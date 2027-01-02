@@ -27,7 +27,7 @@ To klient bez własnego backendu. Całe API, bazę danych i logikę serwerową d
 
 | Obszar | Technologie |
 | --- | --- |
-| UI | React 19, Tailwind CSS 4, Radix UI, lucide-react, framer-motion |
+| UI | React 19, Tailwind CSS 4, Radix UI, własne ikony (`src/components/icons`), framer-motion |
 | Fonty | Archivo Variable (zwężony w tytułach i liczbach, normalny w tekście) i szeryfowa kursywa w leadach, pakowane przez Fontsource, więc działają offline |
 | Build | Vite 8, TypeScript, alias `@` → `src` |
 | Routing | React Router 7 w trybie **HashRouter** |

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight } from '@/components/icons';
 import { useCollection, useUser } from '@/lib/db-hooks';
 import { pluralForm, t } from '@/i18n';
 

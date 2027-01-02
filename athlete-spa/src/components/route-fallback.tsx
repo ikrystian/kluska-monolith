@@ -1,4 +1,4 @@
-import { Loader2 } from 'lucide-react';
+import { Loader2 } from '@/components/icons';
 
 /**
  * Fallback shown while a lazily-loaded route/feature chunk is fetched.

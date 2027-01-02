@@ -10,8 +10,8 @@ import {
   Route,
   Timer,
   WavesLadder,
-  type LucideIcon,
-} from 'lucide-react';
+  type AppIcon,
+} from '@/components/icons';
 import { BigNumber } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatHours } from '@/components/running/running-format';
@@ -54,7 +54,7 @@ type RangeId = (typeof RANGES)[number]['id'];
 
 const RANGE_DAYS = Object.fromEntries(RANGES.map(range => [range.id, range.days])) as Record<RangeId, number>;
 
-const WORKOUT_TYPES: Record<HealthActivityType, { label: string; icon: LucideIcon }> = {
+const WORKOUT_TYPES: Record<HealthActivityType, { label: string; icon: AppIcon }> = {
   run: { label: t('Bieg'), icon: Footprints },
   walk: { label: t('Spacer'), icon: PersonStanding },
   hike: { label: t('Wędrówka'), icon: Mountain },
@@ -79,7 +79,7 @@ function TodayTiles({ summary, state }: { summary: HealthSummary | undefined; st
   const kcalKey = kcalField(day ? [day] : []);
   const loading = state.isLoading && !summary;
 
-  const tiles: { label: string; icon: LucideIcon; reading: Sourced | undefined; text: (value: number) => string; unit?: string }[] = [
+  const tiles: { label: string; icon: AppIcon; reading: Sourced | undefined; text: (value: number) => string; unit?: string }[] = [
     { label: t('Kroki'), icon: Footprints, reading: day?.steps, text: formatCount },
     { label: t('Dystans'), icon: Route, reading: day?.distanceM, text: formatDistanceKm, unit: 'km' },
     {

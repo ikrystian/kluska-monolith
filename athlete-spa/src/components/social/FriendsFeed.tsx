@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { format } from 'date-fns';
-import { Activity, ChevronRight, Plus, Sparkles, Users, type LucideIcon } from 'lucide-react';
+import { Activity, ChevronRight, Plus, Sparkles, Users, type AppIcon } from '@/components/icons';
 import { RowChevron } from '@/components/ui/pill';
 import { EmptyState } from '@/components/ui/section';
 import { photos } from '@/lib/photos';
@@ -270,7 +270,7 @@ function EmptyCard({
   action,
   photo,
 }: {
-  icon: LucideIcon;
+  icon: AppIcon;
   title?: string;
   text: string;
   action?: ReactNode;

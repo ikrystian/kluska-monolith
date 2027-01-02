@@ -4,7 +4,7 @@ import { Exercise } from '@/lib/types';
 import { resolveMediaUrl } from '@/lib/api-client';
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import { Copy, Dumbbell, Edit, LineChart as ChartIcon, Target } from 'lucide-react';
+import { Copy, Dumbbell, Edit, LineChart as ChartIcon, Target } from '@/components/icons';
 import { FavoriteButton, exerciseTypeMeta, getMainMuscleNames, isVideoUrl, useCopyExerciseId } from './ExerciseCardParts';
 import { t, tv } from '@/i18n';
 import { getExerciseDescription, getExerciseInstructions, getExerciseName } from '@/lib/exercise-localization';

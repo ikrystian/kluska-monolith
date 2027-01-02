@@ -1,4 +1,4 @@
-import { PencilLine, Target } from 'lucide-react';
+import { PencilLine, Target } from '@/components/icons';
 
 import { formatKcal, type DiaryGoal, type DiaryTotals } from '@/lib/nutrition';
 import { BigNumber } from '@/components/ui/section';

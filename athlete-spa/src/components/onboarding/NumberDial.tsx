@@ -1,6 +1,6 @@
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import { animate, motion, useMotionValue, useReducedMotion, type MotionStyle } from 'framer-motion';
-import { Minus, Plus } from 'lucide-react';
+import { Minus, Plus } from '@/components/icons';
 import { haptic } from '@/lib/haptics';
 import { localeTag, t } from '@/i18n';
 import { PRESS_SCALE, springPress } from '@/components/motion';

@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ChevronRight, Flame, Sparkles, Target, TrendingUp } from 'lucide-react';
+import { ChevronRight, Flame, Sparkles, Target, TrendingUp } from '@/components/icons';
 import { plural, t } from '@/i18n';
 import type { RewardSummary } from '@/hooks/useRewards';
 import { rarityOf, rewardIcon, tint } from './reward-meta';

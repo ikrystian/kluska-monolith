@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { parseISO } from 'date-fns';
-import { Flame, GlassWater, Target } from 'lucide-react';
+import { Flame, GlassWater, Target } from '@/components/icons';
 import { Bar, BarChart, CartesianGrid, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
 import { ChartTooltipBox } from '@/components/ui/chart-tooltip';

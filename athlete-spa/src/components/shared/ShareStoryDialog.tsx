@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Share2 } from 'lucide-react';
+import { Share2 } from '@/components/icons';
 import {
   Dialog,
   DialogContent,

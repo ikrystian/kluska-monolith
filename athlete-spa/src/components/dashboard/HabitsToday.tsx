@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { Check } from '@/components/icons';
 import { motion, useReducedMotion } from 'framer-motion';
 import { SectionHeader } from '@/components/ui/section';
 import { cn } from '@/lib/utils';

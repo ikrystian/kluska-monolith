@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { MotionConfig, animate, motion, useReducedMotion, type Variants } from 'framer-motion';
 import { EASE_OUT, STAGGER, DURATION, staggerDelay } from '@/components/motion';
-import { Check, Clock, Flag, Flame, Footprints, RotateCcw, Trophy, X, Zap } from 'lucide-react';
+import { Check, Clock, Flag, Flame, Footprints, RotateCcw, Trophy, X, Zap } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, CardHeading, SectionHeader } from '@/components/ui/section';

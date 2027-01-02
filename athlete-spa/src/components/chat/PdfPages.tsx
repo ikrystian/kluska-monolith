@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { getDocument, PDFWorker, type PDFDocumentProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
 // Bundled as a plain .js file: not every server knows the type of .mjs.
 import PdfWorker from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?worker';
-import { Loader2 } from 'lucide-react';
+import { Loader2 } from '@/components/icons';
 import { t } from '@/i18n';
 
 /** Fonts a PDF may leave out, and decoders for scans. Each is fetched only when a document needs it. */

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { format, isToday, isYesterday } from 'date-fns';
-import { ArrowRight, Check, CheckCheck, Clock3 } from 'lucide-react';
+import { ArrowRight, Check, CheckCheck, Clock3 } from '@/components/icons';
 import { TrainerAvatar } from '@/components/trainers/TrainerAvatar';
 import type { ChatContact, Message } from '@/lib/chat/types';
 import { cn } from '@/lib/utils';

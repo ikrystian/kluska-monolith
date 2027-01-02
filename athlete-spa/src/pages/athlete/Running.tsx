@@ -3,7 +3,7 @@
 import { apiFetch } from '@/lib/api-client';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FileUp, Footprints, Gauge, Music, Play, Plus, RefreshCw, Route, Timer, Trophy, Zap, type LucideIcon } from 'lucide-react';
+import { FileUp, Footprints, Gauge, Music, Play, Plus, RefreshCw, Route, Timer, Trophy, Zap, type AppIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState, SectionHeader } from '@/components/ui/section';
@@ -51,7 +51,7 @@ const SOURCE_FILTERS: { id: SourceFilter; label: string }[] = [
 /** Shortest run that counts towards the fastest-pace record, so a 200 m sprint doesn't win. */
 const PACE_RECORD_MIN_KM = 1;
 
-function RecordRow({ icon: Icon, label, run, value }: { icon: LucideIcon; label: string; run: RunActivity; value: string }) {
+function RecordRow({ icon: Icon, label, run, value }: { icon: AppIcon; label: string; run: RunActivity; value: string }) {
   const content = (
     <>
       <IconTile icon={Icon} color="hsl(var(--run))" size="md" />

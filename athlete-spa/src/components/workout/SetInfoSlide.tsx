@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Dumbbell, Repeat, Timer, Lightbulb, Check, ChevronDown, Info, Sparkles, History, PlusCircle, NotebookPen, Flame } from 'lucide-react';
+import { Dumbbell, Repeat, Timer, Lightbulb, Check, ChevronDown, Info, Sparkles, History, PlusCircle, NotebookPen, Flame } from '@/components/icons';
 import { SetType, type Exercise } from '@/lib/types';
 import { type ExerciseType, getSetTypeConfig } from '@/lib/set-type-config';
 import { SetActionsSheet } from '@/components/workout/SetActionsSheet';

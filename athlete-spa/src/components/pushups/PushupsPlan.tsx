@@ -1,4 +1,4 @@
-import { Check, Target } from 'lucide-react';
+import { Check, Target } from '@/components/icons';
 import { cn } from '@/lib/utils';
 import { DAYS_PER_LEVEL, getLevelPlan, type PushupPlanState } from '@/lib/pushups/plan';
 import { levelLabel, levelRange, pushupsCount } from './pushups-format';

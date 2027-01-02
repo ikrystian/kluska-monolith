@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { LucideIcon } from 'lucide-react';
+import type { AppIcon } from '@/components/icons';
 import { PhotoBackdrop } from '@/components/ui/photo-banner';
 
 /**
@@ -19,7 +19,7 @@ export function PhotoStart({
   photo: string;
   eyebrow: ReactNode;
   title: ReactNode;
-  icon: LucideIcon;
+  icon: AppIcon;
   onClick: () => void;
   tour?: string;
   children?: ReactNode;

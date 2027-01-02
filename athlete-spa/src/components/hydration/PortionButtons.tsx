@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { Plus } from '@/components/icons';
 import { formatVolume, volumeParts } from '@/components/hydration/hydration-format';
 import { cn } from '@/lib/utils';
 import { t } from '@/i18n';

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Footprints, Route, Timer, Music, Target } from 'lucide-react';
+import { Footprints, Route, Timer, Music, Target } from '@/components/icons';
 import {
   Dialog,
   DialogContent,

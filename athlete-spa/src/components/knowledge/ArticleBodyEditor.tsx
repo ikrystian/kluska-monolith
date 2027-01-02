@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type DragEvent } from 'react';
-import { Bold, Heading2, Heading3, ImagePlus, Italic, Link2, List, ListOrdered, Loader2, Quote, Redo2, Undo2, type LucideIcon } from 'lucide-react';
+import { Bold, Heading2, Heading3, ImagePlus, Italic, Link2, List, ListOrdered, Loader2, Quote, Redo2, Undo2, type AppIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
@@ -287,7 +287,7 @@ export function ArticleBodyEditor({ value, onChange, source, onUploadingChange, 
       run('unlink');
     });
 
-  const tools: { icon: LucideIcon; label: string; active?: boolean; onClick: () => void }[] = [
+  const tools: { icon: AppIcon; label: string; active?: boolean; onClick: () => void }[] = [
     { icon: Bold, label: t('Pogrubienie'), active: formats.bold, onClick: () => run('bold') },
     { icon: Italic, label: t('Kursywa'), active: formats.italic, onClick: () => run('italic') },
     { icon: Heading2, label: t('Nagłówek'), active: formats.within.has('h2'), onClick: () => toggleBlock('h2') },

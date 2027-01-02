@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Lock, Mail, MailCheck, ShieldCheck, User } from 'lucide-react';
+import { ArrowRight, Lock, Mail, MailCheck, ShieldCheck, User } from '@/components/icons';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth, ONBOARDING_PENDING_KEY } from '@/contexts/AuthContext';
 import { apiFetch, getApiBaseUrl } from '@/lib/api-client';

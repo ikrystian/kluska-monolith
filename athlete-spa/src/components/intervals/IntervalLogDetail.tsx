@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { Check, CheckCircle2, Flag, MessageSquare, RotateCcw, Timer } from 'lucide-react';
+import { Check, CheckCircle2, Flag, MessageSquare, RotateCcw, Timer } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { WorkoutRewards } from '@/components/rewards/WorkoutRewards';
 import { PetCheer } from '@/components/pet/PetCheer';

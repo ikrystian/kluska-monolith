@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react';
+import { Check } from '@/components/icons';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import type { Quest } from '@/hooks/useRewards';

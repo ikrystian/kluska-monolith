@@ -1,4 +1,4 @@
-import { Bot, Dumbbell, Flame } from 'lucide-react';
+import { Bot, Dumbbell, Flame } from '@/components/icons';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { plural } from '@/lib/plural';
 import { t } from '@/i18n';

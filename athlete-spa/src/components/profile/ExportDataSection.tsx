@@ -1,4 +1,4 @@
-import { FileDown } from 'lucide-react';
+import { FileDown } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { useSaveFile } from '@/hooks/useSaveFile';
 import { apiFetch } from '@/lib/api-client';

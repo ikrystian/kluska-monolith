@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { CloudOff, SearchX, type LucideIcon } from 'lucide-react';
+import { CloudOff, SearchX, type AppIcon } from '@/components/icons';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/section';
@@ -73,7 +73,7 @@ interface NotFoundProps {
   description?: ReactNode;
   backTo: string;
   backLabel: string;
-  icon?: LucideIcon;
+  icon?: AppIcon;
 }
 
 /** Whole screen for a link to something that no longer exists. */

@@ -1,4 +1,4 @@
-import { MoveHorizontal } from 'lucide-react';
+import { MoveHorizontal } from '@/components/icons';
 import { NumberDial } from '../NumberDial';
 import { Rise } from '../motion';
 import { t } from '@/i18n';

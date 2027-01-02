@@ -1,4 +1,4 @@
-import { BookmarkPlus, CopyPlus, Loader2, Plus } from 'lucide-react';
+import { BookmarkPlus, CopyPlus, Loader2, Plus } from '@/components/icons';
 
 import { RowChevron } from '@/components/ui/pill';
 import { MACROS, MEAL_TYPE_LABELS, formatGrams, formatKcal, formatServingAmount, isServingsUnit, sumTotals, type DiaryEntry, type MealType } from '@/lib/nutrition';

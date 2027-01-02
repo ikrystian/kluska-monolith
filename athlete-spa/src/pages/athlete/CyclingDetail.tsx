@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Activity, Bike, Flame, Gauge, HeartPulse, Mountain, SlidersHorizontal, Trash2, Zap, type LucideIcon } from 'lucide-react';
+import { Activity, Bike, Flame, Gauge, HeartPulse, Mountain, SlidersHorizontal, Trash2, Zap, type AppIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDeleteDoc, useDoc } from '@/lib/db-hooks';
@@ -56,7 +56,7 @@ if (error && !session) return <ScreenLoadError onRetry={refetch} />;
   }
 
   // Distance, time and average speed are in the hero.
-  const stats: { icon: LucideIcon; label: string; value: string; unit?: string }[] = [
+  const stats: { icon: AppIcon; label: string; value: string; unit?: string }[] = [
     ...(session.maxSpeed ? [{ icon: Gauge, label: t('Maks. prędkość'), value: speedValue(session.maxSpeed), unit: 'km/h' }] : []),
     ...(session.avgPower ? [{ icon: Zap, label: t('Śr. moc'), value: String(Math.round(session.avgPower)), unit: 'W' }] : []),
     ...(session.maxPower ? [{ icon: Zap, label: t('Maks. moc'), value: String(Math.round(session.maxPower)), unit: 'W' }] : []),

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { formatDistanceToNow } from 'date-fns';
-import { Dumbbell, Footprints, MessageSquareText, UserPlus, type LucideIcon } from 'lucide-react';
+import { Dumbbell, Footprints, MessageSquareText, UserPlus, type AppIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { RowChevron } from '@/components/ui/pill';
@@ -20,7 +20,7 @@ function formatDuration(minutes?: number): string | null {
   return h > 0 ? `${h} h ${m} min` : `${m} min`;
 }
 
-function describe(item: FriendActivityItem): { icon: LucideIcon; label: string; meta: string[] } {
+function describe(item: FriendActivityItem): { icon: AppIcon; label: string; meta: string[] } {
   const distance = item.distanceKm ? `${formatDecimal(item.distanceKm, 1)} km` : null;
   const duration = formatDuration(item.durationMin);
 

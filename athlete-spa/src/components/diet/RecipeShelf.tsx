@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ChefHat, Clock, Plus } from 'lucide-react';
+import { ChefHat, Clock, Plus } from '@/components/icons';
 
 import { RowChevron } from '@/components/ui/pill';
 import type { Article } from '@/lib/types';

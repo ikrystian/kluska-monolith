@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ArrowRight, Bot, Clock, Dumbbell, Flame } from 'lucide-react';
+import { ArrowRight, Bot, Clock, Dumbbell, Flame } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import gymPhoto from '@/assets/auth-gym.jpg';
 import { EASE, RevealText, SPRING } from '../motion';

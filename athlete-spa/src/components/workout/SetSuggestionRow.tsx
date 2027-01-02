@@ -1,4 +1,4 @@
-import { Target } from 'lucide-react';
+import { Target } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { formatNumber, t } from '@/i18n';

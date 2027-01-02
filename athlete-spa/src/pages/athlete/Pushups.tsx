@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarCheck, Info, Layers, Medal, Settings2, Target, Trophy, Zap, type LucideIcon } from 'lucide-react';
+import { CalendarCheck, Info, Layers, Medal, Settings2, Target, Trophy, Zap, type AppIcon } from '@/components/icons';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { useCreateDoc, useUser } from '@/lib/db-hooks';
@@ -26,7 +26,7 @@ import { ScreenLoadError } from '@/components/ui/states';
 const SESSION = '/athlete/pushups/session';
 
 /** One row of the shortcuts under the counters: icon, label, chevron. */
-function ShortcutRow({ to, onClick, icon: Icon, label, detail }: { to?: string; onClick?: () => void; icon: LucideIcon; label: string; detail: string }) {
+function ShortcutRow({ to, onClick, icon: Icon, label, detail }: { to?: string; onClick?: () => void; icon: AppIcon; label: string; detail: string }) {
   const body = (
     <>
       <Icon className="h-5 w-5 shrink-0 text-primary" />

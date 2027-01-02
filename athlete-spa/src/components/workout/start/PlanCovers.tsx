@@ -1,5 +1,5 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
-import { ArrowRight, CalendarDays } from 'lucide-react';
+import { ArrowRight, CalendarDays } from '@/components/icons';
 import { PlanCover, PlanImageThumb } from '@/components/workout/PlanImage';
 import { levelLabel } from '@/components/workouts/workout-format';
 import { type TrainingPlan } from '@/lib/types';

@@ -1,7 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { addDays, format, isAfter, startOfDay, startOfWeek, subMonths } from 'date-fns';
 import { Area, AreaChart, CartesianGrid, Tooltip, XAxis, YAxis } from 'recharts';
-import { CalendarCheck, Flame, Heart, MapPin, Star } from 'lucide-react';
+import { CalendarCheck, Flame, Heart, MapPin, Star } from '@/components/icons';
 import { ZoomMark } from '@/components/ui/pill';
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';

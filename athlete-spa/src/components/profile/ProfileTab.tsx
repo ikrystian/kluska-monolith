@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Camera, Check, Dumbbell, MapPin, Plus, Settings, Share2, UserPen, X, type LucideIcon } from 'lucide-react';
+import { Camera, Check, Dumbbell, MapPin, Plus, Settings, Share2, UserPen, X, type AppIcon } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { ProfileSummary } from '@/components/dashboard/ProfileSummary';
 import { useUserProfile } from '@/contexts/UserProfileContext';
@@ -24,7 +24,7 @@ function readHidden(): boolean {
 interface ProfileStep {
   key: string;
   label: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   done: boolean;
   onClick: () => void;
 }

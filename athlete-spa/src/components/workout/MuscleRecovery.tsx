@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { formatDistanceToNow } from 'date-fns';
-import { PersonStanding, X } from 'lucide-react';
+import { PersonStanding, X } from '@/components/icons';
 import { RowChevron } from '@/components/ui/pill';
 import { cn } from '@/lib/utils';
 import type { WorkoutLog } from '@/lib/types';

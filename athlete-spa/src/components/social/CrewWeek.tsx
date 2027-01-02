@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { addDays, format, startOfDay } from 'date-fns';
-import { Clock, Dumbbell, Footprints } from 'lucide-react';
+import { Clock, Dumbbell, Footprints } from '@/components/icons';
 import type { FriendActivityItem, SocialUserSummary } from '@/lib/friends';
 import { cn } from '@/lib/utils';
 import { formatDate, formatDecimal, pluralForm, t } from '@/i18n';

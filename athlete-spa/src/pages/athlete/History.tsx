@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { format, isSameDay, isSameMonth, isValid, parse, startOfMonth } from 'date-fns';
-import { CalendarDays, History as HistoryIcon, X } from 'lucide-react';
+import { CalendarDays, History as HistoryIcon, X } from '@/components/icons';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { EmptyState, GroupHeader, sectionTitleClass, SectionAction } from '@/components/ui/section';
 import { Skeleton } from '@/components/ui/skeleton';

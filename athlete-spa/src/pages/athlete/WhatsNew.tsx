@@ -3,7 +3,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { EmptyState } from '@/components/ui/section';
 import { UpdateCard } from '@/components/whats-new/UpdateCard';
 import { useProductUpdates } from '@/lib/product-updates';
-import { Sparkles } from 'lucide-react';
+import { Sparkles } from '@/components/icons';
 import { t } from '@/i18n';
 import { ScreenLoadError } from '@/components/ui/states';
 

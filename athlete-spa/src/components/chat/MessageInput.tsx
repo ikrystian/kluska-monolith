@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { toast } from '@/hooks/use-toast';
-import { FileText, Paperclip, Send, X } from 'lucide-react';
+import { FileText, Paperclip, Send, X } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { ATTACHMENT_ACCEPT, isPhoto, MAX_ATTACHMENTS, prepareAttachment } from '@/lib/chat/attachments';
 import { haptic } from '@/lib/haptics';

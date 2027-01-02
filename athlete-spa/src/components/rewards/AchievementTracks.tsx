@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, ChevronDown, Lock, Medal } from 'lucide-react';
+import { Check, ChevronDown, Lock, Medal } from '@/components/icons';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import { haptic } from '@/lib/haptics';

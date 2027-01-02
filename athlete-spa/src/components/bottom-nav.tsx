@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { CalendarDays, Dumbbell, House, Menu, MessageCircle, Plus, Users, UtensilsCrossed, type LucideIcon } from 'lucide-react';
+import { CalendarDays, Dumbbell, House, Menu, MessageCircle, Plus, Users, UtensilsCrossed, type AppIcon } from '@/components/icons';
 import { motion } from 'framer-motion';
 import { useUnreadChatCount } from '@/components/chat/hooks/useConversations';
 import { QuickAddSheet } from '@/components/quick-add-sheet';
@@ -17,7 +17,7 @@ import { SnowCap, SnowEdge } from '@/components/winter/WinterAccents';
 interface TabLinkProps {
   href: string;
   label: string;
-  icon: LucideIcon;
+  icon: AppIcon;
   isActive: boolean;
   /** Something new behind the tab, without a number. */
   dot?: boolean;

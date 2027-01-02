@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { Drumstick, Heart, Zap, type LucideIcon } from 'lucide-react';
+import { Drumstick, Heart, Zap, type AppIcon } from '@/components/icons';
 import { RowChevron } from '@/components/ui/pill';
 import type { PetView } from '@/models/types/pet';
 import { Progress } from '@/components/ui/progress';
@@ -9,7 +9,7 @@ import { t, tc } from '@/i18n';
 /** One colour for each need, on the dashboard and on the pet's screen. */
 export const NEED_COLOR = { hunger: 'hsl(var(--food))', joy: 'hsl(var(--primary))', form: 'hsl(var(--volt))' } as const;
 
-function Need({ icon: Icon, label, value, color }: { icon: LucideIcon; label: string; value: number; color: string }) {
+function Need({ icon: Icon, label, value, color }: { icon: AppIcon; label: string; value: number; color: string }) {
   return (
     <>
       <span className="eyebrow stat-label flex items-center gap-1">

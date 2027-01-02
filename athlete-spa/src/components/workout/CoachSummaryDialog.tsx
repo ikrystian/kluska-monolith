@@ -7,7 +7,7 @@ import { useDoc, useUser } from '@/lib/db-hooks';
 import { apiFetch, resolveMediaUrl } from '@/lib/api-client';
 import type { UserProfile } from '@/lib/types';
 import { t } from '@/i18n';
-import { Dumbbell } from 'lucide-react';
+import { Dumbbell } from '@/components/icons';
 
 /**
  * AI coach's take on a finished workout or run: the trainer's avatar next to a chat

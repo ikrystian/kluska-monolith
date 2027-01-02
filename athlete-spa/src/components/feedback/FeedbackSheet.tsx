@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bug, CheckCircle2, Lightbulb, Send } from 'lucide-react';
+import { Bug, CheckCircle2, Lightbulb, Send } from '@/components/icons';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { SegmentedControl } from '@/components/ui/segmented';

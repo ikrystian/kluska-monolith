@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent, type ReactNode } from 'react';
-import { Camera, Check, Image as ImageIcon, X } from 'lucide-react';
+import { Camera, Check, Image as ImageIcon, X } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { PhotoBackdrop } from '@/components/ui/photo-banner';

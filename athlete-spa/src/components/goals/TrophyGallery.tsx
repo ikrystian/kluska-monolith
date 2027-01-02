@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { format } from 'date-fns';
-import { ImagePlus, Trophy, X } from 'lucide-react';
+import { ImagePlus, Trophy, X } from '@/components/icons';
 import { TileArrow } from '@/components/ui/pill';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';

@@ -3,7 +3,7 @@ import { useUser, useCollection, useDeleteDoc, useCreateDoc, useUpdateDoc } from
 import { Workout, TrainingPlan } from '@/lib/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
-import { Trash2, Dumbbell, Calendar, Plus, Pencil } from 'lucide-react';
+import { Trash2, Dumbbell, Calendar, Plus, Pencil } from '@/components/icons';
 import { PlanForm } from '@/components/admin/plan-form';
 import { PlanImageBanner } from '@/components/workout/PlanImage';
 import { useToast } from '@/hooks/use-toast';

@@ -2,7 +2,7 @@
 
 import { Fragment, forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState, type ReactNode } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
-import { LayoutGrid, List } from 'lucide-react';
+import { LayoutGrid, List } from '@/components/icons';
 import { Exercise } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SegmentedControl } from '@/components/ui/segmented';

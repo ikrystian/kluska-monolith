@@ -14,7 +14,7 @@ import { useFavoriteExercises } from '@/hooks/useFavoriteExercises';
 import { createExerciseSearchMatcher, wrapExerciseVariantCard } from '@/components/workout/ExerciseVariantsToggle';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Plus, PlusCircle, Dumbbell, Trash2 } from 'lucide-react';
+import { Plus, PlusCircle, Dumbbell, Trash2 } from '@/components/icons';
 
 import { ExerciseFilters } from './ExerciseFilters';
 import { ExerciseFormDialog } from './ExerciseForm';
