@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { format, isToday, isYesterday } from 'date-fns';
-import { ArrowRight, Check, CheckCheck, Clock3 } from '@/components/icons';
+import { ArrowRight, Check } from '@/components/icons';
 import { TrainerAvatar } from '@/components/trainers/TrainerAvatar';
 import type { ChatContact, Message } from '@/lib/chat/types';
+import { isPhoto } from '@/lib/chat/attachments';
 import { cn } from '@/lib/utils';
 import { MessageAttachments } from './MessageAttachments';
 import { formatDate, t } from '@/i18n';
@@ -45,6 +46,17 @@ export function MessageList({
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const lastId = messages[messages.length - 1]?.id;
   const hasScrolled = useRef(false);
+  /** The tapped message, the only one showing its time. */
+  const [timeShownId, setTimeShownId] = useState<string | null>(null);
+
+  const toggleTime = (event: MouseEvent<HTMLDivElement>, id: string) => {
+    const target = event.target as Element;
+    // Attachments have their own taps, and clicks in their previews bubble here through the portal.
+    if (!event.currentTarget.contains(target) || target.closest('a, button')) return;
+    // Selecting text to copy is not a tap.
+    if (window.getSelection()?.isCollapsed === false) return;
+    setTimeShownId(current => (current === id ? null : id));
+  };
 
   // Jump to the bottom on open, glide on each new message (not on every poll).
   useEffect(() => {
@@ -53,15 +65,13 @@ export function MessageList({
     hasScrolled.current = true;
   }, [lastId]);
 
-  // The contact's unread counter covers the user's latest messages, newest first.
-  const unreadIds = useMemo(() => {
-    const ids = new Set<string>();
-    for (let i = messages.length - 1; i >= 0 && ids.size < unreadByContact; i--) {
-      const m = messages[i];
-      if (m.senderId === currentUserId && !m.pending) ids.add(m.id);
-    }
-    return ids;
+  // The contact's unread counter covers the user's latest messages, so the one before them is the last one read.
+  const lastReadId = useMemo(() => {
+    const sent = messages.filter(m => m.senderId === currentUserId && !m.pending);
+    return sent[sent.length - 1 - unreadByContact]?.id;
   }, [messages, currentUserId, unreadByContact]);
+  const lastReadIndex = messages.findIndex(m => m.id === lastReadId);
+  const unreadIds = new Set(messages.slice(lastReadIndex + 1).map(m => m.id));
 
   const groups = useMemo(
     () =>
@@ -124,65 +134,78 @@ export function MessageList({
       ) : (
         <div className="space-y-4">
           {groups.map(group => (
-            <div key={group.dateLabel} className="space-y-1.5">
+            <div key={group.dateLabel} className="space-y-0.5">
               <div className="my-3 flex items-center justify-center">
-                <span className="rounded-full bg-secondary/80 px-3 py-1 text-[11px] font-semibold text-muted-foreground">
+                <span className="text-[11px] font-semibold text-muted-foreground">
                   {group.dateLabel}
                 </span>
               </div>
 
               {group.items.map((message, index) => {
                 const isMe = message.senderId === currentUserId;
-                const next = group.items[index + 1];
-                // The contact's avatar marks the last bubble of each of their runs.
-                const endsRun = !next || next.senderId !== message.senderId;
+                // Consecutive messages of one person form a run: tight, with flattened corners between the bubbles.
+                const startsRun = group.items[index - 1]?.senderId !== message.senderId;
+                const endsRun = group.items[index + 1]?.senderId !== message.senderId;
+                const showTime = timeShownId === message.id;
                 const timeStr = message.createdAt ? format(new Date(message.createdAt), 'HH:mm') : '';
+                const attachments = message.attachments ?? [];
+                const photosOnly = !message.text && attachments.length > 0 && attachments.every(isPhoto);
 
                 return (
-                  <div
-                    key={message.id}
-                    className={cn('flex items-end gap-2', isMe ? 'justify-end' : 'justify-start', endsRun && 'pb-1')}
-                  >
-                    {!isMe &&
-                      (endsRun ? (
-                        <TrainerAvatar trainer={contact} className="h-7 w-7 shrink-0 text-xs ring-1 ring-border" />
-                      ) : (
-                        <span className="w-7 shrink-0" />
-                      ))}
+                  <div key={message.id} className={cn(endsRun && 'pb-2')}>
+                    <p className={cn('py-1.5 text-center text-[11px] font-medium leading-none text-muted-foreground', !showTime && 'sr-only')}>
+                      {timeStr}
+                    </p>
+                    <div className={cn('flex items-end', isMe ? 'justify-end gap-1' : 'justify-start gap-2')}>
+                      {/* The contact's avatar marks the last bubble of each of their runs. */}
+                      {!isMe &&
+                        (endsRun ? (
+                          <TrainerAvatar trainer={contact} className="h-7 w-7 text-xs" />
+                        ) : (
+                          <span className="w-7 shrink-0" />
+                        ))}
 
-                    <div
-                      className={cn(
-                        'relative max-w-[82%] break-words px-3.5 py-2.5 shadow-xs transition-opacity',
-                        isMe
-                          ? 'rounded-2xl rounded-br-xs bg-primary text-primary-foreground'
-                          : 'rounded-2xl rounded-bl-xs border border-border/70 bg-card text-card-foreground',
-                        message.pending && 'opacity-70'
-                      )}
-                    >
-                      {message.attachments && message.attachments.length > 0 && (
-                        <MessageAttachments attachments={message.attachments} isMe={isMe} pending={message.pending} />
-                      )}
-                      {message.text && (
-                        <p className={cn('whitespace-pre-wrap text-[14px] leading-relaxed', message.attachments?.length && 'mt-1.5')}>
-                          {message.text}
-                        </p>
-                      )}
                       <div
+                        onClick={event => toggleTime(event, message.id)}
                         className={cn(
-                          'mt-1 flex items-center justify-end gap-1 text-[11px] font-medium leading-none',
-                          isMe ? 'text-primary-foreground/75' : 'text-muted-foreground'
+                          'min-w-0 max-w-[78%] cursor-pointer break-words rounded-[18px] transition-opacity',
+                          !photosOnly && 'px-3 py-2',
+                          !photosOnly && (isMe ? 'bg-primary text-primary-foreground' : 'bg-secondary text-secondary-foreground'),
+                          !startsRun && (isMe ? 'rounded-tr-[4px]' : 'rounded-tl-[4px]'),
+                          !endsRun && (isMe ? 'rounded-br-[4px]' : 'rounded-bl-[4px]'),
+                          message.pending && 'opacity-70'
                         )}
                       >
-                        <span>{timeStr}</span>
-                        {isMe &&
-                          (message.pending ? (
-                            <Clock3 className="h-3 w-3" aria-label={t('Wysyłanie')} />
-                          ) : unreadIds.has(message.id) ? (
-                            <Check className="h-3 w-3" aria-label={t('Wysłane')} />
-                          ) : (
-                            <CheckCheck className="h-3 w-3" aria-label={t('Przeczytane')} />
-                          ))}
+                        {attachments.length > 0 && (
+                          <MessageAttachments attachments={attachments} isMe={isMe} pending={message.pending} />
+                        )}
+                        {message.text && (
+                          <p className={cn('whitespace-pre-wrap text-[15px] leading-snug', attachments.length > 0 && 'mt-1.5')}>
+                            {message.text}
+                          </p>
+                        )}
                       </div>
+
+                      {/* Delivery status, in a gutter of its own so that it never changes the size of a bubble. */}
+                      {isMe && (
+                        <span className="grid h-3.5 w-3.5 shrink-0 place-items-center">
+                          {message.pending ? (
+                            <span role="img" aria-label={t('Wysyłanie')} className="h-3.5 w-3.5 rounded-full border-[1.5px] border-muted-foreground" />
+                          ) : message.id === lastReadId ? (
+                            <span role="img" aria-label={t('Przeczytane')}>
+                              <TrainerAvatar trainer={contact} className="h-3.5 w-3.5 text-[6px]" />
+                            </span>
+                          ) : unreadIds.has(message.id) ? (
+                            <span
+                              role="img"
+                              aria-label={t('Wysłane')}
+                              className="grid h-3.5 w-3.5 place-items-center rounded-full bg-muted-foreground text-background"
+                            >
+                              <Check className="h-2.5 w-2.5" />
+                            </span>
+                          ) : null}
+                        </span>
+                      )}
                     </div>
                   </div>
                 );

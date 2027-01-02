@@ -77,7 +77,7 @@ export function MessageAttachments({ attachments, isMe, pending }: MessageAttach
         };
 
         return (
-          <div key={document.url} className={cn('flex w-64 max-w-full items-center rounded-xl', isMe ? 'bg-black/10' : 'bg-secondary')}>
+          <div key={document.url} className={cn('flex w-64 max-w-full items-center rounded-xl', isMe ? 'bg-black/10' : 'bg-background/60')}>
             {pending ? (
               <div className={labelClass}>{label}</div>
             ) : (
